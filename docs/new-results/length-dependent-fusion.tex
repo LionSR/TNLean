@@ -1,0 +1,1659 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,xurl,microtype}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\DeclareMathOperator{\Tr}{Tr}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\title{Length-dependent fusion at exact MPDO fixed points}
+\author{TNLean contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cirac, P\'erez-Garc\'ia, Schuch and Verstraete ask after Theorem~4.14
+whether the multiplication coefficients of the vertical basis of normal
+tensors can depend on length. The answer is yes. A five-dimensional
+example with bond dimension five has coefficient $1+(7/25)^L$ and
+an entangled two-site marginal. It obeys the maximum-weight convention
+on both axes. The variation survives changes of canonical realization
+of the normalized periodic states, physical blocking, restriction to
+multiples of the height and fixed representative rescalings.
+The invariant is a table of positive splitting probabilities determined
+by two consecutive full rings. In fact one ring of length at least
+three suffices for the probabilities. A nonabelian example retains a varying
+ratio even under independent changes of scale at each height.
+With entanglement on a proper pair we also give sharp dimension bounds.
+\end{abstract}
+
+\section{The question and the conventions}
+
+We use the numbering of arXiv:1606.00608v4 \cite{CPSV}.
+A tensor has physical dimension $d$, virtual dimension $D$,
+horizontal matrices $M^{ij}\in M_D(\mathbb C)$ and vertical letters
+$V_{pq}\in M_d(\mathbb C)$ with $(V_{pq})_{ij}=M^{ij}_{pq}$.
+Use ordinary trace, and put
+\[
+ (\mathcal M_n(X))_{\mathbf i,\mathbf j}=
+ \Tr(M^{i_1j_1}\cdots M^{i_nj_n}X),\qquad
+ S_n=\mathcal M_n(I),\quad \rho_n=S_n/\Tr S_n .
+\]
+Require $S_n\ge0$, $S_n\ne0$ for every $n\ge1$.
+For a tensor in horizontal canonical form, Definition~4.1 asks
+for two fixed completely positive trace-preserving
+(CPTP) maps $C,R$ with
+\begin{equation}\label{eq:rfp-all}
+ C\mathcal M_2(X)=\mathcal M_1(X),\qquad
+ R\mathcal M_1(X)=\mathcal M_2(X)
+ \quad (X\in M_D(\mathbb C)).
+\end{equation}
+Testing just $X=I$ misses the linear identities on open legs.
+In particular $E=\sum_i M^{ii}$ satisfies $E^2=E$ by trace preservation,
+so $\Tr S_n=\Tr E$ is a fixed positive integer. Scaling $M$ by a
+nonzero constant $z$ replaces $E$ by $zE$, forcing $z=1$ for a
+fixed point. The freedom to normalize individual states does not
+give this freedom on a fixed-point tensor.
+
+In Section~2.3 of \cite{CPSV} the normal tensors are irreducible
+and their transfer maps $Y\mapsto\sum_i A^i Y A^{i*}$ have
+spectral radius one with only one peripheral eigenvalue, one.
+A canonical form (CF) separates the block weights from the normal
+tensors. The subsequent convention takes the largest modulus of
+the weights to be one. We enforce this even on \emph{both} axes
+in the main example, with an actual weight one on each. In
+Proposition~4.13 the vertical form, after a physical unitary, has
+active part
+\[
+ V_{pq}\simeq\bigoplus_a \mu_a\otimes B_a^{pq},
+ \qquad m_a=\Tr\mu_a>0 .
+\]
+Here the $\mu_a$ are diagonal with positive active entries, and
+the $B_a$ are a basis of normal tensors (BNT). Equivalent copies
+are collected in $\mu_a$. A zero summand can be kept separately.
+For height $L\ge1$ define the operator on $(\mathbb C^D)^{\otimes L}$
+by $O_L(B_a)_{\mathbf p,\mathbf q}=\Tr(B_a^{p_1q_1}\cdots B_a^{p_Lq_L})$.
+The BNT operators are linearly independent for all sufficiently large
+$L$. Theorem~4.14(ii), equations (87)--(88), uses
+\begin{align}
+ O_L(B_a)O_L(B_b)&=\sum_c c_{abc}(L)O_L(B_c),
+ & c_{abc}(L)&=\sum_j x_{abc,j}^{\,L}=\Tr\chi_{abc}^{\,L},
+ \label{eq:vertical-product}\\
+ m_c&=\sum_{a,b} c_{abc}(1)m_a m_b .
+ \label{eq:idempotent}
+\end{align}
+The $x_{abc,j}$ are the strictly positive diagonal entries on the
+active subspace. An empty sum is zero. We keep all multiplicities.
+In (iii), equation (89), one must retain zero complements or use
+the isometry \emph{from} the active direct sum \emph{into} the product
+space, equivalently a coisometry in the other direction.
+In detail, if $P$ denotes each product letter and $D$ its prescribed
+direct sum, use $UU^\dagger=1$, $UPU^\dagger=D$ and
+$P=U^\dagger D U$. The reconstruction controls the discarded corner.
+This is the active-support formulation of Appendix C.4 used by TNLean.
+A mixed product can vanish identically. Our witnesses verify (i)
+and (ii) directly, without inferring a channel from dimension counting.
+
+The open question immediately after that theorem is whether
+$c_{abc}(L)$ can depend on $L$ for an RFP. This is a question about
+a specified basis. No non-simplicity condition occurs in the question.
+The surrounding discussion motivates going beyond the simple case of
+Theorem~4.9, however. The two-flag construction below addresses this
+refinement. State decompositions as in Theorem~4.15 or
+\cite{MarkovGibbs}, and exact RG flows as in \cite[Eq.~(8), Thm.~2]{Kato},
+concern other data. In particular the coefficients in front of Gibbs
+sectors are different quantities. See also \cite[Sec.~VI]{Liu} on
+non-simple fixed points.
+
+\paragraph{Prior examples and scope.}
+TNLean already contained a four-dimensional dimer with the two
+roots below and an attached vertical algebra clause
+(\href{https://github.com/LionSR/TNLean/pull/6404}{\#6404}),
+as well as twisted dimers
+(\href{https://github.com/LionSR/TNLean/pull/7638}{\#7638}).
+The first already gives length dependence if the global
+maximum-weight convention is dropped. A singleton whose positive roots
+are all equal to a single value $x\ne1$ also varies, but a geometric rescaling removes
+that variation. Here we supply both unit weights, prove invariance
+under changing the periodic realization, and analyze the minimum
+dimensions and a nonabelian obstruction. We make no claim of
+bibliographic priority, classification of bulk phases or chirality.
+
+\section{An entangled five-state example}\label{sec:five}
+
+\begin{theorem}\label{thm:main}
+There is an exact fixed point with $(d,D)=(5,5)$ having both
+maximum weights one, $\Tr S_n=2$ for $n\ge1$, and a negative eigenvalue of the
+partial transpose on every proper adjacent pair. In its vertical BNT a self-coefficient is
+$1+(7/25)^L$. For every canonical MPDO fixed point with the same
+normalized periodic states, including after grouping any positive
+number of its sites, every tensor-attached presentation
+\eqref{eq:vertical-product}--\eqref{eq:idempotent} has a label $a$
+with self-coefficient $z^L(1+(7/25)^L)$ for some fixed $z>0$.
+No fixed nonzero complex rescalings of the representatives remove
+the dependence, even on any three equally spaced positive heights.
+\end{theorem}
+
+Take the physical site $\mathbb Cv\oplus(\mathbb C^2_L\otimes\mathbb C^2_R)$.
+Write $u$ for a virtual vacuum and use four other virtual symbols
+$00,11,01,10$. Let $E_{ij}=\ket i\bra j$ and
+\[
+ h_{ij}=\sqrt{w_{ij}}E_{ij},\qquad
+ (w_{ij})=\frac1{32}\begin{pmatrix}16&9\\9&16\end{pmatrix}.
+\]
+The vertical letters, extended by zero to the other sector, are
+\[
+ V_{uu}=\ket v\bra v,\quad V_{ab}=h_a\otimes h_b\quad(a,b\ne u),
+ \qquad V_{ua}=V_{au}=0\quad(a\ne u).
+\]
+The bond on $R_i,L_{i+1}$ is
+\[
+ \sigma=\sum_a h_a\otimes h_a
+ =\frac1{32}\begin{pmatrix}
+ 16&0&0&9\\0&0&0&0\\0&0&0&0\\9&0&0&16
+ \end{pmatrix},
+ \qquad \operatorname{spec}_+(\sigma)=\{25/32,7/32\},
+\]
+where the sum runs over the four nonvacuum symbols.
+Thus $S_n$ is the orthogonal sum of the vacuum projector and a
+ring of independent bonds $\sigma$, extended by zero on mixed
+sectors. This contraction works also for $n=1$ with the two
+registers on one site. Both terms have trace one.
+
+\paragraph{All insertions.}
+The two-site letter from $a$ to $b$ in the occupied sector is
+$h_a\otimes\sigma\otimes h_b$. Hence refinement measures the
+sector and either creates two vacuum sites or inserts $\sigma$
+between the retained outer registers. Coarsening reads both sectors,
+traces out the middle bond on two occupied sites and returns vacuum
+otherwise. Each is a channel on the whole matrix algebra by pinching,
+partial trace and preparation. Mixed virtual letters are zero at
+both lengths. These identities on matrix units give \eqref{eq:rfp-all}.
+For $n\ge3$ the occupied part of the normalized pair is
+$\frac12(I/2)\otimes\sigma\otimes(I/2)$ since the two exposed
+registers come from distinct cut bonds. Partial transpose of
+$\sigma$ has eigenvalue $-9/32$ on the antisymmetric line. The pair
+has negativity $9/64$, with the convention $(\|\rho^\Gamma\|_1-1)/2$.
+
+\paragraph{Canonical forms.}
+On the occupied sector the horizontal slices span $M_4$ because the
+$h_a$ are a basis of $M_2$. The transfer therefore sends a nonzero
+positive input to a positive definite output. Its spectral radius is
+$\Tr\sigma^2=337/512$, since the traces of all positive powers are
+$(\Tr\sigma^2)^n$ by contracting the squared norm of the ring.
+These moments determine the nonzero eigenvalues by Vandermonde
+inversion. Thus the horizontal weights are $1,\sqrt{337/512}$.
+Both horizontal blocks have a nonzero trace transfer with nonzero
+powers, so this example is simple in the sense of \cite[Def.~4.7]{CPSV}.
+
+The vertical letters of the occupied sector span $M_4$ as well.
+Their transfer is $F\otimes F$ where
+$F(Y)=\sum_a h_aYh_a^*$ acts on the diagonal by $(w_{ij})$
+and kills off-diagonal units. The radius of $F$ is $\mu=25/32$, so the radius of
+$F\otimes F$ is $\mu^2$.
+The occupied vertical representative is $B^{ab}=V_{ab}/\mu$ on
+that sector and zero on the other virtual symbols. The other
+representative is the scalar vacuum. Their supports are disjoint and
+their vertical operators are nonzero at every height. Thus these
+are the two BNT labels, with weights $1,\mu$.
+
+\paragraph{Multiplication.}
+Put $f_{\mathbf a}=\Tr(h_{a_1}\cdots h_{a_L})$, extended by zero
+for a vacuum index. The unscaled occupied vertical operator is
+$ff^{\mathsf T}$. Its square equals
+$(f^{\mathsf T}f)ff^{\mathsf T}$ and
+$f^{\mathsf T}f=\Tr(\sum_a h_a\otimes h_a)^L=\Tr\sigma^L$.
+Thus the only nonzero coefficients are
+\begin{equation}\label{eq:dimer}
+ c_{uuu}(L)=1,\qquad c_{aaa}(L)=\mu^{-L}\Tr\sigma^L=1+t^L,
+ \qquad t=7/25 ,
+\end{equation}
+where $a$ now denotes the occupied label. Equation \eqref{eq:idempotent}
+holds since $\mu^2(1+t)=\mu$. This is the effect of retaining two
+different positive eigenvalues of an internal bond. For $n,r\ge1$,
+\begin{equation}\label{eq:hankel}
+ (1+t^n)(1+t^{n+2r})-(1+t^{n+r})^2=t^n(1-t^r)^2>0 .
+\end{equation}
+A factor $z^L$ multiplies this determinant by $z^{2n+2r}$.
+The remainder of Theorem~\ref{thm:main} follows from the next section.
+
+\section{What the normalized rings determine}\label{sec:covariance}
+
+For a vertical presentation put
+\[
+ A_a=m_a B_a,\qquad p_{abj\mid c}=\frac{m_a m_b}{m_c}x_{abc,j}.
+\]
+By \eqref{eq:idempotent} these are positive probabilities on the
+triples $(a,b,j)$ at fixed $c$. They describe splitting one
+vertical sector. For example the occupied sector of
+Section~\ref{sec:five} splits with probabilities $25/32,7/32$.
+The probability of occupying it on the ring is $1/2$.
+
+\begin{theorem}\label{thm:intrinsic}
+Let two canonical MPDO fixed points on the same physical space
+have nonzero periodic states and vertical presentations as above.
+They may have different virtual dimensions. If the normalized
+\emph{full} rings at $k,k+1$ agree for any $k\ge2$, the entire
+normalized families agree. For one permutation of the labels,
+all multisets $\{p_{abj\mid c}\}_j$ agree. Equivalently, for all
+$L\ge1$ the invariant coefficients are
+\begin{equation}\label{eq:intrinsic}
+ \left(\frac{m_a m_b}{m_c}\right)^L c_{abc}(L)
+      =\sum_j p_{abj\mid c}^{\,L}.
+\end{equation}
+For one fixed tensor, all its vertical presentations and all positive
+horizontal blockings even have the same $m_a$ and bare coefficients
+up to relabeling.
+\end{theorem}
+
+Here is a proof, including a channel interpretation of the probabilities.
+We use the finite-dimensional normal-tensor facts of
+\cite[Sec.~2.3 and App.~C.4]{CPSV}. We give details of the rigidity
+arguments since mere eventual independence would leave ambiguity
+at small heights.
+
+\paragraph{First-site slices.}
+Let $\mathcal V$ be the span of the $V_{pq}$. For a canonical
+fixed point it equals the span of all first-site slices of $S_k$,
+obtained by fixing both physical indices at every other site,
+for \emph{each} $k\ge2$. To see this, let $\mathcal W$ be the
+horizontal letter span. The equations \eqref{eq:rfp-all} give
+$\mathcal W^2=\mathcal W$, where the square denotes the span of products.
+Thus words of any fixed positive length span $\mathcal W$.
+The trace pairing on $\mathcal W$ is nondegenerate. Indeed its
+radical is an ideal and every $X$ in it is nilpotent since
+$\Tr X^n=0$ for all $n\ge2$ (isolate the distinct nonzero
+eigenvalues by a Vandermonde system). On any irreducible horizontal
+block where $Xu=w\ne0$, some $Y\in\mathcal W+\mathbb CI$ sends $w$
+to $u$, by irreducibility. Then $XY$ is in the radical but fixes
+$w$, impossible. Any zero summand is harmless. Now every functional
+on $\mathcal W$ is pairing with a linear combination of words
+of length $k-1$. In particular each vertical letter is a linear
+combination of the indicated slices, and the reverse inclusion is
+immediate. This gives a fixed-length version of \cite[Lemma~C.16]{CPSV}.
+
+With two consecutive equal normalized rings the single-site spaces
+are therefore the same. On every slice of the shorter ring, refinement
+$R$ gives the corresponding two-site slice of the longer. The two
+refinements agree on $\mathcal V$ and either coarsening inverts them
+there. Here the constant periodic trace for each tensor is essential.
+Thus one can use the same maps on the two families to pass to every
+larger or smaller positive length. This proves the first assertion.
+For the rest, denote the second tensor by $M'$ and its data by primes.
+
+\paragraph{Exact periodic operators.}
+If $M'$ is canonical and $S'_n=z S_n$ for every $n\ge1$ with a
+\emph{common} scalar $z\ne0$, the same maps $C,R$ work for $M'$
+even without assuming it is a fixed point. Indeed, on $M'$ take the
+span of \emph{all nonempty words}. This is an algebra and the same
+radical argument proves nondegeneracy before any reduction to letters.
+Test either difference in \eqref{eq:rfp-all} on an arbitrary output
+entry. For the primed tensor this gives $\Tr(YX)$ where $Y$ is a linear
+combination of letters and products of two letters. Putting any nonempty
+primed word into $X$ gives zero, by proportionality at the two lengths
+and the corresponding unprimed equation. Hence $Y=0$. This explains why
+an exact comparison of unnormalized periodic operators is particularly
+useful. Equality of normalized states alone gives a common scalar here
+when \emph{both} tensors are fixed points, by constancy of their traces.
+
+\paragraph{Removing multiplicities.}
+On $\mathcal A=\bigoplus_a M_{d_a}(\mathbb C)$, with $d_a$ the
+matrix size of $B_a$, use the sum of ordinary traces. There are
+channels $P$ to $\mathcal A$ and $I$ back to the physical site.
+In the vertical form $P$ reads the block and traces out the copy
+register. It sends any unused part to a fixed state. The reverse
+channel $I$ inserts $\mu_a/m_a$ in block $a$ and undoes the basis
+change. In particular $PI=1$ as a map, $P V_{pq}=\bigoplus_a A_a^{pq}$
+and $IP$ fixes $\mathcal V$ pointwise.
+
+For some common length $l>0$ products of $l$ of the tuples $P V_{pq}$
+span $\mathcal A$. This is the normal-block span property used
+in \cite[App.~C.4]{CPSV}. One way to see it is to start with the
+unscaled inequivalent normal blocks. The Gram matrix of their
+word-entry vectors at length $l$ consists of reshufflings of powers
+of the mixed transfers $\sum_i B_a^i\otimes\overline{B_b^i}$.
+Off-diagonal powers tend to zero by the normal-tensor overlap
+theorem. Each diagonal power tends to a rank-one transfer with
+faithful left and right Perron matrices. Its reshuffling is a
+positive definite Kronecker product. Thus the Gram matrix is eventually
+invertible. Multiplying each tuple component by $m_a$ just rescales
+its word vectors by $m_a^l\ne0$.
+
+We recall why a CPTP endomorphism $F$ fixing these tuples fixes
+the whole algebra, despite having no multiplicativity assumption.
+Its Cesàro projection applied to the identity gives a faithful
+fixed matrix $\eta$. Indeed every Hermitian fixed matrix is bounded
+above and below by multiples of $\eta$, by applying the projection
+to bounds by multiples of the identity. Thus if $\eta$ had a kernel
+all products of fixed matrices would vanish on it. The adjoint is
+unital and preserves the faithful functional $\Tr(\eta\,\cdot)$.
+Equality in Schwarz on its fixed points follows by this functional.
+Consequently its fixed space $\mathcal B$ is a $*$-algebra in its
+multiplicative domain. By duality $F$ is a $\mathcal B$-bimodule map.
+Then $\eta\mathcal B=\operatorname{Fix}(F)$ by inclusion and equality of
+the nullities of $F-1$ and $F^*-1$. Since
+$\mathcal B\eta\subset\eta\mathcal B$, products of $l$ fixed points
+lie in $\eta^l\mathcal B$. The span property forces full dimension.
+
+The maps $P'I$ and $PI'$ between the two sector algebras are thus
+mutually inverse. Their compositions fix the respective tuples,
+because $IP$ and $I'P'$ fix the same $\mathcal V$. A CPTP isomorphism
+with CPTP inverse between such direct sums is a block permutation
+and unitary conjugation on the blocks. Indeed the adjoints are
+inverse unital CP maps, so Schwarz in both directions makes them
+$*$-isomorphisms. Applying this to $P$ and $P'$ identifies
+$P'X$ with $PX$ for every $X\in\mathcal V$, in these coordinates.
+In particular this does not require comparing the two virtual
+matrix spaces.
+
+\paragraph{Splitting a sector.}
+Consider the channel
+\[
+ \Theta=(P\otimes P)RI:\mathcal A\longrightarrow\mathcal A\otimes\mathcal A.
+\]
+It sends $P V_{pq}$ to $\sum_s P V_{ps}\otimes P V_{sq}$.
+Its candidate left inverse $PC(I\otimes I)$ recovers these tuples,
+hence the composition is the identity on $\mathcal A$ by the
+fixed-point argument. The following elementary observation applies.
+
+\begin{lemma}\label{lem:kraus}
+For a CPTP map between direct sums of matrix algebras with a CPTP
+left inverse, its component from input $c$ to output $t$ has form
+\[
+ X\longmapsto\sum_j q_{tj\mid c}\,U_{tcj} X U_{tcj}^* ,
+\]
+where $q_{tj\mid c}>0$, $\sum_{t,j}q_{tj\mid c}=1$ and in each
+output block all the indicated isometries have mutually orthogonal
+ranges across both $c$ and $j$.
+\end{lemma}
+\begin{proof}
+Write $K_{tci}$ for forward Kraus matrices and $D_{bth}$ for
+reverse ones. Each $D_{bth}K_{tci}$ vanishes if $b\ne c$ and
+is scalar if $b=c$, by the zero off-diagonal components and
+rank-one Choi matrix of each identity component. Insert
+$\sum_{b,h}D_{bth}^*D_{bth}=1$ between $K_{tci}^*$ and $K_{tc'i'}$.
+The result is zero for $c\ne c'$, and a scalar Gram matrix times the
+identity otherwise. Diagonalize this Gram matrix in the Kraus index,
+discard zero terms and divide the remaining matrices by their
+singular values. Trace preservation gives the asserted sums.
+\end{proof}
+
+Use the lemma with $t=(a,b)$. On taking traces of length-$L$
+products of the tuple identities, orthogonality gives the coefficients
+$\sum_j q_{abj\mid c}^L$ for $O_L(A_a)O_L(A_b)$.
+By \eqref{eq:vertical-product} and eventual independence they agree
+with \eqref{eq:intrinsic} for every sufficiently large $L$. Power
+sums of finite multisets of nonzero numbers that agree on a tail
+have identical roots with multiplicities. Subtract and use a square
+Vandermonde matrix on the distinct roots, times an invertible
+diagonal of their starting powers. Thus $q$ gives precisely the
+multisets of $p$.
+
+For the primed tensor one can use this very same $\Theta$. Indeed
+for $X=V'_{pq}$ one has $IPX=X$, $RX=R'X\in\mathcal V\otimes\mathcal V$
+and the two readouts agree there in the identified coordinates.
+Consequently $\Theta$ gives the primed tuple identities as well.
+This proves the invariant for all heights. In Lean the equivalent
+local identity uses the existing fusion coisometries of Theorem~4.14(iii)
+on one presentation and transfers the linear identity on $\mathcal V$
+to the other.
+
+\paragraph{Horizontal blocking.}
+For $m\ge1$ the same $X$ in $\mathcal M_1(X)$ and
+$\mathcal M_m(X)$ gives reversible channels by repeated use of
+\eqref{eq:rfp-all}. Use these channels between the two readouts
+and restorations instead of the identity. The same fixed-point
+argument again gives a block permutation and unitaries. Now the
+virtual indices $p,q$ agree, so the \emph{weighted} letters
+$m_a B_a^{pq}$ are unitarily identified with their blocked counterparts
+for every $p,q$. The transfer radii $m_a^2$ fix the positive $m_a$.
+Thus the bare vertical operators coincide after relabeling.
+Eventual independence and the power-sum argument give equality of
+their coefficients at all heights. This also covers two presentations
+of the same tensor by taking $m=1$. Existence is automatic here.
+Grouping preserves positivity and raises the horizontal block
+weights to their $m$-th powers. To exchange a group with two groups
+contract to one site and expand to the required number, using the
+same insertion. Proposition~4.13 and Theorem~4.14 then apply.
+This proves Theorem~\ref{thm:intrinsic}.
+
+On the occupied label of Theorem~\ref{thm:main}, the invariant
+therefore forces the new self-coefficient to have
+$z=(25/32)/m'_a$. Equation~\eqref{eq:hankel} finishes that proof.
+Stacking $r$ vertical rows
+restricts $L$ to multiples of $r$, and hence raises each root to
+the $r$-th power. This never merges two different positive roots.
+
+\paragraph{A negative control.}
+A single arbitrarily large ring need not determine the entire
+normalized family. Over $\mathbb Z/3$
+let $L_x$ denote left translation and put
+$M_b^{xy}=[x=y]L_{x-b}/3$, $b=0,1$. These tensors are diagonal in
+the virtual Fourier basis. On the physical alphabet dephase
+and merge $x,y$ to $x+y-b$, or split $z$ uniformly among the three
+preimages. The matrix identity
+$L_{x-b}L_{y-b}=L_{z-b}$ on every branch proves both channel equations
+for all insertions. The trace-one ring is the uniform distribution
+on $\sum_i x_i=nb$. Every proper marginal is uniform and the two
+full rings agree precisely when $3\mid n$. The horizontal weights are $1/\sqrt3$. The normalized vertical
+representatives are the translations with scale $1/\sqrt3$ in
+the original coordinates, conjugated by the Fourier transform in CF. If imposing both unit
+maxima, adjoin the same vacuum to both examples as in
+Section~\ref{sec:five}. The agreement and disagreement persist.
+This control concerns the states. Its weighted tables already agree
+up to $x\mapsto x-b$, since the weights are $[z=x+y-b]/3$.
+
+\subsection{A single longer ring suffices for the fusion data}
+\label{sec:one-ring}
+
+There is a sharper analytic statement. Here is precisely the ambiguity
+in passing from one full ring to other lengths.
+
+\begin{theorem}\label{thm:one}
+Under the hypotheses of Theorem~\ref{thm:intrinsic}, suppose only that
+$\rho_k=\rho'_k$ for one $k\ge3$. Then some divisor $r$ of $k$ satisfies
+\[
+ \rho_n=\rho'_n\quad\Longleftrightarrow\quad r\mid n
+ \qquad (n\ge1).
+\]
+In particular the splitting multisets agree up to a common relabeling.
+For this last assertion the threshold three is sharp.
+\end{theorem}
+
+\begin{proof}
+View the horizontal letters as the values of a surjection
+$X:\mathcal B(\mathbb C^d)^*\to\mathcal W$, given by applying a
+physical linear functional to the vertical letters. Write $Y$ for
+the second tensor. For products of exactly $s$ letters with $s=1,2$,
+the assignment
+$X(f_1)\cdots X(f_s)\mapsto Y(f_1)\cdots Y(f_s)$
+defines a linear bijection of the spans. Indeed a relation on either
+side is detected by pairing with every complementary word of length
+$k-s\ge1$, by the nondegenerate trace pairing and $\mathcal W^2=\mathcal W$.
+The tests agree up to the constant periodic trace ratio. Call the
+two bijections $L,Q:\mathcal W\to\mathcal W'$.
+
+The algebra $\mathcal W$ has its own identity $e$. Represent the
+functional $\Tr$ on $\mathcal W$ as $x\mapsto\Tr(ex)$ by
+nondegeneracy, then pair $ex-x$ and $xe-x$ with arbitrary letters.
+Put $A=L^{-1}Q$. The product $x*y=A(xy)$ is associative, being
+transported by $L$ from $\mathcal W'$. Consequently
+$A(xy)z=xA(yz)$. Taking two arguments equal to $e$ shows
+$A(x)=ax=xa$ for $a=A(e)$, central and invertible in $\mathcal W$.
+
+Both $A$ and $A^{-1}$ are power bounded. Use the ordinary linear
+dual of a physical channel, denoted by a superscript $\vee$.
+For a pair functional $g$ put $X_2(g)=X(R^\vee g)$, and likewise
+$Y_2(g)=Y((R')^\vee g)$. The refinement equations give the two
+word products on simple functionals. Thus $Y_2=QX_2$, $Y=LX$,
+and $X_2 C^\vee=X$, $Y_2(C')^\vee=Y$. It follows that
+\[
+ X(CR')^\vee=AX,\qquad X(C'R)^\vee=A^{-1}X .
+\]
+For instance $LX(R')^\vee=Y_2=QX_2$. The channel duals are
+unital completely positive maps in the trace pairing and contract
+the operator norm. Thus $A$ and $A^{-1}$ contract the quotient norm
+$\|x\|=\inf_{X(f)=x}\|f\|_\infty$, so $A$ is an isometry.
+
+It follows that multiplication by $a$ is diagonalizable with
+unit-modulus eigenvalues, by Jordan form. Its spectral projections
+are multiplication by central idempotents $e_i\in\mathcal W$ with
+$a e_i=z_i e_i$, obtained by polynomial interpolation using $e$ as
+the constant term unit. Let $J(x)=L(a^{-1}x)$. This is an algebra
+isomorphism, and $Y(f)=J(a X(f))$.
+For every $n$ the words of length $n$ span $\mathcal W$. Therefore
+ring equality at $n$ is equivalent to
+\begin{equation}\label{eq:central-test}
+ \frac{\Tr x}{Z}=\frac{\Tr J(a^n x)}{Z'}\qquad(x\in\mathcal W),
+ \qquad Z=\Tr S_1,\quad Z'=\Tr S'_1.
+\end{equation}
+At $n=k$ and $x=e_i$ both traces of the idempotents $e_i,J(e_i)$
+are strictly positive ranks. Hence $z_i^k$ is positive real,
+so it equals one. Thus $a^k=e$. Equation~\eqref{eq:central-test}
+at $k$ identifies the normalized trace functionals. At any other
+length it is now equivalent to $a^n=e$ by nondegeneracy. Take $r$
+to be the order of $a$ in the units of $\mathcal W$.
+
+Group $k$ physical sites. The grouped tensors have equal normalized
+states at every length. Apply Theorem~\ref{thm:intrinsic} and the
+preservation of multiplicity traces and coefficients under grouping
+to recover the splitting multisets of the original tensors.
+
+To see why size two is insufficient, take the cyclic and quaternion
+groups of order eight. Identify their elements by a bijection
+preserving the identity and inversion, possible since each has
+one nonidentity involution and three inverse pairs. For either group
+use $M^{xy}=[x=y]L_x/8$ with left translations, in a unitary
+horizontal decomposition of the regular representation. Each active
+block is normal after scaling by $\sqrt8$, by averaging conjugation
+on an irreducible representation. Multiplication and uniform
+factorization give the two channels, exactly as for the cyclic
+control. The ring is uniform on ordered products equal to the
+identity, so the two one-site and two-site states agree. Vertically
+the scalar blocks $L_x/\sqrt8$ are inequivalent, independent and
+normal with weights $1/\sqrt8$. The splitting probabilities are
+$[xy=z]/8$. A common relabeling would give a group isomorphism, but
+only one group is abelian. Adjoining the same unit vacuum preserves
+the distinction since it is the only label with a deterministic
+split. This also gives the counterexample with both maximum weights
+one.
+\end{proof}
+
+\section{Testing rescalings}
+
+The change $B_a\mapsto s_a B_a$, with fixed $s_a\in\mathbb C^\times$,
+multiplies $c_{abc}(L)$ by $(s_a s_b/s_c)^L$. The formal change
+$m_a\mapsto m_a/s_a$ preserves \eqref{eq:idempotent}.
+This is more freedom than CPSV allow. Transfer radius one requires
+$|s_a|=1$ and retaining positive multiplicity entries in the same
+block then forces the phase to be trivial. Simultaneous virtual
+similarities conjugate the operators and do not affect a product
+identity before renormalization. Theorem~\ref{thm:intrinsic} also
+handles renormalizing the resulting tensors when they are canonical.
+
+\begin{proposition}
+For a positive diagonal presentation the following are equivalent.
+\begin{enumerate}
+ \item Some fixed nonzero complex scales make the whole coefficient
+ table agree at $n,n+r,n+2r$ for given $n,r\ge1$.
+ \item The real linear equations
+ $u_a+u_b-u_c=-\log x_{abc,j}$ are consistent for all active entries.
+ \item Some positive scales make every active root one, giving a
+ constant nonnegative integer table at every positive height.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For each triple set $y_j=|s_as_b/s_c|x_{abc,j}$. The modulus of the
+rescaled coefficient is $\sum_j y_j^L$ because all terms have the
+same phase at a given height. Equality of the three values gives
+$\sum_j y_j^n(y_j^r-1)^2=0$, so every $y_j=1$. Take $u_a=\log |s_a|$.
+Conversely choose $s_a=\exp u_a$. The final implication is immediate.
+\end{proof}
+
+This criterion tests the existence of a rescaling. It makes no
+claim that the original complex scales are unique. The weighted
+coefficients of \eqref{eq:intrinsic} themselves are constant exactly
+when each $c$ splits deterministically, since the positive entries
+at fixed $c$ sum to one and the sum of their squares must then also
+be one. These are separate tests. For example, if all the positive
+eigenvalues of an occupied dimer are equal, its moments can be
+flattened by a fixed scale even when the split is random.
+Independent rescalings of \emph{operators} at each $L$ go further.
+They can always flatten the diagonal table \eqref{eq:dimer}. The
+group example in Appendix~\ref{sec:s3-bell-fusion} has a varying
+ratio immune even to this change.
+
+
+\subsection{Every height is distinguishable with two flags}
+
+There is a smaller example for the stronger rescaling test. Use the
+existing twisted dimer of TNLean with $d=D=8$. Its sites consist of
+two qubits and a classical bit $f$. Let $x=7/8$, $y=1/8$, let
+$P_\pm$ be the spectral projections of Pauli $X$, and put
+$C_k=xP_++(-1)^k yP_-$ for $k\in\{0,1\}$. Its vertical letters are
+\[
+ V_{(p,p',k),(q,q',k')}=
+ \frac{[k=k']}{2}\,(C_k)_{pp'}E_{pp'}\otimes E_{qq'}\otimes Z^k ,
+\]
+with Pauli $Z$. Both $C_k$ have no zero entries. On a contracted
+edge the two matrix units give $x\Pi_++(-1)^k y\Pi_-$ for the Bell
+projections onto $(\ket{00}\pm\ket{11})/\sqrt2$. Thus in flag and
+bond coordinates the ring is a product distribution with independent
+Bell signs of weights $w_0=x,w_1=y$ and fair flags, conditioned on
+even total parity of all flags and signs. The two values of $k$
+perform the parity sum. This proves positivity and trace one.
+A pair with flags $f,h$ and middle sign $j$ contracts to flag
+$f+j+h\bmod 2$ by discarding the middle bond and preserving the
+outer qubits. Extend to a full channel by sending unused outcomes
+to a fixed one-site state.
+In reverse, draw $j$ with weight $w_j$, prepare its Bell state,
+choose a fair second flag and solve for the first. These identities
+hold for each exterior matrix unit since after factoring out the common
+$(C_k)_{pp'}$ the flag and sign phase is $(-1)^{k(f+j+h)}$ and $\sum_{f,h:f+j+h=v}w_j/4=w_j/2$.
+The sector measurements act on orthogonal subspaces, so both maps
+are CPTP.
+
+This tensor is non-simple in the sense of \cite[Def.~4.7]{CPSV}.
+The $k=1$ horizontal summand has zero traced letter since $\Tr Z=0$.
+Yet its periodic operator is nonzero at every length. On the product
+of the positive Bell signs its flag dependence is the parity character,
+whereas the $k=0$ block is constant in the flags. Thus the two normal
+blocks remain independent after any blocking.
+
+Each horizontal block spans $M_4$ and has adjoint transfer taking
+the identity to $(25/64)I$, by summing squared entries of $C_k$
+over both flags. The two vertical blocks for $f=0,1$ jointly span
+$M_4\oplus M_4$ by adding and subtracting the $k=0,1$ letters
+after dividing out their nonzero entries. Each vertical adjoint
+transfer takes the identity to $(25/64)I$ as well. Thus the
+horizontal and vertical weights are all $5/8$. Projecting a two-site
+letter onto the internal Bell sign gives the corresponding one-site
+letter with flag $f+j+h$ multiplied by $w_j/2$. After normalizing
+by $5/8$ the coefficient table is
+\[
+ c_{fhv}(L)=
+ \begin{cases}
+ (7/10)^L& v=f+h\bmod 2,\\
+ (1/10)^L& \text{otherwise}.
+ \end{cases}
+\]
+At height one the sum for a given $v$ is $8/5$, as required.
+Each individual sequence is geometric. Nevertheless
+\[
+ D_{ab}(L)=\frac{c_{aaa}(L)^2}{c_{aab}(L)c_{aba}(L)},\qquad
+ (D_{01},D_{10})=(49^L,49^{-L}).
+\]
+All factors $s_a s_b/s_c$ cancel. The larger ratio determines $L$
+even after a permutation, and by Theorem~\ref{thm:intrinsic} it does
+so for any canonical realization and positive horizontal blocking.
+This is a statement about the given two flags, with their actual
+weights. To impose both unit maxima one can again adjoin a single
+vacuum on each axis, giving $(9,9)$ and trace two. The old pair of
+labels is distinguished by its nonzero mixed products. Its ratios
+therefore still distinguish all heights.
+
+In the terminology of
+\href{https://github.com/LionSR/TNLean/issues/6363}{TNLean \#6363},
+the five-state example answers the literal question. The twisted dimer
+also answers the non-simple and intrinsic questions. Indeed for
+\emph{any} canonical tensor with these same unnormalized periodic
+operators, the exact transfer argument applies with $z=1$. Hence every
+vertical presentation has the same two ratios up to relabeling, even
+after grouping. The same reasoning works with the vacuum included.
+The weighted table \eqref{eq:intrinsic} avoids claiming equality of
+bare coefficients across different horizontal realizations, a problem
+illustrated in
+\href{https://github.com/LionSR/TNLean/issues/6395}{TNLean \#6395}.
+
+Appendix~\ref{sec:s3-bell-fusion}
+combines this obstruction with a nonzero Hankel determinant on a
+single triple and noncommutative multiplication.
+
+\section{Verification and reproduction}\label{sec:checks}
+The formal statements use \path{MPOTensor} and the project's
+tensor-attached \path{BNTAlgebraTensorClause}. The main declarations,
+with that namespace understood, are
+\begin{itemize}
+\item \path{VacuumDimer.exists_normalized_rfp_with_genuine_length_dependence},
+\path{VacuumDimer.blocked_coeff}, \path{VacuumDimer.strict_hankel}
+and \path{VacuumDimer.hankel_of_same_states} for Theorem~\ref{thm:main}.
+The NPT proof uses a nonzero off-diagonal entry against a zero diagonal
+after partial transpose. The numerical negativity is computed above.
+The channel existence proof uses the project's implication (ii)
+to (i) of Theorem~4.14.
+\item \path{IsRFPViaTS.normalizedMPO_eq_of_consecutive},
+\path{BNTAlgebraTensorClause.splittingChi_pos},
+\path{BNTAlgebraTensorClause.splittingChi_sum},
+\path{BNTAlgebraTensorClause.splittingChi_eq_of_consecutive},
+\path{BNTAlgebraTensorClause.coeff_rescale_sectorTrace_of_normalizedMPO},
+\path{IsRFPViaTS.matched_blockOp} and
+\path{IsRFPViaTS.coeff_eq_blockOp} for Theorem~\ref{thm:intrinsic}.
+\item \path{PositiveBNTLabelChiTracePowerForm.exists_rescale_three_iff}
+for the multiplicative version of the finite rescaling criterion.
+\item \path{MPTensor.IsCanonicalForm.eq_zero_of_trace_mul_evalWord},
+\path{IsRFPViaTS.of_proportional} and
+\path{TwistedDimer.exists_fusion_of_same_mpo} for transfer from
+exact periodic data to every canonical presentation.
+\item \path{TwistedDimer.height_eq_of_diagonal_equiv} for the two-flag
+obstruction, allowing different canonical tensors and block sizes
+on the two sides. This uses TNLean's existing $(8,8)$ tensor, whose
+non-simplicity is established by \path{TwistedDimer.T_not_isSimple}.
+\end{itemize}
+The channel proof of Lemma~\ref{lem:kraus}, the negative control,
+Theorem~\ref{thm:one} on a single ring,
+the nine-state extension, the nonabelian construction,
+the dimension bounds and the qutrit
+equality case are analytic. Finite tests supplement the proofs.
+The fourteen Lean modules compile with the project options and the
+existing pins. The dependency audit of their 100 public declarations
+using \verb|#print axioms| found only \path{propext},
+\path{Classical.choice} and \path{Quot.sound}. To reproduce the entry
+builds and checks from the repository root, run
+\begin{verbatim}
+scripts/lake_build_locked.sh TNLean.MPS.Examples.Dimer.VacuumDimerFusion
+scripts/lake_build_locked.sh TNLean.MPS.Examples.Dimer.TwistedDimerHeights
+cd docs/new-results
+python3 length-dependent-fusion-check.py
+python3 length-dependent-fusion-dimensions.py
+pdflatex -halt-on-error length-dependent-fusion.tex
+pdflatex -halt-on-error length-dependent-fusion.tex
+\end{verbatim}
+Run Python with assertions enabled. Only the second test needs SymPy
+(tested with 1.14). It checks the two bonds, spectral data, operator
+Schmidt ranks, all horizontal endpoints in the two-site insertion
+identity and the first four vertical moments. The first test includes
+the $\mathbb Z/3$ control through length six and the comparison of
+the cyclic and quaternion groups of order eight.
+
+\appendix
+
+\section{Bell bonds with an ordered \texorpdfstring{$S_3$}{S3} constraint}
+\label{sec:s3-bell-fusion}
+
+This appendix gives an analytic construction and independent finite checks.
+The regular group example in \path{exact-mpdo-rfp-markov-gibbs.tex}
+extends to several orthogonal bonds of the same grade. Two different
+weights then contribute to \emph{one} structure coefficient. For a
+single sector, allowing independent rescalings at every height can
+erase any nonzero coefficient's variation. The six sectors below
+retain a varying ratio even with this extra freedom.
+
+\subsection{The tensor and the two examples}
+
+Write $G=S_3$, $n=6$, and $L_g|h\rangle=|gh\rangle$. Each site has two
+$q$-dimensional registers $L,R$ and a classical flag $a=(f,i)$ with
+$f\in G$, $1\le i\le k_f$. Give the copies conditional probabilities
+$\pi_{f,i}>0$ summing to one for each $f$ and set $p_a=\pi_{f,i}/n$.
+On the bond $R_i,L_{i+1}$ use the orthonormal Bell basis given by
+\begin{align*}
+ U_{q x+y}|r\rangle
+   &=\exp(2\pi\mathrm{i}yr/q)|r+x\bmod q\rangle,
+     \qquad 0\le x,y,r<q,\\
+ |\phi_j\rangle
+   &=q^{-1/2}\sum_{r=0}^{q-1}|r\rangle\otimes U_j|r\rangle,
+     \qquad \Pi_j=|\phi_j\rangle\langle\phi_j|.
+\end{align*}
+Assign each $j=0,\ldots,q^2-1$ a grade $g_j\in G$ and probability
+$w_j=n_j/A$ with $n_j>0$, $A=\sum_j n_j$. Take $g_0=e$ and $w_0>1/2$.
+The horizontal indices are $(g,r,s),(h,t,u)$. Writing
+$E_{rs}=|r\rangle\langle s|$, define the raw vertical letters
+\begin{equation}\label{eq:s3-raw}
+ B_f^{(g,r,s),(h,t,u)}
+  =\frac{1}{q}\sum_j w_j [g=g_j f h]\,
+       U_j E_{rs}U_j^\dagger\otimes E_{tu}.
+\end{equation}
+Brackets denote indicators. The full vertical letter is
+$V=\sum_{a=(f,i)}p_a |a\rangle\langle a|\otimes B_f$.
+Thus $d=q^2\sum_f k_f$ and $D=nq^2$.
+
+For $q=3$, take the following data in order, with any fixed order
+within each conjugacy class.
+\[
+\begin{array}{c|ccc}
+j & 0,1,2,3 & 4,5,6 & 7,8 \\
+\hline
+g_j & e,e,e,e & \text{the three transpositions} & \text{the two 3-cycles}\\
+n_j & 71,1,1,1 & 7,7,7 & 8,8
+\end{array}
+\]
+Here $A=111$. Choose one copy of $e$ and two equiprobable copies of
+each other flag to get $(d,D)=(99,54)$. One copy of every flag gives
+$(54,54)$ with the same fusion table. For $q=2$, take one copy of each
+flag, grades $(e,e,t,c)$ for a transposition $t$ and a 3-cycle $c$, and
+weights $(71,1,1,1)/74$. This gives $(24,24)$.
+
+\subsection{Positivity, normalization and entanglement}
+
+In the product basis of flags $a_i=(f_i,s_i)$ and bonds $j_i$,
+the periodic operator at any $N\ge1$ is diagonal with entries
+\begin{equation}\label{eq:s3-ring}
+ n\,[f_1g_{j_1}f_2g_{j_2}\cdots f_N g_{j_N}=e]\,
+       \prod_{i=1}^N p_{a_i}w_{j_i}.
+\end{equation}
+Indeed the $r,s$ contraction supplies $\Pi_j$ on each bond and
+$\Tr L_g=n[g=e]$ imposes the displayed cyclic constraint. This includes
+the self-bond at $N=1$. Summing any one flag removes the constraint and
+its factor $n$, proving positivity and trace one. The single coefficient
+$n$ relative to the unconstrained distribution is independent of $N$.
+
+For $N\ge2$, discard all but the two halves of a chosen bond between
+neighbors. Their state is $\sigma=\sum_jw_j\Pi_j$. With $F$ the swap,
+$(\Pi_0)^{T_2}=F/q$ and $\|F\|_\infty=1$. Hence
+\[
+ \mathcal N(\sigma)=\frac{\|\sigma^{T_2}\|_1-1}{2}
+    \ \ge\ \frac{q\Tr(\Pi_0\sigma)-1}{2}
+    =\frac{qw_0-1}{2}=\frac{17}{37}
+\]
+in both examples. The same lower bound holds for the full pair of
+sites by trace-norm contraction of the partial trace after partial
+transpose. For $q=2$ the three equal smaller eigenvalues make the
+witness tight on the bond, as follows by writing
+$\sigma=(70\Pi_0+I)/74$.
+
+Order matters in \eqref{eq:s3-ring}. For instance take $f_1=c$,
+$g_{j_1}=t$, $f_2=(ct)^{-1}$ and $g_{j_2}=e$. Moving the two flags
+together changes the product from $e$ to $ct^{-1}c^{-1}t\ne e$.
+With unsplit flags the controlled permutations
+$f_i\mapsto f_i g_{j_i}$ nevertheless separate the group constraint
+from the Bell bonds in constant depth. They use disjoint flag and
+bond registers. Split copies can be forgotten and resampled conditionally
+on this family of states. The example concerns coefficients in a
+specified local tensor description and makes no phase distinction.
+
+\subsection{Two channels on all virtual insertions}
+
+Let $V_j$ send the outside registers $L,R'$ to $L,R,L',R'$ by
+inserting $|\phi_j\rangle$ on $R,L'$. Thus $V_j^\dagger V_k=\delta_{jk} I$
+and $\sum_j V_jV_j^\dagger=I$. For all horizontal indices $x,y$,
+\begin{equation}\label{eq:s3-fuse}
+ \sum_z B_f^{x,z}\otimes B_h^{z,y}
+    =\sum_j w_j V_j B_{f g_j h}^{x,y} V_j^\dagger .
+\end{equation}
+In fact, writing $z=(b,r,s)$, the $r,s$ sum for the second letter's
+grade $g_j$ gives
+$\sum_{r,s} E_{rs}\otimes U_jE_{rs}U_j^\dagger=q\Pi_j$.
+The $b$ sum multiplies the regular matrices in order,
+$L_{g_k f}L_{g_j h}=L_{g_k(fg_jh)}$, where $k$ indexes the first
+letter's bond. This proves \eqref{eq:s3-fuse} before any boundary
+contraction.
+
+For flags $a=(f,i)$, $b=(h,l)$ and bond $j$ put $v=f g_j h$.
+Group flags first by a fixed permutation of registers. For every
+$a,b,j$ and every copy $k$ of $v$, the Kraus operators for coarsening
+and refinement are
+\[
+ C_{a,b,j,k}=\sqrt{\pi_{v,k}}\,|v,k\rangle\langle a,b|
+                    \otimes V_j^\dagger,
+ \qquad
+ R_{a,b,j,k}=\sqrt{n p_a p_b w_j}\,|a,b\rangle\langle v,k|
+                    \otimes V_j .
+\]
+The sum of $C^\dagger C$ is the identity by completeness of the Bell
+basis and the conditional probabilities. For each $v,k$, the sum of
+$R^\dagger R$ is the identity on that input block since
+\[
+ \sum_{a,b,j:\,f g_j h=v} n p_a p_b w_j
+   =\sum_{f,j} w_j/n=1.
+\]
+Here $h=(f g_j)^{-1}v$ is forced. These operator equalities give
+trace preservation on the whole matrix algebra, including off-diagonal
+inputs. For coarsening, the coefficient of the block $(v,k)$ from
+\eqref{eq:s3-fuse} is $\pi_{v,k}/n=p_{(v,k)}$.
+For refinement the sum over input copies contributes $1/n$, giving
+$p_a p_b w_j$ on each branch. Thus the channels carry the two-site
+letters to the one-site letters and back for every $x,y$, hence for
+every virtual insertion by linearity.
+
+\subsection{Horizontal canonical form and the vertical basis}
+
+In the horizontal direction the nonzero physical slices, indexed by
+$a=(f,i)$ and register indices $l,l',t,u$, are
+\[
+ p_a K(L_f\otimes |l,l'\rangle\langle t,u|),\qquad
+ K=\frac1q\sum_j w_j L_{g_j}\otimes U_j^{\mathsf T}\otimes U_j^\dagger .
+\]
+Indeed the $(r,s),(l,l')$ entry of the last two factors is
+$(U_j)_{lr}\overline{(U_j)_{l's}}$. The identity term dominates the
+other unitaries in norm. Thus $K$ is invertible and $\|K\|\le1/q$.
+Left multiplication by $K$ carries
+$\mathcal A=\operatorname{span}\{L_f\}\otimes M_{q^2}(\mathbb C)$
+onto itself by finite dimensionality. Omitting $p_a$ and using one
+copy per flag gives a basis of $\mathcal A$.
+
+Decompose the regular representation unitarily into irreducible
+summands. On each summand the slices span the full matrix algebra
+by Burnside's theorem. The corresponding
+transfer map is strictly positive on every nonzero positive input,
+since the slice matrices take any nonzero vector onto a spanning
+family. It is therefore primitive. Perron--Frobenius theory gives
+a simple positive spectral radius with no other peripheral eigenvalue. For the full horizontal
+Kraus map $\mathcal E$, summing the matrix units gives
+\[
+ \mathcal E(I)=q^2\Big(\sum_a p_a^2\Big)KK^\dagger
+           \le \Big(\sum_a p_a^2\Big) I\le I/n.
+\]
+The same bound holds on every summand, so its spectral radius is at
+most $1/n$ by the norm identity for positive maps. Dividing each
+block by the square root of its spectral radius gives the normal
+blocks of the horizontal canonical form. The horizontal unitary
+basis change merely recombines the vertical letters unitarily.
+
+Transposing the array of entries of the above basis of $\mathcal A$
+shows that the joint vertical letters
+$(B_f^{x,y})_{f\in G}$ span $\bigoplus_f M_{q^2}(\mathbb C)$.
+Indeed its $nq^4$ columns, indexed by $f,l,l',t,u$, are independent
+when viewed as horizontal matrices. This proves one-site injectivity
+for every $f$. It also gives independence of all height-$L$ traces
+for every $L\ge1$. Choose a linear combination of letters equal to
+the identity in just one summand and repeat it $L$ times.
+
+The vertical Kraus sums satisfy
+\begin{equation}\label{eq:s3-norm}
+ \sum_{x,y}(B_f^{x,y})^\dagger B_f^{x,y}
+ =\sum_{x,y}B_f^{x,y}(B_f^{x,y})^\dagger
+ =\tau^2 I,\qquad \tau^2=n\sum_j w_j^2 .
+\end{equation}
+The two group indices contribute $n[g_j=g_k]$ to a cross term.
+The $E_{tu}$ sum contributes $qI$. In the left sum Hilbert--Schmidt
+orthogonality gives the remaining factor
+\[
+ U_j\Big(\sum_{r,s} E_{sr}U_j^\dagger U_k E_{rs}\Big)U_k^\dagger
+   =\Tr(U_j^\dagger U_k)U_jU_k^\dagger=q[j=k]I .
+\]
+The right sum exchanges $r,s$. This proves \eqref{eq:s3-norm}
+including repeated grades.
+
+Consequently $\widehat B_f=B_f/\tau$ are normal tensors of spectral
+radius one and form the vertical BNT. The multiplicity entries are
+$p_a\tau$, so their sums are $m_f^{\mathrm{CPSV}}=\tau/n$.
+The letter identity \eqref{eq:s3-fuse} becomes a unitary block
+decomposition with one diagonal entry $w_j/\tau$ for each
+$j$ with $f g_j h=v$. Taking traces of length-$L$ words gives
+\begin{align*}
+ O_L(\widehat B_f) O_L(\widehat B_h)
+   &=\sum_v c_{f,h,v}(L)O_L(\widehat B_v),\\
+ c_{f,h,v}(L)
+   &=\sum_{j:\,f g_j h=v}(n_j/\beta)^L,
+ &\beta&=A\tau=\sqrt{n\sum_j n_j^2}.
+\end{align*}
+An empty channel contributes zero. Every triple occurs in the qutrit
+example. For each $v$ the sum of $c_{f,h,v}(1)$ over $f,h$ is $n/\tau$,
+so $m_v^{\mathrm{CPSV}}=\sum_{f,h}c_{f,h,v}(1)m_f^{\mathrm{CPSV}}m_h^{\mathrm{CPSV}}$.
+
+\subsection{Length dependence and conventions}
+
+The raw qutrit coefficient for $(e,e,e)$ is $(71^L+3)/111^L$.
+The probability normalization in \eqref{eq:intrinsic} gives
+$(71^L+3)/666^L$, since $p_{fhj\mid v}=w_j/n$ on the allowed branches.
+In the spectral-radius-one basis of CPSV the two examples give
+\[
+ c_{e,e,e}(L)=\frac{71^L+b}{\beta^L},\qquad
+ (b,\beta)=
+ \begin{cases}
+ (3,9\sqrt{394}) & q=3,\\
+ (1,\sqrt{30264}) & q=2 .
+ \end{cases}
+\]
+In particular $9\sqrt{394}$ comes from $6\sum_j n_j^2=31914$.
+In this unitary regular representation each normalized weight is at
+most $1/\sqrt{6}$, whereas $71/111>1/\sqrt{6}$.
+Writing $C(L)=c_{e,e,e}(L)$, for every $r\ge1$ we have
+\[
+ C(r)C(3r)-C(2r)^2
+     = b\,71^r(71^r-1)^2/\beta^{4r}>0 .
+\]
+Rescaling each tensor by a fixed nonzero scalar multiplies each
+coefficient by a geometric sequence and preserves the nonvanishing.
+There is a stronger obstruction. For the transposition $t$ above,
+\[
+ \frac{c_{e,e,t}(L)c_{e,t,e}(L)}{c_{e,e,e}(L)^2}
+   =\left(\frac{u^L}{71^L+b}\right)^2,
+ \qquad u=7\ (q=3),\quad u=1\ (q=2).
+\]
+All factors from individual nonzero rescalings of the six operators
+cancel even if chosen independently at each height. The ratio is
+positive and tends to zero as $L\to\infty$.
+On an unbounded set of heights these ratios therefore take infinitely
+many values. A fixed finite table can yield only finitely many, even
+under permutations of labels. A virtual similarity of the horizontal
+tensor simultaneously conjugates the six operators and can require
+fresh normalizing scalars, both covered by the same argument.
+By Theorem~\ref{thm:intrinsic} the ratio also survives arbitrary
+changes of canonical fixed-point realization of the normalized family.
+
+Vertical blocking by $r$ replaces $L$ by $rL$. Horizontal grouping of
+$m$ sites leaves the same normal sectors. Indeed successive uses of
+\eqref{eq:s3-fuse} give the block $\widehat B_v$ with multiplicity
+entry
+\[
+ \tau\prod_{i=1}^m p_{a_i}\prod_{i=1}^{m-1}w_{j_i},
+ \qquad v=f_1g_{j_1}f_2\cdots g_{j_{m-1}} f_m ,
+\]
+whose sum for fixed $v$ is $\tau/n$. The isometries exhaust the
+internal registers. The sectors cannot be removed by choosing another
+active positive vertical block decomposition. An irreducible summand
+in a second decomposition projects nontrivially to at least one of
+the displayed summands, giving an intertwiner. Its kernel and image
+are invariant, hence it is an isomorphism. Spectral radius one and
+positive multiplicity entries force the entries to agree. Applying
+the argument in both directions gives the same set of sectors.
+Independence of the traces excludes duplicate labels.
+
+This obstruction uses the BNT. With arbitrary linear combinations
+the abstract algebra at each height is just $\mathbb C[G]$.
+Indeed the product is $x\star y=x z_L y$ for
+$z_L=\sum_j(w_j/\tau)^L g_j$. Dominance of $w_0$ implies that $z_L$
+is invertible, and $x\mapsto z_L x$ is an algebra isomorphism.
+
+\paragraph{A criterion for group tables.}
+The ratio argument has a converse. Let $G$ now be any finite group
+and take a nonempty finite collection of positive numbers $x_j$ with
+grades $g_j\in G$. Consider the table
+\[
+ c_{f,h,v}(L)=Z_{f^{-1}v h^{-1}}(L),\qquad
+ Z_g(L)=\sum_{j:\,g_j=g} x_j^L .
+\]
+For each nonempty grade let $m_g(x)$ count its entries equal to $x$.
+On an unbounded set of heights, independent nonzero rescalings at
+each height and permutations can make the table constant exactly
+when the nonzero vectors $(m_g(x))_x$ are pairwise proportional.
+With rescalings restricted to powers of fixed tensor scalars, the
+criterion is that all $x_j$ are equal.
+
+Indeed for two nonempty grades $g,b$, the ratio
+\[
+ \frac{\prod_{h\in G} c_{e,h,gh}(L)}
+      {\prod_{h\in G} c_{e,h,bh}(L)}
+    = \left(\frac{Z_g(L)}{Z_b(L)}\right)^{|G|}
+\]
+is unchanged by all diagonal rescalings because left multiplication
+permutes $G$. A constant table up to permutation gives only finitely
+many values. Thus $Z_g(L)=a Z_b(L)$ for some $a>0$ infinitely often.
+If $m_g-a m_b$ were nonzero, its largest argument with nonzero
+coefficient would determine the eventual sign of this difference
+of power sums. Conversely, proportionality allows the common
+rescaling $1/Z_b(L)$ at each height. For fixed tensor scalars, the
+modulus of each nonzero rescaled coefficient is itself a sum of
+positive powers. To take only finitely many values on an unbounded
+set its largest base must be one, and any smaller base would give
+strict decrease. Thus every grade has just one distinct weight.
+Proportionality forces these weights to coincide, and their reciprocal
+as common tensor scale suffices.
+
+\paragraph{The overall horizontal scale.}
+CPSV additionally choose the largest horizontal block weight to be one
+in the remark after the canonical form definition
+(arXiv:1606.00608, source line 246). Here the horizontal weights are
+strictly less than one. A global rescaling changes the two sides of
+the channel equations by different powers. To impose the extra
+convention, add a single new physical vacuum symbol and a single
+virtual vacuum line, with the sole new entry
+$M^{\mathrm{vac},\mathrm{vac}}_{\mathrm{vac},\mathrm{vac}}=1$.
+The qutrit example then has $(d,D)=(100,55)$. The ring operator is
+the direct sum of \eqref{eq:s3-ring} and the pure vacuum, of total
+trace two. Pinch the old and vacuum subspaces, use the previous
+channels on the old subspaces, exchange the one-site and two-site
+vacuum, and send mixed configurations to vacuum on coarsening.
+These are CPTP maps. Matrix elements involving mixed sectors vanish
+in both closures. The new normal vertical block is a scalar projection
+on the vacuum letter with weight one. It squares to itself and has
+zero mixed products. Thus the old table survives intact. For the
+normalized enlarged state the old adjacent negativity contributes
+half its former value since the vacuum is locally orthogonal.
+
+\paragraph{Reproduction.}
+Run \texttt{python3 length-dependent-fusion-check.py} in this
+directory. With integer arithmetic in the cyclotomic ring the script
+checks \eqref{eq:s3-fuse} on every pair of flags and horizontal matrix
+unit, factoring out the common trailing $E_{tu}$. It also checks
+the one-site periodic operator, \eqref{eq:s3-norm}, the channel
+probabilities, the swap witness and the coefficient determinant
+for $1\le r\le8$.
+The arguments for arbitrary lengths above are analytic.
+
+\section{Sharp dimensions with entanglement on a proper interval}
+\label{sec:fusion-sharp}
+
+This section gives an analytic proof. We use the ordinary periodic
+trace, the two channels of \cite[Def.~4.1]{CPSV} on every insertion,
+and positive nonzero periodic operators $S_n$ at all positive lengths. Write
+$d,D$ for the physical
+and virtual dimensions. Impose the convention following the canonical
+form in \cite[Sec.~2.3]{CPSV} in both directions. The tensor itself
+is in horizontal canonical form, allowing a zero complement. The horizontal
+weights have modulus at most one with maximum one. In the vertical
+decomposition of \cite[Prop.~4.13]{CPSV} the positive weights have
+maximum one. We count the active normal tensors in this decomposition,
+identifying equivalent copies as in a basis of normal tensors (BNT).
+We assume the product law of \cite[Thm.~4.14(ii)]{CPSV}.
+The physical test is entanglement of the ordered two-site marginal
+$\omega_2$ of a ring with at least three sites. This condition excludes
+entanglement visible only on the full ring.
+
+\begin{theorem}\label{thm:fusion-sharp}
+If $\omega_2$ is entangled and some vertical structure coefficient varies
+with the positive height $L$, then
+\[
+           d\ge5,\qquad D\ge4,\qquad D=4\ \Longrightarrow\ d\ge10 .
+\]
+Both $(d,D)=(5,5)$ and $(10,4)$ are attained even with at least
+two distinct positive entries in one $\chi$.
+At $d=5$, up to a physical unitary, the entire unnormalized family is
+\begin{equation}\label{eq:sharp-dimer}
+ S_n=|v^{\otimes n}\rangle\langle v^{\otimes n}|
+       \ \oplus\ b\bigotimes_{i=1}^n\sigma_{R_i L_{i+1}},
+ \qquad
+ \mathcal H=\mathbb Cv\oplus(L_0\otimes R_0).
+\end{equation}
+Here the direct sum is extended by zero on all other sectors, $v$ is
+a unit vector, $L_i,R_i$ are copies of $L_0,R_0$, both of dimension two,
+$\sigma$ is a mixed entangled state on $R_0\otimes L_0$, $b$ is a
+positive integer, and $D\ge1+4b$. At $(10,4)$ the decomposition
+holds with factors of dimension three, $b=1$, and operator Schmidt rank
+three for $\sigma$.
+In both cases a coefficient with two distinct positive roots occurs
+exactly when the positive eigenvalues of $\sigma$ are not all equal. Here roots
+refer to the entries of $\chi$ in the power sum $\Tr\chi^L$.
+\end{theorem}
+
+\subsection{Two consequences of the normalizations}
+
+For a square matrix $K$, the traces $\Tr K^n$ are sums of $z^n$ with
+positive integer multiplicities over distinct nonzero eigenvalues.
+If the traces are bounded on a tail, all $|z|\le1$. Indeed applying
+$\prod_{w\ne z}(\mathcal S-wI)$, with $\mathcal S$
+the forward shift and $w$ ranging over the other nonzero eigenvalues,
+isolates a nonzero multiple of $z^n$ and preserves boundedness. The same
+argument gives two useful facts. A constant
+tail is a nonnegative integer, and two power-trace sequences agreeing
+on a tail agree at every positive length.
+
+Write $M^{ij}$ for the horizontal letters, $E=\sum_i M^{ii}$, and
+$V_{pq}=((M^{ij})_{pq})_{ij}$ for the vertical letters. Trace
+preservation on all insertions gives $E^2=E$ by nondegeneracy of
+the trace pairing. Thus $Z=\Tr S_n=\Tr E>0$ is fixed.
+For $K=\sum_{ij} M^{ij}\otimes\overline{M^{ij}}$,
+\[
+ \Tr K^n=\Tr S_n^2\le Z^2 .
+\]
+A unit-modulus horizontal weight gives an eigenvalue one of $K$ on
+the corresponding diagonal transfer block. The Cesàro mean of
+$\Tr K^n$ is therefore at least one, by the power-trace observation.
+
+In the other direction let $O_L(V)$ have entries
+$\Tr(V_{p_1q_1}\cdots V_{p_Lq_L})$. Its Hilbert--Schmidt norm is
+bounded independently of $L$. Indeed for a normal block of size $s$
+the squared norm is the trace of the $L$-th power of its transfer
+matrix of size $s^2$ and spectral radius one, hence at most $s^2$.
+Sum the norm bounds over the copies with their weights raised to $L$.
+Contracting the same array in the two orders now gives
+\[
+  \Tr S_n^L=|\Tr O_L(V)^n|\le \|O_L(V)\|_2^n\qquad(n\ge2)
+\]
+by the Schatten norm inequalities. Letting $L$ grow proves
+$0\le S_n\le I$ for $n\ge2$.
+
+\subsection{The open chain and a pure component}
+
+We recall the needed construction from \cite[Steps 1--3]{MarkovGibbs}.
+Let $\mathcal M_k(X)$ be the length-$k$ closure with insertion $X$.
+Every proper interval has marginal $\omega_k=\mathcal M_k(E)/Z$ by
+idempotence of $E$. Contraction and expansion on any internal block
+act on these marginals by the insertion equations, as is seen by
+fixing all outside matrix indices. Thus the mutual information of
+two adjacent nonempty blocks in a proper interval equals that of
+$\omega_2$ by data processing in both directions. Subtracting two
+such identities gives zero conditional mutual information on three
+consecutive nonempty blocks of a proper interval. For $n\ge2$ the
+one-site marginals of $S_n/Z$ have the same support. A projection
+of zero expectation annihilates a positive matrix, so these states
+are supported on its tensor powers.
+
+The equality theorem of
+\href{https://arxiv.org/abs/quant-ph/0304007}{Hayden--Jozsa--Petz--Winter,
+Theorem 6} on $\omega_3$ splits the one-site support as
+$\bigoplus_a L_a\otimes R_a$. At the middle site the state is a
+direct sum of products between the part up to $L_a$ and the part
+starting with $R_a$. Expand the outside sites, or trace them away,
+to retain this same splitting at every site of every open chain.
+Consequently
+\begin{equation}\label{eq:sharp-open}
+ \omega_k=\bigoplus_{a_1,\ldots,a_k}
+   \pi_{a_1}\ell_{a_1}\otimes
+   \bigotimes_{i=1}^{k-1} B_{a_i a_{i+1}}\otimes r_{a_k}.
+\end{equation}
+Indeed the one-site blocks are $\pi_a\ell_a\otimes r_a$ with
+$\pi_a>0$ and faithful states $\ell_a,r_a$. The two splittings of
+$\omega_2$ factor off $\ell_a$ and $r_b$ in block $(a,b)$, leaving
+$\pi_a B_{ab}$ on $R_a\otimes L_b$. Splitting at the old last site
+when adding one site replaces $r_a$ by
+$\bigoplus_b B_{ab}\otimes r_b$, proving the formula.
+
+These formulas use the site order $L_a,R_a$ and the edge order
+$R_a,L_b$. The matrix $T_{ab}=\Tr B_{ab}$ is stochastic with $\pi T=\pi$.
+Every positive edge lies on a cycle. Otherwise the set reachable
+from its target would have positive stationary inflow and no outflow.
+Thus the communicating classes are isolated. Contracting the middle
+two sites of $\omega_4$ preserves both endpoint labels, so
+$\operatorname{diag}(\pi)T^3=\operatorname{diag}(\pi)T^2$.
+In particular $T^3=T^2$.
+
+On rings of length $n\ge3$ set
+\[
+ G_n=\bigoplus_{a_1,\ldots,a_n}
+         \bigotimes_{i=1}^n B_{a_i a_{i+1}},\qquad a_{n+1}=a_1 .
+\]
+Each edge marginal of $S_n/Z$ is $\omega_2$, so $S_n$ is supported
+on $G_n$. Indeed the support of $\omega_2$ in block $(a,b)$ is
+$L_a\otimes\operatorname{supp} B_{ab}\otimes R_b$ by faithfulness
+of the endpoint states. Each local forbidden projection thus
+annihilates $S_n$. In each label sector the edge
+support projections act on disjoint factors. We also have
+$G_n=\mathcal M_n(X_*)$ for a fixed insertion, by the exterior
+contraction of \cite[Step 3]{MarkovGibbs}. Here is a direct version.
+Factor the array $B_{ab}=\sum_s U_s(a)\otimes W_s(b)$ by a rank
+factorization in
+$(\bigoplus_a\mathcal B(R_a))\otimes(\bigoplus_b\mathcal B(L_b))$.
+The families of endpoint matrices
+\[
+ \widehat U_s=\bigoplus_a \pi_a\ell_a\otimes U_s(a),\qquad
+ \widehat W_t=\bigoplus_b W_t(b)\otimes r_b
+\]
+are each linearly independent. Apply a functional taking
+$\widehat U_s\otimes\widehat W_t$ to $\delta_{st}$ on the first
+and last sites of $\omega_{n+2}$. This closes the two exterior bonds
+to the missing edge in $G_n$. By the trace formula for $\omega_{n+2}$
+it inserts a fixed linear combination of $M^{ij}EM^{kl}/Z$.
+In particular expansion from three sites sends $(S_3,G_3)$ to
+$(S_n,G_n)$. Hence $S_n\le C G_n$ for one finite $C$, by the
+support inclusion at three sites.
+
+Put $U_{ab}=\Tr B_{ab}^2$. Then $U_{ab}\le T_{ab}^2$ and
+\[
+   \Tr S_n^2\le C^2\Tr G_n^2=C^2\Tr U^n .
+\]
+The inequality follows by eigenvalue monotonicity. The substochastic
+matrix $U$ has the same positive edges as $T$. If each class had
+a deficient row, every starting point would lose positive mass after
+a bounded number of steps by following a path to such a row. Some
+power would have maximum row sum less than one, contradicting the
+positive Cesàro mean above. Thus a class has all row sums one.
+Equality in $\sum_b U_{ab}\le\sum_b T_{ab}^2\le1$ forces every
+row there to be deterministic and its unique bond to be pure.
+The class is a cycle and $T^3=T^2$ makes it a single loop.
+
+Call any such label $v$. Its entire ring block has support the line
+spanned by the product of its pure bonds. Its unnormalized mass
+$Z\pi_v$ can be read from the one-site projection $P_v$. Indeed,
+as the label is isolated, the expectations of $P_v$ at one site
+and $P_v^{\otimes n}$ coincide. Thus
+\[
+ Z\pi_v=\Tr\left(\sum_{ij}(P_v)_{ji} M^{ij}\right)^n
+\]
+is a positive integer by the power-trace observation. Since $S_n\le I$, this
+integer equals one.
+By positivity of $I-S_n$, the line lies in the unit eigenspace.
+Thus no coherence between this line and the rest survives.
+This applies to every deterministic pure loop, including one whose
+bond is entangled.
+
+\subsection{The pure component splits off the tensor}
+
+Recall from Section~\ref{sec:covariance} that the horizontal letter
+span $\mathcal W$ equals $\mathcal W^2$ and its trace pairing is
+nondegenerate.
+
+In a physical basis adapted to the pure label $v$, a letter
+$M^{ij}$ with just one index in that label pairs to zero with
+every two-letter product, by the structure of $S_3$. Hence it
+vanishes. Likewise if $X,Y$ are letters wholly inside and wholly
+outside the label respectively, then both $XY$ and $YX$ pair
+to zero with every letter, so $XY=YX=0$. On an irreducible
+horizontal block the span of the ranges of the inside letters
+is invariant and is annihilated by the outside letters. Thus each
+block belongs entirely to one side. Repeat for every pure loop.
+
+After removing these loops the squared Hilbert--Schmidt norm of
+the remaining periodic operator decays exponentially, by compressing
+$S_n\le C G_n$ to the remaining sectors and applying the deficient
+row argument there. In particular all remaining horizontal weights
+have modulus strictly less than one, by the transfer power traces.
+So the presence of a separate pure component in the examples is
+forced by the two normalizations. If the original periodic trace
+already has $Z=1$, a single pure loop exhausts it.
+
+\subsection{Reading the vertical basis from a sum of dimers}
+
+We give a useful calculation that also handles horizontal
+multiplicities and unused subspaces. For a bipartite operator, its
+operator Schmidt rank is the minimum number of simple tensors in
+a linear expansion, equivalently the rank of the coefficient matrix
+in local operator bases.
+
+\begin{lemma}\label{lem:sharp-vertical}
+Suppose that on a tail of lengths $S_n$ is a sum on orthogonal
+site sectors $L_j\otimes R_j$ of products of identical bond states
+$\sigma_j$ around the ring, with positive integer multiplicities
+$b_j$. Write
+$\sigma_j=\sum_{s=1}^{q_j} A_{js}\otimes C_{js}$ on $R_j\otimes L_j$
+in a minimal expansion. Then $D\ge\sum_j b_j q_j$, and the same state
+formula holds at every positive length. If for each $j$ the matrices
+$C_{js}\otimes A_{jt}$ generate the full matrix algebra on its site
+sector, the vertical BNT has one label per sector. For some vertical
+weights $0<\mu_j\le1$ the only nonzero coefficients are
+\[
+               c_{jjj}^{(L)}=\mu_j^{-L}\Tr\sigma_j^L.
+\]
+Horizontal blocking by any positive number of sites preserves this
+formula. For pure bonds with faithful marginals the generation
+condition holds and $\mu_j=1$.
+\end{lemma}
+
+\begin{proof}
+Use a comparison tensor $N$ with horizontal blocks of sizes $q_j$
+and vertical letters $C_{js}\otimes A_{jt}$ in block $j$,
+extended by zero elsewhere. Contracting a horizontal edge inserts
+$\sigma_j$. Give the horizontal algebra
+$\mathcal A=\bigoplus_j M_{q_j}(\mathbb C)$ the functional
+$f(X)=\sum_j b_j\Tr X_j$. The horizontal letters span $\mathcal A$
+by independence of the two families in each minimal expansion.
+For every word $w$ in pairs of physical indices,
+$\Tr M_w=f(N_w)$, first for long words, then for all nonempty words
+by applying the power-trace observation to repetitions of $w$.
+
+The length-two identity and both nondegenerate pairings show that
+the assignment $N^{ij}\mapsto M^{ij}$ gives a linear isomorphism
+$\mathcal A\to\mathcal W$. Pairing products with letters and using
+the length-three identity shows it is multiplicative. Thus the
+images of the diagonal matrix units are pairwise annihilating
+idempotents, each in block $j$ of trace and rank $b_j$. This proves
+the dimension bound. Choosing bases using the matrix units exhibits
+$M$ up to horizontal similarity as $b_j$ copies of each $N_j$ and
+possibly a zero block.
+
+Write $V_j$ for the unscaled vertical letters restricted to sector
+$j$. Horizontal similarity makes an invertible change among the
+letters and conjugates the closed $O_L$ by the corresponding tensor
+power. Copies and zero blocks leave the linear span of physical
+letters unchanged. The generation assumption therefore gives the
+full direct sum of matrix algebras on the active sectors. The
+vertical irreducible summands are precisely these sectors. Indeed
+projection of any irreducible summand onto a displayed one is an
+intertwiner, and a nonzero such projection is an isomorphism.
+Different sectors cannot be equivalent even up to a scalar, since
+linear combinations of letters can isolate them. Consequently the
+positive-weight normalized BNT representatives are $V_j/\mu_j$
+up to similarity, with the scale fixed by transfer radius one.
+
+In a two-site product, mixed sectors vanish and equal sectors insert
+one internal $\sigma_j$, leaving $V_j$ on the outer factors. Closing
+vertically gives
+\[
+ O_L(V_i)O_L(V_j)=\delta_{ij}(\Tr\sigma_j^L) O_L(V_j).
+\]
+These operators are nonzero since
+$\Tr(O_L(V_j)^2)=b_j^L(\Tr\sigma_j^L)^2>0$ by contraction in the
+opposite order. Their disjoint multiplication and nonzero squares imply linear
+independence. Dividing the product by the normalization factors
+gives the claimed coefficients uniquely. In a horizontal block of $k$ sites one
+has $V_j$ on the outer factors times $\sigma_j^{\otimes(k-1)}$
+on the internal bonds. Diagonalizing that state adds positive
+multiplicity weights and zero blocks, leaving the same normalized
+representatives. For a pure bond with faithful marginals the Schmidt
+expansion of the vector gives all matrix units on both sides in
+the expansion of its projector. Also $O_L(V_j)$ is then a nonzero
+idempotent, of norm at least one. The normal-block estimate
+$\|O_L(V_j)\|_2\le(\dim L_j)(\dim R_j)\mu_j^L$ forces $\mu_j=1$.
+\end{proof}
+
+In particular the hypotheses of Theorem~\ref{thm:fusion-sharp}
+exclude a family consisting entirely of deterministic pure loops.
+The pure-component argument would give exactly such an orthogonal
+sum with multiplicities one, and all coefficients would be constant.
+
+\subsection{Entangled edges and the bond dimension}
+
+At least one $B_{ab}$ is entangled. Otherwise
+\eqref{eq:sharp-open} gives a separable decomposition of $\omega_2$.
+Fix such an edge and let $q$ be the operator Schmidt rank of $B_{ab}$. Since
+a pure loop exists and
+the family does not consist entirely of pure loops, there is a
+second communicating class besides the class of this edge. Then
+\begin{equation}\label{eq:sharp-D}
+                         D^2\ge q^2+1 .
+\end{equation}
+Indeed $G_n=\mathcal M_n(X_*)$ has operator Schmidt rank at most
+$D^2$ across two contiguous halves, by cutting the two virtual
+edges and absorbing the insertion on one side. Choose a positive
+path from $b$ to $a$, taking a full cycle if $a=b$. Repeat this
+list of sites twice with the edge $a\to b$ at both cuts. On the
+specified label block the rank is $q^2$, since the two crossing
+edges contribute independent tensor factors and internal bonds
+are nonzero local factors. A path in the other class contributes
+at least one more. To match the half lengths, take the other
+class to be a pure loop if available. If the chosen edge is
+itself a pure loop, choose a cycle in the other class and repeat
+the pure label to match its length. Take at least two sites per
+half. Keeping the two path alternatives on each half gives a
+block diagonal coefficient matrix in local operator bases, because
+the mixed alternatives have zero transition probability. Its rank
+is the sum of the two ranks.
+
+A positive operator of operator Schmidt rank at most two is separable
+by \href{https://arxiv.org/abs/1311.7275v1}{Cariello,
+Theorem~4.7}. For a short proof, restrict
+to the marginal supports and filter the first marginal to the
+identity by inverse square root congruence. The first-side slices,
+obtained by applying all linear functionals on the other side, now
+span the identity and at most one other Hermitian generator. They
+are simultaneously diagonalizable, giving a sum with positive
+diagonal blocks. Undoing the filter preserves separability.
+
+If one side is a qubit, operator Schmidt rank at most three also
+suffices by \href{https://arxiv.org/abs/1405.3634v1}{Cariello,
+Theorem~3.2}. Rank-one qubit support is trivial. With full qubit
+support there is a nonzero Hermitian matrix orthogonal to all
+qubit slices, necessarily indefinite by the faithful marginal.
+Diagonalizing it and rescaling the two basis directions makes the
+two diagonal blocks of the state equal. Filtering the common block
+to the identity on its support gives
+$\left(\begin{smallmatrix} I&C\\ C^*&I\end{smallmatrix}\right)$
+with $\|C\|\le1$ by positivity. By singular value decomposition $C$
+is the average of two unitaries, since each singular value is an
+average of two phases. For each unitary separately diagonalization
+on the second side gives a separable state up to scale. This proves
+the claim by convexity and undoing the filters.
+
+Thus $q\ge3$ and \eqref{eq:sharp-D} gives $D\ge4$. Furthermore
+$\dim R_a,\dim L_b\ge2$. Whether $a=b$ or $a\ne b$, the labels
+of this edge require at least four dimensions. The other class
+requires at least one more, proving $d\ge5$. At $d=5$ both edge
+factors must have dimension two, so $q=4$ and $D\ge5$. To settle
+the case $D=4$ and the equality cases we next sharpen the count
+when $a\ne b$.
+
+\subsection{Both endpoint algebras must fit at one site}
+
+We show why using separate sending and receiving labels cannot
+reduce the required physical dimension. Sandwich every slice of an
+outside site by $\omega_k^{-1/2}$ on the support of the intervening
+$k$ sites. More precisely, for an outside observable $X$ put
+\[
+ F_k(X)=\omega_k^{-1/2}\Tr_1[(X\otimes I)\omega_{k+1}]
+              \omega_k^{-1/2},\qquad
+ J_k(X)=\omega_k^{-1/2}\Tr_{k+1}[(I\otimes X)\omega_{k+1}]
+              \omega_k^{-1/2}.
+\]
+At $k=1$ these act on $L_a$ and $R_a$ respectively in each sector
+$a$. On a positive path $b,\ldots,a$ of $k$ sites, $F_k(X)$ acts
+by the same matrix as $F_1(X)$ on $L_b$ and $J_k(X)$ by the same
+matrix as $J_1(X)$ on $R_a$, with identities on the remaining
+supports. This follows from \eqref{eq:sharp-open} by cancelling
+the internal bonds on their supports.
+
+These two families, including all their joint products, are
+transported isomorphically between lengths $1$ and $k$. Indeed
+let $\Phi$ expand the middle site to $k$ and $\Psi$ contract it.
+These channels transport the marginals and the unfiltered slices
+both ways. Conjugate to unital maps on the supports. In the forward
+direction this gives
+\[
+ A(Y)=\omega_k^{-1/2}\Phi(\omega_1^{1/2}Y\omega_1^{1/2})
+             \omega_k^{-1/2},
+\]
+and we denote the reverse map by $B$. The restrictions are valid by
+order domination by the respective marginals. The maps preserve the
+faithful weighted traces and carry the displayed filtered slices
+both ways. For a slice $x$ at one site and $y=A(x)$, Schwarz gives
+\[
+       BA(x^*x)\ge B(y^*y)\ge x^*x.
+\]
+Equality holds by the faithful weighted trace. Faithfulness likewise
+gives $A(x^*x)=y^*y$, and the same applies to $xx^*$. Thus the
+maps multiply through their slices, by applying Schwarz to $x+tZ$
+for arbitrary complex $t$ and comparing the linear terms. This gives
+inverse $*$-isomorphisms on the generated algebras as in
+\cite[Step 4]{MarkovGibbs}.
+
+Consider the incoming algebra generated by $F_1$ on the left factors
+and the outgoing algebra generated by $J_1$ on the right factors.
+Filter $B_{ab}$ by $r_a^{-1/2}\otimes\ell_b^{-1/2}$ on both sides.
+Its slices on $R_a$ belong to the outgoing algebra
+restricted to $R_a$, and those on $L_b$ to the
+incoming algebra restricted to $L_b$. Indeed choose the outside
+observables in sector $b$ or $a$ respectively in the two-site
+formula, taking the identity on the outermost factor. The filters on the
+traced side only change the test
+functional.
+
+In the finite-dimensional matrix-algebra decompositions of these
+two algebras, the filtered bond is therefore a direct sum of
+matrices on pairs of irreducible factors, tensored with multiplicity
+identities. Some such matrix is entangled, else undoing the filters
+would give a separable bond. Let $p$ be the incoming and $s$ the
+outgoing irreducible size in that pair. Then $p,s\ge2$. If $q\le3$,
+then $p,s\ge3$ by the qubit argument, since filtering and local
+compression cannot increase operator Schmidt rank.
+
+Take the central projections onto the corresponding simple
+summands of the two generated algebras. Each restriction to a label
+retains a subset of the simple summands. Both projections may be
+restricted to the communicating class of $a,b$ since testing the
+outside class projection gives the class indicator in each family.
+On a positive path from $b$ to $a$ with at least two sites,
+their transported product is nonzero, since the two
+projections act on different endpoints there. By the isomorphism
+the product is nonzero at one site. In some sector $c$ of this
+class both summands thus act nontrivially. Any nonzero representation
+of a full matrix algebra contains its defining representation, so
+\begin{equation}\label{eq:sharp-common}
+                 \dim L_c\ge p,\qquad \dim R_c\ge s .
+\end{equation}
+
+\subsection{Equality cases}
+
+We finish the proof of Theorem~\ref{thm:fusion-sharp}.
+By \eqref{eq:sharp-common}, one sector has dimension at least
+four, and the other class requires at least one more dimension.
+If $D=4$, then \eqref{eq:sharp-D} gives $q\le3$, so the bound
+increases to nine plus one. At $d=5$ or $(d,D)=(10,4)$ equality exhausts the site
+space. There are precisely two isolated labels, one with equal
+factors of dimension two or three, the other a one-dimensional
+vacuum. The latter is a pure loop. Write $\sigma$ for the former
+bond. It is entangled and must be mixed, since the all-pure case
+was excluded. The incoming and outgoing algebras on this sector
+are full matrix algebras by equality in \eqref{eq:sharp-common}.
+
+On this sector the expansion channel inserts $\sigma$ between
+the two outer factors for every input matrix. To see this, the
+sector projection and both full factor algebras are generated by
+the filtered slices. The isomorphism for $k=2$ therefore acts on
+the sector by
+$X\otimes Y\mapsto X\otimes I_{\operatorname{supp}\sigma}\otimes Y$,
+as it does on the generators. Undoing the filters uses
+$\pi\ell\otimes r$ and $\pi\ell\otimes\sigma\otimes r$ on the
+respective sectors, proving the assertion.
+
+For $n\ge4$ expand one site of $S_{n-1}$. There is no vacuum coherence.
+Applying the same filter calculation to the vacuum projection
+shows that it expands into the two-site vacuum. In the other sector
+the new internal bond is an independent factor $\sigma$. By cyclicity this holds on
+every edge. Since these are disjoint pairs of factors, successively
+tracing them out gives precisely \eqref{eq:sharp-dimer}, with
+$b=Z-1>0$ an integer.
+
+To apply Lemma~\ref{lem:sharp-vertical}, note that the span of the
+matrices $C_s\otimes A_t$ contains $\ell\otimes r$ and the two
+families $C_s\otimes r$ and $\ell\otimes A_t$, since $\ell,r$
+are the marginals of $\sigma$. The inverse square root of the
+first matrix belongs to the algebra by interpolation. Sandwiching
+the other two families gives the filtered slices that generate
+both full factor algebras. Thus the lemma applies, including at
+lengths one and two. In dimension five the qubit argument gives
+$q=4$, and at $(10,4)$ we have $q=3$. The lemma gives the stated
+multiplicity bounds. Its coefficient formula and uniqueness of
+power sums prove the claim about distinct positive roots.
+
+\subsection{Attaining the smaller bond dimension}
+
+The qubit dimer with vacuum above attains $(5,5)$, with positive
+bond eigenvalues $25/32$ and $7/32$. For $(10,4)$
+use the same vacuum construction with a qutrit bond. Entangled
+qutrit states of operator Schmidt rank three are known from
+\href{https://arxiv.org/abs/1405.3634v1}{Cariello, Proposition 5.2}.
+We use a variant with a different diagonal and factored spectra.
+Set
+\[
+ A=\operatorname{diag}(1,-1,0),\qquad
+ B=i\begin{pmatrix}0&1&1\\-1&0&1\\-1&-1&0\end{pmatrix},\qquad
+ H=A\otimes A+B\otimes B,\qquad
+ \sigma=\frac{24 I+7H}{216}.
+\]
+Direct determinant expansion gives, with $\Gamma$ the second
+partial transpose,
+\begin{align*}
+ \det(tI-H)&=t^3(t^2-8)(t^2-4t+2)(t^2+4t+2),\\
+ \det(tI-H^\Gamma)&=t^3(t^2-12)(t^2-2t-2)(t^2+2t-2).
+\end{align*}
+Since $2+\sqrt2<24/7<\sqrt{12}$, this trace-one matrix is positive
+definite with a negative partial transpose. In particular it is
+entangled, and its operator Schmidt rank is three by independence
+of $I,A,B$.
+
+Take $(h_0,h_1,h_2)=(\sqrt{24}I,\sqrt7 A,\sqrt7 B)/\sqrt{216}$
+and put $V_{st}=h_s\otimes h_t$ on the dimer sector. Add one virtual
+vacuum index with letter $|v\rangle\langle v|$ on its diagonal
+and all mixed letters zero. Each contracted edge inserts
+$\sum_s h_s\otimes h_s=\sigma$. The two-site closure in the
+dimer sector is the one-site closure with this independent bond
+inserted, for arbitrary boundary matrices. Read the sector and
+insert or trace out that bond, copying or contracting the vacuum
+in its sector. On unused two-site outcomes prepare a fixed state.
+These operations give completely positive trace-preserving maps
+on the entire input spaces. The proper marginal is entangled
+since projecting onto the dimer sector and tracing the outer
+factors recovers a positive multiple of $\sigma$.
+
+The dimer's horizontal letters span $M_3(\mathbb C)$ by independence.
+Its transfer power traces are $(\Tr\sigma^2)^n$ by the closed
+product formula, hence its horizontal weight is
+$\sqrt{\Tr\sigma^2}<1$ and its normalized block is normal.
+Vertically the letters include a multiple of the identity and
+generate $M_9(\mathbb C)$, since the spectral projections of $A$
+and the off-diagonal entries of $B$ generate all matrix units.
+Words of a common length therefore span $M_9(\mathbb C)$ by
+padding with identities, giving primitivity. The vertical transfer
+is $F\otimes F$ with $F(X)=\sum_s h_s X h_s^*$. Since the $h_s$
+are Hermitian, the matrix of $F$ in row vectorization is
+$\sum_s h_s\otimes\overline{h_s}=\sigma^\Gamma$. Thus the positive
+vertical weight is
+\[
+                    \mu=\operatorname{spr}(F)
+                       =\frac{24+7\sqrt{12}}{216}<1 .
+\]
+The vacuum supplies weight one in each direction. By the direct
+product calculation the only nonzero coefficients are $1$ on
+the vacuum and $\mu^{-L}\Tr\sigma^L$ on the dimer. The latter has
+several distinct positive roots, and at height one its value $1/\mu$
+gives the required idempotent equation with mass $\mu$. As exact
+checks, $\Tr\sigma^2=893/5832$, $\Tr\sigma^3=461/17496$, and
+the negativity $(\|\omega_2^\Gamma\|_1-1)/2$ is
+$(7\sqrt{12}-24)/432$. Indeed $\sigma^\Gamma$ has just one negative
+eigenvalue and the dimer has probability one half.
+
+Horizontal blocking leaves these roots unchanged. Restriction
+to positive multiples of the height raises them to the same
+positive integer power. Multiplying the block by a fixed nonzero
+scalar scales all roots together. At least two distinct nonzero
+roots remain, so uniqueness of power sums rules out a constant
+coefficient after any of these operations.
+
+The two dimension bounds concern proper local entanglement under
+the stated global weight convention. Dropping the unit horizontal
+weight already allows the mixed qubit dimer alone, without a
+vacuum.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{CPSV} J.~I.~Cirac, D.~P\'erez-Garc\'ia, N.~Schuch and F.~Verstraete,
+\emph{Matrix product density operators: Renormalization fixed points and
+boundary theories}, Ann. Phys. \textbf{378} (2017), 100--149,
+\href{https://arxiv.org/abs/1606.00608v4}{arXiv:1606.00608v4}.
+See also the source file \path{Papers/1606.00608/MPDO-22-12-17-2.tex},
+lines 232--246, 645--660 and 943--997.
+\bibitem{MarkovGibbs} TNLean,
+\emph{Commuting Gibbs weights for exact MPDO fixed points},
+\path{docs/new-results/exact-mpdo-rfp-markov-gibbs.tex},
+\href{https://github.com/LionSR/TNLean/pull/11670}{\#11670}.
+\bibitem{Kato} K.~Kato,
+\emph{Exact renormalization group flow for matrix product density operators},
+\href{https://arxiv.org/abs/2410.22696v1}{arXiv:2410.22696v1}.
+\bibitem{Liu} Y.~Liu, A.~Ruiz-de-Alarc\'on, G.~Styliaris, X.-Q.~Sun,
+D.~P\'erez-Garc\'ia and J.~I.~Cirac,
+\emph{Parent Lindbladians for matrix product density operators},
+\href{https://arxiv.org/abs/2501.10552v2}{arXiv:2501.10552v2}.
+\end{thebibliography}
+\end{document}
