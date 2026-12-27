@@ -4301,6 +4301,42 @@ boundary orientations](new-results/mpo-two-sided-zippers.md).
   a common finite range for regular representatives. Neither result
   supplies strict zipper (V.7) or a map on arbitrary boundary matrices.
 
+### `MPOTensor.ZipperPair.Complete` and `MPOTensor.ZipperPair.Relift`
+
+- `Integrality/ZipperOverlap.lean` expresses completeness as
+  (V.3) of Inamura, arXiv:2602.12053v3, with outside words of length
+  at least the common range. `MPOTensor.ZipperPair.comparison_inverse`
+  gives inverse comparisons with just one spectator of that range.
+- `Integrality/ZipperLift.lean` keeps the supported maps and the
+  transported forms fixed. A lift is complete and has orthogonal
+  distinct slots. Its overlaps without the spectator can change.
+
+### `MPOTensor.cutDefect` and `MPOTensor.HasProbeRank`
+
+- `Integrality/CutDefect.lean` counts the maximum number of states
+  in a common zero direct summand of length-$k$ words.
+  `MPOTensor.ZipperPair.exists_relift_iff_rank_le` gives the exact
+  joint rank bound for the change in bare comparison.
+- `Integrality/ProbeRank.lean` tests whether the empty-word pairing on
+  the common left and right kernels has rank at least $n$.
+  `MPOTensor.exists_relift_iff_hasProbeRank` in
+  `Integrality/Intervention.lean` applies the test to physical matrix
+  elements with two marks between separately injective MPO layers.
+  The unmarked product alone does not determine the count.
+  See [the proof and example](new-results/mpo-zipper-overlaps.md).
+
+### `MPOTensor.separatedTable` and `MPOTensor.fullTable`
+
+- `MPOTensor.separatedTable_eq_iff` determines every two-mark response
+  from ring lengths two and three for separately injective layers.
+  `MPOTensor.ThreeMarks.two_marks` and `MPOTensor.ThreeMarks.three_marks`
+  show that one more Hermitian operation can distinguish such pairs.
+- `MPOTensor.full_tables_iff_all_insertions` in
+  `Integrality/MarkedLayers.lean` uses fully marked rings at the same
+  lengths. For injective positive-bond pairs this determines all
+  between-layer operations. The separate bond gauges and reciprocal
+  scalar freedom are given by `MPOTensor.gauges_of_full_tables`.
+
 ## Arbitrary-boundary MPO algebras and actions
 
 ### `FibonacciCompression.PairStack.OffPathDual`

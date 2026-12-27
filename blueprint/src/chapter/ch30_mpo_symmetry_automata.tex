@@ -879,3 +879,234 @@ site already suffices in the broken zipper identities.
     with $w$ in place of $p$. Thus the same averaging argument gives the
     result for the irreducible representatives of Lemma~\ref{lem:mpoqca_regular}.
 \end{proof}
+
+\section{Comparing zippers at a cut}
+\label{sec:mpoqca_overlap}
+
+Leave one ordinary site between the two maps, or join them directly.
+The first comparison is invertible. The second can vanish even for a
+single identity channel.
+
+\begin{definition}[Complete families and lifts]
+    \label{def:mpoqca_lift}
+    \lean{MPOTensor.ZipperPair.Complete,MPOTensor.ZipperPair.Agree,
+        MPOTensor.ZipperPair.Relift,MPOTensor.ZipperPair.bareComparison}
+    \leanok
+    \uses{thm:mpoqca_zippers}
+    A complete family at range $k$ satisfies
+    (\ref{eq:mpoqca_broken}) and (\ref{eq:mpoqca_two_sided}) with
+    the indicated positive definite target fixed points. In the last
+    line of (\ref{eq:mpoqca_broken}) only the outside word must have
+    length at least $k$, namely $u$ for the right map and $v$ for the left.
+    A lift is another such choice preserving the forms and all
+    $L_iW_u,W_uR_i$ for $|u|\ge k$, with $L_iR_j=0$ for $i\ne j$.
+    For families $P,Q$ on the same tensor $W$ with the same input forms,
+    the bare comparison has blocks $L^P_iR^Q_j$.
+\end{definition}
+
+\begin{lemma}[Comparison through a physical word]
+    \label{lem:mpoqca_comparison}
+    \lean{MPOTensor.ZipperPair.overlap,MPOTensor.ZipperPair.comparison,
+        MPOTensor.ZipperPair.overlap_intertwines,MPOTensor.ZipperPair.mixed_word,
+        MPOTensor.ZipperPair.overlap_unique,MPOTensor.ZipperPair.comparison_mul,
+        MPOTensor.ZipperPair.comparison_inverse,MPOTensor.ZipperPair.left_change,
+        MPOTensor.ZipperPair.right_change,MPOTensor.ZipperPair.overlap_zero_of_separated,
+        MPOTensor.ZipperPair.overlap_scalar}
+    \leanok
+    \uses{def:mpoqca_lift}
+    For complete families $P,Q$ at range $k$ there is a unique matrix
+    $H(P,Q)$ between the sums of their target spaces satisfying, for $|u|=k$,
+    \begin{align}
+        L^P_i W_u R^Q_j=C^P_{i,u}H_{ij}=H_{ij}C^Q_{j,u}.
+        \label{eq:mpoqca_comparison}
+    \end{align}
+    Its blocks intertwine every letter. At all lengths $|u|\ge k$
+    the left and right maps transform by the same matrix,
+    \begin{align}
+        L^P W_u&=H(P,Q)L^Q W_u,&
+        W_uR^Q&=W_uR^P H(P,Q).
+        \label{eq:mpoqca_change}
+    \end{align}
+    Moreover $H(P,Q)H(Q,S)=H(P,S)$ and $H(P,P)=\Id$.
+    For pairwise inequivalent normal sectors the comparison acts
+    only on multiplicity spaces.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:mpoqca_lift}
+    The two fixed points give $\sum a_uC_u=\sum C_u b_u=\Id$ at
+    length $k$. For each occurrence set
+    \begin{align}
+        L^\circ&=\sum a_u L W_u,&
+        R^\circ&=\sum W_uR b_u.
+        \label{eq:mpoqca_restrict}
+    \end{align}
+    The broken equations preserve $LW_v,W_vR$ for $|v|\ge k$.
+    Therefore $L^{P,\circ}_iR^{Q,\circ}_j$ satisfies
+    (\ref{eq:mpoqca_comparison}). Moving a letter in this product
+    gives the intertwining relation. The left resolution gives uniqueness.
+    Completeness between the two sums in (\ref{eq:mpoqca_restrict})
+    gives composition and both expansions. The self-comparison is
+    idempotent with identity diagonal blocks. Its complementary
+    idempotent has trace zero. Apply Schur's lemma for normal sectors.
+\end{proof}
+
+\begin{theorem}[Exact freedom at the exposed cut]
+    \label{thm:mpoqca_cut}
+    \lean{MPOTensor.wordImages,MPOTensor.wordKernels,MPOTensor.cutDefect,
+        MPOTensor.le_cutDefect_iff_zero_block,MPOTensor.cutDefect_factorization,
+        MPOTensor.ZipperPair.exists_relift_iff_rank_le,MPOTensor.ZipperPair.exists_singular_iff,
+        MPOTensor.ZipperPair.bareComparison_eq,MPOTensor.ZipperPair.overlap_defect,
+        MPOTensor.ZipperPair.restricted_word,MPOTensor.IsZipperEnd.congr,
+        MPOTensor.ZipperPair.add_left,MPOTensor.ZipperPair.add_right}
+    \leanok
+    \uses{def:mpoqca_lift,lem:mpoqca_comparison}
+    For the length-$k$ words of $W$ let $\mathcal R$ be the sum of
+    their images and $\mathcal K$ their common kernel. Put
+    \begin{align}
+        \delta_k&=\dim\mathcal K-\dim(\mathcal K\cap\mathcal R).
+        \label{eq:mpoqca_defect}
+    \end{align}
+    This is the largest size of a simultaneous zero direct summand
+    of those words. Over independent lifts of $P,Q$ the possible
+    bare comparisons are exactly $H(P,Q)+E$ with
+    $\operatorname{rank}E\le\delta_k$. If the target sum is nonzero,
+    two lifts of $P$ can have singular bare comparison precisely
+    when $\delta_k>0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:mpoqca_lift,lem:mpoqca_comparison}
+    A complement of $\mathcal K\cap\mathcal R$ in $\mathcal K$ splits
+    off along a subspace containing $\mathcal R$. Every zero summand
+    lies in $\mathcal K$ and misses $\mathcal R$. The error
+    $(L-L^\circ)(R-R^\circ)$ factors through this complement.
+    Conversely factor $E=MN$ through it. Use
+    $(L^\circ+M,R^\circ)$ in $P$ and $(L^\circ,R^\circ+N)$ in $Q$.
+    The added maps vanish against the opposite restricted map and
+    preserve all contractions in (\ref{eq:mpoqca_two_sided}).
+\end{proof}
+
+\begin{corollary}[Two local insertions measure the defect]
+    \label{cor:mpoqca_probe}
+    \lean{MPOTensor.HasProbeRank,MPOTensor.probeTable,MPOTensor.interventionTable,
+        MPOTensor.rank_probeTable_nil,MPOTensor.hasProbeRank_iff,
+        MPOTensor.rank_interventionTable_nil,MPOTensor.hasProbeRank_interventionTable_iff,
+        MPOTensor.exists_relift_iff_hasProbeRank}
+    \leanok
+    \uses{thm:mpoqca_cut}
+    Suppose the two layers $A,B$ are separately injective with
+    product bond dimension $D$. At a marked site $p=((i,a),(b,j))$
+    take output $i$, input $j$, and insert the matrix unit $E_{ab}$
+    between the layers. Write $T_w(p,q)$ for the periodic matrix
+    element with marks $p,q$ at the ends of the ordinary word $w$.
+    Then $T_\emptyset$ has rank $D^2$. Its restriction to the
+    common left and right kernels of all length-$k$ tables has rank
+    $D\delta_k$. Neither rank formula requires any zippers.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpoqca_cut}
+    The marks $P_p=A^{ia}\otimes B^{bj}$ span all matrices, and
+    $T_w(p,q)=\tr(P_p W_w P_q)$. Nondegeneracy of trace gives the
+    first rank and identifies the two kernels with $MW_w=W_w N=0$
+    up to redundancy. In $\tr(MN)$ each row of $M$ pairs with
+    the corresponding column of $N$ through
+    $\mathcal K/(\mathcal K\cap\mathcal R)$. These $D$ pairings
+    of rank $\delta_k$ are independent.
+\end{proof}
+
+\begin{example}[Swapping neighbouring registers]
+    \label{exm:mpoqca_swap_cut}
+    \lean{MPOTensor.RegisterSwap.tensor,MPOTensor.RegisterSwap.injective,
+        MPOTensor.RegisterSwap.topological,MPOTensor.RegisterSwap.involution,
+        MPOTensor.RegisterSwap.defect,MPOTensor.RegisterSwap.arbitrary_overlap,
+        MPOTensor.RegisterSwap.shift_defect,MPOTensor.RegisterSwap.same_product,
+        MPOTensor.RegisterSwap.one_site_probe,MPOTensor.RegisterSwap.detectable}
+    \leanok
+    \uses{thm:mpoqca_zippers,thm:mpoqca_cut,cor:mpoqca_probe}
+    Each site holds two qubits. Exchange the second qubit with the
+    first qubit of the next site. This injective involution has
+    letters $|ij\rangle\langle lk|$ for output $(i,k)$ and input
+    $(j,l)$. In its square the bond coordinate $(00,11)$ has zero
+    row and column at every letter. Two lifts of the identity channel
+    can therefore have any scalar overlap. A shift followed by its
+    inverse gives the same periodic product, but its images span
+    the bond. On the basis vector $|00,10,00\rangle$, inserting
+    Pauli $Z$ between the layers on the first qubit of site zero
+    gives diagonal entry $+1$ for the exchanges and $-1$ for the shifts.
+\end{example}
+
+\begin{lemma}[Reconstruction of separated marks]
+    \label{lem:mpoqca_separated_marks}
+    \lean{MPOTensor.ProbeIndex,MPOTensor.separatedTable,MPOTensor.separatedTable_apply,
+        MPOTensor.exists_inner_inverse,MPOTensor.intervention_append,
+        MPOTensor.separated_eq,MPOTensor.separatedTable_eq_iff}
+    \leanok
+    \uses{cor:mpoqca_probe}
+    For two separately injective layers write $C=T_\emptyset$
+    and choose any $G$ with $CGC=C$. For words $u,v$ on the two
+    arcs between the marks,
+    \begin{align}
+        T_{uv}&=T_u G T_v,&
+        \tr(P_p W_u P_q W_v)&=(T_u G T_v^{\mathsf T})_{pq}.
+        \label{eq:mpoqca_separated_marks}
+    \end{align}
+    Thus equality of all responses with two marks is equivalent to
+    equality on the two- and three-site rings alone.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{cor:mpoqca_probe}
+    Invert $C$ on a complement of its kernel and extend linearly.
+    Expand $M,N$ in the marks. By $CGC=C$, contracting
+    $(\tr M P_i)_i$ with $(\tr P_j N)_j$ through $G$ gives
+    $\tr MN$. Take $M=P_pW_u$ and either $N=W_vP_q$ or $N=P_qW_v$.
+\end{proof}
+
+\begin{example}[A third mark detects the order]
+    \label{exm:mpoqca_three_marks}
+    \lean{MPOTensor.ThreeMarks.upper,MPOTensor.ThreeMarks.other,
+        MPOTensor.ThreeMarks.lower,MPOTensor.ThreeMarks.injective,
+        MPOTensor.ThreeMarks.same_stack,MPOTensor.ThreeMarks.two_marks,
+        MPOTensor.ThreeMarks.exchange,MPOTensor.ThreeMarks.hermitian,
+        MPOTensor.ThreeMarks.three_marks}
+    \leanok
+    \uses{lem:mpoqca_separated_marks}
+    On a three-state site the lower layer projects onto $0$.
+    The upper layer has nonzero letters $A^{00}=\Id_2$,
+    $A^{01}=E_{01}$, $A^{11}=E_{10}$ and $A^{21}=E_{00}$.
+    Transposing its bond matrices preserves all two-mark tables
+    because all ordinary letters are scalar. Insert $E_{10}+E_{01}$
+    between the layers at each site of a three-site ring. The entry
+    from $000$ to $012$ changes from one to zero.
+\end{example}
+
+\begin{corollary}[Reconstruction of the two layers]
+    \label{cor:mpoqca_marked_layers}
+    \lean{MPOTensor.fullTable,MPOTensor.fullTable_apply,
+        MPOTensor.gauges_of_full_tables,MPOTensor.full_tables_iff_all_insertions}
+    \leanok
+    \uses{def:mpo_family,def:gauge_equiv}
+    For two pairs of separately injective layers of positive bond dimension
+    suppose the responses agree with all sites marked on both the two-
+    and three-site rings. Then the upper tensors agree up to a bond gauge
+    and a nonzero scalar, and the lower tensors up to another bond gauge
+    and the reciprocal scalar. Equivalently they agree in every physical
+    contraction $A_n H B_n$ for every $n>0$ and every operator $H$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpv_ne_zero_blk_injective,thm:spt_finite_two_site_trace_quotient,
+        thm:spt_finite_ring_reconstruction}
+    Fully marked responses form the outer product of two nonzero
+    periodic vectors. The factors are thus proportional with
+    reciprocal constants. Apply Lemma~\ref{thm:spt_finite_ring_reconstruction}
+    to each layer. In every contraction the powers of the two
+    scalars cancel. For the converse take matrix units for $H$.
+\end{proof}

@@ -964,6 +964,7 @@ public import TNLean.MPS.Examples.Shift.SwapAncillaCompatibility
 public import TNLean.MPS.Examples.Shift.SwapBlockedSymmetryTransport
 public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import TNLean.MPS.Examples.Shift.SwapZipper
 public import TNLean.MPS.Examples.Spin
 public import TNLean.MPS.Examples.Spin.HeisenbergFrustration
 public import TNLean.MPS.Examples.Spin.SpinHalf
@@ -971,6 +972,7 @@ public import TNLean.MPS.Examples.Spin.SpinOne
 public import TNLean.MPS.Examples.Spin.SpinOperator
 public import TNLean.MPS.Examples.StringOrderScalarPhase
 public import TNLean.MPS.Examples.SymmetricQubitCutRank
+public import TNLean.MPS.Examples.ThreeMarks
 public import TNLean.MPS.Examples.TunableCorrelation
 public import TNLean.MPS.Examples.WeakHopf
 public import TNLean.MPS.Examples.WeakHopf.BellPairWeakHopf
@@ -2202,15 +2204,19 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.BoundaryVector
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.CutDefect
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FusionZippers
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Homogeneity
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Intertwiner
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Intervention
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.LeftCanonicalGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Localization
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.LocalizedEnds
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.LocalizedSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.MarkedLayers
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.NormBound
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.OpenRank
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ProbeRank
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.QCAFusion
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.RegularTensor
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.StationaryCut
@@ -2222,6 +2228,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TwoSidedZipper
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.WeakIntegrality
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Zigzag
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ZigzagProduct
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ZipperLift
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ZipperOverlap
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointBoundaryFactors
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
