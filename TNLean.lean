@@ -95,6 +95,8 @@ public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiObstruction
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
 public import TNLean.MPS.AreaLaw.FilteredWires.AreaLaw
 public import TNLean.MPS.AreaLaw.FilteredWires.CanonicalCut
+public import TNLean.MPS.AreaLaw.FilteredWires.CellConstruction
+public import TNLean.MPS.AreaLaw.FilteredWires.CellProduct
 public import TNLean.MPS.AreaLaw.FilteredWires.Circuit
 public import TNLean.MPS.AreaLaw.FilteredWires.Comparison
 public import TNLean.MPS.AreaLaw.FilteredWires.Defect
@@ -113,7 +115,11 @@ public import TNLean.MPS.AreaLaw.FilteredWires.Moment
 public import TNLean.MPS.AreaLaw.FilteredWires.Motzkin
 public import TNLean.MPS.AreaLaw.FilteredWires.Normalization
 public import TNLean.MPS.AreaLaw.FilteredWires.OpenGap
+public import TNLean.MPS.AreaLaw.FilteredWires.OutputGap
+public import TNLean.MPS.AreaLaw.FilteredWires.ParentCircuit
 public import TNLean.MPS.AreaLaw.FilteredWires.ParentGap
+public import TNLean.MPS.AreaLaw.FilteredWires.ParentLocality
+public import TNLean.MPS.AreaLaw.FilteredWires.ParentScale
 public import TNLean.MPS.AreaLaw.FilteredWires.Partition
 public import TNLean.MPS.AreaLaw.FilteredWires.Path
 public import TNLean.MPS.AreaLaw.FilteredWires.PhysicalSweep

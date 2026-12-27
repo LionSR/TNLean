@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.FilteredWires.FilteredArray
-public import TNLean.MPS.AreaLaw.FilteredWires.GateEvents
+public import TNLean.MPS.AreaLaw.FilteredWires.CellConstruction
 
 /-!
 # Surface law in the physical gate norm
@@ -78,7 +78,8 @@ theorem crossing_cost (hq : 1 ≤ q) {R k : ℕ}
 neighbour counts and crossing budget, choose a length and a strictly positive
 gate threshold *before* choosing the size or the gates. The `Presentation`
 records the matrix-unit indices and their collection into ordered cells.
-`Tiling` checks the cell rules on each individual wire. The gate norm
+`Tiling` checks the cell rules on each individual wire. Use
+`Presentation.cell` for the canonical product of site factors. The gate norm
 hypothesis is the operator norm on the gate support. -/
 theorem exists_wire_law (hq : 2 ≤ q) (hg : 0 < g) (hg1 : g ≤ 1) (M k : ℕ)
     (gates : ℕ → ℕ) :
