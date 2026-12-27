@@ -9,6 +9,11 @@ coefficient space, and tests which local operations survive fusion. The
 recognition criterion. The [verification list](#verification) states exactly
 which results Lean checks.
 
+For the converse to Wang's Theorem 1 see [the exchange equations](which-solvable-tensors-come-from-bialgebras.md).
+The empty sides give a bialgebra and recover the smallest auxiliary
+solution. For his eventual-period conjecture see
+[the two-step argument](two-steps-to-the-ribbon-twist.md).
+
 
 ## Which notion of equivalence?
 
@@ -207,7 +212,8 @@ single layer gives the map $y_I\mapsto g_I$. On spanning families this is
 the unique word-preserving surjection, and it intertwines the actions.
 Also $z_{IK}=z_I z_K$ by splitting the intermediate string. Consequently
 $G$ is an algebra under componentwise multiplication and its action
-preserves multiplication. In particular it works at further cuts.
+preserves multiplication. One may therefore join separately retained pieces. A joined
+coefficient need not recover independent labels at a discarded cut.
 
 The direction of the action matters. The rule $\alpha$ is a left
 $B$-coaction without a counit requirement. Contracting its first leg
@@ -888,17 +894,18 @@ reversible model.
 
 ## Verification
 
-The eight Lean modules live in
+The ten Lean modules live in
 [`TNLean/MPS/Operator/Boundary`](../../TNLean/MPS/Operator/Boundary).
 Run these from the repository root with the pinned toolchain and
-dependencies. The four targets import the other four modules.
+dependencies. The five targets import the other five modules.
 
 ```bash
 scripts/lake_build_locked.sh -- lake build \
   TNLean.MPS.Operator.Boundary.BoundaryResiduals \
   TNLean.MPS.Operator.Boundary.RectangleIntervention \
   TNLean.MPS.Operator.Boundary.DoublePeriod \
-  TNLean.MPS.Operator.Boundary.TwistOrder
+  TNLean.MPS.Operator.Boundary.TwistOrder \
+  TNLean.MPS.Operator.Boundary.ExchangeReduction
 scripts/check_policies.sh
 python3 scripts/blueprint_decls.py
 python3 docs/new-results/check-open-rectangles.py
@@ -916,6 +923,8 @@ In the namespace `MPOTensor.Rectangle` the principal declarations are
 | `RectangleIntervention` | `IsStackCoproduct.inserted_mem_range_iff` and `IsStackCoproduct.all_insertions_iff` for any fixed positive length and a two-sided stack unit |
 | `RectangleAction` | `IsStackCoproduct.exists_minimal_action`, `IsWordAction.coassoc`, `IsWordAction.exists_quotient`, `IsWordAction.intertwines` |
 | `BoundaryResiduals` | `map_response_eq_cutSpace`, `exists_equiv_cutSpace`, `readsContexts_iff`, `exists_segmentAction`, `ReadsContexts.existsUnique_quotient`, `ReadsContexts.finrank_le` |
+| `RectangleBialgebra` | `Unital.modelBialgebra`, `Unital.comul_word`, `Unital.readout_letter` |
+| `ExchangeReduction` | `Exchange.regular`, `Exchange.exists_exchange_iff`, `Exchange.regular_of_minimal`, `Exchange.jordan_not_regular` |
 
 `BoundaryPairing` proves the underlying linear extension and tensor
 separation statements in `MPOTensor`. The [period note](two-steps-to-the-ribbon-twist.md)

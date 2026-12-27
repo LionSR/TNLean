@@ -81,11 +81,12 @@ def boundary {j : ℕ} (y : Edge D j) : Dual ℂ (imageAlgebra M) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem step_entry (i l : ℕ) (σ τ : Fin (i + 1) → Fin d)
+/-- Appending one layer contracts one intermediate physical configuration. -/
+theorem stack_entry_succ (i l : ℕ) (σ τ : Fin i → Fin d)
     (a b : Fin (D ^ l)) (c e : Fin D) :
     evalWord (stackedTensor M (l + 1)) (List.ofFn σ) (List.ofFn τ)
         (finProdFinEquiv (a, c)) (finProdFinEquiv (b, e)) =
-      ∑ ρ : Fin (i + 1) → Fin d,
+      ∑ ρ : Fin i → Fin d,
         evalWord (stackedTensor M l) (List.ofFn σ) (List.ofFn ρ) a b *
         evalWord M (List.ofFn ρ) (List.ofFn τ) c e := by
   change evalWord (mulTensor (stackedTensor M l) M) (List.ofFn σ) (List.ofFn τ)
@@ -93,6 +94,46 @@ private theorem step_entry (i l : ℕ) (σ τ : Fin (i + 1) → Fin d)
   rw [evalWord_mulTensor]
   simp only [Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply]
+
+/-- The empty stack reads the diagonal physical coefficient. -/
+theorem empty_stack {i : ℕ} (σ τ : Fin i → Fin d) :
+    evalWord (stackedTensor M 0) (List.ofFn σ) (List.ofFn τ) 0 0 =
+      if σ = τ then 1 else 0 := by
+  have h := congrArg (fun A ↦ A σ τ) (mpo_idTensor d i)
+  simpa only [stackedTensor, mpo_apply, mpoMatrixEntry, Matrix.trace, Matrix.diag_apply,
+    Fin.sum_univ_one, Matrix.one_apply] using! h
+
+/-- Stacking two exposed bond entries gives a single entry at every
+physical length, including the empty word and the empty stack. -/
+theorem stack_entry_product {j l : ℕ} (a b : Fin (D ^ j)) (c e : Fin (D ^ l)) :
+    ∃ u v : Fin (D ^ (j + l)), ∀ i (σ τ : Fin i → Fin d),
+      evalWord (stackedTensor M (j + l)) (List.ofFn σ) (List.ofFn τ) u v =
+        ∑ ρ : Fin i → Fin d, evalWord (stackedTensor M j) (List.ofFn σ) (List.ofFn ρ) a b *
+          evalWord (stackedTensor M l) (List.ofFn ρ) (List.ofFn τ) c e := by
+  induction l with
+  | zero =>
+    refine ⟨a, b, ?_⟩
+    intro i σ τ
+    have h (ρ : Fin i → Fin d) :
+        evalWord (stackedTensor M 0) (List.ofFn ρ) (List.ofFn τ) c e =
+          if ρ = τ then 1 else 0 := by
+      rw [show c = 0 from Subsingleton.elim (α := Fin 1) c 0,
+        show e = 0 from Subsingleton.elim (α := Fin 1) e 0]
+      exact empty_stack M ρ τ
+    trans ∑ ρ : Fin i → Fin d,
+        evalWord (stackedTensor M j) (List.ofFn σ) (List.ofFn ρ) a b * if ρ = τ then 1 else 0
+    · simp
+    · exact Finset.sum_congr rfl fun ρ _ ↦ congrArg (_ * ·) (h ρ).symm
+  | succ l ih =>
+    obtain ⟨⟨c', f⟩, rfl⟩ := (@finProdFinEquiv (D ^ l) D).surjective c
+    obtain ⟨⟨e', g⟩, rfl⟩ := (@finProdFinEquiv (D ^ l) D).surjective e
+    obtain ⟨u, v, h⟩ := ih c' e'
+    refine ⟨finProdFinEquiv (u, f), finProdFinEquiv (v, g), ?_⟩
+    intro i σ τ
+    refine (stack_entry_succ M i (j + l) σ τ u v f g).trans ?_
+    have h' (ρ : Fin i → Fin d) := stack_entry_succ M i l ρ τ c' e' f g
+    simp only [h', h, Finset.sum_mul, Finset.mul_sum, mul_assoc]
+    rw [Finset.sum_comm]
 
 private def extend {j : ℕ} (w : Edge D j) (c e : Fin D) : Edge D (j + 1) :=
   (finProdFinEquiv (w.1, c), finProdFinEquiv (w.2, e))
@@ -102,7 +143,7 @@ private theorem step_mark (i : ℕ) (σ τ : Fin (i + 1) → Fin d)
     boundary M (extend w c e) (mark M i (σ, τ)) =
       ∑ ρ : Fin (i + 1) → Fin d, boundary M w (mark M i (σ, ρ)) *
         evalWord M (List.ofFn ρ) (List.ofFn τ) c e :=
-  step_entry M i (j + 1) σ τ w.1 w.2 c e
+  stack_entry_succ M (i + 1) (j + 1) σ τ w.1 w.2 c e
 
 private def singleEdge (c e : Fin D) : Edge D 0 :=
   (finProdFinEquiv ((0 : Fin 1), c), finProdFinEquiv ((0 : Fin 1), e))
@@ -123,18 +164,8 @@ private theorem edge_succ {j : ℕ} (y : Edge D (j + 1)) :
 private theorem single_mark (i : ℕ) (σ τ : Fin (i + 1) → Fin d) (c e : Fin D) :
     boundary M (singleEdge c e) (mark M i (σ, τ)) =
       evalWord M (List.ofFn σ) (List.ofFn τ) c e := by
-  have hid (ρ : Fin (i + 1) → Fin d) :
-      evalWord (idTensor d) (List.ofFn σ) (List.ofFn ρ) 0 0 =
-        if σ = ρ then 1 else 0 := by
-    have heq := congrArg (fun A ↦ A σ ρ) (mpo_idTensor d (i + 1))
-    simpa only [mpo_apply, mpoMatrixEntry, Matrix.trace, Matrix.diag_apply,
-      Fin.sum_univ_one, Matrix.one_apply] using heq
-  change evalWord (mulTensor (idTensor d) M) (List.ofFn σ) (List.ofFn τ)
-    (finProdFinEquiv ((0 : Fin 1), c)) (finProdFinEquiv ((0 : Fin 1), e)) = _
-  rw [evalWord_mulTensor]
-  simp only [Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.sum_apply,
-    Matrix.kroneckerMap_apply, hid]
-  simp
+  simpa only [empty_stack, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+    ite_true] using! stack_entry_succ M (i + 1) 0 σ τ 0 0 c e
 
 /-- Every product of two exposed stack entries is another exposed entry,
 with the same output label at every chain length. -/
@@ -143,22 +174,8 @@ theorem boundary_product {j l : ℕ} (y : Edge D j) (z : Edge D l) :
       boundary M w (mark M i (σ, τ)) =
         ∑ ρ : Fin (i + 1) → Fin d, boundary M y (mark M i (σ, ρ)) *
           boundary M z (mark M i (ρ, τ)) := by
-  induction l with
-  | zero =>
-    obtain ⟨c, e, hz⟩ := edge_one z
-    refine ⟨extend y c e, ?_⟩
-    intro i σ τ
-    rw [hz]
-    exact (step_mark M i σ τ y c e).trans (by simp only [single_mark])
-  | succ l ih =>
-    obtain ⟨v, c, e, hz⟩ := edge_succ z
-    obtain ⟨w, hw⟩ := ih v
-    refine ⟨extend w c e, ?_⟩
-    intro i σ τ
-    rw [hz]
-    refine (step_mark M i σ τ w c e).trans ?_
-    simp only [step_mark, hw, Finset.sum_mul, Finset.mul_sum, mul_assoc]
-    rw [Finset.sum_comm]
+  obtain ⟨a, b, h⟩ := stack_entry_product M y.1 y.2 z.1 z.2
+  exact ⟨(a, b), fun i σ τ ↦ h (i + 1) σ τ⟩
 
 /-- The dual boundary operations on the simultaneous image multiply at
 all lengths. A single original layer need not have this property. -/

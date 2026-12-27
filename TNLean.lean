@@ -1650,10 +1650,12 @@ public import TNLean.MPS.Operator.Boundary.BoundaryResiduals
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 public import TNLean.MPS.Operator.Boundary.DoublePeriod
 public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import TNLean.MPS.Operator.Boundary.ExchangeReduction
 public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
 public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 public import TNLean.MPS.Operator.Boundary.ProjectionBoundary
 public import TNLean.MPS.Operator.Boundary.RectangleAction
+public import TNLean.MPS.Operator.Boundary.RectangleBialgebra
 public import TNLean.MPS.Operator.Boundary.RectangleCoproduct
 public import TNLean.MPS.Operator.Boundary.RectangleIntervention
 public import TNLean.MPS.Operator.Boundary.RectangleRank

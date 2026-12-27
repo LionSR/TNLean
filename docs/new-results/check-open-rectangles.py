@@ -23,6 +23,28 @@ def pair_groupoid():
     print("pair groupoid: rank 3 forward, 4 with the reverse arrow")
 
 
+def unitary_exchange():
+    # A controlled sign, with an extra Jordan direction on the wire.
+    x, z = Matrix([[0, 1], [1, 0]]), diag(1, -1)
+    jordan = Matrix([[1, 0], [1, 1]])
+    v = [kron(eye(2), jordan), kron(x, jordan)]
+    r = [eye(4), kron(z, eye(2))]
+    start, end = Matrix([1, 0, 0, 0]), Matrix([[1, 0, 1, 0]])
+    assert end * start == eye(1)
+    # Only diagonal physical pairs are nonzero.
+    for i, a in product(range(2), repeat=2):
+        assert r[a] * v[i] == (-1)**(a * i) * v[i] * r[a]
+        assert r[a] * start == start and end * v[i] == end
+    preps = [start, v[0]*start, v[1]*start, v[1]*v[0]*start]
+    assert Matrix.hstack(*preps).rank() == 4
+    reads = Matrix.vstack(end, end*r[1])
+    assert reads * r[1] == reads[[1, 0], :]
+    assert (reads * Matrix.hstack(*preps)).rank() == 2
+    assert v[0]**2 * start == 2*v[0]*start - start
+    assert (v[0]**2 * start)[1]**2 != 2*(v[0]*start)[1]**2 - start[1]**2
+    print("controlled sign: four reachable directions, two observable")
+
+
 def interventions():
     # A filter retaining only constant strings. Verify the whole table
     # through three sites and three stacks, and the augmented state.
@@ -193,5 +215,6 @@ def weighted_matrix_units():
 
 if __name__ == "__main__":
     pair_groupoid()
+    unitary_exchange()
     interventions()
     weighted_matrix_units()

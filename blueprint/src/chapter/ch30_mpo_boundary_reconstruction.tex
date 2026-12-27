@@ -790,6 +790,154 @@ determines what can be retained when the layers act on a segment of a state.
 \end{proof}
 
 
+\subsection{Solvable crossings with both empty sides}
+
+Wang \cite[Theorem~1 and note~84]{Wang2025HopfCircuits} asks
+whether every solution of the local exchange equations comes from
+a bialgebra. We first keep the physical crossing fixed. We then
+ask when the auxiliary matrices themselves are recovered.
+
+\begin{definition}[Exchange equations]\leanok
+    \label{def:open_exchange}
+    \lean{MPOTensor.Rectangle.Exchange,
+        MPOTensor.Rectangle.Exchange.appendIndex,
+        MPOTensor.Rectangle.Exchange.component,
+        MPOTensor.Rectangle.Exchange.readings}
+    \uses{def:open_rectangle_table}
+    On a finite-dimensional auxiliary space $E$ take endomorphisms
+    $V_{ij},R_{ab}$, a vector $r$ and a linear functional $\ell$.
+    In the notation of \cite[(A17)--(A19)]{Wang2025HopfCircuits},
+    the equations for the crossing $T$ are
+    \begin{align*}
+        R_{ab}V_{ij}&=\sum_{k,c}(T_{kj})_{cb}V_{ik}R_{ac},\\
+        \ell V_{ij}&=\delta_{ij}\ell,\qquad
+        R_{ab}r=\delta_{ab}r,\qquad \ell(r)=1 .
+    \end{align*}
+    For $x\in E$ form the array $H(x)$ of readings
+    $\ell R_{a_1b_1}\cdots R_{a_mb_m}x$ at all heights $m\geq0$.
+    Appending a bond pair appends one more matrix on the right.
+\end{definition}
+
+\begin{definition}[The table including empty sides]\leanok
+    \label{def:open_exchange_table}
+    \lean{MPOTensor.Rectangle.Unital.Levels,
+        MPOTensor.Rectangle.Unital.row,
+        MPOTensor.Rectangle.Unital.model,
+        MPOTensor.Rectangle.Unital.word,
+        MPOTensor.Rectangle.Unital.letter,
+        MPOTensor.Rectangle.Unital.coord}
+    \uses{def:open_rectangle_table}
+    Allow zero sites and zero layers. The empty word represents
+    the identity on every stack, and the empty stack has value
+    $\delta_{IJ}$ on word $(I,J)$. Let $A$ be the simultaneous
+    span of the rows $b_{IJ}$, now including the empty word.
+    Write $v_{ij}$ for a one-site row.
+\end{definition}
+
+\begin{theorem}[The bialgebra of the extended table]\leanok
+    \label{thm:open_exchange_table}
+    \lean{MPOTensor.Rectangle.empty_stack,
+        MPOTensor.Rectangle.stack_entry_succ,
+        MPOTensor.Rectangle.stack_entry_product,
+        MPOTensor.Rectangle.Unital.row_zero,
+        MPOTensor.Rectangle.Unital.row_mul,
+        MPOTensor.Rectangle.Unital.word_span,
+        MPOTensor.Rectangle.Unital.word_mul,
+        MPOTensor.Rectangle.Unital.letter_apply,
+        MPOTensor.Rectangle.Unital.exists_split,
+        MPOTensor.Rectangle.Unital.delta,
+        MPOTensor.Rectangle.Unital.delta_word,
+        MPOTensor.Rectangle.Unital.eps,
+        MPOTensor.Rectangle.Unital.eps_word,
+        MPOTensor.Rectangle.Unital.hom_ext,
+        MPOTensor.Rectangle.Unital.modelBialgebra,
+        MPOTensor.Rectangle.Unital.comul_word,
+        MPOTensor.Rectangle.Unital.counit_word,
+        MPOTensor.Rectangle.Unital.readout,
+        MPOTensor.Rectangle.Unital.readout_letter,
+        MPOTensor.Rectangle.Unital.comul_letter,
+        MPOTensor.Rectangle.Unital.counit_letter}
+    \uses{def:open_exchange_table}
+    The rows form a bialgebra with concatenation as product,
+    the empty word as unit and the empty stack as counit. The coproduct is
+    $\Delta b_{IJ}=\sum_K b_{IK}\otimes b_{KJ}$. In particular $v$
+    is a corepresentation. Reading a single layer gives a
+    representation $\rho$ with $\rho(v_{ij})=T_{ij}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_readouts,thm:open_rectangle_realization}
+    Two entries on exposed stacks still multiply to one entry.
+    At height zero this is the identity matrix law, and adding a
+    layer contracts one more intermediate string. Thus splitting
+    extends by linearity as in the positive table. The sums over
+    intermediate strings prove multiplicativity and coassociativity.
+    The empty word splits as $1\otimes1$. A diagonal reading
+    eliminates the corresponding sum, giving the two counit laws.
+    Reading a single layer respects multiplication by concatenation.
+    Each identity on words extends to their span.
+\end{proof}
+
+\begin{theorem}[Minimal solution of the exchange equations]\leanok
+    \label{thm:open_exchange_minimal}
+    \lean{MPOTensor.Rectangle.Exchange.readings_zero,
+        MPOTensor.Rectangle.Exchange.readings_succ,
+        MPOTensor.Rectangle.Exchange.readings_right,
+        MPOTensor.Rectangle.Exchange.readings_site,
+        MPOTensor.Rectangle.Exchange.model_le_range,
+        MPOTensor.Rectangle.Exchange.finite_model,
+        MPOTensor.Rectangle.Exchange.exists_equiv,
+        MPOTensor.Rectangle.Exchange.entryForm,
+        MPOTensor.Rectangle.Exchange.layer,
+        MPOTensor.Rectangle.Exchange.layer_apply,
+        MPOTensor.Rectangle.Exchange.layer_letter,
+        MPOTensor.Rectangle.Exchange.regular,
+        MPOTensor.Rectangle.Exchange.exists_exchange_iff,
+        MPOTensor.Rectangle.Exchange.regular_of_minimal}
+    \uses{def:open_exchange,thm:open_exchange_table}
+    There is a solution of dimension at most $k$ if and only if
+    $\dim A\leq k$. At equality of the auxiliary dimension with
+    $\dim A$, one linear isomorphism identifies both endpoints
+    and both families of matrices with
+    \begin{align*}
+        r&=1,\qquad \ell=\epsilon,\qquad
+        V_{ij}x=xv_{ij},\qquad
+        R_{ab}x=(\mathrm{id}\otimes\rho_{ab})\Delta x.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:open_exchange_table}
+    The equations on $A$ follow from multiplicativity of the
+    coproduct and the matrix entries of $\rho$. Conversely
+    $H(r)=1$, and $H(V_{ij}x)=H(x)v_{ij}$ by induction on
+    the stack height. The initial case is the left endpoint law,
+    and the inductive step moves the last $R$ past $V$.
+    Hence $A\subseteq H(E)$, proving the dimension bound.
+    At equality $H$ is an isomorphism onto $A$.
+    It respects $r$, $\ell$ and $V$ by construction. Reading
+    the last layer of a word is exactly evaluation of the
+    second coproduct factor by $\rho_{ab}$. Since words span,
+    this identifies $R$ as well.
+\end{proof}
+
+\begin{theorem}[An obstruction on the original auxiliary space]\leanok
+    \label{thm:open_exchange_obstruction}
+    \lean{MPOTensor.Rectangle.Exchange.jordan,
+        MPOTensor.Rectangle.Exchange.jordan_not_regular}
+    \uses{def:open_exchange}
+    For scalar $T=1$ take $R=I$, $V(x,y)=(x,x+y)$,
+    $r=(1,0)$ and $\ell(x,y)=x$. This satisfies the exchange
+    equations. No linear isomorphism onto a bialgebra can send
+    $r$ to the unit and $V$ to right multiplication by a
+    one-dimensional corepresentation.
+\end{theorem}
+\begin{proof}\leanok
+    Direct substitution verifies the equations. Under such
+    an isomorphism, the coproduct sends each of $r,Vr,V^2r$
+    to its tensor square. Apply the coproduct to
+    $V^2r=2Vr-r$ and read the second coordinate twice.
+    The two sides give $4$ and $2$.
+\end{proof}
+
 \subsection{Repeated crossings on the same registers}
 
 Adding a layer introduces a new bond. Taking a power instead reuses
