@@ -91,6 +91,49 @@ boundary insertion. These two obstructions, the refinement
 $r\le\operatorname{rank}\rho_1$ and integrality of the reference trace
 are analytic supplements to the Lean statements above.
 
+## Length-dependent fusion at exact MPDO fixed points
+
+[Proof note](length-dependent-fusion.tex) ·
+[Five-state example](../../TNLean/MPS/Examples/Dimer/VacuumDimerFusion.lean) ·
+[Two-ring invariant](../../TNLean/MPS/MPDO/Fusion/PeriodicCoefficientCovariance.lean) ·
+[Twisted dimer](../../TNLean/MPS/Examples/Dimer/TwistedDimerHeights.lean)
+
+The question immediately after [CPSV Theorem 4.14](https://arxiv.org/pdf/1606.00608v4#page=27)
+has an affirmative answer. A vacuum and an entangled dimer give a tensor
+with $d=D=5$, **maximum weight one on both axes**, periodic trace two and
+vertical coefficient $1+(7/25)^L$. Its variation survives every positive
+physical blocking, restriction to multiples of the height, nonzero fixed
+complex label scales and changes of canonical fixed-point realization of
+the same normalized states. The proper adjacent pair has a negative
+partial-transpose eigenvalue at every ring size at least three.
+
+Lean entry points in `MPOTensor` include
+`VacuumDimer.exists_normalized_rfp_with_genuine_length_dependence`,
+`VacuumDimer.hankel_of_same_states` and
+`BNTAlgebraTensorClause.splittingChi_eq_of_consecutive`.
+The last identifies a probability distribution for each output label
+from any two consecutive full rings starting at size two. Its entries
+are the positive fusion roots multiplied by $m_a m_b/m_c$, with
+$m_a$ the vertical multiplicity trace. For TNLean's existing two-flag
+example, `TwistedDimer.height_eq_of_diagonal_equiv` distinguishes every
+pair of heights, even allowing fresh operator scales and permutations at
+each height. [Exact periodic transfer](../../TNLean/MPS/MPDO/RFP/PeriodicTransfer.lean)
+proves that a canonical tensor with identical unnormalized periodic
+operators inherits both channels. Thus
+`TwistedDimer.exists_fusion_of_same_mpo` needs no separate fixed-point
+hypothesis on the new tensor.
+
+The paper proof sharpens the fusion test to a **single full ring of size at least three**.
+The cyclic and quaternion groups of order eight show why two sites can fail.
+The **analytic appendices** give Bell bonds with an ordered $S_3$
+constraint and sharp dimension bounds under both weight conventions
+and entanglement of a proper two-site marginal. They include the
+distinction between raw and spectrally normalized coefficients.
+The note lists reproduction commands for the [group and ring tests](length-dependent-fusion-check.py)
+and the [dimension checks](length-dependent-fusion-dimensions.py).
+These results concern the vertical basis of normal tensors. The Gibbs
+sector coefficients above can stay fixed throughout.
+
 ## Local PEPS approximation on open squares
 
 The following results are already formalized in

@@ -423,6 +423,7 @@ public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.BlockSeparation.WordTracePairing
 public import TNLean.MPS.CanonicalForm.BondOne
 public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
@@ -444,6 +445,7 @@ public import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
 public import TNLean.MPS.CanonicalForm.NormalBlocks.BalancedGauge
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
+public import TNLean.MPS.CanonicalForm.NormalBlocks.CoordinateExtension
 public import TNLean.MPS.CanonicalForm.NormalBlocks.FormII
 public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
@@ -658,6 +660,7 @@ public import TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+public import TNLean.MPS.Examples.Dimer.RescalingStableNPT
 public import TNLean.MPS.Examples.Dimer.RescalingStableSimple
 public import TNLean.MPS.Examples.Dimer.TwistedDimer
 public import TNLean.MPS.Examples.Dimer.TwistedDimerBNTAlgebraClause
@@ -667,6 +670,7 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
 public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 public import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
 public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+public import TNLean.MPS.Examples.Dimer.TwistedDimerHeights
 public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
 public import TNLean.MPS.Examples.Dimer.TwistedDimerNotSimple
@@ -676,6 +680,8 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 public import TNLean.MPS.Examples.Dimer.TwistedDimerViaTS
+public import TNLean.MPS.Examples.Dimer.VacuumDimer
+public import TNLean.MPS.Examples.Dimer.VacuumDimerFusion
 public import TNLean.MPS.Examples.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
@@ -1135,7 +1141,9 @@ public import TNLean.MPS.MPDO.Coefficients.BNTCoefficientRescaling
 public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 public import TNLean.MPS.MPDO.Coefficients.BlockedProductSpectrum
 public import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
+public import TNLean.MPS.MPDO.Coefficients.DiagonalRatio
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+public import TNLean.MPS.MPDO.Coefficients.RescalingCriterion
 public import TNLean.MPS.MPDO.Coefficients.VerticalTransportCoefficientCovariance
 public import TNLean.MPS.MPDO.CommutingForm.BondProductMPO
 public import TNLean.MPS.MPDO.CommutingForm.EtaCyclicEdgeWeight
@@ -1166,10 +1174,13 @@ public import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
 public import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
+public import TNLean.MPS.MPDO.Fusion.BlockedCoefficientRigidity
 public import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
 public import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
 public import TNLean.MPS.MPDO.Fusion.FSymbolFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.FusionIsometryChannels
+public import TNLean.MPS.MPDO.Fusion.PeriodicCoefficientCovariance
+public import TNLean.MPS.MPDO.Fusion.PeriodicSectorTransport
 public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 public import TNLean.MPS.MPDO.Fusion.RegisterBoundaryTensor
 public import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
@@ -1191,6 +1202,7 @@ public import TNLean.MPS.MPDO.Purification.PRFP
 public import TNLean.MPS.MPDO.Purification.PureRFPSAL
 public import TNLean.MPS.MPDO.Purification.PureRecovery
 public import TNLean.MPS.MPDO.Purification.Symmetry
+public import TNLean.MPS.MPDO.RFP.ConsecutiveRings
 public import TNLean.MPS.MPDO.RFP.EndpointRecovery
 public import TNLean.MPS.MPDO.RFP.ExactMarkovGibbs
 public import TNLean.MPS.MPDO.RFP.FusionIsometries
@@ -1201,6 +1213,7 @@ public import TNLean.MPS.MPDO.RFP.ModularMoments
 public import TNLean.MPS.MPDO.RFP.MomentTransfer
 public import TNLean.MPS.MPDO.RFP.OpenRecurrence
 public import TNLean.MPS.MPDO.RFP.OpenWeights
+public import TNLean.MPS.MPDO.RFP.PeriodicTransfer
 public import TNLean.MPS.MPDO.RFP.ProperIntervalMarkov
 public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
 public import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
@@ -1227,6 +1240,7 @@ public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectors
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalTerminalSpectral
 public import TNLean.MPS.MPDO.Vertical.MatchedSectors
+public import TNLean.MPS.MPDO.Vertical.OrthogonalVacuum
 public import TNLean.MPS.MPDO.Vertical.ReversibleChannels
 public import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 public import TNLean.MPS.MPDO.Vertical.VerticalCompression

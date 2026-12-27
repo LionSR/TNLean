@@ -274,3 +274,151 @@
     and~\ref{thm:mpdo_bnt_label_rescaling_stable_bnt_algebra_clause} give the four properties of $R$. The
     coefficients at lengths one and two differ.
 \end{proof}
+
+\begin{lemma}[Three heights test for a change of scale]%
+    \label{lem:mpdo_fusion_three_heights}
+    \lean{MPOTensor.PositiveBNTLabelChiTracePowerForm.exists_rescale_three_iff}
+    \leanok
+    \uses{def:mpdo_positive_bnt_label_chi_trace_power_form}
+    Let $x_{abc,j}>0$ be the active entries of $\chi_{abc}$ and let $n,r>0$.
+    Some fixed nonzero complex representative scales $s_a$ make all
+    coefficients agree at $n,n+r,n+2r$ if and only if there are
+    $t_a>0$ with $t_at_b x_{abc,j}=t_c$ for every active entry.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_bnt_label_length_independent_of_unit_entries}
+    Write $y_j=|s_as_b/s_c|x_{abc,j}$ for each triple. The absolute value of
+    the rescaled coefficient is $\sum_j y_j^L$. Equality at the three
+    heights implies $\sum_j y_j^n(y_j^r-1)^2=0$, so take $t_a=|s_a|$.
+    Conversely the positive scales $t_a$ make every entry one.
+\end{proof}
+
+\begin{theorem}[Fusion probabilities from two consecutive rings]%
+    \label{thm:mpdo_periodic_fusion_probabilities}
+    \lean{MPTensor.IsCanonicalForm.eq_zero_of_trace_mul_evalWord}
+    \lean{MPOTensor.IsRFPViaTS.of_proportional}
+    \lean{MPOTensor.IsRFPViaTS.normalizedMPO_eq_of_consecutive}
+    \lean{MPOTensor.CPSVVerticalDecomposition.exists_readout_of_proportional}
+    \lean{MPOTensor.BNTAlgebraTensorClause.%
+        coeff_rescale_sectorTrace_of_normalizedMPO}
+    \lean{MPOTensor.BNTAlgebraTensorClause.splittingChi}
+    \lean{MPOTensor.BNTAlgebraTensorClause.splittingChi_pos}
+    \lean{MPOTensor.BNTAlgebraTensorClause.splittingChi_sum}
+    \lean{MPOTensor.BNTAlgebraTensorClause.splittingChi_eq_of_consecutive}
+    \lean{MPOTensor.IsRFPViaTS.coeff_eq_blockOp}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:mpdo,def:is_rfp_via_ts,def:mpdo_bnt_algebra_tensor_clause}
+    For a canonical MPDO fixed point with nonzero periodic states, let
+    $m_a=\tr\mu_a$ and let $x_{abc,j}$ be the positive entries of
+    $\chi_{abc}$. At fixed $c$ the numbers $p_{abj\mid c}=m_am_bx_{abc,j}/m_c$
+    sum to one over $a,b,j$. The normalized full rings of any two consecutive
+    lengths $k,k+1$ with $k\ge2$ determine all normalized rings and,
+    up to a common relabeling, every multiset $\{p_{abj\mid c}\}_j$.
+    This holds across different virtual dimensions. For a single tensor,
+    any choice of vertical basis of normal tensors satisfying the algebra
+    condition after any positive physical blocking gives the same
+    coefficients up to relabeling. If another canonical tensor gives the
+    same unnormalized periodic operators at every length, the original
+    channels work for it as well.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rfp_iff_matched_decompositions,thm:mpdo_vertical_bnt_coefficient_covariance,thm:mpdo_bnt_algebra_tensor_to_rfp}
+    The sum is the idempotent identity divided by $m_c$.
+    In a canonical fixed point the first-site slices of the ring of length
+    $k$ span the vertical letters. Indeed any nonempty complement can be
+    replaced by one of length $k-1$ using the channels, so
+    \cite[Lemma~C.16]{Cirac2016MPDO_arXiv} applies. The longer ring fixes
+    refinement on this span, with coarsening its inverse on the image.
+    The same two maps therefore generate all rings in both families.
+
+    For exact periodic equality test each channel identity against
+    nonempty complementary words of all lengths. The trace pairing on
+    their span is nondegenerate. Indeed its radical is a nil ideal by
+    vanishing of trace powers. On each retained normal block a nonzero
+    radical element could be multiplied by a word combination to acquire
+    a nonzero eigenvalue, since the words span the full block there.
+
+    Trace out each multiplicity space, recovering it with $\mu_a/m_a$.
+    For two presentations the resulting maps between the direct sums of
+    sector algebras are mutually inverse. Their compositions fix the tuples
+    of weighted letters $(m_aM_a)_a$, whose products of a common length
+    span the sector algebras. As in the proof of
+    Theorem~\ref{thm:rfp_iff_matched_decompositions}, this gives a permutation
+    and unitary conjugations. In these coordinates the two readouts agree
+    on the common span. Applying the readouts on both legs of the refinement
+    transports the local fusion identity. Hence at every sufficiently large
+    height $L$, linear independence identifies the coefficients
+    $(m_am_b/m_c)^L c_{abc}^{(L)}$. A Vandermonde system on the distinct
+    nonzero roots identifies their multisets and gives equality also at
+    smaller positive heights. For a blocking, the two-way channels preserve
+    the virtual indices. The weighted letters themselves then agree up to
+    the unitaries, so their transfer radii identify the $m_a$ as well.
+\end{proof}
+
+\begin{theorem}[Length dependence with both maximum weights one]%
+    \label{thm:mpdo_unit_weight_dimer}
+    \lean{MPOTensor.VacuumDimer.tensor}
+    \lean{MPOTensor.VacuumDimer.presentation}
+    \lean{MPOTensor.VacuumDimer.not_isPPT}
+    \lean{MPOTensor.VacuumDimer.strict_hankel}
+    \lean{MPOTensor.VacuumDimer.blocked_coeff}
+    \lean{MPOTensor.VacuumDimer.hankel_of_same_states}
+    \lean{MPOTensor.VacuumDimer.exists_normalized_rfp_with_genuine_length_dependence}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:mpdo,def:is_rfp_via_ts,def:mpdo_bnt_algebra_tensor_clause}
+    There is a fixed point of physical and bond dimension five with maximum
+    weight one in both canonical forms, periodic trace two and a negative
+    partial-transpose eigenvalue on every proper adjacent pair.
+    Its vertical coefficients depend on the height, answering the question
+    after \cite[Theorem~4.14]{Cirac2016MPDO_arXiv}. Even for any canonical
+    fixed point with the same normalized states, every positive physical
+    blocking and every vertical presentation satisfying the algebra condition
+    have a self-coefficient $c$ with
+    $c(n)c(n+2r)\ne c(n+r)^2$ for all $n,r>0$ after any fixed nonzero complex
+    rescaling of the representatives.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpdo_bnt_label_rescaling_stable_bnt_algebra_clause,thm:mpdo_bnt_label_rescaling_stable_cf,thm:mpdo_bnt_algebra_tensor_to_rfp,thm:mpdo_periodic_fusion_probabilities}
+    Adjoin to $R$ a physical and a virtual vacuum with sole new entry one
+    at all vacuum indices. In each direction the vacuum adds a normal
+    block of weight one. The other weights are $\sqrt{337/512}$ horizontally
+    and $25/32$ vertically. The periodic operator is the sum on orthogonal
+    subspaces of the vacuum projector and the dimer ring.
+    The dimer bond on $\ket{00},\ket{11}$ has diagonal $1/2$ and
+    off-diagonal $9/32$. Its partial transpose has a nonzero entry at a
+    zero diagonal column, which persists in the proper pair.
+    Mixed products of the two vertical operators vanish. The vacuum
+    squares to itself and the dimer retains the coefficient $1+t^L$
+    with $t=7/25$. The idempotent identity holds in each block, giving
+    the channels. The determinant is
+    \begin{align}
+        (1+t^n)(1+t^{n+2r})-(1+t^{n+r})^2 &= t^n(1-t^r)^2>0.
+        \notag
+    \end{align}
+    By Theorem~\ref{thm:mpdo_periodic_fusion_probabilities} all the indicated
+    changes multiply this coefficient by a nonzero geometric sequence.
+\end{proof}
+
+\begin{lemma}[The twisted dimer determines its height]%
+    \label{lem:mpdo_twisted_dimer_height}
+    \lean{MPOTensor.BNTLabelCoefficientFamily.diagonalRatio}
+    \lean{MPOTensor.BNTLabelCoefficientFamily.diagonalRatio_eq}
+    \lean{MPOTensor.TwistedDimer.diagonalRatio_eq_pow}
+    \lean{MPOTensor.TwistedDimer.exists_fusion_of_same_mpo}
+    \lean{MPOTensor.TwistedDimer.height_eq_of_diagonal_equiv}
+    \leanok
+    \uses{thm:mpdo_twisted_dimer_bnt_algebra_tensor_clause}
+    For the two flags of the twisted dimer the multiplication tables at
+    distinct positive heights are inequivalent under permutations and
+    independent nonzero complex rescalings of the operators at each height.
+    The two canonical fixed-point realizations of its normalized states
+    and their positive physical block sizes may differ.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_periodic_fusion_probabilities,thm:mpdo_twisted_dimer_flag_sector_product_law}
+    For $a\ne b$, all scale factors cancel in
+    $(c_{aaa}^{(L)})^2/(c_{aab}^{(L)}c_{aba}^{(L)})$. The two values
+    are $49^L$ and $49^{-L}$, since the two channel weights are $7/10$
+    and $1/10$. By Theorem~\ref{thm:mpdo_periodic_fusion_probabilities},
+    the larger value is unchanged by the choices in the statement.
+\end{proof}
