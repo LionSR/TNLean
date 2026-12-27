@@ -109,9 +109,10 @@ theorem mul_mul_eq_of_sum_eq (hY : Y.PosSemidef) (hδ : star δ = δ)
         simp only [Matrix.mul_assoc]
     _ = _ := by rw [← Matrix.sum_mul, ← Matrix.mul_sum, hUY, Matrix.mul_smul, Matrix.smul_mul]
 
-/-- The kernel of a fixed point is invariant. -/
-theorem mul_mul_eq_zero (hY : Y.PosSemidef) (hUY : ∑ p, (U p)ᴴ * Y * U p = δ • Y)
-    {M : Matrix (Fin D) (Fin D') ℂ} (hM : Y * M = 0) (p : ι) : Y * (U p * M) = 0 := by
+/-- A vector killed by the sum of the positive forms is killed in each summand. -/
+theorem mul_mul_eq_zero_of_sum_mul_eq_zero (hY : Y.PosSemidef)
+    {M : Matrix (Fin D) (Fin D') ℂ} (hM : (∑ p, (U p)ᴴ * Y * U p) * M = 0)
+    (p : ι) : Y * (U p * M) = 0 := by
   refine hY.mul_eq_zero_of_sum_trace_eq_zero (X := 1) Matrix.PosDef.one (fun p => U p * M) ?_ p
   have h : ∀ p, (U p * M * (1 : Matrix (Fin D') (Fin D') ℂ) * (U p * M)ᴴ * Y).trace =
       (M * (Mᴴ * ((U p)ᴴ * Y * U p))).trace := fun p => by
@@ -119,9 +120,14 @@ theorem mul_mul_eq_zero (hY : Y.PosSemidef) (hUY : ∑ p, (U p)ᴴ * Y * U p = �
       Matrix.mul_assoc (U p), Matrix.trace_mul_comm]
     simp only [Matrix.mul_assoc]
   simp only [h]
-  rw [← Matrix.trace_sum, ← Matrix.mul_sum, ← Matrix.mul_sum, hUY, Matrix.trace_mul_comm]
-  simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, hM, Matrix.mul_zero, smul_zero,
-    Matrix.trace_zero]
+  rw [← Matrix.trace_sum, ← Matrix.mul_sum, ← Matrix.mul_sum, Matrix.trace_mul_comm,
+    Matrix.mul_assoc, hM, Matrix.mul_zero, Matrix.trace_zero]
+
+/-- The kernel of a fixed point is invariant. -/
+theorem mul_mul_eq_zero (hY : Y.PosSemidef) (hUY : ∑ p, (U p)ᴴ * Y * U p = δ • Y)
+    {M : Matrix (Fin D) (Fin D') ℂ} (hM : Y * M = 0) (p : ι) : Y * (U p * M) = 0 := by
+  exact hY.mul_mul_eq_zero_of_sum_mul_eq_zero (U := U) (M := M)
+    (by rw [hUY, Matrix.smul_mul, hM, smul_zero]) p
 
 /-- The words of intertwined families. -/
 theorem mul_evalWord_mul_eq (hY : Y.PosSemidef) (hUY : ∑ p, (U p)ᴴ * Y * U p = δ • Y)

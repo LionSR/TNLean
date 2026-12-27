@@ -163,6 +163,15 @@ rank-density proof of integrality $d_a \in \mathbb{N}$ when all channel automata
 have index one, together with near-group and Fibonacci exclusions and the
 Kramers--Wannier example (`KWExample.two_dvd_of_isingFusion`).
 
+## Two-sided zippers
+
+[Two-sided zippers on one site](mpo-two-sided-zippers.md) answers
+Inamura's Outlook Question 1. The four local equations with their fixed
+points and periodic fusion give both zipper conditions simultaneously
+on one site, even with multiplicities. Under the periodic fusion-ring
+hypotheses above, one common finite blocking works for regular
+representatives of all corrected channels.
+
 ## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
 
 [Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent](frustration-free-matrix-multiplication-cost.md)

@@ -4259,6 +4259,48 @@ involve no boundary.
   in intermediate statements; the final existence theorem does not assume
   them as additional witnesses.
 
+## Periodic MPO fusion and two-sided zippers
+
+All declarations here are in `MPOTensor`. See [the proof and the four
+boundary orientations](new-results/mpo-two-sided-zippers.md).
+
+### `MPOTensor.IsLocalizedAt` and `MPOTensor.IsStableAt`
+
+- In `Integrality/Localization.lean`, localization specifies every matrix
+  element of an extra site beyond the range $k$. Stability specifies only
+  their normalized diagonal sum. `MPOTensor.IsLocalizedAt.stable` gives one implication.
+  There is no converse in general.
+- `MPOTensor.HasLocalizedEnds`, `MPOTensor.HasStableEnds` and `MPOTensor.HasFixedEnds` in
+  `Integrality/LocalizedEnds.lean` package the four orientations for two
+  positive definite forms. Fixed ends require localization and the two
+  transfer equations with eigenvalue $d$.
+- `MPOTensor.HasTopologicalEnds` records the two-site and eigenvector equations
+  of Inamura arXiv:2602.12053v3 (IV.6), (IV.10) and (IV.11) with nonzero
+  eigenvalue. It omits injectivity. `MPOTensor.HasTopologicalEnds.fixed` gives fixed
+  ends of range one. `MPOTensor.HasFixedEnds.mulTensor` gives stable ends of the
+  product at the common range.
+
+### `MPOTensor.IsSupportedAfter` and `MPOTensor.PullsThrough`
+
+- `Integrality/StationaryCut.lean` expresses support of long words by two
+  annihilator conditions. The averaged positive forms satisfy them by
+  `MPOTensor.isSupportedAfter_siteAverage` in `Integrality/LocalizedEnds.lean`.
+- `MPOTensor.PullsThrough` expresses word intertwining after multiplication by a
+  boundary form. `MPOTensor.PullsThrough.gram` gives the corresponding Gram
+  contraction. When the form is singular this condition allows an
+  intertwining error on the kernel.
+
+### `MPOTensor.IsZipperEnd` and `MPOTensor.HasZippers`
+
+- `Integrality/TwoSidedZipper.lean` gives the two Gram identities at one
+  end with a transported positive definite fixed point. The family
+  condition includes both ends, all-word reduction, broken zippers,
+  biorthogonality and simultaneous completeness, Inamura (V.2)–(V.6).
+- `MPOTensor.exists_zippers_of_periodic_fusion` gives the one-site bound. Under
+  `MPOTensor.IsMPOFusionUpToQCA`, `MPOTensor.IsMPOFusionUpToQCA.exists_zippers` gives
+  a common finite range for regular representatives. Neither result
+  supplies strict zipper (V.7) or a map on arbitrary boundary matrices.
+
 ## Arbitrary-boundary MPO algebras and actions
 
 ### `MPOTensor.IsBoundaryClosed`
