@@ -475,6 +475,22 @@ The common final-bond identity factor is suppressed in these formulas.
 \subsection{How many coefficients suffice for every open stack?}
 \label{sec:mpo_open_rectangles}
 
+\begin{tntensors}
+    \tntype{coefficient}{up[heavy], down[heavy], left[blue]}
+    \tntype{stateword}{up[heavy], left[green]}
+    \tntype{leftend}{right}
+    \tntype{rightend}{left}
+    \tndeclare{T}{mpo, orange, bond[orange]}
+    \tndeclare{u,b}{coefficient, gray}
+    \tndeclare{x}{stateword, green}
+    \tndeclare{X}{gate, red, up[heavy], down[heavy]}
+    \tndeclare{\delta}{fuse, yellow, bond[blue]}
+    \tndeclare{A}{mps, gray, up[heavy]}
+    \tndeclare{E}{matrix, green}
+    \tndeclare{P}{leftend, green}
+    \tndeclare{e}{rightend, green}
+\end{tntensors}
+
 An open operator can retain more information than its periodic traces.
 We now let the coefficient space grow until it can read every endpoint
 of every positive stack. Theorem~\ref{thm:open_rectangle_realization}
@@ -502,7 +518,12 @@ determines what can be retained when the layers act on a segment of a state.
     A word $x=(I,J)$ labels the physical output and input of a row
     of sites. A word $y$ gives one pair of bond indices for each
     layer. Both lengths are positive. Write $Z(x,y)$ for the
-    contraction with these ends open. The joint table through $n$
+    contraction with these ends open. For three sites and two layers
+    \begin{tnmath}
+        \[ Z(x,y) = \tn{ T : up=i_1, left=a_1 & T : up=i_2 & T : up=i_3, right=b_1 \\ T : down=j_1, left=a_2 & T : down=j_2 & T : down=j_3, right=b_2 }\,,\qquad
+            x=(i_1i_2i_3,\,j_1j_2j_3),\quad y=(a_1b_1,\,a_2b_2). \]
+    \end{tnmath}
+    The joint table through $n$
     sites and $m$ layers has rank
     \begin{align*}
         r(n,m)&=\operatorname{rank}
@@ -574,9 +595,10 @@ determines what can be retained when the layers act on a segment of a state.
     Each one-layer bond entry of $T_{i_1j_1}\cdots T_{i_nj_n}$
     must be a fixed linear reading of $u_{IJ}$ at every length.
     A single linear map $\delta:V\to V\otimes V$ must satisfy
-    \begin{align*}
-        \delta u_{IJ}&=\sum_K u_{IK}\otimes u_{KJ}.
-    \end{align*}
+    \begin{tnmath}
+        \[ \delta u_{IJ} = \tn{ \delta & u : mid, up=I, down=J \\ & } = \tn{ u : up=I \\ u : down=J }
+            = \sum_K u_{IK}\otimes u_{KJ}. \]
+    \end{tnmath}
     The assignment is closed under stacking if the matrix products
     of any two readings are again one reading at every length.
     For $B$ take $u_{IJ}=b_{IJ}$ and evaluate at any column $y$.
@@ -612,9 +634,13 @@ determines what can be retained when the layers act on a segment of a state.
     A splitting exists exactly under closure by stacking, by testing
     its proposed values against pairs of boundary labels. On $B$
     column evaluations separate and their products concatenate the
-    columns. This gives the splitting. Splitting twice sums over two
-    intermediate strings in either order. Concatenation separates the
-    sum at the common cut. In any realization iterating the splitting
+    columns. This gives the splitting. Splitting cuts between layers,
+    concatenation between sites, and two cuts can be made in either order:
+    \begin{tnmath}
+        \[ \tn{ T & T & T \\ T & T & T \\ T & T & T \\ : cut \on (.5,1.5)..(3.5,1.5) \\ : cut \on (.5,2.5)..(3.5,2.5) }\,,\qquad
+            \tn{ T & T & T \\ T & T & T \\ T & T & T \\ : cut \on (.5,1.5)..(3.5,1.5) \\ : cut \on (1.5,.5)..(1.5,3.5) } \]
+    \end{tnmath}
+    In any realization iterating the splitting
     reads every column. This gives the rank bound and the map onto $B$,
     whose properties follow on spanning words. Conversely embed $B$
     in the prescribed space and extend the splitting using a linear
@@ -635,11 +661,10 @@ determines what can be retained when the layers act on a segment of a state.
     $(fg)(v)=(f\otimes g)\delta v$ on linear readings.
     Suppose this product has a unit $\varepsilon$. At a fixed
     positive length define
-    \begin{align*}
-        \rho(f)_{IJ}&=f(u_{IJ}),&
-        P&=\rho(\varepsilon),&
-        z^X_{IJ}&=\sum_{K,H} X_{KH}\,u_{IK}\otimes u_{HJ}.
-    \end{align*}
+    \begin{tnmath}
+        \[ \rho(f)_{IJ}=f(u_{IJ}),\qquad P=\rho(\varepsilon),\qquad
+            z^X_{IJ} = \tn{ u : up=I \\ X \\ u : down=J } = \sum_{K,H} X_{KH}\,u_{IK}\otimes u_{HJ}. \]
+    \end{tnmath}
     Here $X$ acts on the physical spins between two layers.
 \end{definition}
 
@@ -695,7 +720,10 @@ determines what can be retained when the layers act on a segment of a state.
     \uses{def:open_segment_context}
     Compare the scalar minimization theorem in
     \cite[Theorems~3.6, 3.7 and 4.3]{Kiefer2020Notes}.
-    For a realization $p(w)e=P A_w E e$ respecting concatenation,
+    For a realization respecting concatenation,
+    \begin{tnmath}
+        \[ p(uIv)e = P A_uA_IA_v E e = \tn{ P & A : up=u & A : up=I & A : up=v & E & e \\ : cut \on (2.5,.3)..(2.5,1.7) \\ : cut \on (3.5,.3)..(3.5,1.7) }\,, \]
+    \end{tnmath}
     the map $y\mapsto(u\mapsto P A_u y)$ sends the span of
     $A_v E e$ onto $H$. If this span is the whole bond and the
     map is injective, it identifies the word actions and the marked
@@ -721,11 +749,10 @@ determines what can be retained when the layers act on a segment of a state.
         MPOTensor.Rectangle.segment}
     \uses{def:open_rectangle_split,def:open_segment_context}
     For state coefficients $x_I$ in any space $V$, retain
-    \begin{align*}
-        z_I&=\sum_J b_{IJ}\otimes x_J,&
-        g_I&=(x_I,z_I),&
-        G&=\operatorname{span}\{g_I\}.
-    \end{align*}
+    \begin{tnmath}
+        \[ z_I = \tn{ b : up=I \\ x } = \sum_J b_{IJ}\otimes x_J,\qquad
+            g_I=(x_I,z_I),\qquad G=\operatorname{span}\{g_I\}. \]
+    \end{tnmath}
     An action on $x$ is a linear map $\alpha$ with $\alpha x_I=z_I$.
     It need not have a counit. For segment operators on $H$ use
     componentwise multiplication on the pairs.
@@ -813,6 +840,11 @@ ask when the auxiliary matrices themselves are recovered.
         \ell V_{ij}&=\delta_{ij}\ell,\qquad
         R_{ab}r=\delta_{ab}r,\qquad \ell(r)=1 .
     \end{align*}
+    With $E$ in violet the first equation reads
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ a : above \wire (0,0), (0,.8) \\ b : below \wire (0,0), (0,-1.6) \\ i : above \wire (1,0), (1,.8) \\ j : below \wire (1,0), (1,-1.6) \\ R : node, circle, yellow \at (0,0) \\ V : node, circle, blue \at (1,0) }
+            = \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ i : above \wire (0,0), (0,.8) \\ a : above \wire (1,0), (1,.8) \\ k : left \wire (0,0), (.5,-.8) \\ c : right \wire (1,0), (.5,-.8) \\ b : left \wire (.5,-.8), (0,-1.6) \\ j : right \wire (.5,-.8), (1,-1.6) \\ V : node, circle, blue \at (0,0) \\ R : node, circle, yellow \at (1,0) \\ T : node, circle, orange \at (.5,-.8) }\,. \]
+    \end{tnmath}
     For $x\in E$ form the array $H(x)$ of readings
     $\ell R_{a_1b_1}\cdots R_{a_mb_m}x$ at all heights $m\geq0$.
     Appending a bond pair appends one more matrix on the right.
@@ -909,8 +941,12 @@ ask when the auxiliary matrices themselves are recovered.
     The equations on $A$ follow from multiplicativity of the
     coproduct and the matrix entries of $\rho$. Conversely
     $H(r)=1$, and $H(V_{ij}x)=H(x)v_{ij}$ by induction on
-    the stack height. The initial case is the left endpoint law,
-    and the inductive step moves the last $R$ past $V$.
+    the stack height: the exchange equation moves $V$ to the left end, where
+    $\ell V_{ij}=\delta_{ij}\ell$, and leaves the stack $v_{ij}$. For two layers
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ \wire (0,0), (4,0) : violet \\ \wire (1,.7), (1,-2) \\ \wire (2,.7), (2,-2) \\ i : above \wire (3,0), (3,.7) \\ j : below \wire (3,0), (3,-2) \\ \ell : node, circle, violet \at (0,0) \\ R : node, circle, yellow \at (1,0) \\ R : node, circle, yellow \at (2,0) \\ V : node, circle, blue \at (3,0) \\ x : node, circle, green \at (4,0) }
+            = \graph[gap=1.2]{ \wire (0,0), (4,0) : violet \\ i : above \wire (1,0), (1,.7) \\ \wire (2,0), (2,.7) \\ \wire (3,0), (3,.7) \\ \wire (1,0), (1.6,-.6), (2.4,-1.4) \\ j : right \wire (2.4,-1.4), (3,-2) \\ \wire (2,0), (1.6,-.6), (.8,-2) \\ \wire (3,0), (2.4,-1.4), (2.1,-2) \\ \ell : node, circle, violet \at (0,0) \\ V : node, circle, blue \at (1,0) \\ R : node, circle, yellow \at (2,0) \\ R : node, circle, yellow \at (3,0) \\ x : node, circle, green \at (4,0) \\ T : node, circle, orange \at (1.6,-.6) \\ T : node, circle, orange \at (2.4,-1.4) }\,. \]
+    \end{tnmath}
     Hence $A\subseteq H(E)$, proving the dimension bound.
     At equality $H$ is an isomorphism onto $A$.
     It respects $r$, $\ell$ and $V$ by construction. Reading

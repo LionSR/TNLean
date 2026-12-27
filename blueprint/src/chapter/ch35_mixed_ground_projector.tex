@@ -266,7 +266,16 @@ Assume a gap at least $0<\gamma\le1$ above $G$.
     \uses{lem:mixed_chain_filter,thm:actual_clipped_polynomial_family}
     Intervals of length at most $4\ell$ admit $P$ itself since
     $q^{8\ell}\le R_k$. Otherwise move the two window centres inward,
-    losing at most $2\ell$ sites in total. Apply
+    losing at most $2\ell$ sites in total. Here $\ell=2$, the interval $J$ begins at
+    the end of the chain and $J_0$ lies between the centres of the windows:
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..15 \\
+                A_1 : region, orange, label=below \on (2,1)..(4,1) \\
+                A_3 : region, orange, label=below \on (11,1)..(13,1) \\
+                J_0 : span, label=above \on (3,1.6)..(12,1.6) \\
+                J : span, label=above \on (1,2.5)..(12,2.5) } \]
+    \end{tnmath}
+    Apply
     Lemma~\ref{lem:mixed_chain_filter} and the moving-cut count of
     \cite[Theorem~4.2]{Arad2016RigorousRG} in the form of
     Theorem~\ref{thm:actual_clipped_polynomial_family}. The product rank is at most
@@ -286,7 +295,11 @@ Assume a gap at least $0<\gamma\le1$ above $G$.
     \[
        I(A:A^c)_\rho\le C|\partial A|
     \]
-    for every subset $A$, counting nearest-neighbour edges across the cut.
+    for every subset $A$, counting nearest-neighbour edges across the cut,
+    here $|\partial A|=5$ for the blue sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.9]{ \wire (x,1), (x+1,1) : gray \for x=1,2,4,5,7,10,11,13,14,15 \\ \wire (x,1), (x+1,1) : red, heavy \for x=3,6,8,9,12 \\ : point, gray \for x=1..16 \\ : node, dot, blue \at (x,1) \for x=4,5,6,9,13,14,15,16 } \]
+    \end{tnmath}
     For every interval $A$ the same state has product domination constant
     $K$ across that cut. Frustration is allowed.
 \end{theorem}
