@@ -14,8 +14,8 @@ termwise on $S_i$, write $J_i=\|h_i\|$ and $K=2\sum_i |S_i|^2J_i$.
 | --- | --- | --- |
 | Critical Ising, $D=2,d=16$ | Unique ground line and $K=O(L^2)$ imply $\Delta=O(L^{-7/4})$ | Lean finite inequality given a separated two-point bound |
 | Same state | Depth $\Omega(L)$ at sufficiently small **fixed** trace-norm error, for the local channel model below | Lean finite inequality given two block moments |
-| Same state, bounded $\lvert S_i\rvert$ and $\sum_i J_i=O(L^2)$ | Every exact unique parent has $\Delta=O(L^{-2})$ | Analytic comparison and frustration-free clustering |
-| Critical integer Potts $q>4$, $D=q,d=q^4$ | Canonical gap $\exp[-\Theta(L)]$, arbitrary exact unique parent under the preceding bounds has gap at most $\exp[-\Omega(L)]$ | Lean tensor, injectivity, edge weights and general resampling inequality. Analytic gap application |
+| Same state, bounded $\lvert S_i\rvert$ and $\sum_i J_i=O(L^2)$ | Every exact unique parent has $\Delta=O(L^{-2})$ | Lean finite inequality given a cross moment and two second moments |
+| Critical integer Potts $q>4$, $D=q,d=q^4$ | Canonical gap $\exp[-\Theta(L)]$, arbitrary exact unique parent under the preceding bounds has gap at most $\exp[-\Omega(L)]$ | Lean tensor, canonical gap and exact-parent comparison. Analytic Potts dynamics input |
 | Bare $\mathbb Z_9$ group projector, $D=12$, rank $2376$ | Exponential gap upper bound for the exact 81-dimensional space with bounded term diameters and $\sum_i J_i=O(L^2)$ | Separate analytic application |
 
 **Scope and prior work.** The equilibrium-state construction and reversible-chain
@@ -185,83 +185,170 @@ about instantaneous classical broadcast, postselection or preshared entanglement
 
 ## 4. Canonical and arbitrary parents
 
-This and the remaining applications are analytic. All heat baths use **rate
-one per coordinate**. Write $\mathcal D_I(f)$ for the mean conditional
-variance given all coordinates off $I$. Equivalently, resample $I$ given
-the exterior and take half the mean squared change. The gap is the
-infimum of $\sum_i\mathcal D_{\{i\}}(f)/\operatorname{Var} f$ over
-nonconstant real functions.
+All gaps here use **rate one per coordinate**. This section is formalized for
+finite systems. The derivation of the classical Ising hypotheses in Section 3
+and the marginal dynamics comparison in Section 5 remain analytic.
 
-For the injective tensor of Section 1 take a projector $Q_e$ onto the
-orthogonal complement of the two-site PEPS image at edge $e=uv$.
-At fixed other legs the image is the line
+### Exact canonical gap
+
+Write $p(t)=\prod_v W_v(t_v)$ and $Z=\sum_t p(t)$. For a complex test
+$f$ let $E_e f$ be its conditional mean with the letters off $e$ fixed.
+The rate-one heat-bath gap $\lambda_Y$ is the largest $\gamma$ satisfying
+$$
+\gamma\sum_t p(t)|f(t)|^2\le\sum_e D_e(f),\qquad
+D_e(f)=\sum_t p(t)|f(t)-E_e f(t)|^2
+$$
+whenever $\sum_t p(t) f(t)=0$. Real and complex tests give the same
+constant by splitting into real and imaginary parts. The graph is finite
+and simple with no isolated vertices, at least one edge and $q\ge2$.
+The incident letters at each vertex are identified bijectively with the
+physical basis. Every local weight is positive.
+
+Let $Q_e$ be the orthogonal projector onto the complement of the **actual
+two-site PEPS image** at $e=uv$. Put $H_{\rm can}=\sum_e Q_e$.
+It has the unique ground line $\mathbb C\psi$ by injectivity.
+At fixed other legs the two-site image is the line
 $$
 \sum_{t_e}\sqrt{W_u(t_u)W_v(t_v)}\,|t_e,t_e\rangle .
 $$
-Different boundary records are orthogonal. $Q_e$ is the identity on an
-$e$-mismatch and preserves every other edge's matching status. Thus sectors
-with any mismatch have energy at least one under $H_{\rm can}=\sum_e Q_e$.
-On the matched sector the unitary $f\mapsto\sum_t\sqrt{\mu(t)}f(t)|t\rangle$
-from $L^2(\mu)$ sends $I-\mathbb E_\mu[\cdot\mid t_{\ne e}]$ to $Q_e$ by
-the displayed line formula. Positive weights imply irreducibility, so the
-ground line is unique. For $q\ge2$ a nonconstant one-coordinate test gives
-gap at most one. Hence the full canonical gap equals the edge heat-bath
-gap $\lambda_Y$.
+To see the restriction on global kernel vectors, fix the exterior letters.
+The remaining slice lies in the span of columns of the cut coefficient
+matrix by injectivity of the complementary region. All columns vanish
+on a mismatch at $e$. On matched records differing only at $e$, the two
+rows are proportional by the ratio of PEPS amplitudes. This follows from
+the product formula, including when both entries in a column vanish.
+Consequently every vector in $\ker Q_e$ vanishes on an $e$-mismatch, and
+its ratio to $\psi$ on matched configurations is independent of $t_e$.
 
-**Comparison.** Suppose $|S_i|\le k$ and $H$ has exactly this ground line.
-For a centered $f$ on edge letters extend it by zero to unmatched states.
-Inside the matched sector fixing the exterior of $S_i$ fixes all edges
-except $I_i$, the edges internal to $S_i$. There are $m_i=q^{|I_i|}$
-possibilities. Put $B_i=\prod_{v\in S_i} W_{v,\max}/W_{v,\min}$.
-Every conditional atom has mass at least $1/(m_i B_i)$. Apply the resampling
-bound with $R_i=m_i B_i$ times the heat bath on $I_i$ (zero off the matched
-sector). This gives
+The isometry $U:L^2(p)\to\mathcal H$ sends $f$ to $\psi f$ on matched
+records and zero elsewhere. The exterior determines all letters other
+than $t_e$. Thus $U E_e f$ is a multiple of the PEPS slice at each fixed
+exterior and belongs to $\ker Q_e$. The preceding ratio property gives
+$U(f-E_e f)\perp\ker Q_e$, by summing each conditional residual. Hence
 $$
-\Delta(H)\operatorname{Var}_\mu f
-\le\sum_i J_i m_i B_i\,\mathcal D_{I_i}(f)
-\le\sum_i J_i m_i B_i^2\sum_{e\in I_i}\mathcal D_{\{e\}}(f).
+Q_e U=U(I-E_e).
 $$
-Indeed, in each fiber the density relative to uniform has maximum to minimum
-ratio at most $B_i$. The variance is the least squared error of a constant,
-and each single-site form the least squared error of a function of the other
-coordinates. Compare first to the uniform product by the maximum density,
-tensorize there, then compare back by the reciprocal minimum. Product
-tensorization follows by decomposing each coordinate into its constant and
-mean-zero subspaces. Every nonconstant tensor appears at least once on the
-right.
+Self-adjointness makes the orthogonal complement of the matched subspace
+invariant as well. On configurations mismatched at $e$, $Q_e$ acts as
+the identity. Every unmatched configuration pays at least once in
+$\sum_e\|Q_e u\|^2$. A centered nonconstant one-coordinate function has
+Rayleigh quotient at most one. This proves
+$\Delta(H_{\rm can})=\lambda_Y$, including the possible endpoint one.
 
-Another proof of the first comparison, up to constants, uses the real symmetric
-part $B$ of each Hermitian term compressed to a matched fiber with conditional
-law $p$. Replace it by $B-\operatorname{diag}(B\sqrt p/\sqrt p)$, with the
-quotient entrywise. The removed diagonals sum to the ground energy by
-$H\psi=E\psi$. The corrected matrix kills $\sqrt p$ and has norm at most
-$J_i(1+\sqrt{m_i B_i})$. Subtract the fiber mean of $f$ before bounding the
-quadratic form. Non-Hermitian summands may first be symmetrized.
+### All exact parents
 
-All factors $m_i,B_i$ are uniformly bounded in our two fixed torus models.
-If $\sup_e\sum_{i:e\in I_i}J_i=O(1)$ we get
-$\Delta(H)\le C_0\lambda_Y$ immediately. Even $\sum_iJ_i=O(L^2)$ suffices
-here. Apply the bound to all translates of a minimizing $f$ and average.
-The variance is translation invariant. Each translated single-edge form
-averages to at most $\lambda_Y\operatorname{Var}_\mu f/L^2$, since every
-orientation has $L^2$ translates. Also $|I_i|\le 2k$. This needs no
-translation symmetry of $H$.
+Suppose $H=\sum_i h_i$ is Hermitian with exactly the same ground line,
+$|S_i|\le k$, $k\ge1$, and $W_v(a)\le R W_v(b)$ for all local records
+and some $R\ge1$. Write $I_i$ for the edges internal to $S_i$ and
+$\ell_e=\sum_{i:e\in I_i}J_i$ for their incident strength. Define
+$$
+C(q,k,R)=q^{2k^2}(2k^2)^2 R^k .
+$$
+For every centered complex $f$ the checked comparison is
+$$
+2\Delta(H)\sum_t p(t)|f(t)|^2
+\le C(q,k,R)\sum_e \ell_e D_e(f).
+$$
+In particular $\ell_e\le J$ implies $\Delta(H)\le C(q,k,R)J\lambda_Y/2$.
+Only the sum of the interactions needs to be Hermitian. The individual
+terms can have any signs and need not preserve the ground line.
 
-**Inverse-square consequence.** For the canonical Ising parent apply
-[Gosset and Huang, 1509.06360v3, Theorem 1, Eqs. (3), (9), (15)](https://arxiv.org/abs/1509.06360v3).
-The terms are frustration-free projectors of bounded range, with at most six
-overlapping neighbors and a bounded number of disjoint layers. Their bound
-for two contractions at distance $d$ is
-$C_1\exp(-c_1 d\sqrt{\lambda_Y})$ since $\lambda_Y\le1$.
-There is no support-size factor. In their Eq. (9) the backward cone grows
-from the **whole support** by at most a constant per layer, and Eq. (15)
-uses only operator norms. The ground projection has rank one. The two
-clipped contractions above therefore give
-$\eta\le C_1\exp(-c_1\rho_0 L\sqrt{\lambda_Y})$.
-Thus $\lambda_Y=O(L^{-2})$, and the comparison transfers this to every
-exact unique parent under the bounded-size and total-strength conditions.
+Indeed, apply the resampling inequality of Section 2 to the real and
+imaginary parts of $f$, extended by zero on mismatches. At fixed exterior
+of $S_i$ only edges in $I_i$ can change. Use the indicator of this
+relation for the resampling bound. In a fiber $F$ with the other edge
+letters fixed, the ratios of any two weights are at most $R^k$ and
+$|F|\le q^{k^2}$, since $|I_i|\le k^2$. Put
+$$
+D_F=\sum_{z\in F}\sum_{e\in I_i}p(z)|f(z)-E_e f(z)|^2.
+$$
+Join $x,y\in F$ by changing one letter at a time. Subtract the common
+conditional mean at each step. Each of the at most $2k^2$ resulting
+residuals times $\sqrt{p(x)}$ is bounded by $\sqrt{R^k D_F}$. Squaring
+and summing over all ordered pairs in $F$ gives at most $C(q,k,R)D_F$.
+Sum over fibers and terms. This proof trades a large explicit constant
+for a short path comparison uniform in the system size.
+
+On the square torus with homogeneous incidence factors
+$w_v(t_v,s)=\prod_{e\ni v} b(s,t_e)$, even $\sum_i J_i\le JL^2$ suffices.
+Sum the inequality over the $L^2$ translates of $f$. The weighted norm is
+unchanged. For each fixed edge its translates contribute at most
+$2\sum_j D_j(f)$, by counting both choices of the first endpoint.
+Also $\sum_e\ell_e\le k^2\sum_i J_i$. Thus
+$$
+\Delta(H)\le C(q,k,R) k^2 J\lambda_Y .
+$$
+No translation symmetry of $H$ or bound on the diameters of the $S_i$
+is used. The two comparisons are stated in Lean as implications between
+gap lower bounds, so they do not require selecting a minimizing function.
+
+### Inverse square from second moments
+
+Here is the finite graph argument behind the stronger Ising result.
+It follows the projection and light-cone method of
+[Gosset and Huang, 1509.06360v3, Theorem 1 and Eqs. (3), (9), (15)](https://arxiv.org/abs/1509.06360v3)
+for frustration-free systems, with a second-kind Chebyshev recurrence
+in place of an exponential approximation. It works directly on a torus
+and uses the norms of the perturbed vectors.
+
+Consider orthogonal projectors annihilating $\psi$, with supports of graph
+diameter at most $r$ and overlap degree at most $g$. Suppose their sum
+is at least $\gamma\ge0$ on $\psi^\perp$. Color the supports in $g+1$
+layers. Let $S$ apply each complementary projector once in layer order,
+$D=S^\dagger S$, and $b=(g+1)^2$. For $x\perp\psi$,
+$$
+(b+\gamma)\|Dx\|^2\le (b+\gamma)\|Sx\|^2\le b\|x\|^2 .
+$$
+The second bound uses QICLean's
+`ContinuousLinearMap.norm_sq_complementProd_le_of_gap`, a conservative
+form of [Anshu, Arad and Vidick, 1602.01210v3, Lemma 2 and Corollary 3](https://arxiv.org/abs/1602.01210v3).
+The number of noncommuting projectors is bounded by the overlap degree.
+
+Let $v=A\psi$, $w=B\psi\perp\psi$ and suppose the supports of $A,B$ are
+farther apart than $2r(g+1)m$. For $0\le j<m$ one has
+$\langle v,D^j w\rangle=\langle v,w\rangle$. Starting at $B$, discard
+every factor disjoint from the current support, since it commutes through
+to $\psi$. Each disjoint layer grows the support by at most $r$. All
+retained factors therefore commute past $A^\dagger$ and fix the bra.
+This proves the moment identity even for macroscopic supports.
+
+Set $u_0=0$, $u_1=w$, $u_{j+2}=2D u_{j+1}-u_j$. Each $u_j\perp\psi$.
+Self-adjointness gives the conserved quantity
+$$
+\|u_j\|^2+\|u_{j+1}\|^2-2\operatorname{Re}\langle D u_j,u_{j+1}\rangle
+=\|w\|^2 .
+$$
+Subtract $\|u_{j+1}-D u_j\|^2$ and use the contraction bound to obtain
+$\gamma\|u_j\|^2\le(b+\gamma)\|w\|^2$. By induction the exact moments
+give $\langle v,D^a u_j\rangle=j\langle v,w\rangle$ for $a+j\le m$.
+Cauchy–Schwarz at $j=m$ yields the checked estimate
+$$
+\gamma m^2 |\langle v,w\rangle|^2
+\le (b+\gamma)\|v\|^2\|w\|^2.
+$$
+
+For the canonical Ising parent take $r=1$, $g=8$ by counting all edges
+at either endpoint. Decode the two rescaled magnetizations $X_A,X_B$
+from Section 3. Spin reversal centers them, decoding preserves the cross
+moment and conditional expectation contracts both second moments. Hence
+for $\rho,\kappa>0$, $\rho L\le m$, distance $>18m$ and
+$$
+\mathbb E X_A X_B\ge\kappa,\qquad
+\mathbb E X_A^2,\mathbb E X_B^2\le M_2 ,
+$$
+we have $\lambda_Y(\rho L\kappa)^2\le82 M_2^2$, using $\lambda_Y\le1$.
+These three finite classical inequalities are explicit inputs. The
+cross estimate and fourth moment of Section 3 imply them with $M_2=\sqrt M$
+by Cauchy–Schwarz. Choose a smaller fixed $\rho$ than $\rho_0/18$ and
+$m=\lceil\rho L\rceil$ for large $L$. The half-edge coupling is less
+than $2/3$, so each incidence ratio is at most five and $R=5^4=625$
+suffices. We conclude for every exact unique parent as above that
+$$
+\Delta(H)\le
+\frac{82\,C(2,k,625)\,k^2J\,M_2^2}{(\rho\kappa)^2 L^2}.
+$$
 The earlier $L^{-7/4}$ inequality needs only control of $K$ and the
-two-point input.
+separated two-point input.
 
 ## 5. Comparing the two marginal dynamics
 
@@ -429,15 +516,16 @@ test vector. The argument does not address that case.
 From the repository root with its pinned toolchain and Mathlib cache, run
 
 ```sh
-scripts/lake_build_locked.sh TNLean.PEPS.Examples.HiddenSpin.CriticalDepth
+scripts/lake_build_locked.sh TNLean.PEPS.Examples.HiddenSpin.InverseSquare
 scripts/check_policies.sh
 python3 scripts/blueprint_decls.py
 ```
 
-The target imports all eight new modules. The locked build passed locally.
-The five variational declarations are in
-[DiagonalFluctuations](../../TNLean/PEPS/ParentHamiltonian/Gap/DiagonalFluctuations.lean)
-under `TNLean.PEPS`. All other names below are in
+The locked build and the changed-module build passed locally. The variational
+and sweep results are in [the gap modules](../../TNLean/PEPS/ParentHamiltonian/Gap)
+under `TNLean.PEPS`. The shared edge-pair lemma
+[`eq_of_mem_edgePairRegion`](../../TNLean/PEPS/ParentHamiltonian/Injective/InjectiveNearestNeighborParent.lean)
+is in the same namespace. The remaining names are in
 [`TNLean.PEPS.HiddenSpin`](../../TNLean/PEPS/Examples/HiddenSpin).
 
 | File | Main declarations |
@@ -448,10 +536,16 @@ under `TNLean.PEPS`. All other names below are in
 | Decoder, Preparation | `decode_dependsOn`, `decode_mul`, `trace_density_decode`, `correlation_le_of_preparation`, `cross_le_clip`, `fourth_moment_bound_of_preparation` |
 | CriticalModels | `hiddenWeight_siteWeight`, `hiddenWeight_ising`, `criticalIsing_isInjective`, `criticalIsing_gap_le`, `pottsFactor_gram`, `pottsFactor_nine`, `criticalPotts_isInjective` |
 | CriticalDepth | `lt_twice_depth_criticalIsing` |
+| ConditionalSupport, EdgeResampling | `ratio_eq_of_edgePenalty_zero`, `inner_embed`, `edgePenalty_embed`, `edgePenalty_apply_of_mismatch` |
+| HeatBath, CanonicalGap | `IsHeatBathGap`, `norm_sq_le_energy_of_mismatch`, `canonicalParent_groundSpace`, `canonicalParent_isGapped_iff` |
+| BlockComparison, LocalMoves | `block_energy_le`, `gap_mul_le_moves` |
+| ParentComparison, TranslationAverage | `gap_le_weighted_edge_energy`, `canonicalParent_isGapped_of_exact`, `canonicalParent_isGapped_of_total` |
+| SweepMoments, GraphSweeps | `gap_mul_sq_inner_le_of_sweep`, `gap_mul_sq_inner_le_of_separated` |
+| CanonicalCorrelation, InverseSquare | `decode_sq_le`, `canonicalParent_gap_mul_cross_sq_le`, `criticalIsing_gap_le_inverse_square` |
 
 The finite Ising hypotheses are inequalities between explicit sums.
 No classical asymptotic or external theorem was added as a Lean axiom.
-The local `#print axioms` audit of all 44 public lemmas and theorems
+The local `#print axioms` audit of the 108 lemmas and theorems below
 reported only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 To repeat it after building, run
 
@@ -459,14 +553,17 @@ To repeat it after building, run
 python3 - <<'PY' | lake env lean --stdin
 from pathlib import Path
 import re
-print("import TNLean.PEPS.Examples.HiddenSpin.CriticalDepth")
+print("import TNLean.PEPS.Examples.HiddenSpin.InverseSquare")
+print("#print axioms TNLean.PEPS.eq_of_mem_edgePairRegion")
 p = Path("TNLean/PEPS")
-files = [p/"ParentHamiltonian/Gap/DiagonalFluctuations.lean",
-         *sorted((p/"Examples/HiddenSpin").glob("*.lean"))]
+files = [p/"ParentHamiltonian/Gap"/(name+".lean")
+         for name in ("DiagonalFluctuations","SweepMoments","GraphSweeps")]
+files += sorted((p/"Examples/HiddenSpin").glob("*.lean"))
 for file in files:
     text = file.read_text()
     ns = re.search(r"^namespace (\S+)", text, re.M)[1]
-    for name in re.findall(r"^(?:theorem|lemma) (\w+)", text, re.M):
+    names = re.findall(r"^(?:@\[[^\]]+\] )?(?:theorem|lemma) (\w+)", text, re.M)
+    for name in names:
         print("#print axioms " + ns + "." + name)
 PY
 ```
@@ -530,4 +627,47 @@ Expected output
 ```text
 65792 32/257 1700/257 1088/257
 6118272 4326272
+```
+
+**Canonical gap on the four-cycle.** The following independent calculation
+needs SymPy. Each assignment of the four mismatch signs specifies 16 records.
+Take the first endpoint letters as coordinates. In the basis rescaled by the
+square roots of the record weights, the projector formula above becomes a
+rational matrix with diagonal Gram matrix $G$. For an agreeing edge, form
+its two-site projector from the two endpoint weights only and compare with
+the heat-bath probability from the full weight. Every mismatched edge costs
+the identity. Thus $k$ mismatches give energy at least $k$, attained by the
+constant vector in the rescaled basis. This checks 64 projector restrictions
+and returns the full gap $9/17$.
+
+```python
+from itertools import product
+from math import prod
+from sympy import Matrix, Rational, eye, zeros, diag
+
+C = list(product((-1,1), repeat=4))
+for signs in C:
+    def local(t, i):
+        return 8 + 2*t[i-1]*signs[i-1]*t[i]
+    w = Matrix([prod(local(t,i) for i in range(4)) for t in C])
+    G, H = diag(*w), zeros(16)
+    for i, sign in enumerate(signs):
+        Q = eye(16)
+        if sign == 1:
+            def pair(t):
+                return local(t,i)*local(t,(i+1)%4)
+            for x,t in enumerate(C):
+                u = t[:i] + (-t[i],) + t[i+1:]
+                y = C.index(u)
+                p = Rational(pair(u), pair(t) + pair(u))
+                assert p == w[y]/(w[x] + w[y])
+                Q[x,x], Q[x,y] = p, -p
+        assert Q*Q == Q and Q.T*G == G*Q
+        H += Q
+    k = signs.count(-1)
+    assert H * Matrix.ones(16,1) == k * Matrix.ones(16,1)
+    if k == 0:
+        ev = H.eigenvals()
+        assert ev[0] == 1 and min(e for e in ev if e != 0) == Rational(9,17)
+        print("Canonical gap", min(e for e in ev if e != 0))
 ```

@@ -264,11 +264,12 @@ and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockState
 
 [Critical PEPS from hidden spins](hidden-spin-peps.md) gives an injective
 square-torus tensor with bond dimension two and physical dimension sixteen.
-Lean checks the finite implications from separated Ising correlations to a
-gap upper bound for every exact unique parent, and from two block moments
-to a fixed-error depth lower bound. The note derives the hypotheses from
-classical results and gives analytic comparisons with heat-bath dynamics
-for Ising and Potts tensors, including a separate bare group projector.
+Lean identifies the canonical gap with the rate-one edge heat-bath
+gap and compares it with every exact unique parent of bounded term size
+and extensive total strength. Separated block second moments then give
+an inverse-square gap upper bound. A fourth moment yields a fixed-error
+depth lower bound. The note derives the classical inputs and treats the
+Potts dynamics and a separate bare group projector analytically.
 
 ## A cubic area law from column records
 

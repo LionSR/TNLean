@@ -33,7 +33,8 @@ variable {n : ℕ}
 def magnetization (A : Finset (TorusVertex n n)) (s : TorusVertex n n → Fin 2) : ℝ :=
   (∑ v ∈ A, isingSpin (s v)) / (n : ℝ) ^ (15 / 8 : ℝ)
 
-private lemma magnetization_dependsOn (A : Finset (TorusVertex n n)) :
+/-- The rescaled spin sum is supported on its block. -/
+lemma magnetization_dependsOn (A : Finset (TorusVertex n n)) :
     DependsOn (magnetization A) A := by
   intro s t h
   exact congrArg (· / (n : ℝ) ^ (15 / 8 : ℝ))
