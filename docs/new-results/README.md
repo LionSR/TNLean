@@ -190,3 +190,15 @@ on $m$ sites. See
 [`LocalPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/LocalPreparation.lean),
 [`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
 and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).
+
+## A cubic area law from column records
+
+[An area law for column records under a global gap](word-record-area-law.md)
+bounds the entropy by the multiplicity of the records, their number and
+the mean cost of end edits. The finite estimate yields a strict cubic
+area law and exponentially accurate Schmidt approximations for a class
+of frustration-free systems with a global gap. The note constructs a
+noncommuting example with a closing regional gap. The Lean results include
+the [cubic criterion](../../TNLean/PEPS/AreaLaw/WordRecord/Cube.lean)
+and the [Schmidt bound](../../TNLean/PEPS/AreaLaw/WordRecord/Tail.lean).
+The microscopic application is analytic.
