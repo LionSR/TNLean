@@ -15,6 +15,11 @@ public import Mathlib.GroupTheory.Perm.Fin
 A single cycle of length `m` reads the number of `m`th roots of the identity.
 At length two this separates the square and quaternion groups although their
 entire negativity curves coincide.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -65,6 +70,7 @@ theorem trace_rotation (n : ℕ) :
   rw [trace_permutation, rotation_gcd, rotation_cycles, pow_one, pow_succ _ (n + 1)]
   field_simp
 
+/-- Six elements of the square group square to the identity. -/
 theorem trace_swap_square :
     (regularBoundaryDensity (G := DihedralGroup 4) 1 *
       permOp (copyPerm (DihedralGroup 4) 2) (finRotate 2)).trace = 3 / 4 := by
@@ -72,6 +78,7 @@ theorem trace_swap_square :
   rw [show (univ.filter fun g : DihedralGroup 4 => g ^ (0 + 2) = 1).card = 6 by decide]
   norm_num
 
+/-- Only the two central elements of the quaternion group square to the identity. -/
 theorem trace_swap_quaternion :
     (regularBoundaryDensity (G := QuaternionGroup 2) 1 *
       permOp (copyPerm (QuaternionGroup 2) 2) (finRotate 2)).trace = 1 / 4 := by

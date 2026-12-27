@@ -17,6 +17,11 @@ import QICLean.Representation.TensorPower.InjectionAverage
 A closing configuration on a cycle propagates by left multiplication by `g`.
 It can close precisely when the order of `g` divides the cycle length. Then
 one label per cycle is free. We include fixed sites as cycles of length one.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

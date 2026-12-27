@@ -17,6 +17,11 @@ A group with three more elements than conjugacy classes has one degree two
 and otherwise only linear characters. This determines all three curves from
 the class count alone. We use the triangle group `DihedralGroup 3` for `S₃`
 and `DihedralGroup 4` for the order-eight group `D₄`.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -29,6 +34,7 @@ namespace TNLean.PEPS.RegularBoundary
 
 variable {G : Type*} [Group G] [Fintype G] {a b n : ℕ}
 
+/-- Three more elements than classes force precisely one degree-two label and no higher degree. -/
 theorem unique_degree_two (h : Fintype.card G = Nat.card (ConjClasses G) + 3) :
     ∃ k : IrrepLabel G, k.dim = 2 ∧ ∀ l : IrrepLabel G, l ≠ k → l.dim = 1 := by
   classical
@@ -81,6 +87,7 @@ private theorem classes_of_commuting_pairs [DecidableEq G]
 
 variable (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin (b + 1)) {v : ℝ}
 
+/-- The triangle symmetry group has a single threshold at one quarter. -/
 theorem negativity_triangle (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (cut (DihedralGroup 3) e)) = max 0 (4 * v - 1) / 9 := by
   rw [negativity_of_three_extra e _ hv hv', DihedralGroup.card, contribution]
@@ -88,6 +95,7 @@ theorem negativity_triangle (hv : 0 ≤ v) (hv' : v ≤ 1) :
     ring_nf
   · rw [DihedralGroup.card, DihedralGroup.card_conjClasses_odd (by decide)]
 
+/-- The square group has a single threshold at one fifth. -/
 theorem negativity_square (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (cut (DihedralGroup 4) e)) = max 0 (5 * v - 1) / 16 := by
   rw [negativity_of_three_extra e (classes_of_commuting_pairs (by decide)
@@ -95,6 +103,7 @@ theorem negativity_square (hv : 0 ≤ v) (hv' : v ≤ 1) :
   norm_num
   ring_nf
 
+/-- The quaternion group has the same curve as the square group. -/
 theorem negativity_quaternion (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (cut (QuaternionGroup 2) e)) = max 0 (5 * v - 1) / 16 := by
   rw [negativity_of_three_extra e (classes_of_commuting_pairs (by decide)

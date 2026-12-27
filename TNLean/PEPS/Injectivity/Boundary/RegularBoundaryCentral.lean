@@ -15,6 +15,11 @@ If a central subgroup contains every commutator, the projective kernel
 contains that subgroup and the square of each degree is at most its
 index. When every element of the subgroup is itself a commutator, that
 index is also the number of linear labels.
+
+## References
+
+* Brooksbank, Maglione and Wilson, arXiv:1508.03033 (pairs of alternating forms).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -31,6 +36,7 @@ variable {G : Type*} [Group G] [Fintype G] {Z : Finset G}
 
 include hz hc
 
+/-- The squared degree is bounded by the index of the central subgroup. -/
 theorem central_degree_bound (l : IrrepLabel G) :
     Z.card * l.dim ^ 2 ≤ Fintype.card G := by
   classical
@@ -39,6 +45,7 @@ theorem central_degree_bound (l : IrrepLabel G) :
   intro x
   rw [← hz z h x, mul_inv_cancel_right, mul_inv_cancel, map_one]
 
+/-- When the central subgroup consists exactly of commutators, its index counts linear labels. -/
 theorem central_linear_mass (hs : AbelianSet Z)
     (he : ∀ z ∈ Z, ∃ x y : G, x * y * x⁻¹ * y⁻¹ = z) :
     Z.card * (∑ l : IrrepLabel G, if l.dim = 1 then l.dim ^ 2 else 0) = Fintype.card G := by

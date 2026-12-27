@@ -16,6 +16,11 @@ Transport matrix units on the first irrep by the dual representation
 rank-one maximally entangled projector then has trace `d²` on the regular
 registers, because each irrep has multiplicity `d`. We verify orthogonality
 of the transported projector itself without a star-Wedderburn assumption.
+
+## References
+
+* Moharramipour et al., arXiv:2406.08542, Section IV (dual irrep blocks).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -65,6 +70,7 @@ private theorem undo_flip :
     transpose_apply]
   rw [sum_comm]
 
+/-- The lift of the standard maximally entangled projector is an orthogonal projector. -/
 theorem bellBlock_projection : IsStarProjection (bellBlock l) := by
   let M := partialTransposeLeft (flipOp l)
   have he : M * M = (l.dim : ℂ) • M := by
@@ -94,6 +100,7 @@ theorem bellBlock_projection : IsStarProjection (bellBlock l) := by
       inv_mul_cancel₀ (by exact_mod_cast l.dim_pos.ne'), one_smul]
   · exact hh.smul (by simp [IsSelfAdjoint])
 
+/-- Sum the maximally entangled projectors with their multiplicity spaces. -/
 theorem pair_blocks :
     pair G = ∑ k : IrrepLabel G, (Fintype.card G : ℂ)⁻¹ • bellBlock k := by
   apply_fun partialTransposeLeft using
@@ -122,6 +129,7 @@ private theorem flag_mul_block : flag l l * bellBlock l = bellBlock l := by
     ← mul_kronecker_mul, ← transpose_mul, hm, labelProj_mul_matrixUnitOp]
 
 open scoped Classical in
+/-- Mismatched dual labels have zero weight and matching labels select their Bell block. -/
 theorem flag_mul_pair (k : IrrepLabel G) :
     flag l k * pair G =
       if l = k then (Fintype.card G : ℂ)⁻¹ • bellBlock l else 0 := by
@@ -138,6 +146,7 @@ theorem flag_mul_pair (k : IrrepLabel G) :
       Matrix.zero_mul, smul_zero]
   · simp
 
+/-- The squared degree divided by the group order is the probability of the matched flags. -/
 theorem flag_probability :
     (flag l l * pair G).trace = (l.dim : ℂ) ^ 2 / Fintype.card G := by
   rw [flag_mul_pair, ite_eq_left rfl, trace_smul, trace_bellBlock, smul_eq_mul, div_eq_inv_mul]

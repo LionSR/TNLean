@@ -16,6 +16,11 @@ Full separability is the cone of finite sums of positive product operators on
 individual sites. An abelian permutation action diagonalizes in local character
 spaces. Both the invariant projection and its complement are therefore fully
 separable, for any number of sites and with arbitrary local multiplicities.
+
+## References
+
+* Moharramipour et al., arXiv:2406.08542, Section IV (dual irrep blocks).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

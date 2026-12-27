@@ -16,6 +16,11 @@ central coordinates along chosen directions in a plane. The group law
 uses an upper triangular cocycle, so even the definition avoids halves.
 A coordinate pair is free in the projective kernel exactly when the
 corresponding central line acts trivially.
+
+## References
+
+* Brooksbank, Maglione and Wilson, arXiv:1508.03033 (pairs of alternating forms).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -57,6 +62,7 @@ theorem comm (g h : Extension w) :
   rw [Heisenberg.commutator]
   rfl
 
+/-- Each nonzero coordinate pair realizes its entire line as commutators. -/
 theorem line_in_image (g : Extension w) (i : ι) (hi : g.x i ≠ 0 ∨ g.y i ≠ 0) (c : K) :
     ∃ h : Extension w, h * g * h⁻¹ * g⁻¹ = line w i c := by
   classical
@@ -113,6 +119,8 @@ theorem Distinct.surjective [Nontrivial ι] {w : ι → K × K} (hw : Distinct w
 
 variable [Fintype K] [DecidableEq ι] (l : IrrepLabel (Extension w))
 
+/-- A vector belongs to the projective kernel exactly when all its occupied lines act
+trivially. -/
 theorem radical_iff (g : Extension w) :
     radical l g ↔ ∀ i, g.x i ≠ 0 ∨ g.y i ≠ 0 → kills l (line w i) := by
   constructor

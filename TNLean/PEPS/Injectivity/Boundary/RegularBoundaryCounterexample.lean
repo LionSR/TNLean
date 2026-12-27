@@ -16,6 +16,11 @@ seven elements. An isomorphism would put the images of two coordinate
 vectors, their sum and twice the first plus the second on the target
 lines. Normalizing the first vector leaves just two indices and one
 field element to check.
+
+## References
+
+* Brooksbank, Maglione and Wilson, arXiv:1508.03033 (pairs of alternating forms).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -59,6 +64,7 @@ private theorem plane_map {w w' : Fin 4 → ZMod 7 × ZMod 7}
     ext <;> simp [nsmul_eq_mul]
   rw [he x, he y, plane_nsmul, plane_nsmul, map_pow, h]
 
+/-- The second configuration admits no images of the four distinguished lines of the first. -/
 theorem nonisomorphic : IsEmpty (Extension (four 2) ≃* Extension (four 3)) := by
   constructor
   intro f

@@ -16,6 +16,11 @@ import Mathlib.Data.Nat.Choose.Dvd
 An odd-characteristic Heisenberg group has the same power counts as its
 additive coordinate space. Already over the field of three elements, the
 two curves differ by `(2/27) max(0, 10 v - 1)`.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -42,12 +47,14 @@ theorem power_count_prime (h : ∀ g : G, g ^ p = 1) (k : ℕ) :
     · simp [hg]
     · simp [← orderOf_dvd_iff_pow_eq_one, orderOf_eq_prime (h g) hg, hg, hk]
 
+/-- Given the same order and a common prime exponent bound, all permutation moments agree. -/
 theorem trace_permutation_prime (hq : Fintype.card G = Fintype.card H)
     (hg : ∀ g : G, g ^ p = 1) (hh : ∀ g : H, g ^ p = 1) {n : ℕ} (τ : Perm (Fin (n + 1))) :
     (regularBoundaryDensity (G := G) n * permOp (copyPerm G (n + 1)) τ).trace =
       (regularBoundaryDensity (G := H) n * permOp (copyPerm H (n + 1)) τ).trace := by
   rw [trace_permutation, trace_permutation, power_count_prime hg, power_count_prime hh, hq]
 
+/-- For abelian groups even the ideal density is fully separable. -/
 theorem abelian_fullySeparable (B : Type*) [CommGroup B] [Fintype B] [DecidableEq B]
     (n : ℕ) {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     FullySeparable (noisy v (regularBoundaryDensity (G := B) n)) := by
@@ -69,6 +76,7 @@ theorem Heisenberg.pow_def (g : Heisenberg φ) (k : ℕ) :
 
 variable [CharP K p]
 
+/-- In odd characteristic the correction in the central power formula vanishes at the prime. -/
 theorem Heisenberg.exponent (hp : 2 < p) (hφ : Function.Surjective φ) (g : Heisenberg φ) :
     g ^ p = 1 := by
   have hz (x : K) : p • x = 0 := by rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
@@ -80,6 +88,8 @@ theorem Heisenberg.exponent (hp : 2 < p) (hφ : Function.Surjective φ) (g : Hei
 
 variable [Fintype K] [Fintype A] [DecidableEq K] [DecidableEq A]
 
+/-- In odd characteristic every site permutation gives the same trace as on additive
+coordinates. -/
 theorem Heisenberg.trace_eq_additive (hp : 2 < p) (hφ : Function.Surjective φ)
     {n : ℕ} (τ : Perm (Fin (n + 1))) :
     (regularBoundaryDensity (G := Heisenberg φ) n *
@@ -97,6 +107,7 @@ theorem Heisenberg.trace_eq_additive (hp : 2 < p) (hφ : Function.Surjective φ)
       change p • g.toAdd.2.2 = 0
       rw [← hx, ← map_nsmul, hz, map_zero]))
 
+/-- The first odd prime yields ideal negativity two thirds. -/
 theorem negativity_heisenberg_three {a b n : ℕ}
     (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin (b + 1)) {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v

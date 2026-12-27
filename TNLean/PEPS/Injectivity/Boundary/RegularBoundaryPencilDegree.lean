@@ -14,6 +14,11 @@ The projective kernel has a free central coordinate and a free pair of
 coordinates at every line in the kernel of the central character. The
 degree is therefore the field size raised to the number of remaining
 lines. Distinctness leaves just three possible cases.
+
+## References
+
+* Brooksbank, Maglione and Wilson, arXiv:1508.03033 (pairs of alternating forms).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -63,6 +68,8 @@ private def restrictRadical :
   right_inv v := by
     ext <;> simp
 
+/-- Each line on which the central character is nontrivial contributes one factor of the field
+size. -/
 theorem pencil_degree :
     l.dim = Fintype.card K ^ (Fintype.card ι - (inactive l).card) := by
   classical

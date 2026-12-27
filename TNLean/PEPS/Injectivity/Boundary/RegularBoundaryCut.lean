@@ -18,7 +18,11 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 Use the first label **on each side** as a reference, then collect the spectator
 labels. This reduces both the noisy density and its partial transpose to two
 regular registers and a uniform tensor factor. The regrouping of sites is arbitrary.
-See `docs/new-results/regular-boundary.md`.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -82,6 +86,7 @@ private theorem join_smul (g : G) (x : (Fin (a + 1) → G) × (Fin (b + 1) → G
     Function.comp_apply, Equiv.refl_apply, Pi.smul_apply]
   cases e i <;> rfl
 
+/-- Relative coordinates separate one reference register on each side from uniform spectators. -/
 theorem cut_eq_pair :
     cut G e = (pair G ⊗ₖ mixed ((Fin a → G) × (Fin b → G))).submatrix
       (block G a b) (block G a b) := by
@@ -123,6 +128,7 @@ theorem partialTranspose_noisy_cut (v : ℝ) :
     Equiv.prodProdProdComm, Equiv.coe_fn_mk, Prod.map_apply, Prod.ext_iff]
   simp only [eq_comm (a := (regularBoundaryRelativeEquiv a z).2)]
 
+/-- Tensoring with the uniform spectators leaves the noisy negativity unchanged. -/
 theorem negativity_cut (v : ℝ) :
     negativity (noisy v (cut G e)) = negativity (noisy v (pair G)) := by
   rw [negativity, partialTranspose_noisy_cut]

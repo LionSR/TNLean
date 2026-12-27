@@ -14,6 +14,11 @@ If commutators are central, the trace of an irreducible representation
 vanishes off the elements acting by scalars. Character orthogonality then
 determines the degree from the number of such elements. We use matrix
 blocks of the existing Wedderburn equivalence throughout.
+
+## References
+
+* Brooksbank, Maglione and Wilson, arXiv:1508.03033 (pairs of alternating forms).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -113,6 +118,7 @@ private theorem orthogonality :
   rfl
 
 open scoped Classical in
+/-- For central commutators the index of the projective kernel is the squared degree. -/
 theorem degree_radical
     (hc : ∀ x y z : G, x * y * x⁻¹ * y⁻¹ * z = z * (x * y * x⁻¹ * y⁻¹)) :
     (univ.filter (radical l)).card * l.dim ^ 2 = Fintype.card G := by
@@ -128,6 +134,8 @@ variable {A : Type*} [AddCommGroup A] [Fintype A]
 def kills (f : A → G) : Prop := ∀ a, act l (f a) = 1
 
 open scoped Classical in
+/-- The Plancherel probability of acting trivially on an embedded central subgroup is its
+reciprocal order. -/
 theorem central_mass (f : A → G) (hf : ∀ a b, f (a + b) = f a * f b)
     (hi : ∀ a, f a = 1 ↔ a = 0) (hc : ∀ a g, f a * g = g * f a) :
     Fintype.card A * (∑ l : IrrepLabel G, if kills l f then l.dim ^ 2 else 0) =

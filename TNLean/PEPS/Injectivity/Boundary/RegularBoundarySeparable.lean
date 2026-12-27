@@ -16,6 +16,11 @@ partial transpose are `s I + t SWAP`. The bound `t ≤ s` gives the positive
 decomposition `(s-t) I + t (I+SWAP)`. A linear label already has trivial
 swap. Different labels contribute only white noise. This proves separability
 for the two groups of sites at any cut. Full separability is a separate issue.
+
+## References
+
+* M. and P. Horodecki, arXiv:quant-ph/9708015 (isotropic states).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

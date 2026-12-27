@@ -14,6 +14,11 @@ At a fixed order `q`, sample the curve at the thresholds of the *next*
 integers. At `(d+1)/(q+d+1)` no degree greater than `d` contributes, while
 the coefficient of degree `d ≥ 2` is strictly positive. Triangular elimination
 recovers all nonlinear multiplicities. The dimension identity gives the rest.
+
+## References
+
+* Li et al., arXiv:2406.08567, Appendix C (ideal singlet partial transpose).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

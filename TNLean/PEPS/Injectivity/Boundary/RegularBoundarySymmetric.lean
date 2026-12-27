@@ -17,6 +17,11 @@ need not be adjoint in the supplied basis, right multiplication by
 `T = ∑ᵢⱼ Eᵢⱼ Eᵢⱼ†` makes the map `A ↦ ∑ᵢⱼ Aᵢⱼ Eᵢⱼ T` positive. Indeed
 `Eᵢⱼ T = ∑ₖ Eᵢₖ Eⱼₖ†`. Apply this map to both legs of QICLean's separable
 `I + SWAP`, then remove the weights on their supports.
+
+## References
+
+* M. and P. Horodecki, arXiv:quant-ph/9708015 (isotropic states).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

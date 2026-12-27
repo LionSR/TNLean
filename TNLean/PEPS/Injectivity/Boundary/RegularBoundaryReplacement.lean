@@ -15,6 +15,11 @@ public import QICLean.Channel.KrausMap.SupportCompletion
 A nonidentity translation has zero trace. Each independent local replacement
 therefore scales that full product by the local survival probability. The
 identity term is fixed, even with a different probability at each site.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -55,6 +60,8 @@ private theorem replaceSite_one (p : ℝ) :
       (Fintype.card G : ℂ) ≠ 0), one_smul, Complex.ofReal_sub, Complex.ofReal_one]
   module
 
+/-- Independent site replacements multiply the visibility by the product of survival
+probabilities. -/
 theorem independent_replacement {n : ℕ} (p : Fin (n + 1) → ℝ) :
     piTensorMap (fun i => replaceSite G (p i)) (regularBoundaryDensity (G := G) n) =
       noisy (∏ i, (1 - p i)) (regularBoundaryDensity (G := G) n) := by
@@ -74,6 +81,7 @@ theorem independent_replacement {n : ℕ} (p : Fin (n + 1) → ℝ) :
   simp only [noisy, mixed, v]
   module
 
+/-- Identical local replacement rates give exponential visibility in the site count. -/
 theorem uniform_replacement (n : ℕ) (p : ℝ) :
     piTensorMap (fun _ : Fin (n + 1) => replaceSite G p) (regularBoundaryDensity (G := G) n) =
       noisy ((1 - p) ^ (n + 1)) (regularBoundaryDensity (G := G) n) := by

@@ -16,6 +16,11 @@ The symmetric and alternating parts of a matching block have dimensions
 mismatched labels. We give all multiplicities at once by computing the trace
 against any real test function. In particular a function can select a single
 eigenvalue, even when several blocks give the same one.
+
+## References
+
+* Li et al., arXiv:2406.08567, Appendix C (ideal singlet partial transpose).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

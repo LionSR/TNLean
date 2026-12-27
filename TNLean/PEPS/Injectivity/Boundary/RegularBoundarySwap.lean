@@ -17,7 +17,10 @@ QICLean's Wedderburn isomorphism is algebraic. We do not assume that it
 preserves the adjoint. Instead we recover self-adjointness of each swap
 by compression with the orthogonal central projections.
 
-See `docs/new-results/regular-boundary.md` for the derivation.
+## References
+
+* Li et al., arXiv:2406.08567, Appendix C (ideal singlet partial transpose).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -171,6 +174,8 @@ theorem kernel_mul_sector :
       Matrix.mul_zero, smul_zero]
   · simp
 
+/-- Compress the Hermitian kernel to avoid any adjoint assumption on the Wedderburn
+equivalence. -/
 theorem flipOp_hermitian : (flipOp l).IsHermitian := by
   have h := congrArg Matrix.conjTranspose (kernel_mul_sector l)
   have hs : (sector l)ᴴ = sector l := (sector_projection l).isSelfAdjoint

@@ -15,6 +15,11 @@ In the square and quaternion groups the three order-four abelian subgroups
 meet in the center. In the triangle group the rotations and the three pairs
 consisting of a reflection and the identity meet at the identity. In each
 case the abelian-cover decomposition reaches the necessary PPT bound.
+
+## References
+
+* Sperling and Walmsley, arXiv:1803.04747, Eq. (47) (conditional Smolin blocks).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

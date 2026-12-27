@@ -18,6 +18,11 @@ QICLean's `Matrix.IsSeparable` uses numbered indices. We apply it in the chosen
 finite bases, and unpack its witnesses when changing local coordinates. The last
 lemma removes positive local weights on the support. It lets us use algebraic
 matrix units without assuming the Wedderburn isomorphism preserves adjoints.
+
+## References
+
+* M. and P. Horodecki, arXiv:quant-ph/9708015 (isotropic states).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

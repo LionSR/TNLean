@@ -20,7 +20,10 @@ with the first after the last is lost. The invariant projector accepts the
 true state certainly and every recovered state with probability `1 / |G|`.
 Preparing the uniform state attains the resulting lower bound.
 
-See `docs/new-results/regular-boundary.md` for the operational statement.
+## References
+
+* Fawzi and Renner, arXiv:1410.0664 (recovery in fidelity for general states).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

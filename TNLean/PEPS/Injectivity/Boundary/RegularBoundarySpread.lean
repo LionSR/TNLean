@@ -17,6 +17,11 @@ This includes the symplectic spread construction for extraspecial groups.
 The cover and the PPT obstruction force every nonlinear degree to be at
 least `D`. The projective kernel bound forces equality. Neither
 a character table nor primality of `p` is needed.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -48,6 +53,7 @@ namespace CentralCover
 variable {D : ℕ} (C : CentralCover G ι D)
 include C
 
+/-- A low-degree obstruction to PPT would contradict the explicit product decomposition. -/
 theorem min_degree (l : IrrepLabel G) (hl : 1 < l.dim) : D ≤ l.dim := by
   let v : ℝ := 1 / (1 + D * (C.Z.card : ℝ))
   have hv : 0 ≤ v := by unfold v; positivity
@@ -66,6 +72,8 @@ theorem min_degree (l : IrrepLabel G) (hl : 1 < l.dim) : D ≤ l.dim := by
   apply le_of_mul_le_mul_left _ (show (0 : ℝ) < C.Z.card * (D : ℝ) by positivity)
   linarith
 
+/-- All nonlinear labels have the same degree, and their count is one less than the central
+overlap size. -/
 theorem degrees :
     (univ.filter fun l : IrrepLabel G => 1 < l.dim).card = C.Z.card - 1 ∧
       ∀ l : IrrepLabel G, 1 < l.dim → l.dim = D := by
@@ -95,6 +103,7 @@ theorem degrees :
   change s.card = C.Z.card - 1
   omega
 
+/-- For a central cover the negativity curve has one nonlinear degree. -/
 theorem negativity_cut_eq {a b n : ℕ} (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin (b + 1))
     {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (cut G e)) =
@@ -108,6 +117,8 @@ theorem negativity_cut_eq {a b n : ℕ} (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin
       have := l.dim_pos
       simp [contribution, show l.dim = 1 by omega]
 
+/-- At every length of at least two the full-separability interval reaches the grouped PPT
+bound. -/
 theorem fullySeparable_iff (n : ℕ) {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     FullySeparable (noisy v (regularBoundaryDensity (G := G) (n + 1))) ↔
       v ≤ 1 / (1 + D * (C.Z.card : ℝ)) := by

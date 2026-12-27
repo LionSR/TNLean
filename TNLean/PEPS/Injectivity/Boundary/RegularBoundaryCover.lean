@@ -14,6 +14,11 @@ Suppose the group is covered by abelian subgroups, with every element counted
 once except for a common subgroup `Z`, counted `r + 1` times. Subtracting the
 overcount as `r` copies of the complementary projection costs exactly `r |Z|`
 units of identity. This gives full separability up to visibility `1 / (1 + r |Z|)`.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section

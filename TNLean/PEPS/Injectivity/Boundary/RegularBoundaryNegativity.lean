@@ -18,6 +18,11 @@ Its contribution turns on at `d / (|G| + d)`. The ideal trace norm specializes t
 singlet formula of Li, Pollmann, Read and Sala (arXiv:2406.08567, Appendix C)
 to tensor powers of regular representations. Here we retain the white background
 and calculate its effect on every eigenvalue.
+
+## References
+
+* Li et al., arXiv:2406.08567, Appendix C (ideal singlet partial transpose).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -54,6 +59,7 @@ private theorem trace_negPart_shifted {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
   rw [negPart_eq_zero.mpr (by positivity), mul_zero, zero_add, negPart_def, neg_sub,
     max_comm]
 
+/-- Exact negativity of the uniformly noisy pair as a sum over irreducible labels. -/
 theorem negativity_pair {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (pair G)) =
       ∑ k : IrrepLabel G, contribution (Fintype.card G) k.dim v := by

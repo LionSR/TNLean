@@ -15,6 +15,11 @@ through a surjective additive map `φ : K →+ A`. The lines in the affine
 plane through the origin give an abelian cover. Taking a nonzero linear
 functional to the prime field gives the extraspecial examples, with no
 choice of symplectic basis required in the statements.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -61,6 +66,7 @@ instance : Group (Heisenberg φ) where
   mul_assoc g h k := by simp [mul_def, add_mul, mul_add, add_assoc, add_comm, add_left_comm]
   inv_mul_cancel g := by simp [mul_def, one_def, inv_def, add_comm]
 
+/-- The central coordinate of the commutator is the image of the determinant. -/
 theorem commutator (g h : Heisenberg φ) :
     g * h * g⁻¹ * h⁻¹ = ⟨0, 0, φ (g.x * h.y - h.x * g.y)⟩ := by
   ext <;> simp [mul_def, inv_def, add_mul]
@@ -170,12 +176,15 @@ private def cover (hφ : Function.Surjective φ) :
   abelian := pencil_abelian
   overlap := pencil_count
 
+/-- At every length of at least two the full-separability interval reaches the grouped PPT
+bound. -/
 theorem fullySeparable_iff (hφ : Function.Surjective φ) (n : ℕ) {v : ℝ} (hv : 0 ≤ v)
     (hv' : v ≤ 1) :
     FullySeparable (noisy v (regularBoundaryDensity (G := Heisenberg φ) (n + 1))) ↔
       v ≤ 1 / (1 + Fintype.card K * (Fintype.card A : ℝ)) := by
   rw [(cover hφ).fullySeparable_iff n hv hv', show (cover hφ).Z.card = _ from card_axis φ]
 
+/-- The central quotient has one nonlinear contribution per nontrivial central character. -/
 theorem negativity_eq (hφ : Function.Surjective φ) {a b n : ℕ}
     (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin (b + 1)) {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (cut (Heisenberg φ) e)) =

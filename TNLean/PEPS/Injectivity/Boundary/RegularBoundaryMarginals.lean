@@ -21,7 +21,12 @@ label is the identity. Hence every partition into three nonempty groups of legs
 has conditional mutual information `log |G|` in nats.
 
 The equivalence of site sets is arbitrary throughout, so the groups need not be
-intervals. See `docs/new-results/regular-boundary.md` for the calculation.
+intervals.
+
+## References
+
+* Schuch, Cirac and Pérez-García, arXiv:1001.3807, Theorem 6.9 (virtual boundary).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -112,6 +117,7 @@ def join {S : Type*} (e : S ≃ I ⊕ J) :
   (Equiv.sumArrowEquivProdArrow I J G).symm.trans
     (Equiv.arrowCongr e.symm (Equiv.refl G))
 
+/-- Tracing out any nonempty collection of sites leaves the uniform density. -/
 theorem marginal (e : Fin (n + 1) ≃ I ⊕ J) [Nonempty J] :
     partialTraceRight ((regularBoundaryDensity (G := G) n).submatrix (join e) (join e)) =
       mixed (I → G) := by

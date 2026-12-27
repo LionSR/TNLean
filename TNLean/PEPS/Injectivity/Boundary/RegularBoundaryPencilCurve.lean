@@ -14,6 +14,11 @@ Under Plancherel weights, a given line is inactive with probability `1/p`.
 All lines are inactive with probability `1/p²` when they span the plane.
 The only other possibility is that exactly one line is inactive. This
 determines the expectation of any function of the degree.
+
+## References
+
+* Brooksbank, Maglione and Wilson, arXiv:1508.03033 (pairs of alternating forms).
+* `docs/new-results/regular-boundary.md`.
 -/
 
 @[expose] public section
@@ -91,6 +96,7 @@ theorem sum_degrees (hw : Distinct w) (f : ℕ → ℝ) :
 
 variable [DecidableEq K] {w' : ι → K × K}
 
+/-- Changing the distinct directions preserves the entire curve at fixed field and index set. -/
 theorem same_negativity (hw : Distinct w) (hw' : Distinct w') {a b n : ℕ}
     (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin (b + 1)) {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
     negativity (noisy v (cut (Extension w) e)) =
