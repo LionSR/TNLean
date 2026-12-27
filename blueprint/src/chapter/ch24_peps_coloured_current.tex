@@ -1,0 +1,235 @@
+\section{Winding sectors and the nine-state Potts update}
+\label{sec:peps_coloured_current}
+
+\begin{definition}[Bare cyclic average]%
+    \label{def:peps_current}
+    \lean{TNLean.PEPS.ColouredCurrent.Cyclic,
+        TNLean.PEPS.ColouredCurrent.phase,
+        TNLean.PEPS.ColouredCurrent.bondRep,
+        TNLean.PEPS.ColouredCurrent.Legs,
+        TNLean.PEPS.ColouredCurrent.divergence,
+        TNLean.PEPS.ColouredCurrent.site,
+        TNLean.PEPS.ColouredCurrent.Bonds,
+        TNLean.PEPS.ColouredCurrent.legs,
+        TNLean.PEPS.ColouredCurrent.record,
+        TNLean.PEPS.ColouredCurrent.horizontal,
+        TNLean.PEPS.ColouredCurrent.vertical,
+        TNLean.PEPS.ColouredCurrent.Conserved,
+        TNLean.PEPS.ColouredCurrent.periods,
+        TNLean.PEPS.ColouredCurrent.InSector,
+        TNLean.PEPS.ColouredCurrent.sector,
+        TNLean.PEPS.ColouredCurrent.parent}
+    \leanok
+    Let $a:V\to\mathbb Z_q$ label a finite set by charges, $q\ge1$.
+    Put $\chi_g(x)=\exp(2\pi i gx/q)$ and
+    $U_g=\operatorname{diag}(\chi_g(a(j)))_{j\in V}$.
+    In top, right, bottom, left order take the group average of
+    $U_g\otimes\overline U_g\otimes\overline U_g\otimes U_g$
+    and number its output basis by the four-leg records.
+    Denote by $H_a$ the labelled plaquette parent on the square
+    torus of side $n\ge2$.
+    For outgoing horizontal and vertical labels $z_h,z_v$, set
+    $h=a\circ z_h$, $v=a\circ z_v$, and
+    $\partial_i s(u)=s(u)-s(u-e_i)$.
+    Conservation means $\partial_y v=\partial_x h$.
+    The winding and the record at $u$ are respectively
+    \[
+      p=\left(\sum_x v(x,-1),\sum_y h(-1,y)\right),\qquad
+      (z_v(u),z_h(u),z_v(u-e_y),z_h(u-e_x)).
+    \]
+    Write $\psi_p$ for the indicator of the physical records
+    arising from conserved labels with winding $p$.
+\end{definition}
+
+\begin{lemma}[Charge projector]%
+    \label{lem:peps_current_site}
+    \lean{TNLean.PEPS.ColouredCurrent.phase_zero,
+        TNLean.PEPS.ColouredCurrent.phase_one,
+        TNLean.PEPS.ColouredCurrent.phase_add,
+        TNLean.PEPS.ColouredCurrent.phase_inv,
+        TNLean.PEPS.ColouredCurrent.prod_phase,
+        TNLean.PEPS.ColouredCurrent.sum_phase,
+        TNLean.PEPS.ColouredCurrent.bondRep_apply,
+        TNLean.PEPS.ColouredCurrent.bondRep_mem_unitary,
+        TNLean.PEPS.ColouredCurrent.phase_orthogonality,
+        TNLean.PEPS.ColouredCurrent.linearIndependent_bondRep,
+        TNLean.PEPS.ColouredCurrent.semiRegular,
+        TNLean.PEPS.ColouredCurrent.leg_action,
+        TNLean.PEPS.ColouredCurrent.averagingSite_entry,
+        TNLean.PEPS.ColouredCurrent.site_apply,
+        TNLean.PEPS.ColouredCurrent.isGIsometric_site,
+        TNLean.PEPS.ColouredCurrent.rank_average}
+    \leanok
+    \uses{def:peps_current}
+    The unitary matrices $U_g$ form a semi-regular representation
+    if $a$ is onto. The site map is isometric on the invariant space.
+    It retains precisely the records with $a(t)-a(r)-a(b)+a(l)=0$
+    and its rank equals their number.
+\end{lemma}
+\begin{proof}\leanok
+    Choose one label per charge. Restriction to these entries
+    gives the character table, whose rows are orthogonal. Hence
+    the group matrices are linearly independent. The four-leg
+    diagonal entry is the character of $a(t)-a(r)-a(b)+a(l)$.
+    Averaging gives the indicator of zero charge.
+\end{proof}
+
+\begin{theorem}[Winding basis]%
+    \label{thm:peps_current_basis}
+    \lean{TNLean.PEPS.ColouredCurrent.record_injective,
+        TNLean.PEPS.ColouredCurrent.sector_record,
+        TNLean.PEPS.ColouredCurrent.exists_of_sector_ne_zero,
+        TNLean.PEPS.ColouredCurrent.sector_disjoint,
+        TNLean.PEPS.ColouredCurrent.closure_eq_sum,
+        TNLean.PEPS.ColouredCurrent.kernel_eq,
+        TNLean.PEPS.ColouredCurrent.Label,
+        TNLean.PEPS.ColouredCurrent.charge,
+        TNLean.PEPS.ColouredCurrent.charge_surjective,
+        TNLean.PEPS.ColouredCurrent.number,
+        TNLean.PEPS.ColouredCurrent.rank_nine,
+        TNLean.PEPS.ColouredCurrent.kernel_nine}
+    \leanok
+    \uses{def:peps_current}
+    If $a$ is onto, the $\psi_p$ are a disjointly supported basis
+    of $\ker H_a$ of cardinality $q^2$.
+    For $V=\mathbb Z_9\sqcup\{1',2',3'\}$ give each residue its
+    own charge and the three extra labels charge zero.
+    The projector then has rank $2376$ and the kernel dimension is $81$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_current_site,thm:peps_torus_labelled_parent_ground_space}
+    Each record determines its two outgoing labels. Inserting twists
+    $g,b$ on the seams gives the vector
+    $\sum_p\chi_g(p_1)\chi_b(p_2)\psi_p$ by multiplying the diagonal
+    entries on those seams. These closures span the kernel by the
+    labelled torus theorem. Its dimension equals the number of
+    conjugacy classes of commuting pairs, namely $q^2$, so the
+    spanning family of winding vectors is a basis.
+    In the nine-state case $\operatorname{tr} U_g$ is $12$ at the
+    identity and $3$ elsewhere. Taking the trace of the average gives
+    $(12^4+8\cdot3^4)/9=2376$.
+\end{proof}
+
+\begin{lemma}[Dual potentials]%
+    \label{lem:peps_current_potential}
+    \lean{TNLean.PEPS.ColouredCurrent.conserved_difference,
+        TNLean.PEPS.ColouredCurrent.periods_difference,
+        TNLean.PEPS.ColouredCurrent.exists_potential,
+        TNLean.PEPS.ColouredCurrent.shift_of_same_current}
+    \leanok
+    \uses{def:peps_current}
+    For values in any abelian group, conservation and zero periods
+    are equivalent to $h=\partial_y s$, $v=\partial_x s$ for a spin
+    field $s$, unique up to a constant.
+\end{lemma}
+\begin{proof}\leanok
+    Differences commute and periodic sums telescope. Conversely,
+    integrate $v$ on the row $y=-1$ by partial sums. The first
+    period vanishes so this is periodic. Summing conservation over
+    $y$ shows that every column sum of $h$ equals the second period.
+    Thus one may integrate $h$ along every column from that row.
+    Conservation propagates the required horizontal differences.
+    A field with both differences zero is constant.
+\end{proof}
+
+\begin{lemma}[Compatible spin and label pairs]%
+    \label{lem:peps_current_law}
+    \lean{TNLean.PEPS.ColouredCurrent.Spins,
+        TNLean.PEPS.ColouredCurrent.ZeroSector,
+        TNLean.PEPS.ColouredCurrent.Sample,
+        TNLean.PEPS.ColouredCurrent.bonds,
+        TNLean.PEPS.ColouredCurrent.pottsWeight,
+        TNLean.PEPS.ColouredCurrent.sum_sample_spins,
+        TNLean.PEPS.ColouredCurrent.bijective_bonds_with_origin,
+        TNLean.PEPS.ColouredCurrent.sum_sample_bonds,
+        TNLean.PEPS.ColouredCurrent.exists_descended}
+    \leanok
+    \uses{thm:peps_current_basis}
+    In the nine-state case let $X$ be the zero-period conserved labels.
+    Take counting measure on pairs $(s,z)$ satisfying
+    $(\partial_y s,\partial_x s)=(a\circ z_h,a\circ z_v)$.
+    The spin marginal has weight $W(s)=4^{m(s)}$ where $m(s)$ counts
+    equal-spin bonds. The label marginal is nine times counting
+    measure on $X$. Every shift-invariant spin test is a function of
+    the two charge fields.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_current_potential}
+    A zero difference allows four labels and every other difference
+    allows one. Given $z$, specifying $s(0,0)$ selects precisely one
+    of its nine lifts. Equality of the charge fields implies that
+    the two lifts differ by a constant.
+\end{proof}
+
+\begin{lemma}[Closing bonds at fixed charges]%
+    \label{lem:peps_current_change}
+    \lean{TNLean.PEPS.ColouredCurrent.currents,
+        TNLean.PEPS.ColouredCurrent.openBonds,
+        TNLean.PEPS.ColouredCurrent.outgoing,
+        TNLean.PEPS.ColouredCurrent.local_change_le,
+        TNLean.PEPS.ColouredCurrent.sector_sum,
+        TNLean.PEPS.ColouredCurrent.observe,
+        TNLean.PEPS.ColouredCurrent.observe_record,
+        TNLean.PEPS.ColouredCurrent.gap_current_le}
+    \leanok
+    \uses{lem:peps_current_law}
+    Let $H=\sum_i h_i$ be Hermitian with ground space $\ker H_a$,
+    gap at least $\delta$ and supports $S_i$.
+    Mark the bonds carrying extra labels as open and write
+    $\omega(z)$ for this set. For any real function $F$ of the charges
+    with $\sum_{z\in X} F(z)=0$ and any real predictor $b$ one has
+    \[
+       \delta\sum_{z\in X} F(z)^2
+       \le 2\left(\sum_i 144^{2|S_i|}\|h_i\|\right)
+       \sum_{z\in X}(F(z)-b(\omega(z)))^2.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_current_basis,lem:peps_hidden_variational}
+    Centering and disjointness make $F\psi_0$ orthogonal to the entire
+    ground space. The diagonal variational bound controls twice the
+    left side by the sum, weighted by $\|h_i\|$, of squared changes
+    over ordered pairs agreeing off $S_i$. It suffices to require
+    their outgoing labels to agree there.
+    Close the two outgoing bonds at each site in $S_i$, replacing
+    each label by the residue of the same charge. This map $C$
+    preserves $F$ and gives the same open set on both records.
+    With $e=F-b\circ\omega$ the squared change is bounded by
+    $2e(Cx)^2+2e(Cy)^2$. Given $Cx$ one recovers the pair $(x,y)$
+    by specifying both sets of outgoing labels on $S_i$, at most
+    $144^{2|S_i|}$ choices. Sum and use symmetry.
+\end{proof}
+
+\begin{theorem}[Comparison with the Swendsen--Wang spin update]%
+    \label{thm:peps_current_sw}
+    \lean{TNLean.PEPS.ColouredCurrent.predict,
+        TNLean.PEPS.ColouredCurrent.bondMean,
+        TNLean.PEPS.ColouredCurrent.sw,
+        TNLean.PEPS.ColouredCurrent.sw_shift,
+        TNLean.PEPS.ColouredCurrent.sw_error,
+        TNLean.PEPS.ColouredCurrent.gap_le_sw}
+    \leanok
+    \uses{lem:peps_current_change}
+    Under the uniform law on compatible pairs put
+    $b=\mathbb E[f\mid\omega]$ and $Pf=\mathbb E[b\mid s]$.
+    If $\sum_s W(s)f(s)=0$, $\sum_s W(s)f(s)^2>0$ and
+    $Pf=(1-\varepsilon)f$ with $\varepsilon<1$, then every
+    Hamiltonian as above satisfies
+    \[
+      \delta\le2\varepsilon\sum_i 144^{2|S_i|}\|h_i\|.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_current_change,lem:peps_current_law}
+    Shifting all spins leaves the available labels unchanged, hence
+    $Pf$ and therefore $f$ are shift invariant. Write $f=F(z)$ on
+    compatible pairs. Expanding the square and summing over fibers gives
+    \[
+      \sum_{(s,z)}(f(s)-b(\omega(z)))^2
+        =\sum_s W(s)f(s)(f(s)-Pf(s))
+        =\varepsilon\sum_s W(s)f(s)^2.
+    \]
+    Both sides descend to $X$ with the same factor nine. Centering
+    descends as well. Apply the preceding lemma and divide by
+    $\sum_{z\in X}F(z)^2>0$.
+\end{proof}

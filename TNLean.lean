@@ -3004,6 +3004,15 @@ public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
+public import TNLean.PEPS.Examples.ColouredCurrent.BareProjector
+public import TNLean.PEPS.Examples.ColouredCurrent.Characters
+public import TNLean.PEPS.Examples.ColouredCurrent.Gap
+public import TNLean.PEPS.Examples.ColouredCurrent.JointLaw
+public import TNLean.PEPS.Examples.ColouredCurrent.LocalComparison
+public import TNLean.PEPS.Examples.ColouredCurrent.Nine
+public import TNLean.PEPS.Examples.ColouredCurrent.Periods
+public import TNLean.PEPS.Examples.ColouredCurrent.Sectors
+public import TNLean.PEPS.Examples.ColouredCurrent.SwendsenWang
 public import TNLean.PEPS.Examples.GHZ
 public import TNLean.PEPS.Examples.GHZLocalOrder
 public import TNLean.PEPS.Examples.GaussianFermionic

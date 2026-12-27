@@ -16,7 +16,7 @@ termwise on $S_i$, write $J_i=\|h_i\|$ and $K=2\sum_i |S_i|^2J_i$.
 | Same state | Depth $\Omega(L)$ at sufficiently small **fixed** trace-norm error, for the local channel model below | Lean finite inequality given two block moments |
 | Same state, bounded $\lvert S_i\rvert$ and $\sum_i J_i=O(L^2)$ | Every exact unique parent has $\Delta=O(L^{-2})$ | Lean finite inequality given a cross moment and two second moments |
 | Critical integer Potts $q>4$, $D=q,d=q^4$ | Canonical gap $\exp[-\Theta(L)]$, arbitrary exact unique parent under the preceding bounds has gap at most $\exp[-\Omega(L)]$ | Lean tensor, canonical gap and exact-parent comparison. Analytic Potts dynamics input |
-| Bare $\mathbb Z_9$ group projector, $D=12$, rank $2376$ | Exponential gap upper bound for the exact 81-dimensional space with bounded term diameters and $\sum_i J_i=O(L^2)$ | Separate analytic application |
+| Bare $\mathbb Z_9$ group projector, $D=12$, rank $2376$ | Exponential gap upper bound for the exact 81-dimensional space with bounded $\lvert S_i\rvert$ and $\sum_i J_i=O(L^2)$ | Lean kernel and Swendsen–Wang comparison. External classical slowdown |
 
 **Scope and prior work.** The equilibrium-state construction and reversible-chain
 correspondence are classical [Verstraete et al., quant-ph/0601075v2, pp. 1–3](https://arxiv.org/abs/quant-ph/0601075v2).
@@ -436,80 +436,24 @@ $\Delta\operatorname{Var}_0 A\le(7/3)^2 K$, hence the claimed logarithmic
 obstruction given the note's $\Omega(L^2\log L)$ variance estimate. The remaining sector and critical estimates in
 [#11654](https://github.com/LionSR/TNLean/issues/11654) are separate work.
 
-Here take the same $\mathbb Z_9$ representation in both directions, with
-four copies of the trivial character and one of every other character.
-Thus $D=12$. Divide the group sum by nine to obtain an orthogonal projector.
-Opposite legs carry conjugate characters, so its image consists of currents
-of zero divergence modulo nine with an extra label distinguishing copies.
-The character at the identity is 12 and at every other element is 3.
-The rank is $(12^4+8\cdot3^4)/9=2376$. This tensor is **rank deficient**.
-The leg factors $(d_\alpha/m_\alpha)^{1/4}$ of
-[Schwarz et al., 1211.4050v1, Eqs. (1)–(2)](https://arxiv.org/abs/1211.4050v1)
-cancel the multiplicities in squared bond weights. That reweighted
-definition is outside this counterexample.
+The [coloured-current proof](coloured-current-peps.md) instead uses one
+$\mathbb Z_9$ representation with multiplicities $(4,1,\ldots,1)$ in both
+directions. This **rank-deficient** tensor has $D=12$ and rank $2376$.
+Lean identifies the 81 canonical winding states. The zero-period
+current is a difference of dual spins, and the extra three zero-charge
+labels yield exactly the critical Potts open-bond law. Closing all bonds
+based on a term's support preserves their charges. Comparing both
+records after this operation gives
 
-For each winding, sum the matched, divergence-free **colored** configurations
-with equal coefficients. The canonical parent uses all translated $2\times2$
-block images. Each fixed boundary record gives either the zero space or one
-uniform line in the internal fiber. Membership in every block image forces
-matching on every edge and zero divergence at every site. It also forces
-coefficients to be constant under recoloring one edge and adding a face
-boundary with arbitrary allowed new colors. These moves connect each winding
-class. Indeed rotate the current to a closed dual one-form and integrate
-it on the square cover by summing along paths. Zero face sums give path
-independence there. The two periods are arbitrary elements of $\mathbb Z_9$
-(realized by two seam jumps), and equal periods give a periodic potential
-for the difference. Changing one dual value adds one face boundary. This
-uses no division modulo nine. Conversely an internal change in one block
-has zero periods. The 81 disjoint uniform sums therefore span exactly the
-kernel.
-
-In the zero-period sector the uncolored currents are differences of periodic
-dual spins, with nine global shifts giving the same currents. Summing over
-colors weights each equal-spin edge by four and each other edge by one.
-This is the critical nine-state Potts law. **A slow test has to descend to
-the quotient.** An arbitrary spin heat-bath eigenfunction need not do so.
-Instead take a real centered unit-variance eigenfunction $f$ of the
-Swendsen–Wang kernel at its second eigenvalue. The kernel samples bonds
-$\omega$ given spins and then independent uniform cluster colors given
-$\omega$. It is a conditional expectation followed by its adjoint, hence
-positive semidefinite. Its range is invariant pointwise under global color
-permutations, since bond probabilities depend only on equality. The
-eigenvalue is positive for large $L$ by Theorem 2 above. Thus $f$ descends,
-and
 $$
-\mathbb E_\omega\operatorname{Var}(f\mid\omega)
-=\mathcal D_{\rm SW}(f)\le e^{-\Omega(L)} .
+   \Delta\le 2\varepsilon\sum_i 144^{2|S_i|} J_i
 $$
 
-Lift $f$ to the colored zero-period sector and set it to zero elsewhere.
-Multiplying the normalized uniform sector vector by this diagonal test
-gives a unit vector orthogonal to all 81 sectors. If a local term has
-bounded diameter, enclose it and all dual edges it can change in a fixed-size
-dual square $U$ with connected exterior, for large $L$. Two supported
-configurations agreeing off the term give dual spins agreeing off $U$ after
-a global shift. For each initial configuration at most $12^{4|S_i|}$ final
-records are possible. Given exterior spins, every assignment in $U$ has
-conditional probability bounded below by a uniform positive constant.
-Consequently the sum of squared changes over possible final records,
-averaged over the initial colored vector's probabilities, is at most a
-constant times $\mathcal D_U(f)$ by comparison with independent conditional
-resampling. The lift may use any spin representative, or equivalently choose
-its shift uniformly to obtain the Potts law.
-
-Finally all vertices of $U$ are isolated in $\omega$ with conditional
-probability at least $(1-p)^{4|U|}$ given **any** spins, where $p=3/4$.
-On this event their colors, conditional also on exterior colors, are uniform
-and independent. Their uniform variance dominates $9^{-|U|}$ times the
-Potts conditional variance by least squared error. Conditioning on exterior
-colors can only decrease mean variance, so
-$$
-\mathcal D_{\rm SW}(f)\ge(1-p)^{4|U|}9^{-|U|}\mathcal D_U(f).
-$$
-The entrywise bound of Section 2, summed over terms, now gives
-$\Delta(H)\le C\sum_iJ_i\,e^{-\Omega(L)}=e^{-\Omega(L)}$ as an upper bound
-for the **exact** sector space. A larger ground space could contain the
-test vector. The argument does not address that case.
+for a centered nonzero Swendsen–Wang eigenfunction of eigenvalue
+$1-\varepsilon>0$. This works even on disconnected supports. The
+exponential upper bound uses the periodic slowdown in Section 6.
+It assumes exactly the canonical ground space and the unfiltered group
+average of Eq. (20).
 
 ## 8. Reproduction and scope of the checks
 
