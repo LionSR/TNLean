@@ -541,9 +541,19 @@ know the rate (Problem 2).
    $\sum_kE_k^{\alpha}\le D^{\alpha}$ is necessary? Cut ranks only give $\alpha\le4$ on the
    square lattice; Corollary 1 gives $\alpha=1$ but uses thin tori. The simplest case: is
    there a translation-invariant PEPS of bond dimension 3 for
-   $\mathrm{GHZ}_2\otimes W^{2}(2)$ on all large square tori? Linear rules over
-   $\mathbb F_2$ with bond dimension 2 do not produce $\mathrm{GHZ}_4$; I checked the
-   two-constraint rules by hand and have no general proof.
+   $\mathrm{GHZ}_2\otimes W^{2}(2)$ on all large square tori? Tensors whose bond
+   values are functions of the physical values need $D\ge r$ for $\mathrm{GHZ}_r$ (a short
+   argument with row-constant configurations), and the periodic version of the
+   two-spanning-tree construction that gives $\mathrm{GHZ}_4$ with bond dimension 2 without
+   translation invariance does not exist, because a connected periodic subgraph of the
+   square lattice needs more than half of the edges. `ghz_peps_search.py` minimizes the
+   infidelity with $\mathrm{GHZ}_r$ on the $3\times3$ and $3\times4$ tori over
+   translation-invariant tensors with $D=2$: sixteen random starts for $r=3$ end at the
+   value of an embedded $\mathrm{GHZ}_2$ or worse, and for $r=4$ at the value of a product
+   state. The optimizer is trapped easily (it misses the known solution on two of three
+   starts for $r=2$, and for $r=4$ it does not even find the embedded $\mathrm{GHZ}_2$), so
+   this is weak evidence and no proof. The transfer-matrix argument that settles one
+   dimension only gives $r\le D^{L_0}$ on tori with sides at least $L_0$.
 2. **Flow–cut gaps on lattices.** Determine the rate from the body-diagonal lattice to the
    doubled cubic lattice in $\mathbb Z^{3}$, between $2/3$ and $1$. By the results of
    [Whe26] this is tied to the exponent of matrix multiplication.
