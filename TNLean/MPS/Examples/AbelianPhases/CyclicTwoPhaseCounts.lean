@@ -265,7 +265,8 @@ theorem natCard_abelianMPOPhase_cyclicTwo_of_isMulCocycle₃
       rw [← heq]; exact (H3π_ne_zero_iff_sigma_generator_eq_neg_one hν hνn).mpr hs
     have hνeq : ν = cyclicTwoCocycle 1 := by
       funext ⟨a, b, c⟩
-      rcases Multiplicative.zmod2_cases a with rfl | rfl <;> rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
+      rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
+        rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
         rcases Multiplicative.zmod2_cases c with rfl | rfl
       all_goals simp only [hνn.1, hνn.2.1, hνn.2.2, cyclicTwoCocycle, ↓reduceIte,
         show (1 : Multiplicative (ZMod 2)) ≠ s₂ by decide, false_and, and_false, and_self]

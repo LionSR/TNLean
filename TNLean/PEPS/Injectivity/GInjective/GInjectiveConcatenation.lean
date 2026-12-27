@@ -132,9 +132,9 @@ theorem linkPairing_deltaOperator_map [Fintype G] {τ : Representation ℂ G E}
     (hτ : IsSemiRegular τ) (g h : G) :
     linkPairing (deltaOperator τ) (TensorProduct.map (τ.dual g) (τ h) linkVector) =
       if g = h then 1 else 0 := by
-  rw [linkVector, TensorProduct.map_comm, linkPairing_comm, ← LinearMap.comp_apply (TensorProduct.map _ _),
-    ← TensorProduct.map_comp, LinearMap.id_comp, contractRight_map_dual,
-    contractRight_map_coevaluation]
+  rw [linkVector, TensorProduct.map_comm, linkPairing_comm,
+    ← LinearMap.comp_apply (TensorProduct.map _ _), ← TensorProduct.map_comp, LinearMap.id_comp,
+    contractRight_map_dual, contractRight_map_coevaluation]
   have key := trace_inv_comp_comp_deltaOperator_of_isSemiRegular τ hτ h⁻¹ g⁻¹
   rw [inv_inv, inv_inj, eq_comm (a := h)] at key
   rw [← key]

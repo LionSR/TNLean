@@ -482,7 +482,8 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
   let horizCov : (ZMod 3 → Bool) → D := fun f =>
     ⟨fun e => !e.2 && decide (e.1.1 = if f e.1.2 then 1 else 0), by
       intro ⟨x, y⟩
-      simp only [Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_and, CharTwo.sub_eq_add x 1]
+      simp only [Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_and,
+        CharTwo.sub_eq_add x 1]
       exact horizCov_count x (f y)⟩
   have hval : ∀ f : ZMod 3 → Bool,
       (∏ e : TorusLabelledBond 2 3,
