@@ -1,0 +1,257 @@
+\chapter{An area law for singlet columns with a closing regional gap}
+\label{ch:bell_columns}
+
+A particle moves vertically by exchanging places with a hole. Its colour
+cannot pass another colour. Theorem~\ref{thm:bell_faces} bounds the entropy
+for general boundary interactions by reading these colours in order.
+Theorem~\ref{thm:bell_joined} gives a noncommuting example with a uniform
+full gap and one bit of entropy per column. Theorem~\ref{thm:bell_regional}
+shows that the regional gap tends to zero even though the regional kernel
+already has dimension exponential in the volume.
+
+\begin{definition}[Rungs and columns]
+    \label{def:bell_columns}
+    \lean{BellColumns.Spin, BellColumns.hole, BellColumns.allowed, BellColumns.allowed_hole,
+        BellColumns.U, BellColumns.Grid, BellColumns.Board, BellColumns.hopSource,
+        BellColumns.hop, BellColumns.guardTerm, BellColumns.link, BellColumns.bulk}
+    \leanok
+    Fix a finite column set $I$ and $R\ge1$ levels. Each rung carries two
+    qutrits. Use the antisymmetric combinations
+    $(|ab\rangle-|ba\rangle)/\sqrt2$ for $a<b$, the symmetric ones
+    for $a>b$ and $|aa\rangle$ on the diagonal. The allowed labels are
+    the increasing pairs, comprising a hole $o=(0,1)$ and two colours.
+    Let $G$ project onto the forbidden labels. On adjacent rungs,
+    lower first, let $P_{01}$ project onto a hole followed by an occupied
+    rung, and $P_{10}$ onto the reverse. Define
+    \begin{align}
+      T&=\sum_{c\ne o}(2|o,c\rangle-|c,o\rangle)
+                           (2\langle o,c|-\langle c,o|),\\
+      H_{\rm col}&=\sum_{i,k}G_{i,k}+\sum_{i,k<R}T_{i,k,k+1}.
+    \end{align}
+    The sum in $T$ includes forbidden labels.
+\end{definition}
+
+\begin{lemma}[The local matrices]
+    \label{lem:bell_local}
+    \lean{BellColumns.U_hole, BellColumns.U_mem_unitaryGroup, BellColumns.U_mulVec_swap,
+        BellColumns.eq_zero_of_product, BellColumns.entropy_hole,
+        BellColumns.hop_posSemidef, BellColumns.hopSource_le_hop,
+        BellColumns.hop_mem_supportedOperators, BellColumns.hop_apply,
+        BellColumns.hop_mulVec_single_eq_zero, BellColumns.eq_or_swap_of_hop_ne_zero,
+        BellColumns.guardTerm_pos, BellColumns.bulk_pos, BellColumns.bulk_mulVec_zero}
+    \leanok
+    \uses{def:bell_columns}
+    The change of basis is unitary. The allowed subspace contains no
+    nonzero product, and the hole has entropy $\log 2$ on either qutrit.
+    The link is positive, supported on its two rungs, and
+    $T\ge 2P_{01}-P_{10}$. Every allowed board with constant
+    occupation has zero energy for $H_{\rm col}$.
+\end{lemma}
+\begin{proof}\leanok
+    Each off-diagonal pair gives an orthogonal two by two change of
+    basis. Antisymmetry forces every product to vanish by comparing
+    diagonal and reversed entries. The hole has two equal Schmidt
+    coefficients. The only active link blocks have diagonal entries
+    $4,1$ and off-diagonal entries $-2$. Subtracting the lower bound
+    leaves twice the positive form $|u-v|^2$ on each block.
+\end{proof}
+
+\begin{lemma}[A single amplitude for each ordered tuple]
+    \label{lem:bell_packed}
+    \lean{BellColumns.letter, BellColumns.record, BellColumns.interior,
+        BellColumns.record_eq_of_link_ne_zero, BellColumns.record_eq_of_bulk_ne_zero,
+        BellColumns.interior_record_of_bottom_link_ne_zero,
+        BellColumns.allowed_iff_of_record_eq, BellColumns.Packed,
+        BellColumns.eq_of_packed_of_record_eq, BellColumns.exists_lowering,
+        BellColumns.minor_eq_zero}
+    \leanok
+    \uses{def:bell_columns, lem:word_record_column}
+    Read labels upwards, omitting holes. The tuple determines legality
+    and is conserved by $H_{\rm col}$. A hop across the bottom of a
+    column changes its interior word by at most one end edit.
+    If $v,w\in\ker H_{\rm col}$ and $x,y$ have the same tuple, then
+    $v(x)w(y)=w(x)v(y)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:bell_local}
+    Each nontrivial hop swaps a hole with one particle. Lowering this
+    particle doubles both amplitudes. At a positive maximum of the
+    absolute determinant over pairs with equal records neither board
+    admits any lowering. Both are packed against the bottom, hence
+    equal, contradicting positivity.
+\end{proof}
+
+\begin{definition}[Side chain and regional operator]
+    \label{def:bell_regional}
+    \lean{BellColumns.Slow.State, BellColumns.Slow.pin, BellColumns.Slow.swapSites,
+        BellColumns.Slow.exchange, BellColumns.Slow.H, BellColumns.Inside,
+        BellColumns.core, BellColumns.regional}
+    \leanok
+    \uses{def:bell_columns}
+    Add one qubit $s_k$ along a lateral face at each level and a free
+    bottom qutrit per column. Suppressing identities on other registers, put
+    \begin{align}
+       H_s&=|1\rangle\langle1|_{s_1}
+            +\sum_{k<R}(I-\operatorname{Swap}_{s_k,s_{k+1}}),&
+       H_A&=H_{\rm col}+H_s.
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Regional kernel and gap]
+    \label{thm:bell_regional}
+    \lean{BellColumns.Slow.pin_mulVec, BellColumns.Slow.exchange_mulVec,
+        BellColumns.Slow.pin_posSemidef, BellColumns.Slow.exchange_posSemidef,
+        BellColumns.Slow.H_posSemidef, BellColumns.Slow.H_mulVec_vacuum,
+        BellColumns.Slow.eq_zero_of_occupied, BellColumns.Slow.groundSpace_eq,
+        BellColumns.Slow.not_commute, BellColumns.Slow.exists_slow_vector,
+        BellColumns.core_pos, BellColumns.regional_pos, BellColumns.regional_apply,
+        BellColumns.regional_slices, BellColumns.eq_zero_of_rung_product,
+        BellColumns.regional_dimension, BellColumns.regional_gap_le,
+        BellColumns.exists_regional_gap}
+    \leanok
+    \uses{def:bell_regional}
+    The positive regional operator has kernel dimension at least
+    $2^{R|I|}$ and least positive eigenvalue at most $1/R$.
+    If $I$ is nonempty its kernel has
+    no nonzero product over physical sites. For $R>1$ the side pin and
+    its neighbouring exchange do not commute.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:bell_local}
+    Fill every rung with either colour and fix the other registers to
+    zero. Every kernel vector is antisymmetric at each rung. Positivity
+    puts each side slice in $\ker H_s$, which is the empty line since
+    adjacent exchanges can bring any excitation to the pin. With the
+    board empty and free labels fixed, the sum of the one-excitation
+    vectors is orthogonal to the kernel and has energy one and squared
+    norm $R$. The pin distinguishes the two positions in the first exchange.
+\end{proof}
+
+\begin{lemma}[Entropy after grouping proportional rows]
+    \label{lem:bell_compression}
+    \lean{WordRecord.entropy_le_of_minors, WordRecord.entropy_le_of_compression}
+    \leanok
+    \uses{def:word_record}
+    Group rows of the coefficient matrix by labels so that every minor
+    of order two within one label vanishes. The entropy of the region
+    is at most the Shannon entropy of the label probabilities. The word
+    estimate holds with multiplicity counted on labels when every
+    nonzero matrix element of each term respects the corresponding
+    edit bounds.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:word_record_entropy, lem:word_record_contacts}
+    Replace a group of rows $c_xv$ in $M$ by
+    $(\sum_x|c_x|^2)^{1/2}v$. This preserves $M^*M$ and hence the
+    entropy of $MM^*$. Apply the diagonal entropy bound to the new
+    matrix and the word estimate to the original orthogonal components.
+\end{proof}
+
+\begin{theorem}[Area bound for contacts on six faces]
+    \label{thm:bell_faces}
+    \lean{BellColumns.entropy_le_of_faces}
+    \leanok
+    \uses{def:bell_regional}
+    Suppose $H=H_A\otimes I+I\otimes B+\sum_j A_j$ is Hermitian with
+    unique normalized ground vector $\Omega$ up to phase, gap $\Delta>0$
+    and $(H_A\otimes I)\Omega=0$. Keep a side strip $S\subseteq I$ in full.
+    For $i\notin S$ assume each nonzero entry of $A_j$ preserves rung
+    labels at all levels $r_{ij}<k\le R-r_{ij}$. Then
+    \begin{align}
+       F&=9^{R|S|}2^R3^{|I|},\qquad
+       C=\sum_j\|A_j\|\sum_{i\notin S}4r_{ij}\,38^{4r_{ij}},\\
+       S(\rho_A)&\le\log F+|I\setminus S|\log 2
+                +\frac{9\log 76}{2\Delta}C.
+    \end{align}
+    For $|I|=R^2$, $|S|=O(R)$, $C=O(R^2)$ and a uniform full gap
+    this is an area bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:bell_packed, lem:bell_compression, thm:bell_regional, lem:word_record_column}
+    Fix the side board, side qubits and bottom qutrits. Each exterior
+    slice satisfies the column equations, so Lemma~\ref{lem:bell_packed}
+    applies with the remaining words fixed. The extra labels have at
+    most $F$ values. The signed alphabet has size $18$, and each
+    contact costs at most $4r_{ij}$ end edits in column $i$. All
+    other terms preserve the records.
+\end{proof}
+
+\begin{definition}[Split bottom rungs and transverse fields]
+    \label{def:bell_full}
+    \lean{BellColumns.pinTerm, BellColumns.pinned, BellColumns.start, BellColumns.score,
+        BellColumns.Slow.Pair, BellColumns.Slow.field, BellColumns.Slow.coupled,
+        BellColumns.Slow.empty, BellColumns.Total, BellColumns.vacuum, BellColumns.full,
+        BellColumns.Outside, BellColumns.Rest, BellColumns.Grouped, BellColumns.rows,
+        BellColumns.cols, BellColumns.changeRungs, BellColumns.decode, BellColumns.physical,
+        BellColumns.boundaryVector, BellColumns.ground, BellColumns.crossing,
+        BellColumns.Term, BellColumns.term, BellColumns.physicalTerm,
+        BellColumns.stack, BellColumns.stackEquiv, BellColumns.boundary}
+    \leanok
+    \uses{def:bell_regional}
+    Pair each free bottom qutrit with an exterior one at level zero.
+    Add the guard and a pin $2N$ to each split rung, where
+    $N=I-|o\rangle\langle o|$, and add the first link to level one.
+    Give each side spin an exterior partner $t_k$ and add
+    $Q_k=I-|00\rangle\langle00|_{s_k,t_k}$. Express each split rung in
+    its two physical qutrits. Denote the resulting operator by $H_*$,
+    and the all-hole state with empty side qubits by $\Omega_*$.
+\end{definition}
+
+\begin{lemma}[Comparison with the vacuum projection]
+    \label{lem:bell_comparison}
+    \lean{BellColumns.penalty_le_diagonal, BellColumns.gap_of_penalty_le,
+        BellColumns.penalty_prod_le, BellColumns.pinTerm_pos,
+        BellColumns.score_nonneg, BellColumns.one_le_score, BellColumns.penalty_le_pinned,
+        BellColumns.pinned_mulVec_zero, BellColumns.Slow.field_pos,
+        BellColumns.Slow.penalty_le_coupled, BellColumns.Slow.coupled_mulVec_zero,
+        BellColumns.full_pos, BellColumns.penalty_le_full, BellColumns.full_mulVec_zero,
+        BellColumns.full_gap, BellColumns.decode_unitary, BellColumns.decode_vacuum,
+        BellColumns.adjoint_ground, BellColumns.ground_norm, BellColumns.physical_gap}
+    \leanok
+    \uses{def:bell_full}
+    The unit vector $\Omega_*$ spans $\ker H_*$ and the gap is at least one.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:bell_local}
+    For occupations $p_0,\dots,p_R$, the pin and link bounds sum to
+    \begin{align}
+       2p_0+\sum_{k=0}^{R-1}
+       \big(2(1-p_k)p_{k+1}-p_k(1-p_{k+1})\big)
+       =p_0+p_R+\sum_{k=0}^{R-1}(1-p_k)p_{k+1}.
+    \end{align}
+    This is at least one on a nonempty column. The fields cost at least
+    one whenever either chain is occupied. The sum thus dominates the
+    complement of the vacuum projection. Each term kills the vacuum.
+    The change of basis on the split rungs is unitary.
+\end{proof}
+
+\begin{theorem}[Uniform full gap and exact cut entropy]
+    \label{thm:bell_joined}
+    \lean{BellColumns.Bond, BellColumns.attachment, BellColumns.contact, BellColumns.joined,
+        BellColumns.joinedTerm, BellColumns.sum_joinedTerm, BellColumns.joined_frustration_free,
+        BellColumns.joined_gap, BellColumns.joined_sub_crossing, BellColumns.regional_ground,
+        BellColumns.stack_zero, BellColumns.stack_succ, BellColumns.stack_eq_stack,
+        BellColumns.pinned_stack, BellColumns.physical_sub_crossing,
+        BellColumns.term_pos, BellColumns.sum_term, BellColumns.sum_physicalTerm,
+        BellColumns.frustration_free, BellColumns.not_commute,
+        BellColumns.entropy_boundaryVector, BellColumns.ground_entropy}
+    \leanok
+    \uses{def:bell_full}
+    For any edge set $E$ on $I$ and $i_0\in I$, consider
+    \begin{align}
+      H=H_*+\sum_{(i,j)\in E}N_{i,0}N_{j,0}
+            +\sum_{k=1}^R N_{i_0,k} Q_k.
+    \end{align}
+    This noncommuting frustration-free model has unique ground vector
+    $\Omega_*$ up to phase, gap at least one and entropy $|I|\log 2$.
+    Removing the interactions across the cut leaves $H_A\otimes I$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:bell_comparison}
+    The added projections kill $\Omega_*$, so the comparison persists.
+    The pin distinguishes the two configurations of a hopping block
+    with off-diagonal entry $-2$. All terms touching level zero and
+    all transverse terms cross the cut. The remaining terms act trivially
+    on the split rungs and exterior qubits. Tracing the outside halves
+    of the singlets gives the uniform distribution on binary strings.
+\end{proof}
