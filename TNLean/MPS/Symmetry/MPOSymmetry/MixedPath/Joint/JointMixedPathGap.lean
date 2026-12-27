@@ -191,7 +191,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
     intro μ hμ
     have hlocal : jointMixedEndpointParentInteraction A₀ A₁ γ = 1 := by
       apply Matrix.toEuclideanLin.injective
-      rw [toEuclideanLin_jointMixedEndpointParentInteraction, toEuclideanLin_one]
+      rw [toEuclideanLin_jointMixedEndpointParentInteraction, Matrix.toLpLin_one]
       have hbot : (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
           (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range = ⊥ := by
         rw [eq_bot_iff]
@@ -205,7 +205,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
       simp only [translationInvariant_term_of_le _ hN, placeAlong_one, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin]
       exact (Nat.cast_smul_eq_nsmul ℂ N (1 : Matrix _ _ ℂ)).symm
-    rw [hH, map_smul, toEuclideanLin_one] at hμ
+    rw [hH, map_smul, Matrix.toLpLin_one] at hμ
     obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
     have heq : (N : ℂ) • v = μ • v := hv.apply_eq_smul
     have hne : ∃ σ, v σ ≠ 0 := by

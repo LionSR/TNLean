@@ -120,9 +120,6 @@ private theorem scale_ratio (hℓ : ℓ ≤ ℓ' + 1) :
   field_simp
   linarith
 
-private theorem scale_self : 4 / (2 : ℝ) ^ ℓ * (2 : ℝ) ^ ℓ = 4 := by
-  field_simp
-
 /-- Frontier points of a fine cell of an adjacent or coarser scale lie, after
 normalization, on lines of the belt arrangement.
 Source: area-law Section 11, `geometry:birth-separation`, lines 597–604. -/
@@ -134,7 +131,7 @@ theorem isBeltArrangementPoint_of_mem_frontier_dyadicCell (hℓ : ℓ ≤ ℓ' +
     linarith
   rw [dyadicCell, frontier_prod_eq, frontier_Ico (hlt _ _), frontier_Ico (hlt _ _)] at hp
   have hH := scale_ratio (ℓ := ℓ) (ℓ' := ℓ') hℓ
-  have hQ := scale_self (ℓ := ℓ)
+  have hQ := div_mul_cancel₀ (4 : ℝ) (by positivity : (2 : ℝ) ^ ℓ ≠ 0)
   rcases hp with ⟨-, hp₂⟩ | ⟨hp₁, -⟩
   · right; left
     rcases hp₂ with hp₂ | hp₂ <;> (try simp only [Set.mem_singleton_iff] at hp₂)
@@ -178,7 +175,7 @@ theorem isBeltArrangementPoint_of_mem_radial (hℓ : ℓ ≤ ℓ' + 1) (split : 
     (hp : p ∈ segment ℝ (cellFanCenter o ℓ' w) (cellFanEnd o ℓ' w split j)) :
     IsBeltArrangementPoint (beltNormalize o ℓ z p) := by
   have hH := scale_ratio (ℓ := ℓ) (ℓ' := ℓ') hℓ
-  have hQ := scale_self (ℓ := ℓ)
+  have hQ := div_mul_cancel₀ (4 : ℝ) (by positivity : (2 : ℝ) ^ ℓ ≠ 0)
   obtain ⟨τ, hτ, hend⟩ := exists_cellFanEnd_eq (o := o) (ℓ' := ℓ') (w := w) split j
   rw [hend, segment_eq_image'] at hp
   obtain ⟨θ, -, rfl⟩ := hp

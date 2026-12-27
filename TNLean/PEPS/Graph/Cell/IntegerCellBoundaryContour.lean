@@ -141,12 +141,6 @@ private theorem normal_twice (j : Fin 4) : normal (j + 1 + 1) = -normal j := by
 private theorem normal_prev (j : Fin 4) : normal (j + -1) = -normal (j + 1) := by
   fin_cases j <;> decide
 
-private theorem direction_next_prev (j : Fin 4) : j + 1 + -1 = j := by
-  fin_cases j <;> decide
-
-private theorem direction_prev_next (j : Fin 4) : j + -1 + 1 = j := by
-  fin_cases j <;> decide
-
 private def boundaryDarts (A : Finset (ℤ × ℤ)) : Finset ((ℤ × ℤ) × Fin 4) :=
   (A.product Finset.univ).filter (fun d => d.1 + normal d.2 ∉ A)
 
@@ -206,7 +200,7 @@ private theorem prevDart_nextDart {A : Finset (ℤ × ℤ)} (d : BoundaryDart A)
       rw [normal_prev]
       abel
     simp only [nextDart, dite_eq_left hc, prevDart,
-      hdiag, direction_prev_next, dite_eq_left (dart_occupied d)]
+      hdiag, neg_add_cancel_right, dite_eq_left (dart_occupied d)]
   · by_cases hb : d.val.1 + normal (d.val.2 + 1) ∈ A
     · have hdiag : d.val.1 + normal (d.val.2 + 1) + normal d.val.2 -
           normal (d.val.2 + 1) = d.val.1 + normal d.val.2 := by abel
@@ -222,7 +216,7 @@ private theorem prevDart_nextDart {A : Finset (ℤ × ℤ)} (d : BoundaryDart A)
       have hp0 := hdiag ▸ hc
       have hp1 := hbase ▸ dart_missing d
       simp only [nextDart, dite_eq_right hc, dite_eq_right hb, prevDart,
-        dite_eq_right hp0, dite_eq_right hp1, direction_next_prev]
+        dite_eq_right hp0, dite_eq_right hp1, add_neg_cancel_right]
 
 private def boundaryPermutation (A : Finset (ℤ × ℤ)) : Equiv.Perm (BoundaryDart A) :=
   Equiv.ofBijective nextDart ⟨(Function.LeftInverse.injective prevDart_nextDart),

@@ -94,21 +94,12 @@ pairing against it. -/
 noncomputable def linkVector : Module.Dual ℂ E ⊗[ℂ] E :=
   TensorProduct.comm ℂ E (Module.Dual ℂ E) (coevaluation ℂ E 1)
 
-omit [FiniteDimensional ℂ E] in
-theorem map_comm_apply {F : Type*} [AddCommGroup F] [Module ℂ F] (N : Module.End ℂ E)
-    (K : Module.End ℂ F) (c : E ⊗[ℂ] F) :
-    TensorProduct.map K N (TensorProduct.comm ℂ E F c) =
-      TensorProduct.comm ℂ E F (TensorProduct.map N K c) := by
-  induction c with
-  | tmul e f => simp
-  | add c₁ c₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-
 /-- Source: arXiv:1001.3807, proof of Lemma 5.2, `Papers/1001.3807/paper_v3.tex`
 lines 1336–1337. The link vector is invariant under `τ^*(g) ⊗ τ(g)`: the action `U_g⁻¹` leaving
 one end of a link and `U_g` entering the other (figure `figs3/ug-sym.pdf`) cancel. -/
 theorem map_dual_linkVector (τ : Representation ℂ G E) (g : G) :
     TensorProduct.map (τ.dual g) (τ g) linkVector = linkVector := by
-  rw [linkVector, map_comm_apply, map_dual_coevaluation]
+  rw [linkVector, TensorProduct.map_comm, map_dual_coevaluation]
 
 /-- The pairing `f ⊗ e ↦ f(M e)` of the two ends of a link through an operator `M`. -/
 noncomputable def linkPairing (M : Module.End ℂ E) : Module.Dual ℂ E ⊗[ℂ] E →ₗ[ℂ] ℂ :=
@@ -141,7 +132,7 @@ theorem linkPairing_deltaOperator_map [Fintype G] {τ : Representation ℂ G E}
     (hτ : IsSemiRegular τ) (g h : G) :
     linkPairing (deltaOperator τ) (TensorProduct.map (τ.dual g) (τ h) linkVector) =
       if g = h then 1 else 0 := by
-  rw [linkVector, map_comm_apply, linkPairing_comm, ← LinearMap.comp_apply (TensorProduct.map _ _),
+  rw [linkVector, TensorProduct.map_comm, linkPairing_comm, ← LinearMap.comp_apply (TensorProduct.map _ _),
     ← TensorProduct.map_comp, LinearMap.id_comp, contractRight_map_dual,
     contractRight_map_coevaluation]
   have key := trace_inv_comp_comp_deltaOperator_of_isSemiRegular τ hτ h⁻¹ g⁻¹

@@ -93,9 +93,6 @@ private lemma twistedTransferMap_aklt_apply (w : Matrix (Fin 3) (Fin 3) ℂ) (x 
   · linear_combination (w 0 0 * t + b * (w 0 2 * y + w 2 0 * z) + w 2 2 * x * b * b) * h3 +
       1 / 3 * w 2 2 * x * h2
 
-private lemma sqrt_two_mul_invSqrtTwo : ((√2 : ℝ) : ℂ) * Complex.invSqrtTwo = 1 :=
-  Complex.sqrt_mul_invSqrt two_pos
-
 section
 variable (α : ℝ) (x y z t : ℂ)
 
@@ -106,7 +103,7 @@ private lemma twistedTransferMap_helicalAklt_spinX :
     twistedTransferMap (helicalAkltTensor α) (spinOneOperator 0) !![x, y; z, t] =
       (1 / 3 : ℂ) • !![q' * y + q * z, -(x + t); -(x + t), q' * y + q * z] := by
   rw [twistedTransferMap_helicalAklt, twistedTransferMap_aklt_apply]
-  have h := sqrt_two_mul_invSqrtTwo
+  have h := Complex.sqrtTwo_mul_invSqrtTwo
   congr 1
   ext i j
   fin_cases i <;> fin_cases j <;> simp [spinOneOperator]
@@ -119,7 +116,7 @@ private lemma twistedTransferMap_helicalAklt_spinY :
     twistedTransferMap (helicalAkltTensor α) (spinOneOperator 1) !![x, y; z, t] =
       (Complex.I / 3) • !![q * z - q' * y, -(x + t); x + t, q * z - q' * y] := by
   rw [twistedTransferMap_helicalAklt, twistedTransferMap_aklt_apply]
-  have h := sqrt_two_mul_invSqrtTwo
+  have h := Complex.sqrtTwo_mul_invSqrtTwo
   ext i j
   fin_cases i <;> fin_cases j <;> simp [spinOneOperator]
   · linear_combination Complex.I / 3 * (q * z - q' * y) * h

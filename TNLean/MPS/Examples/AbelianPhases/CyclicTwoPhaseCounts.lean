@@ -11,6 +11,7 @@ public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import QICLean.Algebra.Cohomology.CocycleRestriction
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Abelian MPO phases, `ℤ₂` exact phase counts, and the transverse-field Ising model
@@ -175,20 +176,18 @@ local notation "s₂" => (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))
 
 private theorem fin2_cases : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
 
-private theorem cyclicTwo_cases : ∀ g : Multiplicative (ZMod 2), g = 1 ∨ g = s₂ := by decide
-
 /-- Every subgroup of `ℤ₂` is either `⊥` or `⊤`. -/
 theorem subgroup_cyclicTwo_eq_bot_or_top (H : Subgroup (Multiplicative (ZMod 2))) :
     H = ⊥ ∨ H = ⊤ := by
   by_cases hs : s₂ ∈ H
   · right; apply le_antisymm le_top
     intro g _
-    rcases cyclicTwo_cases g with rfl | rfl
+    rcases Multiplicative.zmod2_cases g with rfl | rfl
     · exact H.one_mem
     · exact hs
   · left; apply le_antisymm ?_ bot_le
     intro g hg
-    rcases cyclicTwo_cases g with rfl | rfl
+    rcases Multiplicative.zmod2_cases g with rfl | rfl
     · exact rfl
     · exact (hs hg).elim
 
@@ -266,8 +265,8 @@ theorem natCard_abelianMPOPhase_cyclicTwo_of_isMulCocycle₃
       rw [← heq]; exact (H3π_ne_zero_iff_sigma_generator_eq_neg_one hν hνn).mpr hs
     have hνeq : ν = cyclicTwoCocycle 1 := by
       funext ⟨a, b, c⟩
-      rcases cyclicTwo_cases a with rfl | rfl <;> rcases cyclicTwo_cases b with rfl | rfl <;>
-        rcases cyclicTwo_cases c with rfl | rfl
+      rcases Multiplicative.zmod2_cases a with rfl | rfl <;> rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
+        rcases Multiplicative.zmod2_cases c with rfl | rfl
       all_goals simp only [hνn.1, hνn.2.1, hνn.2.2, cyclicTwoCocycle, ↓reduceIte,
         show (1 : Multiplicative (ZMod 2)) ≠ s₂ by decide, false_and, and_false, and_self]
       simpa [ScalarCohomology.sigma, show s₂⁻¹ = s₂ by decide] using hs

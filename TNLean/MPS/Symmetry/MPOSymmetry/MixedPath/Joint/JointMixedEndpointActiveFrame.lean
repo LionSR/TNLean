@@ -543,7 +543,7 @@ def jointChainIsometry
   (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)).isometryOfInner fun v w ↦ by
     rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
       ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
-      jointChainIsometryMatrix_isIsometry A₀ A₁ h₀ h₁ n, toEuclideanLin_one,
+      jointChainIsometryMatrix_isIsometry A₀ A₁ h₀ h₁ n, Matrix.toLpLin_one,
       LinearMap.id_apply]
 
 /-- The active-frame isometry intertwines the full open-chain Hamiltonian at `γ = 0` with
@@ -638,7 +638,7 @@ private theorem one_sub_jointMixedRowSector_le_term
         (jointMixedEndpointParentInteraction A₀ A₁ 0)).term k.castSucc) := by
   have hloc : (1 - Matrix.diagonal fun ω : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 ↦
         jointMixedRowWeight (ω 1)) ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one]
+    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, Matrix.toLpLin_one]
     exact jointMixedEndpoint_one_sub_rowSector_one_le_parentInteraction A₀ A₁
   have hpl := placeAlong_le_placeAlong (X := fun _ : Fin (n + 3) ↦
     Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
@@ -650,7 +650,7 @@ private theorem one_sub_jointMixedRowSector_le_term
     congr 1
   rw [hdiag] at hpl
   simpa only [jointMixedRowSector, ofPlaceAlong_term, map_sub,
-    toEuclideanLin_one, Module.End.one_eq_id] using
+    Matrix.toLpLin_one, Module.End.one_eq_id] using
     Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
 
 /-- The column-sector defect at the bulk site `k + 1` is dominated by the local term on the edge
@@ -663,7 +663,7 @@ private theorem one_sub_jointMixedColumnSector_le_term
         (jointMixedEndpointParentInteraction A₀ A₁ 0)).term k.succ) := by
   have hloc : (1 - Matrix.diagonal fun ω : Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 ↦
         jointMixedColumnWeight (ω 0)) ≤ jointMixedEndpointParentInteraction A₀ A₁ 0 := by
-    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one]
+    rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, Matrix.toLpLin_one]
     exact jointMixedEndpoint_one_sub_columnSector_zero_le_parentInteraction A₀ A₁
   have hpl := placeAlong_le_placeAlong (X := fun _ : Fin (n + 3) ↦
     Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
@@ -675,14 +675,14 @@ private theorem one_sub_jointMixedColumnSector_le_term
     congr 1
   rw [hdiag] at hpl
   simpa only [jointMixedColumnSector, ofPlaceAlong_term, map_sub,
-    toEuclideanLin_one, Module.End.one_eq_id] using
+    Matrix.toLpLin_one, Module.End.one_eq_id] using
     Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
 
 private theorem toEuclideanLin_list_prod {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ms : List (Matrix ι ι ℂ)) :
     Matrix.toEuclideanLin ms.prod = (ms.map Matrix.toEuclideanLin).prod := by
   induction ms with
-  | nil => exact toEuclideanLin_one
+  | nil => exact Matrix.toLpLin_one (p := 2)
   | cons M ms ih =>
     simp only [List.prod_cons, List.map_cons, ← ih]
     exact Matrix.toLpLin_mul_same 2 M ms.prod
@@ -814,7 +814,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
       congr 1
     rw [hpl0] at hpl
     have hlin := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
-    rw [map_sub, toEuclideanLin_one] at hlin
+    rw [map_sub, Matrix.toLpLin_one] at hlin
     exact hlin
   have hlast_le : 1 - Qop (Fin.last (n + 2)) ≤ term (Fin.last (n + 1)) := by
     have hloc := (toEuclideanLin_placeAt_polarLast_commute_and_le A₀ A₁ h₀ h₁).2
@@ -840,7 +840,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
       congr 1
     rw [hplL] at hpl
     have hlin := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr hpl
-    rw [map_sub, toEuclideanLin_one] at hlin
+    rw [map_sub, Matrix.toLpLin_one] at hlin
     exact hlin
   have hbulk_le (k : Fin (n + 1)) :
       1 - Qop k.castSucc.succ ≤ term k.castSucc + term k.succ := by
