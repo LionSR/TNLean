@@ -18,14 +18,15 @@ What is obtained:
 
 1. **A complete answer in one dimension (Theorems 1–3).** Under translation-invariant
    local maps with blocking, a matrix product state is determined by the multiset
-   $\{D_j\}$ of bond dimensions of its ergodic sectors. Conversion is bin packing. The
-   spectrum is the half-line $[1,\infty]$, its points are the values
-   $\zeta_A(\alpha)=\sum_j D_j^{\alpha}$ of one Dirichlet polynomial, and stacked conversion
-   is possible exactly when $\zeta_A\ge\zeta_B$ on $[1,\infty)$. The optimal rate is
-   $\min_{\alpha\ge1}\log\zeta_A(\alpha)/\log\zeta_B(\alpha)$.
-2. **What translation invariance costs (Theorem 4).** Without translation invariance the
-   spectrum of the same states on a ring starts at $\alpha=2$ (the Schmidt rank), not at
-   $\alpha=1$. Stacks of a bond-dimension-5 state convert into the superposition of a
+   $\{D_j\}$ of bond dimensions of its ergodic sectors, up to the amplitudes of the
+   sectors. Conversion is bin packing. The spectrum is the half-line $[1,\infty]$, its
+   points are the values $\zeta_A(\alpha)=\sum_j D_j^{\alpha}$ of one Dirichlet polynomial,
+   and stacked conversion with a sublinear number of extra qubit-bond layers is possible
+   exactly when $\zeta_A\ge\zeta_B$ on $[1,\infty)$. The extra layers cannot be dropped. The
+   optimal rate is $\inf_{\alpha\ge1}\log\zeta_A(\alpha)/\log\zeta_B(\alpha)$.
+2. **What translation invariance costs (Theorem 4).** Without translation invariance,
+   conversion of the same states on a ring is decided by $\alpha=2$ alone (the Schmidt
+   rank); the obstructions with $1\le\alpha<2$ exist only for uniform maps. Stacks of a bond-dimension-5 state convert into the superposition of a
    bond-3 and a bond-4 state if the maps may depend on the site, and never if they may not.
 3. **The bond dimension a PEPS needs under stacking (Theorems 5–6).** For every state,
    $\log D_\infty(\psi)=\max_F \log F(\psi)/\ell_F(G)$: price divided by the spectral length
@@ -37,15 +38,24 @@ What is obtained:
 4. **A wiring bound for tensor networks of any geometry (Theorem 7).** The total bond
    length $\sum_e |e|\log D_e$ of any tensor network drawn in space is at least the integral
    of the log Schmidt rank (or the entanglement entropy) of the state over all hyperplane
-   cuts. A lattice PEPS is wiring-optimal for an injective state, a MERA is wiring-optimal up
-   to a constant for a critical chain, and a shared bit costs the mean width of its sites.
-5. **A no-go (Theorem 8).** No spectral point distinguishes an invertible phase from the
-   trivial one. The invariants of symmetry-protected phases are units of the semiring and
-   cannot be prices.
+   cuts. A lattice PEPS is wiring-optimal for an injective state, any network for a state
+   with logarithmic entanglement needs wiring of order $L\log L$, which a MERA has, and a
+   shared bit costs at least the mean width of its sites.
+5. **A no-go (Theorem 8).** Where the trivial state can be obtained from every state, no
+   spectral point distinguishes an invertible phase from the trivial one. The invariants of
+   symmetry-protected phases are units of the semiring and cannot be prices.
 6. **Coarse-graining produces tensor powers (Theorem 9).** In dimension $d\ge2$ blocking a
-   lattice of entangled pairs by $L$ gives the $L^{d-1}$-th power of a nearest-neighbour
-   lattice. Strassen's limit is the scaling limit, and at leading order the only invariants
-   for a given block geometry are the $d$ fluxes through its faces.
+   nearest-neighbour lattice of entangled pairs by $L$ gives its $L^{d-1}$-th power, and a
+   general lattice of pairs gives this up to lower-order wires. Strassen's limit is the
+   scaling limit, and the rates between two such lattices for a given block geometry are
+   decided by the $d$ fluxes through the faces of the block.
+
+The substantive new items are the bin-packing classification with its stacking criterion,
+the $\ell^{\lambda}$ law, and the gap between uniform and site-dependent maps. Theorem 5 is
+Strassen's rate formula applied to pairs on a graph in the setting of [CLSWW24]; Theorem 2
+rests on the classical fact that a monotone completely multiplicative function is a power;
+the cut integration behind Theorem 7 is sketched in the introduction of [OAI26]; Theorem 8
+is a two-line observation.
 
 What is **not** obtained is listed in [Open problems](#open-problems). The main ones: the
 bulk exponent of two-dimensional lattices, flow–cut gaps for lattices at the scale of single
@@ -178,22 +188,25 @@ equal 2. $\square$
 The one-layer column lists the obvious representation (block-diagonal bonds); the least
 one-layer bond dimension is not determined here. A topologically ordered $G$-injective PEPS
 has cut rank $|G|^{|\partial S|-1}$ on a disc-like region, so its $D_\infty$ is at least
-$|G|^{1-1/|\partial S|}$ and tends to $|G|$ on large lattices: the topological correction
-does not lower the cost per layer.
+$|G|^{1-1/|\partial S|}$, which is below $|G|$ on every finite lattice and tends to $|G|$
+as the lattices grow: the topological correction lowers the cost per layer by a vanishing
+amount.
 
-The stacked representations are not translation invariant. Section 3 shows that this is
-unavoidable.
+The stacked representations are not translation invariant. In one dimension, and for maps
+uniform over all tori, Section 3 shows that this is unavoidable; in the bulk of
+two-dimensional lattices it is open (Problem 1).
 
 ## 3. One dimension: the Dirichlet semiring
 
 **Objects.** An MPS tensor is a tuple $A=(A_i)_{i\in\alpha}$ of $D\times D$ matrices over a
 finite alphabet $\alpha$, with states $V_N(A)=\sum_{i_1\dots i_N}
 \operatorname{tr}(A_{i_1}\cdots A_{i_N})\,e_{i_1}\otimes\dots\otimes e_{i_N}$ on rings of
-every length $N$. Tensors with the same states for all $N$ are identified.
+every length $N$. Tensors with the same states for all $N$, up to relabelling of the
+alphabet, are identified.
 $A\oplus B$ lives on the disjoint union of the alphabets with block-diagonal matrices
 ($A_i\oplus0$ and $0\oplus B_j$), and $(A\otimes B)_{(i,j)}=A_i\otimes B_j$. Then
-$V_N(A\oplus B)=V_N(A)\oplus V_N(B)$ and $V_N(A\otimes B)=V_N(A)\otimes V_N(B)$, and MPS
-tensors form a commutative semiring. $A^{(\ell)}$ is $A$ blocked $\ell$ times.
+$V_N(A\oplus B)=V_N(A)\oplus V_N(B)$ and $V_N(A\otimes B)=V_N(A)\otimes V_N(B)$, and the
+classes of MPS tensors form a commutative semiring. $A^{(\ell)}$ is $A$ blocked $\ell$ times.
 
 **Conversion.** $A\ge B$ (*uniform translation-invariant restriction*) if there are
 $\ell\ge1$ and one linear map $P:(\mathbb C^{\alpha})^{\otimes\ell}\to
@@ -213,10 +226,19 @@ $A^{(\ell)}_i$ span $\bigoplus_jM_{D_j}(\mathbb C)$ [CPSV17]. The matrices of
 $(\bigoplus_jM_{D_j})^{(\ell)}$ span the same space. Two tuples of matrices with the same
 span are related by linear maps on the physical index in both directions. $\square$
 
-When a normal block occurs several times with different weights, the sector amplitudes
-$\sum_q\mu_q^N$ depend on $N$ and the equivalence holds up to these amplitudes. The
-classification below is for multiplicity-free tensors, or equivalently for states up to the
-amplitudes of their sectors.
+**Sector amplitudes.** In general $V_N(A)=\sum_jc_j(N)V_N(A_j)$ over the inequivalent
+normal blocks of a blocked tensor, with amplitudes $c_j(N)=\sum_q\mu_{jq}^N$. One uniform
+map cannot change an amplitude that is not of the form $c^N$: the tensor with the single
+matrix $\mathbf 1_2$ has $V_N=2$ and is not equivalent to the unit. Theorems 1–3 are stated
+for *multiplicity-free* tensors (each $c_j\equiv1$ after rescaling the blocks), for which
+Lemma 3 is exact. For periodic tensors the blocking restricts the lengths to multiples of
+$\ell$. Where a statement is meant up to sector amplitudes, it says so: $A\succeq B$ means
+that for some $\ell$ and $P$ the tensors $P\cdot A^{(\ell)}$ and $B^{(\ell)}$ have the same
+inequivalent normal blocks with amplitudes that are not eventually zero. The "only if"
+proof of Theorem 1 applies to $\succeq$ as well, since each target sector still needs a
+block of the source. I have not checked that $\succeq$ is compatible with $\oplus$ in all
+cases (amplitudes may vanish along subsequences), so it is used only in Section 5 and only
+for the statements made there.
 
 So the equivalence class of a state is a finite multiset $\{D_1,\dots,D_r\}$ of positive
 integers: $a=\sum_j[D_j]$ with $[D][E]=[DE]$. This is the semiring $\mathfrak D=\mathbb N[\mathbb
@@ -236,12 +258,18 @@ $T=(\bigoplus_kM_{E_k})^{(\ell)}$. The matrices of $C$ lie in $\bigoplus_jM_{D_j
 C)$, so $V_N(C)=\sum_jV_N(C^{(j)})$ with $C^{(j)}$ a tuple in $M_{D_j}(\mathbb C)$. Bring
 each $C^{(j)}$ to block upper-triangular form with irreducible diagonal blocks; only the
 diagonal blocks contribute to $V_N$, and their sizes add up to at most $D_j$. After a
-further blocking each irreducible block is a direct sum of normal blocks, of the same total
-size. The summands $M_{E_k}^{(\ell)}$ of $T$ are normal and pairwise inequivalent, because
-they are supported on disjoint sets of words. By the uniqueness of the decomposition into
-inequivalent normal blocks [CPSV17] each of them is equivalent to a normal diagonal block of
-some $C^{(j(k))}$, of the same bond dimension $E_k$, and different $k$ give different
-blocks. Hence $\sum_{k:\,j(k)=j}E_k\le D_j$. $\square$
+further blocking by some $p$, applied to $C$ and to $T$ alike (so $N$ runs over multiples
+of $p$), each irreducible block is a direct sum of normal blocks, of the same total size;
+nilpotent blocks contribute nothing. Collect equivalent normal blocks:
+$V_N(C)=\sum_gc_g(N)V_N(B_g)$ with $B_g$ pairwise inequivalent and
+$c_g(N)=\sum_q\mu_{gq}^N$, one term for each occurrence. The summands $M_{E_k}^{(\ell p)}$
+of $T$ are normal and pairwise inequivalent, because they are supported on disjoint sets
+of words. The states of pairwise inequivalent normal tensors are linearly independent for
+large $N$ [CPSV17]. Hence each target summand is equivalent to some $B_{g(k)}$ with
+$c_{g(k)}(N)=1$ for all large $N$, which requires at least one occurrence, whatever the
+weights (roots of unity, moduli different from one, cancellations). Choose one occurrence
+for each $k$; it is a diagonal block of some $C^{(j(k))}$ of size $E_k$, and different $k$
+give inequivalent, hence different, blocks. So $\sum_{k:\,j(k)=j}E_k\le D_j$. $\square$
 
 The packing order is compatible with $+$ and with the product, so $\mathfrak D$ is a
 preordered semiring. It is not a Strassen preorder: $[2]\not\le n$ for every integer $n$,
@@ -272,10 +300,11 @@ injective state into a GHZ state.
 2. $a^{n}\,[2]^{o(n)}\ge b^{n}$ for all $n$: stacks of $n$ copies convert, with a sublinear
    number of extra qubit-bond layers.
 
-If $b$ is not the unit, the optimal rate is
-$$R(a\to b)=\sup\{m/n:\ a^{n}[2]^{o(n)}\ge b^{m}\}=\min_{\alpha\in[1,\infty]}
-\frac{\log\zeta_a(\alpha)}{\log\zeta_b(\alpha)} ,$$
-where the value at $\alpha=\infty$ is $\log\max_jD_j/\log\max_kE_k$.
+If $\zeta_b(1)>1$, the optimal rate is
+$$R(a\to b)=\sup\{m/n:\ a^{n}[2]^{o(n)}\ge b^{m}\}=\inf_{\alpha\in[1,\infty)}
+\frac{\log\zeta_a(\alpha)}{\log\zeta_b(\alpha)} .$$
+The slack cannot be dropped: for $a=2[3]$ and $b=3[2]$ condition 1 holds, with equality at
+$\alpha=1$, but $a^n\not\ge b^n$ for every $n$, because $2^n\lfloor1.5^n\rfloor<3^n$.
 
 *Proof.* (2) implies (1) by Theorem 2. For the converse, describe $a^n$ by types. Let $a$
 have $m_D$ sectors of bond dimension $D$. For a probability vector $\nu$ on the values $D$,
@@ -291,11 +320,17 @@ affine majorants of slope $-\beta\le0$:
 $\widehat G_a(x)=\inf_{\beta\ge0}[\log\zeta_a(1+\beta)-\beta x]$, because
 $\sup_x[\widehat G_a(x)+\beta x]=\sup_y[g_a(y)+(1+\beta)y]$. On the other hand
 $g_b(x)+x\le\log\zeta_b(1+\beta)-\beta x$ for every $\beta\ge0$. So (1) gives the displayed
-condition. The rate formula is the same argument for $b^{rn}$. $\square$
+condition. Three points of bookkeeping use the slack, and $O(\log n)$ extra layers suffice.
+A bin of size $S$ holds $\lfloor S/s\rfloor\ge S/(2s)$ items of size $s\le S$. Item types
+compete for the same bins: split every bin into $T$ sub-bins, one for each of the
+$T=\mathrm{poly}(n)$ item types, at the cost of a factor $T$ in size. The maximizing $y$ is
+rounded to a type of $a^n$ whose size is at least the item size, which changes the
+exponents by $o(n)$. The rate formula is the same argument for $b^{rn}$. $\square$
 
 `check_packing.py` compares the criterion with explicit first-fit packings of the powers
-for 400 random pairs: no pair that violates (1) ever packs, as the theorem requires, and
-every pair that satisfies (1) with a margin packs for some $n\le6$ with a small slack.
+for 400 random pairs and $n\le6$: no pair that violates (1) packs, as the theorem requires,
+and every pair that satisfies (1) with a margin packs for some $n\le6$ with one extra
+layer $[2]$. This is a consistency check at small $n$, not a test of the $o(n)$ statement.
 
 **Examples.**
 
@@ -309,10 +344,12 @@ every pair that satisfies (1) with a margin packs for some $n\le6$ with a small 
 **Theorem 4 (the cost of translation invariance).** Fix a ring of $N\ge3$ sites and allow
 a different map at each site. Then for the wire rings,
 $$M_D\ \gtrsim\ \bigoplus_kM_{E_k}\quad\Longleftrightarrow\quad\sum_kE_k^{2}\le D^{2}.$$
-So the spectral values of these states are $\{\zeta(\alpha):\alpha\ge2\}$ without
-translation invariance and $\{\zeta(\alpha):\alpha\ge1\}$ with it, and the points with
-$1\le\alpha<2$ are obstructions that exist only because the maps must be the same at every
-site and uniform in $N$.
+On these states a spectral point of the ring takes the value
+$\sum_kE_k^{\ell_F(C_N)}$ with $\ell_F(C_N)\ge2$, and only the exponent $2$ decides
+conversion. With uniform maps the exponents are all $\alpha\ge1$, and those with
+$1\le\alpha<2$ are obstructions that exist only because the map must be the same at every
+site and for every $N$. (Which exponents above $2$ occur as $\ell_F(C_N)$ is a different
+question; for $N=3$ it is the question whether $\omega>2$.)
 
 *Proof.* The ring of wires is $W_{C_N}(D)$ and $\lambda(C_N)=2$. Apply Theorem 6:
 $D_\infty(\bigoplus_kM_{E_k})=\lVert E\rVert_2$, and $M_D\gtrsim\psi$ if and only if
@@ -363,11 +400,14 @@ normalization of $\mu$ (Crofton's formula). $\square$
 2. *Critical chains.* If the sites are $1,\dots,L$ on a line and $S(x)\ge\frac c3\ln x-c_0$
    for an interval of $x\le L/2$ sites, then every tensor network has
    $\sum_e|e|\ln D_e\ge\frac c3L\ln L-O(L)$. A binary MERA drawn with layer $k$ at height
-   $2^{k}$ has wiring $O(L\log L)$. So a MERA is wiring-optimal up to a constant factor, and
-   no network with wiring $o(L\log L)$ exists, whatever its geometry.
+   $2^{k}$ has wiring $O(L\log L)$. So for MERA states with logarithmic entanglement the
+   MERA geometry is wiring-optimal up to a constant factor, and no network with wiring
+   $o(L\log L)$ represents a state with this entropy, whatever its geometry. (A MERA of
+   fixed bond dimension does not represent a critical ground state exactly; the statement is
+   about states, not about Hamiltonians.)
 3. *Volume laws.* A state on a line with $S(x)\ge s\,x$ for $x\le L/2$ needs wiring at least
    $sL^{2}/4$.
-4. *A shared bit costs the mean width.* For $\mathrm{GHZ}_r$ on a set $S$ of sites,
+4. *A shared bit costs at least the mean width.* For $\mathrm{GHZ}_r$ on a set $S$ of sites,
    $\operatorname{rk}_H=r$ exactly when $H$ separates $S$, so the wiring is at least
    $W(S)\log r$, with $W(S)$ the measure of hyperplanes meeting the convex hull: the mean
    width normalized to give a segment its length. For sites in convex position in a plane,
@@ -377,14 +417,16 @@ normalization of $\mu$ (Crofton's formula). $\square$
 
 Item 4 recovers the value "mean width" of [OAI26] as a lower bound without their existence
 theorem, and as the exact asymptotic cost in the planar convex case, where it is Strassen's
-theorem for the triangle and [VC17] in general.
+theorem for the triangle and [VC17] in general. For sites not in a plane I do not know
+whether the mean width is attained.
 
 *Conditional remark.* If Euclidean prices $H(\psi;x)$ exist as stated in [OAI26, Theorem
 1.1], then $\sum_e|e|\log_2D_e\ge H(\psi;x)$ for every network, and a sum of $M$ networks
-whose wirings are at most $w$ satisfies $w\ge H(\psi;x)-W(S)\log_2M$. For a single network
-the bound of Theorem 7 is at least as strong, since the hyperplane integral of the log rank
-dominates the Euclidean price on direct sums [OAI26, §1.1]. The additional content of the
-Euclidean price is the statement about sums. I have not verified the existence theorem.
+whose wirings are at most $w$ satisfies $w\ge H(\psi;x)-W(S)\log_2M$. The content of the
+Euclidean price beyond Theorem 7 is this statement about sums. How the two bounds compare
+for a single network in general I have not determined; in the one example of [OAI26, §1.1]
+the hyperplane average of the log rank is the larger. I have not verified the existence
+theorem.
 
 ## 5. What prices cannot see: invertible phases
 
@@ -395,25 +437,35 @@ monotone homomorphism to $\mathbb R_{\ge0}$ takes the value $1$ on $u$.
 *Proof.* $v\ge1$ gives $1\sim uv\ge u$, and $u\ge1$ by hypothesis. $\square$
 
 The hypothesis says that the trivial state can be obtained from every state. For
-restriction it holds because every nonzero tensor restricts to a product vector. For
-symmetric states it holds too: if $A$ is an injective MPS tensor with an on-site symmetry
-acting on the bond by a projective representation $V$, the identity of $\operatorname{End}(V)$
-is invariant, the corresponding linear functional on the physical index is equivariant, and
-it maps the state to $\dim V$ times a symmetric product state.
+restriction of tensors on a fixed set of parties it holds because every nonzero tensor
+restricts to a product vector. For symmetric translation-invariant states it holds only
+*up to sector amplitudes*, and I have checked it only for injective tensors: if $A$ is an
+injective MPS tensor with an on-site symmetry acting on the bond by a projective
+representation $V$, the identity of $\operatorname{End}(V)$ is invariant, the corresponding
+linear functional on the physical index is equivariant, and it maps the state to $\dim V$
+times a symmetric product state. The factor $\dim V$ cannot be removed by a uniform
+symmetric map when $V$ is irreducible of dimension at least 2 (Schur's lemma forces the
+single matrix of the image to be scalar). So in this case the theorem applies to the order
+$\succeq$ of Section 3 and not to exact uniform restriction.
 
 **Consequences.**
 
 - Let the conversions be generated by symmetric finite-depth circuits, symmetric
-  postselected local maps, and stacking. A symmetry-protected state $u$ has an inverse $v$
+  postselected local maps, and stacking, up to sector amplitudes. A symmetry-protected state $u$ has an inverse $v$
   with $u\otimes v$ in the trivial phase, so $u\sim1$: prepare $u\otimes v$ from a product
   state by a symmetric circuit and project $v$ onto a symmetric product state. All
   invertible phases are interconvertible, and the cohomology class is not a monotone.
-- With symmetric translation-invariant restriction alone (no circuits), the Haldane phase is
-  a resource: $[V]\ge1$ but $1\not\ge[V]$, and it is detected by $\zeta(\alpha)=(\dim
-  V)^{\alpha}$. Stacking still erases the class: the powers $V^{\otimes n}$ of a projective
-  representation of class $\omega$ contain the powers of any other class up to a bounded
-  number of factors, which is the phenomenon proved in TNLean as
-  `isSameSymmetricGappedPhase_copies`.
+- With symmetric translation-invariant restriction alone (no circuits), a state in the
+  Haldane phase is a resource in the sense that $[V]\succeq1$ but $1\not\succeq[V]$: a
+  symmetric map sends a product state to a product state. The values
+  $\zeta(\alpha)=(\dim V)^{\alpha}$ see only the bond dimension and do not distinguish it
+  from a bond-2 state in the trivial phase. The cohomology class is an obstruction at each
+  finite number of copies, because a subrepresentation has the class of the ambient
+  representation: $[V]^{n}\succeq[V']^{m}$ requires $\omega^{n}=\omega'^{m}$. It disappears at
+  multiples of the orders of the classes. I have not worked out the resulting rates.
+  TNLean's `isSameSymmetricGappedPhase_copies` is the related statement for phase
+  equivalence: suitable numbers of copies of two symmetric normal states are in the same
+  phase.
 - A complete description of phases under stacking therefore has two parts of different
   nature: the *units* (invertible phases, classified by cohomology) and the *spectrum*
   (prices, which measure entanglement structure and the pattern of symmetry breaking).
@@ -442,15 +494,16 @@ $(\mathbb Z_{ML})^{d}$, $M\ge3$.
 1. The lattice of nearest-neighbour wires with capacities $a_i$ in direction $i$, blocked by
    $L$, is exactly the $L^{d-1}$-th tensor power of itself on the lattice of blocks, times
    local vectors.
-2. For lattices of pairs $\mathcal H,\mathcal H'$ the optimal rate between the blocked
-   states satisfies
+2. For lattices of pairs $\mathcal H,\mathcal H'$ and $L\ge\max|w|_\infty$ the optimal rate
+   between the blocked states satisfies
    $$R_L(\mathcal H\to\mathcal H')\ \xrightarrow[L\to\infty]{}\ \min_{1\le i\le d}
    \frac{h_{\mathcal H}(e_i)}{h_{\mathcal H'}(e_i)} .$$
 
 *Proof.* (1) Wires inside a block are local. Between two adjacent blocks there are
 $a_iL^{d-1}$ wires. (2) The number of wires crossing a hyperplane $x_i=\text{const}$ is
-exactly $h(e_i)$ per unit area, so the rank across a slab bounded by two such hyperplanes
-gives $R_L\le h_{\mathcal H}(e_i)/h_{\mathcal H'}(e_i)$ for every $L$. Conversely, all but
+exactly $h(e_i)$ per unit area, so the rank across a slab of blocks bounded by two such
+hyperplanes (thick enough that no wire jumps it) gives
+$R_L\le h_{\mathcal H}(e_i)/h_{\mathcal H'}(e_i)$. Conversely, all but
 $O(L^{d-2})$ of the source wires through a face of a block join the two blocks adjacent to
 that face, and all but $O(L^{d-2})$ of the target wires do the same; route the remaining
 target wires, which join blocks sharing a lower-dimensional face, along at most $d$ faces.
@@ -460,12 +513,12 @@ $h_{\mathcal H}(e_i)L^{d-1}-O(L^{d-2})$. $\square$
 So in $d\ge2$ renormalization produces the tensor powers that Strassen's theory is about,
 which it does not in $d=1$, where a blocked fixed point is unchanged. For blocks shaped as a
 fundamental cell with face normals $n_1,\dots,n_d$ the same proof gives
-$\min_ih_{\mathcal H}(n_i)/h_{\mathcal H'}(n_i)$. At leading order the direction-dependent
-area-law coefficient is the only invariant, and it is the complete set of prices for this
-class. Topological order does not appear at this order: a $G$-injective PEPS is a
-restriction of the lattice of pairs and returns it up to $O(1)$ wires per block boundary.
-What distinguishes it sits in the $O(1)$ correction, a second-order term of the theory that
-I have not developed.
+$\min_ih_{\mathcal H}(n_i)/h_{\mathcal H'}(n_i)$. So the rates between lattices of pairs
+at leading order are decided by the direction-dependent area-law coefficient. I expect,
+and have not proved, that topological order does not appear at this order: a
+$G$-injective PEPS is a restriction of the lattice of pairs, its cut ranks differ from
+those of the pairs by a bounded factor per region, and what distinguishes it should sit in
+an $O(1)$ correction, a second-order term of the theory that I have not developed.
 
 **At the scale of single sites** the parties are the sites, all cuts and all routings
 count, and the situation is that of finite graphs: the rate for pair networks is
@@ -508,19 +561,35 @@ know the rate (Problem 2).
 
 | statement | status |
 |---|---|
-| Lemmas 1–2, Theorem 5, Theorem 6 | Proved here from [Str88] and [VC17]. Not formalized, except the restriction preorder and the flattening-rank spectral point (see below). |
-| Lemma 3, Theorem 1 | Proved here from the fundamental theorem of MPS. The "if" direction is elementary; the "only if" direction uses uniqueness of the normal decomposition, which TNLean proves, but the reduction is not formalized. |
-| Theorem 2 | Proved here. Formalization in `TNLean/Spectrum/BinPacking/`: see the list below. |
-| Theorem 3 | Proved here (type counting and convex duality); the proof is written at the level of exponents and the $o(n)$ bookkeeping is routine but not written out. Checked numerically by `check_packing.py`. Not formalized. |
+| Lemmas 1–2, Theorem 5, Theorem 6 | Proved here from [Str88] and [VC17]. Formalized: the restriction preorder, direct sums, the flattening rank as a spectral point, the wire and its triangle inequality (list below). The theorems themselves are not formalized. |
+| Lemma 3, Theorem 1 | Proved here from the fundamental theorem of MPS, for multiplicity-free tensors. The "only if" direction uses linear independence of the states of inequivalent normal tensors, which TNLean proves, but the reduction is not formalized. |
+| Theorem 2 | Formalized: `BinPacking.packs_monotone_iff_exists_eq_zeta`. |
+| Theorem 3 | Proved here by type counting and convex duality, at the level of exponents, with the bookkeeping described but not written out in full. Small cases checked by `check_packing.py`. Not formalized. |
 | Theorem 4, Corollary 1 | Proved here from Theorems 1, 5, 6. |
-| Theorem 7, Corollary 2 | Proved here; elementary. Item 2 uses the stated entropy lower bound as a hypothesis. Not formalized. |
-| Theorem 8 | Proved here; two lines. The physical consequences use the standard classification of symmetry-protected phases. |
+| Theorem 7, Corollary 2 | Proved here; elementary. Item 2 takes the entropy lower bound as a hypothesis. Not formalized. |
+| Theorem 8 | Proved here; two lines. For symmetric translation-invariant states the hypothesis is verified only for injective tensors and only up to sector amplitudes. |
 | Theorem 9 | Proved here; the error terms are stated, not optimized. |
 | Remarks on Euclidean prices | Conditional on [OAI26, Theorem 1.1], which I have not verified. |
-| Marks $\varphi_{K,\alpha}$, Problems 1–6 | Open. |
+| Marks $\varphi_{K,\alpha}$, topological order at second order, Problems 1–6 | Open. |
 
-Lean declarations are listed in `TNLean/Spectrum/` once the modules are merged into the
-branch; this table will name them.
+An independent referee pass (a separate agent with no access to my reasoning) checked the
+statements by hand and with small numerical experiments. It found two false sentences, one
+failing argument and several overclaims in the first draft; all are corrected in this
+version. It found no error in Theorems 1, 2, 5, 6, 7, 8, 9(1) or Lemmas 1–3. This is not a
+substitute for refereeing by people.
+
+**Lean declarations** (all build without `sorry`):
+
+- `TNLean/Spectrum/Restriction/`: `Restricts` with `Restricts.refl`, `.trans`, `.tensor`,
+  `.directSum`; `directSum`, `restricts_directSum_add` (an ordinary sum is a restriction of
+  a direct sum); `Restricts.cutRank_le`, `cutRank_directSum`, `IsSpectralPoint`,
+  `isSpectralPoint_cutRank`; `wire`, `restricts_tensor_wire`,
+  `IsSpectralPoint.wire_le_mul` (triangle inequality of the wire metric),
+  `cutRank_wire_of_mem_of_notMem`.
+- `TNLean/Spectrum/BinPacking/`: `Packs` with `Packs.refl`, `.trans`, `.add`, `.mul`,
+  `.pow`; `zeta`, `Packs.zeta_le`, `zeta_le_of_packs_pow`, `maxBin`, `Packs.maxBin_le`;
+  `not_packs_five_pow_three_add_four_pow` (no stack of $[5]$ converts to $[3]+[4]$);
+  `multiplicative_packing_monotone_iff_exists_rpow`, `packs_monotone_iff_exists_eq_zeta`.
 
 ## References
 

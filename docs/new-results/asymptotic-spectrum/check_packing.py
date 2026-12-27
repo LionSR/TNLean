@@ -64,11 +64,11 @@ for trial in range(400):
     b = [random.randint(1, 7) for _ in range(random.randint(1, 4))]
     m, mx = criterion(a, b)
     packs = [ffd(power(a, n), power(b, n)) for n in range(1, 7)]
-    packs_slack = [ffd(power(a, n), power(b, n), slack=2 ** max(1, n // 3)) for n in range(1, 7)]
+    packs_slack = [ffd(power(a, n), power(b, n), slack=2) for n in range(1, 7)]
     if (m < -1e-9 or not mx) and (any(packs)):
         bad += 1; print("VIOLATION of necessity", a, b, m, packs)
     if m > 0.02 and mx and not any(packs_slack):
-        print("criterion holds strictly but FFD with slack fails up to n=6:", a, b, round(m, 3))
+        print("criterion holds strictly but FFD with one extra layer [2] fails up to n=6:", a, b, round(m, 3))
 print("necessity violations:", bad)
 for a, b in [([5], [3, 4]), ([7, 6], [4, 4, 4]), ([6, 6], [4, 4, 4]), ([3, 3], [4, 1, 1])]:
     print(a, b, criterion(a, b), [ffd(power(a, n), power(b, n)) for n in range(1, 7)])
