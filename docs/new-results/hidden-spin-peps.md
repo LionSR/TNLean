@@ -433,8 +433,11 @@ outgoing odd legs. Divide by $7/3$ to obtain a sum of one-site contractions.
 The sector supports are disjoint, so centering on the zero sector suffices
 for orthogonality to the full span. Section 2 gives
 $\Delta\operatorname{Var}_0 A\le(7/3)^2 K$, hence the claimed logarithmic
-obstruction given the note's $\Omega(L^2\log L)$ variance estimate. The remaining sector and critical estimates in
-[#11654](https://github.com/LionSR/TNLean/issues/11654) are separate work.
+obstruction given the note's $\Omega(L^2\log L)$ variance estimate.
+The [anisotropic proof](anisotropic-winding-peps.md) formalizes the kernel,
+the occupation law and the logarithmic lower bound given the exact finite
+torus product. [#11654](https://github.com/LionSR/TNLean/issues/11654)
+tracks the remaining classical input.
 
 The [coloured-current proof](coloured-current-peps.md) instead uses one
 $\mathbb Z_9$ representation with multiplicities $(4,1,\ldots,1)$ in both

@@ -305,6 +305,14 @@ every Hamiltonian with this ground space in terms of a Swendsen–Wang
 eigenvalue. Classical torus slowdown yields an exponential gap upper
 bound for bounded term sizes and extensive total strength.
 
+## Anisotropic sign representations and four winding states
+
+[An inverse-logarithmic gap obstruction](anisotropic-winding-peps.md)
+uses unequal horizontal and vertical alphabets. Lean proves the rank-74
+example, the full four-sector kernel and the exact periodic Ising law.
+The only input to the gap estimate from outside Lean is the finite
+Hobrecht–Hucht partition product near criticality.
+
 ## A cubic area law from column records
 
 [An area law for column records under a global gap](word-record-area-law.md)

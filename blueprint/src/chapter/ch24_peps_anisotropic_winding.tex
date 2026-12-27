@@ -1,0 +1,295 @@
+\section{Anisotropic sign representations and winding fluctuations}
+\label{sec:peps_anisotropic_winding}
+
+\begin{definition}[Anisotropic sign tensor]%
+    \label{def:peps_aniso_site}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.even,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.odd,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.Letter,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.D,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.parity,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.U,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.Phys,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.tensor,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.tuple,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.flux,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.smallest}
+    \leanok
+    \uses{def:peps_dependent_incident_action}
+    Let $m>n\ge1$ be integers. On horizontal bonds take $m$ even
+    and $n$ odd labels. On vertical bonds take $m+n$ even and $m-n$
+    odd labels. On either alphabet the nonidentity element of
+    $\mathbb Z_2$ acts by the sign of the parity.
+    The site tensor is the bare average of the incident representation,
+    with the four incident labels as physical basis. Write the parity
+    sum at a site as its flux. The smallest pair is $(m,n)=(2,1)$.
+\end{definition}
+
+\begin{lemma}[The parity projector]%
+    \label{lem:peps_aniso_site}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.even_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.odd_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.parity_onto,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.semiRegular_U,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.isGIsometric_tensor,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.tensor_apply,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.rank_tensor,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.rank_smallest}
+    \leanok
+    \uses{def:peps_aniso_site}
+    Both virtual representations are semi-regular. The site tensor
+    projects onto the zero-flux records and is isometric on that
+    subspace. Its rank is the number of such records, $74$ in the
+    smallest example.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_current_site}
+    Positivity of all four multiplicities supplies both characters.
+    In top, right, bottom, left order, the average of the two
+    diagonal actions is one at flux zero and vanishes otherwise.
+    For the smallest example the site dimension is $4^2 3^2$ and
+    the sign trace is $(3-1)^2(2-1)^2=4$. Half their sum is $74$.
+\end{proof}
+
+\begin{theorem}[Four winding states]%
+    \label{thm:peps_aniso_winding}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.Colouring,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.current,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.record,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.record_injective,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.closed,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.winding,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.allowed,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.state,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.state_record,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.state_disjoint,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.closure_eq_sum,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.parent,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.kernel_eq}
+    \leanok
+    \uses{def:peps_aniso_site,def:peps_current}
+    On a labelled square torus of side $L\ge2$, let $\Psi_w$ be the
+    uniform sum over matched coloured records of zero flux and winding
+    $w\in\mathbb Z_2^2$. These four disjointly supported vectors
+    form a basis of the kernel of the translated plaquette parent.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_labelled_dependent_parent_classification,lem:peps_aniso_site}
+    The diagonal bond matrices require matching endpoint labels.
+    The two anchored labels at each site recover all the bond labels.
+    Inserting twists $g,h$ multiplies the record by the product of
+    characters $\chi_g(w_1)\chi_h(w_2)$ across the two seams.
+    The kernel is spanned by the twisted closures, hence contained in
+    the span of the four vectors. Its dimension is the number of
+    simultaneous conjugacy classes of commuting pairs, namely four.
+\end{proof}
+
+\begin{theorem}[The periodic spin law]%
+    \label{thm:peps_aniso_law}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.wall,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.occupation,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.a,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.b,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.critical,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.ising,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.read,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.read_record,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.moment_identity,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.Z,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.ising_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.Z_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.norm_zero_winding}
+    \leanok
+    \uses{thm:peps_aniso_winding}
+    Put $N=L^2$, $a=n/m$ and $b=(m-n)/(m+n)=(1-a)/(1+a)$.
+    For periodic dual spins $s$ in $\mathbb Z_2$ let $j_s$ be
+    $(\partial_y s,\partial_x s)$, with horizontal and vertical
+    occupation counts $H_s,V_s$. Set $W_s=a^{H_s}b^{V_s}$,
+    $Z=\sum_s W_s$. Reading the parity field $j$ on the anchored
+    labels gives for every real function $f$
+    \[
+       2\sum_\sigma|\Psi_0(\sigma)|^2 f(j(\sigma))
+          =[m(m+n)]^N\sum_s W_s f(j_s).
+    \]
+    In particular $2\|\Psi_0\|^2=[m(m+n)]^N Z>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_current_potential}
+    There are two spin lifts of each conserved zero-winding field.
+    For fixed spins, independently choosing labels contributes
+    $m^{N-H_s}n^{H_s}(m+n)^{N-V_s}(m-n)^{V_s}$.
+    The constant test gives the norm.
+\end{proof}
+
+\begin{theorem}[Occupation variance bound]%
+    \label{thm:peps_aniso_variance}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.c,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.c_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.observable,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.mean,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.variance,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.gap_mul_variance_le}
+    \leanok
+    \uses{thm:peps_aniso_law}
+    Let $c=2a/(1-a^2)$, $A_s=H_s+cV_s$, and take the mean
+    and variance of $A$ under $W/Z$. For any Hermitian sum
+    $\sum_i h_i$ with exactly the above ground space, gap at least
+    $\delta$ and supports $S_i$,
+    \[
+       \delta\operatorname{Var}(A)
+          \le (1+c)^2\sum_i 2|S_i|^2\|h_i\|.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_variational,thm:peps_aniso_winding,thm:peps_aniso_law}
+    Read $A/(1+c)$ as a sum of one-site contractions. Centering
+    makes its action on $\Psi_0$ orthogonal to $\Psi_0$. The other
+    three states have disjoint support. Apply the diagonal fluctuation
+    inequality and use the spin law for the centered square.
+\end{proof}
+
+\begin{lemma}[Local second derivatives]%
+    \label{lem:peps_aniso_derivatives}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Jet,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.unique,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.const,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.id,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.add,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.mul,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.scale,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.exp_linear,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.sinh,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.cosh,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.stationary,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.sum,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.prod,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Jet.pow}
+    \leanok
+    For real functions differentiable near zero, with first derivative
+    differentiable at zero, the triple of value and first two derivatives
+    depends only on the germ. These triples obey the sum, product
+    and chain rules. In particular triples
+    $(a_i,a_i b_i,a_i(b_i^2+c_i))$ multiply to
+    \[
+       \left(P,P\sum_i b_i,P\left((\sum_i b_i)^2+\sum_i c_i\right)\right),
+       \qquad P=\prod_i a_i .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Differentiate the local first derivative once more. In a composite
+    $g(f(t))$ with $f'(0)=0$ only $g'(f(0))f''(0)$ survives.
+    For products, the cross term $2f'g'$ completes the square of
+    the first logarithmic derivatives. Induction gives the finite
+    product and power formulas without dividing by the values.
+\end{proof}
+
+\begin{lemma}[Low-frequency modes of both parities]%
+    \label{lem:peps_aniso_modes}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.half,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.mode,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.curvature,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.mode_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.mode_jet,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.curvature_lower,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.index,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.size,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.sine,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.sine_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.coeff,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.coeff_pos,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.lower,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.sum_lower}
+    \leanok
+    For $k>0$ put $x_j=\sin(\pi j/(2L))$, $0<j<2L$, and
+    \[
+       q_j(u)=\operatorname{arsinh}
+         \sqrt{k^2x_j^2+(1-x_j^2)\sinh^2u}.
+    \]
+    For either parity of $j$ and either choice of factors
+    $2\cosh(Lq_j)$ or $2\sinh(Lq_j)$, the factors are positive
+    and stationary at zero. Their logarithmic second derivatives
+    sum to at least
+    \[
+       R=\eta L^2(\log L-\log 8), \qquad
+       \eta=\frac{1}{2(1+4k)(1+k)}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_aniso_derivatives}
+    Writing $x=x_j$ and $y=L\operatorname{arsinh}(kx)$, the curvature
+    is $L(1-x^2)/(kx\sqrt{1+(kx)^2})$ times $\sinh y/\cosh y$ or
+    its reciprocal. The addition formula gives $\sinh y\ge Lkx$.
+    As $\cosh y\le1+\sinh y$, both ratios are at least $Lkx/(1+Lkx)$.
+    For $0\le i<\lfloor L/8\rfloor$ take $j=2i+1$ or $2i+2$.
+    We have $Lx\le4(i+1)$ and $x\le1/2$. Each such term contributes
+    at least $\eta L^2/(i+1)$ and all other contributions are
+    nonnegative. The harmonic sum is at least $\log(L/8)$.
+\end{proof}
+
+\begin{lemma}[The signed periodic sum]%
+    \label{lem:peps_aniso_periodic}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.block,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.periodic,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.TorusIsing.periodic_jet}
+    \leanok
+    \uses{lem:peps_aniso_modes}
+    Let $P_o^\pm,P_e^\pm$ be the preceding products over nonzero
+    odd and even modes, with plus for cosh and minus for sinh. Put
+    \[
+      F=P_o^+ +P_o^- +2\cosh(Lu)P_e^+ -2\sinh(Lu)P_e^- .
+    \]
+    Then $F'(0)^2\le L^2F(0)^2$ and $F''(0)\ge RF(0)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_aniso_modes,lem:peps_aniso_derivatives}
+    The signed last term has zero value and second derivative at zero.
+    Its first derivative has magnitude $2L P_e^-(0)\le 2L P_e^+(0)$.
+    The other terms are stationary and the cosh zero mode adds a
+    nonnegative second derivative.
+\end{proof}
+
+\begin{lemma}[The spin sum with cleared denominators]%
+    \label{lem:peps_aniso_tilted}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.tilted,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.tilted_jet}
+    \leanok
+    \uses{thm:peps_aniso_variance}
+    With $t=ae^u$ and $z=ae^{-u}$ put
+    $Y(u)=\sum_s t^{H_s}(1-z)^{V_s}(1+z)^{N-V_s}$.
+    Write $d=Y'(0)/Y(0)$. Then $Y(0)>0$ and
+    $Y''(0)\le Y(0)(\operatorname{Var}(A)+N+d^2)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_aniso_derivatives,thm:peps_aniso_law}
+    The summands at zero are $(1+a)^N W_s$.
+    Their first logarithmic derivatives are $A_s-Na/(1+a)$
+    and the second ones are
+    $-V_sa/(1-a)^2+(N-V_s)a/(1+a)^2\le N$.
+    Sum and center the first derivatives.
+\end{proof}
+
+\begin{theorem}[Inverse-logarithmic bound given a finite partition identity]%
+    \label{thm:peps_aniso_obstruction}
+    \lean{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.PeriodicProduct,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.variance_lower,
+        TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.gap_le_inverse_log}
+    \leanok
+    \uses{lem:peps_aniso_tilted,lem:peps_aniso_periodic,thm:peps_aniso_variance}
+    Set $k=1/c$. Assume the finite periodic identity
+    $Y(u)=(2a)^N F(u)/2$ in a neighbourhood of zero.
+    Then $\operatorname{Var}(A)\ge R-2N$.
+    For the above exact parents with nonnegative gap bound $\delta$,
+    $|S_i|\le r$ and $\sum_i\|h_i\|\le JN$, if
+    $\eta\log L\ge2(\eta\log 8+2)$ then
+    \[
+        \delta\le \frac{4(1+c)^2 r^2 J}{\eta\log L}.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_aniso_tilted,lem:peps_aniso_periodic,thm:peps_aniso_variance}
+    The identity gives $d^2\le N$ and $Y''(0)\ge RY(0)$.
+    The spin estimate now gives the variance lower bound.
+    Under the size condition this is at least $\eta N\log L/2$.
+    Apply the occupation variance bound.
+\end{proof}

@@ -3074,6 +3074,16 @@ public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Gap
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Harmonic
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Modes
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Moments
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Obstruction
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.SecondOrder
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Site
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.SpinProduct
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.TorusProduct
+public import TNLean.PEPS.Examples.ColouredCurrent.Anisotropic.Winding
 public import TNLean.PEPS.Examples.ColouredCurrent.BareProjector
 public import TNLean.PEPS.Examples.ColouredCurrent.Characters
 public import TNLean.PEPS.Examples.ColouredCurrent.Gap
