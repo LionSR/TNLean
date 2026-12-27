@@ -19,6 +19,7 @@ BELOW = {
     "Tactic": "",
     "Algebra": "Tactic",
     "QICLeanInterface": "Algebra",
+    "Spectrum": "Algebra",
     "QCA": "QICLeanInterface",
     "Network": "QCA",
     "MPS.Tensor": "Network",

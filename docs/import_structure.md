@@ -44,6 +44,7 @@ A layer is defined by the objects its statements mention. Within TNLean, from th
 | Layer | Objects of its statements | Directly above |
 | --- | --- | --- |
 | `Tactic`, `Algebra` | No tensor network: tensor-network-facing algebra not owned by QICLean | QICLean, Mathlib |
+| `Spectrum` | No tensor network: the restriction preorder on many-party vectors, spectral points, and the packing semiring of sector profiles | `Algebra` |
 | `QCA` | Quasi-local algebras and quantum cellular automata on spin chains | `Algebra` |
 | `Network` | Contractions of tensors whose links carry their own finite virtual alphabets: on directed multigraphs and their cuts (`DependentBond`), on parties joined by links (`Party`), the distributed operator contraction with its gate labels and sample indices (`DistributedContraction`), the factor at one party from its incident labels (`IncidentFactor`), and its sampled approximation with uniform bounds (`SampledApproximation`) | `QCA` |
 | `MPS/Tensor` | `MPSTensor`, words and their traces, gauges, physical reshapes and blocking, chains of site-dependent tensors, direct sums, reductions, local ground spaces | `Network` |

@@ -3831,5 +3831,12 @@ public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 public import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 public import TNLean.QCA.SupportAlgebra.SiteDependentSplitRegister
 public import TNLean.QICLeanInterface
+public import TNLean.Spectrum.BinPacking.Basic
+public import TNLean.Spectrum.BinPacking.Classification
+public import TNLean.Spectrum.BinPacking.Spectrum
+public import TNLean.Spectrum.Restriction.Basic
+public import TNLean.Spectrum.Restriction.CutRank
+public import TNLean.Spectrum.Restriction.DirectSum
+public import TNLean.Spectrum.Restriction.Wire
 public import TNLean.Tactic.Attr
 public import TNLean.Tactic.MatrixReciprocalSmul
