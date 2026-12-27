@@ -107,12 +107,12 @@ function; it is the zero-winding vector that is used here.
 
 \section{A finite-volume variance estimate}
 We use the exact anisotropic torus product of
-Ref.~\cite{Hobrecht2019Anisotropic}, Eqs.~(2.3), (2.24), (3.19),
+Ref.~\cite{Hobrecht2019Anisotropic}, arXiv:1803.10155v3, Eqs.~(2.3), (2.24), (2.34), (3.19),
 (4.2), (4.8)--(4.9). Set
 \begin{align}
  t(s)&=a e^s,\qquad z(s)=a e^{-s},\qquad
- z^*=\frac{1-z}{1+z},\qquad
- c=\frac{2a}{1-a^2},\qquad c_2=\frac{2a(1+a^2)}{(1-a^2)^2}.
+ z^*=\frac{1-z}{1+z},\notag\\
+ c&=\frac{2a}{1-a^2},\qquad c_2=\frac{2a(1+a^2)}{(1-a^2)^2}.
  \label{eq:spc11_critical_direction}
 \end{align}
 The loop partition function $Z_{\rm loop}(s)$ of the zero-winding sector
@@ -239,14 +239,37 @@ for five rational critical pairs on $L=3,4$ (165,120 configurations,
 integer weights and moments, floating comparison with the derivatives).
 The asymptotic estimate is analytic, not inferred from these checks.
 
+The Lean development uses the edge-dependent labelled plaquette
+parent. In the namespace \path{TNLean.PEPS.ColouredCurrent.Anisotropic}
+it proves the rank and kernel statements
+(\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.rank_smallest},
+\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.kernel_eq}),
+the finite parity moment identity
+(\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.moment_identity})
+and the unconditional comparison with occupation variance
+(\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.gap_mul_variance_le}).
+
+The remaining external hypothesis
+\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.PeriodicProduct}
+is exactly (\ref{eq:spc11_critical_torus}) near zero after counting both
+spin lifts and clearing $(1+z)^{L^2}$. In particular no estimate on a
+derivative or variance is assumed. Under that hypothesis,
+\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.variance_lower}
+proves the sufficient lower bound
+\[
+  \operatorname{Var}_\psi A\ge
+  L^2\left(\frac{\log L-\log 8}{2(1+4k)(1+k)}-2\right).
+\]
+It uses the first $\lfloor L/8\rfloor$ modes of each parity. The resulting
+conditional gap theorem is
+\leanid{TNLean.PEPS.ColouredCurrent.Anisotropic.Weights.gap_le_inverse_log}.
+See \path{docs/new-results/anisotropic-winding-peps.md} for the exact
+normalization, proof and checks.
 Issue~\href{https://github.com/LionSR/TNLean/issues/11654}{\#11654}
-tracks formalization of the four-sector kernel,
-the partition-function identities and variance-to-gap argument.
-The new gap obstruction has not been checked in Lean; the earlier
-formal noncommutation theorem in the adjacent-block note is unchanged.
-The exact gap endpoint assertion is refuted by the mathematical argument
-above under the stated four-sector convention, while its formal proof
-remains open. No blueprint entry is marked as formally proved by this note.
+remains open. Removing the hypothesis requires a derivation of the
+finite periodic product, including its signed zero mode. The sharp
+leading coefficient in (\ref{eq:spc11_critical_variance}) also remains
+outside Lean.
 
 \bibliographystyle{alpha}
 \bibliography{references}
