@@ -594,10 +594,10 @@ determines what can be retained when the layers act on a segment of a state.
     A realization assigns $u_{IJ}\in V$ to each physical pair.
     Each one-layer bond entry of $T_{i_1j_1}\cdots T_{i_nj_n}$
     must be a fixed linear reading of $u_{IJ}$ at every length.
-    A single linear map $\delta:V\to V\otimes V$ must satisfy
+    A single linear map $\delta:V\to V\otimes V$, with the upper leg as
+    the first factor, must satisfy
     \begin{tnmath}
-        \[ \delta u_{IJ} = \tn{ \delta & u : mid, up=I, down=J \\ & } = \tn{ u : up=I \\ u : down=J }
-            = \sum_K u_{IK}\otimes u_{KJ}. \]
+        \[ \delta u_{IJ} = \tn{ \delta & u : mid, up=I, down=J \\ & } = \tn{ u : up=I \\ u : down=J }\,. \]
     \end{tnmath}
     The assignment is closed under stacking if the matrix products
     of any two readings are again one reading at every length.
@@ -663,7 +663,7 @@ determines what can be retained when the layers act on a segment of a state.
     positive length define
     \begin{tnmath}
         \[ \rho(f)_{IJ}=f(u_{IJ}),\qquad P=\rho(\varepsilon),\qquad
-            z^X_{IJ} = \tn{ u : up=I \\ X \\ u : down=J } = \sum_{K,H} X_{KH}\,u_{IK}\otimes u_{HJ}. \]
+            z^X_{IJ} = \tn{ u : up=I \\ X \\ u : down=J }\,. \]
     \end{tnmath}
     Here $X$ acts on the physical spins between two layers.
 \end{definition}
@@ -722,7 +722,7 @@ determines what can be retained when the layers act on a segment of a state.
     \cite[Theorems~3.6, 3.7 and 4.3]{Kiefer2020Notes}.
     For a realization respecting concatenation,
     \begin{tnmath}
-        \[ p(uIv)e = P A_uA_IA_v E e = \tn{ P & A : up=u & A : up=I & A : up=v & E & e \\ : cut \on (2.5,.3)..(2.5,1.7) \\ : cut \on (3.5,.3)..(3.5,1.7) }\,, \]
+        \[ p(uIv)e = \tn{ P & A : up=u & A : up=I & A : up=v & E & e \\ : cut \on (2.5,.3)..(2.5,1.7) \\ : cut \on (3.5,.3)..(3.5,1.7) }\,, \]
     \end{tnmath}
     the map $y\mapsto(u\mapsto P A_u y)$ sends the span of
     $A_v E e$ onto $H$. If this span is the whole bond and the
@@ -750,7 +750,7 @@ determines what can be retained when the layers act on a segment of a state.
     \uses{def:open_rectangle_split,def:open_segment_context}
     For state coefficients $x_I$ in any space $V$, retain
     \begin{tnmath}
-        \[ z_I = \tn{ b : up=I \\ x } = \sum_J b_{IJ}\otimes x_J,\qquad
+        \[ z_I = \tn{ b : up=I \\ x }\,,\qquad
             g_I=(x_I,z_I),\qquad G=\operatorname{span}\{g_I\}. \]
     \end{tnmath}
     An action on $x$ is a linear map $\alpha$ with $\alpha x_I=z_I$.
@@ -834,19 +834,18 @@ ask when the auxiliary matrices themselves are recovered.
     On a finite-dimensional auxiliary space $E$ take endomorphisms
     $V_{ij},R_{ab}$, a vector $r$ and a linear functional $\ell$.
     In the notation of \cite[(A17)--(A19)]{Wang2025HopfCircuits},
-    the equations for the crossing $T$ are
-    \begin{align*}
-        R_{ab}V_{ij}&=\sum_{k,c}(T_{kj})_{cb}V_{ik}R_{ac},\\
-        \ell V_{ij}&=\delta_{ij}\ell,\qquad
-        R_{ab}r=\delta_{ab}r,\qquad \ell(r)=1 .
-    \end{align*}
-    With $E$ in violet the first equation reads
+    the equations are, with $E$ in violet and the entry $(T_{kj})_{cb}$
+    of the crossing $T$,
     % At T, k and j are the physical output and input, c and b the row and column of the bond: (T_{kj})_{cb}.
     % Contracted: k, c and the wire of E between V and R. Open: a, b, i, j and both ends of E.
     \begin{tnmath}
         \[ \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ a : above \wire (0,0), (0,.8) \\ b : below \wire (0,0), (0,-1.6) \\ i : above \wire (1,0), (1,.8) \\ j : below \wire (1,0), (1,-1.6) \\ R : node, circle, yellow \at (0,0) \\ V : node, circle, blue \at (1,0) }
-            = \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ i : above \wire (0,0), (0,.8) \\ a : above \wire (1,0), (1,.8) \\ k : left \wire (0,0), (.5,-.8) \\ c : right \wire (1,0), (.5,-.8) \\ b : left \wire (.5,-.8), (0,-1.6) \\ j : right \wire (.5,-.8), (1,-1.6) \\ V : node, circle, blue \at (0,0) \\ R : node, circle, yellow \at (1,0) \\ T : node, circle, orange \at (.5,-.8) }\,. \]
+            = \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ i : above \wire (0,0), (0,.8) \\ a : above \wire (1,0), (1,.8) \\ k : left \wire (0,0), (.5,-.8) \\ c : right \wire (1,0), (.5,-.8) \\ b : left \wire (.5,-.8), (0,-1.6) \\ j : right \wire (.5,-.8), (1,-1.6) \\ V : node, circle, blue \at (0,0) \\ R : node, circle, yellow \at (1,0) \\ T : node, circle, orange \at (.5,-.8) }\,, \]
     \end{tnmath}
+    \[
+        \ell V_{ij}=\delta_{ij}\ell,\qquad
+        R_{ab}r=\delta_{ab}r,\qquad \ell(r)=1 .
+    \]
     For $x\in E$ form the array $H(x)$ of readings
     $\ell R_{a_1b_1}\cdots R_{a_mb_m}x$ at all heights $m\geq0$.
     Appending a bond pair appends one more matrix on the right.
