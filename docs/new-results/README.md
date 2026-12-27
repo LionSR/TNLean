@@ -243,10 +243,10 @@ The microscopic application is analytic.
 
 [An area law for weakly filtered quantum wires](weakly-filtered-wires.md)
 bounds the normalized order-one-half Rényi entropy after a weak complex
-circuit on independent FF wires. The [surface law](../../TNLean/MPS/AreaLaw/FilteredWires/WireLaw.lean)
+circuit on independent FF wires. The [surface law](../../TNLean/MPS/AreaLaw/FilteredWires/Cube.lean)
 uses only full wire gaps. A separate [parent-gap estimate](../../TNLean/MPS/AreaLaw/FilteredWires/OutputGap.lean)
 uses open restrictions with inherited endpoint terms. The [coloured
-Motzkin example](../../TNLean/MPS/AreaLaw/FilteredWires/Motzkin.lean)
+Motzkin example](../../TNLean/MPS/AreaLaw/FilteredWires/MotzkinCube.lean)
 retains a volume lower bound on log Schmidt rank.
 
 ## Singlet columns and a closing regional gap

@@ -131,6 +131,42 @@ $B$ includes the events in marked cells and their immediate neighbours.
     lemmas at $\alpha=1/8$, and take twice the logarithm.
 \end{proof}
 
+\begin{theorem}[Physical prism and cube laws]
+    \label{thm:filtered_physical_cube}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.exists_prism_law,
+        TNLean.MPS.AreaLaw.FilteredWires.exists_cube_law}
+    \leanok
+    For fixed $q,g$ as above and nonnegative integers $r,d$ there
+    are $\varepsilon>0$ and $K$ with the following property.
+    Take a rectangular three-dimensional box of vertical wires.
+    Give each occurrence in a circuit $W$ a nonempty support of
+    coordinate diameter at most $r$. Each site belongs to at most
+    $d$ occurrences and each gate satisfies $\|G-I\|\le\varepsilon$.
+    Then $W\Psi\ne0$ and on every cube of side $R$ in the box,
+    \begin{align*}
+        S_{1/2}\big((W\Psi/\|W\Psi\|)_{\rm cube}\big)\le K R^2.
+    \end{align*}
+    For a prism of arbitrary height over at most $R^2$ wires it
+    suffices instead of the diameter bound to have at most $s\ge1$
+    sites per gate and total crossing charge at most $kR^2$.
+    The constants in this case may depend on $s,k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:filtered_wire_law}
+    Use the dimension bound if the height is at most $t$. Otherwise
+    split the three portions into lengths between $t+1$ and $2(t+1)$,
+    allowing a short or empty exterior at a physical endpoint.
+    A gate meets at most $s$ cells. Their immediate neighbourhoods
+    contain at most $3s$ private indices and
+    $3s\cdot 2(t+1)\cdot 2d q^{2s}$ gate alternatives.
+    Index the matrix units by their occurrences, multiply the
+    selected factors within each cell and apply
+    Theorem~\ref{thm:filtered_wire_law}. For a cube take
+    $s=(2r+1)^3$. Every crossing support contains a site of one of
+    the six inner strips of width $r$, so $k=6rds$ suffices.
+    A gate tolerance at most $1/2$ ensures invertibility.
+\end{proof}
+
 \section{The output gap and the exact rank}
 
 \begin{theorem}[A separate open-gap criterion]
@@ -182,4 +218,26 @@ $B$ includes the events in marked cells and their immediate neighbours.
     above the cube. Read the latter colours from the top. Matching
     gives a diagonal minor of size $s^{R^3}$ with nonzero entries.
     Apply the Schmidt rank inequality to the left inverse.
+\end{proof}
+
+\begin{theorem}[A central cube after an invertible circuit]
+    \label{thm:filtered_motzkin_cube}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.Motzkin.cube_log_rank}
+    \leanok
+    Take a box of side $3R$ filled with the preceding wires in any
+    enumeration of the $q=2s+1$ letters. For any circuit of invertible
+    gates with the support bounds $r,d$ of
+    Theorem~\ref{thm:filtered_physical_cube}, the log Schmidt rank
+    across the central cube, after any nonzero rescaling, is at least
+    \begin{align*}
+        R^3\log s-6rd(2r+1)^3R^2\log q .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:filtered_wire_minor,thm:filtered_physical_cube}
+    Freezing the spectator wires to horizontal words embeds the
+    slab matrix of Theorem~\ref{thm:filtered_wire_minor} into the
+    physical cut matrix. The inverse gates on the same supports in
+    reverse order have the same crossing charge. Use the six-strip
+    count from Theorem~\ref{thm:filtered_physical_cube}.
 \end{proof}

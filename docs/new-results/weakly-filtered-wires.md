@@ -38,12 +38,13 @@ There are two further conclusions with different hypotheses.
    colours. This lower bound itself only needs nonzero amplitudes and a
    bound on the operator Schmidt rank of the inverse filter.
 
-The [finite entropy theorem](../../TNLean/MPS/AreaLaw/FilteredWires/WireLaw.lean),
+The [cube theorem](../../TNLean/MPS/AreaLaw/FilteredWires/Cube.lean),
 [output-gap theorem](../../TNLean/MPS/AreaLaw/FilteredWires/OutputGap.lean)
-and [rank theorem](../../TNLean/MPS/AreaLaw/FilteredWires/Motzkin.lean)
-are proved separately. The passage from lattice geometry to their finite
-data and the application of the published Motzkin gap estimates are
-explained below. The arguments concern circuits on product inputs.
+and [rank theorem](../../TNLean/MPS/AreaLaw/FilteredWires/MotzkinCube.lean)
+are proved separately. For nearest-neighbour wires, the entropy and rank
+theorems include the geometry of the box and the physical circuit. The
+finite-range reduction, the construction of the open-gap cover and the
+application of the Motzkin spectral estimates are explained below. The arguments concern circuits on product inputs.
 There is no implication here for unrestricted three-dimensional FF
 Hamiltonians, nor any hypothesis about a classical record of occupied sites.
 
@@ -314,15 +315,24 @@ theorem. In particular $M$ can be chosen **before** $t$.
   tags distinguish the cells. Neighbourhoods include all events in
   each incident cell and the adjacent cells on the same wire. Take
   the centres to be the private indices of the marked cells.
-* Now $m\le R^2$. Every crossing gate contains a site within its range
-  of one of the six faces. There are $O(R^2)$ such sites and a bounded
-  number of gates per site, so $J\le kR^2$ for a uniform $k$.
+* Now $m\le R^2$. In the nearest-neighbour formulation write $r_0$
+  for the coordinate diameter of each gate and $d_0$ for the maximum
+  number of occurrences meeting a site. Every support lies in a box of
+  size $s_0=(2r_0+1)^3$ around any one of its sites. Every crossing
+  gate contains an inside site within one of the six boundary strips.
+  Each strip has at most $r_0R^2$ sites. Charging the gate to that site
+  gives $J\le 6r_0d_0s_0R^2$.
 
-The finite theorem uses a common length and spin dimension and a
-specified presentation, tiling and neighbourhood counts. It constructs
-the Schmidt labels, both Gram expansions, the pin estimates and the
-entropy inequality. It does not construct an event type or a blocking
-from a metric on an arbitrary box.
+The cube theorem uses a common length and spin dimension on a rectangular
+box. The circuit hypotheses are nonempty supports, coordinate diameter
+and number of occurrences per site as above, and the gate norm bound.
+The proof constructs the slabs, the occurrence-labelled event type, the
+two neighbourhood counts, the Schmidt labels, both Gram expansions and
+the normalized sector bound. The intermediate prism theorem takes just
+a footprint size and a total crossing charge in place of horizontal
+geometry. For finite-range blocking the region remains such a prism,
+possibly with a different height. The norm and rank estimates do not
+depend on the aspect ratio.
 
 ## 5. A separate output-gap argument
 
@@ -531,18 +541,18 @@ root run
 
 ```sh
 scripts/lake_build_locked.sh \
-  TNLean.MPS.AreaLaw.FilteredWires.WireLaw \
+  TNLean.MPS.AreaLaw.FilteredWires.Cube \
   TNLean.MPS.AreaLaw.FilteredWires.OutputGap \
-  TNLean.MPS.AreaLaw.FilteredWires.Motzkin
+  TNLean.MPS.AreaLaw.FilteredWires.MotzkinCube
 scripts/check_policies.sh
 python3 scripts/blueprint_decls.py
 OPENBLAS_NUM_THREADS=1 python3 scripts/check_filtered_wires.py
 ```
 
-* `exists_wire_law` quantifies over ordered placed physical gates,
-  `Gate.Presentation`, `Tiling` and the explicit contact and crossing
-  counts in Sections 3–4. `Gate.Presentation.cell` derives the cell
-  conditions from an interval inclusion and the stated construction.
+* `exists_cube_law` starts with `Gapped` on each unit input, `Box.Circuit`
+  on the gate list, the local norm bound and containment of the cube.
+  `exists_prism_law` constructs the height partition and
+  `exists_slab_law` constructs the presentation used in `exists_wire_law`.
   `GateExpansion.sector_le` is (2) and `norm_partition_le` is the
   marked sum inequality. `exists_schmidt_moment_bound` covers every
   fixed order strictly between zero and one.
@@ -553,12 +563,13 @@ OPENBLAS_NUM_THREADS=1 python3 scripts/check_filtered_wires.py
   (degree of enlarged blocks and number of retained gates). It produces
   a uniform threshold and a quadratic-form gap above the common kernel.
   `Parent.gap_iff` identifies the corresponding spectral statement.
-* `Motzkin.filtered_log_rank` uses the explicit stack and slab
-  coordinates, a nonzero spectator amplitude, a left inverse with the
-  displayed operator Schmidt bound and any nonzero rescaling.
-  `Gate.rank_circuit` supplies the cost in physical cut coordinates.
-  Identifying these coordinates by permutations and taking the product
-  of inverse gates are elementary steps of the application.
+* `Motzkin.cube_log_rank` uses physical spin coordinates, a bijection
+  between basis indices and letters, any invertible gate list satisfying
+  `Box.Circuit` and any nonzero rescaling. `Motzkin.rank_physical`
+  embeds the slab matrix in the physical cut. `Gate.circuit_inverse` and
+  `Gate.inverse_rank` derive the inverse identity and its surface cost.
+  The more general `Motzkin.filtered_log_rank` permits any nonzero
+  spectator state and a left inverse of controlled operator Schmidt rank.
 
 The NumPy script is an independent check. Two four-qubit wires have
 cell dimensions $2,4,2$. On each, the amplitudes on $|aabb\rangle$
