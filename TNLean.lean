@@ -113,10 +113,13 @@ public import TNLean.MPS.AreaLaw.FilteredWires.GateEvents
 public import TNLean.MPS.AreaLaw.FilteredWires.Gram
 public import TNLean.MPS.AreaLaw.FilteredWires.HeightPartition
 public import TNLean.MPS.AreaLaw.FilteredWires.Intervals
+public import TNLean.MPS.AreaLaw.FilteredWires.Inverse
 public import TNLean.MPS.AreaLaw.FilteredWires.Labels
 public import TNLean.MPS.AreaLaw.FilteredWires.LightCone
 public import TNLean.MPS.AreaLaw.FilteredWires.Moment
 public import TNLean.MPS.AreaLaw.FilteredWires.Motzkin
+public import TNLean.MPS.AreaLaw.FilteredWires.MotzkinCoordinates
+public import TNLean.MPS.AreaLaw.FilteredWires.MotzkinCube
 public import TNLean.MPS.AreaLaw.FilteredWires.Normalization
 public import TNLean.MPS.AreaLaw.FilteredWires.Occurrences
 public import TNLean.MPS.AreaLaw.FilteredWires.OpenGap

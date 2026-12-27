@@ -150,7 +150,8 @@ theorem rank_array [Finite B] (R s : ℕ) {t : ℝ} (ht : 0 < t) {f : B → ℂ}
     card_univ, card_colours] at hr
   exact hr
 
-private theorem log_rank_inverse {m n : Type*} [Fintype m] [Fintype n]
+/-- Lower rank bound by applying the inverse to the filtered state. -/
+theorem log_rank_inverse {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (v : m × n → ℂ) {a : ℂ} (ha : a ≠ 0)
     {K J : Matrix (m × n) (m × n) ℂ} (hinv : J * K = 1)
     {rs : ℕ} (hrs : 0 < rs) (h : rs ≤ schmidtRank v)
