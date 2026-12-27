@@ -171,7 +171,14 @@ Definition~\ref{def:word_record}.
     and freely reduce. Generators occurring only positively survive in order.
     If each $\phi_x$ has a definite resulting word, an operator meeting
     the column only within $r$ sites of either end has zero matrix elements
-    between components at distance greater than $4r$.
+    between components at distance greater than $4r$. For $r=2$, with the support in
+    blue, blanks in black and the column drawn from left to right, the words $ababa$ and $bbab$,
+    with $a$ red and $b$ green, differ by three end edits:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue \on (1,1)..(2,1) \\ : region, blue \on (8,1)..(9,1) \\ \wire (x,1), (x+1,1) \for x=1..8 \\ : point \for x=1..9 \\ : node, dot, red \at (2,1) \\ : node, dot, green \at (4,1) \\ : node, dot, red \at (5,1) \\ : node, dot, green \at (7,1) \\ : node, dot, red \at (9,1) }
+            \;\to\;
+            \tn[lattice]{ : region, blue \on (1,1)..(2,1) \\ : region, blue \on (8,1)..(9,1) \\ \wire (x,1), (x+1,1) \for x=1..8 \\ : point \for x=1..9 \\ : node, dot, green \at (1,1) \\ : node, dot, green \at (4,1) \\ : node, dot, red \at (5,1) \\ : node, dot, green \at (7,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Configurations must agree outside the support. Reduction takes

@@ -70,7 +70,13 @@ already has dimension exponential in the volume.
     and is conserved by $H_{\rm col}$. A hop across the bottom of a
     column changes its interior word by at most one end edit.
     If $v,w\in\ker H_{\rm col}$ and $x,y$ have the same tuple, then
-    $v(x)w(y)=w(x)v(y)$.
+    $v(x)w(y)=w(x)v(y)$. A hop moves one colour past a hole and keeps the tuple,
+    here red, green, red with the column drawn from left to right and holes in black:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \wire (x,1), (x+1,1) \for x=1..6 \\ : point \for x=1..7 \\ : node, dot, red \at (2,1) \\ : node, dot, green \at (4,1) \\ : node, dot, red \at (6,1) }
+            \;\overset{T}{\longleftrightarrow}\;
+            \tn[lattice, gap=1.4]{ \wire (x,1), (x+1,1) \for x=1..6 \\ : point \for x=1..7 \\ : node, dot, red \at (2,1) \\ : node, dot, green \at (3,1) \\ : node, dot, red \at (6,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:bell_local}
@@ -242,6 +248,11 @@ already has dimension exponential in the volume.
       H=H_*+\sum_{(i,j)\in E}N_{i,0}N_{j,0}
             +\sum_{k=1}^R N_{i_0,k} Q_k.
     \end{align}
+    In the column $i_0$ for $R=4$, the couplings inside $A$ are solid and those across the cut
+    are dashed:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ A : region, orange, left \on (.6,-.3)..(2.4,4.3) \\ \wire (1,1), (1,4) \\ \wire (2,1), (2,4) \\ \wire (1,-.8), (1,1) : dashed \\ \wire (1,y), (3,y) : dashed \for y=1..4 \\ : point \at (1,y) \for y=0..4 \\ : point \at (1,-.8) \\ : point, blue \at (2,y) \for y=1..4 \\ : point, blue \at (3,y) \for y=1..4 \\ s_k : text \at (2,4.7) \\ t_k : text \at (3,4.7) \\ i_0 : text \at (1,4.7) } \]
+    \end{tnmath}
     This noncommuting frustration-free model has unique ground vector
     $\Omega_*$ up to phase, gap at least one and entropy $|I|\log 2$.
     Removing the interactions across the cut leaves $H_A\otimes I$.

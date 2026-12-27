@@ -37,6 +37,11 @@
       p=\left(\sum_x v(x,-1),\sum_y h(-1,y)\right),\qquad
       (z_v(u),z_h(u),z_v(u-e_y),z_h(u-e_x)).
     \]
+    The first period adds the vertical labels on the red line and the second one the
+    horizontal labels on the blue line:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (x,y), (x+1,y) \for x=1..3, y=1..4 \\ \wire (x,y), (x,y+1) \for x=1..4, y=1..3 \\ \wire (4,y), (4.6,y) \for y=1..4 \\ \wire (.4,y), (1,y) \for y=1..4 \\ \wire (x,4), (x,4.6) \for x=1..4 \\ \wire (x,.4), (x,1) \for x=1..4 \\ : site, dot, gray, label=none \for x=1..4, y=1..4 \\ \wire (.3,1.5), (4.7,1.5) : red, dashed, heavy \\ \wire (1.5,.3), (1.5,4.7) : blue, dashed, heavy \\ p_1 : text, red \at (5,1.5) \\ p_2 : text, blue \at (1.5,5) } \]
+    \end{tnmath}
     Write $\psi_p$ for the indicator of the physical records
     arising from conserved labels with winding $p$.
 \end{definition}

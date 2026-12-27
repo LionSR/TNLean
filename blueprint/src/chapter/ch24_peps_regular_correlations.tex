@@ -242,7 +242,13 @@ $q=|G|$, let $b$ count the registers and use base-two entropies.
 \end{lemma}
 \begin{proof}\leanok
     Each cycle has one free label if translation closes around it, and
-    no configurations otherwise. In characteristic $p>2$ the $p$th power
+    no configurations otherwise. For $b=4$,
+    \begin{tnmath}
+        \[ \operatorname{tr}\bigl(\rho_4P_{(1\,2\,3)(4)}\bigr)
+            = \frac1{q^4}\sum_{g\in G}\;\tn[trace]{ L_g : round & L_g : round & L_g : round }\;\,\tn[trace]{ L_g : round }
+            = \frac1{q^4}\sum_{g\in G}q\,\delta_{g^3,1}\,q\,\delta_{g,1} = \frac1{q^2}. \]
+    \end{tnmath}
+    In characteristic $p>2$ the $p$th power
     is trivial since $p$ divides $\binom{p}{2}$.
 \end{proof}
 
