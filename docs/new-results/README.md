@@ -355,3 +355,29 @@ cover gives sharp full-separability thresholds for the triangle, square,
 quaternion and finite-field Heisenberg examples. The note compares
 permutation traces with degree statistics and includes an independently
 checkable pair of nonisomorphic groups invisible to both diagnostics.
+
+## Mutual information of a normalized ground-space projector
+
+[When does a spectral gap limit the information shared across a cut?](ground-projector.tex)
+starts with the [existing 2D counterexample](../formalization/affine-qubit-ground-projector.md).
+It uses a deterministic parity code to explain how vanishing row penalties
+add up to a uniform global gap. A shared classical message violates the strict
+area law even though the uniform ground state is separable.
+
+The new argument concerns a filter $K$ preserving both sides of the ground-space
+projection $P$, so $KP=PK=P$. If its operator Schmidt rank is at most $D$ and
+$\|K-P\|^2\le\Delta$ in operator norm, $D\Delta<1$ suffices for a bound on
+$I(A:B)_{P/\operatorname{Tr} P}$ depending only on $D,\Delta$. The
+[Lean theorem](../../TNLean/MPS/AreaLaw/MixedProjector/GroundProjector.lean)
+is `TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_of_agsp`. It
+states the explicit bound with an exponent $0<t<1/2$ satisfying
+$(D^2)^{1-t}(\Delta^2)^t<1$. Such exponents exist by continuity at $1/2$.
+There is no full-rank hypothesis on the marginals.
+
+The [weighted approximation theorem](../../TNLean/MPS/AreaLaw/MixedProjector/WeightedRealignment.lean)
+also admits independent approximants. The analytic application to gapped
+chains with arbitrary degeneracy, including the unsmoothed product bound for
+intervals, is in the note. For comparison see [Arad, Firanko and Jain,
+Section 2](https://arxiv.org/abs/2310.19028v2). Compile twice with
+`pdflatex ground-projector.tex` and run
+[`python3 ground-projector-check.py`](ground-projector-check.py) with NumPy.
