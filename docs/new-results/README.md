@@ -156,6 +156,16 @@ rank-density proof of integrality $d_a \in \mathbb{N}$ when all channel automata
 have index one, together with near-group and Fibonacci exclusions and the
 Kramers--Wannier example (`KWExample.two_dvd_of_isingFusion`).
 
+## Open boundaries and stacking
+
+[What a periodic trace forgets about stacking](open-boundaries-and-stacking.md)
+gives a scalar test excluding every finite stacking quotient for a Jordan
+extension. For Fibonacci stacks on plaquette and edge pairs it computes the
+least fixed linear boundary dimensions at every depth. From three layers
+onward the input dimension is twice the output dimension, even after
+blocking. A last-site map retains all entries using only the smaller
+dimension in the interior.
+
 ## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
 
 [Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent](frustration-free-matrix-multiplication-cost.md)
@@ -191,15 +201,15 @@ on $m$ sites. See
 [`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
 and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).
 
-## Open boundaries and stacking
+## Gap and preparation bounds from hidden spins
 
-[What a periodic trace forgets about stacking](open-boundaries-and-stacking.md)
-gives a scalar test excluding every finite stacking quotient for a Jordan
-extension. For Fibonacci stacks on plaquette and edge pairs it computes the
-least fixed linear boundary dimensions at every depth. From three layers
-onward the input dimension is twice the output dimension, even after
-blocking. A last-site map retains all entries using only the smaller
-dimension in the interior.
+[Critical PEPS from hidden spins](hidden-spin-peps.md) gives an injective
+square-torus tensor with bond dimension two and physical dimension sixteen.
+Lean checks the finite implications from separated Ising correlations to a
+gap upper bound for every exact unique parent, and from two block moments
+to a fixed-error depth lower bound. The note derives the hypotheses from
+classical results and gives analytic comparisons with heat-bath dynamics
+for Ising and Potts tensors, including a separate bare group projector.
 
 ## A cubic area law from column records
 
