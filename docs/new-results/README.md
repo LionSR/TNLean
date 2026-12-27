@@ -206,6 +206,15 @@ rank-density proof of integrality $d_a \in \mathbb{N}$ when all channel automata
 have index one, together with near-group and Fibonacci exclusions and the
 Kramers--Wannier example (`KWExample.two_dvd_of_isingFusion`).
 
+## Which sites carry Ising fusion?
+
+[When can Ising duality move a whole site?](mpo-ising-site-dimensions.md)
+proves two exact conditions for periodic MPOs. Arbitrary QCA corrections
+allow every even site dimension. Whole-site translations allow exactly
+twice a square. The note includes a local projector that distinguishes
+two eight-state constructions and the subgroup bound for general fusion
+rules.
+
 ## Two-sided zippers
 
 [Two-sided zippers on one site](mpo-two-sided-zippers.md) answers

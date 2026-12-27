@@ -51,6 +51,10 @@ positive numbers with $d_ad_b=\sum_cN_{ab}^cd_c$.
           (Theorem~\ref{thm:mpoqca_primes}). For example, (\ref{eq:mpoqca_kw_intro}) has no
           analogue on a chain with $d=3$, whatever unitaries are used instead of $T$.
           \emph{Before:} we have not found this statement in the literature.
+    \item \textbf{The Ising products occur exactly at even site dimension}
+          (Theorem~\ref{thm:mpoqca_ising_site}). If every correction must be a
+          translation of whole sites, the dimension must be twice a square and
+          every such dimension works.
     \item \textbf{Known, with a new short proof: without additional unitaries $d_a$ itself
               is an integer} (Theorem~\ref{thm:mpoqca_integrality}). \emph{Before:} proved for
           operators on an infinite chain \cite{EvansJones2025}.
@@ -476,6 +480,167 @@ half an integer.
 The table of Example~\ref{exm:mpotrans_kw_index} gives
 $\operatorname{ind}\mathcal D=-1/2$. In this sense the duality is half a translation, and
 (\ref{eq:mpotrans_index}) reads $-1=-\tfrac12-\tfrac12-0$.
+
+\section{Which site dimensions admit Ising fusion?}
+\label{sec:mpoqca_ising_site}
+
+On a six-state site a duality can translate a qubit and leave a qutrit in
+place. Can the correction translate both? The answer depends on whether the
+dimension left over after removing a qubit is a square.
+
+\begin{definition}[Two registers per site]%
+    \label{def:mpoqca_registers}
+    \lean{MPOTensor.registerProduct,
+        MPOTensor.registerProduct_mul,
+        MPOTensor.registerProduct_conjTranspose,
+        MPOTensor.registerProduct_one,
+        MPOTensor.registerProduct_sum,
+        MPOTensor.registerProduct_translation,
+        MPOTensor.halfTranslationTensor,
+        MPOTensor.isMPUPos_halfTranslationTensor,
+        MPOTensor.halfTranslation_mul_self,
+        KWExample.spectator}
+    \leanok
+    \uses{def:mpo_family,thm:mpotrans_index}
+    For independent registers, $A\otimes B$ denotes the Kronecker
+    product with the two entries at each site grouped together.
+    A translation of the whole site is $T\otimes T$.
+    For two registers of dimension $m$ define the half translation by
+    $H^{(i,j),(k,l)}=\delta_{jk}|i\rangle\langle l|$.
+\end{definition}
+
+\begin{theorem}[Site dimensions for Ising fusion]%
+    \label{thm:mpoqca_ising_site}
+    \lean{KWExample.isingFusionUpToQCA_iff,
+        KWExample.isingFusionUpToTranslation_iff,
+        KWExample.exists_isingFusion_wholeSite,
+        KWExample.sq_perronFrobeniusDim_ising,
+        MPOTensor.isAdmissible_tensorPhysicalId,
+        MPOTensor.mpo_tensorPhysicalId_registerProduct,
+        MPOTensor.IsMPUPos.tensorPhysicalId,
+        MPOTensor.IsMPOFusionUpToQCA.tensorPhysicalId,
+        MPOTensor.exists_isAdmissible_registerProduct,
+        MPOTensor.IsMPOFusionUpToTranslation.ratio_eq_unit_shift,
+        MPOTensor.IsMPOFusionUpToTranslation.isSquare_or_mul_isSquare,
+        MPOTensor.IsMPOFusionUpToTranslation.six_sq_ne_two}
+    \leanok
+    \uses{def:mpoqca_fusion,exm:mpoqca_ising,def:mpoqca_registers}
+    On a site of dimension $d>0$, the Ising products of
+    Example~\ref{exm:mpoqca_ising} admit a realization as in
+    Definition~\ref{def:mpoqca_fusion} exactly when $d$ is even.
+    With whole-site translations as the only additional unitaries,
+    the condition is $d=2m^2$ for an integer $m$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{exm:mpotrans_kw,thm:mpoqca_index,thm:mpoqca_dimension,
+        thm:mpoqca_rank_density,lem:mpoqca_rational,thm:mpoqca_primes}
+    A qubit with an idle register gives every even $d$. The prime
+    condition gives the converse. Suppose now that $e$ occurs in
+    $a\times a$ with correcting translation $T^s$. Write
+    $\lambda_a=\rho(O_a^\dagger)$. The index of the product equals the
+    index of this term, so
+    \begin{align}
+        d_a^2=\lambda_a^2\iota(O_a)^2
+             =\lambda_a^2 d^{-s}.
+        \label{eq:mpoqca_site_square}
+    \end{align}
+    Since $\lambda_a$ is rational, $d_a^2$ is a square for even $s$,
+    and $d\,d_a^2$ is a square for odd $s$. For $\sigma$ we have
+    $d_\sigma^2=2$, so $2d$ must be a square. Its square root is even.
+
+    Conversely put two registers of dimension $m$ next to each qubit.
+    Closing the bond of $H$ selects one column for each row. The row
+    of two words $(x,y)$ selects $(y,x')$, where $x'$ rotates $x$ by one.
+    This is a permutation and its square translates both words. With the qubit duality
+    $\mathcal D$ of Example~\ref{exm:mpotrans_kw}, use
+    $\mathcal D\otimes H^\dagger$ for $\sigma$ and the identity on
+    the extra registers for the other labels. The square and adjoint
+    now involve translations of the whole site. To obtain admissible
+    tensors, first attach the identity registers and then take an
+    admissible representative of the product with the independent
+    unitary at every length.
+\end{proof}
+
+\begin{definition}[Prime exponents of transport]%
+    \label{def:mpoqca_valuations}
+    \lean{MPOTensor.rationalDensity,
+        MPOTensor.rationalDensity_eq,
+        MPOTensor.IsRegular.cast_rationalDensity,
+        MPOTensor.IsRegular.rationalDensity_ne_zero,
+        MPOTensor.densityValuation,
+        MPOTensor.primeExponents,
+        MPOTensor.indexValuation,
+        MPOTensor.doubledLattice,
+        MPOTensor.indexDegree,
+        MPOTensor.IsRegular.ratio_eq_zpow,
+        MPOTensor.densityValuation_eq_zsmul}
+    \leanok
+    \uses{def:mpoqca_rank_density,lem:mpoqca_rational}
+    Let $v$ list all prime exponents of a positive rational number.
+    For a subgroup $\Lambda$ of integer vectors indexed by primes, the
+    degree of $a$ is the class of $x_a=v(\iota(O_a)^2)$ modulo $2\Lambda$.
+\end{definition}
+
+\begin{theorem}[The subgroup of correction indices]%
+    \label{thm:mpoqca_lattice}
+    \lean{MPOTensor.IsFusionRing.exists_channel,
+        MPOTensor.IsFusionRing.grading_image,
+        MPOTensor.IsMPOFusionUpToQCA.indexValuation_unit,
+        MPOTensor.IsMPOFusionUpToQCA.exists_zpow_of_cyclic_indices,
+        MPOTensor.IsMPOFusionUpToQCA.indexValuation_add,
+        MPOTensor.IsMPOFusionUpToQCA.multiplicity_eq_indexValuation_add,
+        MPOTensor.IsMPOFusionUpToQCA.indexDegree_add,
+        MPOTensor.IsMPOFusionUpToQCA.indexValuation_saturation,
+        MPOTensor.IsMPOFusionUpToQCA.indexValuation_selfDual,
+        MPOTensor.IsMPOFusionUpToQCA.squareClass_rank_le,
+        MPOTensor.IsMPOFusionUpToTranslation.squareClass_rank_le_one,
+        MPOTensor.IsMPOFusionUpToTranslation.exists_zpow,
+        MPOTensor.IsMPOFusionUpToTranslation.nonintegral_parity}
+    \leanok
+    \uses{def:mpoqca_fusion,def:mpoqca_valuations,def:mposym_pf_dimension}
+    Suppose $v(\rho(U_{ab}^c(j)))$ belongs to a fixed finitely generated
+    additive subgroup $\Lambda$ for every channel. Then
+    $x_a$ gives a grading modulo $2\Lambda$. Its image
+    is a finite subgroup. The rank over $\mathbf{F}_2$ of the vectors
+    $v(d_a^2)$ modulo two is at most the rank of $\Lambda$.
+
+    In particular, for whole-site shifts write $d=b^g$ with $b>1$
+    and the entries of $v(b)$ relatively prime. Each squared index is
+    $b^{k_a}$ for an integer $k_a$. For each nonintegral $d_a$ the
+    squarefree part of $d_a^2$ equals that of $b$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpoqca_index,thm:mpoqca_dimension,thm:mpoqca_weak_integrality,
+        lem:mpoqca_rational}
+    Write $\lambda_a=\rho(O_a^\dagger)$. Take prime exponents of the
+    index and dimension formulas to get
+    \begin{align}
+        x_a+x_b-x_c&=2v(\rho(U_{ab}^c(j))),&
+        v(d_a^2)&=x_a+2v(\lambda_a).
+        \label{eq:mpoqca_valuation}
+    \end{align}
+    Products have an output, the unit has degree zero and duals have
+    opposite degrees. Thus the image is a finite subgroup. The order of
+    the degree of $a$ is at most the number of labels. Multiplying $x_a$
+    by that order gives an element of $2\Lambda$. Independence of a
+    family modulo two implies integer independence, since a nonzero
+    integer relation can be divided by two until some coefficient is
+    odd. Multiplication by the positive orders preserves independence.
+
+    For whole-site shifts take $\Lambda=\mathbf Z v(d)$. Each $x_a$
+    lies on the rational line through $v(b)$. By the Bézout identity
+    the coefficient $k_a$ is integral. An even coefficient gives a
+    square, and an odd coefficient gives the prime parities of $b$.
+\end{proof}
+
+The index formula in \cite[Theorem 2.1]{WenInamuraSchaferNameki2026}
+also gives the arithmetic restrictions under the physical assumptions of
+that paper. Here the periodic operator identities give the index formula,
+and the construction realizes every allowed site size for the Ising products.
 
 \section{Why all terms have the same index}
 \label{sec:mpoqca_index}
