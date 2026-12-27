@@ -200,7 +200,11 @@ $c_{ia,jb}$ for the covariance of $T_{ia},T_{jb}$, and $g(u)=h_2(\min(2u,1/2))$ 
        (\ln 2)\sum_{i\in I,a}g\Bigl(\sum_{j\notin A,b}c_{ia,jb}\Bigr).
     \]
     The same expression bounds the average conditional entropy in nats after
-    observing the shell.
+    observing the shell. An example of $A$ in gray, $S$ in orange
+    and $I$ in blue:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.8]{ : region, gray \on (3,2)..(9,6) \\ \wire (x,y), (x+1,y) : gray \for x=1..10, y=1..7 \\ \wire (x,y), (x,y+1) : gray \for x=1..11, y=1..6 \\ : point \for x=1..11, y=1..7 \\ : node, dot, orange \at (x,y) \for x=3..9, y=2..6 \\ : node, dot, blue \at (x,y) \for x=4..8, y=3..5 } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Conditional threshold means increase on the supported shell assignments.
