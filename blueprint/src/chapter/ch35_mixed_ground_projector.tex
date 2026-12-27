@@ -37,6 +37,8 @@ All logarithms in this section are natural.
     \lean{TNLean.MPS.AreaLaw.MixedProjector.sum_eigenvalues_rpow_le_cyclic,
         TNLean.MPS.AreaLaw.MixedProjector.sum_tail_le_trace_error,
         TNLean.MPS.AreaLaw.MixedProjector.sum_singularValues_rpow_le_of_approximations,
+        TNLean.MPS.AreaLaw.MixedProjector.moment_le_of_cyclic_approximations,
+        TNLean.MPS.AreaLaw.MixedProjector.entropy_le_of_moment,
         TNLean.MPS.AreaLaw.MixedProjector.entropy_congr,
         TNLean.MPS.AreaLaw.MixedProjector.entropy_le_of_cyclic_approximations}
     \leanok
@@ -60,7 +62,8 @@ All logarithms in this section are natural.
 
 \begin{lemma}[Weighted realignment]
     \label{lem:mixed_projector_weighted}
-    \lean{TNLean.MPS.AreaLaw.MixedProjector.entropy_doubledRight_le_of_approximations}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.moment_doubledRight_le_of_approximations,
+        TNLean.MPS.AreaLaw.MixedProjector.entropy_doubledRight_le_of_approximations}
     \leanok
     \uses{def:mixed_projector_doubled}
     Assume $\rho$ and $H=C(\rho)C(P)^\dagger$ are density matrices,
@@ -85,7 +88,8 @@ All logarithms in this section are natural.
 
 \begin{theorem}[Uniform mixture under an approximate ground-space projector]
     \label{thm:mixed_projector_agsp}
-    \lean{TNLean.MPS.AreaLaw.MixedProjector.entropy_doubledRight_le_of_agsp,
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.approximations_of_agsp,
+        TNLean.MPS.AreaLaw.MixedProjector.entropy_doubledRight_le_of_agsp,
         TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_of_agsp_diagonal,
         TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_of_agsp}
     \leanok
@@ -105,4 +109,181 @@ All logarithms in this section are natural.
     product rank cannot increase. Apply Lemma~\ref{lem:mixed_projector_weighted}
     with $K_j=K^{2j}$, using $K^{2j}-P=(K-P)^{2j}$, then
     Lemma~\ref{lem:mixed_projector_reflection}.
+\end{proof}
+
+\subsection{Independent approximants and product domination}
+
+\begin{definition}[Product domination]
+    \label{def:mixed_projector_product}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.ProductBound}
+    \leanok
+    A density matrix $\rho$ has product domination constant $K$ if
+    $\rho\le K\sigma_A\otimes\tau_B$ for some density matrices
+    $\sigma_A,\tau_B$. The reference states are optimized as in
+    \cite[Definition~2.3]{AFJ2026GroundStates}. There is no smoothing.
+\end{definition}
+
+\begin{lemma}[One-third moment]
+    \label{lem:mixed_projector_one_third}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.productBound_of_moment,
+        TNLean.MPS.AreaLaw.MixedProjector.productBound_projector,
+        TNLean.MPS.AreaLaw.MixedProjector.ProductBound.isometry}
+    \leanok
+    \uses{def:mixed_projector_product}
+    Write $\rho=RR^\dagger$ and let $\lambda_i$ be the squared singular
+    values of $C(R)$. Then $K=(\sum_i\lambda_i^{1/3})^3$ suffices.
+    Product domination is preserved by local isometries.
+\end{lemma}
+\begin{proof}\leanok
+    Put $w_i=\lambda_i^{1/3}$ and $Z=\sum_iw_i$. The singular value
+    decomposition gives $R=\sum_i w_i U_i\otimes V_i$ with
+    $\|U_i\|_F^2=w_i$ and $\|V_i\|_F^2=1$, dropping zero summands.
+    Weighted Cauchy--Schwarz and positivity of the off-diagonal terms
+    in the product of sums give
+    \[
+      RR^\dagger\le Z\sum_i w_i U_iU_i^\dagger\otimes V_iV_i^\dagger
+      \le Z\left(\sum_i U_iU_i^\dagger\right)
+               \otimes\left(\sum_i w_i V_iV_i^\dagger\right).
+    \]
+    Each factor in parentheses has trace $Z$. Normalize them.
+    Local isometries carry both reference states to density matrices.
+\end{proof}
+
+\begin{theorem}[Uniform mixtures from independent approximations]
+    \label{thm:mixed_projector_independent}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_of_approximations,
+        TNLean.MPS.AreaLaw.MixedProjector.productBound_of_approximations}
+    \leanok
+    \uses{def:mixed_projector_doubled,def:mixed_projector_product}
+    Let $\rho=P/g$. Suppose that for every $j\ge1$ there is a sum
+    $K_j$ of at most $D^{2j}$ product operators with
+    $\|P-K_j\|^2\le\delta^j$. For $D\ge2$ and $0<t<1/2$ put
+    $u=(D^2)^{1-t}\delta^t$. If $u<1$, put $M=(D^2)^{1-t}/(1-u)$.
+    Then $I(A:B)_\rho\le\log(M)/(1-2t)$. At $t=1/6$ the state also
+    has product domination constant $M^3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mixed_projector_reflection,lem:mixed_projector_weighted,
+        lem:mixed_projector_one_third}
+    Compress to the two marginal supports. The state is supported there,
+    so the compression preserves the projection and the three entropies.
+    Compressing each $K_j$ preserves the error and rank upper bounds.
+    In these eigenbases the weighted estimate gives $\tr H^{2t}\le M$
+    and the entropy estimate. For $2t=1/3$ apply
+    Lemma~\ref{lem:mixed_projector_one_third} with $R=P/\sqrt g$
+    in the compressed coordinates, then lift the witness.
+\end{proof}
+
+\subsection{A strict area law for the entire ground space of a chain}
+
+Let $H$ be the sum of positive contractions on neighbouring pairs in
+an open chain of $L$ sites of dimension $q\ge2$. Write $G$ for its
+entire ground space and $P$ for the orthogonal projection onto $G$.
+Assume a gap at least $0<\gamma\le1$ above $G$.
+
+\begin{definition}[Window and accuracy scales]
+    \label{def:mixed_chain_scales}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.intervalRank,
+        TNLean.MPS.AreaLaw.MixedProjector.scaleError,
+        TNLean.MPS.AreaLaw.MixedProjector.UsefulScale}
+    \leanok
+    Fix $k\ge3$. Write $\ell=k^3$, $T=k^4$, $s=e^{-\gamma T/64}$ and
+    $R_k=(q\ell^2)^{44\ell}$. Use scales satisfying
+    \[
+       s\le1/4,\qquad 4 k^6 s\le1,\qquad
+       288 e^{11/8}e^{-(T-\gamma)/8}\le s^4\gamma/10^6.
+    \]
+\end{definition}
+
+\begin{lemma}[Geometric sequence of accuracies]
+    \label{lem:mixed_chain_schedule}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.exists_chain_schedule}
+    \leanok
+    \uses{def:mixed_chain_scales}
+    There is an integer $D\ge2$ depending only on $q,\gamma$ such that
+    for every $j\ge1$ some such scale has $R_k\le D^{2j}$ and $s\le D^{-6j}$.
+\end{lemma}
+\begin{proof}\leanok
+    All sufficiently large $k$ satisfy the three inequalities and
+    $\log R_k\le(\gamma k^4/64)/64$ since $\log R_k=O_q(k^3\log k)$.
+    Choose $D$ large enough that the least $k$ with
+    $\gamma k^4/64\ge6j\log D$ lies in this range for every $j\ge1$.
+    Since $k\le2(k-1)$, minimality gives $\gamma k^4/64\le96j\log D$.
+\end{proof}
+
+\begin{lemma}[A filter nearly constant across the clipped band]
+    \label{lem:mixed_chain_filter}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.exists_flat_filter,
+        TNLean.MPS.AreaLaw.MixedProjector.exists_band_filter,
+        TNLean.MPS.AreaLaw.MixedProjector.projection_distance_le,
+        TNLean.MPS.AreaLaw.MixedProjector.norm_filter_sub_projection_le,
+        TNLean.MPS.AreaLaw.MixedProjector.exists_clipped_approximation}
+    \leanok
+    \uses{def:mixed_chain_scales,lem:five_region_independent_scaled_cluster}
+    For the five-region operator $B$ clipped at $T$ with windows
+    of parameter $\ell$ and tolerance $\tau=s^4$, a polynomial $p$ of
+    degree at most $k^6$ satisfies $\|P-p(B)\|\le s$.
+\end{lemma}
+\begin{proof}\leanok
+    Write $E$ for the shifted original ground energy. Put
+    $a=E-s^4\gamma$, $d=\gamma/2$, $U=8T$, $n=k^6$ and
+    $y(x)=1+(a+d-x)/U$. Normalize the Chebyshev polynomial by
+    $p(x)=T_n(y(x))/T_n(y(a))$. On $[a,a+d]$ monotonicity and
+    $T_n(\cosh u)=\cosh(nu)$ give
+    $|1-p(x)|\le n(x-a)/d$. Low eigenvalues satisfy
+    $|x-E|\le s^4\gamma/10^6$, so this error is at most $s^2$.
+    On $[a+d,U]$, $|p(x)|\le2\exp(-2n\sqrt{d/(4U)})\le s^2$.
+    All remaining eigenvalues lie there. The polynomial is therefore
+    within $s^2$ of the clipped low projection. Mutual subspace
+    closeness bounds its distance from $P$ by $2s^2$, giving $3s^2\le s$.
+\end{proof}
+
+\begin{lemma}[Two ends of an interval]
+    \label{lem:mixed_chain_interval}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.exists_interval_approximation}
+    \leanok
+    \uses{def:mixed_chain_scales}
+    For every interval, $P$ has an approximant of operator Schmidt
+    rank at most $R_k$ and operator-norm error at most $s$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mixed_chain_filter,thm:actual_clipped_polynomial_family}
+    Intervals of length at most $4\ell$ admit $P$ itself since
+    $q^{8\ell}\le R_k$. Otherwise move the two window centres inward,
+    losing at most $2\ell$ sites in total. Apply
+    Lemma~\ref{lem:mixed_chain_filter} and the moving-cut count of
+    \cite[Theorem~4.2]{Arad2016RigorousRG} in the form of
+    Theorem~\ref{thm:actual_clipped_polynomial_family}. The product rank is at most
+    $(q\ell^2)^{40\ell}q^{4\ell}\le R_k$, including the cost of restoring
+    the interval ends.
+\end{proof}
+
+\begin{theorem}[Strict area law with arbitrary ground-space dimension]
+    \label{thm:mixed_chain_area_law}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.chain_interval_bounds,
+        TNLean.MPS.AreaLaw.MixedProjector.cut_information_le_mul_boundary_of_intervals,
+        TNLean.MPS.AreaLaw.MixedProjector.chain_area_law}
+    \leanok
+    \uses{def:mixed_projector_product}
+    There exist constants $C,K$ depending only on $q,\gamma$ such that
+    $\rho=P/\dim G$ satisfies
+    \[
+       I(A:A^c)_\rho\le C|\partial A|
+    \]
+    for every subset $A$, counting nearest-neighbour edges across the cut.
+    For every interval $A$ the same state has product domination constant
+    $K$ across that cut. Frustration is allowed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mixed_chain_schedule,lem:mixed_chain_interval,
+        thm:mixed_projector_independent}
+    Apply Theorem~\ref{thm:mixed_projector_independent} with
+    $\delta=D^{-12}$ and $t=1/6$, so $u=D^{-1/3}<1$.
+    This gives both interval bounds. For disjoint $A,B$, subadditivity
+    on $A,B$ and strong subadditivity on $A^c,B^c$ give
+    \[
+      I(A\cup B:(A\cup B)^c)\le I(A:A^c)+I(B:B^c).
+    \]
+    A nonempty proper subset has at most $|\partial A|$ interval
+    components. The empty and full cuts have zero mutual information.
 \end{proof}

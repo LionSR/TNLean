@@ -250,23 +250,50 @@ private theorem cyclic_identity (ρ P : Matrix (α × β) (α × β) ℂ)
   simp only [← Matrix.mul_assoc]
   rw [Matrix.mul_assoc _ (pair (root p)⁻¹) (pair (root p)), hc, Matrix.mul_one]
 
-private theorem entropy_similar {H Y W L : Matrix α α ℂ}
-    (hH : H.PosSemidef) (htH : H.trace = 1) (hYW : Y * W = 1)
+private theorem moment_similar {H Y W L : Matrix α α ℂ}
+    (hH : H.PosSemidef) (hYW : Y * W = 1)
     (hL : L = W * H * Y) (hs : (Lᴴ * L).trace.re ≤ 1) {D : ℕ} (hD : 2 ≤ D)
-    {δ t : ℝ} (ht : 0 < t) (ht' : 2 * t < 1)
+    {δ t : ℝ} (ht : 0 < t) (ht' : t < 1)
     (hu : ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t < 1)
     (happrox : ∀ n : ℕ, ∃ Z : Matrix α α ℂ,
       Z.rank ≤ D ^ (2 * (n + 1)) ∧ ((L - Z)ᴴ * (L - Z)).trace.re ≤ δ ^ (n + 1)) :
-    vonNeumannEntropy H hH.isHermitian ≤
-      Real.log (((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t)) /
-        (1 - 2 * t) := by
+    ∑ i, hH.isHermitian.eigenvalues i ^ (2 * t) ≤
+      ((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t) := by
   have he : Y * (W * H) = H := by rw [← Matrix.mul_assoc, hYW, Matrix.one_mul]
   have h : (Y * (W * H)).PosSemidef := he.symm ▸ hH
-  refine (entropy_congr (hN := h.isHermitian) he.symm).le.trans
-    (entropy_le_of_cyclic_approximations h ?_ ?_ hD ht ht' hu ?_)
-  · rwa [he]
-  · rwa [← hL]
-  · rwa [← hL]
+  have hm := moment_le_of_cyclic_approximations h (D := D) (p := t) (δ := δ)
+  rw [← hL] at hm
+  have ht := hm hs hD ht ht' hu happrox
+  simpa only [he] using ht
+
+/-- Dimension-free spectral moment of the right half of the vectorized
+projector. Both marginals are expressed in positive eigenbases. -/
+theorem moment_doubledRight_le_of_approximations
+    {ρ P : Matrix (α × β) (α × β) ℂ} {p : α → ℝ} {q : β → ℝ}
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)
+    (hA : partialTraceRight ρ = diagonal fun i ↦ (p i : ℂ))
+    (hB : partialTraceLeft ρ = diagonal fun i ↦ (q i : ℂ))
+    (hH : (doubledRight ρ P).PosSemidef)
+    (hP : ‖P‖ ≤ 1) {D : ℕ} (hD : 2 ≤ D)
+    {δ t : ℝ} (ht : 0 < t) (ht' : t < 1)
+    (hu : ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t < 1)
+    (happrox : ∀ n : ℕ, ∃ Z : Matrix (α × β) (α × β) ℂ,
+      operatorSchmidtRank Z ≤ D ^ (2 * (n + 1)) ∧ ‖P - Z‖ ^ 2 ≤ δ ^ (n + 1)) :
+    ∑ i, hH.isHermitian.eigenvalues i ^ (2 * t) ≤
+      ((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t) := by
+  have hw := weighted_contraction ρ p q hρ htr hp hq hA hB
+  refine moment_similar hH (pair_cancel _ (root_pos hq))
+    (cyclic_identity ρ P p q hp hq hB) ?_ hD ht ht' hu ?_
+  · exact (hw P).trans (pow_le_one₀ (norm_nonneg P) hP)
+  · intro n
+    obtain ⟨Z, hr, he⟩ := happrox n
+    refine ⟨whitened ρ p * (weighted p q Z)ᴴ, ?_, ?_⟩
+    · exact (rank_mul_le_right _ _).trans ((rank_conjTranspose _).le.trans
+        ((weighted_rank p q hp Z).trans hr))
+    · have h := (hw (P - Z)).trans he
+      rw [weighted_sub, conjTranspose_sub, Matrix.mul_sub] at h
+      exact h
 
 /-- Dimension-free entropy estimate from independent approximants to the projector.
 Work on the marginal supports in their eigenbases. Neither the size of the ground
@@ -287,17 +314,9 @@ theorem entropy_doubledRight_le_of_approximations
     vonNeumannEntropy _ hH.isHermitian ≤
       Real.log (((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t)) /
         (1 - 2 * t) := by
-  have hw := weighted_contraction ρ p q hρ htr hp hq hA hB
-  refine entropy_similar hH htH (pair_cancel _ (root_pos hq))
-    (cyclic_identity ρ P p q hp hq hB) ?_ hD ht ht' hu ?_
-  · exact (hw P).trans (pow_le_one₀ (norm_nonneg P) hP)
-  · intro n
-    obtain ⟨Z, hr, he⟩ := happrox n
-    refine ⟨whitened ρ p * (weighted p q Z)ᴴ, ?_, ?_⟩
-    · exact (rank_mul_le_right _ _).trans ((rank_conjTranspose _).le.trans
-        ((weighted_rank p q hp Z).trans hr))
-    · have h := (hw (P - Z)).trans he
-      rw [weighted_sub, conjTranspose_sub, Matrix.mul_sub] at h
-      exact h
+  have hd : 0 < D := by omega
+  exact entropy_le_of_moment hH htH ht ht' (div_pos (by positivity) (sub_pos.mpr hu))
+    (moment_doubledRight_le_of_approximations hρ htr hp hq hA hB hH hP hD ht (by linarith)
+      hu happrox)
 
 end TNLean.MPS.AreaLaw.MixedProjector

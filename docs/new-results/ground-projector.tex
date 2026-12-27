@@ -442,14 +442,15 @@ Trace out the copy. No smoothing or additive error is needed.
 \end{proof}
 
 \head{What is checked}
-The module \texttt{TNLean.MPS.AreaLaw.MixedProjector.GroundProjector}
-proves the ordinary mutual-information bootstrap, using every second power
-of $K$ in (4). In (5) this corresponds to replacing $(D,\Delta)$ by
-$(D^2,\Delta^2)$ and setting $\alpha=2t$. The threshold remains $D\Delta<1$.
-It uses the transpose convention for realignment and the right doubled
-marginal. The argument for independent approximants is formalized in
-positive marginal eigenbases. Neither the chain construction nor the
-product domination theorem is claimed as a Lean result.
+The formal proof in \texttt{TNLean.MPS.AreaLaw.MixedProjector} covers
+the general bootstrap in (5) and independent approximants, including
+singular marginals. In the chain case, the file \texttt{ChainAreaLaw.lean}
+proves the mutual information bound for every subset of an open chain
+with positive contraction bonds, fixed site dimension at least two and
+positive global gap. It also proves the unsmoothed product bound for
+intervals. It uses two moving cuts for an interval, as detailed in
+\texttt{ground-projector-chain.tex}. The single-window derivation above
+and reduction from bounded finite range are analytic.
 
 The square is prior work \cite{Affine}. Its pinned kernel and singlet comparison
 are formalized there. The gap, layout and entropy count are analytic.
@@ -503,10 +504,10 @@ $1/2,1/2$ and both entropies equal $\log 2$. The same label can be copied
 along a ferromagnetic chain without any decay of end-to-end information.
 
 \head{Reproduce}
-Run \texttt{python3 ground-projector-check.py} with NumPy for the finite matrix diagnostics.
-From the TNLean root run
-\texttt{python3 scripts/check\_affine\_ground\_projector.py} for the original
-exact small-chain checks. The $16\times16$ toy layout tests the wiring.
+With NumPy run \texttt{python3 ground-projector-check.py} for matrix checks.\par
+From the TNLean root run\par
+\texttt{python3 scripts/check\_affine\_ground\_projector.py}\par
+for the original exact small-chain checks. The $16\times16$ toy layout tests the wiring.
 It cannot test the asymptotic code scales. The uniform estimates above
 are mathematical inequalities, independent of the numerical samples.
 \end{document}

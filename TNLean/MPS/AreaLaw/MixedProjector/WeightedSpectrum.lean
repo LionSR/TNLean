@@ -168,27 +168,44 @@ private theorem entropy_le_log_moment {ι : Type*} [Fintype ι] (f : ι → ℝ)
   rw [sum_sub_distrib, sum_add_distrib, ← sum_mul, ← sum_div, hs]
   linarith [(div_le_one hZ).mpr hm]
 
-/-- If `A * B` is a density matrix while `B * A` is approximable, its entropy
-is bounded without a factor depending on the ambient dimension. -/
-private theorem entropy_le_of_cyclic_approximations_fin
-    {A B : Matrix (Fin d) (Fin d) ℂ} (h : (A * B).PosSemidef) (ht : (A * B).trace = 1)
+/-- Eigenvalue moment of a positive cyclic product in an arbitrary finite
+basis, controlled by approximations to the reverse product. -/
+theorem moment_le_of_cyclic_approximations
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {A B : Matrix ι ι ℂ}
+    (h : (A * B).PosSemidef)
     (hs : ((B * A)ᴴ * (B * A)).trace.re ≤ 1) {D : ℕ} (hD : 2 ≤ D)
-    {δ p : ℝ} (hp : 0 < p) (hp' : 2 * p < 1)
+    {δ p : ℝ} (hp : 0 < p) (hp' : p < 1)
     (hu : ((D : ℝ) ^ 2) ^ (1 - p) * δ ^ p < 1)
-    (happrox : ∀ n : ℕ, ∃ Z : Matrix (Fin d) (Fin d) ℂ, Z.rank ≤ D ^ (2 * (n + 1)) ∧
+    (happrox : ∀ n : ℕ, ∃ Z : Matrix ι ι ℂ, Z.rank ≤ D ^ (2 * (n + 1)) ∧
       (((B * A) - Z)ᴴ * ((B * A) - Z)).trace.re ≤ δ ^ (n + 1)) :
-    vonNeumannEntropy (A * B) h.isHermitian ≤
-      Real.log (((D : ℝ) ^ 2) ^ (1 - p) / (1 - ((D : ℝ) ^ 2) ^ (1 - p) * δ ^ p)) /
-        (1 - 2 * p) := by
-  have hm := (sum_eigenvalues_rpow_le_cyclic h (show 0 ≤ 2 * p by positivity)).trans
-    (sum_singularValues_rpow_le_of_approximations hs hD hp (by linarith) hu happrox)
-  have he : ∑ i, h.isHermitian.eigenvalues i = 1 := by
-    have he := congrArg RCLike.re h.isHermitian.trace_eq_sum_eigenvalues
-    rw [ht] at he
-    simpa using he.symm
-  have hd : 0 < D := by omega
-  exact entropy_le_log_moment _ h.eigenvalues_nonneg he (by positivity) hp'
-    (div_pos (by positivity) (sub_pos.mpr hu)) hm
+    ∑ i, h.isHermitian.eigenvalues i ^ (2 * p) ≤
+      ((D : ℝ) ^ 2) ^ (1 - p) / (1 - ((D : ℝ) ^ 2) ^ (1 - p) * δ ^ p) := by
+  let e := (Fintype.equivFin ι).symm
+  have he : (A.submatrix e e * B.submatrix e e).PosSemidef := by
+    rw [submatrix_mul_equiv]
+    exact h.submatrix e
+  have hchar : (A.submatrix e e * B.submatrix e e).charpoly = (A * B).charpoly := by
+    rw [submatrix_mul_equiv]
+    exact Matrix.charpoly_reindex e.symm (A * B)
+  have hsum := congrArg (fun s : Multiset ℂ ↦ (s.map fun z ↦ z.re ^ (2 * p)).sum)
+    (congrArg Polynomial.roots hchar)
+  rw [he.isHermitian.roots_charpoly_eq_eigenvalues, h.isHermitian.roots_charpoly_eq_eigenvalues]
+    at hsum
+  have hsum' : ∑ i, he.isHermitian.eigenvalues i ^ (2 * p) =
+      ∑ i, h.isHermitian.eigenvalues i ^ (2 * p) := by
+    simpa only [Finset.sum, Multiset.map_map, Function.comp_def, RCLike.ofReal_eq_complex_ofReal,
+      Complex.ofReal_re] using hsum
+  refine hsum'.symm.trans_le
+    ((sum_eigenvalues_rpow_le_cyclic he (show 0 ≤ 2 * p by positivity)).trans
+      (sum_singularValues_rpow_le_of_approximations ?_ hD hp hp' hu ?_))
+  · rwa [submatrix_mul_equiv, conjTranspose_submatrix, submatrix_mul_equiv,
+      trace_submatrix_equiv]
+  · intro n
+    obtain ⟨Z, hr, herr⟩ := happrox n
+    refine ⟨Z.submatrix e e, (rank_submatrix Z e e).le.trans hr, ?_⟩
+    rw [submatrix_mul_equiv]
+    have hsub : (B * A).submatrix e e - Z.submatrix e e = (B * A - Z).submatrix e e := rfl
+    rwa [hsub, conjTranspose_submatrix, submatrix_mul_equiv, trace_submatrix_equiv]
 
 /-- Change a matrix description without carrying its Hermitian proof through a rewrite. -/
 theorem entropy_congr {ι : Type*} [Fintype ι] [DecidableEq ι] {M N : Matrix ι ι ℂ}
@@ -196,6 +213,18 @@ theorem entropy_congr {ι : Type*} [Fintype ι] [DecidableEq ι] {M N : Matrix �
     vonNeumannEntropy M hM = vonNeumannEntropy N hN := by
   subst N
   rfl
+
+/-- A normalized spectral moment below order one bounds the entropy. -/
+theorem entropy_le_of_moment {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {H : Matrix ι ι ℂ} (h : H.PosSemidef) (ht : H.trace = 1) {p C : ℝ}
+    (hp : 0 < p) (hp' : 2 * p < 1) (hC : 0 < C)
+    (hm : ∑ i, h.isHermitian.eigenvalues i ^ (2 * p) ≤ C) :
+    vonNeumannEntropy H h.isHermitian ≤ Real.log C / (1 - 2 * p) := by
+  have he : ∑ i, h.isHermitian.eigenvalues i = 1 := by
+    have he := congrArg RCLike.re h.isHermitian.trace_eq_sum_eigenvalues
+    rw [ht] at he
+    simpa using he.symm
+  exact entropy_le_log_moment _ h.eigenvalues_nonneg he (by positivity) hp' hC hm
 
 /-- Cyclic entropy estimate in arbitrary finite bases. `A * B` is the state,
 `B * A` is its approximable representative, and `δ` bounds the squared error
@@ -211,23 +240,8 @@ theorem entropy_le_of_cyclic_approximations
     vonNeumannEntropy (A * B) h.isHermitian ≤
       Real.log (((D : ℝ) ^ 2) ^ (1 - p) / (1 - ((D : ℝ) ^ 2) ^ (1 - p) * δ ^ p)) /
         (1 - 2 * p) := by
-  let e := (Fintype.equivFin ι).symm
-  have he : (A.submatrix e e * B.submatrix e e).PosSemidef := by
-    rw [submatrix_mul_equiv]
-    exact h.submatrix e
-  have heq : vonNeumannEntropy _ he.isHermitian = vonNeumannEntropy _ h.isHermitian := by
-    exact (entropy_congr (submatrix_mul_equiv A B e e e)).trans
-      (vonNeumannEntropy_submatrix_equiv e _ h.isHermitian)
-  rw [← heq]
-  refine entropy_le_of_cyclic_approximations_fin he ?_ ?_ hD hp hp' hu ?_
-  · rw [submatrix_mul_equiv, trace_submatrix_equiv, ht]
-  · rwa [submatrix_mul_equiv, conjTranspose_submatrix, submatrix_mul_equiv,
-      trace_submatrix_equiv]
-  · intro n
-    obtain ⟨Z, hr, herr⟩ := happrox n
-    refine ⟨Z.submatrix e e, (rank_submatrix Z e e).le.trans hr, ?_⟩
-    rw [submatrix_mul_equiv]
-    have hsub : (B * A).submatrix e e - Z.submatrix e e = (B * A - Z).submatrix e e := rfl
-    rwa [hsub, conjTranspose_submatrix, submatrix_mul_equiv, trace_submatrix_equiv]
+  have hm := moment_le_of_cyclic_approximations h hs hD hp (by linarith) hu happrox
+  have hd : 0 < D := by omega
+  exact entropy_le_of_moment h ht hp hp' (div_pos (by positivity) (sub_pos.mpr hu)) hm
 
 end TNLean.MPS.AreaLaw.MixedProjector

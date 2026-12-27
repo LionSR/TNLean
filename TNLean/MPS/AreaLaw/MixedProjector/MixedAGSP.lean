@@ -106,6 +106,27 @@ private theorem filter_power {ι : Type*} [Fintype ι] [DecidableEq ι] {K P : M
     rw [pow_succ K (s + 1), pow_succ (K - P) (s + 1), ← ih, Matrix.sub_mul,
       Matrix.mul_sub, Matrix.mul_sub, hkp, hr, hid, sub_self, sub_zero]
 
+/-- Even powers of a filter fixing the projector on both sides give
+independent approximations at the geometric scales used for weighted realignment. -/
+theorem approximations_of_agsp
+    {P K : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
+    (hP : IsStarProjection P) (hl : K * P = P) (hr : P * K = P)
+    {D : ℕ} (hrank : operatorSchmidtRank K ≤ D) {Δ : ℝ} (herr : ‖K - P‖ ^ 2 ≤ Δ) :
+    ∀ j : ℕ, ∃ Z : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ,
+      operatorSchmidtRank Z ≤ D ^ (2 * (j + 1)) ∧ ‖P - Z‖ ^ 2 ≤ (Δ ^ 2) ^ (j + 1) := by
+  intro j
+  refine ⟨K ^ (2 * (j + 1)), (operatorSchmidtRank_pow_le K _).trans
+    (Nat.pow_le_pow_left hrank _), ?_⟩
+  have heq : K ^ (2 * (j + 1)) - P = (K - P) ^ (2 * (j + 1)) := by
+    rw [show 2 * (j + 1) = 2 * j + 1 + 1 by omega, filter_power hP hl hr]
+  rw [norm_sub_rev, heq]
+  calc
+    _ ≤ (‖K - P‖ ^ (2 * (j + 1))) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) (norm_pow_le' _ (by omega)) _
+    _ = (‖K - P‖ ^ 2) ^ (2 * (j + 1)) := by rw [← pow_mul, mul_comm, pow_mul]
+    _ ≤ Δ ^ (2 * (j + 1)) := pow_le_pow_left₀ (sq_nonneg _) herr _
+    _ = _ := pow_mul _ _ _
+
 /-- **Mixed AGSP, reflected entropy.** An operator of product rank `D` fixing
 the ground space on both sides and shrinking the orthogonal complement by
 `√Δ` controls the entropy of the vectorized projector. The exponent condition
@@ -125,20 +146,8 @@ theorem entropy_doubledRight_le_of_agsp
       Real.log (((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * (Δ ^ 2) ^ t)) /
         (1 - 2 * t) := by
   have hd := doubledRight_density hP hc he htr
-  refine entropy_doubledRight_le_of_approximations hρ htr hp hq hA hB hd.1 hd.2
-    hP.norm_le hD ht ht' hu ?_
-  intro j
-  refine ⟨K ^ (2 * (j + 1)), (operatorSchmidtRank_pow_le K _).trans
-    (Nat.pow_le_pow_left hrank _), ?_⟩
-  have heq : K ^ (2 * (j + 1)) - P = (K - P) ^ (2 * (j + 1)) := by
-    rw [show 2 * (j + 1) = 2 * j + 1 + 1 by omega, filter_power hP hl hr]
-  rw [norm_sub_rev, heq]
-  calc
-    _ ≤ (‖K - P‖ ^ (2 * (j + 1))) ^ 2 :=
-      pow_le_pow_left₀ (norm_nonneg _) (norm_pow_le' _ (by omega)) _
-    _ = (‖K - P‖ ^ 2) ^ (2 * (j + 1)) := by rw [← pow_mul, mul_comm, pow_mul]
-    _ ≤ Δ ^ (2 * (j + 1)) := pow_le_pow_left₀ (sq_nonneg _) herr _
-    _ = _ := pow_mul _ _ _
+  exact entropy_doubledRight_le_of_approximations hρ htr hp hq hA hB hd.1 hd.2
+    hP.norm_le hD ht ht' hu (approximations_of_agsp hP hl hr hrank herr)
 
 /-- The entropy of the vectorized projector upper-bounds ordinary mutual
 information. The state used in strong subadditivity has `AB` marginal `ρ`

@@ -358,6 +358,26 @@ checkable pair of nonisomorphic groups invisible to both diagnostics.
 
 ## Mutual information of a normalized ground-space projector
 
+[Strict area law in one dimension](ground-projector-chain.tex) gives the
+chain argument and a three-spin diagnostic for the effect of clipping.
+For an open chain with bounded nearest-neighbour interactions and a
+uniform global gap above the entire ground space, let $P$ be its projector.
+Then $I(A:A^c)_{P/\operatorname{Tr} P}\le C|\partial A|$ for every subset
+of sites, counting crossing bonds. The constant is independent of length
+and degeneracy. The Hamiltonian may be frustrated.
+
+The [Lean entry points](../../TNLean/MPS/AreaLaw/MixedProjector/ChainAreaLaw.lean)
+are `TNLean.MPS.AreaLaw.MixedProjector.chain_area_law` and
+`TNLean.MPS.AreaLaw.MixedProjector.chain_interval_bounds` for positive
+contraction bonds and site dimension at least two. The interval theorem
+also gives $P/\operatorname{Tr}P\le K\sigma_A\otimes\tau_{A^c}$ with
+$K$ uniform and the reference states optimized. There is no smoothing.
+For comparison, [Arad, Firanko and Jain, Corollary 2.6](https://arxiv.org/abs/2310.19028v2)
+has logarithmic size dependence. The final page gives an analytic corollary.
+The full state has a locally purified MPO approximation to trace norm $\eta$
+with $\log b=O(x^{3/4}\log(2+x))$ for bond dimension $b$ and
+$x=\log(L/\eta)$. This existence proof is outside the formal statement.
+
 [When does a spectral gap limit the information shared across a cut?](ground-projector.tex)
 starts with the [existing 2D counterexample](../formalization/affine-qubit-ground-projector.md).
 It uses a deterministic parity code to explain how vanishing row penalties
@@ -375,9 +395,6 @@ $(D^2)^{1-t}(\Delta^2)^t<1$. Such exponents exist by continuity at $1/2$.
 There is no full-rank hypothesis on the marginals.
 
 The [weighted approximation theorem](../../TNLean/MPS/AreaLaw/MixedProjector/WeightedRealignment.lean)
-also admits independent approximants. The analytic application to gapped
-chains with arbitrary degeneracy, including the unsmoothed product bound for
-intervals, is in the note. For comparison see [Arad, Firanko and Jain,
-Section 2](https://arxiv.org/abs/2310.19028v2). Compile twice with
-`pdflatex ground-projector.tex` and run
+also admits independent approximants, as required for the frustrated
+chain. Compile either note twice with `pdflatex` and run
 [`python3 ground-projector-check.py`](ground-projector-check.py) with NumPy.
