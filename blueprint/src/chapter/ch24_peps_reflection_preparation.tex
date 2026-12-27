@@ -44,6 +44,23 @@ do not depend on the number $N$ of filters. The constants depend on $q_0$, on $\
 $D$, and on the bound $d$ of the local dimensions, but not on the gap. None of the
 results of this section is stated in the source.
 
+\begin{tntensors}
+    \tndeclare{Q_1,Q_2,Q_3,Q_4,Q_5,Q_2',Q_3',Q_4'}{gate, red, wide=2}
+    \tndeclare{W}{gate, yellow, wide=8}                                  % a circuit, without its ancilla qubits
+    \tndeclare{V,V^*}{gate, yellow, wide=5}
+    \tndeclare{U,U^*}{gate, yellow, wide=8}
+    \tndeclare{O}{gate, orange, wide=2}
+    \tndeclare{\varphi_u}{state, gray, wide=8}
+    \tndeclare{\varphi_u^*}{state, gray, down, wide=8}
+    \tndeclare{\varphi_0}{state, gray, wide=6}
+    \tndeclare{\varphi_0^*}{state, gray, down, wide=6}
+    \tndeclare{0}{state, gray, wide=2}
+    \tndeclare{0^*}{state, gray, down, wide=2}
+    \tndeclare{\psi_0}{state, gray, wide=14}
+    \tndeclare{c}{gate, yellow, wide=2, label=none}                      % a gate in the light cone, and one outside
+    \tndeclare{u}{gate, gray, wide=2, label=none}
+\end{tntensors}
+
 \begin{lemma}[Colours and light cones]
     \label{lem:peps_reflection_geometry}
     \lean{TNLean.PEPS.CommutingFilters.nearTerms,
@@ -136,7 +153,11 @@ $(1-u_i)+u_iQ_i$, and let $G(u)$ be the parent Hamiltonian of these filters.
     \end{align}
     There is a circuit on the supports of these terms and on ancilla qubits which carries
     $\varphi_u$ to $\varphi_{u'}$ up to a phase and the error $16J\theta^s$. It has $O(JsM)$
-    gates, with constants that depend only on $\kappa$ and $d$.
+    gates, with constants that depend only on $\kappa$ and $d$:
+    \begin{tnmath}
+        \[ \tn{ | & W & & & & & & & & | \\ Q_1 & & Q_2 & & Q_3 & & Q_4 & & Q_5 & \\ | & \cup & & \cup & & \cup & & \cup & & | }
+            \approx e^{i\theta'}\,\tn{ Q_1 & & Q_2' & & Q_3' & & Q_4' & & Q_5 & \\ | & \cup & & \cup & & \cup & & \cup & & | \\ Z : region, orange, above \on (3,2)..(8,2) }\,. \]
+    \end{tnmath}
     \begin{enumerate}
         \item With sweeps, $\theta=\theta_1$, there are $2(sM+1)$ qubits and the depth is
             $O(J(s+k))$ if $sM+1\le2^k$.
@@ -356,8 +377,12 @@ $(1-u_i)+u_iQ_i$, and let $G(u)$ be the parent Hamiltonian of these filters.
 \begin{proof}
     \leanok
     \uses{thm:peps_reflection_step}
-    The circuit does not change $O$, and its result is within $16J\theta^s$ of the
-    second state.
+    The result $V\varphi_u$ of the circuit is within $16J\theta^s$ of the second state up to a
+    phase, and
+    \begin{tnmath}
+        \[ \tn{ \varphi_u^* & & & & & & & \\ V^* & & & & & | & | & | \\ | & | & | & | & | & | & O & \\ V & & & & & | & | & | \\ \varphi_u & & & & & & & }
+            = \tn{ \varphi_u^* & & & & & & & \\ | & | & | & | & | & | & O & \\ \varphi_u & & & & & & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The sum of the influences]
@@ -407,8 +432,11 @@ $(1-u_i)+u_iQ_i$, and let $G(u)$ be the parent Hamiltonian of these filters.
     filters. Let $0<\varepsilon\le1$, let $R$ be a set of at most $m\ge1$ sites, and let $F$
     contain all filters at distance at most
     $C(1+\log(m/(\delta\varepsilon)))/\sqrt\delta$ from $R$. The expectation value of
-    an observable $O$ on $R$ in the state with only the filters in $F$ differs from that in
-    $\Phi$ by at most $\varepsilon\|O\|$.
+    an observable $O$ on $R$ in the state with only the filters in $F$, here red, differs from
+    that in $\Phi$ by at most $\varepsilon\|O\|$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, orange \on (6,4)..(8,4) \\ \wire (x,y), (x+1,y) : gray \for x=1..12, y=1..7 \\ \wire (x,y), (x,y+1) : gray \for x=1..13, y=1..6 \\ : site, dot, red, label=none \for x=1..13, y=1..7 \where (x-7)^2+(y-4)^2<10.5 \\ : site, dot, gray, label=none \for x=1..13, y=1..7 \where (x-7)^2+(y-4)^2>10.5 \\ R : text, orange \at (7.5,3.5) }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -436,7 +464,10 @@ $(1-u_i)+u_iQ_i$, and let $G(u)$ be the parent Hamiltonian of these filters.
         \label{eq:peps_locally_prepared}
     \end{align}
     for every observable $O$ on at most $m$ sites, where $\varphi_0\otimes0$ has all
-    ancilla qubits in the state $|0\rangle$.
+    ancilla qubits in the state $|0\rangle$. The first expectation value is
+    \begin{tnmath}
+        \[ \tn{ \varphi_0^* & & & & & & 0^* & \\ U^* & & & & & & & \\ | & | & O & & | & | & | & | \\ U & & & & & & & \\ \varphi_0 & & & & & & 0 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Error of a local expectation value]
@@ -460,9 +491,13 @@ $(1-u_i)+u_iQ_i$, and let $G(u)$ be the parent Hamiltonian of these filters.
 
 \begin{proof}
     \leanok
-    Conjugate $O$ with the unitaries, the last one first. Each colour enlarges the
-    support by at most $a$, so all these observables act on $Z$ and on ancilla qubits. A
-    unitary of the second kind leaves them unchanged.
+    Conjugate $O$ with the unitaries, the last one first. Each of the $\chi$ colours, here
+    $3$, enlarges the support by at most $a$. All these observables therefore act on $Z$
+    and on ancilla qubits, and a unitary whose region does not meet $Z$ leaves them
+    unchanged. Of the unitaries below only the yellow ones remain:
+    \begin{tnmath}
+        \[ \tn{ | & | & | & | & | & | & O & & | & | & | & | & | & | \\ | & u & & u & & c & & c & & u & & u & & | \\ u & & u & & c & & c & & c & & u & & u & \\ | & u & & c & & c & & c & & c & & u & & | \\ \psi_0 & & & & & & & & & & & & & \\ Z : brace, below \on (4,1)..(11,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Local expectation values of a schedule]
@@ -587,7 +622,11 @@ $u\in[0,1]^N$, and not only for $u\in\{0,1\}^N$, these filters can be switched o
     each site has at most $\kappa$ times as many sites as that of radius $r$, for all $r$. A
     \emph{net} of radius $q$ consists of filters $c_1,\dots,c_K$ whose supports have pairwise
     distance larger than $2q$, and a division of the filters into $K$ blocks, such that every
-    site of a filter of the block $k$ is within the distance $\kappa+2q$ of the support of $c_k$.
+    site of a filter of the block $k$ is within the distance $\kappa+2q$ of the support of
+    $c_k$. In the plane, with the blocks in three colours,
+    \begin{tnmath}
+        \[ \graph[gap=3]{ : face, tint=mod(x+2*y+9,3)+1, clear \face {(x+.5*y,.866*y)+(60*k+30:.577) \for k=0..5} \for x=0..3, y=0..1 \\ : point \at (x+.5*y,.866*y) \for x=0..3, y=0..1 \\ \wire {(x+.5*y,.866*y)+(10*k:.4) \for k=0..35}, cycle : smooth, gray \for x=0..3, y=0..1 \\ \wire (1,0), (1.4,0) \\ q : text \at (1.2,.12) \\ c_k : text \at (.8,0) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Blocks around a net]

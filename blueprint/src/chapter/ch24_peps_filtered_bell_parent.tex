@@ -1,6 +1,13 @@
 \section{Local parents for filtered Bell pairs}
 \label{sec:peps_filtered_bell_parent}
 
+\begin{tntensors}
+    \tndeclare{Q_0}{gate, red}
+    \tndeclare{Q_1,Q_2,Q_1^{-1},Q_2^{-1}}{gate, red, wide=2}
+    \tndeclare{P_e}{gate, blue, wide=2}
+    \tndeclare{x}{state, gray, wide=6}
+\end{tntensors}
+
 \begin{definition}[Filtered Bell states and local parents]
     \label{def:peps_filtered_bell_parent}
     \lean{TNLean.PEPS.CommutingFilters,
@@ -28,6 +35,11 @@
     \]
     The filtered states are $Q(\Omega\otimes c)$, where $\Omega$ is the
     product of unnormalized Bell vectors and $c$ is any free-register vector.
+    For three pairs, the filters $Q_0$, $Q_1$, $Q_2$, and the second pair $e$,
+    \begin{tnmath}
+        \[ Q\Omega = \tn{ Q_0 & Q_1 & & Q_2 & & | \\ \cup & & \cup & & \cup & }\,, \qquad\qquad
+            G_e = \tn{ | & Q_1^{-1} & & Q_2^{-1} & & | \\ | & | & P_e & & | & | \\ | & Q_1^{-1} & & Q_2^{-1} & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Local cancellation]
@@ -49,14 +61,14 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    Each subproduct is invertible and Hermitian by commutativity.
-    Its inverse remains in the same support algebra since it commutes
-    with all operators on the complement. Congruence preserves positivity.
-    Now $D_eQ$ consists precisely of the omitted factors, which commute
-    with $P_e$ by disjointness. Thus $G_e Qx=0$ exactly when $P_e x=0$.
-    Positivity identifies the kernel of the sum with the common kernel.
-    Congruence of the whole sum by $Q^{-1}$ gives the same kernel but
-    need not preserve the support bound on each term.
+    By commutativity $D_e$ is Hermitian and invertible, so $G_e\ge0$; it lies in the algebra of the
+    supports $S_i$ that meet $e$. In $G_eQx$ it cancels the filters that meet $e$, and the others commute
+    with $P_e$:
+    \begin{tnmath}
+        \[ \tn{ | & Q_1^{-1} & & Q_2^{-1} & & | \\ | & | & P_e & & | & | \\ | & Q_1^{-1} & & Q_2^{-1} & & | \\ Q_0 & Q_1 & & Q_2 & & | \\ x & & & & & }
+            = \tn{ | & Q_1^{-1} & & Q_2^{-1} & & | \\ Q_0 & | & | & | & | & | \\ | & | & P_e & & | & | \\ x & & & & & }\,. \]
+    \end{tnmath}
+    Thus $G_eQx=0$ exactly when $P_ex=0$, and the kernel of a sum of positive operators is the common kernel.
 \end{proof}
 
 \begin{theorem}[Ground space of the filtered Bell parent]
@@ -78,11 +90,8 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    On a fixed slice the Bell projector averages the diagonal amplitudes
-    and sets the off-diagonal amplitudes to zero. Its fixed space is the
-    Bell line. For each assignment on $U$, independent virtual-bond
-    uniqueness therefore gives one multiple of $\Omega$. These coefficients
-    are arbitrary and recoverable since $\Omega\ne0$. Local cancellation
-    and invertibility of $Q$ give the claimed dimension and a nonzero
-    common zero-energy state.
+    The kernel of $P_e$ on each slice is the Bell line, so by Lemma~\ref{thm:peps_virtual_bond_ground_space}
+    the common kernel consists of the vectors $\Omega\otimes c$. As $\Omega\ne0$, it has dimension $d^{|U|}$.
+    By Theorem~\ref{thm:peps_filtered_local_cancellation} the zero-energy space is its image under the
+    invertible $Q$.
 \end{proof}

@@ -13,43 +13,18 @@
 
 When is the product of two matrix product operators a third one, and when does a
 matrix product operator map one matrix product state to another? The equations are
-\begin{align}
-    O_N(T)\,O_N(S)
-     & =O_N(U),
-     & O_N(T)\ket{V^{(N)}(A)}
-     & =\ket{V^{(N)}(A')},
-    \label{eq:asym_multiblock_equations}
-\end{align}
+\begin{tnmath}
+    \begin{align}
+        O_N(T)\,O_N(S) = \tn[trace]{ T & \cdots & T \\ S & \cdots & S }
+         & = \tn[trace]{ U & \cdots & U } = O_N(U), \notag \\
+        O_N(T)\ket{V^{(N)}(A)} = \tn[trace]{ T & \cdots & T \\ A & \cdots & A }
+         & = \tn[trace]{ A' & \cdots & A' } = \ket{V^{(N)}(A')},
+        \label{eq:asym_multiblock_equations}
+    \end{align}
+\end{tnmath}
 at every length $N\geq1$. Every tensor consists of irreducible blocks, and the answer
 is a rule about blocks: \emph{multiply the blocks pairwise and decompose each product;
 the blocks found in this way are exactly the blocks of the result.}
-
-\begin{center}
-    % Formula: O_N(T) O_N(S) = O_N(U), the first equation of
-    % eq:asym_multiblock_equations.
-    % Ink-to-index map: rows are the factors of the product, read from top to bottom;
-    % the vertical legs are the physical indices of the N sites.
-    % Contraction set: the vertical middle legs and the periodic bonds of each row.
-    % Boundary signature: (virtual=0 | physical-up=N | physical-down=N) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{T} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{T} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{T} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{S} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{S} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{S}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{U} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{U} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical}]{U}
-    \end{tenkz}
-\end{center}
 
 The matrices that carry out the decomposition are the fusion tensors, for a product of
 operators, and the action tensors, for an operator acting on a state. The rule has

@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{\mathcal K}{mpo, gray}
+    \tndeclare{\mathcal K^{[n]}}{mpo, gray, up[heavy], down[heavy]}
+    \tndeclare{l}{mpo, blue, right=none}                    % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                    % the right one; between the two there is no bond
+\end{tntensors}
 \subsection{Channels between closures of different lengths}
 
 Fix a physical-sector factorization of an MPO tensor $\mathcal K$ whose neighboring
@@ -5,10 +12,14 @@ operators $\eta_{k,h}$ are positive semidefinite, and let
 \begin{align}
     T_{k,h} & =\tr(\eta_{k,h}). \notag
 \end{align}
-The closure of a chain with virtual boundary $X$ depends on $X$ only through its two outer
-factors. The remaining factor is a positive semidefinite matrix whose trace is an entry of a
-power of $T$. It may be traced out and replaced by the one for another chain length, provided that
-the traces agree. This replaces the maps $\mathcal T_0,\mathcal T_1,\mathcal T_2$ and
+In a closure only the two outer factors depend on the virtual boundary $X$. For three sites and the sectors
+$k,l,h$, up to a permutation of the physical factors,
+\begin{tnmath}
+    \[ \tn[trace]{ l_k & r_k & l_l & r_l & l_h & r_h & X }
+        = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }\,. \]
+\end{tnmath}
+The other factors form a positive semidefinite matrix, whose trace is an entry of a power of $T$. A channel
+may trace it out and prepare the one for another chain length if the traces agree. This replaces the maps $\mathcal T_0,\mathcal T_1,\mathcal T_2$ and
 $\mathcal S_0,\mathcal S_1,\mathcal S_2$ of
 \cite[Appendix~C.2, lines~1518--1563]{Cirac2016MPDO_arXiv}.
 
@@ -35,11 +46,12 @@ $\mathcal S_0,\mathcal S_1,\mathcal S_2$ of
 \begin{proof}\leanok
     \uses{thm:matrix_pos_semidef_block_diagonal}
     For $n=1$ this is the physical-sector factorization, with $N^{(1)}_{k,h}=1$ on a
-    one-dimensional space if $k=h$ and on the zero space otherwise. For the induction step,
-    $\mathcal K^{[n+1]}[\beta,\alpha]
-        =\sum_\gamma\mathcal K[\beta,\gamma]\otimes\mathcal K^{[n]}[\gamma,\alpha]$, and the sum over
-    $\gamma$ contracts $(r_k)_\gamma\otimes(l_l)_\gamma$ to $\eta_{k,l}$. Hence the statement
-    holds with
+    one-dimensional space if $k=h$ and on the zero space otherwise. In the coordinates of the isometries
+    \begin{tnmath}
+        \[ \tn{ \mathcal K : left=\beta & \mathcal K^{[n]} : right=\alpha }
+            = \bigoplus_{k,l,h}\;\tn{ l_k : left=\beta & r_k & l_l & r_h : right=\alpha }\otimes N^{(n)}_{l,h}\,, \]
+    \end{tnmath}
+    and the bond in the middle is $\eta_{k,l}$. Hence the statement holds for $n+1$ with
     \begin{align}
         N^{(n+1)}_{k,h} & =\bigoplus_l\eta_{k,l}\otimes N^{(n)}_{l,h},
                         &
@@ -65,12 +77,13 @@ $\mathcal S_0,\mathcal S_1,\mathcal S_2$ of
     \uses{thm:mpdo_blocked_outer_form}
     By Lemma~\ref{thm:mpdo_blocked_outer_form} it suffices to map
     $\bigoplus_{k,h}Y_{k,h}\otimes N^{(m)}_{k,h}$ to
-    $\bigoplus_{k,h}Y_{k,h}\otimes N^{(n)}_{k,h}$ for all matrices $Y_{k,h}$. Measure the pair
-    $(k,h)$ and trace out the last factor, which gives $t\,Y_{k,h}$ with
-    $t=(T^{m-1})_{k,h}=(T^{n-1})_{k,h}$. If $t\neq0$, adjoin the density matrix
-    $t^{-1}N^{(n)}_{k,h}$. If $t=0$, then $N^{(n)}_{k,h}$ is positive semidefinite of trace zero, so
-    it vanishes, and any density matrix may be prepared. On the complement of the range of the
-    isometry prepare a fixed density matrix.
+    $\bigoplus_{k,h}Y_{k,h}\otimes N^{(n)}_{k,h}$ for all matrices $Y_{k,h}$. Measure $(k,h)$, trace out the
+    last factor and prepare the new one: with $t=(T^{m-1})_{k,h}=(T^{n-1})_{k,h}$,
+    \[
+        Y_{k,h}\otimes N^{(m)}_{k,h}\;\longmapsto\;t\,Y_{k,h}\;\longmapsto\;t\,Y_{k,h}\otimes t^{-1}N^{(n)}_{k,h}.
+    \]
+    If $t=0$, then $N^{(n)}_{k,h}\geq0$ has trace zero and vanishes, so any density matrix may be prepared, as
+    on the complement of the range of the isometry.
 \end{proof}
 
 \begin{lemma}[Proposition C.7]
