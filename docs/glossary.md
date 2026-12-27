@@ -4336,6 +4336,12 @@ boundary orientations](new-results/mpo-two-sided-zippers.md).
   lengths. For injective positive-bond pairs this determines all
   between-layer operations. The separate bond gauges and reciprocal
   scalar freedom are given by `MPOTensor.gauges_of_full_tables`.
+- `MPOTensor.two_marks_iff_all_insertions` in
+  `Integrality/FullSupport.lean` reduces this to two marks if the two
+  physical legs meeting between layers have full support.
+  `MPOTensor.layerPartition_rank_iff` tests this by rank on the
+  three-site data. `MPOTensor.HasTopologicalEnds.full_support` proves
+  that the two-site end tests imply this support condition.
 
 ## Arbitrary-boundary MPO algebras and actions
 

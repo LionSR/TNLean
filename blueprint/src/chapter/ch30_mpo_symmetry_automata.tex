@@ -1110,3 +1110,48 @@ single identity channel.
     to each layer. In every contraction the powers of the two
     scalars cancel. For the converse take matrix units for $H$.
 \end{proof}
+
+
+\begin{theorem}[Two marks recover every insertion at full physical support]
+    \label{thm:mpoqca_full_support}
+    \lean{MPOTensor.FullInput,MPOTensor.HasTopologicalEnds.full_support,
+        MPOTensor.layerPartition,MPOTensor.layerPartition_rank_iff,
+        MPOTensor.two_marks_iff_all_insertions}
+    \leanok
+    \uses{def:mpoqca_four_ends,lem:mpoqca_separated_marks}
+    Let both layers be injective with positive bond dimensions and $d>0$.
+    Reshape the three-site two-mark data into a matrix $F$, grouping all
+    upper indices against all lower ones. Then $\operatorname{rank} F=d$
+    exactly when the families $(A^{ia})_i$ and $(B^{aj})_j$ are each
+    linearly independent as $a$ varies. The two-site end tests of
+    Definition~\ref{def:mpoqca_four_ends} imply this condition.
+    Under this condition agreement with a second such pair on two-mark
+    tables at lengths two and three is equivalent to agreement on every
+    $A_n H B_n$ for $n>0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{cor:mpoqca_marked_layers}
+    With $p,q,r,s$ physical pairs, write $F=UV^{\mathsf T}$ with entries
+    \[
+      U_{(p,q,i),a}=\tr(A_p A_q A^{ia}),\qquad
+      V_{(r,s,j),a}=\tr(B_r B_s B^{aj}).
+    \]
+    Products of two letters span all matrices, proving the rank criterion.
+    If $\sum_b c_b B^{bj}=0$ for every $j$, then
+    $\sum_b c_b E^B_{ba}(X)=0$. Applying $\sum_i E^B_{ii}$ and using
+    the two-site equation gives $c_a d X=0$. Reflection and adjunction
+    give the other independence statement.
+
+    At rank $d$, equality of the two factorizations gives the same
+    column space for $U$ and $U'$, and similarly for $V$ and $V'$.
+    By trace duality every relation between $A_p A_q$ therefore holds
+    between $A'_p A'_q$. Take $A(u)=\sum_p u_p A_p=\Id$.
+    Transferring commutation with the letters gives $A'(u)=a\Id$.
+    If $A_p A_q=A(x)$ then $A'_p A'_q=A'(u)A'(x)=a A'(x)$.
+    The lower layer gives a scalar $b$ in the same way.
+    Now the two-site data give equality of the fully marked three-site
+    tables up to $ab$. Summing one wire gives the same nonzero $F$, so
+    $ab=1$. Apply Corollary~\ref{cor:mpoqca_marked_layers}.
+\end{proof}

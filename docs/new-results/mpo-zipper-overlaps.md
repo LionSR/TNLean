@@ -197,6 +197,14 @@ $(\operatorname{tr} M P_i)_i$ paired through $G$ with the column
 $(\operatorname{tr}P_j N)_j$ gives $\operatorname{tr}MN$.
 Use $M=P_p W_u$ and either $N=W_vP_q$ or $N=P_qW_v$.
 
+**When two marks already suffice for everything.** Sort the three-site
+table by layer. Put the two upper marks and the ordinary site's output
+on the row, and the two lower marks and its input on the column. If
+this matrix has rank $d$, the two-mark data already determine every
+$A_n H B_n$. Inamura's two-site tests guarantee this rank. The swaps
+and shifts both give four. The three-state counterexample below gives
+one. Appendix C proves the criterion.
+
 **A third mark can carry new information.** On a three-state site
 take $B=|0\rangle\langle0|$ of bond one. For the upper layer take
 $A^{00}=I_2$ and $A^{01},A^{11},A^{21}=E_{01},E_{10},E_{00}$
@@ -272,17 +280,19 @@ arbitrary scalar overlap for the swap. `separatedTable_eq_iff` in
 handles all distances. [ThreeMarks](../../TNLean/MPS/Examples/ThreeMarks.lean)
 and [MarkedLayers](../../TNLean/MPS/Symmetry/MPOSymmetry/Integrality/MarkedLayers.lean)
 check the third-site example and reconstruction respectively.
+[FullSupport](../../TNLean/MPS/Symmetry/MPOSymmetry/Integrality/FullSupport.lean)
+proves the two-mark result and rank test in Appendix C.
 
-The package build and the following example passed. The 28 declarations
+The package build and the following example passed. The 31 declarations
 report only `propext`, `Classical.choice`, `Quot.sound`.
 
 ```sh
 scripts/lake_build_locked.sh -- lake build TNLean.MPS.Examples.Shift.SwapZipper \
-  TNLean.MPS.Examples.ThreeMarks TNLean.MPS.Symmetry.MPOSymmetry.Integrality.MarkedLayers &&
+  TNLean.MPS.Examples.ThreeMarks TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FullSupport &&
 lake env lean --stdin <<'LEAN'
 import TNLean.MPS.Examples.Shift.SwapZipper
 import TNLean.MPS.Examples.ThreeMarks
-import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.MarkedLayers
+import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FullSupport
 open MPOTensor
 #print axioms ZipperPair.overlap_unique
 #print axioms ZipperPair.left_change
@@ -307,6 +317,9 @@ open MPOTensor
 #print axioms separatedTable_eq_iff
 #print axioms gauges_of_full_tables
 #print axioms full_tables_iff_all_insertions
+#print axioms HasTopologicalEnds.full_support
+#print axioms layerPartition_rank_iff
+#print axioms two_marks_iff_all_insertions
 #print axioms ThreeMarks.injective
 #print axioms ThreeMarks.same_stack
 #print axioms ThreeMarks.hermitian
@@ -355,4 +368,58 @@ for f, expected in [(shift, 0), (swap, 144)]:
     R = S[0].vstack(*S[1:]).nullspace()
     assert C.rank() == 256
     assert (L*C*R.transpose()).rank() == expected
+    # Group the two upper pairs and unmarked output against the lower data.
+    F = Mat(1024,1024,{})
+    for ij, M in enumerate(S):
+        for (p,q), z in M.to_Matrix().todok().items():
+            F[64*(p//16)+4*(q//16)+ij//4, 64*(p%16)+4*(q%16)+ij%4] = z
+    assert F.to_DM().rank() == 4
 ```
+
+
+## Appendix C. Why two marks suffice for topological inputs
+
+Use the upper and lower letters $A^{ia},B^{aj}$. Let $p,q,r,s$ be
+physical pairs. The remaining ordinary site sits after the two marks
+in cyclic order. Its middle wire has $d$ possible values. The layer
+partition of the three-site table therefore factors as $UV^{\mathsf T}$
+where
+
+$$
+U_{(p,q,i),a}=\operatorname{tr}(A_p A_q A^{ia}),\qquad
+V_{(r,s,j),a}=\operatorname{tr}(B_r B_s B^{aj}).
+$$
+
+Since the products $A_p A_q$ span every matrix, a linear relation
+among columns of $U$ is exactly a relation among the columns
+$(A^{ia})_i$ indexed by $a$. The same holds for the rows $(B^{aj})_j$
+and $V$. The partition has rank $d$ exactly when both middle legs have
+full support in this sense.
+
+**Why the end tests work.** If $\sum_b c_b B^{bj}=0$ for all $j$,
+then $\sum_b c_b E^B_{ba}(X)=0$ for every $a$, in the notation of
+[the zipper proof](mpo-two-sided-zippers.md). Apply $E^B_{ii}$ and
+sum over $i$. The end test and fixed point give $c_a d X=0$.
+Thus every $c_a=0$. Apply this to the reflected adjoint for the upper leg.
+
+**Why the rank suffices.** Consider another realization $A',B'$.
+Suppose its two-mark measurements agree at lengths two and three.
+Full column rank in both factorizations forces $U,U'$ to have the
+same column space, and similarly for $V,V'$. Thus every linear relation
+on the products $A_p A_q$ also holds on $A'_p A'_q$. Indeed testing
+the relation by every $A^{ia}$ detects it by trace duality, and
+these tests are precisely the columns of $U$ with $i$ fixed.
+
+Write $A(x)=\sum_p x_p A_p$. Choose $u$ with $A(u)=I$.
+Transport the relations $A(u) A_p=A_p A(u)$ to see that $A'(u)=aI$
+for some scalar $a$. Whenever $A_p A_q=A(x)$, transport the relation
+$A_p A_q=A(u) A(x)$ to get $A'_p A'_q=a A'(x)$.
+The lower layer gives a scalar $b$ by the same argument. Expand
+the first two letters on each layer this way, leaving the third
+unchanged. By the fully marked length-two equality the fully marked
+length-three responses differ only by the factor $ab$. Summing over
+one middle wire recovers the common nonzero rank-$d$ table, so $ab=1$.
+Now apply fully marked reconstruction.
+
+This argument needs no inverse for either physical operator. Rank below
+$d$ indicates a missing direction. It does not by itself prove ambiguity.

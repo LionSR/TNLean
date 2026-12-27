@@ -2205,6 +2205,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.BoundaryVector
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.CutDefect
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FullSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FusionZippers
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Homogeneity
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Intertwiner

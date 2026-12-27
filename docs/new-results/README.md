@@ -226,8 +226,10 @@ the two closed products agree at every length, yet one Pauli insertion
 gives opposite signs.
 
 The same short rings determine all two-mark responses at arbitrary
-separation. A three-state example needs a third operation. Fully
-marking both rings determines every physical insertion.
+separation. When the three-site table grouped by layer has rank $d$,
+they determine **every** physical insertion. The two-site end tests
+imply this rank. A three-state example with rank one needs a third
+operation. Fully marking both rings always suffices.
 
 ## Open boundaries and stacking
 
