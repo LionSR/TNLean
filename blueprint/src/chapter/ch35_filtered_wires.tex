@@ -1,0 +1,185 @@
+\chapter{Weakly filtered arrays of quantum wires}
+\label{ch:filtered_wires}
+
+Let $\Psi=\bigotimes_j\Omega_j$ be a product of unit vectors on
+$L$-site chains of dimension $q\ge2$. Each wire may have its own
+nearest-neighbour Hamiltonian $H=\sum_i h_i$, with $0\le h_i\le I$,
+$h_i\Omega=0$ and $H\ge g(I-P)$ for $P=|\Omega\rangle\langle\Omega|$
+and $0<g\le1$. The entropy estimate uses only this full-wire gap.
+
+\begin{lemma}[Power sums at a cut]
+    \label{lem:filtered_wire_moment}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.exists_schmidt_moment_bound}
+    \leanok
+    For every $0<\alpha<1$ there is $C_\alpha\ge1$ depending only on
+    $q,g,\alpha$ such that at every prefix cut the Schmidt
+    probabilities satisfy $\sum_i p_i^\alpha\le C_\alpha$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:aklv_ff_per_cut}
+    Put $x=e^{-3/\alpha}$. At squared error $x^{n+1}$ the log rank
+    bound of Lemma~\ref{lem:aklv_ff_per_cut} grows sublinearly in $n$.
+    Hence a uniform $K$ gives tail mass at most $x^{n+1}$ after
+    $K4^n$ terms. Apply concavity to each successive block. The
+    geometric ratio is $4^{1-\alpha}x^\alpha<1$.
+\end{proof}
+
+\begin{lemma}[Marked complex sums]
+    \label{lem:filtered_wire_partition}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.norm_partition_le}
+    \leanok
+    Let $w,f$ be complex weights on subsets of a finite event set.
+    Write $N(A)=\bigcup_{x\in A}N(x)$ and fix $B$. Suppose
+    $f(A\cup T)=f(A)w(T)$ for disjoint $A,T$ with
+    $T\cap(B\cup N(A))=\varnothing$, and likewise for $w$ with
+    $B=\varnothing$. Suppose $|w(A)|\le d_A$ and $|f(A)|\le M_0 d_A$,
+    where $M_0,d_x\ge0$ and $d_A=\prod_{x\in A}d_x$. If
+    $0\le u_x\le1/2$ and $d_x\prod_{y\in N(x)}(1+4u_y)\le u_x$, then
+    \begin{align*}
+        \left|\sum_{A\subseteq U} f(A)\right|
+        \le M_0\prod_{x\in B\cap U}(1+4u_x)
+        \left|\sum_{A\subseteq U} w(A)\right|.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Allow a prescribed occupied set $S$ outside $U$, multiplying
+    $M_0$ by $d_S$ and adding $N(S)$ to the boundary. Induct on
+    $|U|$. When the boundary misses $U$, factor out $f(S)$. Otherwise
+    split the sum at a boundary event $x$. The occupied branch costs
+    at most $u_x$ times the bound with $x$ deleted. For $w$ this
+    bounds the possible cancellation by the same fraction of the
+    deleted sum. Use $(1+u_x)/(1-u_x)\le1+4u_x$.
+\end{proof}
+
+\section{Cells, gates and prescribed labels}
+
+Give every matrix unit in the expansion of each occurrence of $G-I$
+in $W^\dagger W$ a separate index and coefficient. Give each cell
+one further index of coefficient $\delta>0$. Each site belongs to
+exactly one cell. A cell sees its own index and the alternatives of
+the gates touching it. It multiplies the selected single-site factors
+in circuit order. Multiple alternatives of one occurrence give zero,
+as does selecting a cell index in a touched cell. The untouched choices
+are $P$ and $(D-P)/\delta$. Here $D$ applies the factors $\sqrt{I-h_i}$
+in increasing order of $i$, repeated $t$ times, on a cell of length
+at least $t+1$. At an endpoint $D=P$ is also allowed at any length.
+A cell sees the alternatives of a scalar gate, if present, by assigning
+them together to a nonempty cell.
+
+The region meets each marked wire in one middle interval. The exterior
+portions each have a cell bordering the cut, possibly empty at an
+endpoint. Mark these two cells. Neighbourhoods include all contacts
+within a cell and between consecutive cells on a wire. The boundary
+$B$ includes the events in marked cells and their immediate neighbours.
+
+\begin{lemma}[Normalized pin price]
+    \label{lem:filtered_wire_price}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.GateExpansion.sector_le}
+    \leanok
+    Suppose the ordinary and pinned physical Gram sums have the cell
+    expansion above, with valid sweep insertions, exterior ray bounds
+    and middle contractions. Write $d_x$ for the absolute event
+    coefficients, with sum at most $1/16$ in each closed neighbourhood.
+    For the sector $\Psi_{\boldsymbol i}$ obtained by prescribing the
+    two exterior Schmidt labels on each marked wire,
+    \begin{align*}
+        \|W\Psi_{\boldsymbol i}\|
+        \le e^{4\sum_{x\in B}d_x}
+          \prod_{\rm pins}p_i^{1/8}\,\|W\Psi\|.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:filtered_wire_partition}
+    A pin is the product of the two opposite Schmidt projections
+    agreeing on $\Omega$. An incoming exterior vector of norm at most
+    $a$, represented by a ray operator of norm at most $b$, has norm
+    at most $\min(a,b\sqrt{p_i})$ after the pin. The exterior bound
+    $ab\le1$ gives $p_i^{1/4}$. Idle vacua separate the weights.
+    Use Lemma~\ref{lem:filtered_wire_partition} with $u_x=2d_x$ on the
+    squared norms and take the square root.
+\end{proof}
+
+\begin{theorem}[Surface bound for weakly filtered wires]
+    \label{thm:filtered_wire_law}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.exists_wire_law}
+    \leanok
+    Fix $q,g$ as above, integers $M,k\ge0$ and $F:\mathbb N\to\mathbb N$.
+    There are $t$, $\varepsilon>0$ and $C$ such that the following holds
+    for the cell construction with $\delta=1/(32(M+1))$. Each closed
+    neighbourhood contains at most $M$ cell indices and $F(t)$ gate
+    indices. At most $R^2$ wires are marked, $B$ is covered by at most
+    $2R^2$ neighbourhoods and the total size of crossing gate supports
+    is at most $kR^2$. If every gate satisfies $\|G-I\|\le\varepsilon$,
+    the reduced state of $W\Psi/\|W\Psi\|$ on the region has
+    $S_{1/2}\le CR^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:filtered_wire_moment,lem:filtered_wire_price}
+    Choose $t$ so $(1+g/9)^{-t/2}\le\delta^2/2$ and take
+    $\varepsilon=1/(32(F(t)+1))$. Detectability gives
+    $\|D-P\|\le\delta^2/2$. Moving the splitting bond one step per
+    sweep gives $D=XY$ with $X$ on the cell and suffix and $Y$ on the
+    prefix and cell. Both sides fix the vacuum, also under adjoints,
+    so the insertion is exact. A rescaled defect multiplies $a$ by
+    at most $\delta/2$ and $b$ by at most $2/\delta$. The local
+    products are contractions. Recombination gives the two physical
+    Gram sums of Lemma~\ref{lem:filtered_wire_price}.
+
+    Every sector is a product across the cut before filtering. Afterwards
+    its rank is at most $q^{kR^2}$. Bound its trace norm by the square
+    root of this rank times its norm. Sum the sectors using the two
+    lemmas at $\alpha=1/8$, and take twice the logarithm.
+\end{proof}
+
+\section{The output gap and the exact rank}
+
+\begin{theorem}[A separate open-gap criterion]
+    \label{thm:filtered_wire_gap}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.Parent.exists_output_gap}
+    \leanok
+    Fix $g_*>0$, positive integers $m,r$ and $n:\mathbb N\to\mathbb N$.
+    There are $t$ and $\varepsilon>0$ with the following property.
+    Cover the microscopic kernels $A_i$ by blocks $a$ of multiplicity
+    at most $r$. Each block has region $S_a$, indices $C_a$ and kernel
+    $B_a\subseteq A_i$ for $i\in C_a$, all local to $S_a$. Assume
+    \begin{align*}
+        g_*\,\operatorname{dist}(x,B_a)^2
+        \le\sum_{i\in C_a}\operatorname{dist}(x,A_i)^2 .
+    \end{align*}
+    For each overlapping pair, in some order $U,V$, assume a list of
+    positive contractions $h_i$ commuting beyond adjacent indices,
+    with sum at least $g_*(I-P_{U\cap V})$. For some $b$ the terms
+    with $i\ge b$ annihilate $U$ and those with $i<b+t$ annihilate $V$.
+    Assume each enlarged block meets at most $m$ others and every
+    two-block light cone retains at most $n(t)$ gates. For gates of
+    deviation at most $\varepsilon$ the sum of orthogonal projections
+    onto $(W A_i)^\perp$ has gap at least $g_* /(32r)$ above its kernel.
+\end{theorem}
+\begin{proof}\leanok
+    The split sweep on a triple bounds the initial angle cosine by
+    $(1+g_*/9)^{-t/2}\le1/(16m)$. Retain only gates meeting the growing
+    joint support. Choose their tolerance so the retained product $T$
+    has $\|T-I\|\le1/(24m)$. The cosine after transport is at most
+    four times the original bound plus $6\|T-I\|$, by removing the
+    common component of the second preimage in the pairing. Squaring
+    the coarse parent gives a half-gap. The distance comparison loses
+    at most a factor $16$ on each patch. Sum with multiplicity $r$.
+\end{proof}
+
+\begin{theorem}[A coloured Motzkin minor]
+    \label{thm:filtered_wire_minor}
+    \lean{TNLean.MPS.AreaLaw.FilteredWires.Motzkin.filtered_log_rank}
+    \leanok
+    For $s\ge2$ colours and weight $\tau>0$, take $R^2$ balanced
+    Motzkin wires of length $3R$ with amplitudes $\tau^{\rm area}$ and
+    a nonzero spectator on the exterior. Across the middle slab of
+    height $R$, let $W$ have a left inverse of operator Schmidt rank
+    at most $e^{CR^2}$. The log Schmidt rank after applying $W$ and
+    rescaling by any nonzero scalar is at least $R^3\log s-CR^2$.
+\end{theorem}
+\begin{proof}\leanok
+    Select horizontal steps below, up-steps inside and down-steps
+    above the cube. Read the latter colours from the top. Matching
+    gives a diagonal minor of size $s^{R^3}$ with nonzero entries.
+    Apply the Schmidt rank inequality to the left inverse.
+\end{proof}

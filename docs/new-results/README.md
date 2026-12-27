@@ -239,6 +239,16 @@ the [cubic criterion](../../TNLean/PEPS/AreaLaw/WordRecord/Cube.lean)
 and the [Schmidt bound](../../TNLean/PEPS/AreaLaw/WordRecord/Tail.lean).
 The microscopic application is analytic.
 
+## Weakly filtered quantum wires
+
+[An area law for weakly filtered quantum wires](weakly-filtered-wires.md)
+bounds the normalized order-one-half Rényi entropy after a weak complex
+circuit on independent FF wires. The [surface law](../../TNLean/MPS/AreaLaw/FilteredWires/WireLaw.lean)
+uses only full wire gaps. A separate [parent-gap estimate](../../TNLean/MPS/AreaLaw/FilteredWires/OutputGap.lean)
+uses open restrictions with inherited endpoint terms. The [coloured
+Motzkin example](../../TNLean/MPS/AreaLaw/FilteredWires/Motzkin.lean)
+retains a volume lower bound on log Schmidt rank.
+
 ## Singlet columns and a closing regional gap
 
 [Singlet columns](bell-columns.md) derives the [six-face entropy
