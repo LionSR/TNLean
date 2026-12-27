@@ -6,6 +6,8 @@ marked "QICLean dependency" are in the companion library. How to add one is in
 
 | Name | Kind | Use when | Defined in |
 |---|---|---|---|
+| `MPOTensor.exists_map_iff_readouts`, `MPOTensor.exists_tensorMap_iff_boundary_pairs` | theorems | Extending assigned values on a spanning family by checking only a separating collection of linear readings, or pairs of boundary readings on a tensor product | `TNLean/MPS/Operator/Boundary/BoundaryPairing.lean` |
+| `MPOTensor.Rectangle.contract_append`, `MPOTensor.Rectangle.mul_mem_span` | helper theorems | Splitting a sum over intermediate words at a physical cut, or extending closure under products from coefficients to their linear span | `TNLean/MPS/Operator/Boundary/RectangleCoproduct.lean`, `TNLean/MPS/Operator/Boundary/RectangleRank.lean` |
 | `Submodule.eq_top_of_forall_single_mem` | helper theorem | Concluding that a submodule of matrices is everything once it contains every matrix unit, the last step of a normality or injectivity certificate | `QICLean/Algebra/Matrix/MatrixSingleSpan.lean` (QICLean dependency) |
 | `MPSTensor.isNormal_of_single_eq_two_words` | helper theorem | Proving normality of a small complex tensor from a table writing every matrix unit as a combination of two words of length two | `TNLean/MPS/Tensor/Words/WordSpan.lean` |
 | `MPOTensor.mpo_apply_of_bondOne` | helper theorem | Evaluating the periodic operator of a bond-one (on-site) tensor as the product of its one-site entries | `TNLean/MPS/Operator/Periodic/OperatorCyclicSum.lean` |
