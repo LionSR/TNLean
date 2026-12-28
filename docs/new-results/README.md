@@ -1,5 +1,30 @@
 # New results
 
+## Asymptotic spectrum of quantum matter
+
+[The asymptotic spectrum of quantum matter](asymptotic-spectrum/README.md)
+applies Strassen's asymptotic spectrum of tensors to many-body states and
+tensor networks, where the tensor product is stacking of layers and the direct
+sum is a superposition of orthogonal sectors. Under uniform
+translation-invariant on-site linear maps, conversion between superpositions of
+wire rings is exact bin packing of their sector bond-dimension multisets, and
+the monotone real semiring homomorphisms on the bin-packing semiring are
+precisely the Dirichlet evaluations $\zeta_\alpha(a) = \sum_j D_j^\alpha$ for
+$\alpha \ge 1$.
+
+The formalized Lean theorems establish the restriction preorder, direct sums,
+flattening rank as a spectral point, the wire triangle inequality
+(`TNLean.Spectrum.isSpectralPoint_cutRank`,
+`TNLean.Spectrum.IsSpectralPoint.wire_le_mul`), the classification of monotone
+homomorphisms (`BinPacking.packs_monotone_iff_exists_eq_zeta`,
+`BinPacking.not_packs_five_pow_three_add_four_pow`), and exact
+translation-invariant conversion of wire-ring superpositions
+(`MPTensor.tiRestricts_sectors_iff_packs`, `MPTensor.tiRestricts_wire_iff_le`).
+The asymptotic stacking rate, blocking reduction, $\ell^\lambda$ PEPS law, and
+wiring bounds remain analytic results in the note. Run
+[`python3 docs/new-results/asymptotic-spectrum/check_packing.py`](asymptotic-spectrum/check_packing.py)
+for the finite packing checks.
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)
