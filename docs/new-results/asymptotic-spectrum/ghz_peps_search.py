@@ -6,8 +6,9 @@ infidelity  1 - |<GHZ|psi>|^2 / (r <psi|psi>)  summed over a list of tori, by L-
 random starts.  A minimum near 0 is a candidate; a minimum bounded away from 0 on all starts
 is numerical evidence (not a proof) that no such tensor exists for those sizes.
 
-usage: python3 ghz_peps_search.py D r "3x3,3x4,4x4" starts seed
+usage: python3 ghz_peps_search.py D r "3x3,3x4,4x4" starts seed [out_path]
 """
+from pathlib import Path
 import sys
 import autograd.numpy as np
 from autograd import value_and_grad
@@ -51,6 +52,7 @@ if __name__ == "__main__":
     D, r = int(sys.argv[1]), int(sys.argv[2])
     tori = [tuple(int(t) for t in s.split('x')) for s in sys.argv[3].split(',')]
     starts, seed = int(sys.argv[4]), int(sys.argv[5])
+    out_path = Path(sys.argv[6]) if len(sys.argv) > 6 else Path(f"ghz_D{D}_r{r}.npy")
     rng = np.random.RandomState(seed)
     f = value_and_grad(lambda x: infidelity(x, D, r, tori))
     best = None
@@ -60,5 +62,7 @@ if __name__ == "__main__":
         print(f"start {s}: loss {res.fun:.3e}", flush=True)
         if best is None or res.fun < best.fun:
             best = res
-    print(f"D={D} r={r} tori={tori}: best loss {best.fun:.6e}")
-    np.save(f"/tmp/claude-0/s/452955603627/scratchpad/ghz_D{D}_r{r}.npy", best.x)
+    if best is not None:
+        print(f"D={D} r={r} tori={tori}: best loss {best.fun:.6e}")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        np.save(out_path, best.x)
