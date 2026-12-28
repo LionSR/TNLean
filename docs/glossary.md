@@ -5549,3 +5549,70 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
   fixed points.
 - **Caveats:** no converse is stated. The relations for rows are traces and do not give the matrix
   `Z`, so do not replace the local condition by one of its consequences.
+
+## Asymptotic spectrum and stacking
+
+### `TNLean.Spectrum.Restricts`
+
+- **Declaration:** `TNLean.Spectrum.Restricts ψ φ` (scoped notation `φ ≤ᵣ ψ`),
+  for vectors `ψ : ManyBody.Config X → ℂ` and `φ : ManyBody.Config Y → ℂ` over a
+  finite party set `V`.
+- **Defined in:** `TNLean/Spectrum/Restriction/Basic.lean`.
+- **Meaning:** there is a family of local linear maps `A : ∀ v, Matrix (Y v) (X v) ℂ`
+  whose Kronecker product $\bigotimes_v A_v$ sends `ψ` to `φ`.
+- **Source:** V. Strassen, *The asymptotic spectrum of tensors*, §2;
+  arXiv:1709.07851, §1.1 (blueprint `def:as_restriction`).
+- **Sanctioned bridge:** `TNLean.Spectrum.Restricts.refl`,
+  `TNLean.Spectrum.Restricts.trans`, `TNLean.Spectrum.Restricts.tensor`,
+  `TNLean.Spectrum.Restricts.directSum`, and `TNLean.Spectrum.Restricts.cutRank_le`.
+- **Caveat:** the arguments are ordered `(source, target)`, whereas the scoped
+  notation `φ ≤ᵣ ψ` puts the target on the left.
+
+### `TNLean.Spectrum.IsSpectralPoint`
+
+- **Declaration:** `TNLean.Spectrum.IsSpectralPoint F`, for a real-valued
+  function `F` on vectors over a finite party set `V`.
+- **Defined in:** `TNLean/Spectrum/Restriction/CutRank.lean`.
+- **Meaning:** `F` is monotone under `TNLean.Spectrum.Restricts`,
+  multiplicative under `TNLean.Spectrum.tensor`, additive under
+  `TNLean.Spectrum.directSum`, equal to $1$ on the unit vector, and equal to $0$
+  on every zero vector.
+- **Source:** V. Strassen, *The asymptotic spectrum of tensors*, §2;
+  arXiv:1709.07851, §1.1 (blueprint `def:as_spectral_point`).
+- **Sanctioned bridge:** `TNLean.Spectrum.isSpectralPoint_cutRank` constructs a
+  spectral point from any nontrivial bipartition `D`, and
+  `TNLean.Spectrum.IsSpectralPoint.wire_le_mul` gives the multiplicative
+  triangle inequality on `TNLean.Spectrum.wire`.
+
+### `BinPacking.Packs`
+
+- **Declaration:** `BinPacking.Packs a b`, for sector bond-dimension multisets
+  `a b : Multiset ℕ+`.
+- **Defined in:** `TNLean/Spectrum/BinPacking/Basic.lean`.
+- **Meaning:** the items of `b` can be distributed into bins labelled by the
+  elements of `a` so that the weights placed in each bin sum to at most its
+  capacity.
+- **Source:** `docs/new-results/asymptotic-spectrum/README.md`, §3 (blueprint
+  `def:as_packs`).
+- **Sanctioned bridge:** `BinPacking.packs_monotone_iff_exists_eq_zeta`
+  classifies all `BinPacking.Packs`-monotone semiring homomorphisms
+  `Multiset ℕ+ →+* ℝ` as the Dirichlet evaluations `BinPacking.zeta α` for
+  $\alpha \ge 1$; `MPTensor.tiRestricts_sectors_iff_packs` identifies packing
+  with translation-invariant restriction of sector superpositions of wire rings.
+
+### `MPTensor.TIRestricts`
+
+- **Declaration:** `MPTensor.TIRestricts A B`, for site tensors
+  `A : MPTensor α γ` and `B : MPTensor β δ`.
+- **Defined in:** `TNLean/MPS/Stacking/PhysicalMap.lean`.
+- **Meaning:** there is a single on-site linear map `P : Matrix β α ℂ` such
+  that `SameMPV₂Pos (MPTensor.physMap P A) B`, i.e., applying `P` uniformly at
+  every site converts the periodic matrix product vector of `A` to that of `B`
+  at every positive ring length $N \ge 1$.
+- **Source:** `docs/new-results/asymptotic-spectrum/README.md`, §3 (blueprint
+  `def:as_ti_restricts`).
+- **Sanctioned bridge:** `MPTensor.tiRestricts_sectors_iff_packs` proves
+  `MPTensor.TIRestricts (MPTensor.sectors D) (MPTensor.sectors E) ↔ BinPacking.Packs (Finset.univ.val.map D) (Finset.univ.val.map E)`
+  and `MPTensor.tiRestricts_wire_iff_le` specializes this to single wire rings.
+- **Caveat:** this is exact translation-invariant restriction without blocking
+  or scalar factors, matching the formalized wire-ring sector theorem.
