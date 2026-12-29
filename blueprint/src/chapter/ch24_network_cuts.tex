@@ -164,3 +164,194 @@ regions $U_r,V_r,W_r$ in that paper.
     the dimensions, and $rqs\ge ps$, $rpt\ge rqs$. This proves
     \cite[Conjectures~1.4 and~3.14]{Gesmundo2022Bridge}.
 \end{proof}
+
+\section{When can one tensor carry every coefficient?}
+\label{sec:network_powers}
+
+For a different question about cuts, fix the graph and ask whether its
+contractions are dense in the space of all physical arrays. Allow every
+tensor to vary. If the answer is yes at one sufficiently large power of
+the dimensions, there is a surprising simplification. A single tensor
+can carry the entire array at every power, including the first.
+
+\begin{definition}[Powers and cuts]
+    \label{def:network_powers}
+    \lean{TNLean.Network.Routing.Graph,
+        TNLean.Network.Routing.Graph.cut,
+        TNLean.Network.Routing.Graph.Admissible,
+        TNLean.Network.Routing.Graph.PassesPartitions,
+        TNLean.Network.Routing.Graph.Supplies,
+        TNLean.Network.Routing.Graph.power,
+        TNLean.Network.Routing.Graph.fullContract,
+        TNLean.Network.Routing.Graph.IsUniversalAt}
+    \uses{def:peps_dependent_network}
+    \leanok
+    On a finite multigraph with vertices $V$ and edges $E$, prescribe
+    physical dimensions $2^{a_i}$ and bond dimensions $2^{b_e}$, with
+    $a_i,b_e$ nonnegative integers. Pair the two ends of each bond by
+    the identity. At power $n$ multiply all exponents by $n$.
+    For $S\subseteq V$ put
+    \[
+        a(S)=\sum_{i\in S}a_i,\qquad c(S)=\sum_{e\in\partial S} b_e .
+    \]
+    Give the edges arbitrary reference orientations. An integral flow
+    from $z$ assigns signed integers $f_e$ with $|f_e|\le b_e$ and
+    net inflow $a_i$ at every $i\ne z$. We call the network universal
+    at $z$ if, after fixing the tensors away from $z$, all arrays are
+    obtained exactly by varying the tensor at $z$.
+\end{definition}
+
+\begin{lemma}[Choosing the source]
+    \label{lem:network_source}
+    \lean{TNLean.Network.Routing.exists_partition_of_cover,
+        TNLean.Network.Routing.Graph.cut_sdiff,
+        TNLean.Network.Routing.Graph.exists_source_iff,
+        TNLean.Network.Routing.Graph.supplies_of_admissible,
+        TNLean.Network.Routing.Graph.exists_flow_iff}
+    \uses{def:network_powers}
+    \leanok
+    An integral flow from some vertex exists if and only if every
+    partition $\mathcal P$ of $V$ has a part $S$ satisfying
+    $a(V\setminus S)\le c(S)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For fixed $z$ the necessary inequalities are $a(T)\le c(T)$ for
+    every $T$ missing $z$. To see sufficiency, maximize the total
+    inflow away from $z$ subject to the capacity bounds and inflows
+    at most the demands. Let $U$ be the set reachable from $z$ along
+    edges on which one more unit can be sent in the direction of
+    travel. Every reachable demand is met by maximality. All edges
+    from $U$ to its complement are saturated outwards. A deficit there
+    would give $a(U^c)>c(U^c)$.
+
+    A flow therefore gives the required part, namely the one containing
+    $z$. Conversely, if no source works, the sets $S$ for which
+    $a(V\setminus S)>c(S)$ cover $V$. Among such covers choose one
+    minimizing the sum of the cardinalities. Two distinct members
+    $A,B$ satisfy
+    \[
+       c(A\setminus B)+c(B\setminus A)\le c(A)+c(B)
+    \]
+    by checking each edge. At least one of the two differences still
+    violates its inequality. If $A,B$ overlap, replacing the
+    corresponding member by that difference reduces the sum and
+    preserves the cover. Thus after discarding empty sets we have
+    a partition consisting entirely of violating parts.
+\end{proof}
+
+\begin{lemma}[A flow gives a representation]
+    \label{lem:network_representation}
+    \lean{TNLean.Network.Routing.Graph.Supplies.wiring,
+        TNLean.Network.Routing.Graph.exists_match,
+        TNLean.Network.Routing.Graph.eq_of_source,
+        TNLean.Network.Routing.Graph.existsUnique_selected,
+        TNLean.Network.Routing.Graph.realize_away,
+        TNLean.Network.Routing.Graph.contract_realize,
+        TNLean.Network.Routing.Graph.Bounded.fullContract_extend,
+        TNLean.Network.Routing.Graph.OneTable.isUniversalAt,
+        TNLean.Network.Routing.Graph.Supplies.power}
+    \uses{def:network_powers}
+    \leanok
+    A flow from $z$ gives universality at $z$ at every power.
+    With $|f_e|$ active bits on edge $e$ the construction works over
+    any commutative semiring.
+\end{lemma}
+\begin{proof}
+    \uses{thm:peps_native_parent_regional_cut}
+    \leanok
+    Direct each active bit according to the sign of the flow.
+    At each vertex other than $z$, pair the incoming bits bijectively
+    with the physical bits and outgoing bits. Impose equality at
+    every matched pair. Each physical assignment extends to a solution,
+    since these equality rules, read backwards with bits arriving at the
+    source fixed to zero, give a monotone map of a finite Boolean cube
+    and hence have a fixed point.
+
+    In two solutions, count the disagreements of incoming and outgoing
+    bits. The two totals over the graph agree. Away from the source
+    the difference at a vertex equals the number of physical
+    disagreements. Hence the physical bits at $z$ and the outgoing
+    bits there determine all the physical bits. Fix to zero each wire
+    whose value can vary between solutions for the same physical data.
+    This preserves the equalities, since paired wires vary together
+    and wires paired to physical bits cannot vary. Exactly one
+    solution remains for each physical assignment.
+
+    The tensor at $z$ now returns the desired coefficient. At every
+    other vertex use the indicator of the local tests. There is a
+    single contributing assignment, so the argument needs no
+    division. For the full complex contraction, hold all unused bits
+    at zero and sum out the identity matrices as in
+    Lemma~\ref{thm:peps_native_parent_regional_cut}. At power $m$
+    take the flow $mf$.
+\end{proof}
+
+\begin{lemma}[Counting coefficients after grouping vertices]
+    \label{lem:network_grouping}
+    \lean{TNLean.Network.Routing.Graph.contract_blocks,
+        TNLean.Network.Routing.independent_of_dense,
+        TNLean.Network.Routing.dimension_le_parameters,
+        TNLean.Network.Routing.Graph.partition_lower,
+        TNLean.Network.Routing.Graph.contract_onWires,
+        TNLean.Network.Routing.Graph.denseRange_fullContract_iff}
+    \uses{def:network_powers}
+    \leanok
+    If the contractions are dense, then for every partition
+    $\mathcal P$ of the vertices
+    \[
+        2^{a(V)}\le \sum_{S\in\mathcal P}2^{a(S)+c(S)}.
+    \]
+    The same bound holds for contractions in bit coordinates over
+    any infinite Hausdorff topological integral domain.
+\end{lemma}
+\begin{proof}
+    \uses{thm:peps_native_parent_regional_cut}
+    \leanok
+    Expand the bond indices into bits, pairing the two ends of each
+    bond by the diagonal sum of
+    Lemma~\ref{thm:peps_native_parent_regional_cut}.
+    Sum first over all edges internal to each part. This leaves one
+    tensor per part with at most $2^{a(S)+c(S)}$ entries.
+    The remaining contraction is polynomial in these entries.
+    Its coordinate polynomials are algebraically independent, since a
+    relation would vanish on a dense set, hence on the entire space
+    by continuity, and a polynomial over an infinite integral domain
+    vanishing everywhere is zero. Their number is bounded by the
+    transcendence degree, at most the total number of entries.
+\end{proof}
+
+\begin{theorem}[A finite test for universality]
+    \label{thm:network_powers}
+    \lean{TNLean.Network.Routing.Graph.passes_of_dense_power,
+        TNLean.Network.Routing.Graph.dense_power_iff_flow,
+        TNLean.Network.Routing.Graph.change_scalars,
+        TNLean.Network.Routing.Graph.power_test,
+        TNLean.Network.Routing.Graph.full_power_test}
+    \uses{def:network_powers}
+    \leanok
+    Fix $n$ such that $2^n>|V|$. The following conditions are
+    equivalent.
+    \begin{enumerate}
+        \item At power $n$ the complex contractions are dense.
+        \item There is an integral flow at power one.
+        \item There is a vertex $z$ at which the network is universal
+              at every power.
+    \end{enumerate}
+    The target at power $m$ is an arbitrary array on the enlarged
+    physical spaces. In bit coordinates density over any infinite
+    Hausdorff topological integral domain gives a single choice of
+    source and signed widths working at every power, with multiplicities
+    multiplied by $m$, over every commutative semiring.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_source,lem:network_representation,lem:network_grouping}
+    \leanok
+    If no integral flow exists, Lemma~\ref{lem:network_source} gives a
+    partition with $a(S)+c(S)\le a(V)-1$ at every part. At power $n$
+    the bound of Lemma~\ref{lem:network_grouping} would imply
+    $1\le|\mathcal P|2^{-n}\le|V|2^{-n}<1$.
+    Thus density gives a flow. Lemma~\ref{lem:network_representation}
+    gives the third condition and its assertion on scalars. Exact
+    representation at power $n$ implies density there.
+\end{proof}

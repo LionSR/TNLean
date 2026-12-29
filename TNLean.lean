@@ -2621,6 +2621,16 @@ public import TNLean.Network.IncidentFactor.OriginalGateSamplePhysicalSum
 public import TNLean.Network.Party.PartyColumnInput
 public import TNLean.Network.Party.PartyNetwork
 public import TNLean.Network.Party.SheetBoundedChanges
+public import TNLean.Network.Routing.Blocks
+public import TNLean.Network.Routing.Cuts
+public import TNLean.Network.Routing.Flow
+public import TNLean.Network.Routing.FullBonds
+public import TNLean.Network.Routing.Obstruction
+public import TNLean.Network.Routing.Parameters
+public import TNLean.Network.Routing.Partitions
+public import TNLean.Network.Routing.Powers
+public import TNLean.Network.Routing.Tensors
+public import TNLean.Network.Routing.Wires
 public import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 public import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
 public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
