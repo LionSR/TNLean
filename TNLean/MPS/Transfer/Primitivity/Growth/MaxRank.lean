@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import TNLean.MPS.Transfer.Primitivity.Growth.RankPencil
 import Mathlib.LinearAlgebra.Quotient.Basic
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 
@@ -27,7 +27,8 @@ open Module LinearMap
 
 namespace MPSTensor.WordGrowth
 
-variable {F V : Type*} [Field F]
+variable {F V W : Type*} [Field F]
+variable [AddCommGroup W] [Module F W]
 variable [AddCommGroup V] [Module F V] [Module.Finite F V]
 
 /-- A matrix space has a member of maximum rank, including the zero space. -/
@@ -64,21 +65,10 @@ theorem map_ker_le_range_of_max_rank [Infinite F] {S : Submodule F (End F V)}
   rintro _ ⟨z, hz, rfl⟩
   by_contra hc
   obtain ⟨p, hp, hk⟩ := projection_killing _ hc
-  obtain ⟨R, hR⟩ := X.rangeRestrict.exists_rightInverse_of_surjective X.range_rangeRestrict
-  let T := (p.comp Y).comp R
-  obtain ⟨t, ht⟩ := (Module.End.finite_spectrum T).exists_notMem
+  obtain ⟨t, ht⟩ := (finite_not_surjective_on_pencil X Y p hp).exists_notMem
   let B := t • X - Y
   let g := p.comp (range B).subtype
-  have hs : Function.Surjective g := by
-    intro v
-    obtain ⟨u, hu⟩ := ((End.isUnit_iff _).mp (spectrum.notMem_iff.mp ht)).2 v
-    refine ⟨⟨B (R u), mem_range_self _ _⟩, ?_⟩
-    have hru : X (R u) = u := congrArg Subtype.val (LinearMap.congr_fun hR u)
-    change p ((t • X - Y) (R u)) = v
-    change p (t • X (R u) - Y (R u)) = v
-    rw [map_sub, map_smul, hru, hp]
-    rw [Algebra.algebraMap_eq_smul_one] at hu
-    exact hu
+  have hs : Function.Surjective g := not_not.mp ht
   have hi : Function.Injective g :=
     (injective_iff_surjective_of_finrank_eq_finrank
       ((hm B (S.sub_mem (S.smul_mem t hx) hy)).antisymm
@@ -92,5 +82,27 @@ theorem map_ker_le_range_of_max_rank [Infinite F] {S : Submodule F (End F V)}
   have hzero : B z = 0 := congrArg Subtype.val he
   rw [hb, neg_eq_zero] at hzero
   exact hc (hzero ▸ (range X).zero_mem)
+
+/-- If `A` is injective, a fixed vector outside its range can belong to
+the images of `tA-B` for only finitely many scalars. -/
+theorem finite_mem_range_pencil {A : V →ₗ[F] W} (ha : Function.Injective A)
+    (B : V →ₗ[F] W) {w : W} (hw : w ∉ range A) :
+    {t : F | w ∈ range (t • A - B)}.Finite := by
+  obtain ⟨p, hp, hz⟩ := projection_killing _ hw
+  refine (finite_not_surjective_on_pencil A B p hp).subset ?_
+  intro t ht hs
+  let g := p.comp (range (t • A - B)).subtype
+  have hle : finrank F (range (t • A - B)) ≤ finrank F (range A) := by
+    rw [finrank_range_of_inj ha]
+    exact finrank_range_le _
+  have hi : Function.Injective g :=
+    (injective_iff_surjective_of_finrank_eq_finrank
+      (hle.antisymm (finrank_le_finrank_of_surjective hs))).mpr hs
+  have h0 : (⟨w, ht⟩ : range (t • A - B)) = 0 := by
+    apply hi
+    rw [map_zero]
+    exact hz
+  have : w = 0 := congrArg Subtype.val h0
+  exact hw (this ▸ (range A).zero_mem)
 
 end MPSTensor.WordGrowth

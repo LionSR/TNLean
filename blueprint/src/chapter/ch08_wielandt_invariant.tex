@@ -1,0 +1,265 @@
+\subsection{Counting commutators and invariant word spaces}
+\label{sec:invariant_growth}
+
+Let $E=\operatorname{End}_F(V)$ with $\dim V=D\ge2$, let $S\subseteq E$
+be a linear subspace, and put $K=D(D-1)+1$. We now use the presence of
+a unit to locate an invariant power by length $K$. The key saving comes
+from a count in the image of a commutator map. This argument is
+independent of the head filtration.
+
+\begin{lemma}[Rank along a pencil]
+    \label{lem:growth_rank_pencil}
+    \lean{MPSTensor.WordGrowth.finite_not_surjective_on_pencil,
+        MPSTensor.WordGrowth.finite_rank_drop, MPSTensor.WordGrowth.finite_rank_drop_const,
+        MPSTensor.WordGrowth.finite_mem_range_pencil, MPSTensor.WordGrowth.finite_not_isUnit}
+    \leanok
+    Let $A,B\colon U\to W$ be linear maps with $\dim U<\infty$.
+    Off a finite set of scalars $t$, the image of $tA-B$ projects
+    onto $\operatorname{im}A$ under any one fixed projection onto it.
+    Its rank is at least $\max(\operatorname{rank}A,\operatorname{rank}B)$
+    off a finite set. In particular the pencil through a unit is
+    generically invertible. If $A$ is injective, a fixed vector outside
+    its range belongs to only finitely many of these images.
+\end{lemma}
+\begin{proof}\leanok
+    As in Lemma~\ref{lem:growth_flanders}, take a section $R$ and
+    a projection $p$ and avoid the spectrum of $pBR$. Interchanging
+    $A$ and $B$ and inverting the parameter gives the other rank
+    inequality. For the last assertion choose $p$ killing the given
+    vector. The restriction of $p$ to the new image is injective by
+    the dimension bound.
+\end{proof}
+
+\begin{definition}[The two shifts]
+    \label{def:growth_shifts}
+    \lean{MPSTensor.WordGrowth.sylvester, MPSTensor.WordGrowth.sylvester_apply,
+        MPSTensor.WordGrowth.Separates, MPSTensor.WordGrowth.shiftDim}
+    \leanok
+    For $X,Y\in S$ write
+    \begin{align*}
+        L_{X,Y}(Z)&=XZ-ZY,&
+        r_{X,Y}(j)&=\dim(S^j\cap\operatorname{im}L_{X,Y}).
+    \end{align*}
+    The shifts separate at $j$ if $S^jY\not\subseteq X S^j$.
+\end{definition}
+
+\begin{lemma}[The commutator dimension]
+    \label{lem:growth_centralizer}
+    \lean{MPSTensor.WordGrowth.separate_vector, MPSTensor.WordGrowth.finrank_le_centralizer,
+        MPSTensor.WordGrowth.finrank_commutator_le}
+    \leanok
+    \uses{def:growth_shifts}
+    If $F$ is infinite, $\dim\ker L_{X,X}\ge D$ and
+    $\dim\operatorname{im}L_{X,X}\le D(D-1)$ for every endomorphism $X$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_rank_pencil}
+    Perturb $X$ to a cyclic operator without decreasing the rank of
+    the commutator map. Fix a nonzero starting vector. At an intermediate
+    stage let $U$ be the span of the first $j$ iterates, starting at
+    exponent zero, and let $w$ be the next iterate, outside $U$. While
+    $\dim U+1<D$, we can extend by one more vector. If the current
+    operator $A$ already takes $w$ outside $U+Fw$, keep it. Otherwise
+    choose a map $B$ killing $U$ and sending $w$ to a vector outside
+    $U+Fw$ by taking a functional on the quotient. Replace $A$ by
+    $tA-B$ with $t\ne0$. The earlier iterates are merely rescaled
+    and the new one leaves $U+Fw$. Choose $t$ by
+    Lemma~\ref{lem:growth_rank_pencil} for the commutator maps.
+    At a cyclic operator, evaluation on the starting vector maps the
+    centralizer onto $V$ since it contains all powers of the operator.
+    Rank-nullity now gives both inequalities for the original operator.
+\end{proof}
+
+\begin{lemma}[Disagreement count]
+    \label{lem:growth_shift_count}
+    \lean{MPSTensor.WordGrowth.finrank_map_mulLeft, MPSTensor.WordGrowth.shiftDim_le,
+        MPSTensor.WordGrowth.Separates.shiftDim_lt,
+        MPSTensor.WordGrowth.card_separates_le_shiftDim, MPSTensor.WordGrowth.card_separates_le,
+        MPSTensor.WordGrowth.full_of_separates}
+    \leanok
+    \uses{def:growth_shifts}
+    Suppose $X\in S$ is a unit and $Y\in S$. Then $r_{X,Y}$ is
+    nondecreasing and increases strictly at every level where the
+    shifts separate. The number of such levels below $j$ is at most
+    $r_{X,Y}(j)$, and their total number is at most
+    $\operatorname{rank}L_{X,Y}$. In particular, over an infinite field,
+    if $X S^j\ne S^j X$ at every positive proper power then $S^K=E$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_centralizer}
+    Left multiplication by $X$ preserves dimension and carries the
+    intersection into the next one since $X L_{X,Y}(Z)=L_{X,Y}(XZ)$.
+    If $ZY\notin X S^j$ for $Z\in S^j$, then $L_{X,Y}(Z)$ supplies
+    a new direction in the intersection at $j+1$. Sum the strict
+    increases. In the last assertion, if $S^K$ were proper then all
+    the positive powers through $K$ would be proper, giving more than
+    $D(D-1)$ strict increases.
+\end{proof}
+
+\begin{lemma}[Intermediate dimensions]
+    \label{lem:growth_intermediate}
+    \lean{MPSTensor.WordGrowth.finrank_lt_of_isUnit,
+        MPSTensor.WordGrowth.finrank_stable_of_isUnit, MPSTensor.WordGrowth.full_of_intermediate}
+    \leanok
+    Suppose $S$ contains a unit and has a positive full power.
+    Put $d_j=\dim S^j$. Then $d_j<d_{j+1}$ whenever $S^j\ne E$,
+    so $S^k=E$ for $k\ge j+D^2-d_j$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_shift_count}
+    As in \cite{Sanz2010Quantum}, equality of dimensions gives
+    $S^{j+1}=X S^j$ for a unit $X\in S$. Right multiplication by
+    later powers makes the equality persist, so the dimension is
+    already maximal.
+\end{proof}
+
+\begin{definition}[Conjugation invariance and the Lie normalizer]
+    \label{def:growth_lie}
+    \lean{MPSTensor.WordGrowth.IsNormalizedBy, MPSTensor.WordGrowth.lieNormalizer}
+    \leanok
+    A subspace $T\subseteq E$ is normalized by $S$ if
+    $TB\subseteq BT$ for every invertible $B\in S$. Write
+    $\mathfrak l(T)=\{Z\in E:[Z,T]\subseteq T\}$.
+\end{definition}
+
+\begin{theorem}[An invariant power by the companion length]
+    \label{thm:growth_normalized_power}
+    \lean{MPSTensor.WordGrowth.finite_lose_shift, MPSTensor.WordGrowth.exists_common_separator,
+        MPSTensor.WordGrowth.exists_normalized_power, MPSTensor.WordGrowth.IsNormalizedBy.eq,
+        MPSTensor.WordGrowth.IsNormalizedBy.conj, MPSTensor.WordGrowth.IsNormalizedBy.conj_inv}
+    \leanok
+    \uses{def:growth_lie,def:growth_shifts}
+    If $F$ is infinite and $S$ contains a unit, some power $S^j$ with
+    $1\le j\le K$ is normalized by $S$. The inclusion in the definition
+    is an equality, so conjugation in either direction preserves $S^j$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_shift_count,lem:growth_rank_pencil,lem:growth_centralizer}
+    Both shifts by a unit preserve dimension. Thus separation at $j$
+    is a strict rank inequality for the map
+    $(U,V)\mapsto BU+VB$ on $S^j\oplus S^j$. If two units witness
+    different finite sets of such inequalities, a generic member of
+    their pencil witnesses the union. By induction, if there were a
+    separating unit at every level from one to $K$, a single unit
+    would separate at all of them. This contradicts
+    Lemma~\ref{lem:growth_shift_count}.
+\end{proof}
+
+\begin{lemma}[Relative operators]
+    \label{lem:growth_relative}
+    \lean{MPSTensor.WordGrowth.one_mem_lieNormalizer,
+        MPSTensor.WordGrowth.commutator_mem_lieNormalizer,
+        MPSTensor.WordGrowth.IsNormalizedBy.lie_conj,
+        MPSTensor.WordGrowth.IsNormalizedBy.relative_mem,
+        MPSTensor.WordGrowth.IsNormalizedBy.lie_pow_eq_top}
+    \leanok
+    \uses{def:growth_lie}
+    Suppose $F$ is infinite, $T$ is normalized by $S$ and $B\in S$
+    is invertible. Then $L=\mathfrak l(T)$ contains the identity,
+    is closed under commutators, is preserved by conjugation by $B^{-1}$
+    and contains $B^{-1}S$. Consequently $S^N=E$ implies $L^N=E$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_rank_pencil,thm:growth_normalized_power}
+    The first assertions follow by expanding commutators. Let
+    $Y=B^{-1}X$ with $X\in S$. For all but finitely many $t$,
+    $tI-Y=B^{-1}(tB-X)$ normalizes $T$. Hence for $Z\in T$,
+    \begin{align*}
+        YZ-ZY &= Z(tI-Y)-(tI-Y)Z\in(tI-Y)T .
+    \end{align*}
+    Apply the last assertion of Lemma~\ref{lem:growth_rank_pencil}
+    with the inclusion $T\to E$. It forces $[Y,Z]\in T$.
+    Finally $B^{-n}S^n\subseteq L^n$ by moving all inverse letters
+    to the left using conjugation.
+\end{proof}
+
+\begin{lemma}[A projection in the Lie normalizer]
+    \label{lem:growth_simple}
+    \lean{MPSTensor.WordGrowth.IsNormalizedBy.exists_kernel_map,
+        MPSTensor.WordGrowth.IsNormalizedBy.lie_eq_top_of_simple,
+        MPSTensor.WordGrowth.lieNormalizer_eq_top_of_idempotent,
+        MPSTensor.WordGrowth.sandwich_scalar}
+    \leanok
+    \uses{def:growth_lie}
+    In characteristic zero, assume $S^N=E$, $B\in S$ invertible,
+    $T$ normalized by $S$ and $X\in S$ singular. There is a nonzero
+    $P\in\mathfrak l(T)$ with $XP=0$ and $PB^{-1}X=0$.
+    If $\dim\ker X=1$ and $B\ker X\not\subseteq\operatorname{im}X$,
+    then $\mathfrak l(T)=E$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_relative,lem:growth_rank_pencil}
+    Restrict to the subspace $U$ of $L=\mathfrak l(T)$ commuting
+    with $B^{-1}X$. For generic $t$, $(tX-B)^{-1}B$ belongs to $U$
+    by Lemma~\ref{lem:growth_relative}. Hence $B$ belongs to
+    $(tX-B)U$ but cannot belong to $XU$. By
+    Lemma~\ref{lem:growth_rank_pencil}, left multiplication by $X$
+    on $U$ has nonzero kernel. Any nonzero $P$ in it works.
+
+    Under the extra hypotheses, $\operatorname{im}P=\ker X$ and
+    $\ker P=\operatorname{im}(B^{-1}X)$ by dimensions. Thus $P^2=cP$
+    with $c\ne0$. Rescale to an idempotent. For any $A$, $PAP$ is
+    a multiple of $P$. For $A\in L$, the single and double commutators
+    with $P$ therefore yield both $AP$ and $PA$ in $L$. Whenever
+    $AP,PB\in L$, the commutator $[AP,PB]$ gives $APB\in L$.
+    Induction on product length now gives $L^nP,PL^n\subseteq L$.
+    Since $L^N=E$, all products through $P$ belong to $L$, and these
+    span $E$.
+\end{proof}
+
+\begin{lemma}[Normal Lie ideals]
+    \label{lem:growth_lie_ideal}
+    \lean{MPSTensor.WordGrowth.smulRight_mem_of_lieNormalizer_eq_top,
+        MPSTensor.WordGrowth.trace_ker_le_of_lieNormalizer_eq_top,
+        MPSTensor.WordGrowth.transitive_of_lieNormalizer_eq_top}
+    \leanok
+    \uses{def:growth_lie}
+    In characteristic zero, if $T^N=E$ and $\mathfrak l(T)=E$,
+    then $Tx=V$ for every $x\ne0$ and $T$ contains $\ker\operatorname{tr}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_centralizer}
+    Choose $A\in T$ with $Ax\notin Fx$, since otherwise the line
+    would be invariant under $E$. Choose $Z$ killing $x$ and taking
+    $Ax$ to any prescribed vector. Then $[Z,A]x=ZAx$.
+    For $R=x\otimes f$ with $f(x)=0$, choose $A\in T$ with
+    $f(Ax)\ne0$ when $R\ne0$. The double commutator
+    $[R,[R,A]]=-2f(Ax)R$ puts $R$ in $T$.
+    Fix $g(v)=1$. For $g(u)=0$, the commutator of $u\otimes g$
+    with $v\otimes f$ gives $u\otimes f-f(u)v\otimes g\in T$.
+    This also holds for $u=v$ by the traceless rank-one case.
+    By linearity every $Z-\operatorname{tr}(Z)v\otimes g$ belongs
+    to $T$.
+\end{proof}
+
+\begin{theorem}[Corank one and the trace]
+    \label{thm:growth_nullity}
+    \lean{MPSTensor.WordGrowth.full_of_nullity_defect,
+        MPSTensor.WordGrowth.full_of_nullity_one_of_trace,
+        MPSTensor.WordGrowth.full_succ_of_nullity_one,
+        MPSTensor.WordGrowth.full_succ_of_trace_ker_le,
+        MPSTensor.WordGrowth.lie_eq_top_of_nullity_one,
+        MPSTensor.WordGrowth.trace_ker_le_of_nullity_one,
+        MPSTensor.WordGrowth.transitive_of_nullity_one}
+    \leanok
+    \uses{def:growth_lie}
+    Assume characteristic zero, $S^N=E$ for $N>0$ and
+    $X\in S$ with $\dim\ker X=1$. Then for $k\ge K$,
+    \begin{align*}
+        \mathfrak l(S^k)&=E,& S^k x&=V\quad(x\ne0),&
+        \ker\operatorname{tr}&\subseteq S^k .
+    \end{align*}
+    Consequently any nonzero trace at that length gives full span,
+    and $S^{K+1}=E$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:growth_rank_cap,thm:growth_redundant,thm:growth_normalized_power,
+        lem:growth_simple,lem:growth_lie_ideal,lem:growth_intermediate}
+    Without units use Theorem~\ref{thm:growth_rank_cap}. If a unit
+    $B$ in $S$ maps $\ker X$ into $\operatorname{im}X$, apply
+    Theorem~\ref{thm:growth_redundant}. Otherwise take the normalized
+    power of Theorem~\ref{thm:growth_normalized_power}. Its Lie
+    normalizer is full by Lemma~\ref{lem:growth_simple} and it has
+    a full power, so it contains the traceless space. This leaves at
+    most one more step by Lemma~\ref{lem:growth_intermediate}.
+\end{proof}
