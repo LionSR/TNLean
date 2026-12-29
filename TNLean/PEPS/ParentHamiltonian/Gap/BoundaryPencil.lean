@@ -515,13 +515,18 @@ theorem HasAverage.bounded {C : Subalgebra ℂ (End ℂ V)} (h : HasAverage C B)
 
 open scoped InnerProductSpace
 
-private lemma orthogonal_residual (Y : Submodule ℂ (γ → V)) :
+/-- An orthogonal residual commutes with any change of rows preserving
+the constraint together with its adjoint. -/
+theorem orthogonal_residual (Y : Submodule ℂ (γ → V)) :
     ∃ P : End ℂ (γ → V), (∀ x, x - P x ∈ Y) ∧ (∀ x ∈ Y, P x = 0) ∧
-      ∀ x, ∑ i, ‖P x i‖ ^ 2 ≤ ∑ i, ‖x i‖ ^ 2 := by
+      (∀ x, ∑ i, ‖P x i‖ ^ 2 ≤ ∑ i, ‖x i‖ ^ 2) ∧
+      ∀ a b : End ℂ V, (∀ v w, ⟪a v, w⟫_ℂ = ⟪v, b w⟫_ℂ) →
+        (∀ x ∈ Y, a ∘ x ∈ Y) → (∀ x ∈ Y, b ∘ x ∈ Y) →
+        ∀ f j, a * block P f j = block P f j * a := by
   let e : (γ → V) ≃ₗ[ℂ] PiLp 2 (fun _ : γ ↦ V) := (WithLp.linearEquiv 2 ℂ _).symm
   let Z := Y.map e.toLinearMap
   let P := e.symm.conj Zᗮ.starProjection.toLinearMap
-  refine ⟨P, fun x ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_⟩
+  refine ⟨P, fun x ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_, ?_⟩
   · have hz := Submodule.sub_starProjection_mem_orthogonal (K := Zᗮ) (e x)
     rw [Z.orthogonal_orthogonal] at hz
     simpa only [map_sub, LinearEquiv.symm_apply_apply] using! (Y.mem_map_equiv.mp hz)
@@ -531,6 +536,35 @@ private lemma orthogonal_residual (Y : Submodule ℂ (γ → V)) :
   · have h := pow_le_pow_left₀ (norm_nonneg _) (Zᗮ.norm_starProjection_apply_le (e x)) 2
     rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2] at h
     exact h
+  · intro a b hadj ha hb f j
+    let A := e.conj (a.compLeft γ)
+    let B := e.conj (b.compLeft γ)
+    have hz (x) (hx : x ∈ Z) : A x ∈ Z :=
+      Submodule.mem_map_of_mem (ha _ (Y.mem_map_equiv.mp hx))
+    have hz' (x) (hx : x ∈ Z) : B x ∈ Z :=
+      Submodule.mem_map_of_mem (hb _ (Y.mem_map_equiv.mp hx))
+    have ho (x) (hx : x ∈ Zᗮ) : A x ∈ Zᗮ := by
+      refine (Z.mem_orthogonal' _).mpr fun y hy ↦ ?_
+      calc
+        _ = ⟪x, B y⟫_ℂ := by
+          rw [PiLp.inner_apply, PiLp.inner_apply]
+          exact sum_congr rfl fun i _ ↦ hadj _ _
+        _ = 0 := (Z.mem_orthogonal' _).mp hx _ (hz' y hy)
+    have hc (x) : A (Zᗮ.starProjection x) = Zᗮ.starProjection (A x) := by
+      have h := hz _ (Z.starProjection_apply_mem x)
+      have h' := ho _ (Zᗮ.starProjection_apply_mem x)
+      have h₀ := Zᗮ.starProjection_apply_eq_zero_iff.mpr
+        (by rwa [Z.orthogonal_orthogonal] : A (Z.starProjection x) ∈ Zᗮᗮ)
+      have h₁ := Submodule.starProjection_eq_self_iff.mpr h'
+      conv_rhs => rw [← Submodule.starProjection_add_starProjection_orthogonal (K := Z) x]
+      rw [map_add, map_add, h₀, zero_add, h₁]
+    ext1 v
+    have he : a ∘ (fun i ↦ f i • v) = (fun i ↦ f i • a v) :=
+      funext fun i ↦ a.map_smul _ _
+    have he' : a (P (fun i ↦ f i • v) j) = P (a ∘ (fun i ↦ f i • v)) j :=
+      congrArg (fun z ↦ e.symm z j) (hc (e (fun i ↦ f i • v)))
+    rw [he] at he'
+    exact he'
 
 /-- **Amplification with the same bound.** Apply the average blockwise
 to the orthogonal residual. Invariance ensures that the kernel is unchanged. -/
@@ -538,7 +572,7 @@ theorem BoundedAverage.residual {C : Subalgebra ℂ (End ℂ V)} {t : ℝ} (h : 
     (Y : Submodule ℂ (γ → V)) (hY : ∀ c ∈ C, ∀ x ∈ Y, c ∘ x ∈ Y) :
     BoundedResidual B Y t := by
   obtain ⟨n, a, b, ha, hb, he, hx, u, v, hu, _, rfl, ha', hb'⟩ := h
-  obtain ⟨P, hP, hz, hnorm⟩ := orthogonal_residual Y
+  obtain ⟨P, hP, hz, hnorm, _⟩ := orthogonal_residual Y
   let T := ∑ i, (a i).compLeft γ * P * (b i).compLeft γ
   have hT (x) (j) : T x j = ∑ i, a i (P (b i ∘ x) j) := by
     simp only [T, LinearMap.sum_apply, Finset.sum_apply]

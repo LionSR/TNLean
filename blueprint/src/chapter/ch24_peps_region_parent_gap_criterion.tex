@@ -869,6 +869,73 @@ the formal projection proof.
     Combine the linear test with simultaneous semisimple splitting.
 \end{proof}
 
+\begin{theorem}[An exact representative after physical filtering]%
+    \label{thm:peps_robust_filter}
+    \lean{TNLean.PEPS.Overlap.Robust.orthogonal_residual,
+        TNLean.PEPS.Overlap.Robust.compatible_metric,
+        TNLean.PEPS.Overlap.Robust.exists_distortion_one,
+        TNLean.PEPS.Overlap.Robust.Reduction.exact_of_sectors,
+        TNLean.PEPS.Overlap.Robust.uniform_of_same_kernel,
+        TNLean.PEPS.Overlap.Robust.robust_iff_exact_filter,
+        TNLean.PEPS.Overlap.Robust.robust_iff_filter}
+    \leanok
+    \uses{def:peps_robust_presentation,thm:peps_identity_probe}
+    The existence of a uniform strict angle depends only on $\ker M$.
+    It is equivalent to the existence of one invertible output filter $f$
+    for which $fM$ has zero error for all pairs, or equivalently for
+    the two identity attachments.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_robust_sector_gluing,thm:peps_robust_gluing,
+        lem:peps_robust_compression,thm:peps_identity_probe}
+    Two maps with the same kernel share the row quotient and the reduced
+    kernel. Thus a successful average for one gives a strict angle for
+    the other by Theorem~\ref{thm:peps_robust_gluing}.
+    Given strict uniformity take the semisimple $S$ from
+    Corollary~\ref{cor:peps_robust_sector_gluing}. In a Wedderburn
+    decomposition of $S$ choose the matrix units $e^\lambda_{ij}$.
+    Replace the metric of $V$ by
+    \[
+       (v,w)_*=\sum_{\lambda,i,j}
+         (e^\lambda_{ij}v,e^\lambda_{ij}w).
+    \]
+    This is positive definite since the diagonal units sum to $I$.
+    Multiplication of matrix units gives $(e^\lambda_{ij})^*=e^\lambda_{ji}$.
+    Realize this by a change of coordinates in $V$.
+
+    In these coordinates the orthogonal residual for each effective $Y$
+    commutes with $S$, since $Y$ is invariant under $S$ and its adjoints.
+    Its entries therefore preserve $\ker m$. Make $m$ isometric on
+    $(\ker m)^\perp$ by composing its inverse on the image with a linear
+    isometry back to that image, extended by identity on the orthogonal
+    complement. The resulting invertible physical filter gives $d=t=1$
+    in the compression estimate and hence error zero. The converse
+    follows by kernel invariance and Theorem~\ref{thm:peps_identity_probe}.
+\end{proof}
+
+\begin{corollary}[Converse at strict relative error]%
+    \label{cor:peps_robust_factorization}
+    \lean{TNLean.PEPS.Overlap.Robust.factorization_of_exact,
+        TNLean.PEPS.Overlap.Robust.robust_iff_factorization}
+    \leanok
+    \uses{def:peps_one_boundary,thm:peps_robust_filter}
+    Existence of a uniform strict angle is equivalent to the one-boundary
+    criterion at some relative error $\varepsilon<1$. If $fM$ is exact
+    and $0<aI\le f^\dagger f\le bI$, one may take
+    $\varepsilon=(b-a)/(b+a)$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary,thm:peps_identity_probe,thm:peps_robust_filter}
+    Take the exact factorization for $fM$ from
+    Theorem~\ref{thm:peps_identity_probe} and rescale its left factor by
+    $2/(a+b)$. Its relative error is bounded by
+    $\|I-2 f^\dagger f/(a+b)\|\le(b-a)/(b+a)$, by polarizing the
+    squared norm estimates on sums and differences of unit vectors.
+    Apply Theorem~\ref{thm:peps_one_boundary} in the other direction.
+\end{proof}
+
 \subsection{Classification for a separator with no exposed bonds}%
 \label{sec:peps_nest}
 
