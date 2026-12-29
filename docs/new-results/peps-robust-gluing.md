@@ -70,6 +70,10 @@ $$
    the projected pair spaces intersect exactly in the projected
    joint space for every exterior pair. Two specified joint vector
    memberships after such deletions suffice.
+7. The stack $M\otimes S$ has exact intersection for every exterior
+   pair, where $S$ is the fixed triangular tensor defined below.
+8. The stack $M\otimes N$ has exact intersection for every exterior
+   pair whenever $N$ does. The exteriors can couple the layers.
 
 Existence of a uniform bound in item 1 can already be tested at
 $\dim F_R=g=\dim V+(\dim E)(\dim R)$ and at most $g\dim R$ right
@@ -325,6 +329,62 @@ from at most four on the left and two on the right to one on each
 side. The left physical bound falls from $(\dim F_R)(\dim V)(\dim L)$
 to at most $(\dim C)(\dim L)$.
 
+## Exact intersection under stacking
+
+Stacking means taking the tensor product of the two separator maps,
+pairing their left, exposed and right legs. The exterior tensors can
+mix the layers in any way. With this quantifier, robustness is exactly
+the property of preserving universal exact intersection under stacking.
+
+**A fixed obstruction.** On two binary input legs and a trivial exposed
+leg, let $S$ send $00,01,10$ to three distinct basis vectors and
+$11$ to zero. Its kernel is a single product line, so it has universal
+exact intersection by the [nest criterion](peps-exact-gluing.md).
+To implement a rectangular deletion, copy the selected row and column
+bits into the auxiliary virtual legs of the two exterior tensors.
+A pair of matching projected vectors gives a matching pair for the
+stack, by copying the bits even on the free sides. Any joint lift on
+the stack restricts at the chosen bits to a joint lift on the original
+retained coordinates. Thus exact intersection for $M\otimes S$ implies
+item 6. In particular every nonrobust $M$ fails exact intersection
+after adding the **same** universally gluing layer $S$.
+
+**Arbitrary partners.** Write $N:I\otimes F\otimes J\to H_N$ and
+assume it has exact intersection for all exterior pairs. Fix any
+coupled right constraint $Z\subseteq R\otimes J\otimes F_R$.
+Compress just the first tensor. The effective constraint
+$$
+ Y=(\pi\otimes\operatorname{id})(E\otimes F\otimes Z)
+   \subseteq V\otimes F\otimes J\otimes F_R
+$$
+is invariant under $C$ acting on $V$, and also under all changes of
+$F$. By matrix units on $F$ it is a right constraint for $N$ with
+physical spectator $V\otimes F_R$. By the
+[one-sided intersection criterion](peps-exact-gluing.md) there is a
+projection $P$ onto $Y$ preserving the amplified kernel of $N$.
+
+Use an average from item 2 on the first layer and put
+$$
+ T=\sum_i(c_i\otimes I)P(d_i\otimes I).
+$$
+It still projects onto $Y$ because $Y$ is invariant and
+$\sum_i c_i d_i=I$. It still preserves the amplified kernel of $N$
+because the factors act on its spectator. Moreover every block of
+$T$ on $V$ belongs to $B$, so $T$ preserves the amplified kernel of
+$m$ as well. The sum of these two kernels is exactly the product
+kernel. To see the reverse inclusion, project the $L\otimes V$ tuples
+of a product-kernel element onto $\ker m$. Applying $N$ commutes with
+this projection and already gives tuples in $\ker m$. The difference
+therefore vanishes under $N$. Lift $T$ through the row quotient,
+using a section adapted to the right constraint. The one-sided
+criterion now gives exact intersection for every coupled left tensor.
+
+The conclusion for a merely exact partner is qualitative. For instance,
+stacking the scalar identity with $S$ gives $S$ again, which has exact
+intersection but no uniform strict bound. If the two exteriors were
+required to factor between layers, exact intersection on the stack
+would instead follow immediately from the two factor intersections.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -480,6 +540,16 @@ and the diagonal part of $C$ supplies the compatible sector algebra.
   of exterior spaces. Failure of the universal test does not prove
   gaplessness. A strict bound close to one also does not suffice for
   the [finite patch gap test](peps-open-patches.md).
+* [Buerschaper, Theorem 2](https://arxiv.org/abs/1307.7763) proves
+  intersection for compatible twisted-injective regions.
+  [Şahinoğlu et al., supplement pp. 6–7](https://arxiv.org/abs/1409.2150)
+  establish stability under spatial concatenation and intersection
+  for MPO-injective PEPS with the stated pulling-through and inverse
+  identities. Items 7 and 8 instead pair the virtual legs of two
+  independent separators. They quantify over all coupled exteriors,
+  which need not satisfy any symmetry or local inverse condition.
+  No assertion that all MPO-injective separators pass this stronger
+  test is needed.
 * [Gifford, Proposition 2.5.1 and the ensuing discussion](https://arxiv.org/abs/1311.3822)
   treats finite-dimensional reduction algebras, including their
   similarity to self-adjoint algebras by a change of inner product.
@@ -515,6 +585,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryMask](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryMask.lean) | `discrepancy_bound`, `gluesThrough_of_sequence`, `gluesThrough_of_bound` |
 | [BoundaryFlags](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFlags.lean) | `Reduction.exists_flag_test`, `Reduction.flag_test_iff`, `Common.failure` |
 | [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.binary_tests`, `Reduction.binary_iff`, `Reduction.single_scaling`, `robust_iff_binary` |
+| [BoundaryStack](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryStack.lean) | `triangle_gluesAll`, `gluesAll_stack`, `robust_iff_triangle`, `robust_iff_stable` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 
@@ -531,5 +602,5 @@ finite check, independent of the general proofs.
 python3 -S docs/new-results/check-peps-exact-gluing.py
 scripts/lake_build_locked.sh TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter \
     TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness \
-    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFlags
+    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryStack
 ```

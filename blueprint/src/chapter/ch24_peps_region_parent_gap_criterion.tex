@@ -1260,6 +1260,50 @@ images see \cite[Proposition~2.3]{Davidson2006Nest}.
     Apply Theorem~\ref{thm:peps_robust_witness}.
 \end{proof}
 
+\begin{theorem}[Tensor stability of exact gluing]%
+    \label{thm:peps_tensor_stable}
+    \lean{TNLean.PEPS.Overlap.Robust.lift_residual,
+        TNLean.PEPS.Overlap.Robust.HasAverage.split,
+        TNLean.PEPS.Overlap.Robust.Blocks.columns,
+        TNLean.PEPS.Overlap.Robust.gluesAll_stack,
+        TNLean.PEPS.Overlap.Robust.robust_iff_triangle,
+        TNLean.PEPS.Overlap.Robust.robust_iff_stable}
+    \leanok
+    \uses{thm:peps_triangle,thm:peps_robust_gluing,thm:peps_kernel_test}
+    The following conditions on a finite separator $M$ are equivalent.
+    \begin{enumerate}
+        \item Its defect is uniformly bounded strictly below one.
+        \item $M\otimes S$ glues exactly for all exteriors.
+        \item $M\otimes N$ glues exactly for all exteriors whenever
+            $N$ does, with arbitrary finite virtual legs.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_triangle,def:peps_robust_average,lem:peps_robust_realize,
+        thm:peps_kernel_test}
+    Theorem~\ref{thm:peps_triangle} gives the last two implications.
+    For the first write $M=m(I\otimes\pi)$ and let $N$ have legs
+    $I,F,J$. Compress only the first layer on the right. With physical
+    spectator $G$, the effective right constraint $Y$ lies in
+    $V\otimes F\otimes J\otimes G$ and is invariant under $C$ on $V$
+    and arbitrary endomorphisms of $F$. Thus it is a right constraint
+    for $N$ with spectator $V\otimes G$. Exact intersection yields a
+    projection $P$ onto $Y$ preserving the amplified kernel of $N$.
+    Replace it by $\sum_i c_i P d_i$ acting on $V$ via the average
+    for $M$. This still projects onto $Y$ and preserves that kernel.
+    Each of its blocks on $V$ belongs to $B$, so the projection also
+    preserves $\ker m$ at each coordinate.
+
+    The two separate kernels sum to the kernel of the product.
+    Indeed, project each $L\otimes V$ tuple of a joint kernel vector
+    onto $\ker m$. This commutes with applying $N$, whose output
+    already lies in $\ker m$ at every coordinate. The difference
+    therefore vanishes under $N$. Lifting the averaged projection
+    through the surjective row quotient gives the required splitting
+    upstairs. Apply Theorem~\ref{thm:peps_kernel_test}.
+\end{proof}
+
 \subsection{Interactions on a single virtual boundary}%
 \label{sec:peps_one_boundary_locality}
 

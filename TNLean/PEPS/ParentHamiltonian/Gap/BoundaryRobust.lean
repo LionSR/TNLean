@@ -133,7 +133,9 @@ lemma adapted_section :
     exact (a u).property
 
 include hp in
-private lemma lift_residual (T : End ℂ U)
+/-- Lift a prescribed residual across a quotient to a projection
+fixing the original constraint. -/
+lemma lift_residual (T : End ℂ U)
     (ht : ∀ x, x - T x ∈ Y.map p) (hz : ∀ x ∈ Y.map p, T x = 0) :
     ∃ P : End ℂ W, (∀ x, P x ∈ Y) ∧ (∀ x ∈ Y, P x = x) ∧
       ∀ x, p (x - P x) = T (p x) := by
