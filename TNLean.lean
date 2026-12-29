@@ -2137,6 +2137,7 @@ public import TNLean.MPS.RFP.ZCLCharacterization
 public import TNLean.MPS.Stacking.Packing
 public import TNLean.MPS.Stacking.PackingConverse
 public import TNLean.MPS.Stacking.PhysicalMap
+public import TNLean.MPS.Stacking.SectorStorage
 public import TNLean.MPS.Stacking.Sectors
 public import TNLean.MPS.Stacking.WordPairs
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
@@ -3859,5 +3860,9 @@ public import TNLean.Spectrum.Restriction.Basic
 public import TNLean.Spectrum.Restriction.CutRank
 public import TNLean.Spectrum.Restriction.DirectSum
 public import TNLean.Spectrum.Restriction.Wire
+public import TNLean.Spectrum.SectorStorage.Copies
+public import TNLean.Spectrum.SectorStorage.Observation
+public import TNLean.Spectrum.SectorStorage.Packing
+public import TNLean.Spectrum.SectorStorage.Prices
 public import TNLean.Tactic.Attr
 public import TNLean.Tactic.MatrixReciprocalSmul
