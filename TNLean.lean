@@ -3703,6 +3703,8 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.GraphSweeps
 public import TNLean.PEPS.ParentHamiltonian.Gap.IsometricNeighborhoodGap
 public import TNLean.PEPS.ParentHamiltonian.Gap.LocalExclusion
 public import TNLean.PEPS.ParentHamiltonian.Gap.RectangularSupports
+public import TNLean.PEPS.ParentHamiltonian.Gap.StarDeformation
+public import TNLean.PEPS.ParentHamiltonian.Gap.StarGap
 public import TNLean.PEPS.ParentHamiltonian.Gap.SweepMoments
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
 public import TNLean.PEPS.ParentHamiltonian.GibbsPurification

@@ -272,44 +272,125 @@
     topological order, at most $2^kK$ at each vertex. Apply the stability theorem.
 \end{proof}
 
-\begin{theorem}[Gap of PEPS close to an isometric one]\label{thm:peps_near_isometric_gap}
-    \lean{TNLean.PEPS.edgeTerms_gap_deform_of_commute,
-        TNLean.PEPS.isGapped_edgeParent_of_gram_near_one}
+\subsection{A gap from the stars of the graph}
+
+\begin{lemma}[Change of metric for a family of projections]\label{lem:peps_star_metric}
+    \lean{TNLean.PEPS.star_gap_of_commuting_ranges}
     \leanok
-    \uses{def:peps_isometric,def:peps_region_ground_space}
-    \cite[Section~IV.C.3]{Cirac2021Matrix}. Let every vertex of a finite graph without isolated
-    vertices have at most $\Delta$ neighbours. Let $A$ be a PEPS tensor with nonzero bond spaces, let
-    $0<q\le1$, and suppose that the maps $A_v$ from the bond spaces to the physical space satisfy
+    Let $P_1,\ldots,P_n$ and $Q_1,\ldots,Q_n$ be orthogonal projections
+    on two complex inner product spaces. Suppose the $Q_i$ commute, and a
+    linear map $U$ carries the range of each $P_i$ onto the range of $Q_i$.
+    If $q\|x\|^2\le\|Ux\|^2\le\|x\|^2$ with $q>0$ and $n\ge1$, then
     \begin{align*}
-        q\le A_v^\dagger A_v\le1\qquad\text{for every vertex }v.
+        \left\|\sum_i P_i x\right\|^2
+        \ge \frac{nq}{n-1+q}\sum_i\|P_i x\|^2 .
     \end{align*}
-    For every edge $e$ let $h_e$ be the projection with $\ker h_e=\mathcal G_{R_e}(A)$. Then
-    the kernel of $H=\sum_eh_e$ is spanned by the state of $A$, which is not zero, and every other
-    eigenvalue of $H$ is at least
+\end{lemma}
+
+\begin{proof}\leanok
+    Put $z=\sum_i P_i x$. Extract $Q_1Uz$ from $Uz$ and apply $1-Q_1$
+    to the remaining summands. Commutation preserves their ranges.
+    Continuing gives an orthogonal decomposition of $Uz$ into vectors
+    $Uy_i$ with $y_i\in\operatorname{ran}P_i$. Injectivity gives
+    $\sum_i y_i=z$. Moreover $\sum_i\langle y_i-P_i x,P_i x\rangle=0$
+    since each $P_i$ fixes $y_i-P_i x$ and the differences sum to zero.
+    Thus $\sum_i\|P_i x\|^2\le\sum_i\|y_i\|^2$. Now
     \begin{align*}
-        q^2-(\Delta-1)(1-q).
+        q\left(n\sum_i\|y_i\|^2-\|z\|^2\right)
+        &=\frac q2\sum_{i,j}\|y_i-y_j\|^2\\
+        &\le\frac12\sum_{i,j}\|Uy_i-Uy_j\|^2
+        =(n-1)\|Uz\|^2\le(n-1)\|z\|^2 .
     \end{align*}
-    For $\Delta=4$ this is positive if $q\ge0.8$, that is, if all singular values of the $A_v$
-    are at least $0.9$. The bound does not depend on the size or the growth of the graph, nor on the
-    dimensions.
+    Rearranging proves the bound.
+\end{proof}
+
+\begin{lemma}[From stars to the full sum]\label{lem:peps_star_cover}
+    \lean{TNLean.PEPS.gap_of_star_gaps}
+    \leanok
+    Let $P_i$ be orthogonal projections indexed by a finite family of sets
+    $D_i$ in a finite vertex set, with $|D_i\cap D_j|\le 1$ for $i\ne j$.
+    Suppose projections on disjoint sets commute. Put $H=\sum_i P_i$ and
+    $H_v=\sum_{i:v\in D_i}P_i$. If $H_v^2\ge g_v H_v$ at every vertex
+    and $\gamma\le 1-\sum_{v\in D_i}(1-g_v)$ for each $i$, then
+    $H^2\ge\gamma H$.
+\end{lemma}
+
+\begin{proof}\leanok
+    In $\sum_v H_v^2$ a pair of distinct intersecting sets occurs once.
+    Disjoint pairs contribute positive products to $H^2$, so
+    \begin{align*}
+        \sum_i\left(\sum_{v\in D_i}g_v\right)P_i
+        \le\sum_v H_v^2\le H^2+\sum_i(|D_i|-1)P_i .
+    \end{align*}
+    The diagonal correction gives the claimed inequality.
+\end{proof}
+
+\begin{theorem}[Local filters of commuting constraints]\label{thm:peps_star_filters}
+    \lean{TNLean.PEPS.forall_hasEigenvalue_sum_of_local_filters,
+        TNLean.PEPS.edgeTerms_gap_deform_of_commute}
+    \leanok
+    \uses{lem:peps_star_cover}
+    In a finite spin system let the supports $D_i$ meet pairwise in at
+    most one site, and let commuting Hermitian operators $K_i$ be supported
+    on $D_i$. For Hermitian site operators $T_v$ with
+    $I\le T_v^2\le q_v^{-1}I$, $0<q_v\le1$, write
+    $T_D=\bigotimes_{v\in D}T_v$. Let $h_i\ge0$ on $D_i$ have the kernel
+    of $T_{D_i}K_iT_{D_i}$ and satisfy $h_i^2\ge c h_i$ with $c>0$.
+    For a vertex in $n_v\ge1$ supports put
+    \begin{align*}
+        g_v=\frac{n_v q_v}{n_v-1+q_v}.
+    \end{align*}
+    If $\gamma\le 1-\sum_{v\in D_i}(1-g_v)$ for each $i$, all nonzero
+    eigenvalues of $\sum_i h_i$ are at least $c\gamma$.
+    In particular, one may take $c=1$ for $h_i=T_{D_i}K_iT_{D_i}$
+    when the $K_i$ are orthogonal projections.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:peps_isometric_local_order,lem:peps_anticommutator_deformation,
-        lem:peps_anticommutator_gap,thm:peps_deformed_region_interaction}
-    The polar decomposition gives $A_v=R_vW_v$ with an isometry $W_v$ and $\sqrt q\le R_v\le1$. The
-    projections $k_e$ for the isometric PEPS with the tensors $W_v$ commute. On $e=\{u,v\}$ let
-    \begin{tnmath}
-        \[ h'_e = \tn{ R_u^{-1} & R_v^{-1} \\ k_e & \\ R_u^{-1} & R_v^{-1} }\,. \]
-    \end{tnmath}
-    Then $\ker h'_e=\ker h_e$ and $h'_e\le q^{-2}$, so $h'_e\le q^{-2}h_e$. Two different edges have at most
-    one common vertex. If they have one, Lemma~\ref{lem:peps_anticommutator_deformation} with $c=0$, $a=b=1$
-    and $\mu=q^{-1}$ gives
+    \uses{lem:peps_star_metric,lem:peps_star_cover,lem:peps_anticommutator_gap}
+    In the star at $v$ the operators
+    $B_i=T_{D_i\setminus\{v\}}K_i T_{D_i\setminus\{v\}}$ commute.
+    Indeed, each filter outside $v$ is disjoint from all the other terms in
+    this star. The inverse $T_v^{-1}$ maps the range of $h_i$ onto the
+    range of $B_i$. Their range projections therefore satisfy
+    Lemma~\ref{lem:peps_star_metric}. Apply Lemma~\ref{lem:peps_star_cover}
+    to the range projections of the $h_i$. Their sum has the same kernel
+    as $\sum_i h_i$, and $h_i$ dominates $c$ times its range projection.
+    For the last assertion use $K_i T_{D_i}^2 K_i\ge K_i^2=K_i$.
+\end{proof}
+
+\begin{theorem}[Gap of PEPS close to an isometric one]\label{thm:peps_near_isometric_gap}
+    \lean{TNLean.PEPS.isGapped_edgeParent_of_local_gram,
+        TNLean.PEPS.isGapped_edgeParent_of_gram_near_one}
+    \leanok
+    \uses{def:peps_isometric,def:peps_region_ground_space,thm:peps_star_filters}
+    On a finite simple graph without isolated vertices let $A$ be a PEPS
+    with nonzero bond spaces and $q_v I\le A_v^\dagger A_v\le I$,
+    $0<q_v\le1$. Let the positive terms $h_e$ satisfy
+    $\ker h_e=\mathcal G_{R_e}(A)$ and $h_e^2\ge c h_e$ with $c>0$.
+    Then $\ker\sum_e h_e=\spn\{\Psi(A)\}$ is one-dimensional.
+    Every other eigenvalue is at least $c\gamma$ whenever
+    $\gamma+1\le g_u+g_v$ on every edge $\{u,v\}$, with $n_v$ the degree
+    in Theorem~\ref{thm:peps_star_filters}.
+
+    For orthogonal projections and $q_v=q$ the lower bound is $2q-1$
+    without any degree bound. For degrees at most $\Delta\ge1$ it improves to
     \begin{align*}
-        h'_eh'_f+h'_fh'_e\ge-\tfrac12q^{-1}(q^{-1}-1)(h'_e+h'_f).
+        \frac{2\Delta q}{\Delta-1+q}-1 .
     \end{align*}
-    Otherwise they commute. An edge meets at most $2(\Delta-1)$ others, so by
-    Lemma~\ref{lem:peps_anticommutator_gap} every nonzero eigenvalue of $\sum_eh'_e\le q^{-2}H$ is at least
-    $1-(\Delta-1)q^{-1}(q^{-1}-1)$. The two sums have the same kernel, so $q^2$ times this number is the bound,
-    and the kernel is spanned by the state of $A$ because $A$ is injective.
+    At $\Delta=4$ this is positive for $q>3/7$.
+    Compare \cite[Section~IV.C.3]{Cirac2021Matrix} and the pairwise
+    estimate for plaquettes in \cite[Appendix~E]{Schuch2011Phases}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_isometric_local_order,thm:peps_star_filters,
+        thm:peps_deformed_region_interaction,cor:peps_injective_nearest_neighbor_parent_kernel}
+    The polar decomposition gives $A_v=R_v W_v$ with $W_v$ an isometry
+    and $\sqrt{q_v}I\le R_v\le I$, taking $R_v=I$ off the image.
+    The edge projections $K_e$ of the isometric PEPS commute.
+    For $T_v=R_v^{-1}$ the kernel of $T_e K_e T_e$ is exactly
+    $\mathcal G_{R_e}(A)$. Apply Theorem~\ref{thm:peps_star_filters}
+    and use injectivity for uniqueness. Finally $nq/(n-1+q)$ decreases
+    with $n$ and is bounded below by $q$.
 \end{proof}
