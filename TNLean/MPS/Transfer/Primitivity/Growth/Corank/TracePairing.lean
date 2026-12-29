@@ -62,7 +62,8 @@ private theorem tracePair_injective : Function.Injective (tracePair (F := F) (V 
     LinearMap.ext fun _ ↦ map_smul X _ _, trace_smulRight, hf] at he
   exact one_ne_zero he
 
-private theorem finrank_add_le_of_trace_mul_eq_zero
+/-- Subspaces orthogonal for the trace form have complementary dimension bounds. -/
+theorem finrank_add_le_of_trace_mul_eq_zero
     (h : ∀ A ∈ S, ∀ B ∈ T, trace F V (A * B) = 0) :
     finrank F S + finrank F T ≤ finrank F (End F V) := by
   have hl : range (tracePair.comp S.subtype) ≤ T.dualAnnihilator := by
@@ -74,7 +75,8 @@ private theorem finrank_add_le_of_trace_mul_eq_zero
   rw [← Subspace.finrank_add_finrank_dualAnnihilator_eq T, add_comm (finrank F S)]
   exact Nat.add_le_add_left hh _
 
-private theorem finrank_comap (L : End F (End F V)) (U : Submodule F (End F V)) :
+/-- Dimension of an inverse image in the space of endomorphisms. -/
+theorem finrank_comap (L : End F (End F V)) (U : Submodule F (End F V)) :
     finrank F (U.comap L) =
       finrank F ↥(U ⊓ range L : Submodule F (End F V)) + finrank F (ker L) := by
   have hk : ker L ≤ U.comap L := by
