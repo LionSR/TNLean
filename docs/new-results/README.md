@@ -50,6 +50,17 @@ statements and an [independent numerical check](check-peripheral-refinement.py).
 The unrestricted converse of [Theorem 4.1](../paper-gaps/dccsp17_root_kraus_rank_thm41.tex)
 remains open.
 
+## The parent gap of well-conditioned PEPS
+
+[The gap from stars of the graph](peps-star-gap.md) gives a lower bound
+$2q-1$ for edge projections on arbitrary finite graphs without isolated
+vertices when $qI\le A_v^\dagger A_v\le I$. At degree at most $\Delta$ the
+bound improves to $2\Delta q/(\Delta-1+q)-1$. For the square lattice this
+reduces the sufficient singular-value ratio from about $0.890$ to $0.655$.
+The proof treats positive terms, nonuniform tensors and more general
+supports meeting pairwise at most once. The note gives a family of stars
+approaching equality and an [independent check](check-peps-star-gap.py).
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)
