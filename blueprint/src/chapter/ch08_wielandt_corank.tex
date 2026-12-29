@@ -1,0 +1,269 @@
+\subsection{Sharp thresholds at the extreme singular ranks}
+\label{sec:growth_corank}
+
+Keep $K=D(D-1)+1$ and $S^N=E$ with $N>0$. We work over an
+algebraically closed field of characteristic zero unless otherwise
+specified. We close the one-step gap in Theorem~\ref{thm:growth_nullity}
+by studying the consequences of $S^K\ne E$ at \emph{short} lengths.
+
+\begin{lemma}[The relative spectrum]
+    \label{lem:growth_relative_spectrum}
+    \lean{MPSTensor.WordGrowth.exists_independent_letter,
+        MPSTensor.WordGrowth.exists_nonzero_singular,
+        MPSTensor.WordGrowth.exists_relative_eigenvalue, MPSTensor.WordGrowth.full_of_trace,
+        MPSTensor.WordGrowth.nilpotent_of_failure, MPSTensor.WordGrowth.trace_zero_of_failure,
+        MPSTensor.WordGrowth.zero_of_relative_defect,
+        MPSTensor.WordGrowth.finrank_relative_ker_le}
+    \leanok
+    Suppose $S^k\ne E$ for some $k\ge K$. Then every element of $S$
+    has zero trace, every singular element is nilpotent and there is
+    a nonzero singular element. For every unit $B\in S$ and
+    $0\ne X\in S$, the relative operator $R=B^{-1}X$ satisfies
+    \begin{align*}
+        \ker R\cap\operatorname{im}R&=0,&
+        0<\dim\ker(X-\mu B)&\le \operatorname{rank}X
+    \end{align*}
+    for some nonzero $\mu$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:wielandt_by_rank,thm:growth_redundant,thm:growth_rank_cap,
+        lem:growth_intermediate}
+    A non-nilpotent singular element or a space without units already
+    suffices for full span. A line $U$ in the indicated intersection
+    would satisfy $U\subseteq\ker X$, $BU\subseteq\operatorname{im}X$,
+    again giving full span. Restrict $R$ to its nonzero image and
+    take an eigenvalue $\mu$. The restriction is injective, so
+    $\mu\ne0$. The map $B$ embeds the eigenspace into
+    $\operatorname{im}X$.
+
+    Strict growth from length zero gives a letter independent of $B$.
+    Subtract a relative eigenvalue times $B$ from it to obtain a
+    nonzero singular $X$. Apply the same argument to $X$. Both
+    $X$ and $X-\mu B$ are nilpotent, so $\operatorname{tr}B=0$.
+\end{proof}
+
+\begin{lemma}[Complementary lengths]
+    \label{lem:growth_pair}
+    \lean{MPSTensor.WordGrowth.Corank.commutator_add_shiftDim_le,
+        MPSTensor.WordGrowth.Corank.small_commutators,
+        MPSTensor.WordGrowth.Corank.small_commutators_of_trace}
+    \leanok
+    \uses{def:growth_shifts}
+    Whenever $\operatorname{tr}(S^{j+n})=0$, for every $B\in E$,
+    \begin{align*}
+        \dim[B,S^j]+r_{B,B}(n)&\le\dim[B,E].
+    \end{align*}
+    In particular if $X\in S$ has corank one and $S^K\ne E$,
+    then $\dim[X,S^j]\le j$ for every $j$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_centralizer,lem:growth_shift_count,lem:growth_rank_pencil,
+        thm:growth_normalized_power,lem:growth_simple,thm:growth_nullity,
+        lem:growth_relative_spectrum}
+    Write $L=[B,\cdot]$. The nondegenerate trace pairing makes
+    $L(S^j)$ orthogonal to $L^{-1}(S^n)$ by cyclicity. The latter
+    has dimension $r_{B,B}(n)+\dim\ker L$, giving the inequality.
+
+    In the corank-one case $S^K$ is traceless by
+    Theorem~\ref{thm:growth_nullity}. For each $0<i<K$ some unit
+    separates the shifts at $i$. Otherwise $S^i$ would be normalized
+    with full Lie normalizer, hence $S^{i+1}=E$ by the same argument.
+    For $j<K$ choose a common separating unit $B$ with
+    $\dim[B,S^j]\ge\dim[X,S^j]$ by avoiding finitely many parameters on
+    a pencil. Now $r_{B,B}(K-j)\ge K-j-1$, while $\dim[B,E]\le K-1$.
+    For $j\ge K$ the ambient commutator bound alone suffices.
+\end{proof}
+
+\begin{definition}[Closed chain]
+    \label{def:growth_chain}
+    \lean{MPSTensor.WordGrowth.Corank.Chain, MPSTensor.WordGrowth.Corank.Chain.e,
+        MPSTensor.WordGrowth.Corank.Chain.p, MPSTensor.WordGrowth.Corank.Chain.singleWord,
+        MPSTensor.WordGrowth.Corank.Chain.w}
+    \leanok
+    For $D\ge3$ consider $X,Y\in S$ and a basis $e_0,\ldots,e_{D-1}$
+    with dual coordinates $p_i$. Put $u=e_{D-1}$, $\phi=p_0$,
+    $w=Ye_{D-2}$ and extend the basis vectors by zero above $D-1$.
+    We require
+    \begin{align*}
+        Xe_i&=e_{i+1},& Yu&=e_0,&
+        \operatorname{tr}Y&=0,& \dim[X,S^j]&\le j
+    \end{align*}
+    for all $i,j$. Write $U_{j,i}=X^iYX^{j-1-i}$ for $0\le i<j$.
+\end{definition}
+
+\begin{lemma}[One occurrence of the closing letter]
+    \label{lem:growth_placement}
+    \lean{MPSTensor.WordGrowth.Corank.Chain.coord, MPSTensor.WordGrowth.Corank.Chain.ext_maps,
+        MPSTensor.WordGrowth.Corank.Chain.reset, MPSTensor.WordGrowth.Corank.Chain.shift,
+        MPSTensor.WordGrowth.Corank.Chain.step, MPSTensor.WordGrowth.Corank.Chain.vanish,
+        MPSTensor.WordGrowth.Corank.exists_chain, MPSTensor.WordGrowth.Corank.Chain.decompose,
+        MPSTensor.WordGrowth.Corank.Chain.e_ne_zero, MPSTensor.WordGrowth.Corank.Chain.endpoints,
+        MPSTensor.WordGrowth.Corank.Chain.first_shift,
+        MPSTensor.WordGrowth.Corank.Chain.independent_commutators,
+        MPSTensor.WordGrowth.Corank.Chain.last_power,
+        MPSTensor.WordGrowth.Corank.Chain.shift_last,
+        MPSTensor.WordGrowth.Corank.Chain.singleWord_mem,
+        MPSTensor.WordGrowth.Corank.Chain.word_endpoints,
+        MPSTensor.WordGrowth.Corank.Chain.no_short_return}
+    \leanok
+    \uses{def:growth_chain}
+    Under the corank-one failure hypothesis of Lemma~\ref{lem:growth_pair}
+    with $D\ge3$, there is a closed chain. In any such chain and for
+    $1\le j<D$, the $[X,U_{j,i}]$ form a basis of $[X,S^j]$.
+    For $A\in S^j$ there exist $a,b,d\in F$ with
+    \begin{align*}
+        Au &= bu+ae_{j-1},& \phi A &= b\phi+d\phi YX^{j-1}.
+    \end{align*}
+    Hence $\phi Au=0$ for $2\le j<D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_relative_spectrum,lem:growth_pair}
+    For any unit $B\in S$, take $e_0$ to be the image under $B$ of
+    a generator of $\ker X$. It lies outside $\operatorname{im}X$.
+    Since $X$ is nilpotent, iterating $V=Fe_0+XV$ produces the
+    required basis $e_i=X^ie_0$. Rescale $B$ to close the chain.
+
+    Evaluate a dependence at $e_{D-j+i}$ for the largest index $i$
+    with nonzero coefficient. The earlier terms vanish and the $i$th
+    commutator gives $e_{i+1}\ne0$. The dimension bound now gives
+    spanning. Thus $A$ is a combination of these placements plus an
+    $H$ commuting with $X$. Commutation with
+    $X^{D-1}=u\otimes\phi$ gives $Hu=bu$, $\phi H=b\phi$.
+    Only the extreme placements contribute to the stated column and row.
+\end{proof}
+
+\begin{lemma}[Reduction to a plane]
+    \label{lem:growth_plane}
+    \lean{MPSTensor.WordGrowth.Corank.Chain.commutator_last,
+        MPSTensor.WordGrowth.Corank.Chain.kernel, MPSTensor.WordGrowth.Corank.Chain.plane,
+        MPSTensor.WordGrowth.Corank.Chain.proportional,
+        MPSTensor.WordGrowth.Corank.Chain.zero_of_commutator}
+    \leanok
+    \uses{def:growth_chain}
+    Any closed chain has $S=FX+FY$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_placement}
+    By the length-one statement it suffices to consider $H\in S$
+    commuting with $X$. With $C=[X,Y]$, the length-two statement
+    applied to $YH$ gives $CH=aCX+bXC$. Since $Cu=e_1$ and
+    $Hu\in Fu$, evaluation on $u$ gives $b=0$. The image of $H-aX$
+    is $X$-invariant and killed by $C$. Every nonzero $X$-invariant
+    subspace contains $u$ by nilpotence, so this image vanishes.
+\end{proof}
+
+\begin{lemma}[The penultimate column]
+    \label{lem:growth_penultimate}
+    \lean{MPSTensor.WordGrowth.Corank.Chain.column_pair,
+        MPSTensor.WordGrowth.Corank.Chain.column_step,
+        MPSTensor.WordGrowth.Corank.Chain.first_close_zero,
+        MPSTensor.WordGrowth.Corank.Chain.row_recursion,
+        MPSTensor.WordGrowth.Corank.Chain.two_letters,
+        MPSTensor.WordGrowth.Corank.Chain.closing_row,
+        MPSTensor.WordGrowth.Corank.Chain.coord_shift,
+        MPSTensor.WordGrowth.Corank.Chain.ext_coords,
+        MPSTensor.WordGrowth.Corank.Chain.interior_zero,
+        MPSTensor.WordGrowth.Corank.Chain.interior_zero_of_first,
+        MPSTensor.WordGrowth.Corank.Chain.penultimate,
+        MPSTensor.WordGrowth.Corank.Chain.recurrence,
+        MPSTensor.WordGrowth.Corank.Chain.terminal_zero}
+    \leanok
+    \uses{def:growth_chain}
+    For $i+2<D$ we have $Ye_i\in Fu+Fe_{i+1}$, with the $Fu$ term
+    absent for $i+3<D$. If $w_j=p_jw$ and $\gamma=w_0$, then
+    \begin{align*}
+        \phi Y&=p_{D-1}+\gamma p_{D-2},&
+        w&=\gamma e_0+w_1e_1+w_{D-1}u,&
+        \gamma w_1&=0 .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_placement}
+    Apply the endpoint formula to $YX^iY$, and the no-return assertion
+    to $Y^2X^iY$ when its length is below $D$. This gives the first
+    statement and the formula for $\phi Y$. All diagonal entries of
+    $Y$ except possibly $w_{D-2}$ vanish, so $w_{D-2}=0$ by the trace.
+    Apply the row formula for $YX^iY$ to $e_{D-2}$ with $i=D-1-j$.
+    For $2\le j\le D-2$ it gives
+    \begin{align*}
+        0&=\phi YX^iw=w_j+\gamma w_{j-1}.
+    \end{align*}
+    For $\gamma\ne0$ reason backwards from the terminal zero.
+    For $\gamma=0$ the recurrence immediately gives the result.
+\end{proof}
+
+\begin{lemma}[Filling the missing length]
+    \label{lem:growth_shortcuts}
+    \lean{MPSTensor.WordGrowth.Corank.Chain.after_shift,
+        MPSTensor.WordGrowth.Corank.Chain.first_zero,
+        MPSTensor.WordGrowth.Corank.Chain.last_pair, MPSTensor.WordGrowth.Corank.Chain.no_return,
+        MPSTensor.WordGrowth.Corank.Chain.second_zero_of_odd,
+        MPSTensor.WordGrowth.Corank.Chain.weighted_step}
+    \leanok
+    \uses{def:growth_chain}
+    If $\operatorname{tr}(S^K)=0$ in a closed chain, then $\gamma=0$,
+    $Ye_i\in Fe_{i+1}$ for all $i+2<D$, and $w_1=0$ for odd $D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_penultimate,lem:growth_placement}
+    The word $P=YX^{D-1}=e_0\otimes\phi$ is idempotent. Thus
+    $\phi A e_0=\operatorname{tr}(AP^m)=0$ for $A\in S^r$ and
+    $K=r+mD$, $m\ge1$. If $\gamma\ne0$, $Z=YX^{D-2}$ sends
+    $e_0$ to $\gamma e_0+w_{D-1}u$ and kills $u$. But
+    $\phi Z^{D-1}e_0=\gamma^{D-1}\ne0$ and $(D-1)^2+D=K$.
+
+    If $D=2b+1>3$, take $Z=YX^{D-3}$. Now $Ze_1=w_1e_1+w_{D-1}u$
+    and $Zu=0$. The return $A=YX^{D-2}Z^bX$ gives $\phi A e_0=w_1^b$,
+    with $D+b(D-2)+bD=K$. For $D=3$ use $w_1=w_{D-2}=0$.
+
+    Finally, for $D>3$ the row formula for $Y^2$ on $e_{D-3}$ gives
+    $\phi Y^2e_{D-3}=0$ since $\gamma=0$. This removes the coefficient
+    of $u$ in $Ye_{D-3}$. For $D=3$ write $Ye_0=bu+ae_1$. Then
+    $Y^2e_0=be_0+aw_{D-1}u$, so $\phi Y^4e_0=b^2=0$ by $4+3=K$.
+\end{proof}
+
+\begin{theorem}[The companion bound for rank or corank one]
+    \label{thm:growth_sharp_corank}
+    \lean{MPSTensor.WordGrowth.Corank.Chain.advance, MPSTensor.WordGrowth.Corank.Chain.degree,
+        MPSTensor.WordGrowth.Corank.Chain.not_full, MPSTensor.WordGrowth.full_of_corank_one,
+        MPSTensor.WordGrowth.full_of_le_three, MPSTensor.WordGrowth.full_of_rank_one}
+    \leanok
+    If $S$ contains a rank-one or corank-one letter, then $S^k=E$
+    for every $k\ge K$. This holds unconditionally for $2\le D\le3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_relative_spectrum,lem:growth_placement,lem:growth_plane,
+        lem:growth_shortcuts,thm:growth_nullity,thm:projected_wielandt}
+    At $D=2$ use $D^2-1=K$. For corank one in larger dimensions,
+    failure gives a closed chain with $\operatorname{tr}(S^K)=0$.
+    Give $e_i$ degree $i$ modulo $D$ in odd dimension and modulo two
+    in even dimension. Both letters increase the degree by one,
+    including the possible step $e_{D-2}\mapsto w_1e_1+w_{D-1}u$
+    in even dimension. By the plane reduction, every element of
+    $S^n$ has degree $n$. No such space can send $e_0$ onto all of $V$.
+
+    For rank one, Lemma~\ref{lem:growth_relative_spectrum} gives a
+    corank-one combination under failure. In dimension three any
+    nonzero singular combination falls under one of the two cases.
+\end{proof}
+
+\begin{corollary}[Qutrit maxima]
+    \label{cor:growth_qutrit}
+    \lean{MPSTensor.indices_le_companion_of_letter, MPSTensor.indices_le_companion_of_trace,
+        MPSTensor.indices_le_of_corank_one, MPSTensor.indices_le_of_rank_one,
+        MPSTensor.indices_le_seven, MPSTensor.isGreatest_iIndex_three,
+        MPSTensor.isGreatest_positivityImprovingIndex_three}
+    \leanok
+    For a normal complex tensor, $q\le\iota\le D(D-1)+1$ if a
+    one-letter combination has rank one, corank one or nonzero trace.
+    In dimension three the maxima of the injectivity index among normal
+    tensors and of the primitivity index among primitive channels both
+    equal seven.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:growth_sharp_corank,lem:growth_relative_spectrum,
+        lem:companion_indices,thm:companion_indices}
+    Apply the word-space bounds to the one-letter span. At $D=1$
+    use the first positive length. For $D=3$ the trace-preserving
+    companion family realizes equality in both bounds.
+\end{proof}

@@ -10,16 +10,18 @@ public import TNLean.MPS.Transfer.Primitivity.IndexGauge
 public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Primitivity.QubitBound
+import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Channel
 import TNLean.MPS.Transfer.Primitivity.Equivalence
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
-# Trace-preserving examples and the exact qubit maxima
+# Trace-preserving examples and the exact qubit and qutrit maxima
 
 Project results for the questions of Cirac, Garre-Rubio and Pérez-García,
 arXiv:1903.09439, `FinalversionOP.tex`, lines 925–929 and 944–948. The same
-binary, trace-preserving family attains `q = i = D(D-1)+1`. In dimension
-two these are the largest possible positive indices, both equal to three.
+binary, trace-preserving family attains `q = i = D(D-1)+1`. In dimensions
+two and three these are the largest possible positive indices, equal to
+three and seven respectively.
 
 The bound `2(D-1)²` quoted at line 929 has an additional Schwarz hypothesis
 in the cited arXiv:1807.06872, `wielandt-revised-sept20.tex`, lines 469–472.
@@ -54,23 +56,25 @@ theorem exists_isTP_indices_eq {D : ℕ} (hD : 2 ≤ D) :
 
 end CompanionWielandt
 
-/-- The worst positive injectivity index of a normal bond-two MPS is three.
-The upper bound holds for arbitrary alphabets. -/
-theorem isGreatest_iIndex_two :
-    IsGreatest {n | ∃ d, ∃ A : MPSTensor d 2, Kraus.IsNormal A ∧ iIndex A = n} 3 := by
-  refine ⟨⟨2, CompanionWielandt.tensor 2, CompanionWielandt.isNormal le_rfl,
-    (CompanionWielandt.indices_eq le_rfl).2⟩, ?_⟩
+private theorem greatest_i_of_upper {D : ℕ} (hD : 2 ≤ D)
+    (hu : ∀ d, ∀ A : MPSTensor d D, Kraus.IsNormal A → iIndex A ≤ D * (D - 1) + 1) :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d D, Kraus.IsNormal A ∧ iIndex A = n}
+      (D * (D - 1) + 1) := by
+  let : NeZero D := ⟨by omega⟩
+  refine ⟨⟨2, CompanionWielandt.tensor D, CompanionWielandt.isNormal hD,
+    (CompanionWielandt.indices_eq hD).2⟩, ?_⟩
   rintro _ ⟨d, A, hn, rfl⟩
-  exact iIndex_le_three_of_isNormal_two A hn
+  exact hu d A hn
 
-/-- The worst primitivity index among all primitive qubit channels is three.
-Primitivity is stated directly as positivity improvement of a positive power. -/
-theorem isGreatest_positivityImprovingIndex_two :
-    IsGreatest {n | ∃ d, ∃ A : MPSTensor d 2, Kraus.IsTP A ∧
+private theorem greatest_q_of_upper {D : ℕ} (hD : 2 ≤ D)
+    (hu : ∀ d, ∀ A : MPSTensor d D, Kraus.IsNormal A → qIndex A ≤ D * (D - 1) + 1) :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d D, Kraus.IsTP A ∧
       (∃ m : ℕ, 0 < m ∧ IsPositivityImproving (Kraus.mapLM A ^ m)) ∧
-      positivityImprovingIndex (Kraus.mapLM A) = n} 3 := by
+      positivityImprovingIndex (Kraus.mapLM A) = n} (D * (D - 1) + 1) := by
+  let : NeZero D := ⟨by omega⟩
+  let : Nontrivial (Fin D) := Fin.nontrivial_iff_two_le.mpr hD
   constructor
-  · obtain ⟨A, htp, ha, he, _⟩ := CompanionWielandt.exists_isTP_indices_eq le_rfl
+  · obtain ⟨A, htp, ha, he, _⟩ := CompanionWielandt.exists_isTP_indices_eq hD
     obtain ⟨m, hm, hv⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A ha
     exact ⟨2, A, htp, ⟨m, hm,
       (Kraus.isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan A m).mpr hv⟩, he⟩
@@ -79,6 +83,34 @@ theorem isGreatest_positivityImprovingIndex_two :
     have ha : Kraus.IsNormal A := hab.mp
       ⟨m, hm, (Kraus.isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan A m).mp hv⟩
     rw [positivityImprovingIndex_eq_qIndex]
-    exact (qIndex_le_iIndex A ha).trans (iIndex_le_three_of_isNormal_two A ha)
+    exact hu d A ha
+
+/-- The worst positive injectivity index of a normal bond-two MPS is three.
+The upper bound holds for arbitrary alphabets. -/
+theorem isGreatest_iIndex_two :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d 2, Kraus.IsNormal A ∧ iIndex A = n} 3 :=
+  greatest_i_of_upper (D := 2) le_rfl fun _ ↦ iIndex_le_three_of_isNormal_two
+
+/-- The worst primitivity index among all primitive qubit channels is three.
+Primitivity is stated directly as positivity improvement of a positive power. -/
+theorem isGreatest_positivityImprovingIndex_two :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d 2, Kraus.IsTP A ∧
+      (∃ m : ℕ, 0 < m ∧ IsPositivityImproving (Kraus.mapLM A ^ m)) ∧
+      positivityImprovingIndex (Kraus.mapLM A) = n} 3 :=
+  greatest_q_of_upper (D := 2) le_rfl fun _ A ha ↦
+    (qIndex_le_iIndex A ha).trans (iIndex_le_three_of_isNormal_two A ha)
+
+/-- The largest positive injectivity index of a normal bond-three MPS is seven. -/
+theorem isGreatest_iIndex_three :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d 3, Kraus.IsNormal A ∧ iIndex A = n} 7 :=
+  greatest_i_of_upper (D := 3) (by decide) fun _ _ ha ↦ (indices_le_seven ha).2
+
+/-- The largest primitivity index of a primitive qutrit channel is seven. -/
+theorem isGreatest_positivityImprovingIndex_three :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d 3, Kraus.IsTP A ∧
+      (∃ m : ℕ, 0 < m ∧ IsPositivityImproving (Kraus.mapLM A ^ m)) ∧
+      positivityImprovingIndex (Kraus.mapLM A) = n} 7 :=
+  greatest_q_of_upper (D := 3) (by decide) fun _ _ ha ↦
+    (indices_le_seven ha).1.trans (indices_le_seven ha).2
 
 end MPSTensor
