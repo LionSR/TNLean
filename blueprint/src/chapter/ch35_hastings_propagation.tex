@@ -1,0 +1,241 @@
+\section{Propagation controlled by the strength across a cut}
+\label{sec:chain_cut_propagation}
+
+We give quantitative estimates for the finite-range extension of
+\cite[lines 88--112]{Hastings2007AreaLaw}. These are project results.
+A range-$R$ support is a nonempty subset of $[0,L)$ of diameter at most $R$.
+Sites and interval endpoints are integers. A cut $j$ separates $[0,j)$ and
+$[j,L)$. Write $\mathcal C_j$ for the supports meeting both sides.
+
+\begin{lemma}[Counting from one endpoint]
+    \label{lem:chain_one_endpoint}
+    \lean{ManyBody.ChainSupport.start, ManyBody.ChainSupport.tailWindow,
+        ManyBody.card_interval_eq, ManyBody.ChainSupport.card_tailWindow,
+        ManyBody.ChainSupport.start_le_and_le_add, ManyBody.ChainSupport.card_start_filter,
+        ManyBody.ChainSupport.endpoint, ManyBody.ChainSupport.endpoint_mem,
+        ManyBody.ChainSupport.card_endpoint_le}
+    \leanok
+    Put $r_a=\min(R,L-a-1)$ for $0\le a<L$.
+    There are exactly $2^{r_a}$ supports with minimum $a$, obtained by adjoining
+    $a$ to a subset of $[a+1,a+r_a+1)$. Restricting to supports with any property
+    amounts to testing this property after adjoining $a$. At most $2^R$ supports
+    have a specified minimum or a specified maximum.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The diameter condition gives the stated interval, whose size follows from
+    $|[a,b)\cap[0,L)|=\max(0,\min(L,b)-a)$. Removing the minimum inverts
+    adjoining it. Removing a fixed maximum leaves a subset of the preceding
+    $R$ sites.
+\end{proof}
+
+\begin{theorem}[Exact site and bond counts]
+    \label{thm:chain_site_bond_counts}
+    \lean{ManyBody.ChainSupport.card_crossing_eq,
+        ManyBody.ChainSupport.card_crossing_eq_of_interior,
+        ManyBody.ChainSupport.card_crossing_le, ManyBody.ChainSupport.card_incident_eq,
+        ManyBody.ChainSupport.card_incident_eq_of_interior,
+        ManyBody.ChainSupport.card_incident_le, ManyBody.ChainSupport.crossing,
+        ManyBody.ChainSupport.mem_crossing, ManyBody.chainCutCount, ManyBody.chainCutCount_add,
+        ManyBody.chainCutCount_one, ManyBody.chainCutCount_pos, ManyBody.chainCutCount_zero,
+        ManyBody.chainSiteCount, ManyBody.chainSiteCount_pos}
+    \leanok
+    For $x\in[0,L)$ and $0\le j\le L$ the two counts are
+    \begin{align*}
+        \#\{X\mid x\in X\}
+          &=2^{r_x}+\sum_{a=\max(0,x-R)}^{x-1}2^{r_a-1}
+            \ \le\ S_R=2^R+R2^{R-1},\\
+        |\mathcal C_j|
+          &=\sum_{i=0}^{\min(R,j)-1}\bigl(2^{\min(R,L-j+i)}-2^i\bigr)
+            \ \le\ B_R=\sum_{i=0}^{R-1}(2^R-2^i).
+    \end{align*}
+    Equality holds in the first bound for $R\le x<L-R$ and in the second for
+    $R\le j\le L-R$. In particular $B_R+2^R=R2^R+1$, $B_0=0$, $B_1=1$
+    and $B_R>0$ at every positive range.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_one_endpoint}
+    If $a<x$ is the minimum, an additional site $x$ is forced, leaving
+    $r_a-1$ free sites. For the cut take $a=j-1-i$. Exclude the $2^i$
+    choices using only sites before the cut. In the interior every available
+    window has its full size. The geometric sum gives the closed form.
+\end{proof}
+
+\begin{definition}[Cut strength and endpoint bounds]
+    \label{def:chain_range_budget}
+    \lean{ManyBody.ChainInteraction.HasCutBound, ManyBody.ChainInteraction.HasRangeBudget}
+    \leanok
+    The cut strength is bounded by $b$ if
+    $\sum_{X\in\mathcal C_j}\|h_X\|\le b$ at every cut.
+    We say $J\ge0$ is a range budget if we can take $b=B_RJ$ and the sum of
+    the norms of all terms with any prescribed minimum, or any prescribed
+    maximum, is at most $2^RJ$.
+\end{definition}
+
+\begin{lemma}[Energy bounds at a cut]
+    \label{lem:chain_range_budget}
+    \lean{ManyBody.ChainInteraction.HasRangeBudget.buffer_le,
+        ManyBody.ChainInteraction.HasRangeBudget.centered_buffer_le,
+        ManyBody.ChainInteraction.HasRangeBudget.commutator_buffer_le,
+        ManyBody.ChainInteraction.HasRangeBudget.commutator_left_le,
+        ManyBody.ChainInteraction.HasRangeBudget.commutator_right_le,
+        ManyBody.ChainInteraction.HasRangeBudget.sum_norm_of_endpoint,
+        ManyBody.ChainInteraction.hasRangeBudget_of_norm_le,
+        ManyBody.ChainInteraction.sum_norm_incident_le, ManyBody.boundaryCommutatorConst}
+    \leanok
+    The uniform term bound $\|h_X\|\le J$ implies the range budget and the
+    incident norm bound $S_RJ$. Under the range budget alone put
+    $D_R=2 B_R R 2^R$. For the parts of Definition~\ref{def:hastings_three_way_splitting},
+    \begin{align*}
+        \|[H,H_L]\|,\ \|[H,H_R]\| &\le D_R J^2,&
+        \|[H,H_B]\|&\le 2D_R J^2,\\
+        \|H_B\| &\le (2m+R)2^RJ,&
+        \|H_B-\langle H_B\rangle\|&\le 2(2m+R)2^RJ .
+    \end{align*}
+    The last line starts with the uncentered buffer, and the expectation is in
+    any unit vector.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:chain_range_budget,thm:chain_site_bond_counts,lem:chain_one_endpoint,
+        def:hastings_three_way_splitting}
+    Sum the term bound over each of the counted families. A prescribed
+    endpoint in a window of $n$ sites costs at most $n2^RJ$. For the buffer,
+    the minimum is in $[j-m-R,j+m)$. In the left commutator one term crosses
+    the cut at $j-m$ and the other has maximum in the $R$ sites immediately
+    preceding it. For the right commutator use the minimum and the sites
+    following the cut at $j+m$. Use $\|[A,B]\|\le 2\|A\|\|B\|$ and add the
+    two estimates for the buffer.
+\end{proof}
+
+\begin{lemma}[Number of components]
+    \label{lem:chain_interval_number}
+    \lean{ManyBody.IsIntervalUnion, ManyBody.IsIntervalUnion.count_le, ManyBody.intervalCount,
+        ManyBody.intervalCount_interval_le, ManyBody.intervalCount_le_card,
+        ManyBody.intervalCount_neighborhood_le, ManyBody.intervalCount_pos,
+        ManyBody.intervalCount_spec, ManyBody.intervalCount_union_le}
+    \leanok
+    Let $r(S)$ be the smallest number of intervals with union $S$. A minimum
+    exists, $r(S)\le |S|$, and $r(S)>0$ if $S\ne\varnothing$. An interval
+    costs at most one. The count is subadditive under unions and satisfies
+    $r(N_p(S))\le r(S)$ for every closed $p$-neighbourhood.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Use singleton intervals to obtain a finite representation, and minimize
+    over the possible numbers of intervals. Combine two representations for
+    a union. Enlarging each nonempty interval by $p$ sites at both ends
+    and clipping to the chain represents the neighbourhood.
+\end{proof}
+
+\begin{lemma}[One step of spatial truncation]
+    \label{lem:chain_duhamel_step}
+    \lean{ManyBody.ChainInteraction.inside, ManyBody.ChainInteraction.inside_supported,
+        ManyBody.ChainInteraction.norm_sub_inside_succ,
+        ManyBody.ChainInteraction.sub_inside_add_compl,
+        ManyBody.norm_heisenbergEvolution_sub_le_of_pow,
+        ManyBody.norm_heisenberg_commutator_swap, ManyBody.propagationWeight,
+        ManyBody.propagationWeight_neg, ManyBody.propagationWeight_nonneg,
+        ManyBody.propagationWeight_zero, ManyBody.ChainInteraction.norm_commutator_le_sub_inside}
+    \leanok
+    Let $\tau_t$ denote Heisenberg evolution under $H$, with Hermitian terms,
+    and $\tau_t^D$ evolution under the sum of the terms contained in $D$.
+    Write $w_n(t)=(2b|t|)^n/n!$ for $b\ge0$.
+    Let $A$ be supported in $D$. Suppose the terms split by $D$ have total
+    norm at most $mb$ and each such $X$ satisfies
+    $\|[\tau_s(A),h_X]\|\le 2\|h_X\|c w_n(s)$ at all times, with $c\ge0$.
+    Then
+    \begin{align*}
+        \|\tau_t(A)-\tau_t^D(A)\| &\le mc w_{n+1}(t).
+    \end{align*}
+    For $B$ supported outside $D$ the commutator with $B$ is bounded by
+    $2\|B\|$ times this truncation error.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Removing the split terms leaves $G=H_D+H_{D^c}$, which evolves $A$
+    exactly as $H_D$ does. The derivative of $\tau_{-s}^G(\tau_s(A))$
+    has norm $\|[H-G,\tau_s(A)]\|$. A bound $C|s|^n$ integrates to
+    $C|t|^{n+1}/(n+1)$ along $s=tu$, $0\le u\le1$. Summation over the
+    removed terms gives the claim. The truncated observable stays in $D$.
+    Unitary invariance also gives $\|[\tau_t(A),B]\|=\|[\tau_{-t}(B),A]\|$.
+\end{proof}
+
+\begin{theorem}[Factorial propagation]
+    \label{thm:chain_factorial_propagation}
+    \lean{ManyBody.ChainInteraction.HasCutBound.interval_le,
+        ManyBody.ChainInteraction.HasCutBound.nonneg,
+        ManyBody.ChainInteraction.HasCutBound.norm_commutator_ordered,
+        ManyBody.ChainInteraction.HasCutBound.norm_commutator_term,
+        ManyBody.ChainInteraction.HasCutBound.norm_sub_interval,
+        ManyBody.ChainInteraction.HasCutBound.norm_sub_prefix,
+        ManyBody.ChainInteraction.HasCutBound.union_le,
+        ManyBody.ChainInteraction.HasCutBound.norm_sub_neighborhood,
+        ManyBody.ChainInteraction.HasCutBound.norm_commutator_steps}
+    \leanok
+    Suppose the cut strength is bounded by $b$ and every site in $S$ is
+    more than $nR$ steps from every site in $Y$. For $A,B$ supported on
+    $S,Y$, respectively,
+    \begin{align*}
+        \|[\tau_t(A),B]\| &\le 8r(S)\|A\|\|B\|w_{n+1}(t).
+    \end{align*}
+    If the supports are ordered across a single gap, the factor $8r(S)$
+    can be replaced by $2$. For $p\ge nR$ the truncation to $N_p(S)$
+    has error at most $4r(S)\|A\|w_{n+1}(t)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:chain_range_budget,lem:chain_interval_number,lem:chain_duhamel_step}
+    First truncate to a prefix with the source more than $nR$ sites
+    from the first excluded site. The first application uses the trivial
+    commutator estimate. At each further step every term crossing the cut
+    lies entirely beyond the preceding cut $R$ sites to its left.
+    Induction gives error $\|A\|w_{n+1}(t)$ and hence the ordered bound.
+    For a source in an interval with a margin of $nR$ on both sides, each
+    split term straddles an endpoint. Apply the ordered estimate on each
+    side, reversing time on the left. This costs two cuts only at the
+    first step, giving $2\|A\|w_{n+1}(t)$. Clipping at a physical end
+    introduces no cut there.
+
+    Finally, a term straddling the boundary of $N_p(S)$ contains a site
+    $y$ more than $nR$ steps from $S$. For $n\ge1$ the whole term lies in
+    the interval of radius $nR$ about $y$, with margin $(n-1)R$. Evolve
+    the term backwards and truncate to that interval. This bounds its
+    commutator with $\tau_t(A)$ by $4\|h_X\|\|A\|w_n(t)$, also true
+    directly for $n=0$. The total split weight is at most $2r(S)b$,
+    since the neighbourhood is a union of at most $r(S)$ intervals.
+    One more application of the truncation estimate proves both claims.
+\end{proof}
+
+\begin{theorem}[Propagation at any spatial scale]
+    \label{thm:chain_cut_propagation}
+    \lean{ManyBody.ChainInteraction.HasCutBound.norm_commutator_exp,
+        ManyBody.ChainInteraction.HasCutBound.norm_sub_regionExpectation_exp,
+        ManyBody.le_rangeStep, ManyBody.one_le_rangeStep,
+        ManyBody.pow_div_factorial_le_exp_sub_one, ManyBody.propagationWeight_le_exp,
+        ManyBody.rangeStep}
+    \leanok
+    Put $\rho=\max(1,R)$ and $\lambda=2b\exp(\mu\rho)$ for $\mu\ge0$.
+    For every integer lower bound $d\ge0$ on the pairwise distances, and
+    real $\ell$, the conditional expectation $E_K$ onto
+    $K=N_{\lfloor\ell\rfloor_+}(S)$ satisfies
+    \begin{align*}
+        \|[\tau_t(A),B]\| &\le 3r(S)\|A\|\|B\| e^{\lambda|t|-\mu d},\\
+        \|\tau_t(A)-E_K\tau_t(A)\| &\le 3r(S)\|A\| e^{\lambda|t|-\mu\ell}.
+    \end{align*}
+    In particular $\mu=1/\rho$ gives a time rate $2eb$, independent
+    of one-site fields.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_factorial_propagation}
+    For $m\ge1$ and $u\ge0$ one has $u^m/m!\le e^{u-1}$, first by
+    the tangent at one and then by integration. Apply this to
+    $u=2be^{\mu\rho}|t|$, using $8/e\le3$. When $d>0$, take
+    $n=\lfloor(d-1)/\rho\rfloor$, so $nR<d\le(n+1)\rho$. For $d=0$
+    use the elementary bound, with vanishing commutator for empty support.
+    For localization take $n=\lfloor\lfloor\ell\rfloor_+/\rho\rfloor$.
+    Conditional expectation fixes the truncated observable and is contractive,
+    giving at most twice the truncation error.
+\end{proof}
