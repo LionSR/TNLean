@@ -285,6 +285,43 @@ such cutoff. The same conclusion holds for a fixed pair if the ratio
 $|s|^2/(1-\delta_s^2)$ tends to zero along a sequence. A positive
 distance gives a computable constant in a quadratic failure estimate.
 
+### A single right flag
+
+Fix a right tensor and degrees $q_j\in\{0,1\}$. Let $S\subseteq W$
+consist of the columns with $q_j=1$, in the effective right ambient
+space $W=V\otimes F_R$. The cutoff $p_i+q_j\le1$ removes only the
+rectangle on which both degrees are one. It is a joint physical
+projection. It need not factor into separate projections.
+
+For a linear input map $g:X\to W$, set $Z=g^{-1}Y$. A single
+membership test after this cutoff can force a linear map $T:X\to Y$
+satisfying
+$$
+  T|_Z=g|_Z,\quad (g-T)x\in S\text{ if }gx\in Y+S,\quad
+  \ker(Pg)\subseteq\ker(PT),
+$$
+where $P=m\otimes I_{F_R}$, suppressing identities on $L$.
+For $g=I_W$ these conditions are equivalent to the projected
+intersection for **every** left tensor and every binary $p$.
+Indeed, the difference of two matching lifts, restricted to the
+retained columns and padded by zeros, lies in $\ker P$. The discarded
+columns lie in $S$ for a row retaining at least one coordinate. The
+projection $T$ preserves both constraints, giving a joint lift.
+
+To construct the test let $\rho:X\to X/Z$ and let $s$ denote $g$
+after a section. For $d=0,1$ take the subspace $U_d$ of tuples
+$u\in L\otimes(X/Z)$ for which $Psu$ matches some $Py$,
+$y\in L\otimes Y$, on columns $d+q_j\le1$. Give a basis of $U_0$
+degree zero and complete it inside $U_1$ with degree-one vectors.
+Use their quotient coordinates as the left tensor. This takes
+$n=\dim(X/Z)$ external and at most $n\dim L$ physical labels.
+The lifted tuple and the comparators $y$ produce a common projected
+vector. If it has a joint lift, one map $G:X/Z\to Y$ matches on the
+retained columns of every chosen vector, hence on $U_0,U_1$ by
+linearity. Set $T=g-(s-G)\rho$. The degree-zero tests give kernel
+preservation. The degree-one tests on single rows with $gx\in Y+S$
+give the condition on $S$ by normalization.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -473,6 +510,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryPencil](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPencil.lean) | `graph_attachment`, `hasAverage_of_bounded`, `BoundedAverage.residual` |
 | [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.correction_iff_test`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
 | [BoundaryMask](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryMask.lean) | `discrepancy_bound`, `gluesThrough_of_sequence`, `gluesThrough_of_bound` |
+| [BoundaryFlags](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFlags.lean) | `Reduction.exists_flag_test`, `Reduction.flag_test_iff` |
 | [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.average_of_sequence`, `Reduction.failure`, `Reduction.witness_iff`, `Reduction.single_scaling` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
@@ -489,5 +527,6 @@ finite check, independent of the general proofs.
 ```bash
 python3 -S docs/new-results/check-peps-exact-gluing.py
 scripts/lake_build_locked.sh TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter \
-    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness
+    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness \
+    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFlags
 ```

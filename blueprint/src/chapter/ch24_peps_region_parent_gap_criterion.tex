@@ -837,6 +837,54 @@ the formal projection proof.
     the image $\Pi W$ is closed.
 \end{proof}
 
+\begin{theorem}[A single binary flag test]%
+    \label{thm:peps_robust_flag}
+    \lean{TNLean.PEPS.Overlap.Robust.SplitOn,
+        TNLean.PEPS.Overlap.Robust.Detects,
+        TNLean.PEPS.Overlap.Robust.Detects.of_gluesThrough,
+        TNLean.PEPS.Overlap.Robust.Reduction.exists_flag_test,
+        TNLean.PEPS.Overlap.Robust.Reduction.gluesThrough_of_split,
+        TNLean.PEPS.Overlap.Robust.Reduction.flag_test_iff}
+    \leanok
+    \uses{thm:peps_robust_mask,lem:peps_robust_compression}
+    Fix a right tensor and binary degrees $q$. Let $Y\subseteq W=V\otimes F$
+    be its effective space, $P=m\otimes I_F$, and $S$ the space supported
+    on $q=1$. Given $g:X\to W$, call a linear $T:X\to Y$ a lift if it
+    agrees with $g$ on $Z=g^{-1}Y$, satisfies $(g-T)x\in S$ whenever
+    $gx\in Y+S$, and
+    \[
+        P(I_L\otimes g)u=0\ \Longrightarrow\ P(I_L\otimes T)u=0.
+    \]
+    Put $n=\dim(X/Z)$. One left tensor with $n$ external and at most
+    $n\dim L$ physical labels and binary degrees $p$ has a common
+    vector after the cutoff $p_i+q_j\le1$ whose membership in the
+    projected joint space forces such a lift.
+    For $g=I_W$ this is equivalent to the projected intersection equality
+    for every left tensor with any binary degrees.
+\end{theorem}
+
+\begin{proof}\leanok
+    Write $\rho:X\to X/Z$ and $s:X/Z\to W$ for $g$ after a section.
+    For $d=0,1$ let $U_d$ consist of tuples $u\in L\otimes(X/Z)$ for
+    which $Psu$ agrees with some $Py$, $y\in L\otimes Y$, on columns
+    $d+q_j\le1$. Extend a basis of $U_0$ to one of $U_1$. Use quotient
+    coordinates for the left tensor and degrees $0,1$ in the two
+    groups. The lifted tuple and the chosen $y$ give the common vector.
+    Membership in the joint image gives one map $G:X/Z\to Y$ taking
+    every chosen input to a matching lift. Thus $P(s-G)u$ vanishes on
+    the retained columns for every $u\in U_d$. Set $T=g-(s-G)\rho$.
+    Apply the $U_0$ constraint to kernel vectors. For $gx\in Y+S$,
+    apply the $U_1$ constraint to single rows with value $\rho x$.
+    Normalization detects every component of $(g-T)x$ outside $S$.
+
+    If $g=I_W$, apply the lift to every left input row. For a pair of
+    inputs agreeing after cutoff, their difference on the retained
+    columns lies in the amplified kernel after padding by zeros. The
+    discarded columns lie in $S$ if any column is retained. The lift
+    preserves both conditions and fixes the right input. Hence this
+    gives a matching joint lift.
+\end{proof}
+
 \begin{theorem}[A single family witnesses failure]%
     \label{thm:peps_robust_witness}
     \lean{TNLean.PEPS.Overlap.Robust.deform,
