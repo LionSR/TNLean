@@ -46,8 +46,8 @@ numbered in the source; the numbers below follow their order of appearance.
 | No. | Source lines | Question | Status |
 |---|---|---|---|
 | 1 | 879–881 | "Which are the minimal requirements on $\mathcal{A}$ and the minimal size of $\mathcal{R}$ under which one can guarantee that the given PEPS is the unique ground state of $H$ and in addition $H$ is gapped?" | Open. |
-| 2 | 925–927 | "Which is the optimal upper bound for the primitivity index of a primitive quantum channel $T$ acting on $\mathcal{M}_{D\times D}$?" | Open; see [Quantum Wielandt bounds](#quantum-wielandt-bounds). |
-| 3 | 944–946 | "Which is the optimal upper bound for the injectivity index of a normal MPS in terms of its bond dimension?" | The order $D^2$ is proved in the library; the optimal bound is open. See [Quantum Wielandt bounds](#quantum-wielandt-bounds). |
+| 2 | 925–927 | "Which is the optimal upper bound for the primitivity index of a primitive quantum channel $T$ acting on $\mathcal{M}_{D\times D}$?" | The maximum at $D=2$ is three. Higher dimensions remain open here. See [Quantum Wielandt bounds](#quantum-wielandt-bounds). |
+| 3 | 944–946 | "Which is the optimal upper bound for the injectivity index of a normal MPS in terms of its bond dimension?" | The maximum at $D=2$ is three. The library proves the leading term $D^2$ in general. See [Quantum Wielandt bounds](#quantum-wielandt-bounds). |
 | 4 | 954–956 | "Which is the optimal upper bound for the injectivity index of a normal PEPS in terms of its bond dimension?" | Open. |
 | 5 | 967–969 | "Give an explicit (computable and if possible polynomial) function $f(D)$ which is an upper bound for the injectivity index of a normal PEPS." | Open. |
 | 6 | 980–984, 1022–1024 | Conjecture: "The gap of the parent Hamiltonian of a PEPS corresponds exactly to the possibility of writing the boundary states as Gibbs states of 1D short range Hamiltonians $\rho=e^{-\beta H}$, with $H=\sum_{i,j}h_{i,j}$, $\|h_{i,j}\|\le Je^{-\alpha\|i-j\|}$, where $h_{i,j}$ acts non-trivially only on spins $i$ and $j$." Question: "Is Conjecture … true?" | Open. The source does not fix the quantifiers; see [The bulk–boundary conjecture](#the-bulkboundary-conjecture). |
@@ -81,30 +81,42 @@ algebra has spanning words at every length at least $D^2+2D-3$
 `QICLean/Kraus/Wielandt/Inequality/Shitov.lean`, after Y. Shitov, *Annales
 Henri Poincaré* 2026, doi:10.1007/s00023-026-01728-6).
 
-What remains open is the optimal bound.
+Let $i(D)$ denote the worst positive injectivity index of a normal family,
+and $p(D)$ the worst primitivity index of a trace-preserving completely
+positive map that sends every nonzero positive semidefinite input to a
+positive definite output at a common positive power.
 
-- **Injectivity index.** Let $i(D)$ be the largest value, over all families of
-  $D\times D$ complex matrices whose words of some length span
-  $\mathcal{M}_D$, of the least such length. Then $i(D)\le D^2+2D-3$. The
-  source introduces the family $A_0=\sum_{i=1}^D|i+1\rangle\langle i|$,
-  $A_1=|2\rangle\langle D|$ with the sentence "Our conjecture is that this is
-  exactly the worst case" (lines 2098–2101) and then states Conjectures 1
-  and 2, so the sentence is read here as the claim of order $D^2$. Read as an
-  exact value it fails. In exact arithmetic the least spanning length of that
-  family is $2,6,12,20,30,42,56$ for $D=2,\dots,8$, which is $D(D-1)$ for
-  $D\ge3$, while the pair $E_{12}$, $E_{21}+E_{22}$ in $\mathcal{M}_2$ has
-  least spanning length $3$ and the pair $E_{32}$, $E_{13}+E_{21}+E_{23}$ in
-  $\mathcal{M}_3$ has least spanning length $7$. Hence $3\le i(2)\le5$ and
-  $7\le i(3)\le12$. These values were computed for this file and are not
-  proved in the library.
-- **Primitivity index.** For a primitive quantum channel on $\mathcal{M}_D$
-  the source records the upper bound $2(D-1)^2$ and the lower bound
-  $D^2-2D+2$ from stochastic matrices (lines 899, 929).
+**Proved in TNLean** for $D\ge2$,
 
-Determining $i(2)$ and $i(3)$ is a finite problem. A lower bound is one
-explicit family with rational entries and a rank computation at each length.
-An upper bound for fixed $D$ and a fixed number of matrices is a statement
-about the vanishing of minors, which an algebraic certificate can decide.
+$$
+ D(D-1)+1\le p(D)\le i(D)\le D^2+2D-3,\qquad p(2)=i(2)=3.
+$$
+
+The [companion pair](../TNLean/MPS/Examples/Wielandt/CompanionMatrix.lean)
+has $B=S+|1\rangle\langle D-1|$ with $S$ the cyclic shift in zero-based
+coordinates, and $A=|0\rangle\langle D-1|B^D$. At length $D(D-1)$ the input
+$B^{-D}e_0$ cannot reach the final coordinate. At the next length the
+words span the whole matrix algebra. Both indices survive a common
+nonzero scaling and similarity, so a trace-preserving two-operator family
+attains both lower bounds. See
+[CompanionChannel](../TNLean/MPS/Examples/Wielandt/CompanionChannel.lean)
+for the channel result and both qubit maxima. The [qubit upper bound](../TNLean/MPS/Transfer/Primitivity/QubitBound.lean)
+uses an invertible linear combination and holds for any alphabet.
+
+This sharpens two comparisons in the sources.
+
+- The [cyclic example](../TNLean/MPS/Examples/Wielandt/CyclicIndex.lean)
+  proposed as a worst case in quant-ph/0608197, lines 2098–2101, has
+  index exactly $D(D-1)$ in all dimensions $D\ge2$. The order is sharp.
+  The companion pair exceeds this value by one.
+- The bound $2(D-1)^2$ quoted in arXiv:1903.09439, line 929, is for
+  trace-preserving **Schwarz** maps in the cited arXiv:1807.06872.
+  The unrestricted qubit maximum violates that formula. See the
+  [note on the Schwarz hypothesis](paper-gaps/cgp19_primitivity_schwarz.tex).
+  The classical lower bound $D^2-2D+2$ is smaller by $D-1$.
+
+The exact values for $D\ge3$ remain open in the library. In particular
+$7\le p(3)\le i(3)\le12$.
 
 ### The W state
 
@@ -202,8 +214,7 @@ statements is in either library.
 Each of the following reduces to a finite computation that the kernel can
 check once the data are exact.
 
-1. The values $i(2)$ and $i(3)$ of the injectivity index, and certified lower
-   bounds on $i(D)$ for larger $D$.
+1. Determine $i(3)$ and $p(3)$, or sharpen the bounds for higher dimensions.
 2. The least bond dimension of a translation-invariant representation of the
    W state on $N\le8$ sites.
 3. The AKLT gaps on the hexagonal and decorated lattices from exact rational

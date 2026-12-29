@@ -1256,6 +1256,11 @@ public import TNLean.MPS.Examples.Weyl.SectorModel
 public import TNLean.MPS.Examples.Weyl.WeylSpans
 public import TNLean.MPS.Examples.Weyl.WeylWords
 public import TNLean.MPS.Examples.Wielandt
+public import TNLean.MPS.Examples.Wielandt.CompanionChannel
+public import TNLean.MPS.Examples.Wielandt.CompanionIndex
+public import TNLean.MPS.Examples.Wielandt.CompanionMatrix
+public import TNLean.MPS.Examples.Wielandt.CompanionObstruction
+public import TNLean.MPS.Examples.Wielandt.CompanionSpanning
 public import TNLean.MPS.Examples.Wielandt.CyclicIndex
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
 public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
@@ -2952,7 +2957,10 @@ public import TNLean.MPS.Transfer.Primitivity.Bounds
 public import TNLean.MPS.Transfer.Primitivity.Definitions
 public import TNLean.MPS.Transfer.Primitivity.Equivalence
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+public import TNLean.MPS.Transfer.Primitivity.IndexGauge
+public import TNLean.MPS.Transfer.Primitivity.QubitBound
 public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import TNLean.MPS.Transfer.Primitivity.Spreading
 public import TNLean.MPS.Transfer.Primitivity.Stochastic
 public import TNLean.MPS.Transfer.ReductionExistence
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState

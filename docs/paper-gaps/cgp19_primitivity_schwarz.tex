@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{The Schwarz Hypothesis in the Primitivity Bound}
+\author{}
+\date{2026-12-29}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Scope of the bound}
+
+Cirac, Garre-Rubio and P\'erez-Garc\'ia~\cite{Cirac2019OpenProblems} ask
+for the largest primitivity index of a quantum channel. They work with
+completely positive trace-preserving maps. The sentence immediately
+following their question attributes to Rahaman the bound
+\begin{align}
+    p(T)&\le 2(D-1)^2.
+    \label{eq:cgp19_quoted_bound}
+\end{align}
+Here $p(T)$ is the least positive power sending every nonzero positive
+semidefinite matrix to a positive definite matrix. Restricting the inputs
+to density matrices is equivalent by homogeneity.\footnote{See
+\path{Papers/1903.09439/FinalversionOP.tex}, lines 907--929. Zero must
+be excluded since every linear map sends zero to zero.}
+
+The corollary in~\cite{Rahaman2019Wielandt} assumes a primitive
+trace-preserving \emph{Schwarz} map.\footnote{See
+\path{wielandt-revised-sept20.tex} in arXiv:1807.06872,
+lines 421 and 469--472.}
+The Schwarz inequality at the identity gives $T(I)\ge T(I)^2$.
+The eigenvalues of $T(I)$ therefore lie in $[0,1]$ and have sum $D$ by
+trace preservation. Hence $T(I)=I$. Unitality does not follow from
+complete positivity and trace preservation alone.
+
+\section{A two-dimensional counterexample}
+
+Set $B=\left(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right)$ and
+$A=\left(\begin{smallmatrix}1&2\\0&0\end{smallmatrix}\right)$.
+The input $v=(2,-1)^{\mathsf T}$ satisfies $B^2v=e_0$, $Bv=(-1,1)^{\mathsf T}$
+and $Av=0$. Thus the four two-step images satisfy
+\begin{align}
+    B^2v&=ABv=e_0,\qquad BAv=A^2v=0.
+    \label{eq:cgp19_test}
+\end{align}
+At length three the words $A^3$, $BA^2$, $A^2B$, $BAB$ span all matrices.
+Indeed $A=e_0f$ with $f=(1,2)$ and $A^2=A$. The columns $e_0,Be_0$
+and the rows $f,fB$ are bases, and these four words are their outer
+products. Every nonzero input therefore spreads at length three.
+For a nonzero vector, the support of the iterated output on its rank-one
+projector equals the span of the word images~\cite{Sanz2010Quantum}.
+
+\section{Normalization and verdict}
+
+For a normal finite Kraus family there are an invertible $X$ and a scalar
+$z\ne0$ such that the matrices $K_i'=zXK_iX^{-1}$ satisfy
+$\sum_i (K_i')^\dagger K_i'=I$. At each length $n$ the word matrices
+transform by the same similarity and the nonzero scalar $z^n$. Thus
+both the first spanning length and the first length that spreads every
+nonzero input are preserved. The normalized family gives a primitive
+channel with $p(T)=3>2$.\footnote{See
+\leanid{MPSTensor.CompanionWielandt.exists_isTP_indices_eq} and
+\leanid{MPSTensor.isGreatest_positivityImprovingIndex_two} in
+\doclink{TNLean/MPS/Examples/Wielandt/CompanionChannel}.}
+
+Consequently (\ref{eq:cgp19_quoted_bound}) is false for the full class of
+channels in the survey. The correction is to retain the Schwarz hypothesis
+of the cited corollary. The unrestricted maximum at $D=2$ is three.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
