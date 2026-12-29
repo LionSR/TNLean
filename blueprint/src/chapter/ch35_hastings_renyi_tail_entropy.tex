@@ -110,7 +110,7 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
     $k\ge1$ across $j$ with $P=\langle\Omega,\rho\Omega\rangle>0$. For
     $0<\alpha<1$ with $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$,
     \begin{align}
-        S_\alpha(\rho^0_{1,j})\le\ln k+\xi'\ln\bigl(2C_1^2/P\bigr)\ln D+4\ln D
+        S_\alpha(\rho^0_{1,j})\le\ln k+\xi'\ln\bigl(C_1^2/P\bigr)\ln D+4\ln D
         -\frac{\ln(1-r)}{1-\alpha},
         \label{eq:hastings_renyi_bootstrap}
     \end{align}
@@ -119,91 +119,40 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
 \begin{proof}\leanok
     \uses{thm:hastings_renyi_schmidt_rank_stage,thm:hastings_bootstrap_chain_stage}
     As in Lemma~\ref{thm:hastings_bootstrap_chain_stage}, the factorization gives mixtures of rank at most $kD^{2s}$
-    with normalized overlap at least $1-ce^{-2s/\xi'}$, $c=2C_1^2/P\ge1$; apply
+    with normalized overlap at least $1-ce^{-2s/\xi'}$, $c=C_1^2/P\ge1$. Apply
     Lemma~\ref{thm:hastings_renyi_schmidt_rank_stage}. For $D=1$ the only eigenvalue is $1$.
 \end{proof}
 
-\begin{lemma}[The Rényi form of the bootstrap lemma]
+\begin{theorem}[The Rényi bootstrap at the physical length]
     \label{thm:hastings_renyi_bootstrap}
-    \lean{TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture}
+    \lean{TNLean.MPS.AreaLaw.renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isGapped}
     \leanok
-    \uses{def:chain_model,thm:hastings_lemma1_endpoint}
-    For every range $R\in\N$ there is a constant $K\ge1$ depending only on $R$
-    with the following property. Let $H$ be a range-$R$ Hamiltonian on a chain
-    of $L$ sites with local dimension $D$ and term norms at most $J\ge0$, with
-    unique ground state $\Psi_0$ and gap $\Delta E>0$. Let $\tilde\xi$ be the
-    length of Lemma~\ref{thm:hastings_lemma1_endpoint}, and set
-    $\xi'=6\tilde\xi$ and $C_1=K\tilde\xi^3$. For $0<\alpha<1$ with
-    $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$ and any unit-trace mixture $\rho$
-    of pure states of Schmidt rank at most $k\ge1$ across cut $j$ with
-    $P=\langle\Psi_0,\rho\Psi_0\rangle>0$, the bound
-    (\ref{eq:hastings_renyi_bootstrap}) holds.
-
-    The velocity in Lemma~\ref{thm:hastings_source_lengths} contains a
-    gap-dependent term; Lemma~\ref{thm:hastings_renyi_bootstrap_source} is
-    \cite[Lemma~2, lines 392--410]{Hastings2007AreaLaw} with a velocity
-    proportional to the interaction and one common length. Order $1$ is
-    Lemma~\ref{thm:hastings_bootstrap}, and orders $\alpha>1$ are
-    Lemma~\ref{thm:hastings_renyi_bootstrap_above_one}
-    \cite{gap:hastings07_renyi_bootstrap_orders}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_lemma1_endpoint,thm:hastings_renyi_bootstrap_factorization_at,thm:hastings_factorization_mono}
-    Lemmas~\ref{thm:hastings_lemma1_endpoint} and~\ref{thm:hastings_factorization_mono} give the factorization at
-    every $(j,m)$ with $K=\max(K_0,1)$ and $C_1=K\tilde\xi^3\ge1$, as $\tilde\xi\ge20$. Apply
-    Lemma~\ref{thm:hastings_renyi_bootstrap_factorization_at}; for $D=1$ the right side is nonnegative.
+    \uses{thm:hastings_bootstrap}
+    Under the assumptions of Theorem~\ref{thm:hastings_bootstrap}, let
+    $0<\alpha<1$ with $(q^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
+    Then (\ref{eq:hastings_renyi_bootstrap}) holds with $D=q$,
+    $\xi'=6\xi$ and $C_1=3\xi/\rho$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_renyi_bootstrap_factorization_at,thm:hastings_lemma1_endpoint}
+    Apply the single-cut estimate to the general boundary contraction.
 \end{proof}
 
-\begin{lemma}[The Rényi form of the bootstrap lemma, orders above one]
+\begin{lemma}[Rényi orders above one]
     \label{thm:hastings_renyi_bootstrap_above_one}
-    \lean{TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt,
-        TNLean.MPS.AreaLaw.Hastings.renyiEntropy_cutMatrix_le_regionEntropy_of_one_lt}
+    \lean{TNLean.MPS.AreaLaw.Hastings.renyiEntropy_cutMatrix_le_regionEntropy_of_one_lt,
+        TNLean.MPS.AreaLaw.renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt_of_isGapped}
     \leanok
     \uses{thm:hastings_bootstrap}
-    In the setting of Lemma~\ref{thm:hastings_bootstrap}, with the same
-    constant $K$, for every $\alpha>1$,
-    \begin{align}
-        S_\alpha(\rho^0_{1,j})\le\ln k+\xi'\ln\bigl(2C_1^2/P\bigr)\ln D+F(\xi',D).
-        \notag
-    \end{align}
-    For $\alpha>1$ the convergence condition of
-    \cite[line 406]{Hastings2007AreaLaw} holds unconditionally with remainder
-    $F(\xi',D)$; together with Lemma~\ref{thm:hastings_renyi_bootstrap} this
-    covers all orders of \cite[lines 392--410]{Hastings2007AreaLaw}.
+    For every $\alpha>1$, the conclusion (\ref{eq:hastings_bootstrap})
+    holds for $S_\alpha$ as well. Together with the preceding two results
+    this covers the orders of \cite[lines 392--410]{Hastings2007AreaLaw}
+    with the interpretation in \cite{gap:hastings07_renyi_bootstrap_orders}.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_bootstrap}
-    For eigenvalues $(p_i)$ and $\alpha>1$, concavity of $\ln$ with weights
-    $p_i$ gives $\ln\sum_ip_i^\alpha\ge(\alpha-1)\sum_ip_i\ln p_i$; dividing by
-    $1-\alpha<0$ yields $S_\alpha(\rho^0_{1,j})\le S(\rho^0_{1,j})$
-    \cite[``Rényi entropy of order above one'']{QICLean2026Blueprint}, and
-    Lemma~\ref{thm:hastings_bootstrap} bounds $S(\rho^0_{1,j})$.
-\end{proof}
-
-
-\begin{lemma}[The Rényi bootstrap inequalities at the source length]
-    \label{thm:hastings_renyi_bootstrap_source}
-    \lean{TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source,
-        TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt_source}
+\begin{proof}
     \leanok
-    \uses{thm:hastings_source_factorization,thm:hastings_bootstrap_source,thm:hastings_renyi_bootstrap_factorization_at}
-    Under the Hamiltonian and mixture hypotheses of
-    Lemma~\ref{thm:hastings_bootstrap_source}, there is $K\ge1$ depending
-    only on $R$ such that, with $s=\max(80c_RJ/\Delta E,80)$,
-    $\xi'=6s$ and $C_1=Ks^3$, the following hold.
-    For $0<\alpha<1$ and $r=(q^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$,
-    \begin{align}
-        S_\alpha(\rho^0_{[0,j)})
-         & \le\ln k+\xi'\ln(2C_1^2/P)\ln q+4\ln q
-        -\frac{\ln(1-r)}{1-\alpha}.
-        \label{eq:hastings_renyi_bootstrap_source}
-    \end{align}
-    For $\alpha>1$, a constant $K\ge1$ depending only on $R$ gives
-    the bound (\ref{eq:hastings_bootstrap_source}) for $S_\alpha$ as well.
-    These are the conclusions of~\cite[lines 392--410]{Hastings2007AreaLaw}
-    at the common source length.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_source_factorization,thm:hastings_bootstrap_source,thm:hastings_renyi_bootstrap_factorization_at,thm:hastings_renyi_bootstrap_above_one}
-    For $0<\alpha<1$ apply the factorization form of the Rényi inequality with $C_1=Ks^3\ge1$, for $\alpha>1$ use $S_\alpha\le S$ and Lemma~\ref{thm:hastings_bootstrap_source}. For $q=1$ the entropy is zero.
+    \uses{thm:hastings_cut_entropy,thm:hastings_bootstrap}
+    The Rényi entropy of any cut is at most its von Neumann entropy at
+    these orders. Apply Theorem~\ref{thm:hastings_bootstrap}.
 \end{proof}

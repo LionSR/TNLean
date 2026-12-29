@@ -27,12 +27,12 @@ each onto the `k`-neighbourhood `K` of the window supporting `[H, W]`. When `R +
   `‖M_R Ω‖`, and `δ` is the localization error of `ChainLocalizedParts`;
 * `‖(M_L + M_R) O_L O_R‖ ≤ 2 θ`;
 * the remainder `H - E₀ - (M_L + M_R)` acts within `m + 2R + k` of the cut and has norm at most
-  `2 (2 (m + R) 2^{2R+1}) J + 2 √(2h/π) C(R) J²`, with `h = s / ΔE²`, independent of the
+  `2 ((2m+R) 2^R) J + 2 √(2h/π) C(R) J²`, with `h = s / ΔE²`, independent of the
   length of the chain.
 
 The variance parameter `s` of the filters is the source's `q`.
 
-**Local fix (commutator constant, line 794):** `C(R) = ManyBody.cutCommutatorConst R` replaces
+**Local fix (commutator constant, line 794):** `C(R) = ManyBody.boundaryCommutatorConst R` replaces
 the printed `J²` bound on `[H, H_L]`, which fails for range-one terms. Documented in
 https://sirui-lu.com/QICLean/paper-gaps/hastings07_commutator_constant.pdf.
 
@@ -54,7 +54,7 @@ Documented in https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_l
 @[expose] public section
 
 open ManyBody (interval mem_interval ChainInteraction)
-open ManyBody (cutLeftSupports cutRightSupports cutBufferSupports cutCommutatorConst
+open ManyBody (cutLeftSupports cutRightSupports cutBufferSupports boundaryCommutatorConst
   graphNeighborhood)
 open ManyBody (gaussianFilteredTerm regionExpectation isHermitian_regionExpectation
   isHermitian_gaussianFilteredTerm)
@@ -70,13 +70,13 @@ open Hastings
 
 variable {L q R : ℕ} {J : ℝ}
 
-/-- The localization error `δ = T a (3R)² C(R) J² e^{vT - k/2} + 2 C(R) J² √(2h/π) e^{-T²/(2h)}`
+/-- The localization error `δ = T 3 C(R) J² e^{vT - k/ρ} + 2 C(R) J² √(2h/π) e^{-T²/(2h)}`
 of a left or right part, with `h = s / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
 noncomputable def partLocalizationError (R : ℕ) (J s ΔE T k : ℝ) : ℝ :=
-  T * (chainLRPrefactor R J * ((3 * R : ℕ) : ℝ) ^ 2 * (cutCommutatorConst R * J ^ 2) *
-      Real.exp (chainLRVelocity R J * T - k / 2)) +
-    2 * (cutCommutatorConst R * J ^ 2) *
+  T * (3 * (boundaryCommutatorConst R * J ^ 2) *
+      Real.exp (chainTimeRate R J * T - k / ManyBody.rangeStep R)) +
+    2 * (boundaryCommutatorConst R * J ^ 2) *
       (Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) *
         Real.exp (-T ^ 2 / (2 * (s / ΔE ^ 2).toNNReal)))
 
@@ -199,10 +199,10 @@ Then:
 * `‖H₀ O_L O_R‖ ≤ 2 θ`;
 * `‖Ω - O_L O_R Ω‖ ≤ 2 μ / θ`, with `μ = ΔE⁻¹ e^{-s/2} C(R) J² + δ`;
 * `H - E₀ - H₀` acts within `m + 2R + k` of the cut, with norm at most
-  `2 (2 (m + R) 2^{2R+1}) J + 2 √(2h/π) C(R) J²`, `h = s / ΔE²`.
+  `2 ((2m+R) 2^R) J + 2 √(2h/π) C(R) J²`, `h = s / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 766–842. -/
 theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInteraction L q R)
-    (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J) (hJ : 0 ≤ J)
+    (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
     {E₀ ΔE : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ ΔE)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (hΔ : 0 < ΔE) {s : ℝ} (hs : 0 ≤ s)
@@ -219,14 +219,14 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR (interval L 0 c)ᶜ ∧
     ‖H₀ * (OL * OR)‖ ≤ 2 * θ ∧
     ‖Ω - toEuclideanLin (OL * OR) Ω‖ ≤
-      2 * (ΔE⁻¹ * Real.exp (-s / 2) * (cutCommutatorConst R * J ^ 2) +
+      2 * (ΔE⁻¹ * Real.exp (-s / 2) * (boundaryCommutatorConst R * J ^ 2) +
         partLocalizationError R J s ΔE T k) / θ ∧
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - (E₀ : ℂ) • 1 - H₀)
       (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) ∧
     ‖h.hamiltonian - (E₀ : ℂ) • 1 - H₀‖ ≤
-      2 * ((2 * (m + R) * 2 ^ (2 * R + 1) : ℕ) * J) +
+      2 * (((2 * m + R) * 2 ^ R : ℕ) * J) +
         2 * (Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) *
-          (cutCommutatorConst R * J ^ 2)) := by
+          (boundaryCommutatorConst R * J ^ 2)) := by
   intro ML MR H₀ OL OR
   have hq1 : 1 ≤ q := NeZero.one_le
   set PL := h.partialHamiltonian (cutLeftSupports L R c m)
@@ -246,19 +246,21 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
   obtain ⟨hprojL, hprojR, hcomm, hsupL, hsupR, _, _, hvecL, hvecR⟩ :=
     spectralCutoff_pair_of_disjoint hML hMR hsL hsR disjoint_compl_right hθ
   -- the bounds `‖M Ω‖ ≤ μ`
-  have hμL : ‖toEuclideanLin ML Ω‖ ≤ ΔE⁻¹ * Real.exp (-s / 2) * (cutCommutatorConst R * J ^ 2) +
+  have hμL : ‖toEuclideanLin ML Ω‖ ≤
+      ΔE⁻¹ * Real.exp (-s / 2) * (boundaryCommutatorConst R * J ^ 2) +
       partLocalizationError R J s ΔE T k :=
     h.norm_localizedPart_apply_le hh Ω s ΔE hΩ hgap hspan hΔ hs KL
-      (h.norm_commutator_partialHamiltonian_cutLeftSupports_le hhJ c m)
+      (hhJ.commutator_left_le c m)
       (by
         have hloc := norm_gaussianFilteredTerm_partialHamiltonian_cutLeftSupports_sub_localized_le
           h hh hhJ hq1 c m s ΔE (ℓ := (k : ℝ)) hT
         rw [Nat.floor_natCast] at hloc
         exact hloc)
-  have hμR : ‖toEuclideanLin MR Ω‖ ≤ ΔE⁻¹ * Real.exp (-s / 2) * (cutCommutatorConst R * J ^ 2) +
+  have hμR : ‖toEuclideanLin MR Ω‖ ≤
+      ΔE⁻¹ * Real.exp (-s / 2) * (boundaryCommutatorConst R * J ^ 2) +
       partLocalizationError R J s ΔE T k :=
     h.norm_localizedPart_apply_le hh Ω s ΔE hΩ hgap hspan hΔ hs KR
-      (h.norm_commutator_partialHamiltonian_cutRightSupports_le hhJ c m)
+      (hhJ.commutator_right_le c m)
       (by
         have hloc := norm_gaussianFilteredTerm_partialHamiltonian_cutRightSupports_sub_localized_le
           h hh hhJ hq1 c m s ΔE (ℓ := (k : ℝ)) hT
@@ -306,12 +308,13 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
       exact hwin (ManyBody.regionExpectation_mem_supportedOperators _ _)
         (graphNeighborhood_pathGraph_interval_subset _ _ k) (by omega) (by omega)
   · have hD (P : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hP : P.IsHermitian)
-        (hc : ‖h.hamiltonian * P - P * h.hamiltonian‖ ≤ cutCommutatorConst R * J ^ 2)
+        (hc : ‖h.hamiltonian * P - P * h.hamiltonian‖ ≤ boundaryCommutatorConst R * J ^ 2)
         (K : Finset (Fin L)) :
         ‖regionExpectation K
             (gaussianFilteredTerm s ΔE h.hamiltonian (ManyBody.centeredObservable Ω P) -
           ManyBody.centeredObservable Ω P)‖ ≤
-          Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) * (cutCommutatorConst R * J ^ 2) := by
+          Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) *
+            (boundaryCommutatorConst R * J ^ 2) := by
       refine (ManyBody.norm_regionExpectation_le (D := K) _).trans ?_
       rw [h.gaussianFilteredTerm_centeredObservable_sub hh]
       exact (ManyBody.norm_gaussianFilteredTerm_sub_self_le s ΔE
@@ -320,9 +323,9 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
     rw [hrem]
     refine (norm_sub_le _ _).trans ?_
     refine (add_le_add (norm_sub_le _ _) le_rfl).trans ?_
-    have hB := h.norm_centeredObservable_partialHamiltonian_cutBufferSupports_le hhJ hJ hΩ c m
-    have hL := hD PL hPL (h.norm_commutator_partialHamiltonian_cutLeftSupports_le hhJ c m) KL
-    have hR := hD PR hPR (h.norm_commutator_partialHamiltonian_cutRightSupports_le hhJ c m) KR
+    have hB := hhJ.centered_buffer_le hΩ c m
+    have hL := hD PL hPL (hhJ.commutator_left_le c m) KL
+    have hR := hD PR hPR (hhJ.commutator_right_le c m) KR
     linarith
 
 end TNLean.MPS.AreaLaw

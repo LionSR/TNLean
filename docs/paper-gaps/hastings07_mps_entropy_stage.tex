@@ -49,7 +49,7 @@ $N<2$ there is no truncation and $\Phi=\Psi_0$. For $N\ge2$, the entropy
 hypothesis implies $k_0>0$, and the squared Hilbert-space error satisfies
 \begin{align}
     \lVert\Phi-\Psi_0\rVert^2
-     & \le(N-1)\,4C_1^2e^{2/\xi'}(k'/k_0)^{-1/(\xi'\ln D)}.
+     & \le(N-1)\,2C_1^2e^{2/\xi'}(k'/k_0)^{-1/(\xi'\ln D)}.
     \label{eq:hastings07_mps_entropy_stage_bound}
 \end{align}
 The error measure and the constant $e^{2/\xi'}$ are recorded in the notes
@@ -62,25 +62,53 @@ is at least as large at every cut, and since
 (\ref{eq:hastings07_mps_entropy_stage_bound}) increases with $k_0$, this choice
 only weakens the bound.
 
+\section{A rank chosen from the spectrum}
+
+The coefficient two in (\ref{eq:hastings07_mps_entropy_stage_bound})
+uses a sharper form of the overlap inequality in the bootstrap lemma.
+If $O$ is within $\epsilon$ of the ground projector and a trace-one
+mixture has overlap $P>0$, its image under $O$ has normalized overlap
+at least $1-\epsilon^2/P$ whenever $\epsilon^2<P$.
+See \leanid{Matrix.overlap_ge_of_projector_error}.
+Thus for every positive leading mass $P(k)$ one has
+$\sum_{i>kD^{2m}}p_i\le C_1^2 e^{-2m/\xi'}/P(k)$.
+Here $p_i$ are the nonincreasing eigenvalues at one cut and
+$P(k)=\sum_{i\le k}p_i$.
+
+For $\beta=1/(\xi'\ln D)\le1$ some $k$ satisfies
+\begin{align*}
+    \beta\ln k-\ln P(k)&\le\beta S+1-\beta ,
+\end{align*}
+where $S$ is the entropy at that cut. Indeed $kp_k\le P(k)$, and the
+sum $\sum_k p_k(-\ln P(k))$ is at most one by telescoping the increments
+of $-x\ln x$. Take the weighted average of the left side and choose a term
+below the average. Consequently for every $n\ge1$ the tail is at most
+\begin{align*}
+    C_1^2 e^{2/\xi'+1-\beta}(e^S/n)^\beta .
+\end{align*}
+For $n<k$ the bound before inserting the entropy estimate already exceeds
+one. This is \leanid{TNLean.MPS.AreaLaw.Hastings.one_sub_kyFanNorm_le_adaptive}
+in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/AdaptiveTail}.
+
 \section{From the Hamiltonian assumptions}
 
-For a gapped chain the factorization and the entropy bound are theorems, with
-constants independent of the cut and of $N$. Let $R$ be the interaction range, $J$
-a bound on the interaction terms and $\Delta E$ the gap. Put
-$c_R=2(R+1)2^{2R+1}e^{2R}$, $s=\max(80c_RJ/\Delta E,80)$ and $\xi'=6s$. Lemma~1
-holds with $C_1=\max(Ks^3,1)$, and the entropy of every initial segment is at most
-\begin{align}
-    S_{\max}=c_0\xi'\ln\xi'\ln D\,2^{\xi'\ln D},
-    \label{eq:hastings07_mps_entropy_source_max}
-\end{align}
-where $K$ and $c_0$ depend only on $R$. With $k_0=\lceil e^{2S_{\max}}/2\rceil$ the
-bound (\ref{eq:hastings07_mps_entropy_stage_bound}) follows for the unique ground
-state from the finite range, the bound $J$ and the gap alone.\footnote{
-    \leanid{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_norm_sub_sq_le_of_isGapped_source}
-    in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences}.}
-The entropy bound has the printed shape at the length $\xi'$, which is larger than
-the printed one; see \path{hastings07_lemma1_decay_length.tex} and
-\path{hastings07_doubling_constants.tex}.
+Use $\rho=\max(1,R)$ and the length $\xi$ of
+\path{hastings07_lemma1_decay_length.tex}. Then
+$\xi'=6\xi\ge48$, $C_1=3\xi/\rho$ and every prefix entropy is bounded by
+$S_* \le (11/2)\xi'\ln\xi'\ln D\,2^{\xi'\ln D}$ by the quadratic
+information gain and centered iteration in \path{hastings07_doubling_constants.tex}.
+In particular one may use this entropy bound in the original threshold.
+The new estimate for truncation at every cut is
+\begin{align*}
+    \|\Phi-\Psi_0\|^2&\le 3(N-1)_+ C_1^2(e^{S_*}/n)^\beta ,
+\end{align*}
+for every $n\ge1$. Keeping fewer cuts and normalizing gives infidelity
+at most $(N-1)_+(4 C_1^2/\xi')(e^{S_*}/n)^\beta$ at the same bond bound.
+These are
+\leanid{TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_isGapped_endpoint}
+and \leanid{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_infidelity_le_of_isGapped}.
+The latter is inverted in
+\leanid{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_of_isGapped_of_infidelity}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

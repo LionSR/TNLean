@@ -91,10 +91,9 @@ theorem exists_regionEntropy_blockPreimage_le (d c M : ℕ) [NeZero d] {J δ : �
       groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
       ∀ m : ℕ, regionEntropy (X := fun _ ↦ Fin d) Ω (blockPreimage f (interval L 0 m)) ≤ S := by
   classical
-  obtain ⟨K, -, hK⟩ := Hastings.exists_regionEntropy_prefix_le 1
   have hMJ : 0 ≤ M * J := by positivity
-  refine ⟨Hastings.areaLawBound (6 * lemmaOneEndpointLength 1 (M * J) δ)
-    (max (K * lemmaOneEndpointLength 1 (M * J) δ ^ 3) 1) (d ^ c),
+  refine ⟨Hastings.areaLawBound (6 * lemmaOneLength 1 (M * J) δ)
+    (lemmaOneConst 1 (M * J) δ) (d ^ c),
     fun {V _ _ L} f hf {ι _ T} Φ hT hM hherm hnorm {E Ω} hΩ hgap hline m ↦ ?_⟩
   have hq : NeZero (d ^ c) := ⟨pow_ne_zero _ (NeZero.ne d)⟩
   obtain ⟨e, hsupp', hent⟩ := exists_chain_coordinates (d := d) f hf
@@ -110,10 +109,11 @@ theorem exists_regionEntropy_blockPreimage_le (d c M : ℕ) [NeZero d] {J δ : �
           ∑ i with (T i).image f = X, reindex e e (Φ.term i) := (Finset.sum_map _ _ _).symm
       _ = ∑ i, reindex e e (Φ.term i) := Finset.sum_fiberwise_of_maps_to (fun i _ ↦ h i) _
       _ = _ := (map_sum (reindexLinearEquiv ℂ ℂ e e) _ _).symm
-  have h1 := hK hMJ hδ Ψ (fun X ↦ isSelfAdjoint_sum _ fun i _ ↦ (hherm i).submatrix _)
+  have h1 := Hastings.regionEntropy_prefix_le_of_norm_le Ψ
+    (fun X ↦ isSelfAdjoint_sum _ fun i _ ↦ (hherm i).submatrix _)
     (fun X ↦ (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ J fun i _ ↦
       (norm_submatrix_equiv_le _ e.symm).trans (hnorm i)).trans (by
-        rw [nsmul_eq_mul]; gcongr; exact hM _)))
+        rw [nsmul_eq_mul]; gcongr; exact hM _))) hMJ hδ
     (E₀ := E) (Ω := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e Ω)
     ((LinearIsometryEquiv.norm_map _ _).trans hΩ)
     (by rw [hΨ]; exact (isGapped_reindex_iff e).mpr hgap)

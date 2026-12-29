@@ -106,13 +106,17 @@ private theorem entropy_eq {L q : ℕ} (A : Finset (Fin L))
 /-- The qualitative area law of Hastings, arXiv:0705.2024v4, eq. (entbd). -/
 theorem hastings_area_law : AreaLawComparator.Statement := by
   intro q R J Δ hq hJ hΔ
-  obtain ⟨K, _, hK⟩ := Hastings.exists_regionEntropy_prefix_le R
-  refine ⟨max (Hastings.areaLawBound (6 * lemmaOneEndpointLength R J Δ)
-    (max (K * lemmaOneEndpointLength R J Δ ^ 3) 1) q) 0, le_max_right _ _,
+  refine ⟨Hastings.areaLawBound (6 * lemmaOneLength R J Δ) (lemmaOneConst R J Δ) q, ?_,
     fun L term hs hh hn E₀ Ω hΩ heig hgap i ↦ ?_⟩
-  have : NeZero q := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_one hq)⟩
+  · unfold Hastings.areaLawBound
+    split
+    · exact le_rfl
+    · exact add_nonneg (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _))
+        (Hastings.tailEntropyRemainder_nonneg
+          (mul_pos (by norm_num) (lemmaOneLength_pos R J Δ)).le _)
+  have : NeZero q := ⟨Nat.ne_of_gt hq⟩
   obtain ⟨_, _, hgapped, hspan⟩ :=
     (isGapped_and_groundSpace_eq_span_iff hΔ Ω).mp ⟨hΩ, heig, hgap⟩
   let h : ChainInteraction L q R := ⟨term, hs⟩
   simpa only [entropy_eq, interval, Nat.zero_le, true_and] using
-    (hK hJ hΔ h hh hn hΩ hgapped hspan i).trans (le_max_left _ 0)
+    Hastings.regionEntropy_prefix_le_of_norm_le h hh hn hJ hΔ hΩ hgapped hspan i

@@ -1,16 +1,10 @@
-\section{Hastings' area law from the approximate factorization}
+\section{Hastings' area law at a fixed factorization length}
 \label{sec:hastings_area_law}
 
-% Hastings, arXiv:0705.2024v4, law16.tex, lines 124--232 (main theorem) and
-% 478--503 (the window condition of the entropy gain).
-
-The approximate projector factorization of \cite[Lemma~1]{Hastings2007AreaLaw} gives the
-window inequalities (Section~\ref{sec:hastings_window}) and the strengthened doubling bound
-(Section~\ref{sec:hastings_relent}) that the contradiction argument of
-Section~\ref{sec:hastings_main_stage} needs. Whereas
-\cite[lines 483--486]{Hastings2007AreaLaw} absorbs the bootstrap remainder
-$F(\xi',q)$ (Definition~\ref{def:hastings_bootstrap_remainder}) into the
-prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+2^M$.
+The proof in Section~\ref{sec:hastings_main_stage} gives a general
+contradiction argument for the doubling inequality of
+\cite[lines 124--232]{Hastings2007AreaLaw}. Its sufficient window
+may also be enlarged.
 
 \begin{lemma}[The contradiction argument for a longer window]
     \label{thm:hastings_main_stage_long_window}
@@ -35,221 +29,169 @@ prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+
     $l_0<\lceil\xi_0\rceil_+2^M\le l_0$, a contradiction.
 \end{proof}
 
-\begin{definition}[The entropy bound of the area law]
+The stronger information gain of Section~\ref{sec:hastings_relent}
+permits a centered window and an exact count of the contributions
+from its successive bisections. Below, $\tau>0$ denotes the decay
+length of the factorization itself. On the physical chain $\tau=\xi'$.
+
+\begin{lemma}[Entropy of a dyadic interval]
+    \label{lem:hastings_dyadic_entropy}
+    \lean{TNLean.MPS.AreaLaw.Hastings.dyadic_entropy_le,
+        TNLean.MPS.AreaLaw.Hastings.dyadic_entropy_obstruction}
+    \leanok
+    Write $S(a,l)$ for an interval functional. Let $W=b2^m$ and
+    suppose $S(a,b)\le bD$ and
+    $S(a,2l)\le S(a,l)+S(a+l,l)-2l/\tau+d$
+    for all such intervals inside $[i,i+W)$. Then
+    \begin{align*}
+        S(i,W)&\le WD-mW/\tau+(2^m-1)d .
+    \end{align*}
+    This contradicts $S(i,W)\ge0$ whenever $d>0$ and
+    $(m-\tau D)b\ge \tau d$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Bisect the interval $m$ times. The $2^m$ leaves contribute at most
+    $WD$. Each level subtracts $W/\tau$ in total and the $2^m-1$ internal
+    nodes each add $d$. The stated size condition makes the sum at most $-d$.
+\end{proof}
+
+\begin{lemma}[A centered window]
+    \label{lem:hastings_centered_window}
+    \lean{TNLean.MPS.AreaLaw.Hastings.centered_cut_entropy,
+        TNLean.MPS.AreaLaw.Hastings.tailEntropyRemainder_nonneg,
+        TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_of_dyadic}
+    \leanok
+    \uses{def:hastings_factorization_at,def:hastings_bootstrap_remainder}
+    Let $q\ge2$ and suppose the unit vector $\Omega$ admits
+    factorizations of error $C e^{-l/\tau}$, $C\ge1$, at all cuts $c$
+    and all widths $l$ with $c+l\le L$.
+    Take integers $m\ge1,b\ge1$ with
+    $(m-\tau\ln q)b\ge\tau(2\ln C+4)$.
+    With $W=b2^m$ every prefix entropy satisfies
+    $S_i\le W\ln q+F(\tau,q)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_cut_entropy_slow,thm:hastings_prefix_entropy_le,
+        thm:hastings_relent_window,lem:hastings_dyadic_entropy}
+    The remainder $F$ is nonnegative. If the centered window of width $W$
+    does not fit, use the dimension of the shorter side. Otherwise suppose
+    the bound fails. For each $[c-l,c+l)$ inside the window,
+    $|c-i|\le W/2-l$ implies $S_c\ge 2l\ln q+F$ by the cut entropy
+    inequality. Use (\ref{eq:hastings_relent}) at $r=2l$ and apply
+    Lemma~\ref{lem:hastings_dyadic_entropy} with $D=\ln q$ and
+    $d=2\ln C+4$.
+\end{proof}
+
+\begin{definition}[Explicit entropy bound]
     \label{def:hastings_area_law_bound}
     \lean{TNLean.MPS.AreaLaw.Hastings.areaLawWindowLength,
         TNLean.MPS.AreaLaw.Hastings.areaLawBound}
     \leanok
-    \uses{def:hastings_max_entropy_bound,def:hastings_bootstrap_remainder}
-    Let $\xi'>0$, $C_1\ge1$, and $q\ge2$; for $q\le1$ put $S_{\max}=0$. Let $\lceil\xi_0\rceil_+2^M$ be the
-    doubling window of Definition~\ref{def:hastings_max_entropy_bound} for
-    constants $2C_1$ and $C_2=7$, and define
+    \uses{def:hastings_bootstrap_remainder}
+    Put $x=\tau\ln q$, $m=\lceil x\rceil+1$, $t=m-x$ and $d=2\ln C+4$.
+    Set
     \begin{align}
-        l_0 & =\max\Bigl\{\lceil\xi_0\rceil_+2^M,
-        \Bigl\lceil\frac23\Bigl(\xi'\ln C_1+\frac{F(\xi',q)}{\ln q}\Bigr)
-        \Bigr\rceil_+\Bigr\},                          \qquad
-        S_{\max} =3l_0\ln q .
+        W&=\left\lceil \frac{\tau d}{t}\right\rceil 2^m,&
+        S_*&=W\ln q+F(\tau,q).
         \label{eq:hastings_area_law_bound}
     \end{align}
+    For $q=1$ take $S_*=0$.
 \end{definition}
 
-\begin{lemma}[Size of the entropy bound of the area law]
+\begin{lemma}[Cost of rounding]
     \label{thm:hastings_area_law_bound_le}
-    \lean{TNLean.MPS.AreaLaw.Hastings.areaLawBound_le}
+    \lean{TNLean.MPS.AreaLaw.Hastings.areaLawBound_le,
+        TNLean.MPS.AreaLaw.Hastings.areaLawWindowLength_le}
     \leanok
-    \uses{def:hastings_area_law_bound,def:hastings_max_entropy_bound}
-    For $\xi'>0$, $C_1\ge1$, and $q\ge2$, the bound $S_{\max}$ of
-    Definition~\ref{def:hastings_area_law_bound} and the bound
-    $S_{\max}^{\mathrm{dbl}}=3\lceil\xi_0\rceil_+2^M\ln q$ of
-    Definition~\ref{def:hastings_max_entropy_bound} (with constants $2C_1$ and
-    $7$) satisfy
-    \begin{align}
-        S_{\max}\le S_{\max}^{\mathrm{dbl}}+2\bigl(\xi'\ln C_1\ln q+F(\xi',q)\bigr)+3\ln q,
-        \notag
-    \end{align}
-    where~\cite[lines 483--486]{Hastings2007AreaLaw} absorbs the added term into
-    $c_0$.
+    \uses{def:hastings_area_law_bound}
+    For $C\ge1$, $W\le(2\tau d+4)2^x$. In particular for $q\ge2$
+    one has $S_*\le(2\tau d+4)2^x\ln q+F(\tau,q)$.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{def:hastings_bootstrap_remainder,def:hastings_max_entropy_bound}
-    Use $\max(a,b)\le a+b$ for $a,b\ge0$ and
-    $3\ln q\,\lceil x\rceil_+\le 3x\ln q+3\ln q$ for $x\ge0$ in
-    (\ref{eq:hastings_area_law_bound}).
+\begin{proof}
+    \leanok
+    On $1\le t\le2$ convexity gives $2^t\le2t$. Hence
+    $\lceil\tau d/t\rceil 2^t\le2\tau d+2t$.
 \end{proof}
 
-\begin{lemma}[Hastings' area law, with the approximate factorization as
-        hypothesis]
+\begin{theorem}[Area law from factorization]
     \label{thm:hastings_area_law_from_factorization}
     \lean{TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_of_factorization}
     \leanok
-    \uses{def:chain_model,def:hastings_area_law_bound,def:hastings_factorization_at}
-    Let $\Omega$ be a unit vector on a
-    chain of $L$ sites with local dimension $q$, and let $\xi'>0$ and
-    $C_1\ge1$. Suppose that for every cut $c$ and $l\in\N$ with $c+l\le L$
-    there is an approximate factorization $(O_B,O_L,O_R)$ at $(c,l)$ with error
-    $C_1e^{-l/\xi'}$ (Definition~\ref{def:hastings_factorization_at}). Then
-    for every $i$, with $S_{\max}$ as in
-    Definition~\ref{def:hastings_area_law_bound},
-    \begin{align}
-        S(\lbrack0,i))\le S_{\max}.
-        \label{eq:hastings_area_law_entbd}
-    \end{align}
-    This derives eq.~(entbd) of \cite{Hastings2007AreaLaw} from Lemma~1, with
-    base $4^{\xi'\ln q}$ in place of $2^{\xi'\ln q}$
-    \cite{gap:hastings07_doubling_constants} and constants $2C_1$ and $7$ in
-    the entropy gain \cite{gap:hastings07_relent_constants}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_main_stage_long_window,thm:hastings_window_entropy_bounds,thm:hastings_relent_window,thm:hastings_window_claim_of_relent,lem:chain_entropy_inequalities}
-    For $q\le1$ the entropy is $0$. For $q\ge2$ apply Lemma~\ref{thm:hastings_main_stage_long_window} with $l_0$
-    from (\ref{eq:hastings_area_law_bound}) and the window entropy $S_l$; hypothesis~(1) is
-    Lemma~\ref{thm:hastings_window_entropy_bounds}. If $S(\lbrack0,k))\ge2S_{\max}/3=2l_0\ln q$ on $[i,i+l_0]$ and
-    $2l\le l_0$, then
-    \begin{align}
-        (l+\xi'\ln C_1)\ln q+F(\xi',q)\le 2l_0\ln q\le S(\lbrack0,a+l))
-        \notag
-    \end{align}
-    for every $\lbrack a,a+2l)\subseteq\lbrack i,i+l_0)$ by~(\ref{eq:hastings_area_law_bound}), and
-    Lemmas~\ref{thm:hastings_relent_window} and~\ref{thm:hastings_window_claim_of_relent} give hypothesis~(2).
+    \uses{def:hastings_area_law_bound,def:hastings_factorization_at}
+    Suppose the factorizations of Lemma~\ref{lem:hastings_centered_window}
+    exist. Then $S_i\le S_*$ at every cut. This also holds for $q=1$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:hastings_centered_window}
+    The choice $b=\lceil\tau d/t\rceil$ meets the size constraint.
+    A one-dimensional local space has zero entropy.
 \end{proof}
 
-\begin{lemma}[Hastings' area law for gapped chains]
+\begin{lemma}[The area law for a gapped chain]
     \label{thm:hastings_area_law}
-    \lean{TNLean.MPS.AreaLaw.Hastings.exists_regionEntropy_prefix_le}
+    \lean{TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_of_isGapped,
+        TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_of_norm_le}
     \leanok
-    \uses{def:chain_model,def:hastings_area_law_bound,thm:hastings_lemma1_endpoint}
-    For every range $R\in\N$ there is a constant $K\ge0$ depending only on $R$
-    with the following property. Let $J\ge0$, $\Delta E>0$, and let $\tilde\xi$
-    be the decay length of Lemma~\ref{thm:hastings_lemma1_endpoint}
-    (depending only on $R$ and $J/\Delta E$). For every chain of $L$ sites with
-    local dimension $q$, every range-$R$ Hamiltonian with term norms at most
-    $J$, and every ground vector $\Omega$ with spectral gap $\Delta E$,
-    (\ref{eq:hastings_area_law_entbd}) holds for all $i$ with $S_{\max}$ from
-    Definition~\ref{def:hastings_area_law_bound} at $\xi'=6\tilde\xi$ and
-    $C_1=\max\{K\tilde\xi^3,1\}$. Thus $S_{\max}$ depends only on $R$,
-    $J/\Delta E$, and $q$, and is independent of $L$, $H$, and $\Omega$.
-
-    This is the main theorem of~\cite{Hastings2007AreaLaw}, equation (entbd),
-    at the printed rate $\xi'=6\xi$ for $\xi=\tilde\xi$. The length
-    $\tilde\xi$ may stand in for the source's $\xi$ because the source fixes
-    $\xi=\max(2v/\Delta E,\xi_C)$ only through some Lieb--Robinson pair
-    $(v,\xi_C)$ (lines 96--112), and raising $v$ keeps a pair
-    valid~\cite{gap:hastings07_lemma1_decay_length}. The physical pair
-    $(v,\xi_C)=(10\Delta E\,v_0,8)$, with
-    $v_0=1+c_RJ/\Delta E$, gives this length by
-    Lemma~\ref{thm:hastings_source_lengths}.
-    As in the source, the constant $C_1$ is bounded by a polynomial in
-    the length (lines 258--262). At this fixed length $S_{\max}$
-    grows as $4^{\xi'\ln q}$, not $2^{\xi'\ln q}$
-    \cite{gap:hastings07_doubling_constants}, and the entropy gain enters
-    with the constants of~\cite{gap:hastings07_relent_constants}.
-    Lemma~\ref{thm:hastings_area_law_printed} obtains the printed form
-    after enlarging the length.
+    \uses{def:hastings_area_law_bound,def:hastings_chain_rates}
+    Under the gapped-chain hypotheses of Section~\ref{sec:hastings_lemma1},
+    one has $S_i\le S_*$ at $\tau=6\xi$ and $C=3\xi/\rho$.
+    In particular the result holds for a uniform term norm bound $J$.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_lemma1_endpoint,thm:hastings_area_law_from_factorization,thm:hastings_factorization_mono}
-    Lemma~\ref{thm:hastings_lemma1_endpoint} gives $K\ge0$ and factorizations
-    at every $(c,l)$ with error $K\tilde\xi^3e^{-l/(6\tilde\xi)}\le C_1e^{-l/\xi'}$
-    (Lemma~\ref{thm:hastings_factorization_mono}), so
-    Lemma~\ref{thm:hastings_area_law_from_factorization} yields
-    (\ref{eq:hastings_area_law_entbd}).
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_lemma1_endpoint,thm:hastings_area_law_from_factorization,
+        lem:chain_range_budget}
+    Use the general boundary contraction at the endpoint. The interaction
+    bounds are independent of the cut and chain length.
 \end{proof}
 
-\begin{lemma}[The entropy bound for an enlarged length]
+\begin{lemma}[A universal numerical coefficient]
     \label{thm:hastings_area_law_printed}
-    \lean{TNLean.MPS.AreaLaw.Hastings.exists_regionEntropy_prefix_le_printed}
+    \lean{TNLean.MPS.AreaLaw.Hastings.printedEntropyBound,
+        TNLean.MPS.AreaLaw.Hastings.areaLawBound_le_printed,
+        TNLean.MPS.AreaLaw.Hastings.areaLawBound_physical_le_printed}
     \leanok
-    \uses{thm:hastings_area_law,thm:hastings_lemma1_endpoint}
-    For each range $R$ there is a constant $c_0>0$, depending only on $R$,
-    with the following property. Let $H$ be a range-$R$ chain Hamiltonian
-    with interaction norms bounded by $J\ge0$, and let its unit ground
-    vector $\Omega$ be separated from the rest of the spectrum by
-    $\Delta E>0$. Put $\zeta=\tilde\xi$, where $\tilde\xi$ is the length of
-    Lemma~\ref{thm:hastings_lemma1_endpoint}. For every $s\ge2\zeta$, put
-    $\xi'=6s$. Then every initial segment of the chain satisfies
+    \uses{def:hastings_area_law_bound}
+    If $\tau\ge48$ and $1\le C\le\tau/2$, then
     \begin{align}
-        S_\Omega([0,i))
-        \le c_0\xi'\ln\xi'\ln q\,2^{\xi'\ln q}.
-        \label{eq:hastings_enlarged_entropy_bound}
-    \end{align}
-    In particular $c_0$ is numerical for nearest-neighbour interactions.
-    This is the form of the entropy bound in
-    \cite[lines 124--144]{Hastings2007AreaLaw}, with a larger choice of the
-    Lieb--Robinson length than in~\cite{gap:hastings07_doubling_constants}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_area_law,thm:hastings_area_law_bound_le,thm:hastings_max_entropy_bound_le}
-    Write $x=6\zeta$ and $C_1=\max\{K\zeta^3,1\}$ with the $K$ of Lemma~\ref{thm:hastings_area_law}. As
-    $\zeta\ge20$, $\ln C_1\le a\ln x$ with $a=\ln(K+1)+3$. For $q\ge2$ the doubling argument starts at a length at
-    most $(2a+5)x\ln x$, and the bootstrap entropy bound adds at most $8x\ln x\ln q$, so
-    \begin{align}
-        S_\Omega([0,i)) & \le B(a)x\ln x\ln q\,2^{2x\ln q},
-        \label{eq:hastings_polynomial_constant_entropy}
-        \\
-        B(a)            & =6(2a+5)2^{9/\ln2+1}+2a+20.
+        S_*&\le \frac{11}{2}\,\tau\ln\tau\,\ln q\,2^{\tau\ln q}.
         \label{eq:hastings_entropy_numeric_constant}
     \end{align}
-    As $\xi'=6s\ge2x$, (\ref{eq:hastings_enlarged_entropy_bound}) holds with $c_0=B(a)$. For $q=1$ both sides
-    vanish.
-\end{proof}
-
-\begin{theorem}[Hastings' area law with an interaction-proportional velocity]
-    \label{thm:hastings_area_law_source}
-    \lean{TNLean.MPS.AreaLaw.Hastings.exists_regionEntropy_prefix_le_source}
-    \leanok
-    \uses{thm:hastings_area_law_printed,thm:hastings_source_pair}
-    For each range $R$ there is $c_0>0$, depending only on $R$, such that
-    every Hamiltonian and ground vector satisfying the hypotheses of
-    Lemma~\ref{thm:hastings_area_law_printed} obey
-    \begin{align}
-        S_\Omega([0,i)) & \le c_0\xi'\ln\xi'\ln q\,2^{\xi'\ln q},
-        \label{eq:hastings_source_entropy_bound}
-        \\
-        \xi'            & =6\max\{2v/\Delta E,80\},\qquad v=40c_RJ.
-        \label{eq:hastings_source_entropy_length}
-    \end{align}
-    For nearest-neighbour interactions $c_0$ is numerical. This is the
-    entropy bound of~\cite[lines 124--144]{Hastings2007AreaLaw} for a choice
-    of the velocity and length scale in its Lieb--Robinson estimate, with
-    the reciprocal-length convention of
-    \cite{gap:hastings07_lemma1_decay_length}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:hastings_area_law_printed}
-    Put $u=c_RJ/\Delta E\ge0$. The factorization length is
-    $\zeta=20(1+u)$, and the source length is
-    $s=80\max\{u,1\}$. Since $1+u\le2\max\{u,1\}$, one has
-    $2\zeta\le s$. Apply Lemma~\ref{thm:hastings_area_law_printed}.
-\end{proof}
-
-\begin{lemma}[Logarithmic size of the factorization constant]
-    \label{thm:hastings_area_law_log_constant}
-    \lean{TNLean.MPS.AreaLaw.Hastings.exists_regionEntropy_prefix_le_with_log_constant}
-    \leanok
-    \uses{def:chain_model,def:hastings_area_law_bound}
-    For every range $R$ there are constants $K,a\ge0$, depending only on $R$,
-    with the following property. Let $\tilde\xi$ be the length of
-    Lemma~\ref{thm:hastings_lemma1_endpoint}, and put $\xi'=6\tilde\xi$ and
-    $C_1=\max\{K\tilde\xi^3,1\}$. Under the hypotheses of
-    Lemma~\ref{thm:hastings_area_law}, these constants satisfy
-    \begin{align}
-        \ln C_1               & \le a\ln\xi',             \\
-        S(\rho_{\lbrack0,i)}) & \le S_{\max}(\xi',C_1,q).
-        \label{eq:hastings_area_log_constant}
-    \end{align}
-    The first inequality is the logarithm of the polynomial bound
-    in~\cite[lines 258--262]{Hastings2007AreaLaw}.
+    This includes the physical parameters.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_area_law}
-    Choose $K$ from Lemma~\ref{thm:hastings_area_law} and set
-    $a=3+\ln(\max\{K,1\})/\ln2$. Since $\tilde\xi\ge8$,
-    $C_1\le\max\{K,1\}\tilde\xi^3$. Thus
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_area_law_bound_le,thm:hastings_source_lengths}
+    For $q\ge2$ use $F(\tau,q)\le3\tau\ln q$ and $2^x\ge64$.
+    Now $2d+4/\tau+3/64\le(11/2)\ln\tau$ by
+    $\ln C\le\ln\tau-\ln2$ and $\ln\tau\ge77/20$.
+    Lemma~\ref{thm:hastings_source_lengths} verifies both assumptions.
+\end{proof}
+
+\begin{theorem}[Hastings' entropy bound]
+    \label{thm:hastings_area_law_source}
+    \lean{TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_printed,
+        TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_source}
+    \leanok
+    \uses{def:hastings_chain_rates}
+    For a chain with a unique gapped ground state as above, the entropy of
+    every prefix satisfies
     \begin{align}
-        \ln C_1
-         & \le\ln(\max\{K,1\})+3\ln\tilde\xi
-        \le\left(3+\frac{\ln(\max\{K,1\})}{\ln2}\right)\ln(6\tilde\xi),
-        \label{eq:hastings_area_log_estimate}
+        S_i&\le\frac{11}{2}\,\xi'\ln\xi'\,\ln q\,2^{\xi'\ln q},
+        &\xi'&=6\max(2v/\Delta E,8\rho),\quad v=2v_0(J).
+        \label{eq:hastings_source_entropy_bound}
     \end{align}
-    because $\ln(6\tilde\xi)\ge\ln2$ and $\ln(\max\{K,1\})\ge0$.
+    This proves the form of \cite[lines 124--144]{Hastings2007AreaLaw}
+    at the same length as the projector approximation.
+    The dyadic count uses the quadratic test, as explained in
+    \cite{gap:hastings07_doubling_constants}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_area_law,thm:hastings_area_law_printed,thm:hastings_source_lengths}
+    Apply (\ref{eq:hastings_entropy_numeric_constant}) to the physical
+    area law and use (\ref{eq:hastings_lemma1_xi}).
 \end{proof}
