@@ -36,7 +36,8 @@ variable [AddCommGroup Z] [Module F Z]
 
 variable {S T : Submodule F (End F V)} {X Y : End F V} {n N : ℕ}
 
-private def tracePair : End F V →ₗ[F] Dual F (End F V) where
+/-- Trace pairing of endomorphisms, curried as a linear map to the dual. -/
+def tracePair : End F V →ₗ[F] Dual F (End F V) where
   toFun X := (trace F V).comp (mulLeft F X)
   map_add' X Y := by
     apply LinearMap.ext
@@ -49,7 +50,8 @@ private def tracePair : End F V →ₗ[F] Dual F (End F V) where
     change trace F V ((c • X) * Z) = c • trace F V (X * Z)
     rw [smul_mul_assoc, map_smul]
 
-private theorem tracePair_injective : Function.Injective (tracePair (F := F) (V := V)) := by
+/-- Nondegeneracy of the trace pairing in finite dimension. -/
+theorem tracePair_injective : Function.Injective (tracePair (F := F) (V := V)) := by
   refine ker_eq_bot.mp (ker_eq_bot'.mpr ?_)
   intro X h
   apply LinearMap.ext

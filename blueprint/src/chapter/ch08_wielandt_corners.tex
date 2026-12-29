@@ -1,0 +1,246 @@
+\subsection{Sharp primitivity in every dimension}
+\label{sec:growth_corners}
+
+Let $F$ be algebraically closed of characteristic zero, $D\ge2$,
+$E=\operatorname{End}_F(V)$ and $K=D(D-1)+1$. We first prove
+a dichotomy for unital subalgebras normalized under commutators.
+The application is to the Lie normalizer of a word space.
+
+\begin{lemma}[Vanishing of the trace radical]
+    \label{lem:growth_radical}
+    \lean{MPSTensor.WordGrowth.Corank.tracePair, MPSTensor.WordGrowth.Corank.tracePair_injective,
+        MPSTensor.WordGrowth.Corners.common_kernel,
+        MPSTensor.WordGrowth.Corners.normalizes_radical, MPSTensor.WordGrowth.Corners.radical,
+        MPSTensor.WordGrowth.Corners.radical_eq_bot, MPSTensor.WordGrowth.Corners.radical_mul}
+    \leanok
+    Suppose $L^N=E$ with $N>0$ and $A\subseteq E$ is a unital
+    subalgebra with $[L,A]\subseteq A$. Then the trace pairing
+    on $A$ is nondegenerate.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_high_rank,lem:growth_pair}
+    Cyclicity of trace makes the radical
+    $J=\{X\in A:\operatorname{tr}(XA)=0\}$ a two-sided ideal
+    with $[L,J]\subseteq J$. Every element has zero trace in
+    all positive powers and is therefore nilpotent. Choose $v\ne0$
+    minimizing $\dim Jv$. If $0\ne w\in Jv$, then $Jw\subseteq Jv$
+    with equality by minimality, so some element of $J$ fixes $w$,
+    a contradiction. The common kernel is therefore nonzero.
+    It is invariant under $L$ and hence all of $E$, giving $J=0$.
+\end{proof}
+
+\begin{lemma}[Simplicity and a choice for idempotents]
+    \label{lem:growth_ideal}
+    \lean{MPSTensor.WordGrowth.Corners.IdealIn, MPSTensor.WordGrowth.Corners.IdealIn.eq,
+        MPSTensor.WordGrowth.Corners.IdealIn.nondegenerate,
+        MPSTensor.WordGrowth.Corners.IdealIn.unit,
+        MPSTensor.WordGrowth.Corners.commute_of_central_idempotent,
+        MPSTensor.WordGrowth.Corners.commutant, MPSTensor.WordGrowth.Corners.idempotent_choice,
+        MPSTensor.WordGrowth.Corners.mul_nonzero, MPSTensor.WordGrowth.Corners.swap}
+    \leanok
+    Under the preceding hypotheses $A$ is simple. Write $C$ for
+    its commutant. Every idempotent $P$ with $[P,A]\subseteq A$
+    lies in $A$ or in $C$. Nonzero elements of $A$ and $C$ have
+    nonzero product.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_radical}
+    For an ideal $I$ of $A$, if $X\in I$ is orthogonal to $I$
+    then $XI$ is orthogonal to $A$, so $XI=0$. In particular
+    $(Xa)^2=0$ for $a\in A$, hence $X$ is orthogonal to $A$
+    and vanishes. Represent the trace on $I$ by pairing with
+    $P\in I$. Nondegeneracy on $I$ gives $PY=YP=Y$ on $I$.
+    Thus $aP=PaP=Pa$ for $a\in A$. For $Z\in L$ the commutator
+    $[Z,P]$ commutes with $P$ and $P[Z,P]P=0$, forcing
+    $[Z,P]=0$. So $P$ is scalar and $I$ is zero or all of $A$.
+
+    For a general idempotent normalizing $A$ under commutators,
+    $\{a\in A:aP\in A\}$ is an ideal. It contains every
+    $Z=[P,a]$, since $2ZP=Z-[P,Z]$. If some such $Z$ is
+    nonzero the ideal contains the identity and $P\in A$.
+    Finally, the annihilator in $A$ of a nonzero element of $C$
+    is a proper ideal, so is zero.
+\end{proof}
+
+\begin{lemma}[Three projections and dimension]
+    \label{lem:growth_split}
+    \lean{MPSTensor.WordGrowth.Corners.Split, MPSTensor.WordGrowth.Corners.spectral_choice,
+        MPSTensor.WordGrowth.Corners.split_of_three,
+        MPSTensor.WordGrowth.Corners.Split.triple_le, MPSTensor.WordGrowth.Corners.capacity}
+    \leanok
+    In the same setting let $X$ be diagonalizable with every
+    spectral projection normalizing $A$ under commutators.
+    Then $X\in A$ or $X\in C$. If $X$ has at least three
+    spectral values then its projections can be grouped into
+    three nonzero orthogonal idempotents summing to the identity.
+    Such a triple in $A$ implies $3\dim C\le D^2$,
+    and a triple in $C$ implies $3\dim A\le D^2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_ideal,lem:growth_projections}
+    Orthogonal nonzero spectral projections cannot lie on opposite
+    sides. Keep two projections and combine the rest by subtracting
+    those two from the identity. For a triple $P_i\in A$, the map
+    $(Y_i)\mapsto\sum_iP_iY_i$ on $C^3$ is injective by multiplication
+    by each $P_i$ and the nonvanishing product property. Interchange
+    the two sides for the other assertion.
+\end{proof}
+
+\begin{lemma}[Growth of two commuting factors]
+    \label{lem:growth_factors}
+    \lean{MPSTensor.WordGrowth.Corners.layer_succ, MPSTensor.WordGrowth.Corners.letters,
+        MPSTensor.WordGrowth.Corners.letters_side, MPSTensor.WordGrowth.Corners.letters_split,
+        MPSTensor.WordGrowth.Corners.one_mem_letters,
+        MPSTensor.WordGrowth.Corners.shifted_powers,
+        MPSTensor.WordGrowth.Corners.algebra_dichotomy, MPSTensor.WordGrowth.Corners.dim_layer,
+        MPSTensor.WordGrowth.Corners.factor_growth}
+    \leanok
+    \uses{def:growth_failure,def:growth_lie}
+    Assume failure and let $L$ be the Lie normalizer of a subspace
+    normalized by $S$. For every unital algebra $A$ with
+    $[L,A]\subseteq A$, either $A=E$ or its commutant $C=E$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_split,lem:growth_relative,lem:growth_projections,
+        lem:growth_diagonal,thm:growth_three_values,lem:growth_intermediate}
+    Choose a unit $B\in S$ and put $T_i=\Delta^i(B^{-1}S)$,
+    where $\Delta X=B^{-1}XB$. Then $L^N=E$ and $L$ contains all
+    powers of each element of every $T_i$, by the resolvent lemma
+    and conjugation. Thus each $T_i$ lies in $A\cup C$, hence in
+    one of the two linear spaces. Each contains an element with
+    at least three spectral values and supplies a triple on its side
+    whenever that side alone contains $T_i$.
+
+    If both sides are proper, $T_{N-1}\cdots T_0=E$ requires
+    both kinds, so $\dim A+\dim C\le 2D^2/3$. But
+    $F_j=T_{j-1}\cdots T_0=U_jW_j$, grouping the commuting
+    factors in $A$ and $C$ respectively. Both factors increase
+    by inclusion since each $T_i$ contains the identity. Their
+    dimension sum starts at two and increases strictly at every
+    step through $K$ by strict growth of $\dim S^j=\dim F_j$.
+    This contradicts $K+2>2D^2/3$.
+\end{proof}
+
+\begin{lemma}[Paths between three summands]
+    \label{lem:growth_paths}
+    \lean{MPSTensor.WordGrowth.Corners.Split.Edge,
+        MPSTensor.WordGrowth.Corners.Split.Edge.bracket,
+        MPSTensor.WordGrowth.Corners.Split.Edge.join,
+        MPSTensor.WordGrowth.Corners.Split.Edge.kill_left,
+        MPSTensor.WordGrowth.Corners.Split.Edge.kill_right,
+        MPSTensor.WordGrowth.Corners.Split.Edge.zero_mul,
+        MPSTensor.WordGrowth.Corners.Split.block, MPSTensor.WordGrowth.Corners.Split.induction,
+        MPSTensor.WordGrowth.Corners.Split.Path, MPSTensor.WordGrowth.Corners.Split.Path.append,
+        MPSTensor.WordGrowth.Corners.Split.Path.block,
+        MPSTensor.WordGrowth.Corners.Split.Path.mem,
+        MPSTensor.WordGrowth.Corners.Split.Path.prepend,
+        MPSTensor.WordGrowth.Corners.Split.paths, MPSTensor.WordGrowth.Corners.Split.Edge.append,
+        MPSTensor.WordGrowth.Corners.Split.Edge.prepend,
+        MPSTensor.WordGrowth.Corners.Split.algebra, MPSTensor.WordGrowth.Corners.Split.mul_paths,
+        MPSTensor.WordGrowth.Corners.Split.normalizes_algebra,
+        MPSTensor.WordGrowth.Corners.Split.normalizes_paths,
+        MPSTensor.WordGrowth.Corners.Split.off_diagonal,
+        MPSTensor.WordGrowth.Corners.Split.nonscalar}
+    \leanok
+    Let $L$ be a linear space closed under commutators,
+    containing three nonzero orthogonal idempotents $P_i$ summing
+    to the identity, with $L^N=E$. There is a unital subalgebra
+    $A$ normalized by $L$ under commutators, with commutant
+    different from $E$, whose off-diagonal blocks all lie in $L$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_split}
+    Call $P_i X P_j$ an edge for $i\ne j$, $X\in L$.
+    Bracketing successively with $P_j,P_i$ isolates a sum of
+    the two opposite blocks. Another bracket gives their difference,
+    hence each edge lies in $L$. Thus $L$ is spanned by its
+    block-diagonal part and edges. Two consecutive edges with
+    distinct endpoints multiply to their bracket.
+
+    Take paths of length two visiting all three indices, and the
+    triangles obtained by closing them. Their span absorbs edges
+    on either side by contracting two successive edges whenever
+    the endpoints differ. Bracketing with a block-diagonal member
+    acts by the product rule, preserving this span. Adjoining the
+    identity therefore gives the required algebra, whose nonzero
+    off-diagonal blocks come from length-two paths.
+
+    If its commutant were $E$, those length-two paths would be
+    scalar, hence zero. For an edge $X$ from $j$ to $i$ and the
+    third index $k$, induction gives $X L^n P_k=0$ for every $n$.
+    A block-diagonal first factor can be commuted past $X$ at
+    the cost of another such edge. A first edge into $j$ from $k$
+    gives zero by the path relation, and one from $i$ gives zero
+    by the induction hypothesis. Taking $n=N$ forces $X=0$.
+    Then the $P_i$ commute with $L$ and hence with $E$, impossible.
+\end{proof}
+
+\begin{theorem}[The trace hyperplane alternative]
+    \label{thm:growth_hyperplane}
+    \lean{MPSTensor.WordGrowth.Corners.Split.lie_full,
+        MPSTensor.WordGrowth.Pencil.Failure.cyclic_difference,
+        MPSTensor.WordGrowth.Pencil.Failure.earlier,
+        MPSTensor.WordGrowth.Pencil.Failure.hyperplane,
+        MPSTensor.WordGrowth.Pencil.Failure.normalized,
+        MPSTensor.WordGrowth.Pencil.Failure.normalizer,
+        MPSTensor.WordGrowth.Pencil.Failure.trace_le}
+    \leanok
+    \uses{def:growth_failure,def:growth_flag}
+    Under failure the Lie normalizer of every subspace normalized
+    by $S$ is $E$. The first positive normalized power occurs at
+    $K$, with $S^K=\ker\operatorname{tr}$. Some common separating
+    unit $B$ and $X\in F_1$ have
+    $\dim\operatorname{span}\{\Delta^i(\Delta X-X):i\ge0\}=K-1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_factors,lem:growth_paths,lem:growth_simple,lem:growth_lie_ideal,
+        thm:growth_normalized_power,thm:growth_long}
+    The preceding construction applies to the Lie normalizer using
+    the three spectral projections. The dichotomy forces its path
+    algebra to be $E$. In particular every off-diagonal block lies
+    in the Lie normalizer. Choose a rank-one idempotent $Q=vf$ in
+    the second summand with $f(v)=1$. For a rank-one map $Z=wg$
+    in the first summand, $[wf,vg]=Z-\operatorname{tr}(Z)Q$.
+    Summing over a basis gives $P_0-\operatorname{tr}(P_0)Q$.
+    The trace of $P_0$ is nonzero, so $Q$ lies in the Lie normalizer,
+    forcing it to be all of $E$ by the rank-one criterion.
+
+    A positive normalized power therefore contains all traceless
+    operators and the next power is full. Some power through $K$
+    is normalized, so it must be $K$ and equality with the trace
+    hyperplane follows. At all earlier positive lengths separation
+    is possible. Choose a common separator and apply the long
+    orbit theorem.
+\end{proof}
+
+\begin{theorem}[Optimal primitivity index]
+    \label{thm:growth_spreading}
+    \lean{MPSTensor.WordGrowth.full_after_companion,
+        MPSTensor.WordGrowth.full_iff_companion_trace, MPSTensor.WordGrowth.lie_companion,
+        MPSTensor.WordGrowth.matrix_full_after_companion,
+        MPSTensor.WordGrowth.matrix_transitive_companion,
+        MPSTensor.WordGrowth.trace_le_companion, MPSTensor.WordGrowth.transitive_companion,
+        MPSTensor.channel_improving_iff_companion, MPSTensor.iIndex_le_companion_succ,
+        MPSTensor.isNormal_iff_companion_improving, MPSTensor.qIndex_le_companion,
+        MPSTensor.isGreatest_positivityImprovingIndex,
+        MPSTensor.isGreatest_positivityImprovingIndex_kraus, MPSTensor.isGreatest_qIndex}
+    \leanok
+    If $S^N=E$ with $N>0$, then $S^K$ contains all traceless
+    operators, takes each nonzero vector onto $V$ and is full
+    if and only if some product combination has nonzero trace.
+    All lengths from $K+1$ on are full. In particular for normal
+    complex MPS tensors $q\le K$ and $\iota\le K+1$. For a
+    quantum channel on $D$ levels primitivity is equivalent to
+    positivity improvement at length $K$. Its largest possible
+    primitivity index is exactly $D(D-1)+1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:growth_hyperplane,lem:growth_lie_ideal,
+        thm:companion_indices,lem:companion_indices}
+    Apply the alternative to any proper companion power. A space
+    containing all traceless operators acts transitively on nonzero
+    vectors. Pass to matrices and the span of the Kraus operators,
+    using vector spreading to characterize positivity improvement
+    and the trace-preserving representation of a channel. The
+    two-operator companion family attains equality.
+\end{proof}
