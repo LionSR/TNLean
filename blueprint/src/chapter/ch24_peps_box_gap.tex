@@ -209,3 +209,91 @@ the size of patches required by other methods.
     Sum the inequalities and add the nonnegative quantity
     $(1+\theta)(C-A)+\mu(C-B)$ on the right.
 \end{proof}
+
+\begin{definition}[Product profiles and trial coefficients]%
+    \label{def:peps_box_product}
+    \lean{TNLean.PEPS.BoxProduct.Profiles,
+        TNLean.PEPS.BoxProduct.Profiles.loss, TNLean.PEPS.BoxProduct.Profiles.alignment,
+        TNLean.PEPS.BoxProduct.Profiles.meanRatio, TNLean.PEPS.BoxProduct.Profiles.threshold,
+        TNLean.PEPS.BoxProduct.first, TNLean.PEPS.BoxProduct.second,
+        TNLean.PEPS.BoxProduct.trial, TNLean.PEPS.BoxProduct.dual,
+        TNLean.PEPS.BoxProduct.stationarity}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Put $r=D-1$ and $n=\ell+1$. Normalize the zero-padded bond profile
+    $c$ and site profile $d$ to have squared norm $n$, with $c_0=0$
+    and positive means $p,q$. Use
+    $b=1-n^{-1}\sum_i c_ic_{i+1}$ with cyclic indices and
+    $P=n^{-1}\sum_i c_i d_i$. Require $P\ge0$ and $P^2\ge1-b$.
+    Set $M=(n/\ell)p^2q^{2r}$ and $t=(2b+P^2-1)/M$.
+    For $a>0$ let $I,J$ denote the first and second moments of
+    $1-\cosh(a(2x-1))/\cosh a$ on the unit interval. Thus
+    $I=1-\tanh(a)/a$ and $J=1-3\tanh(a)/(2a)+1/(2\cosh^2a)$.
+    Define
+    \[
+        \Phi_D(a)=\frac{2a^2(I-J)J^r}{I^{2D}},\qquad
+        F_D(a)=\frac{2a^2}{r}\left(\frac{r}{DI}\right)^D,\qquad
+        G_D(a)=(D+2)(a-\tanh a)-Da\tanh^2 a .
+    \]
+\end{definition}
+
+\begin{lemma}[Mass chosen from the longitudinal energy]%
+    \label{lem:peps_box_product_mass}
+    \lean{TNLean.PEPS.BoxProduct.Profiles.loss_pos,
+        TNLean.PEPS.BoxProduct.Profiles.siteMean_le,
+        TNLean.PEPS.BoxProduct.Profiles.mean_transfer,
+        TNLean.PEPS.BoxProduct.Profiles.exists_dual}
+    \leanok
+    \uses{def:peps_box_product}
+    If $D\ge2$ and $\ell>0$, then
+    $q\le p(1+\sqrt{2tn/\ell})$, and some $a>0$ satisfies
+    $F_D(a)p^{2D}\le n^2 b$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The overlap implies $n^{-1}\|c-d\|^2\le2b$. Since
+    $b\le tM$ and $q\le1$, this gives the mean comparison.
+    The cost $b$ is strictly positive since $c$ cannot be constant.
+    Choose $x>0$ by $m=4\sinh^2x=2rb$ and put $a=nx$.
+    The function $u_i=1-\cosh((2i-n)x)/\cosh a$ satisfies
+    $(2+m)u_i-u_{i-1}-u_{i+1}=m$ away from the zero endpoints.
+    Its mean is $1-\tanh(a)/(n\tanh x)\le I$.
+    Apply Cauchy--Schwarz to $c,u$ in the inner product of first
+    differences plus $m$ times the counting inner product.
+    This gives $m p^2\le(2b+m)I$, hence $rp^2\le DI$.
+    Finally $2a^2\le n^2rb$.
+\end{proof}
+
+\begin{theorem}[Fixed-dimension product obstruction]%
+    \label{thm:peps_box_product_optimum}
+    \lean{TNLean.PEPS.BoxProduct.trial_le_dual,
+        TNLean.PEPS.BoxProduct.exists_unique_parameter,
+        TNLean.PEPS.BoxProduct.dual_min, TNLean.PEPS.BoxProduct.trial_eq_dual,
+        TNLean.PEPS.BoxProduct.Profiles.trial_bound,
+        TNLean.PEPS.BoxProduct.eventually_lt_scaled}
+    \leanok
+    \uses{def:peps_box_product}
+    For $D\ge2$ the equation $G_D(a)=0$ has a unique positive solution
+    $a_D$. The dual function is minimized there and
+    $F_D(a_D)=\Phi_D(a_D)$. Uniformly in the arrays, for $\ell>0$,
+    \[
+       \Phi_D(a_D)\le
+       \ell^2 t (n/\ell)^3(1+\sqrt{2tn/\ell})^{2r}.
+    \]
+    Every strictly smaller constant is eventually less than $\ell^2 t$
+    for all admissible profiles.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_product_mass}
+    The derivative of $G_D$ has the sign of $\sinh(2a)-2Da$ for $a>0$.
+    The strictly increasing quotient $\sinh(2a)/(2a)$ and the mean value
+    theorem give a single crossing of $G_D$ from negative to positive.
+    The derivative of $a^{D+2}/(a-\tanh a)^D$ has the sign of $G_D$.
+    At the crossing $DJ=rI$. Substitution and the preceding lemma give
+    the bound. If $\ell^2t\le b<\Phi_D(a_D)$, the right side is bounded
+    above by the same expression with $t=b/\ell^2$, which tends to $b$.
+\end{proof}
+
+The matching upper trials are those of \cite[Eq.~(25)]{Tan2026Sharp}.
+Their construction is external to this formalization.

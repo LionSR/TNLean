@@ -24,7 +24,9 @@ A second finite inequality, (4) below, replaces the distance estimate by
 the Dirichlet torsion of the box. Together with a matching construction
 it leads to the fixed-dimension optimum (5) and high-dimensional slope
 $4/\pi$ for joint weights. The finite lower bounds have Lean proofs.
-The limiting arguments and matching construction are given on paper.
+The matching joint construction and its large-box analysis are given
+on paper. For the original product class, the uniform limiting lower bound
+in (8) is also formalized. The published upper trials match it exactly.
 
 This concerns the numerical threshold of the comparison. It says nothing
 against different decompositions, operator inequalities that use more
@@ -424,6 +426,105 @@ pivots down to order zero therefore certify positive definiteness by
 induction. All of this uses unbounded Python integers.
 
 
+## The optimal product coefficient at each fixed dimension
+
+[Tan et al., Section V](https://arxiv.org/abs/2612.35848) leave convergence
+of their optimized product thresholds at fixed $D$ open. A different
+choice of mass in a discrete Dirichlet problem gives a matching lower
+bound for their upper trials. In the notation of their Eqs. (4) and (25),
+$$
+ \lim_{\ell\to\infty}b_{D,\ell}=\Phi_D(a_D)=
+ \frac{2a_D^2}{D-1}
+ \left(\frac{D-1}{D(1-\tanh(a_D)/a_D)}\right)^D,
+ \tag{8}
+$$
+where $a_D$ is the unique positive root of
+$$
+ G_D(a)=(D+2)(a-\tanh a)-Da\tanh^2a=0.
+$$
+The lower bound below is uniform over all products in that paper.
+The upper bound uses their construction and Eq. (25) at $a=a_D$.
+In particular the optimum is over **all** admissible products even
+though a single Helmholtz trial attains it in the limit.
+
+| $D$ | Prior lower | Prior upper trial | Product limit | Joint limit |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 3.37500 | 7.12132 | 7.12131 | 7.11354 |
+| 3 | 4.74074 | 8.29274 | 8.29273 | 8.26371 |
+
+The two limit columns are numerical evaluations. The strict improvement
+from product to joint profiles holds for every fixed $D\ge2$, independently
+of rounding. Indeed equality in the continuum torsion quotient forces a
+multiple of the torsion function by Cauchy–Schwarz in the Dirichlet
+inner product. The product of the optimal Helmholtz factors cannot have
+constant Laplacian. Taking the limit to the interior of one face would
+leave a nonzero constant times the product of the remaining factors,
+which varies along that face.
+
+**Finite estimate.** Write $r=D-1$. Pad the bond profile $c$ at its first
+entry by zero, so its cyclic first differences count both ends. Normalize
+$c$ and the transverse profile $d$ to have squared norm $n$. Write $p,q$
+for their positive means, $b=1-\langle c,Tc\rangle/n$,
+$P=\langle c,d\rangle/n$. The normalization leaves the threshold unchanged.
+For the positive reversal-symmetric profiles of the paper, the collinear
+condition gives $P^2\ge1-b$, with $P\ge0$. Then
+$$
+ M=K_4/K_0=(n/\ell)p^2 q^{2r},\qquad
+ t_\ell=(2b+P^2-1)/M\ge b/M.
+$$
+The zero endpoint and nonzero norm imply $b>0$.
+Since $q^2\le1$ and $(q-p)^2\le2(1-P)\le2b$,
+$$
+ q\le p(1+\sqrt{2t_\ell n/\ell}).
+$$
+Put $I(a)=1-\tanh a/a$ and
+$F_D(a)=\frac{2a^2}{r}\left(\frac r{D I(a)}\right)^D$.
+
+Choose the mass **from the measured energy**,
+$m=2rb=4\sinh^2 x$ with $x>0$, and set $a=nx$.
+For $i=0,\ldots,n$ let
+$u_i=1-\cosh((2i-n)x)/\cosh a$.
+The endpoints vanish, $(2+m)u_i-u_{i-1}-u_{i+1}=m$ in the interior,
+and summing the hyperbolic cosines gives
+$$
+ U=\frac1n\sum_{i=0}^{n-1}u_i
+   =1-\frac{\tanh a}{n\tanh x}\le I(a).
+$$
+Use the form given by the sum of products of first differences plus
+$m$ times the dot product. In this form the $c,c$ entry is
+$(2b+m)n$, the $u,u$ entry is $mnU$ and the $c,u$ entry is $mnp$.
+Cauchy–Schwarz gives $mp^2\le(2b+m)U$, hence $rp^2\le DI(a)$.
+Since $2a^2\le n^2 r b$, this yields
+$$
+ F_D(a)p^{2D}\le n^2b.
+$$
+
+**Minimizing the scalar expression.** The derivative of $F_D$ on the
+positive axis has the sign of $G_D$. The derivative of $G_D$ is
+$\tanh a\,(\sinh(2a)-2Da)/\cosh^2a$.
+Since $\sinh(2a)/(2a)$ increases strictly from one to infinity,
+$G_D$ first decreases from zero and then increases to infinity.
+This proves existence and uniqueness of the positive root and
+minimality of $F_D(a_D)$.
+For $J=1-3\tanh(a)/(2a)+1/(2\cosh^2a)$, the integral of the
+**square** of the profile, the trial in Eq. (25) is
+$\Phi_D(a)=2a^2(I-J)J^r/I^{2D}$. At the root $DJ=rI$,
+so $\Phi_D(a_D)=F_D(a_D)$.
+
+Combining the estimates gives for **every** $\ell\ge1$
+$$
+ \boxed{\displaystyle
+ \Phi_D(a_D)\le \ell^2 t_\ell\,(n/\ell)^3
+          (1+\sqrt{2t_\ell n/\ell})^{2(D-1)}.} \tag{9}
+$$
+This proof of (9) needs no transverse shift condition or shape assumptions
+beyond the stated alignment and collinear inequalities. Every constant
+strictly below $\Phi_D(a_D)$ is eventually below all scaled thresholds,
+since under $\ell^2t_\ell\le C$ the correction tends uniformly to one.
+This proves the lower half of (8), with the matching upper half as
+specified above.
+
+
 ## Verification
 
 [BoxWeights.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxWeights.lean)
@@ -446,6 +547,14 @@ from local spectra to the bulk. See `BoxComparison.gap` and
 `BoxComparison.uniform_gap`. The scalar dual implication is
 `BoxComparison.dual_bound`. The torus counts, explicit integer matrices,
 finite certificates and PVBS applications are outside Lean.
+
+[BoxProduct.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxProduct.lean)
+proves the discrete resolvent estimate, the existence and uniqueness
+of the positive parameter, scalar minimality, (9), and the eventual
+uniform lower bound in (8). See `BoxProduct.exists_unique_parameter`,
+`dual_min`, `trial_eq_dual`, `Profiles.trial_bound` and
+`eventually_lt_scaled`. The upper bound in (8) comes from Tan et al.
+The comparison to the continuum joint optimizer is outside Lean.
 
 Run the [exact checks](check-peps-box-weights.py) from the repository root
 with `python3 docs/new-results/check-peps-box-weights.py --exact`. This

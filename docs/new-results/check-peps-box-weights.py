@@ -3,7 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction
 from itertools import product
-from math import sqrt
+from math import cosh, sqrt, tanh
 import sys
 
 
@@ -164,9 +164,45 @@ def trial(d, ell, full_check=False):
     return a, ell**2*(k0 + k3 - 2*k1)/k4
 
 
+def product_optimum(d):
+    """Check the dual expression against the original Helmholtz trial."""
+    from scipy.optimize import brentq
+    def equation(a):
+        return (d+2)*(a-tanh(a))-d*a*tanh(a)**2
+    a = brentq(equation, 0.25, d+2)
+    mean = 1-tanh(a)/a
+    square = 1-1.5*tanh(a)/a+0.5/cosh(a)**2
+    energy = 2*a*tanh(a)-2*a*a/cosh(a)**2
+    direct = (energy/(2*square))*(square/mean**2)**d
+    dual = 2*a**2/(d-1)*((d-1)/(d*mean))**d
+    assert abs(dual-direct) <= 1e-10*direct
+    return a, dual
+
+
+def check_mass():
+    for ell in (2, 5, 8, 20, 100):
+        n = ell+1
+        c = np.arange(n)*np.arange(n, 0, -1)
+        c = c/np.sqrt(np.mean(c**2))
+        b = 1-np.mean(c*np.roll(c, 1))
+        for d in (2, 3, 4, 8):
+            x = np.arcsinh(sqrt((d-1)*b/2))
+            u = 1-np.cosh((2*np.arange(n)-n)*x)/cosh(n*x)
+            m = 2*(d-1)*b
+            lap = (2+m)*u-np.roll(u, 1)-np.roll(u, -1)
+            assert abs(u[0]) < 1e-10 and np.allclose(lap[1:], m)
+            assert abs(u.mean()-(1-tanh(n*x)/(n*tanh(x)))) < 1e-10
+            assert (d-1)*c.mean()**2 <= d*u.mean()+1e-10
+            _, opt = product_optimum(d)
+            assert opt*c.mean()**(2*d) < n*n*b
+
+
 def torsion_table():
     for d in (2, 3, 4, 8, 32, 128, 512):
         value = continuum(d)
+        a, opt = product_optimum(d)
+        assert value < opt
+        print(f"D={d}  product parameter={a:.8f}  product={opt:.8f}")
         print(f"D={d}  continuum={value:.8f}  continuum/D={value/d:.8f}")
     for d, ell in ((2, 10), (2, 24), (2, 100), (2, 250), (3, 12), (3, 20), (4, 12)):
         t, upper = trial(d, ell, ell <= 24)
@@ -326,5 +362,6 @@ if __name__ == "__main__":
     import numpy as np
 
     check_signed()
+    check_mass()
     table()
     torsion_table()
