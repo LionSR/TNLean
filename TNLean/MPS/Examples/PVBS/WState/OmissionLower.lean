@@ -31,7 +31,7 @@ open Dicke
 variable {N L : ℕ} [NeZero N]
 
 private theorem omission_parameters {n l d D : ℝ}
-    (hn : n = l + d) (hd : 0 < d) (hl : 3 * d ≤ l) (hD : 0 ≤ D) (hu : 3 * D ≤ d ^ 2) :
+    (hn : n = l + d) (hd : 0 < d) (hl : 4 * d ≤ 3 * l) (hD : 0 ≤ D) (hu : 3 * D ≤ d ^ 2) :
     let α := d / n + d / (6 * l)
     let w := 2 * (d - (1 - α) * D / l) / n
     α ∈ Set.Ioc (0 : ℝ) 1 ∧ 0 ≤ w ∧ w < 1 ∧
@@ -58,9 +58,9 @@ private theorem omission_parameters {n l d D : ℝ}
     rw [he]
     linarith only [div_nonneg (mul_nonneg h₁ hD) hl'.le, hn, hl, hd]
   refine ⟨⟨hα, ha⟩, hw, hw', ?_, h₃, ?_⟩
-  · have hdn : d * n ≤ l ^ 2 := by
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hl) (show 0 ≤ l + d by positivity),
-        congrArg (d * ·) hn, sq_nonneg d, mul_pos hl' hd]
+  · have hdn : 2 * (d * n) ≤ 3 * l ^ 2 := by
+      linarith only [mul_le_mul_of_nonneg_left hl hd.le,
+        mul_le_mul_of_nonneg_left hl hl'.le, congrArg (d * ·) hn, sq_nonneg l]
     linarith only [mul_le_mul_of_nonneg_right hdn hw,
       mul_le_mul_of_nonneg_right h₃ hd.le, sq_nonneg d]
   have hs : d / (3 * l) ≤ α := by
@@ -85,9 +85,9 @@ local notation "μ" => meanDeficit d
 
 /-- Explicit improvement to the elementary construction. The vacuum
 is assigned the weight `2(d−(1−α)D/L)/N`, with `α=d/N+d/(6L)`. -/
-theorem maximumGap_omission_lower (hL : L < N) (hn : 3 * (N - L) ≤ L) :
+theorem maximumGap_omission_lower (hL : L < N) (hn : 4 * (N - L) ≤ 3 * L) :
     2 * μ * (1 - (d / N + d / (6 * L))) ≤ N * (maximumGap N 1 L - longGap N L) := by
-  have hl : 3 * d ≤ L := by
+  have hl : 4 * d ≤ 3 * L := by
     rw [← Nat.cast_sub hL.le]
     exact_mod_cast hn
   have hd : 1 ≤ d := by

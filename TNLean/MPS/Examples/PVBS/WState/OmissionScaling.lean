@@ -35,7 +35,7 @@ theorem maximumGap_omission_error (hd : 0 < d) (hn : 4 * d ≤ N) :
       10 * meanDeficit d * ((d : ℝ) / ((N : ℝ) - d)) := by
   have hL : N - d < N := by omega
   have hl : 3 * (N - (N - d)) ≤ N - d := by omega
-  have h₀ := maximumGap_omission_lower hL hl
+  have h₀ := maximumGap_omission_lower hL (by omega)
   have h₁ := maximumGap_omission_upper hL hl
   have hN : 0 < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
   have h : 1 ≤ (d : ℝ) := by exact_mod_cast hd

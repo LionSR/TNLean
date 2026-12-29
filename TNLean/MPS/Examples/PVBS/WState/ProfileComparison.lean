@@ -91,10 +91,8 @@ theorem exists_profile_bound (h : AdmitsGap N 1 L δ) (hL : L ≤ N)
 admissible gap of the specified range. -/
 theorem gap_lt_cubic_of_profile (h : AdmitsGap N 1 L δ) (hL : 0 < L) (hN : L < N)
     {b : Fin (N - L) → ℝ} (hf : IntervalTrial.Symmetric N f)
-    (ht : Passes L (N - L) f b) :
-    δ < (L : ℝ) ^ 3 / (N : ℝ) ^ 2 := by
+    {p s : ℝ} (ht : Passes L (N - L) f b p s) : δ < L * p / s := by
   obtain ⟨X, hp, hu, hr⟩ := exists_profile_bound h hN.le hf
-  simpa only [Nat.cast_sub hN.le, add_sub_cancel] using
-    ht.lt_cubic hL (by omega) hp hu hr
+  exact ht.lt_cubic hL hp hu hr
 
 end MPSTensor.WState

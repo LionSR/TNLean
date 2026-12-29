@@ -66,6 +66,13 @@ open IntervalDispersion Dicke
 
 variable {N L : ℕ} [NeZero N]
 
+/-- Coefficient of `L³/N²` at diverging sublinear range. -/
+def continuumStiffness : ℝ := π ^ 2 * ((1 + 3 / √5) / 24)
+
+theorem continuumStiffness_pos : 0 < continuumStiffness := by
+  unfold continuumStiffness
+  positivity
+
 /-- Uniform finite-size bounds, valid for all ratios. -/
 theorem maximumGap_stiffness (hL : 2 ≤ L) (hN : L ≤ N) :
     stiffness L * (π / ((N : ℝ) + 5 * L)) ^ 2 ≤ maximumGap N 1 L ∧

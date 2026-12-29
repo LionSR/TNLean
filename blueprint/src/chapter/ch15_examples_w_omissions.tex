@@ -234,6 +234,7 @@ missing a given site. These are project results.
       \left|N\bigl(G_W(N,L)-(N-3d)\bigr)
           -\frac{8d^2-2}{3}\right|&\le 10D\frac dL.
     \end{align*}
+    The first lower bound holds more generally for $1\le d\le3N/7$.
     In particular if $1\le d=o(N)$, then
     $(N-G_W(N,N-d))/d\to3$. For fixed $d\ge1$,
     $N(G_W(N,N-d)-N+3d)\to (8d^2-2)/3$.
@@ -243,13 +244,13 @@ missing a given site. These are project results.
 \begin{proof}\leanok
     \uses{lem:w_omit_test,lem:w_uniform_reward,lem:w_omit_quadratic,thm:dicke_maximum}
     In Lemma~\ref{lem:w_omit_test} set $\alpha=d/N+d/(6L)$.
-    Since $L\ge3d$ and $0\le 3D\le d^2$,
+    Since $4d\le3L$ and $0\le 3D\le d^2$,
     $3d/2\le Nw\le2d$ and $Nw\ge2d(1-\alpha)$. The first
-    estimates imply the scalar hypotheses of
+    estimates together with $2dN\le 3L^2$ imply the scalar hypotheses of
     Lemma~\ref{lem:w_uniform_reward}. Multiply the last by $d/(6L)$
     to check the remaining pair inequality. The realized gap is
     $L(1-w)=A+2D(1-\alpha)/N$.
-    For the other direction use
+    For the other direction assume $3d\le L$ and use
     $Ld(4d+L)\le2N(dL-D)$ to substitute $s=L$ in
     Lemma~\ref{lem:w_omit_quadratic}. Rearranging gives
     $N(\delta-A)(dL-D)\le2D(dL+4d^2)$.

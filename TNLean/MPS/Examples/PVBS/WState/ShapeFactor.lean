@@ -33,13 +33,6 @@ variable {N L n k : ℕ} [NeZero N] [NeZero n] {x y : ℝ}
 
 open IntervalDispersion Asymptotics
 
-/-- Coefficient of `L³/N²` at diverging sublinear range. -/
-def continuumStiffness : ℝ := π ^ 2 * ((1 + 3 / √5) / 24)
-
-theorem continuumStiffness_pos : 0 < continuumStiffness := by
-  unfold continuumStiffness
-  positivity
-
 /-- Dimensionless correction to the finite-window square-law estimate.
 Its value at zero is the sublinear-range limit. -/
 def gapFactor (x : ℝ) : ℝ :=

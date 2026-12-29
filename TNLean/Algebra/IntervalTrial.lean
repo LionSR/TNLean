@@ -53,33 +53,30 @@ def mix (L : ℕ) (f : ℕ → ℝ) (b : Fin d → ℝ) (j : Fin L) : ℝ :=
   ∑ i, b i * row L d f i j
 
 /-- The two moment inequalities after clearing the denominators
-of the proposed cubic upper bound. -/
-def Passes (L d : ℕ) (f : ℕ → ℝ) (b : Fin d → ℝ) : Prop :=
-  let n := (L : ℝ) + d
+of the proposed upper bound `L*p/s`. -/
+def Passes (L d : ℕ) (f : ℕ → ℝ) (b : Fin d → ℝ) (p s : ℝ) : Prop :=
   let A := ∑ i, b i ^ 2
   let g := mix L f b
-  0 < A ∧ 0 < mass L d f ∧
-    (n ^ 2 - (L : ℝ) ^ 2) *
-      (2 * n ^ 2 * L * (∑ j, g j ^ 2) + (L : ℝ) ^ 3 * mass L d f * A) <
-        2 * n ^ 4 * (∑ j, g j) ^ 2
+  0 < p ∧ p < s ∧ 0 < A ∧ 0 < mass L d f ∧
+    (s - p) *
+      (2 * s * L * (∑ j, g j ^ 2) + L * p * mass L d f * A) <
+        2 * s ^ 2 * (∑ j, g j) ^ 2
 
 /-- Eliminate the unknown positive contraction by a weighted Cauchy
 bound followed by a difference of rank-one forms. -/
 theorem Passes.lt_cubic {f : ℕ → ℝ} {b : Fin d → ℝ}
-    {X : Matrix (Fin L) (Fin L) ℂ} {δ : ℝ} (h : Passes L d f b)
-    (hl : 0 < L) (hd : 0 < d) (hp : 0 ≤ X) (hu : X ≤ 1)
+    {X : Matrix (Fin L) (Fin L) ℂ} {δ p s : ℝ} (h : Passes L d f b p s)
+    (hl : 0 < L) (hp : 0 ≤ X) (hu : X ≤ 1)
     (hr : 2 * L * (∑ i, X.realForm (row L d f i)) ≤
       (X.realForm (fun _ ↦ 1) - δ) * mass L d f) :
-    δ < (L : ℝ) ^ 3 / ((L : ℝ) + d) ^ 2 := by
-  obtain ⟨ha, hm, he⟩ := h
+    δ < L * p / s := by
+  obtain ⟨ht, hs, ha, hm, he⟩ := h
   have hL : 0 < (L : ℝ) := Nat.cast_pos.mpr hl
-  have hD : 0 < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hD := ht.trans hs
   refine Matrix.realForm_const_lt_of_profile hp hu (mix L f b) (a := mass L d f * ∑ i, b i ^ 2)
     (b := 2 * L) (by positivity) ?_ (mul_pos hm ha) (by positivity) ?_ ?_
   · rw [Fintype.card_fin, div_lt_iff₀ (by positivity)]
-    calc
-      _ = (L : ℝ) * L ^ 2 := by ring
-      _ < _ := by gcongr; exact lt_add_of_pos_right _ hD
+    exact mul_lt_mul_of_pos_left hs hL
   · rw [Fintype.card_fin]
     field_simp
     linarith only [he]
