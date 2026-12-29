@@ -102,7 +102,13 @@ public import TNLean.MPS.Examples.PVBS.WState.OmissionRows
 public import TNLean.MPS.Examples.PVBS.WState.OmissionScaling
 public import TNLean.MPS.Examples.PVBS.WState.OmissionTrial
 public import TNLean.MPS.Examples.PVBS.WState.OmissionUpper
+public import TNLean.MPS.Examples.PVBS.WState.SineComparison
+public import TNLean.MPS.Examples.PVBS.WState.SineRows
+public import TNLean.MPS.Examples.PVBS.WState.SingleOffsets
+public import TNLean.MPS.Examples.PVBS.WState.UniformBounds
+public import TNLean.MPS.Examples.PVBS.WState.UniformConstruction
 public import TNLean.MPS.Examples.PVBS.WState.UniformCriterion
+public import TNLean.MPS.Examples.PVBS.WState.UniformDispersion
 public import TNLean.MPS.Examples.PVBS.WState.UniformProfile
 public import TNLean.MPS.Examples.PVBS.WStateAchievable
 public import TNLean.MPS.Examples.PVBS.WStateBlocking

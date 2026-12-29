@@ -65,7 +65,8 @@ theorem sum_pvbsSiteWave {m : Fin N} (hm : m ≠ 0) : ∑ x, pvbsSiteWave N m x 
     (∑ x, pvbsSiteWave N m x) * (pvbsSiteWave N m y - 1) = 0)).resolve_right
       (sub_ne_zero.mpr hy)
 
-private theorem wave_shift (hL : L ≤ N) (m x : Fin N) (i j : Fin L) :
+/-- Multiplicative phase change under a hop in a window. -/
+theorem pvbsSiteWave_shift (hL : L ≤ N) (m x : Fin N) (i j : Fin L) :
     pvbsSiteWave N m (x - Fin.castLE hL i + Fin.castLE hL j) =
       Complex.exp ((-(ringMomentum m * (coord j - coord i)) : ℝ) * Complex.I) *
         pvbsSiteWave N m x := by
@@ -79,6 +80,20 @@ private theorem wave_shift (hL : L ≤ N) (m x : Fin N) (i j : Fin L) :
   rw [Fin.val_castLE, Fin.val_castLE]
   ring
 
+/-- Fold a nonzero momentum into the first half of the band while
+preserving all cosine differences on the lattice. -/
+theorem exists_folded_momentum {m : Fin N} (hm : m ≠ 0) :
+    ∃ u : ℝ, 2 * π / N ≤ u ∧ u ≤ π ∧ (u = ringMomentum m ∨ u = 2 * π - ringMomentum m) := by
+  have hn : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  rcases le_total (ringMomentum m) π with h | h
+  · refine ⟨_, ?_, h, Or.inl rfl⟩
+    have hm' : 1 ≤ (m.val : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by simpa using hm)
+    exact div_le_div_of_nonneg_right (le_mul_of_one_le_right (by positivity) hm') hn.le
+  refine ⟨2 * π - ringMomentum m, ?_, by linarith, Or.inr rfl⟩
+  rw [ringMomentum, le_sub_iff_add_le, ← add_div, div_le_iff₀ hn]
+  have hm' : (m.val : ℝ) + 1 ≤ N := by exact_mod_cast m.isLt
+  nlinarith [pi_pos]
+
 namespace Dicke
 
 /-- Fourier diagonalization for an arbitrary translated local matrix. -/
@@ -91,7 +106,7 @@ theorem siteMatrix_translationInvariant_wave (hL : L ≤ N)
           pvbsSiteWave N m := by
   funext x
   rw [siteMatrix_translationInvariant_mulVec hL hA, Pi.smul_apply, smul_eq_mul, add_mul]
-  simp only [wave_shift, Finset.sum_mul, mul_assoc]
+  simp only [pvbsSiteWave_shift, Finset.sum_mul, mul_assoc]
 
 /-- The uniform projector removes precisely the zero frequency. -/
 theorem siteMatrix_stateProjection_wave (m : Fin N) :
@@ -153,9 +168,7 @@ omit [NeZero N] in
 private theorem loss_reflect (L : ℕ) (t : ℝ) : loss L (2 * π - t) = loss L t := by
   unfold loss
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
-  rw [coord_sub, show (2 * π - t) * ((j.val : ℝ) - i.val) =
-      (((j.val : ℤ) - i.val : ℤ) : ℝ) * (2 * π) - t * (j.val - (i.val : ℝ)) by push_cast; ring,
-    cos_int_mul_two_pi_sub]
+  rw [cos_coord_reflect]
 
 theorem loss_frequency_le_momentum (hL : 2 ≤ L) (hN : L ≤ N) {m : Fin N} (hm : m ≠ 0) :
     loss L (frequency N L) ≤ loss L (ringMomentum m) := by
@@ -164,16 +177,11 @@ theorem loss_frequency_le_momentum (hL : 2 ≤ L) (hN : L ≤ N) {m : Fin N} (hm
     div_le_div_of_nonneg_left pi_pos.le hn (le_add_of_nonneg_right (by positivity))
   have hb {θ : ℝ} := loss_le_of_le (θ := θ) hL (frequency_pos hL N).le
     ((frequency_le hL hN).trans (by norm_num))
-  rcases le_total (ringMomentum m) π with h | h
-  · apply hb (hu.trans _) h
-    apply div_le_div_of_nonneg_right _ hn.le
-    have hm' : 1 ≤ (m.val : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by simpa using hm)
-    nlinarith [pi_pos]
-  rw [← loss_reflect L (ringMomentum m)]
-  apply hb (hu.trans _) (by linarith)
-  rw [ringMomentum, le_sub_iff_add_le, ← add_div, div_le_iff₀ hn]
-  have hm' : (m.val : ℝ) + 1 ≤ N := by exact_mod_cast m.isLt
-  nlinarith [pi_pos]
+  obtain ⟨u, hm', ht, he⟩ := exists_folded_momentum hm
+  have hx := hb (hu.trans ((div_le_div_of_nonneg_right (by linarith [pi_pos]) hn.le).trans hm')) ht
+  rcases he with rfl | rfl
+  · exact hx
+  rwa [loss_reflect] at hx
 
 end WState
 

@@ -5,82 +5,83 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.WState.PinnedWindows
+public import TNLean.MPS.Examples.PVBS.WState.SingleOffsets
 
 /-!
 # Charging isolated particles across the ring
 
-For an isolated particle we assign a signed cost at every window
+For an isolatable particle we assign a signed cost at every window
 offset, including offsets at which some other particle is also
-present. The total is exactly zero. There are at most two charges
-to pay in any window and each costs at most half the vacuum reward.
+present. A nonnegative total suffices. A multiply occupied window has
+at most two charges to pay, each at most half the vacuum reward.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Matrix Finset ManyBody ManyBody.Fermion SpinChain Fin.CommRing IntervalDispersion
-open scoped ComplexOrder MatrixOrder Real
+open Matrix Finset ManyBody ManyBody.Fermion SpinChain Fin.CommRing
+open scoped ComplexOrder MatrixOrder
 
 namespace MPSTensor.WState
 
-open Dicke
+open Dicke IntervalDispersion Real
 
 variable {N L : ℕ} [NeZero N]
 
-/-- Window share of the row deficit of each isolatable particle. -/
-def offsetCost (hN : L ≤ N) (σ : Fin N → Fin 2) (x : Fin N) (i : Fin L) : ℝ :=
-  if WindowIsolated hN (occupied σ) x then
-    vacuumWeight N L - tilted (frequency N L) (drift N L (pinnedOffset σ x)) i
-  else 0
+variable {a : Fin N} {i : Fin L} {σ : Fin N → Fin 2} {hN : L ≤ N}
+  {c : Fin N → Fin L → ℝ} {w : ℝ}
+
+/-- Only particles that occur alone in some window are charged. -/
+def offsetCost (hN : L ≤ N) (σ : Fin N → Fin 2) (c : Fin N → Fin L → ℝ)
+    (x : Fin N) (i : Fin L) : ℝ :=
+  if WindowIsolated hN (occupied σ) x then c x i else 0
 
 /-- Sum of the assigned costs in one window. -/
-def windowCost (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) : ℝ :=
-  ∑ i, offsetCost hN σ (ringWindow hN a i) i
+def windowCost (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) (c : Fin N → Fin L → ℝ) : ℝ :=
+  ∑ i, offsetCost hN σ c (ringWindow hN a i) i
 
-/-- Exact cancellation, without any assumptions on the particle count. -/
-theorem sum_windowCost (hL : 2 ≤ L) (hN : L ≤ N) (σ : Fin N → Fin 2) :
-    ∑ a, windowCost hN a σ = 0 := by
-  rw [show ∑ a, windowCost hN a σ = _ from sum_ringWindow_offsets hN (offsetCost hN σ)]
-  refine sum_eq_zero fun x _ ↦ ?_
-  by_cases h : WindowIsolated hN (occupied σ) x
-  · simpa only [offsetCost, ite_eq_left h] using
-      sum_cost_eq_zero hL N (drift N L (pinnedOffset σ x))
-  simp [offsetCost, h]
+/-- Reorder by particle. -/
+theorem sum_windowCost (hN : L ≤ N) (σ : Fin N → Fin 2) (c : Fin N → Fin L → ℝ) :
+    ∑ a, windowCost hN a σ c =
+      ∑ x with WindowIsolated hN (occupied σ) x, ∑ i, c x i := by
+  rw [show ∑ a, windowCost hN a σ c = _ from sum_ringWindow_offsets hN (offsetCost hN σ c)]
+  rw [sum_filter]
+  refine sum_congr rfl fun x _ ↦ ?_
+  by_cases h : WindowIsolated hN (occupied σ) x <;> simp [offsetCost, h]
 
-/-- Even on a multiply occupied window the vacuum credit pays all costs. -/
-theorem windowCost_le (hL : 2 ≤ L) (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) :
-    windowCost hN a σ ≤ vacuumWeight N L := by
+/-- A multiply occupied window can pay the assigned costs. -/
+theorem windowCost_le (hw : 0 ≤ w) (ha : 2 ≤ weight (σ ∘ ringWindow hN a))
+    (hc : ∀ x i, i ∉ singleOffsets hN σ x → c x i ≤ w / 2) :
+    windowCost hN a σ c ≤ w := by
   let S := univ.filter (fun i ↦ WindowIsolated hN (occupied σ) (ringWindow hN a i))
-  have hc : S.card ≤ 2 := card_windowIsolated_le_two hN (occupied σ) a
-  have hv := (vacuumWeight_mem hL hN).1
+  have hs : S.card ≤ 2 := card_windowIsolated_le_two hN (occupied σ) a
+  have hu (i : Fin L) : i ∉ singleOffsets hN σ (ringWindow hN a i) := by
+    intro h
+    rw [(ringWindow_mem_singleOffsets hN).mp h, weight_singleDown] at ha
+    omega
   simp only [windowCost, offsetCost, ← sum_filter]
-  refine (sum_le_card_nsmul _ _ (vacuumWeight N L / 2)
-    (fun i _ ↦ cost_le_half hL hN (pinnedOffset_mem σ _) i)).trans ?_
+  refine (sum_le_card_nsmul _ _ (w / 2) (fun i _ ↦ hc _ i (hu i))).trans ?_
   rw [nsmul_eq_mul]
   change (S.card : ℝ) * _ ≤ _
-  exact (mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ) |>.mpr hc)
-    (by positivity : 0 ≤ vacuumWeight N L / 2)).trans_eq (by push_cast; ring)
+  exact (mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ) |>.mpr hs)
+    (by positivity : 0 ≤ w / 2)).trans_eq (by push_cast; ring)
 
-variable {a : Fin N} {i : Fin L} {σ : Fin N → Fin 2} {hN : L ≤ N}
-
+omit [NeZero N] in
 private theorem offsetCost_zero (h : σ (ringWindow hN a i) = 0) :
-    offsetCost hN σ (ringWindow hN a i) i = 0 := by
+    offsetCost hN σ c (ringWindow hN a i) i = 0 := by
   rw [offsetCost, ite_eq_right]
   intro hs
   simpa [-ringWindow_apply, occupied, h] using hs.1
 
-theorem windowCost_vacuum (h : σ ∘ ringWindow hN a = 0) : windowCost hN a σ = 0 :=
+omit [NeZero N] in
+theorem windowCost_vacuum (h : σ ∘ ringWindow hN a = 0) : windowCost hN a σ c = 0 :=
   sum_eq_zero fun i _ ↦ offsetCost_zero (congrFun h i)
 
 theorem windowCost_singleDown (h : σ ∘ ringWindow hN a = singleDown i) :
-    windowCost hN a σ = vacuumWeight N L -
-      tilted (frequency N L) (drift N L (pinnedOffset σ (ringWindow hN a i))) i := by
+    windowCost hN a σ c = c (ringWindow hN a i) i := by
   have he (j : Fin L) : σ (ringWindow hN a j) = if j = i then 1 else 0 := congrFun h j
-  have hi : WindowIsolated hN (occupied σ) (ringWindow hN a i) := by
-    refine ⟨by simp [-ringWindow_apply, occupied, he], a, i, rfl, fun j hj ↦ ?_⟩
-    simpa [-ringWindow_apply, occupied, he] using hj
+  have hi := windowIsolated_of_mem_singleOffsets ((ringWindow_mem_singleOffsets hN).mpr h)
   rw [windowCost, sum_eq_single i]
   · rw [offsetCost, ite_eq_left hi]
   · exact fun j _ hj ↦ offsetCost_zero (by rw [he, ite_eq_right hj])

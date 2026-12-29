@@ -112,11 +112,7 @@ private theorem loss_mono (hL : 2 ≤ L) (ht : 0 ≤ t) (h : t ≤ θ) (hθ : θ
   refine sum_le_sum fun i _ ↦ sum_le_sum fun j _ ↦
     mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ _)
       (mul_pos (profile_pos hL _) (profile_pos hL _)).le
-  rw [← cos_abs, ← cos_abs (t * _), abs_mul, abs_mul, abs_of_nonneg ht,
-    abs_of_nonneg (ht.trans h)]
-  have hd : |coord j - coord i| ≤ L := by linarith [abs_coord_sub_le j i]
-  exact cos_le_cos_of_nonneg_of_le_pi (by positivity)
-    ((mul_le_mul_of_nonneg_left hd (ht.trans h)).trans hθ) (by gcongr)
+  exact cos_coord_le _ _ ht h hθ
 
 /-- Uniform separation of the tail of the Fourier band. -/
 theorem loss_tail (hL : 2 ≤ L) (h : π ≤ θ * L) (hθ : θ ≤ π) :

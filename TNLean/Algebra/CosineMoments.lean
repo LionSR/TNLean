@@ -29,6 +29,22 @@ namespace IntervalDispersion
 
 variable {L N : ℕ} {t : ℝ}
 
+/-- Reflection of a lattice cosine in the middle of the frequency band. -/
+theorem cos_coord_reflect (i j : Fin L) (t : ℝ) :
+    cos ((2 * π - t) * (coord i - coord j)) = cos (t * (coord i - coord j)) := by
+  rw [coord_sub, show (2 * π - t) * ((i.val : ℝ) - j.val) =
+      (((i.val : ℤ) - j.val : ℤ) : ℝ) * (2 * π) - t * (i.val - (j.val : ℝ)) by push_cast; ring,
+    cos_int_mul_two_pi_sub]
+
+/-- Pointwise monotonicity out to the first half-period. -/
+theorem cos_coord_le (i j : Fin L) {u : ℝ} (ht : 0 ≤ t) (h : t ≤ u) (hu : u * L ≤ π) :
+    cos (u * (coord i - coord j)) ≤ cos (t * (coord i - coord j)) := by
+  rw [← cos_abs, ← cos_abs (t * _), abs_mul, abs_mul, abs_of_nonneg ht,
+    abs_of_nonneg (ht.trans h)]
+  have hd : |coord i - coord j| ≤ L := by linarith [abs_coord_sub_le i j]
+  exact cos_le_cos_of_nonneg_of_le_pi (by positivity)
+    ((mul_le_mul_of_nonneg_left hd (ht.trans h)).trans hu) (by gcongr)
+
 /-- Centered Dirichlet sum, valid at all frequencies. -/
 theorem sum_cos_mul_sin (L : ℕ) (a t : ℝ) :
     (∑ i : Fin L, cos (a + t * coord i)) * sin (t / 2) = cos a * sin (t * L / 2) := by

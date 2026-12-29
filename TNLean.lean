@@ -57,8 +57,11 @@ public import TNLean.Algebra.IntervalContraction
 public import TNLean.Algebra.IntervalCosine
 public import TNLean.Algebra.IntervalDispersion
 public import TNLean.Algebra.IntervalDrift
+public import TNLean.Algebra.IntervalIntensity
 public import TNLean.Algebra.IntervalMeanBound
+public import TNLean.Algebra.IntervalSineBound
 public import TNLean.Algebra.IntervalSymbol
+public import TNLean.Algebra.IntervalUniform
 public import TNLean.Algebra.IntervalWeights
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
@@ -82,6 +85,7 @@ public import TNLean.Algebra.QueryProgram.MatrixProgram
 public import TNLean.Algebra.RealQuadraticForm
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
+public import TNLean.Algebra.SineArc
 public import TNLean.Algebra.SparseLayers
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.SpinProjectiveRepresentation
@@ -1076,8 +1080,14 @@ public import TNLean.MPS.Examples.PVBS.WState.PairTrial
 public import TNLean.MPS.Examples.PVBS.WState.PinnedWindows
 public import TNLean.MPS.Examples.PVBS.WState.Placement
 public import TNLean.MPS.Examples.PVBS.WState.Reward
+public import TNLean.MPS.Examples.PVBS.WState.SineComparison
 public import TNLean.MPS.Examples.PVBS.WState.SinePair
+public import TNLean.MPS.Examples.PVBS.WState.SineRows
+public import TNLean.MPS.Examples.PVBS.WState.SingleOffsets
+public import TNLean.MPS.Examples.PVBS.WState.UniformBounds
+public import TNLean.MPS.Examples.PVBS.WState.UniformConstruction
 public import TNLean.MPS.Examples.PVBS.WState.UniformCriterion
+public import TNLean.MPS.Examples.PVBS.WState.UniformDispersion
 public import TNLean.MPS.Examples.PVBS.WState.UniformProfile
 public import TNLean.MPS.Examples.PVBS.WState.UpperEstimate
 public import TNLean.MPS.Examples.PVBS.WState.Windows

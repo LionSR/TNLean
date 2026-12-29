@@ -87,9 +87,9 @@ theorem windowScore_single_le (hL : L ≤ N) (hw : w ≤ 1)
   exact le_of_mul_le_mul_right ((windowScore_single_mul_le hL hw σ hσ).trans ht)
     (by linarith)
 
-/-- One-sector test via the Fourier sum on the omitted sites. -/
-theorem numberSector_single_one_le (hp : 0 < L) (hL : L ≤ N) (hw : w ∈ Set.Icc (0 : ℝ) 1)
-    (ht : ((N : ℝ) - L) ^ 2 ≤ (L : ℝ) ^ 2 * w) :
+/-- One-sector test from any uniform Fourier bound. -/
+theorem numberSector_single_one_le_of_wave (hp : 0 < L) (hL : L ≤ N) (hw : w ∈ Set.Icc (0 : ℝ) 1)
+    (ht : ∀ m ≠ 0, ‖windowWave hL m‖ ^ 2 ≤ (L : ℝ) ^ 2 * w) :
     numberSector
       (Interaction.translationInvariant N (layerReward (Fin L) (singleProfile w))).hamiltonian 1 ≤
     numberSector ((N * w) • (1 : Matrix _ _ ℂ) +
@@ -103,10 +103,19 @@ theorem numberSector_single_one_le (hp : 0 < L) (hL : L ≤ N) (hw : w ∈ Set.I
     simp [singleProfile]
     linarith
   have hp' : 0 < (L : ℝ) := Nat.cast_pos.mpr hp
-  have he : ‖windowWave hL m‖ ^ 2 ≤ (L : ℝ) ^ 2 * w :=
-    (pow_le_pow_left₀ (norm_nonneg _) (norm_windowWave_le hL hm) 2).trans ht
+  have he := ht m hm
   simp only [windowSymbol, singleProfile, ↓reduceIte, one_ne_zero]
   field_simp
   linarith only [he]
+
+/-- One-sector test via the Fourier sum on the omitted sites. -/
+theorem numberSector_single_one_le (hp : 0 < L) (hL : L ≤ N) (hw : w ∈ Set.Icc (0 : ℝ) 1)
+    (ht : ((N : ℝ) - L) ^ 2 ≤ (L : ℝ) ^ 2 * w) :
+    numberSector
+      (Interaction.translationInvariant N (layerReward (Fin L) (singleProfile w))).hamiltonian 1 ≤
+    numberSector ((N * w) • (1 : Matrix _ _ ℂ) +
+      (L * (1 - w)) • stateProjection (Fin N) 1) 1 := by
+  refine numberSector_single_one_le_of_wave hp hL hw fun m hm ↦ ?_
+  exact (pow_le_pow_left₀ (norm_nonneg _) (norm_windowWave_le hL hm) 2).trans ht
 
 end MPSTensor.WState

@@ -58,23 +58,28 @@ theorem IsHermitian.submatrix_le_diagonal_of_positive_vector
     exact hn _ _
 
 /-- Independent positive vectors for the summands suffice when the
-diagonal row bounds add to a constant on the desired sector. -/
+diagonal row bounds sum to at most a constant on the desired sector. -/
 theorem sum_submatrix_le_of_positive_vectors {α : Type*} [Fintype α]
     (A : α → Matrix ι ι ℂ) (p : ι → Prop)
     (f d : α → ι → ℝ) (hA : ∀ a, (A a).IsHermitian)
     (hn : ∀ a i j, 0 ≤ A a i j) (hf : ∀ a i, 0 < f a i)
     (hr : ∀ a i, p i → ((A a *ᵥ fun j ↦ (f a j : ℂ)) i).re ≤ d a i * f a i)
-    (hd : ∀ i, p i → ∑ a, d a i = c) :
+    (hd : ∀ i, p i → ∑ a, d a i ≤ c) :
     (∑ a, A a).submatrix (Subtype.val : Subtype p → ι) Subtype.val ≤
       c • (1 : Matrix (Subtype p) (Subtype p) ℂ) := by
   rw [submatrix_sum]
   refine (sum_le_sum fun a _ ↦ (hA a).submatrix_le_diagonal_of_positive_vector
-    p (hn a) (hf a) (hr a)).trans_eq ?_
-  ext i j
-  by_cases h : i = j
-  · subst j
-    simp only [Matrix.sum_apply, diagonal_apply_eq, ← Complex.ofReal_sum, hd _ i.property,
-      Matrix.smul_apply, Matrix.one_apply_eq, Complex.real_smul, mul_one]
-  simp [Matrix.sum_apply, diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+    p (hn a) (hf a) (hr a)).trans ?_
+  have he : c • (1 : Matrix (Subtype p) (Subtype p) ℂ) -
+      ∑ a, diagonal (fun i : Subtype p ↦ (d a i.val : ℂ)) =
+      diagonal fun i : Subtype p ↦ ((c - ∑ a, d a i.val : ℝ) : ℂ) := by
+    ext i j
+    by_cases h : i = j
+    · subst j
+      simp [Matrix.sum_apply, Complex.real_smul]
+    simp [Matrix.sum_apply, diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+  rw [Matrix.le_iff, he, Matrix.posSemidef_diagonal_iff]
+  intro i
+  exact_mod_cast sub_nonneg.mpr (hd i.val i.property)
 
 end Matrix

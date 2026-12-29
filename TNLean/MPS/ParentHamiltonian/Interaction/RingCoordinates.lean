@@ -59,6 +59,18 @@ theorem ringWindow_bracket (hL : L ≤ N) (h : ringWindow hL a i = ringWindow hL
   · exact Or.inl ⟨⟨j.val + l.val - i.val, by omega⟩, shift_window hL h _ _ (by simp; omega)⟩
   exact Or.inr ⟨⟨j.val + r.val - i.val, by omega⟩, shift_window hL h _ _ (by simp; omega)⟩
 
+/-- Windows of fixed length covering a given point vary continuously
+in the discrete offset. Every site in an intermediate window belongs
+to one of the two extreme windows. -/
+theorem ringWindow_between (hL : L ≤ N) {c : Fin N}
+    (hl : ringWindow hL a i = ringWindow hL b l)
+    (hr : ringWindow hL a i = ringWindow hL c r) (hu : l ≤ i) (hv : i ≤ r) (k : Fin L) :
+    (∃ j, ringWindow hL a k = ringWindow hL b j) ∨
+    (∃ j, ringWindow hL a k = ringWindow hL c j) := by
+  rcases le_total i k with h | h
+  · exact Or.inl ⟨⟨l.val + k.val - i.val, by omega⟩, shift_window hL hl _ _ (by simp; omega)⟩
+  exact Or.inr ⟨⟨r.val + k.val - i.val, by omega⟩, shift_window hL hr _ _ (by simp; omega)⟩
+
 /-- A site of a set isolated by some length-`L` window. -/
 def WindowIsolated (hL : L ≤ N) (S : Finset (Fin N)) (x : Fin N) : Prop :=
   x ∈ S ∧ ∃ b : Fin N, ∃ j, ringWindow hL b j = x ∧

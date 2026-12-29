@@ -84,6 +84,24 @@ private theorem pin_outside (w : Fin L ↪ Fin N) (hσ : σ ∘ w = singleDown i
     from (erase_restrict w hσ) ▸ hp)).2
   exact fun j he ↦ hs (mem_map.mpr ⟨j, mem_univ _, he⟩)
 
+/-- At a singly occupied window, the pin lies strictly outside.
+In the coordinates of the cut ring the window stays in `[1,N-1]`. -/
+theorem pinnedOffset_window (hσ : σ ∘ ringWindow hN a = singleDown i)
+    (hk : weight σ ≠ 1) :
+    let r := pinnedOffset σ (ringWindow hN a i)
+    i.val + 1 ≤ r ∧ r + L ≤ N + (i.val : ℝ) := by
+  let y := pin ((occupied σ).erase (ringWindow hN a i))
+  have hy := pin_outside _ hσ hk
+  have hi := i.isLt
+  let j : Fin L := ⟨L - 1, by omega⟩
+  have he := val_ringWindow_sub hN hy j
+  change (ringWindow hN a j - y).val = N - (y - a).val + (L - 1) at he
+  change (i.val : ℝ) + 1 ≤ ((ringWindow hN a i - y).val : ℝ) ∧
+    ((ringWindow hN a i - y).val : ℝ) + L ≤ (N : ℝ) + i.val
+  rw [val_ringWindow_sub hN hy]
+  exact_mod_cast (show i.val + 1 ≤ N - (y - a).val + i.val ∧
+    N - (y - a).val + i.val + L ≤ N + i.val by omega)
+
 /-- A hop in a singly occupied window is an ordinary displacement
 in the coordinates of the cut ring. -/
 theorem pinnedOffset_sub (hσ : σ ∘ ringWindow hN a = singleDown i)
@@ -96,30 +114,33 @@ theorem pinnedOffset_sub (hσ : σ ∘ ringWindow hN a = singleDown i)
     add_sub_add_left_eq_sub]
 
 /-- Positive test vector, chosen separately for each local summand. -/
-def pinnedTest (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) : ℝ :=
+def pinnedTest (u : ℝ → ℝ) (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) : ℝ :=
   if h : ∃ i, σ ∘ ringWindow hN a = singleDown i then
-    sin (phase N L (pinnedOffset σ (ringWindow hN a h.choose)))
+    u (pinnedOffset σ (ringWindow hN a h.choose))
   else 1
 
-theorem pinnedTest_pos (hL : 2 ≤ L) (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) :
-    0 < pinnedTest hN a σ := by
+theorem pinnedTest_pos {u : ℝ → ℝ} (hu : ∀ x ∈ Set.Icc (0 : ℝ) N, 0 < u x)
+    (hN : L ≤ N) (a : Fin N) (σ : Fin N → Fin 2) :
+    0 < pinnedTest u hN a σ := by
   rw [pinnedTest]
   split
-  · exact sin_phase_pos hL (pinnedOffset_mem _ _)
+  · exact hu _ (pinnedOffset_mem _ _)
   exact one_pos
 
-theorem pinnedTest_apply (hσ : σ ∘ ringWindow hN a = singleDown i) :
-    pinnedTest hN a σ = sin (phase N L (pinnedOffset σ (ringWindow hN a i))) := by
+theorem pinnedTest_apply {u : ℝ → ℝ} (hσ : σ ∘ ringWindow hN a = singleDown i) :
+    pinnedTest u hN a σ = u (pinnedOffset σ (ringWindow hN a i)) := by
   have he : ∃ j, σ ∘ ringWindow hN a = singleDown j := ⟨i, hσ⟩
   rw [pinnedTest, dite_eq_left he, singleDown_injective (he.choose_spec.symm.trans hσ)]
+
+local notation "g" => (fun r ↦ sin (phase N L r))
 
 /-- Weighted sum of the proposed moves of a single particle. -/
 theorem sum_pinnedTest (hL : 2 ≤ L) (hσ : σ ∘ ringWindow hN a = singleDown i)
     (hk : weight σ ≠ 1) :
     (∑ j, profile i * profile j *
-      pinnedTest hN a (Function.extend (ringWindow hN a) (singleDown j) σ)) =
+      pinnedTest g hN a (Function.extend (ringWindow hN a) (singleDown j) σ)) =
       tilted (frequency N L) (drift N L (pinnedOffset σ (ringWindow hN a i))) i *
-        pinnedTest hN a σ := by
+        pinnedTest g hN a σ := by
   rw [tilted, mul_sum, sum_mul, pinnedTest_apply hσ]
   refine sum_congr rfl fun j _ ↦ ?_
   rw [pinnedTest_apply (restrict_extend _ _ _),
