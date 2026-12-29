@@ -469,10 +469,11 @@ so a renamed or deleted declaration must be updated here in the same change.
   least-common-multiple blocking.
 - **Sanctioned bridges:** `MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic` constructs
   this data at `L₀ = periodicWordSpanBound D = 6 * D ^ 2` for every `IsPeriodic m A` with
-  bond dimension `≤ D`; `MPSTensor.periodic_multiblock_simultaneous_span` lifts it to
-  simultaneous multi-block cyclic separation at quadratic-per-block length without lcm blocking,
-  yielding `MPSTensor.lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator` (`N < 36 * D ^ 3`)
-  for all `N > 0`.
+  bond dimension `≤ D`. For pairwise inequivalent blocks with total dimension at most $D$,
+  `MPSTensor.periodic_multiblock_simultaneous_span_quadratic` gives simultaneous
+  control at every length at least $6D^2$.
+  `MPSTensor.cutRank_eq_sum_finrank_cyclicBoundarySpace` computes the physical
+  Schmidt rank for active blocks when both intervals have this length.
 - **Caveat:** this is a data-carrying `Type` (carrying the projection family `Q`), not a
   `Prop`. Saturation holds for the cyclic-shift subspace `cyclicMatrixSubspace Q L`, not
   the full matrix algebra unless `m = 1`.
@@ -3275,15 +3276,60 @@ chosen honest construction. The cost model is recorded in
 - **Source:** the notion of a translationally invariant representation of the
   W state in arXiv:2011.12127, Appendix A, "The W state", line 2362. The
   predicate itself is a project definition.
-- **Sanctioned bridges:** none; the printed open-boundary tensor is related to
-  the W state through `MPSTensor.wTensor_openState_eq_wIndicator`, not through
-  this predicate.
-- **Caveat:** the formalized obstructions constrain one tensor across several
-  lengths (`MPSTensor.not_isPeriodicWState_of_lt`,
-  `MPSTensor.exists_not_isPeriodicWState_le`). At a single length,
-  `MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState` gives $N<36D^3$,
-  which for $D\ge2$ implies the source's $D^3\log D=\Omega(N)$; see
-  `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+- **Sanctioned bridges** At a single length,
+  `MPSTensor.le_sq_of_isPeriodicWState` gives $N\le D^2$.
+  `MPSTensor.WClock.isPeriodicWState_ofGap` constructs a representation from
+  a period and a minimum gap. The printed open-boundary tensor realizes W by
+  `MPSTensor.wTensor_openState_eq_wIndicator`.
+- **Caveat** The obstructions `MPSTensor.not_isPeriodicWState_of_lt` and
+  `MPSTensor.exists_not_isPeriodicWState_le` concern one tensor at several
+  lengths.
+
+### `MPSTensor.periodicWBond`
+
+- **Defined in** `TNLean/MPS/Examples/Dicke/Minimum.lean`.
+- **Meaning** The least $D$ for which `MPSTensor.IsPeriodicWState` holds at
+  the specified length. For $N>0$ the minimum is attained by
+  `MPSTensor.exists_isPeriodicWState_periodicWBond` and
+  `MPSTensor.tendsto_periodicWBond_div_sqrt` gives $D_W(N)/\sqrt N\to1$.
+- **Caveat** The matrices can change with length. A boundary represented by one
+  insertion costs at most this factor by `MPSTensor.exists_mpv_eq_cyclic_boundary`.
+
+### `MPSTensor.IsBondMinimalAt`
+
+- **Defined in** `TNLean/MPS/CanonicalForm/Periodic/ActiveBlocks.lean`.
+- **Meaning** A homogeneous periodic tensor has minimum bond dimension among
+  all tensors with the same amplitudes at one specified length. Multiplicities,
+  normal forms and positivity are unrestricted. The zero state admits bond zero.
+- **Sanctioned bridges** `MPSTensor.exists_bondMinimalAt` minimizes a given
+  representation. `MPSTensor.exists_minimal_mpv_of_middle_cut` constructs a
+  minimum representation of any cyclic state at positive length and bounds
+  the bond in terms of the middle Schmidt rank and the W cost.
+
+### `MPSTensor.HasTensorRankLE`
+
+- **Defined in** `TNLean/MPS/Tensor/ProductRank/Basic.lean`.
+- **Meaning** The state is a sum of at most $K$ product vectors. Their factors
+  may vary from site to site. This is ordinary complex tensor rank.
+- **Sanctioned bridges** `MPSTensor.HasTensorRankLE.cutRank_le` bounds every
+  Schmidt rank. `MPSTensor.HasTensorRankLE.exists_mpv_eq` realizes a cyclic
+  state at bond at most $K$ if $N>4K^2$. See also
+  `MPSTensor.exists_minimal_mpv_of_all_cuts`.
+- **Caveat** Bounding every Schmidt rank does not bound tensor rank uniformly
+  in $N$, as witnessed by `MPSTensor.cutRank_wIndicator_le_two` and
+  `MPSTensor.hasTensorRankLE_wIndicator_iff`.
+
+### `MPSTensor.CyclicWord.IsSpanning`
+
+- **Defined in** `TNLean/MPS/Examples/Dicke/CyclicWord.lean`.
+- **Meaning** Words in the physical letters of one fixed length $L$ span the
+  finite-dimensional complex algebra. For $L>0$ this persists at longer
+  lengths by `MPSTensor.CyclicWord.IsSpanning.mono`.
+- **Sanctioned bridges** For a cyclic linear functional and a positive
+  spanning length, `MPSTensor.CyclicWord.bounded_mpv_iff_vanishes_jacobson`
+  characterizes bounded periodic bond along arbitrarily large lengths by
+  vanishing on the Jacobson radical. Generation by words of mixed lengths
+  alone does not suffice.
 
 ## Scalar L-symbols of group matrix product operators
 
