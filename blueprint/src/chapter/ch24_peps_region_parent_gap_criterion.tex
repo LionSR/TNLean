@@ -847,6 +847,38 @@ the formal projection proof.
     from uniformity over all exteriors.
 \end{proof}
 
+\begin{theorem}[One diagonal orbit]%
+    \label{thm:peps_robust_scaling}
+    \lean{TNLean.PEPS.Overlap.Robust.scaleLeft,
+        TNLean.PEPS.Overlap.Robust.scaleRight,
+        TNLean.PEPS.Overlap.Robust.Reduction.leftSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.leftSize_eq,
+        TNLean.PEPS.Overlap.Robust.Reduction.single_scaling}
+    \leanok
+    \uses{thm:peps_robust_witness}
+    One can fix both tensors in Theorem~\ref{thm:peps_robust_witness}
+    and only multiply physical labels by monomials in $s$. Degrees at
+    most $4$ on the left and $2$ on the right suffice, in all dimensions.
+    For $g=\dim V+(\dim E)(\dim R)$ the right and left physical sizes are
+    $g$ and $g(\dim L)(\dim V)$. The external counts are at most
+    $g\dim R$ and $g\dim V$, respectively.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_realize}
+    Choose bases adapted to the three slots of $G_1$. Scale the right
+    labels by $s^{q_j}$ with $q=2,1,0$ respectively. This sends $G_1$
+    onto $G_s$ via the invertible diagonal $D_s$. On the left use an
+    input basis indexed by $(j,k)$ where $j$ denotes the spectator and
+    $k$ runs through a basis adapted to $\ker m$ and a complement. Put
+    $w_k=0$ on the kernel and $2$ on the complement. Thus $H_s$ acts
+    on this basis vector by $s^{w_k}$. The left degrees are
+    $p_{jk}=2-q_j+w_k$. Indeed, applying $s^{-2}D_s$ to the scaled
+    rows gives exactly the $H_s$ rows. The induced isomorphism of
+    quotients changes only the external coordinates and so leaves
+    the physical spaces unchanged.
+\end{proof}
+
 \subsection{A simultaneous sector decomposition}%
 \label{sec:peps_sectors}
 

@@ -242,6 +242,27 @@ graph argument above. Include the block constraints among the
 linear moments that converge. This forces an average, giving the
 contradiction.
 
+### One diagonal orbit
+
+Even the tensors can be fixed, up to diagonal changes of their
+**physical** labels. Use bases adapted to the three slots of (2).
+Construct the pair at $s=1$. The following weights work for every
+$s\ne0$.
+
+* On the right take degrees $q_j=2,1,0$ on the three slots in order.
+  Multiplying by $s^{q_j}$ sends $G_1$ onto $G_s$. Call this diagonal
+  matrix $D_s$.
+* On the left use the product of the spectator basis and a basis
+  adapted to $\ker m$ and a complement. Write $w_k=0$ on the kernel
+  and $w_k=2$ on the complement. On physical label $(j,k)$ take
+  degree $p_{jk}=2-q_j+w_k$. These degrees lie between 0 and 4.
+  The map $s^{-2}D_s$ takes $s^{p_{jk}}x_{jk}$ to $H_s x_{jk}$.
+  On the quotients it induces an invertible change of external
+  coordinates, which does not change any of the physical spaces.
+
+Thus (3) holds on the orbit of a single fixed pair with polynomial
+entries of degrees bounded independently of the tensor dimensions.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -429,7 +450,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryAveraging](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryAveraging.lean) | `TraceLift.hasAverage`, `hasAverage_of_graph` |
 | [BoundaryPencil](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPencil.lean) | `graph_attachment`, `hasAverage_of_bounded`, `BoundedAverage.residual` |
 | [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.correction_iff_test`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
-| [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.average_of_sequence`, `Reduction.failure`, `Reduction.witness_iff` |
+| [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.average_of_sequence`, `Reduction.failure`, `Reduction.witness_iff`, `Reduction.single_scaling` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 
