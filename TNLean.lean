@@ -2594,6 +2594,12 @@ public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 public import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
 public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.Network.Bridge.Bridge
+public import TNLean.Network.Bridge.BridgeRank
+public import TNLean.Network.Bridge.Castling
+public import TNLean.Network.Bridge.Diagonals
+public import TNLean.Network.Bridge.Exchange
+public import TNLean.Network.Bridge.Pivot
 public import TNLean.Network.DependentBond.CommutingHamiltonianNetwork
 public import TNLean.Network.DependentBond.DependentBondCut
 public import TNLean.Network.DependentBond.DependentBondNetwork

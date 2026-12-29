@@ -1,0 +1,166 @@
+\chapter{Cuts and ranks of tensor networks}
+\label{ch:network_cuts}
+
+\section{A bridge of arbitrary width}
+\label{sec:network_bridge}
+
+Can a single bond carry enough information to attain the cut bound?
+Consider a tensor at each end of a bond of size $r$. The first must
+reduce an index of size $p$ to one of size $q$. The second has room
+to enlarge an index of size $s$ to one of size $t$. The difficulty
+arises when $q$ does not divide $p$. We give a construction in which
+one additional bond value suffices for the remainder. A reflection
+then treats the cases in which there is no room for this extra value.
+
+\begin{definition}[Bridge contraction]
+    \label{def:network_bridge}
+    \lean{TNLean.Network.Bridge.Slices, TNLean.Network.Bridge.channel,
+        TNLean.Network.Bridge.ranks, TNLean.Network.Bridge.minCut,
+        TNLean.Network.Bridge.IsInCone, TNLean.Network.Bridge.IsBasic,
+        TNLean.Network.Bridge.HasSplitInjection}
+    \leanok
+    For positive integers $r,p,q,s,t$, the contraction over a
+    commutative ring $R$ is the map
+    \[
+        F=\sum_{\ell=1}^r A_\ell\otimes B_\ell^{\mathsf T}
+           \colon R^p\otimes R^s\longrightarrow R^q\otimes R^t
+    \]
+    with $A_\ell$ of size $q\times p$ and $B_\ell$ of size $s\times t$.
+    The minimum cut is $\min(ps,qt,rqs,rpt)$. Over a field we ask for
+    the greatest rank of $F$ as the two arrays vary independently.
+    Write $\mathcal D_r=\{(u,v):u^2+v^2\le ruv\}$.
+
+    We shall seek arrays with entries in $\{0,1,-1\}$, each having
+    among the columns of one slice all the columns of the identity.
+    Call such a choice a split injection if $F$ has a left inverse.
+\end{definition}
+
+This is the matrix description of
+\cite[Lemmas~2.2--2.3 and Proposition~2.4]{Gesmundo2022Bridge}
+with $(p,q,s,t,r)=(b,a,a',b',w)$, up to permutations of the factors
+and transposition. When $q\le p$ and $s\le t$, the cut $rpt$ is
+redundant. For $r\ge 2$ and $u\ge v$ the condition $(u,v)\in\mathcal D_r$
+reads $u/v\le (r+\sqrt{r^2-4})/2$. This gives the union of the three
+regions $U_r,V_r,W_r$ in that paper.
+
+\begin{lemma}[Exchanging dimensions]
+    \label{lem:bridge_exchange}
+    \lean{TNLean.Network.Bridge.Exchange.expose,
+        TNLean.Network.Bridge.Exchange.leftInverse,
+        TNLean.Network.Bridge.Exchange.product_sum,
+        TNLean.Network.Bridge.Exchange.exists_integral_exchange,
+        TNLean.Network.Bridge.spare}
+    \uses{def:network_bridge}
+    \leanok
+    Suppose $1\le p/q\le t/s$ and $p\le (r-1)q$. A split injection
+    exists with both arrays binary and with left inverse having entries
+    in $\{0,1,-1\}$. In particular the exchange from dimensions $p,q$
+    to $q,p$ can be effected by an invertible sum of
+    $\lceil p/q\rceil+1$ Kronecker products.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Put $a=p-q$, $b=t-s$, $g=\gcd(a,q)$. Then $as\le bq$.
+    Number the coordinates from zero. In column $(i,j)$ place ones
+    at the following outputs $(x,y)$ whenever they lie in the output
+    rectangle,
+    \[
+        (i\bmod q, j+s\lfloor i/q\rfloor),\qquad
+        (i-a,j+b)\quad\text{if }i-a\ge g.
+    \]
+    Each quotient in the first rule gives one Kronecker product.
+    Quotient zero supplies the identity columns. The second rule gives
+    one more product. Each output has at most one preimage per rule,
+    and the two rules cannot coincide at a single input, since that
+    would force $q\mid a$ and $x\ge g=q$.
+
+    Every nonempty set of columns has a row meeting it exactly once.
+    To see this, put $u=i\bmod g$ and call a column early if
+    $is+jq<tq+us$. The first rule preserves the weighted sum $is+jq$
+    and is available to every early column since $x\ge u$. A late
+    column has $i>a+u$, hence $i\ge a+u+g$. It can use the second
+    rule, which increases the sum by $bq-as\ge0$. Both preserve $u$.
+
+    Suppose every row used by the set meets it twice. Starting with an
+    early column, follow its first rule. The other column at that row
+    is early and has first coordinate congruent to $i+a$ modulo $q$.
+    Iteration visits every residue congruent to $u$ modulo $g$,
+    including $u<g$, where no second rule can meet the first.
+    Starting with a late column and following the second rule instead
+    gives late columns and steps of $-a$, with the same contradiction.
+
+    We can now recover the unknowns in turn. At each step read a fresh
+    output and subtract at most one previously recovered unknown.
+    Thus all coefficients of the left inverse lie in $\{0,1,-1\}$.
+    In equal dimensions this is a two-sided inverse.
+\end{proof}
+
+\begin{lemma}[Reflection]
+    \label{lem:bridge_reflection}
+    \lean{TNLean.Network.Bridge.reflect_slices,
+        TNLean.Network.Bridge.recover,
+        TNLean.Network.Bridge.HasSplitInjection.reflect}
+    \uses{def:network_bridge}
+    \leanok
+    Let $r\ge2$ and let $m=rq-p$ and $n=rs-t$ be positive.
+    A split injection for $(q,m,n,s)$ gives one for $(p,q,s,t)$
+    at the same width.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Consider the two factorizations through
+    $Z=R^q\otimes R^r\otimes R^s$,
+    \[
+        R^p\otimes R^s\xrightarrow{X}Z\xrightarrow{Y}R^q\otimes R^t,
+        \qquad
+        R^q\otimes R^n\xrightarrow{J}Z\xrightarrow{H}R^m\otimes R^s .
+    \]
+    In the given reflected contraction $HJ$, the first array is
+    concatenated horizontally in $H$, and so is the second in
+    $J^{\mathsf T}$, suppressing identity factors. For each of these
+    two arrays take the inclusion of its kernel, solving for the
+    identity columns in terms of all other coordinates. These
+    inclusions give $X$ and $Y^{\mathsf T}$. The entries are still in
+    $\{0,1,-1\}$. Every slice other than the one containing the chosen
+    identity columns now has its own identity columns.
+
+    Splitting the free and dependent coordinates gives maps $L,C,D$
+    such that $HX=0$, $LX=1$ and $CY+JD=1$. If $UHJ=1$, then $1-JUH$
+    kills $J$ and fixes $X$. Hence $L(1-JUH)C$ is a left inverse of $YX$.
+    This is the integral form of the reflection in
+    \cite[Theorem~1.5]{Gesmundo2022Bridge} needed here.
+\end{proof}
+
+\begin{theorem}[Maximum rank in the symmetric regions]
+    \label{thm:bridge_rank}
+    \lean{TNLean.Network.Bridge.symmetric, TNLean.Network.Bridge.reverse,
+        TNLean.Network.Bridge.HasSplitInjection.attains,
+        TNLean.Network.Bridge.minCut_eq,
+        TNLean.Network.Bridge.isGreatest_ranks_minCut}
+    \uses{def:network_bridge}
+    \leanok
+    Let $q\le p$, $s\le t$ and $(p,q),(t,s)\in\mathcal D_r$.
+    Over every field the maximum rank is the minimum cut,
+    $\min(ps,qt)$. When $ps\le qt$ there is a split injection over
+    every commutative ring, in particular over the integers.
+\end{theorem}
+\begin{proof}
+    \uses{lem:bridge_exchange,lem:bridge_reflection}
+    \leanok
+    Suppose $ps\le qt$. We induct on $q$.
+    Lemma~\ref{lem:bridge_exchange} applies unless $p>(r-1)q$.
+    Then $t>(r-1)s$ as well. The cone inequalities imply $r\ge2$,
+    $p<rq$ and $t<rs$. Thus $0<m=rq-p<q$ and $0<n=rs-t<s$.
+    We have $qn\le sm$ and
+    \[
+       q^2+m^2-rqm=p^2+q^2-rpq,\qquad
+       s^2+n^2-rsn=t^2+s^2-rts .
+    \]
+    The induction hypothesis and Lemma~\ref{lem:bridge_reflection}
+    give the required split injection.
+
+    Over a field its rank is $ps$. If $qt<ps$, exchange the vertices
+    and transpose to obtain rank $qt$. No larger rank is possible by
+    the dimensions, and $rqs\ge ps$, $rpt\ge rqs$. This proves
+    \cite[Conjectures~1.4 and~3.14]{Gesmundo2022Bridge}.
+\end{proof}
