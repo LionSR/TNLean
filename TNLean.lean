@@ -106,6 +106,7 @@ public import TNLean.Algebra.SquareDistribution
 public import TNLean.Algebra.SubsetKurtosis
 public import TNLean.Algebra.SubsetMoments
 public import TNLean.Algebra.SubsetVariance
+public import TNLean.Algebra.SubspaceRank
 public import TNLean.Algebra.SuperselectionEntropy
 public import TNLean.Algebra.SymmetricAncilla
 public import TNLean.Algebra.TracePowers
@@ -3003,6 +3004,11 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.HeadAction
 public import TNLean.MPS.Transfer.Primitivity.Growth.Leading
 public import TNLean.MPS.Transfer.Primitivity.Growth.LieGeneration
 public import TNLean.MPS.Transfer.Primitivity.Growth.LieIdeal
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Binary
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Evaluation
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Injection
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Product
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.SquareZero
 public import TNLean.MPS.Transfer.Primitivity.Growth.MaxRank
 public import TNLean.MPS.Transfer.Primitivity.Growth.Normalizer
 public import TNLean.MPS.Transfer.Primitivity.Growth.NullityOne

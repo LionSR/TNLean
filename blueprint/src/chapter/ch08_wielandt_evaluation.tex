@@ -1,0 +1,89 @@
+\subsection{Minimal growth and square-zero generators}
+\label{sec:growth_eval}
+
+We continue over an algebraically closed field of characteristic zero.
+Assume failure at $K=D(D-1)+1$ and choose a common separating unit
+$B$ as in Theorem~\ref{thm:growth_hyperplane}.
+
+\begin{lemma}[Evaluation at one eigenvector]
+    \label{lem:growth_eval}
+    \lean{MPSTensor.WordGrowth.Long.commute_of_kill, MPSTensor.WordGrowth.Long.eval_bound,
+        MPSTensor.WordGrowth.Long.eval_lower, MPSTensor.WordGrowth.Long.eval_mem,
+        MPSTensor.WordGrowth.Long.eval_step, MPSTensor.WordGrowth.Long.zero_of_eval,
+        MPSTensor.WordGrowth.Long.early, MPSTensor.WordGrowth.Long.eigen_in,
+        MPSTensor.WordGrowth.Long.kill, MPSTensor.WordGrowth.Long.zero_of_commute}
+    \leanok
+    \uses{def:growth_flag}
+    Fix a nonzero vector $v$ with $Bv=\mu v$. Then $\dim S^jv=j+1$
+    for $j<D$. Every $Z\in S^j$ killing $v$ commutes with $B$.
+    In fact for $j\le D-2$ such a $Z$ must vanish, so
+    $\dim S^j=j+1$ throughout this range.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_flag,lem:growth_pair,lem:growth_cyclic}
+    Since $\mu\ne0$ the spaces $U_j=S^jv$ are nested. A plateau
+    forces invariance under $S$, hence saturation. Thus
+    $\dim U_j\ge j+1$ for $j<D$. Put $W_j=[B,S^j]$.
+    Regularity bounds the nullity of $B-\mu I$ by one, so
+    \begin{align*}
+        j\le\dim U_j-1\le\dim (B-\mu I)U_j
+          =\dim W_jv\le\dim W_j\le j .
+    \end{align*}
+    Evaluation is therefore injective on $W_j$. If $Zv=0$ then
+    $[B,Z]v=0$ and $[B,Z]=0$.
+
+    For $j\le D-2$ each $YZ$ with $Y\in S$ also commutes with $B$.
+    If $Z\ne0$ its image is invariant under $B$, so contains a
+    nonzero eigenvector $w$. Then $Yw$ is in the same one-dimensional
+    eigenspace for every $Y\in S$. This contradicts $S^N=E$.
+\end{proof}
+
+\begin{lemma}[Factoring the quadratic relation]
+    \label{lem:growth_factored}
+    \lean{MPSTensor.WordGrowth.Long.factor, MPSTensor.WordGrowth.Long.outside,
+        MPSTensor.WordGrowth.Long.plane, MPSTensor.WordGrowth.Long.two,
+        MPSTensor.WordGrowth.Long.Determined, MPSTensor.WordGrowth.Long.dependent_of_zero,
+        MPSTensor.WordGrowth.Long.determined, MPSTensor.WordGrowth.Long.next,
+        MPSTensor.WordGrowth.Long.no_orbit, MPSTensor.WordGrowth.Long.zero_scalar}
+    \leanok
+    \uses{def:growth_flag}
+    The letter space is two-dimensional. For any $X\in S$ independent
+    of $B$ there are scalars $a,b$ such that
+    $(X-aB)(X-bB)=0$. The two factors are proportional.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_eval,thm:growth_three_values}
+    The first two dimensions are $2,3$. Separation puts $XB$ outside
+    $BS$, so $B^2,BX,XB$ span $S^2$. Express $X^2$ in this basis and
+    complete the product to get $UY=cB^2$, where $U=X-aB$ and
+    $Y=X-bB$.
+
+    Suppose $c\ne0$. Start at a nonzero eigenvector $v$ of $B^{-1}U$.
+    Then $Sv$ lies on the line through $Bv$. Whenever this holds,
+    write $Yv=tBv$. The identity $tUBv=cB^2v$ forces $t\ne0$
+    and the same line property at $Bv$. Thus $S^Nv$ lies on a
+    line, which is impossible. Hence $UY=0$. If the factors were
+    independent, $\ker U$ would be nonzero, proper and invariant
+    under both generators, another contradiction.
+\end{proof}
+
+\begin{corollary}[A high-rank square-zero letter]
+    \label{cor:growth_square_zero}
+    \lean{MPSTensor.WordGrowth.Long.Pair, MPSTensor.WordGrowth.Long.Pair.double,
+        MPSTensor.WordGrowth.Long.Pair.eight, MPSTensor.WordGrowth.Long.Pair.nonzero,
+        MPSTensor.WordGrowth.Long.pair, MPSTensor.WordGrowth.Long.square_zero,
+        MPSTensor.WordGrowth.Long.translate_three}
+    \leanok
+    \uses{def:growth_failure}
+    Under failure there are a separating unit $B$ and a relative
+    letter $R\in B^{-1}S$ with at least three spectral values and
+    $(BR)^2=0$. In particular $4\le\operatorname{rank}R\le D/2$
+    and $D\ge8$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:growth_hyperplane,thm:growth_three_values,lem:growth_factored}
+    Choose a relative letter with three spectral values and translate
+    it by the scalar from the factored relation. This preserves the
+    number of eigenvalues and the rank lower bound. The image of
+    $BR$ lies in its kernel.
+\end{proof}
