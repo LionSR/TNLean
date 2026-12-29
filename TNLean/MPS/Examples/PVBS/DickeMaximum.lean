@@ -152,6 +152,18 @@ theorem admitsGap_iff_le_maximumGap (hk : k ≤ N) (hL : L ≤ N) :
   rw [maximumGap, he, Real.sSup_empty] at hle
   exact (hp.not_ge hle).elim
 
+/-- The empty feasible set is assigned value zero. -/
+theorem maximumGap_nonneg (N k L : ℕ) [NeZero N] : 0 ≤ maximumGap N k L :=
+  Real.sSup_nonneg fun _ (h : AdmitsGap N k L _) ↦ h.1.le
+
+/-- A nonnegative upper bound valid for every admissible gap also
+bounds the optimum, including when no positive gap is achievable. -/
+theorem maximumGap_le (hk : k ≤ N) (hL : L ≤ N) {u : ℝ} (hu : 0 ≤ u)
+    (h : ∀ δ, AdmitsGap N k L δ → δ ≤ u) : maximumGap N k L ≤ u := by
+  rcases le_or_gt (maximumGap N k L) 0 with hp | hp
+  · exact hp.trans hu
+  exact h _ ((admitsGap_iff_le_maximumGap hk hL).mpr ⟨hp, le_rfl⟩)
+
 theorem maximumGap_mono (hk : k ≤ N) (hl : L ≤ R) (hr : R ≤ N) :
     maximumGap N k L ≤ maximumGap N k R := by
   by_contra! h

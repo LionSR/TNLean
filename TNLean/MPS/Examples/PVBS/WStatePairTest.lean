@@ -93,9 +93,8 @@ theorem feasible_iff_le (hN : 2 ≤ N) :
   rw [← sub_nonneg, ← he, sub_nonneg]
   exact ⟨fun h ↦ h.lower, fun h ↦ ⟨bond_mul_one hN δ, h⟩⟩
 
-omit [NeZero N] in
-theorem numberSector_stateProjection_of_ne {j : ℕ} (h : k ≠ j) :
-    numberSector (D j) k = 0 := by
+theorem numberSector_stateProjection_of_ne {V : Type*} [Fintype V] {j : ℕ} (h : k ≠ j) :
+    numberSector (stateProjection V j) k = 0 := by
   ext σ τ
   have he : weight σ.val = k := σ.property
   simp [numberSector, stateProjection_apply, he, h]

@@ -71,16 +71,20 @@ theorem average {α : Type*} [Fintype α] [Nonempty α] {A : α → Matrix ι ι
   · exact (he _).symm.trans_le (smul_le_smul_of_nonneg_left
       (sum_le_sum fun i _ ↦ (h i).lower) (by positivity))
 
-/-- Conjugating by a basis permutation preserving the projection. -/
-theorem submatrix (h : GapBounds H P E δ) (e : Equiv.Perm ι)
-    (hp : P.submatrix e e = P) : GapBounds (H.submatrix e e) P E δ where
-  eigen := by
-    conv_lhs => rhs; rw [← hp]
-    rw [submatrix_mul_equiv, h.eigen, submatrix_smul, Pi.smul_apply, Pi.smul_apply, hp]
+/-- Simultaneous change of configuration labels on the Hamiltonian
+and the prescribed ground projection. -/
+theorem submatrix_equiv {κ : Type*} [Fintype κ] [DecidableEq κ] (h : GapBounds H P E δ)
+    (e : κ ≃ ι) : GapBounds (H.submatrix e e) (P.submatrix e e) E δ where
+  eigen := by rw [submatrix_mul_equiv, h.eigen, submatrix_smul]; rfl
   lower := by
     have ht := Matrix.submatrix_mono e h.lower
     simpa only [submatrix_add, submatrix_smul, submatrix_sub, Pi.add_apply, Pi.smul_apply,
-      Pi.sub_apply, Matrix.submatrix_one e e.injective, hp] using ht
+      Pi.sub_apply, Matrix.submatrix_one e e.injective] using ht
+
+/-- Conjugating by a basis permutation preserving the projection. -/
+theorem submatrix (h : GapBounds H P E δ) (e : Equiv.Perm ι)
+    (hp : P.submatrix e e = P) : GapBounds (H.submatrix e e) P E δ := by
+  simpa only [hp] using h.submatrix_equiv e
 
 /-- Discarding couplings between coordinate blocks preserves the same
 gap whenever the ground projection is block diagonal. -/

@@ -7,10 +7,13 @@ module
 
 public import TNLean.MPS.Examples.PVBS.DickeAdmissible
 public import TNLean.MPS.Examples.PVBS.DickeCommuting
+public import TNLean.MPS.Examples.PVBS.DickeComplement
 public import TNLean.MPS.Examples.PVBS.DickeCubicGap
 public import TNLean.MPS.Examples.PVBS.DickeDirichlet
+public import TNLean.MPS.Examples.PVBS.DickeEdgeBounds
 public import TNLean.MPS.Examples.PVBS.DickeExponential
 public import TNLean.MPS.Examples.PVBS.DickeField
+public import TNLean.MPS.Examples.PVBS.DickeFluctuationProjection
 public import TNLean.MPS.Examples.PVBS.DickeFluctuations
 public import TNLean.MPS.Examples.PVBS.DickeGap
 public import TNLean.MPS.Examples.PVBS.DickeHypergeometric
@@ -18,8 +21,16 @@ public import TNLean.MPS.Examples.PVBS.DickeLayerGap
 public import TNLean.MPS.Examples.PVBS.DickeLocalSupport
 public import TNLean.MPS.Examples.PVBS.DickeMaximum
 public import TNLean.MPS.Examples.PVBS.DickeMoments
+public import TNLean.MPS.Examples.PVBS.DickeOmission
+public import TNLean.MPS.Examples.PVBS.DickeOmissionBlocks
+public import TNLean.MPS.Examples.PVBS.DickeOmissionCoefficients
+public import TNLean.MPS.Examples.PVBS.DickeOmissionKernel
+public import TNLean.MPS.Examples.PVBS.DickeOmissionScaling
 public import TNLean.MPS.Examples.PVBS.DickeParent
+public import TNLean.MPS.Examples.PVBS.DickePolarized
 public import TNLean.MPS.Examples.PVBS.DickeRange
+public import TNLean.MPS.Examples.PVBS.DickeRewardCriterion
+public import TNLean.MPS.Examples.PVBS.DickeRewards
 public import TNLean.MPS.Examples.PVBS.DickeRigidity
 public import TNLean.MPS.Examples.PVBS.DickeRingGap
 public import TNLean.MPS.Examples.PVBS.DickeRowSums
@@ -27,6 +38,7 @@ public import TNLean.MPS.Examples.PVBS.DickeSchmidt
 public import TNLean.MPS.Examples.PVBS.DickeSectors
 public import TNLean.MPS.Examples.PVBS.DickeSymmetrization
 public import TNLean.MPS.Examples.PVBS.DickeVariance
+public import TNLean.MPS.Examples.PVBS.DickeWindowCounts
 public import TNLean.MPS.Examples.PVBS.PVBS
 public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
