@@ -125,6 +125,12 @@ def strip (k : ℕ) : Finset V := D.filter fun v ↦ c.index v = k ∨ c.index v
 
 private def through (k : ℕ) : Finset V := D.filter fun v ↦ c.index v ≤ k
 
+/-- Use the same layer coordinates on a smaller region. -/
+def restrict {F : Finset V} (h : F ⊆ D) : StripCover Γ F n where
+  index := c.index
+  bounded v hv := c.bounded v (h hv)
+  step v hv u hu := c.step v (h hv) u (h hu)
+
 /-- Test only the middle layer of each triple of consecutive layers. -/
 def HasFactorizations (ε : ℝ) : Prop :=
   ∀ k, k < n → (Triplet.ofPair (c.strip k) (c.strip (k + 1))).HasFactorization A ε
@@ -221,7 +227,7 @@ theorem comparison {ε : ℝ} (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFa
 
 
 omit [Fintype V] [DecidableRel Γ.Adj] [LinearOrder V] in
-private lemma strip_subset (k : ℕ) : c.strip k ⊆ D := filter_subset _ _
+theorem strip_subset (k : ℕ) : c.strip k ⊆ D := filter_subset _ _
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private lemma multiplicity {S : Finset V} (h : S.Nonempty) :
@@ -313,25 +319,34 @@ theorem ground_antitone : Antitone (ground A) := by
   rw [regionSliceMap_eq_subregionSliceMap_comp hDF τ]
   exact regionGroundSpace_nested A hDF τ (hx (regionComplementConfigOfSubset hDF τ))
 
+/-- An operator inequality determines the whole kernel and its spectral gap. -/
+theorem gap_of_projection_le {α : Type*} [Fintype α] [DecidableEq α]
+    {U : Submodule ℂ (EuclideanSpace ℂ α)} {H : Matrix α α ℂ}
+    {γ : ℝ} (hne : U ≠ ⊥) (hle : U ≤ groundSpace H 0)
+    (hγ : 0 < γ) (h : (γ : ℂ) • Uᗮ.starProjection.toLinearMap ≤ toEuclideanLin H) :
+    groundSpace H 0 = U ∧ IsGapped H 0 γ := by
+  have hp : (toEuclideanLin H).IsPositive := by
+    have hq := (Submodule.isSymmetricProjection_starProjection Uᗮ).isPositive.smul_of_nonneg
+      (Complex.zero_le_real.mpr hγ.le)
+    simpa using (LinearMap.le_def.mp h).add hq
+  have hle' := hle
+  rw [groundSpace_zero] at hle'
+  have hb := (hp.smul_starProjection_orthogonal_le_iff hle').mp h
+  have hgap := (isGapped_zero_and_groundSpace_eq_iff_re_inner
+    (Matrix.isPositive_toEuclideanLin_iff.mp hp) hle hγ).mpr
+    ⟨hne, fun x hx ↦ (hb x hx).trans_eq (inner_re_symm (𝕜 := ℂ) _ _)⟩
+  exact ⟨hgap.2, hgap.1⟩
+
 /-- A lower bound by the open-region penalty identifies the whole ground
 space, including any degeneracy due to free virtual boundary bonds. -/
 theorem open_gap_of_penalty_le {D : Finset V} {H : Matrix (V → Fin d) (V → Fin d) ℂ}
     {γ : ℝ} (hne : ground A D ≠ ⊥) (hle : ground A D ≤ groundSpace H 0)
     (hγ : 0 < γ) (h : (γ : ℂ) • penalty A D ≤ toEuclideanLin H) :
     groundSpace H 0 = ground A D ∧ IsGapped H 0 γ := by
-  have hp : (toEuclideanLin H).IsPositive := by
-    have hq := (penalty_positive A D).smul_of_nonneg (Complex.zero_le_real.mpr hγ.le)
-    simpa using (LinearMap.le_def.mp h).add hq
+  apply gap_of_projection_le hne hle hγ
   have hq : (ground A D)ᗮ.starProjection.toLinearMap = penalty A D :=
     LinearMap.ext (ground_orthogonal_projection A _)
-  have hle' := hle
-  rw [groundSpace_zero] at hle'
-  rw [← hq] at h
-  have hb := (hp.smul_starProjection_orthogonal_le_iff hle').mp h
-  have hgap := (isGapped_zero_and_groundSpace_eq_iff_re_inner
-    (Matrix.isPositive_toEuclideanLin_iff.mp hp) hle hγ).mpr
-    ⟨hne, fun x hx ↦ (hb x hx).trans_eq (inner_re_symm (𝕜 := ℂ) _ _)⟩
-  exact ⟨hgap.2, hgap.1⟩
+  rwa [hq]
 
 /-- Comparing to the full-region penalty controls both the gap and the
 entire kernel, provided that the closed PEPS is nonzero and has zero energy. -/
@@ -401,6 +416,26 @@ theorem open_patch_gap (hne : ground A D ≠ ⊥) {ε η : ℝ}
     exact le_iInf fun t ↦ ground_antitone A
       (((b t.1).strip_subset t.2).trans (c.strip_subset t.1))
 
+/-- Transfer any lower bound for the patch Hamiltonian to the original
+local terms. A term with nonempty support occurs in at most four patches. -/
+theorem patch_transfer (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositive)
+    {γ : ℝ} (hγ : 0 ≤ γ) (hpatch : ∀ i, (γ : ℂ) • penalty A (c.patch b i) ≤
+      localSum S P (c.patch b i)) {X : Module.End ℂ (EuclideanSpace ℂ (V → Fin d))}
+    (h : X ≤ ∑ i, penalty A (c.patch b i)) :
+    ((γ / 4 : ℝ) : ℂ) • X ≤ localSum S P D := by
+  have h₁ := scale_le hγ h
+  rw [Finset.smul_sum] at h₁
+  have h₂ := h₁.trans (sum_le hpatch)
+  rw [Fintype.sum_prod_type] at h₂
+  have h₃ := h₂.trans (sum_le (fun i ↦ (b i).sum_strips_le S P hs hp))
+  rw [← Finset.smul_sum] at h₃
+  have h₄ := scale_le (a := 2) (by norm_num) (c.sum_strips_le S P hs hp)
+  norm_num at h₄
+  have h₅ := scale_le (a := 1 / 4) (by norm_num) (h₃.trans h₄)
+  rw [smul_smul, smul_smul, smul_smul, show ((1 / 4 : ℝ) : ℂ) * 2 * 2 = 1
+    by norm_num, one_smul, ← Complex.ofReal_mul, show 1 / 4 * γ = γ / 4 by ring] at h₅
+  exact h₅
+
 /-- Compare an arbitrary local parent to the open-region penalty by testing
 only its restrictions to the bounded patches. -/
 theorem bulk_comparison (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositive)
@@ -410,11 +445,10 @@ theorem bulk_comparison (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositi
     (hγ : 0 < γ) (hpatch : ∀ i, ∀ j : Fin (m + 1),
       (γ : ℂ) • penalty A ((b i).strip j) ≤ localSum S P ((b i).strip j)) :
     ((γ * (1 - 2 * η) * (1 - 2 * ε) / 4 : ℝ) : ℂ) • penalty A D ≤ localSum S P D := by
-  have h := c.extend A S P hs hp hε hε2 hf
-    (div_pos (mul_pos hγ (sub_pos.mpr hη2)) (by norm_num : (0 : ℝ) < 2)).le
-    (fun i ↦ (b i).extend A S P hs hp hη hη2 (hb i) hγ.le (hpatch i))
-  rw [show γ * (1 - 2 * η) * (1 - 2 * ε) / 4 =
-    γ * (1 - 2 * η) / 2 * (1 - 2 * ε) / 2 by ring]
+  have h := c.patch_transfer A S P b hs hp hγ.le (fun i ↦ hpatch i.1 i.2)
+    (c.patch_comparison A b hε hε2 hf hη hη2 hb)
+  rw [smul_smul, ← Complex.ofReal_mul, show γ / 4 * ((1 - 2 * η) * (1 - 2 * ε)) =
+    γ * (1 - 2 * η) * (1 - 2 * ε) / 4 by ring] at h
   exact h
 
 /-- **Open bulk gap for the original interaction.** Each term kills the
@@ -528,9 +562,8 @@ def vertical : StripCover (squareLatticeGraph a b) Finset.univ (a / w - 2) where
     unfold squareLatticeHorizontalNeighbor squareLatticeVerticalNeighbor at h
     rcases h with h | h <;> omega
 
-/-- Subdivide each vertical strip into patches by horizontal strips. -/
-def horizontal (i : Fin (a / w - 2 + 1)) :
-    StripCover (squareLatticeGraph a b) ((vertical a b w hw).strip i) (b / w - 2) where
+/-- The independent horizontal coordinate of the open square lattice. -/
+def across : StripCover (squareLatticeGraph a b) Finset.univ (b / w - 2) where
   index v := layer b w v.2.val
   bounded _ _ := min_le_right _ _
   step v _ u _ h := by
@@ -538,6 +571,11 @@ def horizontal (i : Fin (a / w - 2 + 1)) :
     change squareLatticeHorizontalNeighbor v u ∨ squareLatticeVerticalNeighbor v u at h
     unfold squareLatticeHorizontalNeighbor squareLatticeVerticalNeighbor at h
     rcases h with h | h <;> omega
+
+/-- Subdivide each vertical strip into patches by horizontal strips. -/
+def horizontal (i : Fin (a / w - 2 + 1)) :
+    StripCover (squareLatticeGraph a b) ((vertical a b w hw).strip i) (b / w - 2) :=
+  (across a b w hw).restrict ((vertical a b w hw).strip_subset i)
 
 /-- The resulting family of patches has side lengths at most `3w`,
 uniformly in both dimensions of the lattice. -/

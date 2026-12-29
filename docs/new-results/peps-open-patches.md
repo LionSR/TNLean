@@ -159,6 +159,56 @@ For example $m=10$ and $\gamma=0.1024$ give a bulk lower bound above
 $0.00236$. This is a conditional certificate. No local spectrum for a
 particular physical system is assumed to have been computed.
 
+## A bounded boundary test for a two-dimensional PEPS
+
+Combine (1) with the [single-boundary test](peps-one-boundary.md).
+Give a region of a finite graph two integer coordinates so that each
+changes by at most one on internal edges. Coordinates need not separate
+vertices. Each cell may contain an entire block of physical sites. On
+an open square lattice one can use the two ordinary coordinates or
+group consecutive layers. Use a penalty $Q_T$ for each array $T$ of
+two by two cells. It projects off the image of the open map of $T$.
+
+In the strip argument one first tested an overlap as tall as the
+entire system. Here the **same Hamiltonian** admits this finite test.
+
+* In every $3\times h$ array with $2\le h\le m+1$, use the central
+  column as the middle region, with the other columns as attachments.
+  Require relative product error at most $\varepsilon<1/2$.
+* In every $2\times3$ array use the central row and require relative
+  product error at most $\eta<1/2$.
+
+The errors refer to the Gram forms of the middle regions, with exposed
+bonds left open. A translated $m\times m$ square of tile indices clips
+to a rectangle. Its cells occupy at most $m+1$ rows. Two strip comparisons
+on this rectangle give a bound
+$\gamma=(1-2\varepsilon)(1-2\eta)$ above its kernel, even if a local
+open map vanishes. Substituting into (1) gives a gap above the full
+ground space. For each fixed pair of errors below $1/2$ one can choose
+$m$ independently of both system sizes. For instance, errors at most
+$0.34$ require only $3\times h$ arrays for $h\le11$ and $2\times3$
+arrays to certify a patch gap above $0.00236$.
+
+For the original interaction, suppose positive terms on nonempty
+supports kill the open space on their respective supports. Every
+support in the region should fit inside some tile, as it does for
+edges. If on each tile the sum of contained terms dominates $gQ_T$
+with $g>0$, then the full parent has the same kernel as the patch
+parent and at least $g/4$ times its certified gap. The factor four
+counts the maximum multiplicity of a term.
+
+**Why the kernel matters.** A singular PEPS can pass every bounded
+test with error zero and retain several ground states. Take the binary
+copy tensor on a square lattice of width at least three and height
+above $m+1$, with one site per cell. Each middle region is connected
+and has at least one exposed bond. Its Gram matrix is diagonal, equal
+to one exactly on constant virtual strings. This factors into the two
+commuting indicators of constancy on $LE$ and on $ER$ because $E$
+contains a bond. Every proper tile admits both constant physical
+strings separately, whereas the closed PEPS is their sum. Thus the
+two tests can certify a gap without identifying the common kernel
+with the span of the closed PEPS. This example is an analytic check.
+
 ## Verification
 
 [Plaquette.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/Plaquette.lean)
@@ -171,6 +221,13 @@ proves (2) and the two-step error bound in any dimension.
 proves the finite estimate, both limits and the ratio bound in (3).
 See `family_mass`, `Test.lower`, `bounds`, `near_optimal`, `tendsto_threshold`
 and `tendsto_optimum`.
+
+[FinitePatches.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/FinitePatches.lean)
+proves the bounded PEPS tests, including `StripCover.rect_gap`,
+`finite_spectrum`, `finite_gap`, `eventually_finiteBound_pos` and
+`finite_bulk_gap` in `TNLean.PEPS.Overlap.StripCover`. The square
+specialization `Square.finite_gap` uses the patch family in
+[StripGap.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/StripGap.lean).
 
 Running `python3 -S docs/new-results/check-peps-box-weights.py --exact`
 from the repository root solves the discrete equations over the rationals

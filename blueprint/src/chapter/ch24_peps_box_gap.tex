@@ -652,3 +652,86 @@ coefficients that treat the diagonal neighbours on equal terms with the axial on
     Since $T_m/m^4\to\tau_2>0$, the two bounds have the same limit
     after scaling.
 \end{proof}
+
+\subsection{From bounded PEPS boundaries to the open-system gap}%
+\label{sec:peps_finite_boundary_tests}
+
+\begin{theorem}[Finite boundary test for the patch parent]%
+    \label{thm:peps_finite_boundary}
+    \lean{TNLean.PEPS.Overlap.StripCover.rect, TNLean.PEPS.Overlap.StripCover.tile,
+        TNLean.PEPS.Overlap.StripCover.grid, TNLean.PEPS.Overlap.StripCover.HasBoxes,
+        TNLean.PEPS.Overlap.StripCover.rect_gap, TNLean.PEPS.Overlap.StripCover.finiteBound,
+        TNLean.PEPS.Overlap.StripCover.finiteBound_pos,
+        TNLean.PEPS.Overlap.StripCover.finite_spectrum,
+        TNLean.PEPS.Overlap.StripCover.gridGround,
+        TNLean.PEPS.Overlap.StripCover.ground_le_gridGround,
+        TNLean.PEPS.Overlap.StripCover.grid_ker,
+        TNLean.PEPS.Overlap.StripCover.finite_comparison,
+        TNLean.PEPS.Overlap.StripCover.finite_gap,
+        TNLean.PEPS.Overlap.StripCover.eventually_finiteBound_pos,
+        TNLean.PEPS.Overlap.StripCover.gridGround_ne_bot,
+        TNLean.PEPS.Overlap.Square.across, TNLean.PEPS.Overlap.Square.finite_gap}
+    \leanok
+    \uses{def:peps_one_boundary, thm:peps_strip_comparison, thm:peps_plaquette_gap}
+    Take two layer coordinates on $D$, each changing by at most one on
+    internal edges. A cell consists of all sites with the same coordinate pair.
+    Use the canonical penalties $Q_T$ of all $2\times2$ arrays $T$ of cells.
+    For $m\ge2$ perform the following tests of Definition~\ref{def:peps_one_boundary}.
+    \begin{itemize}
+        \item For all $3\times h$ arrays, $2\le h\le m+1$, test the
+        central column against its neighbours with error $\varepsilon<1/2$.
+        \item For all $2\times3$ arrays test the central row against
+        its neighbours with error $\eta<1/2$.
+    \end{itemize}
+    Set $G=\bigcap_T\ker Q_T$, with orthogonal projector $P_G$. Then
+    \[
+       \sum_T Q_T\ \ge\ \delta_m(I-P_G),\qquad
+       \delta_m=\frac M k\big((1-2\varepsilon)(1-2\eta)-t_m\big).
+    \]
+    For fixed errors below one half the right-hand coefficient is positive
+    for all sufficiently large $m$. If the closed PEPS is nonzero, then
+    $G\ne0$. This statement allows singular tensors.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_strip_gap, thm:peps_plaquette_gap, thm:peps_plaquette_optimum}
+    Intersect a translated $m\times m$ window of patch indices with the
+    index rectangle. An empty intersection has zero Hamiltonian.
+    Otherwise each coordinate interval clips to a nonempty interval
+    of at most $m$ consecutive indices. The corresponding cells form a
+    rectangle with at most $m+1$ rows. Apply the two strip comparisons
+    within it. The nonzero spectrum is bounded below by
+    $(1-2\varepsilon)(1-2\eta)$ since the open space of the rectangle is
+    killed by all its terms. Patches at sup distance at least two have
+    disjoint supports. Apply Theorem~\ref{thm:peps_plaquette_gap}
+    and use $t_m\to0$. The closed PEPS satisfies every regional condition.
+\end{proof}
+
+\begin{corollary}[Finite boundary test for the original interaction]%
+    \label{cor:peps_finite_parent}
+    \lean{TNLean.PEPS.Overlap.gap_of_projection_le,
+        TNLean.PEPS.Overlap.StripCover.restrict, TNLean.PEPS.Overlap.StripCover.strip_subset,
+        TNLean.PEPS.Overlap.StripCover.grid_eq_patch,
+        TNLean.PEPS.Overlap.StripCover.subset_grid,
+        TNLean.PEPS.Overlap.StripCover.covers_edge,
+        TNLean.PEPS.Overlap.StripCover.patch_transfer,
+        TNLean.PEPS.Overlap.StripCover.finite_bulk_gap}
+    \leanok
+    \uses{thm:peps_finite_boundary}
+    Assume $\delta_m>0$ and $G\ne0$. Suppose every positive local term
+    has nonempty support and kills the open space of its support.
+    Require each support in $D$ to lie in a tile, as holds for edges.
+    If the terms contained in each tile $T$ sum to at least $\gamma Q_T$
+    with $\gamma>0$, the Hamiltonian restricted to $D$ has kernel $G$
+    and gap at least $\gamma\delta_m/4$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_finite_boundary, thm:peps_strip_comparison}
+    A support with diameter at most one in each coordinate fits inside
+    a tile starting at its coordinate minima, shifting back one layer
+    if necessary at a final layer. The open space of a tile lies in
+    the open space of each such support. This proves that all terms
+    in $D$ annihilate $G$. Each term is counted at most twice in each
+    direction, so $4H_D\ge\gamma\sum_T Q_T$.
+\end{proof}

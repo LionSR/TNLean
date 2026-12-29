@@ -3714,6 +3714,7 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.BoxTorus
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxWeights
 public import TNLean.PEPS.ParentHamiltonian.Gap.DiagonalFluctuations
 public import TNLean.PEPS.ParentHamiltonian.Gap.ExactRefinement
+public import TNLean.PEPS.ParentHamiltonian.Gap.FinitePatches
 public import TNLean.PEPS.ParentHamiltonian.Gap.GraphSweeps
 public import TNLean.PEPS.ParentHamiltonian.Gap.IsometricNeighborhoodGap
 public import TNLean.PEPS.ParentHamiltonian.Gap.LocalExclusion
