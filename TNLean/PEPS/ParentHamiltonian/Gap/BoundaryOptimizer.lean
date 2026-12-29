@@ -701,6 +701,90 @@ theorem HasCorrection.angle [Finite L] [Fintype α] (hε : 0 ≤ ε) (he : ε < 
   exact (show (1 - ε ^ 2) * ‖column M γ (x p - T ∘ x p)‖ ^ 2 ≤
     ‖column M γ (x p - y p)‖ ^ 2 by rw [← hs]; exact ht _)
 
+section Effective
+
+variable {W H' : Type*} [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
+    (p : (E → R → γ → ℂ) →ₗ[ℂ] W) (hp : Function.Surjective p)
+    (Y : Submodule ℂ W) (hY : (rightSpace C).map p = Y)
+    (P : (L → W) →ₗ[ℂ] H') (hP : ∀ x, ‖P (p ∘ x)‖ ^ 2 = ‖column M γ x‖ ^ 2)
+
+include hp hY hP in
+/-- One left coordinate tensor enforces a joint least-squares estimate on
+the entire chosen stack. The row space can already be compressed. -/
+theorem residual_for_stack [Finite L] [Fintype α] (hε : 0 ≤ ε) (he : ε < 1) (x : α → L → W)
+    (h : Angle M C (leftCoordinates Y (fun i ↦ Y.mkQ ∘ x i)) ε) :
+    ∃ T : End ℂ W, (∀ w, w - T w ∈ Y) ∧ (∀ w ∈ Y, T w = 0) ∧
+      ∀ y : α → L → W, (∀ i l, y i l ∈ Y) →
+        (1 - ε ^ 2) * ∑ i, ‖P (T ∘ x i)‖ ^ 2 ≤ ∑ i, ‖P (x i - y i)‖ ^ 2 := by
+  let q := fun i ↦ Y.mkQ ∘ x i
+  obtain ⟨s, hs⟩ := LinearMap.exists_rightInverse_of_surjective Y.mkQ
+    (LinearMap.range_eq_top.mpr Y.mkQ_surjective)
+  obtain ⟨u, hu⟩ := LinearMap.exists_rightInverse_of_surjective p
+    (LinearMap.range_eq_top.mpr hp)
+  have hpu (w) : p (u w) = w := LinearMap.congr_fun hu w
+  have hs' (w) : w - s (Y.mkQ w) ∈ Y := by
+    rw [← Submodule.Quotient.mk_eq_zero]
+    change Y.mkQ _ = 0
+    rw [map_sub, show Y.mkQ (s (Y.mkQ w)) = Y.mkQ w from LinearMap.congr_fun hs _, sub_self]
+  obtain ⟨z, hz, ht⟩ := (angle_iff M C _ hε he).mp h _
+    (lift_mem_leftCoordinates Y q (u.comp s))
+  obtain ⟨F, hf, heq⟩ := form_of_both_leftCoordinates C (Y := Y) q hz
+  let T := (s - p.comp F).comp Y.mkQ
+  refine ⟨T, fun w ↦ ?_, fun w hw ↦ ?_, fun y hy ↦ ?_⟩
+  · have hf' : p (F (Y.mkQ w)) ∈ Y := by
+      have hv := Submodule.mem_map_of_mem (f := p) (hf (Y.mkQ w))
+      rwa [hY] at hv
+    change w - (s (Y.mkQ w) - p (F (Y.mkQ w))) ∈ Y
+    rw [← sub_add]
+    exact Y.add_mem (hs' w) hf'
+  · change (s - p.comp F) (Y.mkQ w) = 0
+    rw [show Y.mkQ w = 0 from (Submodule.Quotient.mk_eq_zero Y).mpr hw, map_zero]
+  · have hw (i l) : s (q i l) - (x i l - y i l) ∈ (rightSpace C).map p := by
+      rw [hY, ← sub_add]
+      apply Y.add_mem _ (hy i l)
+      simpa only [neg_sub] using! Y.neg_mem (hs' (x i l))
+    choose v hv hv' using fun i l ↦ Submodule.mem_map.mp (hw i l)
+    have hb := ht v ((mem_right_iff C).mpr hv)
+    rw [contract_norm_sq, contract_norm_sq] at hb
+    have hl (i) :
+        p ∘ ((fun l ↦ u (s (q i l))) - z i) = T ∘ x i := by
+      funext l
+      rw [Function.comp_apply, Pi.sub_apply, map_sub, hpu, ← heq]
+      rfl
+    have hr (i) :
+        p ∘ ((fun l ↦ u (s (q i l))) - v i) = x i - y i := by
+      funext l
+      rw [Function.comp_apply, Pi.sub_apply, map_sub, hpu, hv', sub_sub_cancel]
+      rfl
+    have hl' (i) : T ∘ x i = p ∘ ((u.comp s) ∘ q i - z i) := (hl i).symm
+    have hr' (i) : x i - y i = p ∘ ((u.comp s) ∘ q i - v i) := (hr i).symm
+    simp only [hl', hr', hP]
+    exact hb
+
+include hp hY hP in
+/-- The finite test gives a single projection on any row quotient through
+which the physical seminorm factors. Both test sizes use this quotient. -/
+theorem projection_of_test [Finite L] [FiniteDimensional ℂ H']
+    (hε : 0 ≤ ε) (he : ε < 1)
+    (h : ∀ A : Fin (finrank ℂ (W ⧸ Y)) → Fin (testHeight L Y) → L → ℂ,
+      Angle M C A ε) :
+    ∃ U : End ℂ W, (∀ w, U w ∈ Y) ∧ (∀ w ∈ Y, U w = w) ∧
+      ∀ x, (1 - ε ^ 2) * ‖P (x - U ∘ x)‖ ^ 2 ≤ ‖P x‖ ^ 2 := by
+  have hr : 0 < 1 - ε ^ 2 := sub_pos.mpr (pow_lt_one₀ hε he (by decide))
+  refine uniform_projection P Y hr fun s q ↦ ?_
+  obtain ⟨T, ht, _, hb⟩ :=
+    residual_for_stack M C p hp Y hY P hP hε he (fun i ↦ s ∘ q i) (h _)
+  let F := (LinearMap.id - T).comp s
+  refine ⟨F, fun z ↦ ht (s z), fun y hy ↦ ?_⟩
+  have heq (i) : s ∘ q i - F ∘ q i = T ∘ s ∘ q i := by
+    funext l
+    exact sub_sub_cancel _ _
+  simp only [heq]
+  exact hb y hy
+
+end Effective
+
 private lemma small_residual {D : Type*} [AddCommGroup D] [Module ℂ D]
     (P F : D →ₗ[ℂ] H) (hk : ∀ x, P x = 0 → F x = 0) :
     ∃ ε : ℝ, 0 ≤ ε ∧ ε < 1 ∧ ∀ x, (1 - ε ^ 2) * ‖F x‖ ^ 2 ≤ ‖P x‖ ^ 2 := by
@@ -754,18 +838,9 @@ theorem hasCorrection_iff_test (hε : 0 ≤ ε) (he : ε < 1) :
     HasCorrection M C ε ↔
       ∀ A : Fin (finrank ℂ (RightQuotient E C)) →
           Fin (testHeight L (rightSpace (E := E) C)) → L → ℂ, Angle M C A ε := by
-  refine ⟨fun h A ↦ h.angle M C A hε he, fun h ↦ ?_⟩
-  have hr : 0 < 1 - ε ^ 2 := sub_pos.mpr (pow_lt_one₀ hε he (by decide))
-  refine uniform_projection (column M γ) (rightSpace C) hr fun s q ↦ ?_
-  let A := leftCoordinates (rightSpace C) q
-  obtain ⟨z, hz, ht⟩ :=
-    (angle_iff M C A hε he).mp (h A) _ (lift_mem_leftCoordinates (rightSpace C) q s)
-  obtain ⟨F, hf, heq⟩ := form_of_both_leftCoordinates C q hz
-  refine ⟨F, hf, fun y hy ↦ ?_⟩
-  have hb := ht y ((mem_right_iff C).mpr hy)
-  have hF : z = fun i ↦ F ∘ q i := funext fun i ↦ funext fun l ↦ (heq i l).symm
-  rw [hF, contract_norm_sq, contract_norm_sq] at hb
-  exact hb
+  exact ⟨fun h A ↦ h.angle M C A hε he,
+    projection_of_test M C LinearMap.id Function.surjective_id _
+      (Submodule.map_id _) (column M γ) (fun _ ↦ rfl) hε he⟩
 
 /-- The same certificate characterizes a uniform bound over every left
 physical dimension and every number of open boundary labels. -/

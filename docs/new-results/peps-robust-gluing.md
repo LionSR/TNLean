@@ -70,14 +70,22 @@ $$
 Existence of a uniform bound in item 1 can already be tested at
 $\dim F_R=g=\dim V+(\dim E)(\dim R)$ and at most $g\dim R$ right
 external labels. For each such right tensor take $Y_0=E\otimes Z$,
-$y=\dim Y_0$, $q=g(\dim E)(\dim R)-y$. It suffices to take $q$ left
+$Y=(\pi\otimes I_{F_R})Y_0$, $y=\dim Y$, $q=g\dim V-y$.
+It suffices to take $q$ left
 external labels and
 $\min\{q\dim L,\lfloor\sqrt{2yq+1}\rfloor\}$ left physical labels.
 The entries still vary continuously. The theorem concerns existence
 of a strict bound. It does not identify the optimal two-sided defect
 with the optimal error at those sizes.
 
-In contrast, item 2 has only finitely many scalar linear equations.
+The sizes use the *image* of the right constraint. Both $y$ and $q$
+are at most their values before compression, since the constraint
+and quotient both map onto their effective versions. For example,
+take $\dim E=\dim R=2$, let the invisible rows be $e_2\otimes R$,
+and set $\dim Z=6$ at $g=6$. With $\dim L\ge2$ the sufficient left
+sizes decrease from 12 external and 17 physical to 6 and 8.
+
+Item 2 has only finitely many scalar linear equations.
 Choose a basis $c_1,\ldots,c_s$ of $C$. Solve in $s^2$ coefficients
 for $Q(X)=\sum_{i,j}\lambda_{ij}c_i X c_j$. Test $Q(I)=I$ and apply
 annihilators of $B$ to $Q$ of each matrix unit. With $v=\dim V$
@@ -99,6 +107,23 @@ lossless, write $p=\pi\otimes I_{F_R}$. Choose a section $s$ of $p$
 lifting $Y$ into $Y_0$. A projection $J$ onto $Y_0$ gives
 $D=p(I-J)s$. Conversely, for any projection $J_0$ onto $Y_0$ use
 $J=J_0+s(I-D)p(I-J_0)$. This fixes $Y_0$ and $p(I-J)=Dp$.
+
+One can also compress *before* applying the small-stack argument.
+Write $P=m\otimes I_{F_R}$, $W=V\otimes F_R$, $\rho:W\to W/Y$,
+and take any section $u$ of $\rho$. For a stack $x_i\in L\otimes W$
+use the coordinates of $\rho x_i$ as the left tensor. The lift
+$su\rho x_i$ is admissible. A successful angle test gives joint
+lifts $G\rho x_i$ with a common $G:W/Y\to Y_0$. Set $D=(u-pG)\rho$.
+It has kernel $Y$ and $I-D$ maps into $Y$. As
+$u\rho x_i-(x_i-y_i)$ lifts into $L\otimes Y_0$ for every
+$y_i\in L\otimes Y$, the projection inequality gives
+$$
+ (1-\varepsilon^2)\sum_i\|PDx_i\|^2
+ \le\sum_i\|P(x_i-y_i)\|^2.
+$$
+This $D$ can depend on the stack. Applying the minimax and rank
+reduction argument to stacks of coordinates in $W/Y$ produces one
+$D$ satisfying (1) for all inputs with the smaller test sizes.
 
 Each spectator block of $D$ belongs to $B$, by testing (1) on $K$.
 Summing the single-row tests in (1) gives
@@ -356,7 +381,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | --- | --- |
 | [BoundaryAveraging](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryAveraging.lean) | `TraceLift.hasAverage`, `hasAverage_of_graph` |
 | [BoundaryPencil](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPencil.lean) | `graph_attachment`, `hasAverage_of_bounded`, `BoundedAverage.residual` |
-| [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
+| [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.correction_iff_test`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 

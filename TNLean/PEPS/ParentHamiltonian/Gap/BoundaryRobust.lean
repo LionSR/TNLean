@@ -160,6 +160,17 @@ variable [Fintype γ]
 def energy (m : (L → V) →ₗ[ℂ] H) (x : L → γ → V) : ℝ :=
   ∑ j, ‖m (fun l ↦ x l j)‖ ^ 2
 
+/-- Apply the reduced tensor with a right physical spectator. -/
+def columns (γ : Type*) (m : (L → V) →ₗ[ℂ] H) :
+    (L → γ → V) →ₗ[ℂ] PiLp 2 (fun _ : γ ↦ H) where
+  toFun x := WithLp.toLp 2 fun i ↦ m (fun l ↦ x l i)
+  map_add' x y := by ext i; exact m.map_add (fun l ↦ x l i) (fun l ↦ y l i)
+  map_smul' z x := by ext i; exact m.map_smul z (fun l ↦ x l i)
+
+theorem norm_columns (m : (L → V) →ₗ[ℂ] H) (x : L → γ → V) :
+    ‖columns γ m x‖ ^ 2 = energy m x :=
+  PiLp.norm_sq_eq_of_L2 _ _
+
 /-- A residual on effective rows measured in the physical seminorm. -/
 def Residual (m : (L → V) →ₗ[ℂ] H) (Y : Submodule ℂ (γ → V)) (r : ℝ) : Prop :=
   ∃ T : End ℂ (γ → V), (∀ x, x - T x ∈ Y) ∧ (∀ x ∈ Y, T x = 0) ∧
@@ -309,7 +320,7 @@ theorem correction_iff {ε : ℝ} :
       T ∘ D.project γ ∘ x from funext fun l ↦ he (x l)]
     exact hb _
 
-private lemma energy_rows [Fintype L] [DecidableEq L] (hn : D.Normalized)
+theorem energy_rows [Fintype L] [DecidableEq L] (hn : D.Normalized)
     (y : γ → V) :
     ∑ l : L, energy D.m (Pi.single l y) = ∑ j, ‖y j‖ ^ 2 := by
   unfold energy
@@ -322,23 +333,28 @@ private lemma energy_rows [Fintype L] [DecidableEq L] (hn : D.Normalized)
     by_cases h : i = l <;> simp [h]
   rw [he]
 
-private lemma blocks_of_energy {T : End ℂ (γ → V)} {r : ℝ} (hr : 0 < r)
-    (he : ∀ x, r * energy D.m (T ∘ x) ≤ energy D.m x) :
+omit [Fintype γ] in
+/-- A row residual preserving the spectator kernel has blocks in the
+kernel algebra. No bound on the residual norm is needed here. -/
+theorem blocks_of_kernel {T : End ℂ (γ → V)}
+    (h : ∀ x, columns γ D.m x = 0 → columns γ D.m (T ∘ x) = 0) :
     Blocks (keep D.m.ker) T := by
   intro f j x hx
   let y : L → γ → V := fun l i ↦ f i • x l
-  have hy : energy D.m y = 0 := by
-    refine sum_eq_zero fun i _ ↦ ?_
-    change ‖D.m (f i • x)‖ ^ 2 = 0
-    rw [map_smul, LinearMap.mem_ker.mp hx, smul_zero, norm_zero, zero_pow (by decide : 2 ≠ 0)]
-  have h := he y
-  rw [hy, ← le_inv_mul_iff₀ hr, mul_zero] at h
-  have hb : ‖D.m (block T f j ∘ x)‖ ^ 2 ≤ 0 :=
-    (single_le_sum (f := fun i ↦ ‖D.m (fun l ↦ T (y l) i)‖ ^ 2)
-      (fun _ _ ↦ sq_nonneg _) (mem_univ j)).trans h
-  exact LinearMap.mem_ker.mpr (by
-    by_contra hn
-    exact (pow_pos (norm_pos_iff.mpr hn) 2).not_ge hb)
+  have hy : columns γ D.m y = 0 := by
+    ext i
+    change D.m (f i • x) = 0
+    rw [map_smul, LinearMap.mem_ker.mp hx, smul_zero]
+  exact LinearMap.mem_ker.mpr (congrArg (fun w ↦ w j) (h y hy))
+
+private lemma blocks_of_energy {T : End ℂ (γ → V)} {r : ℝ} (hr : 0 < r)
+    (he : ∀ x, r * energy D.m (T ∘ x) ≤ energy D.m x) :
+    Blocks (keep D.m.ker) T := by
+  refine D.blocks_of_kernel fun x hx ↦ ?_
+  have h := he x
+  rw [← norm_columns, ← norm_columns, hx, norm_zero, zero_pow (by decide : 2 ≠ 0)] at h
+  by_contra hn
+  exact (mul_pos hr (pow_pos (norm_pos_iff.mpr hn) 2)).not_ge h
 
 /-- An angle bound gives a bounded projection on the effective rows.
 There is no dependence on the right physical dimension. -/
@@ -367,6 +383,23 @@ theorem correction_of_average [Fintype L] [FiniteDimensional ℂ V]
     (ha.residual _ (fun _ hc _ hy ↦ effective_invariant D.π C hc hy))
 
 variable [FiniteDimensional ℂ V] [FiniteDimensional ℂ H]
+
+/-- The exact, fixed-right test only needs the left dimensions computed
+on the effective rows. Invisible directions contribute to neither size. -/
+theorem correction_iff_test [Finite L] {ε : ℝ} (hε : 0 ≤ ε) (he : ε < 1) :
+    HasCorrection M C ε ↔
+      ∀ A : Fin (finrank ℂ ((γ → V) ⧸ effective D.π C)) →
+          Fin (testHeight L (effective D.π C)) → L → ℂ, Angle M C A ε := by
+  refine ⟨fun h A ↦ h.angle M C A hε he, fun h ↦ (D.correction_iff C).mpr ?_⟩
+  have hP (x) : ‖columns γ D.m (D.project γ ∘ x)‖ ^ 2 = ‖column M γ x‖ ^ 2 := by
+    rw [norm_columns, D.energy_eq]
+  obtain ⟨U, hu, hf, hb⟩ := projection_of_test M C (D.project γ) (D.project_onto γ) _
+    (D.project_image C) _ hP hε he h
+  refine ⟨LinearMap.id - U, fun x ↦ ?_, fun x hx ↦ ?_, fun x ↦ ?_⟩
+  · simpa only [LinearMap.sub_apply, LinearMap.id_apply, sub_sub_cancel] using! hu x
+  · exact sub_eq_zero.mpr (hf x hx).symm
+  · rw [← norm_columns, ← norm_columns]
+    exact hb x
 
 /-- Every average gives an angle strictly below one uniformly in both exteriors. -/
 theorem uniform_of_average [Finite L] (ha : HasAverage (pencil D.π) (keep D.m.ker)) :
@@ -408,8 +441,8 @@ variable [Fintype L] [Finite E] [Finite R]
 def Test (ε : ℝ) : Prop :=
   ∀ k ≤ finrank ℂ (R → Fin D.rightSize → ℂ),
     ∀ (C : Fin k → R → Fin D.rightSize → ℂ)
-      (A : Fin (finrank ℂ (RightQuotient E C)) →
-        Fin (testHeight L (rightSpace (E := E) C)) → L → ℂ), Angle M C A ε
+      (A : Fin (finrank ℂ ((Fin D.rightSize → V) ⧸ effective D.π C)) →
+        Fin (testHeight L (effective D.π C)) → L → ℂ), Angle M C A ε
 
 theorem average_of_test [DecidableEq L] (hn : D.Normalized)
     {ε : ℝ} (hε : 0 ≤ ε) (he : ε < 1) (h : D.Test ε) :
@@ -418,7 +451,7 @@ theorem average_of_test [DecidableEq L] (hn : D.Normalized)
     (LinearMap.range_eq_top.mpr D.onto)
   exact hasAverage_of_bounded D.π σ (fun v ↦ LinearMap.congr_fun hs v)
     (finBasis ℂ (V × V × D.π.ker)) fun k hk C ↦
-      D.bounded_of_correction C hn hε he ((hasCorrection_iff_test M C hε he).mpr (h k hk C))
+      D.bounded_of_correction C hn hε he ((D.correction_iff_test C hε he).mpr (h k hk C))
 
 /-- **Linear criterion for robust gluing.** The two subalgebras can be
 computed from the reduced row presentation, independently of the exteriors. -/

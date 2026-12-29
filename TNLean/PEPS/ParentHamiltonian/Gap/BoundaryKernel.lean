@@ -137,15 +137,13 @@ def testLeft [FiniteDimensional ℂ W] (K : Submodule ℂ (L → W)) (Y : Submod
     Fin (finrank ℂ (W ⧸ Y)) → Fin (finrank ℂ K) → L → ℂ :=
   leftCoordinates Y fun p l ↦ Y.mkQ ((finBasis ℂ K p).val l)
 
-variable [Finite E] [Finite R] [Finite γ]
-
 omit [Finite L] in
 /-- Applying a common linear lift produces an allowed left amplitude. -/
-lemma lift_mem_leftCoordinates (Y : Submodule ℂ (E → R → γ → ℂ))
-    (q : α → L → (E → R → γ → ℂ) ⧸ Y)
-    (s : ((E → R → γ → ℂ) ⧸ Y) →ₗ[ℂ] (E → R → γ → ℂ)) :
+lemma lift_mem_leftCoordinates [FiniteDimensional ℂ W] (Y : Submodule ℂ W)
+    (q : α → L → W ⧸ Y)
+    (s : (W ⧸ Y) →ₗ[ℂ] (E → R → γ → ℂ)) :
     (fun p l ↦ s (q p l)) ∈ left (leftCoordinates Y q) := by
-  let b := finBasis ℂ ((E → R → γ → ℂ) ⧸ Y)
+  let b := finBasis ℂ (W ⧸ Y)
   have h (j) : (fun p l ↦ leftCoordinates Y q j p l • s (b j)) ∈ left (leftCoordinates Y q) :=
     Submodule.subset_span ⟨(j, s (b j)), rfl⟩
   convert Submodule.sum_mem (left (leftCoordinates Y q)) (t := univ) (fun j _ ↦ h j) using 1
@@ -156,17 +154,17 @@ lemma lift_mem_leftCoordinates (Y : Submodule ℂ (E → R → γ → ℂ))
 
 omit [Finite L] in
 /-- Every joint amplitude for this attachment is a common map into the right space. -/
-lemma form_of_both_leftCoordinates
-    (q : α → L → (E → R → γ → ℂ) ⧸ rightSpace C)
+lemma form_of_both_leftCoordinates [FiniteDimensional ℂ W] {Y : Submodule ℂ W}
+    (q : α → L → W ⧸ Y)
     {z : Amplitude α L E R γ}
-    (hz : z ∈ both (leftCoordinates (rightSpace C) q) C) :
-    ∃ F : ((E → R → γ → ℂ) ⧸ rightSpace C) →ₗ[ℂ] (E → R → γ → ℂ),
+    (hz : z ∈ both (leftCoordinates Y q) C) :
+    ∃ F : (W ⧸ Y) →ₗ[ℂ] (E → R → γ → ℂ),
       (∀ u, F u ∈ rightSpace C) ∧
       ∀ p l, F (q p l) = z p l := by
   induction hz using Submodule.span_induction with
   | mem z hz =>
     obtain ⟨⟨j, i, w⟩, rfl⟩ := hz
-    let b := finBasis ℂ ((E → R → γ → ℂ) ⧸ rightSpace C)
+    let b := finBasis ℂ (W ⧸ Y)
     let u := fun e r q ↦ w e * C i r q
     have hu : u ∈ rightSpace C := Submodule.subset_span ⟨(i, w), rfl⟩
     exact ⟨(b.coord j).smulRight u, fun _ ↦ (rightSpace C).smul_mem _ hu, fun _ _ ↦ rfl⟩
@@ -183,6 +181,8 @@ lemma form_of_both_leftCoordinates
     refine ⟨c • F, fun u ↦ (rightSpace C).smul_mem c (hr u), fun p l ↦ ?_⟩
     rw [LinearMap.smul_apply, hf]
     rfl
+
+variable [Finite E] [Finite R] [Finite γ]
 
 /-- **One left tensor tests all left attachments.** For fixed `C`, the
 probe glues exactly if and only if the linear projection problem has
@@ -215,7 +215,7 @@ theorem glues_testLeft_iff :
     rw [show (both (testLeft B Y) C).map (contract M) = _ from h]
     exact ⟨Submodule.mem_map_of_mem (lift_mem_leftCoordinates Y q s), y, hy, he.symm⟩
   obtain ⟨z, hzb, hzx⟩ := hz
-  obtain ⟨F, hf, hf'⟩ := form_of_both_leftCoordinates C q hzb
+  obtain ⟨F, hf, hf'⟩ := form_of_both_leftCoordinates C (Y := rightSpace C) q hzb
   let T := LinearMap.id - s.comp Y.mkQ + F.comp Y.mkQ
   refine ⟨T, fun u ↦ ?_, fun u hu ↦ ?_, preserves_of_basis B T fun p ↦ ?_⟩
   · rw [← Submodule.Quotient.mk_eq_zero]

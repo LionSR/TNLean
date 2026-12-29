@@ -695,8 +695,14 @@ the formal projection proof.
 
 \begin{lemma}[Exact compression of the correction problem]%
     \label{lem:peps_robust_compression}
-    \lean{TNLean.PEPS.Overlap.Robust.adapted_section,
+    \lean{TNLean.PEPS.Overlap.residual_for_stack,
+        TNLean.PEPS.Overlap.projection_of_test,
+        TNLean.PEPS.Overlap.Robust.adapted_section,
+        TNLean.PEPS.Overlap.Robust.columns,TNLean.PEPS.Overlap.Robust.norm_columns,
         TNLean.PEPS.Overlap.Robust.Reduction.correction_iff,
+        TNLean.PEPS.Overlap.Robust.Reduction.correction_iff_test,
+        TNLean.PEPS.Overlap.Robust.Reduction.energy_rows,
+        TNLean.PEPS.Overlap.Robust.Reduction.blocks_of_kernel,
         TNLean.PEPS.Overlap.Robust.Reduction.bounded_of_correction}
     \leanok
     \uses{def:peps_robust_presentation,thm:peps_optimal_angle}
@@ -708,6 +714,9 @@ the formal projection proof.
     \]
     In a normalized presentation and for $0\le\varepsilon<1$ this implies
     $D$ has entries in $B$ and $\|D\|\le(1-\varepsilon^2)^{-1/2}$.
+    For $0\le\varepsilon<1$ the left sizes of
+    Theorem~\ref{thm:peps_optimal_angle} suffice with $y=\dim Y$ and
+    $q=\dim(V\otimes F)-y$, both measured after compression.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -719,6 +728,20 @@ the formal projection proof.
     on $D$ follows by summing over $e_i$ and using normalization.
     Testing $\ker m$ tensored with arbitrary spectator vectors gives
     the block condition.
+
+    For a stack $x_i\in L\otimes(V\otimes F)$ use its coordinates
+    modulo $Y$ for the left tensor. Lift these coordinates through a
+    section $u$ of the quotient map $\rho$ and then through $s$.
+    A successful angle test gives a joint lift through a common map
+    $G$ from the quotient into $Y_0$. Thus $D=(u-pG)\rho$ is a
+    projection with kernel $Y$. For $P=m\otimes I_F$ it satisfies
+    \[
+        (1-\varepsilon^2)\sum_i\|PDx_i\|^2
+        \le \sum_i\|P(x_i-y_i)\|^2 \qquad(y_i\in L\otimes Y),
+    \]
+    since each $u\rho x_i-(x_i-y_i)$ lifts into $L\otimes Y_0$.
+    The common residual argument of Theorem~\ref{thm:peps_optimal_angle}
+    now works in the reduced dimensions.
 \end{proof}
 
 \begin{theorem}[Robust gluing for arbitrary exteriors]%
@@ -742,7 +765,8 @@ the formal projection proof.
     exteriors is equivalent to the averaging test for $C,B$ of a
     normalized presentation. Existence can be tested with
     $\dim F=\dim V+(\dim E)(\dim R)$, at most $(\dim R)(\dim F)$ right
-    external indices and the left sizes of Theorem~\ref{thm:peps_optimal_angle}.
+    external indices and the reduced left sizes of
+    Lemma~\ref{lem:peps_robust_compression}.
     This equivalence concerns existence of a bound.
 
     For an average with squared row times column norm at most $t$, and
