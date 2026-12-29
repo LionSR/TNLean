@@ -57,6 +57,25 @@ section Evolution
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- Passing to the relative evolution preserves the error exactly. -/
+theorem norm_relative_heisenberg_sub_zero {H : Matrix ι ι ℂ}
+    (hH : H.IsHermitian) (K A : Matrix ι ι ℂ) (t : ℝ) :
+    ‖heisenbergEvolution H (-t) (heisenbergEvolution K t A) -
+        heisenbergEvolution H (-0) (heisenbergEvolution K 0 A)‖ =
+      ‖heisenbergEvolution K t A - heisenbergEvolution H t A‖ := by
+  have hinv : heisenbergEvolution H (-t) (heisenbergEvolution H t A) = A := by
+    have hu : Matrix.hermitianUnitaryPath H (-t) * Matrix.hermitianUnitaryPath H t = 1 := by
+      rw [← Matrix.hermitianUnitaryPath_add, neg_add_cancel, Matrix.hermitianUnitaryPath_zero]
+    simp only [heisenbergEvolution, neg_neg, mul_assoc]
+    rw [← mul_assoc (Matrix.hermitianUnitaryPath H (-t)), hu, one_mul, mul_one]
+  have hsub (A B : Matrix ι ι ℂ) : heisenbergEvolution H (-t) (A - B) =
+      heisenbergEvolution H (-t) A - heisenbergEvolution H (-t) B := by
+    simp only [heisenbergEvolution, mul_sub, sub_mul]
+  have hz (G : Matrix ι ι ℂ) : heisenbergEvolution G 0 A = A := by
+    simp [heisenbergEvolution]
+  rw [neg_zero, hz, hz, ← norm_heisenbergEvolution hH (-t)
+    (heisenbergEvolution K t A - heisenbergEvolution H t A), hsub, hinv]
+
 /-- A monomial commutator estimate gains one time power and the integration
 factor `1/(n+1)`. This holds for either sign of the time. -/
 theorem norm_heisenbergEvolution_sub_le_of_pow {H K : Matrix ι ι ℂ}
@@ -69,20 +88,7 @@ theorem norm_heisenbergEvolution_sub_le_of_pow {H K : Matrix ι ι ℂ}
     (hasDerivAt_relative_heisenberg H K A) (fun s ↦ by
       rw [norm_heisenbergEvolution hH, norm_smul, Complex.norm_I, one_mul]
       exact hb s) t
-  have hinv : heisenbergEvolution H (-t) (heisenbergEvolution H t A) = A := by
-    have hu : Matrix.hermitianUnitaryPath H (-t) * Matrix.hermitianUnitaryPath H t = 1 := by
-      rw [← Matrix.hermitianUnitaryPath_add, neg_add_cancel, Matrix.hermitianUnitaryPath_zero]
-    simp only [heisenbergEvolution, neg_neg, mul_assoc]
-    rw [← mul_assoc (Matrix.hermitianUnitaryPath H (-t)), hu, one_mul, mul_one]
-  rw [← norm_heisenbergEvolution hH (-t) (heisenbergEvolution K t A -
-    heisenbergEvolution H t A)]
-  have hsub (A B : Matrix ι ι ℂ) : heisenbergEvolution H (-t) (A - B) =
-      heisenbergEvolution H (-t) A - heisenbergEvolution H (-t) B := by
-    simp only [heisenbergEvolution, mul_sub, sub_mul]
-  rw [hsub, hinv]
-  have hz (G : Matrix ι ι ℂ) : heisenbergEvolution G 0 A = A := by
-    simp [heisenbergEvolution]
-  rwa [neg_zero, hz, hz] at he
+  rwa [norm_relative_heisenberg_sub_zero hH K A t] at he
 
 /-- Swap source and target in a dynamical commutator by reversing time. -/
 theorem norm_heisenberg_commutator_swap {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
@@ -155,6 +161,24 @@ theorem inside_supported (h : ChainInteraction L q R) {D : Finset (Fin L)}
     (hermitianUnitaryPath_mem_supportedOperators hD (-t))
 
 
+/-- Discarding terms preserves Hermiticity. -/
+theorem isHermitian_inside (h : ChainInteraction L q R)
+    (hh : ∀ X, (h.term X).IsHermitian) (S : Finset (Fin L)) : (h.inside S).IsHermitian :=
+  LocalInteraction.isHermitian_partialHamiltonian (fun X _ ↦ hh X)
+
+/-- Once the split terms have been removed, a supported observable is
+insensitive to the dynamics on the other side. -/
+theorem heisenbergEvolution_inside_add_compl (h : ChainInteraction L q R)
+    {D : Finset (Fin L)} {A : Op} (hA : A ∈ supportedOperators (fun _ ↦ Fin q) D) (t : ℝ) :
+    heisenbergEvolution (h.inside D + h.inside Dᶜ) t A =
+      heisenbergEvolution (h.inside D) t A := by
+  have hpart (S : Finset (Fin L)) :
+      h.inside S ∈ supportedOperators (fun _ ↦ Fin q) S :=
+    h.partialHamiltonian_mem_supportedOperators fun _ hx ↦ (mem_filter.mp hx).2
+  exact heisenbergEvolution_add_of_commute
+      (commute_of_mem_supportedOperators_of_disjoint (hpart _) (hpart _) disjoint_compl_right)
+      (commute_of_mem_supportedOperators_of_disjoint (hpart _) hA disjoint_compl_left) _
+
 /-- Recursion for truncating a chain. A total split weight `m b` and
 `n`-step estimates for the split terms give an `(n+1)`-step estimate. -/
 theorem norm_sub_inside_succ (h : ChainInteraction L q R)
@@ -167,18 +191,9 @@ theorem norm_sub_inside_succ (h : ChainInteraction L q R)
         2 * ‖h.term X‖ * c * propagationWeight b s n) (t : ℝ) :
     ‖heisenbergEvolution h.hamiltonian t A - heisenbergEvolution (h.inside D) t A‖ ≤
       m * c * propagationWeight b t (n + 1) := by
-  let G := h.inside D + h.inside Dᶜ
-  have hpart (S : Finset (Fin L)) :
-      h.inside S ∈ supportedOperators (fun _ ↦ Fin q) S :=
-    h.partialHamiltonian_mem_supportedOperators fun _ hx ↦ (mem_filter.mp hx).2
-  have hherm (S : Finset (Fin L)) : (h.inside S).IsHermitian :=
-    LocalInteraction.isHermitian_partialHamiltonian (fun X _ ↦ hh X)
-  have he : heisenbergEvolution G t A = heisenbergEvolution (h.inside D) t A :=
-    heisenbergEvolution_add_of_commute
-      (commute_of_mem_supportedOperators_of_disjoint (hpart _) (hpart _) disjoint_compl_right)
-      (commute_of_mem_supportedOperators_of_disjoint (hpart _) hA disjoint_compl_left) _
-  rw [← he]
-  refine (norm_heisenbergEvolution_sub_le_of_pow ((hherm D).add (hherm Dᶜ)) A n
+  rw [← h.heisenbergEvolution_inside_add_compl hA t]
+  refine (norm_heisenbergEvolution_sub_le_of_pow
+    ((h.isHermitian_inside hh D).add (h.isHermitian_inside hh Dᶜ)) A n
     (2 * (m * b) * c * ((2 * b) ^ n / n.factorial)) ?_ t).trans_eq ?_
   · intro s
     rw [h.sub_inside_add_compl, norm_sub_rev, Finset.sum_mul, Finset.mul_sum,

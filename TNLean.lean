@@ -492,6 +492,7 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.BoundaryRecursion
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainDuhamel
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainScale
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CouplingExponential
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutoffPair
@@ -507,6 +508,8 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.LogarithmicGain
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.MirroredCorrelation
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.MomentDecay
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.OrderPropagation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.OrderScale
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
@@ -521,11 +524,15 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.Overlap
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SpacedApproximation
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SiteDistance
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SitePropagation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SplitVolterra
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SquaredExpectation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.StationaryBoundary
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SupportCounts
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SupportProfile
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.WeightedPropagation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
 public import TNLean.MPS.AreaLaw.RingEntropy
 public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
@@ -2190,6 +2197,7 @@ public import TNLean.MPS.ParentHamiltonian.Gap.Locality.Tree
 public import TNLean.MPS.ParentHamiltonian.Gap.PrescribedGap
 public import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
 public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.BalancedRing
+public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.BlockExpectation
 public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.Blocking
 public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.Chain
 public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.Cutoff

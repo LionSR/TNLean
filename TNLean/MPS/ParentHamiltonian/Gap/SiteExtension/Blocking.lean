@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.Realization
-public import QICLean.ManyBody.Sites.BlockState
+public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.BlockExpectation
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
@@ -31,16 +31,6 @@ namespace ManyBody
 variable {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
   {X : V → Type} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
   {ι : Type*} {T : ι → Finset V} {S : ι → Finset W}
-
-/-- An operator on a set of blocks acts only on their union. -/
-theorem reindex_blockConfigEquiv_mem_supportedOperators (f : V → W)
-    {D : Finset W} {A : Matrix (Config (blockSystem f X)) (Config (blockSystem f X)) ℂ}
-    (hA : A ∈ supportedOperators (blockSystem f X) D) :
-    reindex (blockConfigEquiv f X) (blockConfigEquiv f X) A ∈
-      supportedOperators X (blockPreimage f D) := by
-  obtain ⟨K, rfl⟩ := exists_eq_place_of_mem_supportedOperators hA
-  rw [reindex_blockConfigEquiv_place]
-  exact place_mem_supportedOperators _
 
 namespace Interaction
 
