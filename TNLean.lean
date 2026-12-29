@@ -45,6 +45,8 @@ public import TNLean.Algebra.GenericCentralElement
 public import TNLean.Algebra.GroupTubeAlgebra
 public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.HilbertSchmidt
+public import TNLean.Algebra.Hypergeometric
+public import TNLean.Algebra.HypergeometricBounds
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IntertwiningFrames
 public import TNLean.Algebra.IntertwiningMatrices
@@ -58,6 +60,7 @@ public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.IsometryFrames
 public import TNLean.Algebra.KroneckerDifference
+public import TNLean.Algebra.LayerAverages
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.MinimumInterval
 public import TNLean.Algebra.OrthogonalSectors
@@ -960,9 +963,11 @@ public import TNLean.MPS.Examples.PVBS.DickeAdmissible
 public import TNLean.MPS.Examples.PVBS.DickeCommuting
 public import TNLean.MPS.Examples.PVBS.DickeCubicGap
 public import TNLean.MPS.Examples.PVBS.DickeDirichlet
+public import TNLean.MPS.Examples.PVBS.DickeExponential
 public import TNLean.MPS.Examples.PVBS.DickeField
 public import TNLean.MPS.Examples.PVBS.DickeFluctuations
 public import TNLean.MPS.Examples.PVBS.DickeGap
+public import TNLean.MPS.Examples.PVBS.DickeHypergeometric
 public import TNLean.MPS.Examples.PVBS.DickeLayerGap
 public import TNLean.MPS.Examples.PVBS.DickeLocalSupport
 public import TNLean.MPS.Examples.PVBS.DickeMaximum

@@ -270,8 +270,7 @@ translation invariance nor particle-number conservation is required.
 \begin{theorem}[Gap bound in terms of the minority count]
     \label{thm:dicke_layer_gap}
     \lean{MPSTensor.Dicke.gap_choose_le_of_affine_sectorRow,
-        MPSTensor.Dicke.gap_choose_le, MPSTensor.Dicke.gap_ring_choose_le,
-        MPSTensor.Dicke.gap_mul_pow_min_le}
+        MPSTensor.Dicke.gap_choose_le, MPSTensor.Dicke.gap_ring_choose_le}
     \leanok
     \uses{lem:dicke_rows,lem:dicke_next_layer,lem:dicke_interval_affine,lem:dicke_sparse_affine}
     Suppose $H$ is Hermitian with unique Dicke ground state at
@@ -280,9 +279,7 @@ translation invariance nor particle-number conservation is required.
     shifts. Then
     \begin{align*}
         \binom{N}{m+1}\Delta&\le
-           2^m\sum_t\binom{|T_t|}{m+1}J_t, &
-        \sum_t J_t\le JN&\ \Longrightarrow\
-           N^m\Delta\le JL(2L)^m .
+           2^m\sum_t\binom{|T_t|}{m+1}J_t .
     \end{align*}
     The binomial bound also holds for sparse supports with $m$
     replaced by either mark count $s$ satisfying $s+L\le N$.
@@ -294,8 +291,7 @@ translation invariance nor particle-number conservation is required.
     On layer $m+1$ the average is at least $E+\Delta$, exceeding
     the affine prediction by at least $2\Delta$. Apply
     Lemma~\ref{lem:dicke_next_layer} after subtracting the scalar
-    shifts, which change only the intercept. Use
-    $\binom dp/\binom Np\le(d/N)^p$ for $d\le N$ and $p\le N$.
+    shifts, which change only the intercept.
 \end{proof}
 
 \begin{lemma}[Selection by a positive perturbation]

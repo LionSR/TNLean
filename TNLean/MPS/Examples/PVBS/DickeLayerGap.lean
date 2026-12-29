@@ -43,7 +43,8 @@ theorem inner_state_eq_zero {j : ℕ} (h : k ≠ j) :
   · simp [state, amplitude, he, h]
   · simp [state, amplitude, he]
 
-private theorem layer_energy_lower (b : Bool) (hk : k ≤ Fintype.card V)
+/-- The Dicke trial on a different layer pays at least the gap. -/
+theorem layer_energy_lower (b : Bool) (hk : k ≤ Fintype.card V)
     (hH : Φ.hamiltonian.IsHermitian) (hg : IsGapped Φ.hamiltonian E Δ)
     (hs : groundSpace Φ.hamiltonian E =
       Submodule.span ℂ {state V (sectorWeight b (Fintype.card V) k)})
@@ -87,6 +88,24 @@ private theorem next_layer_upper (b : Bool) (hk : 0 < k) (c : ι → ℂ) {a : �
     card_powersetCard, card_univ, nsmul_eq_mul]
   ring
 
+/-- Separating the lower adjacent layer requires negative slope. -/
+theorem gap_le_neg_slope (b : Bool) (hk : 0 < k) (hk' : k < Fintype.card V)
+    (hH : Φ.hamiltonian.IsHermitian) (hg : IsGapped Φ.hamiltonian E Δ)
+    (hs : groundSpace Φ.hamiltonian E =
+      Submodule.span ℂ {state V (sectorWeight b (Fintype.card V) k)})
+    {a : ℝ} (ha : ∀ A : Finset V, A.card ≤ k →
+      sectorRow Φ.hamiltonian b A = E + ((A.card : ℝ) - k) * a) :
+    Δ ≤ -a := by
+  have hl := layer_energy_lower b hk'.le hH hg hs (j := k - 1) (by omega) (by omega)
+  have he (A : Finset V) (hA : A.card = k - 1) :
+      sectorRow (Φ.hamiltonian - (E : ℂ) • 1) b A = -a := by
+    rw [sectorRow_sub_smul_one, Complex.ofReal_re, ha A (by omega), hA, Nat.cast_sub hk,
+      Nat.cast_one]
+    ring
+  rw [sum_congr rfl (fun A h ↦ he A (mem_powersetCard.mp h).2), sum_const,
+    nsmul_eq_mul, card_powersetCard, card_univ, mul_comm] at hl
+  exact le_of_mul_le_mul_left hl (Nat.cast_pos.mpr (Nat.choose_pos (by omega)))
+
 /-- **Adjacent layer estimate.** The prefactor counts only supports
 large enough to contribute, and allows arbitrary scalar centering. -/
 theorem gap_choose_le_of_affine_sectorRow (b : Bool) (hk : 0 < k) (hk' : k < Fintype.card V)
@@ -97,16 +116,7 @@ theorem gap_choose_le_of_affine_sectorRow (b : Bool) (hk : 0 < k) (hk' : k < Fin
       sectorRow Φ.hamiltonian b A = E + ((A.card : ℝ) - k) * a) (c : ι → ℂ) :
     Δ * ((Fintype.card V).choose (k + 1) : ℝ) ≤
       2 ^ k * ∑ t, ((T t).card.choose (k + 1) : ℝ) * ‖Φ.term t - c t • 1‖ := by
-  have hl := layer_energy_lower b hk'.le hH hg hs (j := k - 1) (by omega) (by omega)
-  have h₀ : Δ ≤ -a := by
-    have he (A : Finset V) (hA : A.card = k - 1) :
-        sectorRow (Φ.hamiltonian - (E : ℂ) • 1) b A = -a := by
-      rw [sectorRow_sub_smul_one, Complex.ofReal_re, ha A (by omega), hA, Nat.cast_sub hk,
-        Nat.cast_one]
-      ring
-    rw [sum_congr rfl (fun A h ↦ he A (mem_powersetCard.mp h).2), sum_const,
-      nsmul_eq_mul, card_powersetCard, card_univ, mul_comm] at hl
-    exact le_of_mul_le_mul_left hl (Nat.cast_pos.mpr (Nat.choose_pos (by omega)))
+  have h₀ := gap_le_neg_slope b hk hk' hH hg hs ha
   have hu := layer_energy_lower b hk'.le hH hg hs (j := k + 1) hk' (by omega)
   have ht := next_layer_upper b hk c ha
   rw [pow_succ] at ht
@@ -154,66 +164,5 @@ theorem gap_ring_choose_le (e : V ≃ ZMod N) (hN : 2 * L < N)
   have h := gap_choose_le_of_affine_sectorRow b hm (by omega) hH hg hgs' (a := a)
     (fun A hA ↦ ha A (Or.inl hA)) c
   rwa [he] at h
-
-omit [NeZero N] in
-private theorem choose_scale {d n : ℕ} (hd : d ≤ n) (p : ℕ) :
-    d.choose p * n ^ p ≤ n.choose p * d ^ p := by
-  induction p with
-  | zero => simp
-  | succ p ih =>
-    by_cases h : d ≤ p
-    · rw [Nat.choose_eq_zero_of_lt (by omega : d < p + 1), zero_mul]
-      exact Nat.zero_le _
-    have h' : (d - p) * n ≤ (n - p) * d := by
-      rw [Nat.sub_mul, Nat.sub_mul, Nat.mul_comm n d]
-      exact Nat.sub_le_sub_left (Nat.mul_le_mul_left _ hd) _
-    apply le_of_mul_le_mul_right _ (show 0 < p + 1 by omega)
-    calc
-      _ = d.choose p * n ^ p * ((d - p) * n) := by
-        rw [mul_right_comm _ _ (p + 1), Nat.choose_succ_right_eq, pow_succ]
-        ring
-      _ ≤ n.choose p * d ^ p * ((n - p) * d) := Nat.mul_le_mul ih h'
-      _ = _ := by
-        rw [mul_right_comm (n.choose (p + 1)) _ (p + 1), Nat.choose_succ_right_eq, pow_succ]
-        ring
-
-/-- **Inverse powers of the volume.** With total centered strength
-at most `J N`, the gap at minority count `m` is bounded by
-`J L (2L/N)^m`. This has no size-dependent prefactor for fixed range.
-It also gives exponential suppression if `L/N` stays strictly below
-one half and the minority count grows proportionally to volume. -/
-theorem gap_mul_pow_min_le (e : V ≃ ZMod N) (hN : 2 * L < N)
-    (hT : ∀ t, ZMod.FitsCyclicInterval e (T t) L) (hk : 0 < k) (hkN : k < N)
-    (hH : Φ.hamiltonian.IsHermitian) (hg : IsGapped Φ.hamiltonian E Δ)
-    (hgs : groundSpace Φ.hamiltonian E = Submodule.span ℂ {state V k})
-    (c : ι → ℂ) {J : ℝ} (hJ : ∑ t, ‖Φ.term t - c t • 1‖ ≤ J * N) :
-    let m := min k (N - k)
-    Δ * (N : ℝ) ^ m ≤ J * L * (2 * L : ℝ) ^ m := by
-  intro m
-  have h := gap_ring_choose_le e hN hT hk hkN hH hg hgs c
-  have hp : 0 < (N.choose (m + 1) : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos (by unfold m; omega))
-  have hn : 0 < (N : ℝ) := Nat.cast_pos.mpr (hk.trans hkN)
-  have hratio (t) : ((T t).card.choose (m + 1) : ℝ) * (N : ℝ) ^ (m + 1) ≤
-      (N.choose (m + 1) : ℝ) * (L : ℝ) ^ (m + 1) := by
-    have ht := (hT t).card_le
-    exact_mod_cast (choose_scale (show (T t).card ≤ N by omega) (m + 1)).trans
-      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ht _))
-  apply le_of_mul_le_mul_right _ (mul_pos hp hn)
-  calc
-    _ = (Δ * (N.choose (m + 1) : ℝ)) * (N : ℝ) ^ (m + 1) := by ring
-    _ ≤ 2 ^ m * ∑ t, (((T t).card.choose (m + 1) : ℝ) * (N : ℝ) ^ (m + 1)) *
-        ‖Φ.term t - c t • 1‖ := by
-      refine (mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ (N : ℝ) ^ (m + 1))).trans_eq ?_
-      rw [mul_assoc, sum_mul]
-      exact congrArg ((2 : ℝ) ^ m * ·) (sum_congr rfl fun t _ ↦ mul_right_comm _ _ _)
-    _ ≤ 2 ^ m * ∑ t, ((N.choose (m + 1) : ℝ) * (L : ℝ) ^ (m + 1)) *
-        ‖Φ.term t - c t • 1‖ := by
-      exact mul_le_mul_of_nonneg_left
-        (sum_le_sum fun t _ ↦ mul_le_mul_of_nonneg_right (hratio t) (norm_nonneg _))
-        (by positivity)
-    _ ≤ 2 ^ m * ((N.choose (m + 1) : ℝ) * (L : ℝ) ^ (m + 1) * (J * N)) := by
-      rw [← mul_sum]
-      gcongr
-    _ = _ := by ring
 
 end MPSTensor.Dicke

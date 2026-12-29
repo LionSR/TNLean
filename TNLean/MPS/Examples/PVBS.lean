@@ -9,9 +9,11 @@ public import TNLean.MPS.Examples.PVBS.DickeAdmissible
 public import TNLean.MPS.Examples.PVBS.DickeCommuting
 public import TNLean.MPS.Examples.PVBS.DickeCubicGap
 public import TNLean.MPS.Examples.PVBS.DickeDirichlet
+public import TNLean.MPS.Examples.PVBS.DickeExponential
 public import TNLean.MPS.Examples.PVBS.DickeField
 public import TNLean.MPS.Examples.PVBS.DickeFluctuations
 public import TNLean.MPS.Examples.PVBS.DickeGap
+public import TNLean.MPS.Examples.PVBS.DickeHypergeometric
 public import TNLean.MPS.Examples.PVBS.DickeLayerGap
 public import TNLean.MPS.Examples.PVBS.DickeLocalSupport
 public import TNLean.MPS.Examples.PVBS.DickeMaximum
