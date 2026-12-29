@@ -1,0 +1,154 @@
+\section{Range dependence by interaction order}
+\label{sec:chain_order}
+
+The estimates above can be applied directly to a field plus pair couplings,
+or to interactions of mixed order. The following project bounds track which
+orders are present. The range $R$ still measures diameter.
+
+\begin{lemma}[Counting supports of prescribed sizes]
+    \label{lem:chain_profile_count}
+    \lean{ManyBody.card_powerset_filter_profile, ManyBody.chainCutProfile,
+        ManyBody.chainCutProfile_eq, ManyBody.chainSiteProfile, ManyBody.chainSiteProfile_eq,
+        ManyBody.profileCount, ManyBody.profileCount_eq_choose, ManyBody.profileCount_mono,
+        ManyBody.profileCount_true, ManyBody.ChainSupport.card_crossing_profile_eq,
+        ManyBody.ChainSupport.card_crossing_profile_eq_of_interior,
+        ManyBody.ChainSupport.card_crossing_profile_le,
+        ManyBody.ChainSupport.card_incident_profile_eq,
+        ManyBody.ChainSupport.card_incident_profile_eq_of_interior,
+        ManyBody.ChainSupport.card_incident_profile_le,
+        ManyBody.ChainSupport.card_endpoint_profile_le}
+    \leanok
+    Let $P$ be any condition on the number of sites in a support and put
+    \begin{align*}
+        N_t(n)&=\sum_{\substack{0\le i\le n\\P(i+t)}}\binom ni .
+    \end{align*}
+    This counts subsets of $n$ free sites when $t$ other sites are forced.
+    It is increasing in $n$ and equals $2^n$ for unrestricted $P$.
+    For $r_a=\min(R,L-a-1)$, the number of admissible supports at a site
+    $x$ and crossing a cut $j$ are respectively
+    \begin{align*}
+        N_1(r_x)+\sum_{a=\max(0,x-R)}^{x-1}N_2(r_a-1)
+          &\le N_1(R)+R N_2((R-1)_+),\\
+        \sum_{i=0}^{\min(R,j)-1}
+          \bigl(N_1(\min(R,L-j+i))-N_1(i)\bigr)
+          &\le\sum_{i=0}^{R-1}\bigl(N_1(R)-N_1(i)\bigr).
+    \end{align*}
+    Equality holds in the same interior regions as in
+    Theorem~\ref{thm:chain_site_bond_counts}. A prescribed minimum or
+    maximum contributes at most $N_1(R)$ supports. For exactly $k+1$
+    sites the three respective upper bounds are
+    \begin{align*}
+        (k+1)\binom Rk,\qquad k\binom{R+1}{k+1},\qquad \binom Rk .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_one_endpoint}
+    Group the subsets of a tail by size. For a site strictly to the right
+    of the minimum remove that site as well. For a cut subtract the allowed
+    subsets that miss the right half. Adding free sites preserves all old
+    choices. For fixed order the site formula uses
+    $R\binom{R-1}{k-1}=k\binom Rk$ for $R,k>0$. The cut formula uses
+    $\sum_{i=0}^{R-1}\binom ik=\binom R{k+1}$ by Pascal's rule.
+\end{proof}
+
+\begin{lemma}[Weighted counts]
+    \label{lem:chain_order_strength}
+    \lean{ManyBody.orderStrength, ManyBody.orderStrength_mono, ManyBody.orderStrength_single,
+        ManyBody.orderSiteStrength, ManyBody.orderCutStrength, ManyBody.orderEndpointStrength,
+        ManyBody.orderCutStrength_le, ManyBody.ChainInteraction.HasOrderBound,
+        ManyBody.ChainInteraction.HasOrderBound.cut,
+        ManyBody.ChainInteraction.HasOrderBound.endpoint,
+        ManyBody.ChainInteraction.HasOrderBound.incident, ManyBody.ChainSupport.sum_by_order,
+        ManyBody.ChainSupport.sum_crossing_of_interior,
+        ManyBody.ChainSupport.sum_incident_of_interior,
+        ManyBody.ChainSupport.sum_start_of_interior, ManyBody.orderEndpointStrength_nonneg}
+    \leanok
+    \uses{def:chain_range_budget}
+    Suppose $0\le f_n$ and $\|h_X\|\le f_{|X|}$. Write
+    $W(c)=\sum_{k=0}^R c_k f_{k+1}$.
+    The total norm of the terms incident to a site, crossing a cut,
+    and having a specified endpoint is bounded respectively by
+    \begin{align*}
+        S_f&=W\left((k+1)\binom Rk\right),&
+        B_f&=W\left(k\binom{R+1}{k+1}\right),&
+        A_f&=W\left(\binom Rk\right).
+    \end{align*}
+    These bounds are exact for sums of allowances $f_{|X|}$ in the
+    interior, with a prescribed minimum in the third case.
+    They are monotone in the multiplicities and the allowances, and
+    $0\le B_f\le R A_f$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_profile_count}
+    Group the supports according to $k=|X|-1$. The preceding lemma gives
+    the multiplicity in each group. At most $R$ choices of the minimum
+    can cross a cut.
+\end{proof}
+
+\begin{lemma}[Fields, fixed order and geometric weights]
+    \label{lem:chain_order_examples}
+    \lean{ManyBody.fieldAndBody, ManyBody.fieldAndBody_nonneg,
+        ManyBody.orderCutStrength_fieldAndBody, ManyBody.orderCutStrength_geometric,
+        ManyBody.orderCutStrength_pairs, ManyBody.orderEndpointStrength_fieldAndBody,
+        ManyBody.orderEndpointStrength_geometric, ManyBody.orderSiteStrength_fieldAndBody,
+        ManyBody.orderSiteStrength_geometric}
+    \leanok
+    \uses{lem:chain_order_strength}
+    For fields of strength $a\ge0$ and interactions of order $m\ge2$
+    of strength $b\ge0$, with all other terms zero, one has
+    \begin{align*}
+        A_f&=a+b\binom R{m-1},&
+        B_f&=(m-1)b\binom{R+1}m,&
+        S_f&=a+m b\binom R{m-1}.
+    \end{align*}
+    Thus pair couplings give $B_f=R(R+1)b/2$, independent of the fields.
+    For $f_{k+1}=u z^k$, where $u,z\ge0$, one has
+    \begin{align*}
+        A_f&=u(1+z)^R,&
+        S_f&=A_f+Rzu(1+z)^{(R-1)_+},\\
+        z B_f&=u+(R+1)z A_f-u(1+z)^{R+1}.
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The first profile selects two terms of the sum. For the second use
+    the binomial theorem and
+    $(k+1)\binom{R+1}{k+1}=(R+1)\binom Rk$.
+\end{proof}
+
+\begin{theorem}[Polynomial factorization length]
+    \label{thm:chain_order_length}
+    \lean{ManyBody.ChainInteraction.HasCutBound.rangeBudget,
+        ManyBody.ChainInteraction.HasOrderBound.budget, ManyBody.chainCutCount_le,
+        ManyBody.orderBudget, ManyBody.orderBudget_mul_count_le, ManyBody.orderBudget_nonneg,
+        ManyBody.rangeBudget, TNLean.MPS.AreaLaw.chainTimeRate_orderBudget_le,
+        TNLean.MPS.AreaLaw.lemmaOneLength_fieldAndBody_le,
+        TNLean.MPS.AreaLaw.lemmaOneLength_geometric_le,
+        TNLean.MPS.AreaLaw.lemmaOneLength_orderBudget_le}
+    \leanok
+    \uses{def:chain_range_budget,def:hastings_chain_rates}
+    For arbitrary nonnegative cut and endpoint bounds $b,a$, the choice
+    $J=\max(b/B_R,a/2^R)$ certifies the range budget. The first quotient
+    is set to zero at range zero.
+    In particular for $b=B_f$, $a=A_f$ the rate and the length satisfy
+    \begin{align*}
+        \max(1,B_R)J&\le \rho A_f,&
+        g(J)&\le2e\rho A_f,&
+        \xi&\le\max\left(8\rho,\frac{8e\rho^2 A_f}{\Delta E}\right).
+    \end{align*}
+    In the field and order-$m$ example one may replace $A_f$ by
+    $a+bR^{m-1}/(m-1)!$. For $f_{k+1}\le u(v/R)^k$ with $v\ge0$
+    one may use $u e^v$, even with all orders present.
+    The last statement at $R=0$ uses only $f_1\le u$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_order_strength,lem:chain_order_examples,thm:hastings_source_lengths}
+    For positive range multiply the maximum defining $J$ by $B_R$.
+    The first entry is at most $R A_f$ and the second is at most the same
+    since $B_R\le R2^R$. At zero range the cut is empty. Substitute in
+    the rate and length, then use $\binom Rk\le R^k/k!$ or
+    $(1+v/R)^R\le e^v$ at positive range.
+\end{proof}

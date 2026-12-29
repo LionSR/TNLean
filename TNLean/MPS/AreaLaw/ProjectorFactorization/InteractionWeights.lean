@@ -39,20 +39,23 @@ theorem endpoint_mem (right : Bool) (X : ChainSupport L R) : X.endpoint right �
   · exact min'_mem _ X.property.1
   · exact max'_mem _ X.property.1
 
-/-- There are at most `2^R` supports with one endpoint prescribed. -/
-theorem card_endpoint_le (L R : ℕ) (right : Bool) (a : ℕ) :
-    (univ.filter (fun X : ChainSupport L R ↦ (X.endpoint right).val = a)).card ≤ 2 ^ R := by
+/-- Fix either endpoint. All free sites lie in a one-sided window. -/
+theorem card_endpoint_profile_le (P : ℕ → Prop) [DecidablePred P]
+    (L R : ℕ) (right : Bool) (a : ℕ) :
+    (univ.filter (fun X : ChainSupport L R ↦ (X.endpoint right).val = a ∧ P X.val.card)).card ≤
+      profileCount P 1 R := by
   let W := if right then interval L (a - R) a else tailWindow L R a
   have hw : W.card ≤ R := by
     cases right
     · exact (card_tailWindow L R a).le.trans (min_le_left _ _)
     · exact (card_interval_le _ _).trans (by omega)
-  refine le_trans ?_ (Nat.pow_le_pow_right (by decide : 0 < 2) hw)
-  rw [← card_powerset]
+  refine le_trans ?_ (profileCount_mono P 1 hw)
+  rw [← card_powerset_filter_profile]
   refine card_le_card_of_injOn (fun X ↦ X.val.erase (X.endpoint right)) ?_ ?_
   · intro X hX
-    have he := (mem_filter.mp hX).2
-    refine mem_powerset.mpr fun x hmem ↦ ?_
+    obtain ⟨he, hP⟩ := (mem_filter.mp hX).2
+    refine mem_filter.mpr ⟨mem_powerset.mpr ?_, by rwa [card_erase_add_one (X.endpoint_mem right)]⟩
+    intro x hmem
     obtain ⟨hne, hx⟩ := mem_erase.mp hmem
     have h₁ := X.property.2 _ hx _ (X.endpoint_mem right)
     have h₂ := X.property.2 _ (X.endpoint_mem right) _ hx
@@ -66,10 +69,15 @@ theorem card_endpoint_le (L R : ℕ) (right : Bool) (a : ℕ) :
       exact mem_interval.mpr (by omega)
   · intro X hX Y hY he
     have heq : X.endpoint right = Y.endpoint right :=
-      Fin.ext ((mem_filter.mp hX).2.trans (mem_filter.mp hY).2.symm)
+      Fin.ext ((mem_filter.mp hX).2.1.trans (mem_filter.mp hY).2.1.symm)
     have he' := congrArg (insert (X.endpoint right)) he
     rw [insert_erase (X.endpoint_mem right), heq, insert_erase (Y.endpoint_mem right)] at he'
     exact Subtype.ext he'
+
+/-- There are at most `2^R` supports with one endpoint prescribed. -/
+theorem card_endpoint_le (L R : ℕ) (right : Bool) (a : ℕ) :
+    (univ.filter (fun X : ChainSupport L R ↦ (X.endpoint right).val = a)).card ≤ 2 ^ R := by
+  simpa using card_endpoint_profile_le (fun _ ↦ True) L R right a
 
 end ChainSupport
 

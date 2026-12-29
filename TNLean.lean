@@ -487,6 +487,7 @@ public import TNLean.MPS.AreaLaw.MixedProjector.ProjectionError
 public import TNLean.MPS.AreaLaw.MixedProjector.WeightedRealignment
 public import TNLean.MPS.AreaLaw.MixedProjector.WeightedSpectrum
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.BodyStrength
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.BoundaryRecursion
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainDuhamel
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
@@ -506,6 +507,7 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.LogarithmicGain
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.MirroredCorrelation
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.OrderScale
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ProjectorFactorization
@@ -523,6 +525,7 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SquaredExpectation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.StationaryBoundary
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SupportCounts
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SupportProfile
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
 public import TNLean.MPS.AreaLaw.RingEntropy
 public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank

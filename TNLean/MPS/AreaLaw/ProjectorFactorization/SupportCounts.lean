@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SupportProfile
 public import QICLean.ManyBody.Sites.Lattice.ChainCut
 
 /-!
 # Exact interaction counts at a site and at a cut
 
 Project results for the finite-range version of Hastings, arXiv:0705.2024v4,
-`I, lines 88–96. The range is the diameter. Each nonempty support has a unique
+Section I, lines 88–96. The range is the diameter. Each nonempty support has a unique
 leftmost site. Beyond it there are at most `R` free bits, even at a cut with
 `2R` sites in its boundary window. All counts include clipping at the endpoints.
 -/
@@ -140,71 +141,111 @@ theorem card_start_filter (a : Fin L) (P : Finset (Fin L) → Prop) [DecidablePr
     exact fun hmem ↦ by have := mem_interval.mp (mem_powerset.mp hs hmem); omega
 
 
+variable (P : ℕ → Prop) [DecidablePred P]
+
+private theorem card_start_profile (a : Fin L) (Q : Finset (Fin L) → Prop) [DecidablePred Q] :
+    ((univ.filter (fun X : ChainSupport L R ↦ Q X.val ∧ P X.val.card)).filter
+      (fun X ↦ X.start = a.val)).card =
+      ((tailWindow L R a.val).powerset.filter (fun S ↦ Q (insert a S) ∧ P (S.card + 1))).card := by
+  rw [card_start_filter a (fun S ↦ Q S ∧ P S.card)]
+  congr 1
+  refine filter_congr fun S hS ↦ ?_
+  have h : a ∉ S := fun ha ↦ by have := mem_interval.mp (mem_powerset.mp hS ha); omega
+  rw [card_insert_of_notMem h]
+
 private theorem card_tails_containing {W : Finset (Fin L)} {x : Fin L} (hx : x ∈ W) :
-    (W.powerset.filter (fun S ↦ x ∈ S)).card = 2 ^ (W.card - 1) := by
-  rw [← card_erase_of_mem hx, ← card_powerset]
+    (W.powerset.filter (fun S ↦ x ∈ S ∧ P (S.card + 1))).card = profileCount P 2 (W.card - 1) := by
+  rw [← card_erase_of_mem hx, ← card_powerset_filter_profile]
   refine card_bij (fun S _ ↦ S.erase x) ?_ ?_ ?_
   · intro S hS
-    exact mem_powerset.mpr (erase_subset_erase x (mem_powerset.mp (mem_filter.mp hS).1))
+    obtain ⟨h, hmem, hP⟩ := mem_filter.mp hS
+    refine mem_filter.mpr ⟨mem_powerset.mpr (erase_subset_erase x (mem_powerset.mp h)), ?_⟩
+    rwa [show (S.erase x).card + 2 = S.card + 1 by
+      have := card_erase_add_one hmem
+      omega]
   · intro S hS T hT h
-    simpa only [insert_erase (mem_filter.mp hS).2, insert_erase (mem_filter.mp hT).2]
+    simpa only [insert_erase (mem_filter.mp hS).2.1, insert_erase (mem_filter.mp hT).2.1]
       using congrArg (insert x) h
   · intro S hS
-    have hs := mem_powerset.mp hS
-    exact ⟨insert x S, mem_filter.mpr ⟨mem_powerset.mpr (insert_subset hx
-      (hs.trans (erase_subset _ _))), mem_insert_self _ _⟩,
-      erase_insert (fun h ↦ (mem_erase.mp (hs h)).1 rfl)⟩
+    obtain ⟨hs, hP⟩ := mem_filter.mp hS
+    have h := mem_powerset.mp hs
+    have hn : x ∉ S := fun h' ↦ (mem_erase.mp (h h')).1 rfl
+    refine ⟨insert x S, mem_filter.mpr ⟨mem_powerset.mpr (insert_subset hx
+      (h.trans (erase_subset _ _))), mem_insert_self _ _, ?_⟩, erase_insert hn⟩
+    rw [card_insert_of_notMem hn]
+    exact hP
 
 /-- Exact site count on a finite chain, including sites near either end. -/
-theorem card_incident_eq (x : Fin L) :
-    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)).card =
-      2 ^ min R (L - (x.val + 1)) +
-        ∑ a ∈ Ico (x.val - R) x.val, 2 ^ (min R (L - (a + 1)) - 1) := by
+theorem card_incident_profile_eq (x : Fin L) :
+    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val ∧ P X.val.card)).card =
+      profileCount P 1 (min R (L - (x.val + 1))) +
+        ∑ a ∈ Ico (x.val - R) x.val, profileCount P 2 (min R (L - (a + 1)) - 1) := by
   have hm : Set.MapsTo (start (L := L) (R := R))
-      (↑(univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)))
+      (↑(univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val ∧ P X.val.card)))
       (↑(insert x.val (Ico (x.val - R) x.val))) := by
     intro X hX
-    have := X.start_le_and_le_add (mem_filter.mp hX).2
+    have := X.start_le_and_le_add (mem_filter.mp hX).2.1
     simp only [mem_coe, mem_insert, mem_Ico]
     omega
   rw [card_eq_sum_card_fiberwise hm, sum_insert (by simp),
-    card_start_filter x (fun S ↦ x ∈ S)]
+    card_start_profile P x (fun S ↦ x ∈ S)]
   congr 1
-  · simp [card_tailWindow]
+  · simp [card_tailWindow, card_powerset_filter_profile]
   refine sum_congr rfl fun a ha ↦ ?_
   rw [mem_Ico] at ha
   let y : Fin L := ⟨a, by omega⟩
   have hxy : x ≠ y := ne_of_gt (show y < x from ha.2)
   have hx : x ∈ tailWindow L R y.val := mem_interval.mpr (by dsimp [y]; omega)
-  have h := card_start_filter (R := R) y (fun S ↦ x ∈ S)
-  simp only [mem_insert, hxy, false_or, card_tails_containing hx, card_tailWindow] at h
+  have h := card_start_profile P (R := R) y (fun S ↦ x ∈ S)
+  simp only [mem_insert, hxy, false_or, card_tails_containing P hx, card_tailWindow] at h
   exact h
 
 /-- Sharp universal site count, replacing the two-sided powerset estimate. -/
-theorem card_incident_le (x : Fin L) :
-    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)).card ≤ chainSiteCount R := by
-  rw [card_incident_eq, chainSiteCount]
-  refine Nat.add_le_add (Nat.pow_le_pow_right (by decide) (min_le_left _ _)) ?_
+theorem card_incident_profile_le (x : Fin L) :
+    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val ∧ P X.val.card)).card ≤
+      chainSiteProfile R P := by
+  rw [card_incident_profile_eq P, chainSiteProfile]
+  refine Nat.add_le_add (profileCount_mono P 1 (min_le_left _ _)) ?_
   calc
-    _ ≤ ∑ _a ∈ Ico (x.val - R) x.val, 2 ^ (R - 1) :=
-      sum_le_sum (fun a _ ↦ Nat.pow_le_pow_right (by decide)
+    _ ≤ ∑ _a ∈ Ico (x.val - R) x.val, profileCount P 2 (R - 1) :=
+      sum_le_sum (fun a _ ↦ profileCount_mono P 2
         (Nat.sub_le_sub_right (min_le_left _ _) 1))
     _ ≤ _ := by
       rw [sum_const, Nat.card_Ico, smul_eq_mul]
       exact Nat.mul_le_mul_right _ (by omega)
 
 /-- Every site at least `R` steps from both ends attains the universal count. -/
-theorem card_incident_eq_of_interior (x : Fin L) (hl : R ≤ x.val) (hr : x.val + R < L) :
-    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)).card = chainSiteCount R := by
-  rw [card_incident_eq, chainSiteCount, min_eq_left (by omega)]
+theorem card_incident_profile_eq_of_interior (x : Fin L) (hl : R ≤ x.val) (hr : x.val + R < L) :
+    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val ∧ P X.val.card)).card =
+      chainSiteProfile R P := by
+  rw [card_incident_profile_eq P, chainSiteProfile, min_eq_left (by omega)]
   congr 1
   calc
-    _ = ∑ _a ∈ Ico (x.val - R) x.val, 2 ^ (R - 1) := by
+    _ = ∑ _a ∈ Ico (x.val - R) x.val, profileCount P 2 (R - 1) := by
       refine sum_congr rfl fun a ha ↦ ?_
       rw [mem_Ico] at ha
       rw [min_eq_left (by omega)]
     _ = _ := by
       rw [sum_const, Nat.card_Ico, smul_eq_mul, show x.val - (x.val - R) = R by omega]
+
+/-- Exact site count on a finite chain, including sites near either end. -/
+theorem card_incident_eq (x : Fin L) :
+    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)).card =
+      2 ^ min R (L - (x.val + 1)) +
+        ∑ a ∈ Ico (x.val - R) x.val, 2 ^ (min R (L - (a + 1)) - 1) := by
+  simpa using card_incident_profile_eq (R := R) (fun _ ↦ True) x
+
+/-- Sharp universal site count, replacing the two-sided powerset estimate. -/
+theorem card_incident_le (x : Fin L) :
+    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)).card ≤ chainSiteCount R := by
+  simpa [chainSiteProfile, chainSiteCount] using
+    card_incident_profile_le (R := R) (fun _ ↦ True) x
+
+/-- Every site at least `R` steps from both ends attains the universal count. -/
+theorem card_incident_eq_of_interior (x : Fin L) (hl : R ≤ x.val) (hr : x.val + R < L) :
+    (univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val)).card = chainSiteCount R := by
+  simpa [chainSiteProfile, chainSiteCount] using
+    card_incident_profile_eq_of_interior (fun _ ↦ True) x hl hr
 
 /-- Supports meeting both sides of the cut immediately before `j`. -/
 noncomputable def crossing (L R j : ℕ) : Finset (ChainSupport L R) :=
@@ -217,15 +258,15 @@ theorem mem_crossing {j : ℕ} {X : ChainSupport L R} :
 
 private theorem card_crossing_start {j : ℕ} (a : Fin L) (ha : a.val ∈ Ico (j - R) j)
     (hj : j ≤ L) :
-    ((crossing L R j).filter (fun X ↦ X.start = a.val)).card =
-      2 ^ min R (L - (a.val + 1)) - 2 ^ (j - 1 - a.val) := by
+    (((crossing L R j).filter (fun X ↦ P X.val.card)).filter (fun X ↦ X.start = a.val)).card =
+      profileCount P 1 (min R (L - (a.val + 1))) - profileCount P 1 (j - 1 - a.val) := by
   rw [mem_Ico] at ha
   let W := tailWindow L R a.val
-  let P := fun S : Finset (Fin L) ↦ (∃ x ∈ S, x.val < j) ∧ ∃ y ∈ S, j ≤ y.val
-  have he : crossing L R j = univ.filter (fun X : ChainSupport L R ↦ P X.val) := by
+  let Q := fun S : Finset (Fin L) ↦ (∃ x ∈ S, x.val < j) ∧ ∃ y ∈ S, j ≤ y.val
+  have he : crossing L R j = univ.filter (fun X : ChainSupport L R ↦ Q X.val) := by
     ext X
-    simp only [mem_crossing, mem_filter, mem_univ, true_and, P]
-  have hc : (W.powerset.filter fun S ↦ ¬P (insert a S)) =
+    simp only [mem_crossing, mem_filter, mem_univ, true_and, Q]
+  have hc : (W.powerset.filter fun S ↦ ¬Q (insert a S)) =
       (interval L (a.val + 1) j).powerset := by
     ext S
     simp only [mem_filter, mem_powerset]
@@ -240,21 +281,26 @@ private theorem card_crossing_start {j : ℕ} (a : Fin L) (ha : a.val ∈ Ico (j
       rcases mem_insert.mp hx with rfl | hx
       · omega
       exact (mem_interval.mp (hS hx)).2.not_ge hxj
-  have hb := card_filter_add_card_filter_not (s := W.powerset) (fun S ↦ P (insert a S))
-  rw [hc, card_powerset, card_powerset, card_interval_eq, min_eq_right hj,
-    show j - (a.val + 1) = j - 1 - a.val by omega, card_tailWindow] at hb
-  rw [he, card_start_filter a P]
+  let F := fun S : Finset (Fin L) ↦ P (S.card + 1)
+  have hb := card_filter_add_card_filter_not (s := W.powerset.filter F)
+    (fun S ↦ Q (insert a S))
+  rw [filter_comm (p := F) (q := fun S ↦ ¬Q (insert a S)), hc, filter_comm,
+    filter_filter (p := fun S ↦ Q (insert a S)) (q := F)] at hb
+  unfold F at hb
+  rw [card_powerset_filter_profile, card_powerset_filter_profile, card_interval_eq,
+    min_eq_right hj, show j - (a.val + 1) = j - 1 - a.val by omega, card_tailWindow] at hb
+  rw [he, filter_filter (p := fun X : ChainSupport L R ↦ Q X.val), card_start_profile P a Q]
   exact Nat.eq_sub_of_add_eq hb
-
 
 /-- Exact number crossing a cut, with endpoint clipping. The index `i` is the
 number of sites strictly between the minimum and the first right-hand site. -/
-theorem card_crossing_eq (j : ℕ) (hj : j ≤ L) :
-    (crossing L R j).card =
-      ∑ i ∈ range (min R j), (2 ^ min R (L - j + i) - 2 ^ i : ℕ) := by
-  have hm : Set.MapsTo (start (L := L) (R := R)) ↑(crossing L R j) ↑(Ico (j - R) j) := by
+theorem card_crossing_profile_eq (j : ℕ) (hj : j ≤ L) :
+    ((crossing L R j).filter fun X ↦ P X.val.card).card =
+      ∑ i ∈ range (min R j), (profileCount P 1 (min R (L - j + i)) - profileCount P 1 i : ℕ) := by
+  have hm : Set.MapsTo (start (L := L) (R := R))
+      ↑((crossing L R j).filter fun X ↦ P X.val.card) ↑(Ico (j - R) j) := by
     intro X hX
-    obtain ⟨⟨x, hx, hxj⟩, y, hy, hyj⟩ := mem_crossing.mp hX
+    obtain ⟨⟨x, hx, hxj⟩, y, hy, hyj⟩ := mem_crossing.mp (mem_filter.mp hX).1
     have := X.start_le_and_le_add hx
     have := X.start_le_and_le_add hy
     rw [mem_coe, mem_Ico]
@@ -273,31 +319,50 @@ theorem card_crossing_eq (j : ℕ) (hj : j ≤ L) :
   · intro i hi; rw [mem_range] at hi; omega
   · intro a ha
     have h := mem_Ico.mp ha
-    have he := card_crossing_start (R := R) ⟨a, by omega⟩ ha hj
+    have he := card_crossing_start P (R := R) ⟨a, by omega⟩ ha hj
     dsimp only at he
     rw [show L - (a + 1) = L - j + (j - 1 - a) by omega] at he
     exact he
 
 /-- Sharp universal cut count. -/
-theorem card_crossing_le (L R j : ℕ) : (crossing L R j).card ≤ chainCutCount R := by
+theorem card_crossing_profile_le (L R j : ℕ) :
+    ((crossing L R j).filter fun X ↦ P X.val.card).card ≤ chainCutProfile R P := by
   by_cases hj : j ≤ L
-  · rw [card_crossing_eq j hj, chainCutCount]
+  · rw [card_crossing_profile_eq P j hj, chainCutProfile]
     refine le_trans ?_ (sum_le_sum_of_subset (s := range (min R j))
-      (f := fun i ↦ (2 ^ R - 2 ^ i : ℕ))
+      (f := fun i ↦ (profileCount P 1 R - profileCount P 1 i : ℕ))
       (range_mono (min_le_left R j)))
     exact sum_le_sum fun i _ ↦ Nat.sub_le_sub_right
-      (Nat.pow_le_pow_right (by decide) (min_le_left _ _)) _
+      (profileCount_mono P 1 (min_le_left _ _)) _
   · have he : crossing L R j = ∅ := eq_empty_of_forall_notMem fun X h ↦ by
       obtain ⟨y, _, hy⟩ := (mem_crossing.mp h).2
       omega
     simp [he]
 
 /-- The sharp count is attained whenever there are `R` sites on each side. -/
-theorem card_crossing_eq_of_interior (j : ℕ) (hl : R ≤ j) (hr : j + R ≤ L) :
-    (crossing L R j).card = chainCutCount R := by
-  rw [card_crossing_eq j (by omega), min_eq_left hl, chainCutCount]
+theorem card_crossing_profile_eq_of_interior (j : ℕ) (hl : R ≤ j) (hr : j + R ≤ L) :
+    ((crossing L R j).filter fun X ↦ P X.val.card).card = chainCutProfile R P := by
+  rw [card_crossing_profile_eq P j (by omega), min_eq_left hl, chainCutProfile]
   refine sum_congr rfl fun i _ ↦ ?_
   rw [min_eq_left (by omega)]
+
+/-- Exact number crossing a cut, with endpoint clipping. The index `i` is the
+number of sites strictly between the minimum and the first right-hand site. -/
+theorem card_crossing_eq (j : ℕ) (hj : j ≤ L) :
+    (crossing L R j).card =
+      ∑ i ∈ range (min R j), (2 ^ min R (L - j + i) - 2 ^ i : ℕ) := by
+  simpa using card_crossing_profile_eq (R := R) (fun _ ↦ True) j hj
+
+/-- Sharp universal cut count. -/
+theorem card_crossing_le (L R j : ℕ) : (crossing L R j).card ≤ chainCutCount R := by
+  simpa [chainCutProfile, chainCutCount] using
+    card_crossing_profile_le (fun _ ↦ True) L R j
+
+/-- The sharp count is attained whenever there are `R` sites on each side. -/
+theorem card_crossing_eq_of_interior (j : ℕ) (hl : R ≤ j) (hr : j + R ≤ L) :
+    (crossing L R j).card = chainCutCount R := by
+  simpa [chainCutProfile, chainCutCount] using
+    card_crossing_profile_eq_of_interior (fun _ ↦ True) j hl hr
 
 end ChainSupport
 end ManyBody
