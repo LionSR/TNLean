@@ -533,7 +533,8 @@ the formal projection proof.
 
 \begin{lemma}[Normalization of the trace lift]%
     \label{lem:peps_robust_trace}
-    \lean{TNLean.PEPS.Overlap.Robust.tracePair,
+    \lean{TNLean.PEPS.Overlap.Robust.inverse_of_trace,
+        TNLean.PEPS.Overlap.Robust.tracePair,
         TNLean.PEPS.Overlap.Robust.tracePair_rankOne,
         TNLean.PEPS.Overlap.Robust.tracePair_surjective,
         TNLean.PEPS.Overlap.Robust.polar_polar,
@@ -762,6 +763,110 @@ the formal projection proof.
     then the norm bound on $m$. This gives the displayed sufficient
     condition. Apply the compression lemma and the fixed-right theorem
     to return to the physical angle.
+\end{proof}
+
+\subsection{A simultaneous sector decomposition}%
+\label{sec:peps_sectors}
+
+\begin{lemma}[Trace radical and separability]%
+    \label{lem:peps_robust_jacobson}
+    \lean{TNLean.PEPS.Overlap.Robust.commutant,
+        TNLean.PEPS.Overlap.Robust.HasAverage.commutant_le,
+        TNLean.PEPS.Overlap.Robust.HasAverage.project,
+        TNLean.PEPS.Overlap.Robust.mem_jacobson_iff_trace,
+        TNLean.PEPS.Overlap.Robust.semisimple_iff_trace,
+        TNLean.PEPS.Overlap.Robust.average_of_semisimple}
+    \leanok
+    \uses{def:peps_robust_average}
+    For a unital complex matrix algebra $C$ the radical $J(C)$ is
+    $C\cap C^\circ$. If it vanishes, $C$ admits an average onto its
+    commutant $C'$. Every average for $C,B$ fixes $C'$ and transforms
+    any projection onto a $C$-invariant space to one in $B$ with the same range.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_trace}
+    The radical is nilpotent. Conversely, if $x\in C\cap C^\circ$ then
+    $I-ax$ is invertible in $C$ for all $a\in C$ by the idempotent test
+    in Lemma~\ref{lem:peps_robust_trace}, since
+    $\operatorname{tr}(e(I-ax))=\operatorname{tr}(e)$.
+    For a nondegenerate trace pairing project onto $C$ along $C^\circ$.
+    This is a trace lift with column blocks in $C'$ by left $C$-linearity.
+    Normalize by Lemma~\ref{lem:peps_robust_trace}. The last two assertions
+    follow from unitality and invariance.
+\end{proof}
+
+\begin{theorem}[Simultaneous semisimple splitting]%
+    \label{thm:peps_robust_sectors}
+    \lean{TNLean.PEPS.Overlap.Robust.Sectors,
+        TNLean.PEPS.Overlap.Robust.Sectors.hasAverage,
+        TNLean.PEPS.Overlap.Robust.Sectors.disjoint,
+        TNLean.PEPS.Overlap.Robust.Sectors.unique_rep,
+        TNLean.PEPS.Overlap.Robust.HasAverage.sectors,
+        TNLean.PEPS.Overlap.Robust.hasAverage_iff_sectors,
+        TNLean.PEPS.Overlap.Robust.hasAverage_iff_semisimple}
+    \leanok
+    \uses{def:peps_robust_average}
+    Linear averaging from $C$ to $B$ is equivalent to the existence of
+    a semisimple subalgebra $S\subseteq C$ with $S'\subseteq B$.
+    We can in addition require $C=S\oplus J(C)$ as vector spaces.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_jacobson}
+    Use Lemma~\ref{lem:peps_robust_jacobson} for sufficiency. Conversely,
+    let $Q(X)=\sum_i a_i X b_i$ be an average. Induct on $\dim C$.
+    If $J(C)=0$ take $S=C$. Otherwise choose nonzero $x\in J(C)$
+    minimizing $\dim Cx$. For $a\in C$, if $xax\ne0$ then
+    $C(xax)=Cx$, giving $x=bxax$, impossible since $I-bxa$ is invertible.
+    Thus $xCx=0$. Average a projection onto
+    $\{v:xCv=0\}$ to obtain $p\in B$ with $px=x$, $xp=0$ and
+    $pap=ap$ for $a\in C$.
+
+    Put $q=I-p$ and $\Delta(a)=a-paq$. On block upper triangular
+    matrices this is the diagonal homomorphism with square-zero kernel $N$.
+    Thus $D=\Delta(C)$ has smaller dimension. The factors
+    $\Delta(a_i),\Delta(b_i)$ give an average into $B$, by expanding as
+    $Q(X)-pQ(qX)-Q(Xp)q+pQ(qXp)q$. Apply induction to find $S\subseteq D$
+    with $S'\subseteq B$ and $D=S\oplus J(D)$. Let
+    $\Omega(X)=\sum_j e_j X f_j$ be an average onto $S'$ with $e_j,f_j\in S$.
+
+    Choose a linear $Z:\operatorname{End}(V)\to C$ lifting $D$ through $\Delta$.
+    Put $T(X)=\sum_i a_i Z(\Delta(b_i X))$. Then $\Delta T(d)=d$
+    for $d\in D$. Every column block of $T$ is $Q$ applied to the
+    corresponding block of $Z\Delta$, hence lies in $B$. Equivalently
+    $T(X)=\sum_k c_k X y_k$ with $c_k\in B$, by expanding in matrix units.
+    Therefore
+    \[
+      U=\sum_j T(e_j) f_j=\sum_k c_k\Omega(y_k)\in B,\qquad
+      Ud=\sum_j T(d e_j)f_j\quad(d\in S).
+    \]
+    As $\Delta U=I$, $U$ is invertible in $B$ with $U^{-1}-I\in N$.
+    We have
+    \[
+       Ud-T(d)U=\sum_j \big(T(d e_j)-T(d)T(e_j)\big) f_j\in C\cap N.
+    \]
+    Indeed each parenthesis is in $C\cap N$, so one may replace $f_j$
+    by $T(f_j)$ since $N^2=0$. Right multiplication by $U^{-1}$ leaves
+    the difference unchanged. Thus $USU^{-1}\subseteq C$ and
+    $US'U^{-1}\subseteq B$. Since trace on triangular matrices is
+    unchanged by $\Delta$, coverage modulo the radical lifts. The sum
+    is direct by trace nondegeneracy on the semisimple subalgebra.
+\end{proof}
+
+\begin{corollary}[The physical sector criterion]%
+    \label{cor:peps_robust_sector_gluing}
+    \lean{TNLean.PEPS.Overlap.Robust.robust_iff_sectors}
+    \leanok
+    \uses{def:peps_robust_presentation}
+    A uniform strict angle for every pair of exterior tensors exists
+    exactly when the effective pencil algebra contains a semisimple
+    subalgebra whose commutant preserves the reduced kernel row by row.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_gluing,thm:peps_robust_sectors}
+    Combine the linear test with simultaneous semisimple splitting.
 \end{proof}
 
 \subsection{Classification for a separator with no exposed bonds}%

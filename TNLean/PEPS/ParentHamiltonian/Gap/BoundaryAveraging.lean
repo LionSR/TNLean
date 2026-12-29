@@ -65,7 +65,9 @@ private lemma artinian_inverse {A : Type*} [CommRing A] [IsArtinianRing A]
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
 
-private lemma inverse_of_trace (A : Subalgebra ℂ (End ℂ V)) (x : End ℂ V) (hx : x ∈ A)
+/-- On a finite-dimensional complex matrix algebra, to prove invertibility
+inside the algebra it suffices to separate its nonzero idempotents by trace. -/
+theorem inverse_of_trace (A : Subalgebra ℂ (End ℂ V)) (x : End ℂ V) (hx : x ∈ A)
     (h : ∀ e ∈ A, IsIdempotentElem e → LinearMap.trace ℂ V (e * x) = 0 → e = 0) :
     ∃ z ∈ A, x * z = 1 := by
   let S := Algebra.adjoin ℂ {x}

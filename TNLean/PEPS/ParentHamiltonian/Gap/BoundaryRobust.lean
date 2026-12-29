@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryPencil
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryOptimizer
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundarySectors
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -445,5 +446,15 @@ theorem robust_iff [Fintype L] [DecidableEq L] [Finite E] [Finite R] [FiniteDime
     (∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε) ↔
       HasAverage (pencil (canonical M).π) (keep (canonical M).m.ker) :=
   ((canonical M).criterion (canonical_normalized M)).symm
+
+/-- **Sector characterization of robust gluing.** On the effective row space
+there is a semisimple algebra of changes of the exposed leg whose commutant
+preserves the reduced kernel row by row. -/
+theorem robust_iff_sectors [Fintype L] [DecidableEq L] [Finite E] [Finite R]
+    [FiniteDimensional ℂ H] (M : (L → E → R → ℂ) →ₗ[ℂ] H) :
+    (∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε) ↔
+      ∃ S : Subalgebra ℂ (End ℂ (readRow M).range), S ≤ pencil (canonical M).π ∧
+        IsSemisimpleRing S ∧ commutant S ≤ keep (canonical M).m.ker :=
+  (robust_iff M).trans hasAverage_iff_semisimple
 
 end TNLean.PEPS.Overlap.Robust
