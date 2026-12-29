@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-12-25}
+\date{2026-04-30; revised 2026-12-29}
 
 \begin{document}
 \maketitle
@@ -175,7 +175,7 @@ canonicalization by
 \leanid{MPSTensor.pRefinementInverseCanonicalization_of_rootKrausRankBound}.
 
 The remaining source assertion is that unbounded channel divisibility yields
-a root of Kraus rank at most $d$. Selection remains unproved. Identifying
+a root of Kraus rank at most $d$. Selection remains unproved in general. Identifying
 Kraus rank with Choi rank does not by itself establish the required bound.
 
 \section{Why the bound cannot quantify over every root}
@@ -387,7 +387,9 @@ A reset between two sectors can be replaced by a sparse coupling: a prescribed
 positive output $A$ at a faithful input state and a prescribed trace effect $B$ of
 the same total mass are realized by $\operatorname{rank}A+\operatorname{rank}B-1$
 Kraus operators (\leanid{Matrix.exists_kraus_state_effect_coupling}). This gives
-the alternative roots in the examples above.
+the alternative roots in the examples above. Section~\ref{sec:dccsp17_peripheral}
+gives a selection theorem in every dimension when all outputs lie in the
+peripheral spectral subspace.
 
 \section{The mechanism of the case analysis, and its limit}
 \label{sec:dccsp17_mechanism}
@@ -884,6 +886,116 @@ $h^{\otimes p}$. This is a scaling problem with $(r-1)^2$ real unknowns and
 $e^2$ real equations; the count is not negative when $r-1\ge e$, but no
 existence theorem was found.
 
+\section{Selection when the range is peripheral}
+\label{sec:dccsp17_peripheral}
+
+Write $X_{\mathcal F}$ for the span of the eigenmatrices of $\mathcal F$
+of eigenvalue modulus one, $\mathcal P_{\mathcal F}$ for its spectral
+projection and $\chi$ for Choi rank. For every channel $\mathcal F$ on
+$M_D(\C)$ there is one channel $\mathcal G$ on the same space with
+\begin{align}
+    \mathcal G|_{X_{\mathcal F}}
+       &=\mathcal F|_{X_{\mathcal F}},&
+    \mathcal G^n&=\mathcal F^n\mathcal P_{\mathcal F}\quad(n\ge2),\\
+    \chi(\mathcal G)&\le
+       \min_{n\ge1}\chi(\mathcal F^n\mathcal P_{\mathcal F}),&
+    \chi(\mathcal G)&\le\max\{2D-1,\lfloor D^2/4\rfloor\}.
+\end{align}
+If $X_{\mathcal F}$ contains an invertible matrix, $\chi(\mathcal G)\le2D-1$
+(\leanid{MPSTensor.exists_channel_asymptotic_powers_choiRank_le}).
+
+Suppose $\mathcal E=\mathcal F^p$ and
+$\operatorname{ran}\mathcal E\subseteq X_{\mathcal E}$. Since
+$X_{\mathcal E}\subseteq X_{\mathcal F}$ and the projection commutes with
+$\mathcal F$, we have $\mathcal F^p\mathcal P_{\mathcal F}=\mathcal E$.
+For $p\ge2$, $\mathcal G$ is therefore a root with
+$\chi(\mathcal G)\le\chi(\mathcal E)$. For $p=1$ take $\mathcal E$.
+These are
+\leanid{MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange}
+and \leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_peripheralRange}.
+The hypothesis holds whenever $\mathcal E^{q+1}=\mathcal E$ for $q\ge1$.
+For a single periodic block of period $m$ with peripheral range, the
+possible refinement orders are exactly the positive $p$ coprime to $m$
+(\leanid{MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange}).
+
+The construction uses a Fourier ensemble on each noisy register. A sparse
+coupling from the noisy input to this ensemble gives the correct measured
+blocks at step one. Step two reads only those blocks, so all extra
+coherences disappear. Transient inputs may use the same Kraus labels
+across output sectors. If a single unitary sector still costs one operator
+too many, a square-zero step on the transient corner can share the
+unitary's label. The details are in
+\path{docs/new-results/peripheral-refinement.md}.
+
+For $D\ge8$ and each $p\ge2$, the uniform bound $\lfloor D^2/4\rfloor$
+on this class is optimal
+(\leanid{MPSTensor.isLeast_root_choiRank_of_peripheralRange}).
+The extremal channels have no invertible output. Their transient input
+matrices disappear from cyclic traces. In fact their periodic states with
+$d$ coarse letters admit refinement on $r\ge1$ fine letters precisely when
+$d\le r^p$ (\leanid{MPSTensor.exists_idempotent_sharp_refinement_costs}).
+The obstruction concerns a fixed channel. It gives no obstruction to
+same-alphabet refinement of a periodic block.
+
+\section{Finite-time selection with local resets}
+\label{sec:dccsp17_graph}
+
+A sufficient condition for word expansion also gives a lower bound on a
+proper part of the Kraus span. Let $X\in S$ satisfy
+$\operatorname{rank}X^2=\operatorname{rank}X$. Let $K\subseteq S$ be a
+subspace in which $YX=XY=0$ forces $Y=0$. Then
+$\dim W_p(S,K)\ge\dim K$ for all $p\ge1$
+(\leanid{Matrix.finrank_le_wordExpand_of_rank_sq}).
+For $p\ge2$ use $Y\mapsto YX^{p-1}$ on $K$ and $Z\mapsto X^{p-1}Z$ on
+its kernel. The second map is injective since all positive powers of $X$
+have the same kernel and image. If $YX^{p-1}=X^{p-1}Z$, right
+multiplication gives $YX^p=0$, hence $YX^{p-1}=0$. The two images are
+disjoint and their dimensions add to $\dim K$. If $X$ has maximal rank in
+$S$, $YX=XY=0$ implies $(X+Y)X=X^2$ and thus
+$\operatorname{im}(X+Y)=\operatorname{im}X$. Now
+$\operatorname{im}Y\subseteq\operatorname{im}X\cap\ker X=0$.
+Consequently $S$ is word-expanding
+(\leanid{Matrix.hasWordExpansion_of_maximal_rank_sq}).
+
+For an application with decaying modes, take a sector decomposition
+$\bigoplus_i\C^{m_i}\otimes\C^{d_i}$ and let $S_{ia}$ insert the logical
+space $\C^{d_i}$ at noisy label $a$. On each edge $e:j\to i$ of a directed
+graph take a matrix $A_e:\C^{d_j}\to\C^{d_i}$, allowing parallel edges.
+For positive probabilities $w_{ia}$ in each sector suppose
+\begin{align*}
+  K_{eab}=\sqrt{w_{ia}}S_{ia} A_e S_{jb}^\dagger
+\end{align*}
+are independent Kraus operators of a channel $\mathcal F$. Let $P_0$
+project onto one logical copy per sector. Suppose the logical Kraus span
+shrinks no vector subspace. Equivalently
+$T=\{Z:ZP_0=P_0Z\in S\}$ shrinks no vector subspace, since it extends
+the logical span by arbitrary operators on the complement. Retain the
+operators starting or ending at a chosen copy. Their span $K$ has
+dimension $L=\sum_{e:j\to i}(m_i+m_j-1)$, and $(I-P_0)K(I-P_0)=0$.
+
+Use the preceding argument with $X=P_0$, which need not belong to $S$.
+Multiply the first image on the right by $T^{p-1}$ and the second on
+the left by $T^{p-1}$. By Section~\ref{sec:dccsp17_shrunk},
+$\dim TM\ge\dim M$ for every matrix subspace $M$. Since
+$T(MT)^\perp\subseteq M^\perp$ in the trace pairing, the same holds
+on the right. Thus neither image loses dimension. They lie in $S^p$
+and remain disjoint since right multiplication by $P_0$ fixes the first
+and kills the second. This gives $\chi(\mathcal F^p)\ge L$ for
+$p\ge2$, with $p=1$ immediate
+(\leanid{Matrix.finrank_le_pow_of_corner}).
+
+The sparse Fourier preparation on each edge from
+Section~\ref{sec:dccsp17_peripheral} gives a channel $\mathcal G$ using
+at most $L$ matrices. On every input its measured blocks are those of
+$\mathcal F$. On inputs with the prescribed noisy states the entire
+outputs agree. Hence $\mathcal G^2=\mathcal G\mathcal F=\mathcal F^2$
+and all subsequent powers agree. The source converse follows on this
+class by
+\leanid{MPSTensor.SectorTransport.isPRefinable_of_graph_root}.
+This class includes primitive channels with a logical mode of eigenvalue $1/2$, as in the six-sector qubit example
+in \path{docs/new-results/peripheral-refinement.md}.
+
+
 \section{What is open}
 
 \noindent\emph{Question.} Let $d\ge5$, and let $\mathcal E$ be the transfer
@@ -897,8 +1009,12 @@ the Kraus rank of roots in the literature on divisible channels. A counterexampl
 has to satisfy all of the following.
 \begin{enumerate}
   \item The target is singular as a linear map and, if irreducible, not unital.
+    Its range contains a matrix outside its peripheral spectral subspace.
   \item Every root $\mathcal F$ has $\dim S>\dim S^p$. In particular
     $S^{p-1}$ contains no invertible matrix, and $S$ is not word-expanding.
+    Every maximal-rank $X\in S$ satisfies
+    $\operatorname{rank}X^2<\operatorname{rank}X$ by
+    Section~\ref{sec:dccsp17_graph}.
     By Section~\ref{sec:dccsp17_shrunk}, $\dim SU<\dim U$ for some subspace
     $U\subseteq\C^D$, and $\dim\ker\mathcal F\ge3$.
   \item At a root of minimal rank $r>d$ the linearized equation has at least
@@ -938,8 +1054,9 @@ of Ref.~\cite{DeLasCuevas2017Irreducible}: a selected root with at most $d$ Krau
 operators, or the inverse canonicalization hypothesis
 (\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). The source
 uses such a root without proving that it exists. The hypothesis is discharged in
-the cases listed above, in particular for physical dimension at most four; for
-$d\ge5$ the reverse implication remains conditional.
+the cases listed above, in particular for physical dimension at most four
+and for targets with peripheral range in every dimension. The reverse
+implication remains conditional outside the proved cases.
 
 \bibliographystyle{alpha}
 \bibliography{references}

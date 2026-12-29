@@ -25,6 +25,20 @@ wiring bounds remain analytic results in the note. Run
 [`python3 docs/new-results/asymptotic-spectrum/check_packing.py`](asymptotic-spectrum/check_packing.py)
 for the finite packing checks.
 
+## The local cost of one-dimensional refinement
+
+[Two steps to the peripheral dynamics of a quantum channel](peripheral-refinement.md)
+gives a common fine tensor for every projected transfer power from step two.
+For $D\ge8$ and each $p\ge2$, the worst minimum Kraus rank of a channel
+$p$th root among divisible targets with peripheral range is exactly
+$\lfloor D^2/4\rfloor$. For the periodic states, $2D-1$ letters suffice
+even with transient inputs. A graph of logical transitions with local
+resets gives a finite-time extension that preserves decaying modes.
+The note gives the proofs, links to the Lean
+statements and an [independent numerical check](check-peripheral-refinement.py).
+The unrestricted converse of [Theorem 4.1](../paper-gaps/dccsp17_root_kraus_rank_thm41.tex)
+remains open.
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)

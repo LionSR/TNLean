@@ -5436,6 +5436,18 @@ controlled-$Z$ and on-site $Z$-parity symmetry (`arXiv:2404.15883`, §§3.2, 3.4
 | `ControlledZGauging.IsMPOIntertwiningEmbedding F₀ fd₀ F fd E` | Isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` (`Eᴴ * E = 1`) intertwining two `GroupFamily` representations `(F₀, fd₀)` and `(F, fd)` letterwise on `im E` with shared virtual bond dimensions and identical left fusion reductions `fd.V` | `arXiv:2203.12563v3`, §5; not in `arXiv:2404.15883`. Transports `Kraus.IsNormal`, `FixesMPV`, `ActionData`, and exact `L`-symbols without closed-fusion premises (`ControlledZGauging.isMPOIntertwiningEmbedding_isNormal`, `ControlledZGauging.IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq`). |
 | `ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase A₁ A₂` | Equivalence relation between qubit MPS tensors `A₁, A₂`: for some blocking length `L > 0` and normal `ℤ₂ × ℤ₂` MPO representation `(F, fd)` on `Fin d`, two `IsMPOIntertwiningEmbedding`s `E₁, E₂` embed the `L`-blocked `combinedFamily` into `(F, fd)` and a continuous uniformly gapped `F`-symmetric nearest-neighbour interaction path admitting an `MPOPointwiseNormalMPSGroundPath` connects the unique ground lines (`N ≥ 2`) of `rotatePhysical E₁ (tensorBlockFin A₁ L)` and `rotatePhysical E₂ (tensorBlockFin A₂ L)` | `arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5. Characterized two-way by `[ω₁] = [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)` (`simps_isSameCombinedSymmetryPointwiseMPSPhase_iff`, `simps_binary_phase_classification`). Scope restriction (interior exact-MPS ground-path hypothesis) recorded in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`. |
 
+## Channel roots with a transient input corner
+
+The following predicate is used in the rank lower bound for the refinement
+question in `arXiv:1708.00029`, Theorem 4.1. It is defined in
+`TNLean/MPS/FundamentalTheorem/Refinement/TransientRigidity.lean`.
+The [rank comparison and examples](new-results/peripheral-refinement.md)
+distinguish a prescribed transfer map from its periodic matrix product vectors.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `MPSTensor.Transient.IsHyperplaneCorner S P N` | $P\ne0$ lies in the operator space $S$, $PX=X$ and $XP\in\mathbb C P$ for all $X\in S$. Also $NP=N$, $NR=I-P$ for some $R$ and $\operatorname{tr}(NX)=0$ on $S$. Every trace annihilator $Z$ of $S$ satisfies $(I-P)ZP\in\mathbb C N$. | The predicate implies $P^2=P$. It does not assume self-adjointness or require $I-P\ne0$. `MPSTensor.Transient.IsHyperplaneCorner.finrank_eq_of_pow` gives dimension equality for every positive-order root space. `MPSTensor.Transient.IsHyperplaneCorner.choiRank_eq_of_pow` transfers it to completely positive maps. The examples use an orthogonal projection and one omitted rectangular isometry. |
+
 ## Quartic all-singular classification and word expansion
 
 Predicates and constructions classifying kernel-free all-singular subspaces of

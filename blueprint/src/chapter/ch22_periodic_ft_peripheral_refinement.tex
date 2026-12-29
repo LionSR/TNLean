@@ -1,0 +1,576 @@
+%% Theorem 4.1, converse, Papers/1708.00029/main.tex:812--818.
+%% The cost estimates below concern the additional peripheral-range case.
+\section{The cost of refinement on the peripheral space}
+\label{sec:periodic_peripheral_refinement}
+
+For a channel $F$ on $\MD$, let $X_F$ be the span of its eigenmatrices of
+eigenvalue modulus one, $P$ the spectral projection onto $X_F$, and
+$E_n=F^nP$. Write $\chi$ for Choi rank, $\operatorname{Ad}_A(Y)=AYA^\dagger$
+and $b_D=\max\{2D-1,\lfloor D^2/4\rfloor\}$.
+Theorem~\ref{thm:periodic_projected_powers} gives a single channel realizing
+every $E_n$ from time two. Theorem~\ref{thm:periodic_optimal_rank} gives the
+optimal uniform cost for $D\ge8$.
+
+\subsection{The recurrent and transient inputs}
+
+\begin{definition}[Coordinates on the recurrent space]
+    \label{def:periodic_recurrent_coordinates}
+    \lean{MPSTensor.SectorTransport.slice, MPSTensor.SectorTransport.read,
+        MPSTensor.SectorTransport.assemble, MPSTensor.SectorTransport.embed,
+        MPSTensor.SectorTransport.sectorProj, MPSTensor.SectorTransport.noiseless}
+    \leanok
+    Let $S_{ia}:\C^{d_i}\to\C^D$ be the slices of an isometry
+    $W:\bigoplus_{i=1}^K(\C^{m_i}\otimes\C^{d_i})\to\C^D$ at the noisy
+    labels $0\le a<m_i$. Take positive probabilities $w_{ia}$ in each sector.
+    Set $R=WW^\dagger$, $Q=\Id-R$, $h=\sum_i m_i d_i$, $t=D-h$ and
+    \begin{align*}
+        Y_{ia}&=S_{ia}^\dagger Y S_{ia},&
+        L(Y)_i&=\sum_aY_{ia},\\
+        M(Z)&=\sum_{i,a} S_{ia}Z_{ia}S_{ia}^\dagger,&
+        \iota(X)&=M(\{w_{ia}X_i\}_{ia}).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Transport and recovery of a logical subsystem]
+    \label{lem:periodic_peripheral_transport}
+    \lean{MPSTensor.SectorTransport.exists_peripheral_coordinates,
+        MPSTensor.SectorTransport.pathProduct, MPSTensor.SectorTransport.pow_embed,
+        MPSTensor.SectorTransport.exists_sector_filter}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    There are coordinates as in Definition~\ref{def:periodic_recurrent_coordinates},
+    a permutation $\pi$ and unitaries $U_i:\C^{d_{\pi(i)}}\to\C^{d_i}$ with
+    $X_F=\operatorname{ran}\iota$ and $F\iota=\iota\alpha$, where
+    $(\alpha X)_i=U_iX_{\pi(i)}U_i^\dagger$. For every $n\ge0$ and $i$
+    there is a matrix $C$ with $CF^n(\iota(X))C^\dagger=X_i$ for every $X$.
+\end{lemma}
+\begin{proof}\leanok
+    Diagonalize the noisy states in \cite[Theorem~6.16]{Wolf2012Quantum}.
+    For $\pi^n(j)=i$ take
+    $C=(U_j\cdots U_{\pi^{n-1}(j)})^\dagger S_{j0}^\dagger/\sqrt{w_{j0}}$,
+    with empty product $\Id$.
+\end{proof}
+
+\begin{lemma}[The action of the peripheral projection]
+    \label{lem:periodic_projection_split}
+    \lean{MPSTensor.SectorTransport.traceAdjointMap_mul_eq_of_fixed,
+        MPSTensor.SectorTransport.projection_sectorProj_mul,
+        MPSTensor.SectorTransport.projection_split}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    If $P$ is a channel projection onto $\operatorname{ran}\iota$, then
+    $P(RY)=\iota(L(Y))$ and $P(Y)=\iota(L(Y))+P(QYQ)$.
+\end{lemma}
+\begin{proof}\leanok
+    For $\rho=\iota(\Id)$ and $A=M(\{Z_i\}_{ia})$, $P$ fixes $\rho$ and
+    $A\rho$. Schwarz gives
+    $\tr((P^*A-A)^\dagger(P^*A-A)\rho)\le0$, hence $(P^*A)R=A$.
+    Pairing against every $Z_i$ gives $P(RY)=\iota(L(Y))$.
+    Both off-diagonal corners vanish by adjunction.
+\end{proof}
+
+\begin{lemma}[Exact cost by input corner]
+    \label{lem:periodic_projected_rank}
+    \lean{MPSTensor.choiRank_add_complementary_inputs,
+        MPSTensor.SectorTransport.choiRank_of_reset,
+        MPSTensor.SectorTransport.choiRank_pow_projection,
+        MPSTensor.SectorTransport.linear_cost,
+        MPSTensor.SectorTransport.linear_cost_le_reset,
+        MPSTensor.SectorTransport.linear_cost_bound}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    In the coordinates of Lemma~\ref{lem:periodic_peripheral_transport},
+    put $\ell=\sum_i(m_i+m_{\pi(i)}-1)=2\sum_i m_i-K$. For $n\ge1$,
+    \begin{align*}
+        \chi(E_n)&=s_n+\chi(E_n\operatorname{Ad}_Q),&
+        s_n&=\sum_i m_i m_{\pi^n(i)},&
+        \ell&\le\min\{s_n,2D-1\}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_peripheral_transport,lem:periodic_projection_split}
+    Lemma~\ref{lem:periodic_projection_split} gives disjoint input supports.
+    Each input and output slice pair along the permutation in
+    Lemma~\ref{lem:periodic_peripheral_transport} contributes one independent
+    Kraus matrix. Now $s_n-\ell=\sum_i(m_i-1)(m_{\pi^n(i)}-1)$
+    and $\sum_i m_i\le D$.
+\end{proof}
+
+\begin{lemma}[A sparse preparation of the noisy factors]
+    \label{lem:periodic_sparse_preparation}
+    \lean{MPSTensor.SectorTransport.exists_equal_diagonal_ensemble,
+        MPSTensor.SectorTransport.exists_transition}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    There is a completely positive $T$ with $\chi(T)\le\ell$ and
+    $RT(Y)=T(Y)$, depending only on the $Y_{ia}$, such that
+    $T\iota=\iota\alpha$ and $(T(Y))_{ia}=(\iota(\alpha L(Y)))_{ia}$.
+\end{lemma}
+\begin{proof}\leanok
+    For $j=\pi(i)$ couple uniform $a$ to $b$ of law $w_j$ with
+    $m_i+m_j-1$ or fewer occupied entries $q_{ab}$. Use the matrices
+    \begin{align*}
+        V_{ia}&=\sum_c\sqrt{w_{ic}}e^{2\pi\mathrm{i}ac/m_i}S_{ic},&
+        K_{iab}&=\sqrt{q_{ab}/w_{jb}}\,V_{ia}U_iS_{jb}^\dagger.
+    \end{align*}
+    Column sums give the diagonal blocks. Row sums and Fourier
+    orthogonality give the full output on $\iota(X)$.
+\end{proof}
+
+\begin{lemma}[Sharing Kraus labels across output sectors]
+    \label{lem:periodic_shared_labels}
+    \lean{MPSTensor.SectorTransport.exists_transient_coordinates,
+        MPSTensor.SectorTransport.exists_logical_instrument,
+        MPSTensor.SectorTransport.exists_shared_output,
+        MPSTensor.choiRank_sandwich_le}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    Let $J:\C^t\to\C^D$ be an isometry onto $Q$. There are completely
+    positive $B_i:\MN{t}\to\MN{d_i}$ with $E_1(JYJ^\dagger)=\iota(\{B_i(Y)\}_i)$
+    and $\chi(B_i)\le\min\{td_i,\chi(E_n\operatorname{Ad}_Q)\}$ for every $n\ge1$.
+    Their measured blocks can be prepared on $R$ using $c=\max_i\chi(B_i)$
+    Kraus matrices.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_peripheral_transport}
+    Apply the recovery matrix of Lemma~\ref{lem:periodic_peripheral_transport}
+    after $n-1$ further steps. With $B_i=\sum_{k=1}^c\operatorname{Ad}_{C_{ik}}$,
+    use $H_k=\sum_{ia}\sqrt{w_{ia}}S_{ia}C_{ik}$. Then
+    $S_{ia}^\dagger H_k=\sqrt{w_{ia}}C_{ik}$.
+\end{proof}
+
+\begin{lemma}[A realization supported on the recurrent space]
+    \label{lem:periodic_supported_channel}
+    \lean{MPSTensor.SectorTransport.exists_supported_realization,
+        MPSTensor.pow_eq_of_agree_on_peripheralSubspace}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    A channel $G_0$ with outputs supported on $R$ agrees with $F$ on $X_F$,
+    realizes $G_0^n=E_n$ for every $n\ge2$ and has
+    $\chi(G_0\operatorname{Ad}_R)\le\ell$ and
+    $\chi(G_0)\le\chi(E_n)$ for every $n\ge1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_sparse_preparation,lem:periodic_shared_labels,
+        lem:periodic_projected_rank,lem:periodic_projection_split}
+    Combine $T$ from Lemma~\ref{lem:periodic_sparse_preparation} with
+    $\sum_k\operatorname{Ad}_{H_k J^\dagger}$ from Lemma~\ref{lem:periodic_shared_labels}.
+    By Lemma~\ref{lem:periodic_projection_split} the measured blocks agree with
+    $E_1$, hence so do the traces. Thus $G_0^2=T E_1=E_2$.
+    Lemma~\ref{lem:periodic_projected_rank} gives $\chi(G_0)\le\ell+c\le\chi(E_n)$.
+\end{proof}
+
+\subsection{The cost of the prescribed transfer map}
+
+\begin{lemma}[A delayed transition on the transient space]
+    \label{lem:periodic_square_zero_jump}
+    \lean{MPSTensor.Transient.exists_sub_choiRank_lt,
+        MPSTensor.Transient.exists_jump, MPSTensor.Transient.exists_step_replacement,
+        MPSTensor.Transient.exists_compressed_square}
+    \leanok
+    Suppose $t\ge2$ and a channel $G_0$ on $\C^h\oplus\C^t$ has the form
+    $G_0(Y)=(VY_{11}V^\dagger+B(Y_{22}))\oplus0$ for a unitary $V$ and
+    a channel $B:\MN{t}\to\MN{h}$. A channel $G$ with $\chi(G)\le ht$
+    agrees with $G_0$ on the first corner and satisfies $G^2=G_0^2$.
+\end{lemma}
+\begin{proof}\leanok
+    If $\chi(B)<ht$ take $G_0$. Otherwise take $Z=\sqrt a\ketbra{0}{1}$
+    with maximal $a$ keeping
+    $C=B-\operatorname{Ad}_{V^\dagger} B\operatorname{Ad}_Z$ completely positive.
+    Its Choi matrix becomes singular. Use $V\oplus Z$ and the Kraus
+    matrices of $C$ in the upper-right corner. Since $Z^2=0$,
+    \begin{align*}
+        \operatorname{Ad}_V C+C\operatorname{Ad}_Z&=\operatorname{Ad}_V B,&
+        \tr G(Y)&=\tr G^3(Y)=\tr G_0^3(Y)=\tr Y.
+    \end{align*}
+\end{proof}
+
+\begin{theorem}[One channel for every projected power]
+    \label{thm:periodic_projected_powers}
+    \lean{MPSTensor.SectorTransport.cost_excess,
+        MPSTensor.SectorTransport.exists_two_step_realization,
+        MPSTensor.exists_channel_asymptotic_powers_choiRank_le}
+    \leanok
+    There is a channel $G$ on $\MD$ satisfying
+    \begin{align*}
+        G|_{X_F}&=F|_{X_F},&
+        G^n&=E_n\quad(n\ge2),&
+        \chi(G)&\le\min\{b_D,\min_{n\ge1}\chi(E_n)\}.
+    \end{align*}
+    If $X_F$ contains an invertible matrix then $\chi(G)\le2D-1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_supported_channel,lem:periodic_square_zero_jump}
+    In Lemma~\ref{lem:periodic_supported_channel}, take $d=d_i$ maximizing
+    $\chi(B_i)$. Then $\chi(G_0)\le\ell+td$ and $\ell+2d\le2h+1$.
+    For $t\le2$ this costs at most $2D-1$. For $t\ge3$ and $d<h$,
+    $\ell+td\le ht+3-t\le\lfloor D^2/4\rfloor$.
+    If $d=h$, Lemma~\ref{lem:periodic_square_zero_jump} removes any excess.
+    An invertible output in $X_F$ forces $t=0$.
+\end{proof}
+
+\begin{corollary}[Root selection for peripheral range]
+    \label{cor:periodic_peripheral_root}
+    \lean{MPSTensor.peripheralSubspace_pow_le,
+        MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange,
+        MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange}
+    \leanok
+    \uses{def:p_divisible_channel}
+    If $\E=F^p$, $p\ge1$, and $\operatorname{ran}\E\subseteq X_{\E}$,
+    then $\E=G^p$ for a channel $G$ agreeing with $F$ on $X_F$ with
+    $\chi(G)\le\chi(\E)$. For $p\ge2$ also $\chi(G)\le b_D$, and
+    $\chi(G)\le2D-1$ if $\E$ has an invertible output.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:periodic_projected_powers}
+    Return times for $F^p$ multiplied by $p$ give return times for $F$.
+    Hence $X_{\E}\subseteq X_F$ and $F^pP=PF^p=\E$.
+    Use Theorem~\ref{thm:periodic_projected_powers} for $p\ge2$ and
+    $G=F$ for $p=1$.
+\end{proof}
+
+\begin{corollary}[Same-alphabet refinement]
+    \label{cor:periodic_peripheral_refinement}
+    \lean{MPSTensor.exists_isLeftCanonical_root_of_peripheralRange,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_peripheralRange,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_peripheralRange}
+    \leanok
+    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:block_diagonal_tensor}
+    Suppose $\operatorname{ran}\E_B\subseteq X_{\E_B}$ and $p\ge1$.
+    If $\E_B$ is $p$-divisible, then $B$ is $p$-refinable with a
+    left-canonical tensor of the same bond dimension. The converse holds
+    for a single periodic block and for sums $\bigoplus_i\mu_i B_i$ of
+    periodic blocks with $|\mu_i|=1$. This gives a case of
+    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}. The general selection
+    question is recorded in \cite{gap:dccsp17_root_kraus_rank_thm41}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:periodic_peripheral_root,thm:periodic_refinement_from_blocked_transfer,
+        thm:thm_4_1_p_refinement_forward_unit_weights}
+    Pad the root from Corollary~\ref{cor:periodic_peripheral_root} with
+    zero matrices. Apply Lemma~\ref{thm:periodic_refinement_from_blocked_transfer}
+    and Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}.
+\end{proof}
+
+\begin{corollary}[The possible refinement orders of a periodic block]
+    \label{cor:periodic_peripheral_orders}
+    \lean{MPSTensor.range_le_peripheralSubspace_of_pow_succ_eq,
+        MPSTensor.isPRefinable_of_coprime_of_transferMap_pow_succ_eq,
+        MPSTensor.IsPeriodic.coprime_of_isPDivisibleChannel,
+        MPSTensor.IsPeriodic.transferMap_pow_succ_eq_of_peripheralRange,
+        MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange,
+        MPSTensor.IsPeriodic.period_le_finrank_range,
+        MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_finrank_range_le}
+    \leanok
+    \uses{def:p_refinable,def:periodic_tensor}
+    For a periodic block $B$ of period $m$, every refinement order is
+    coprime to $m$. If $\operatorname{ran}\E_B\subseteq X_{\E_B}$, all
+    positive orders coprime to $m$ work. This includes the case of
+    minimum linear rank $\dim\operatorname{ran}\E_B=m$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:periodic_irreducible_root_constraints,thm:periodic_blocking_peripheral_roots,
+        thm:thm_4_1_p_refinement_forward_unit_weights,cor:periodic_peripheral_refinement}
+    By Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights} there
+    is a channel root. Lemmas~\ref{thm:periodic_irreducible_root_constraints}
+    and~\ref{thm:periodic_blocking_peripheral_roots} give the same period
+    $m$ and coprimality. The $m$ peripheral eigenvectors are independent
+    outputs. On peripheral range $\E_B^{m+1}=\E_B$. Take $\E_B^j$ with
+    $jp\equiv1\bmod m$ in Corollary~\ref{cor:periodic_peripheral_refinement}.
+\end{proof}
+
+\subsection{A matching family of idempotents}
+
+\begin{definition}[A trace annihilator on the complementary corner]
+    \label{def:periodic_hyperplane_corner}
+    \lean{MPSTensor.Transient.IsHyperplaneCorner}
+    \leanok
+    Let $S\subseteq\MD$ be a linear subspace, $0\ne R\in S$, $Q=\Id-R$,
+    $S^\perp=\{Z:\tr(ZX)=0\ \forall X\in S\}$. We require $RX=X$
+    and $XR\in\C R$ for $X\in S$, and matrices $N_0,H$ with
+    \begin{align*}
+        N_0R=N_0,\qquad N_0H=Q,\qquad N_0\in S^\perp,\qquad
+        QS^\perp R\subseteq\C N_0.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Rigidity of all root spaces]
+    \label{lem:periodic_rigid_root}
+    \lean{MPSTensor.Transient.IsHyperplaneCorner.output_of_pow,
+        MPSTensor.Transient.IsHyperplaneCorner.finrank_eq_of_pow}
+    \leanok
+    \uses{def:periodic_hyperplane_corner}
+    Under Definition~\ref{def:periodic_hyperplane_corner}, if $\mc V^p=S$
+    for $p\ge1$, where products of spaces denote spans of products, then
+    $Q\mc V=0$ and $\dim\mc V=\dim S$.
+\end{lemma}
+\begin{proof}\leanok
+    Descend from $p$ to $1$. For $W\in\mc V^k$, commutation with $S$
+    gives $QWR=0$, and $Q\mc V^{k+1}=0$ gives $QW^2=0$.
+    Rescale $B\in\mc V^{p-k}$, $A\in\mc V^k$ so $BAR=R$.
+    Then $BSW\subseteq S^2=S$ gives $QWN_0BR=\lambda N_0$.
+    Multiply by $ARH$ if $\lambda=0$, and by $QW$ and $H$ otherwise.
+    Thus $QW=0$. The factors for $k=1,p-1$ embed each space into
+    the other since $\mc V S=S\mc V\subseteq\mc V$.
+\end{proof}
+
+\begin{lemma}[An idempotent with one missing shift]
+    \label{lem:periodic_all_roots_rank}
+    \lean{MPSTensor.Transient.exists_rectangular_basis,
+        MPSTensor.Transient.annihilator_of_missing_isometry,
+        MPSTensor.span_eq_of_mapLM_eq,
+        MPSTensor.Transient.IsHyperplaneCorner.choiRank_eq_of_pow,
+        MPSTensor.Transient.exists_idempotent_all_roots_mul,
+        MPSTensor.Transient.exists_idempotent_all_roots_quadratic}
+    \leanok
+    For $h\ge t\ge1$, $ht>1$ and $D=h+t$, there is a channel $\E$ on
+    $\MD$ with $\E^2=\E$ and no invertible output. Every completely positive
+    $F$ with $F^p=\E$, $p\ge1$, satisfies $\chi(F)=\chi(\E)=ht$.
+    In particular $ht=\lfloor D^2/4\rfloor$ is possible for $D\ge4$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_rigid_root}
+    Use $R$ projecting onto $\C^h$ and $A_{ab}/\sqrt{ht-1}$ in the
+    upper-right corner for $(a,b)\ne(0,0)$, where
+    \begin{align*}
+        A_{ab}\ket{j}=e^{2\pi\mathrm{i}bj/t}\ket{(a+j)\bmod h},
+        \qquad 0\le a<h,\quad 0\le b<t.
+    \end{align*}
+    Orthogonality leaves $N_0=A_{00}^\dagger$ in the opposite corner.
+    Kraus freedom gives $\mc V^p=S$ for the root and target spans.
+    Apply Lemma~\ref{lem:periodic_rigid_root} and take $t=\lfloor D/2\rfloor$.
+\end{proof}
+
+\begin{theorem}[Optimal uniform rank in dimension at least eight]
+    \label{thm:periodic_optimal_rank}
+    \lean{MPSTensor.isLeast_root_choiRank_of_peripheralRange,
+        MPSTensor.isLeast_asymptotic_powers_choiRank}
+    \leanok
+    \uses{def:p_divisible_channel}
+    Let $D\ge8$ and $p\ge2$. The least uniform rank bound on a channel
+    $p$th root of a $p$-divisible $\E$ with $\operatorname{ran}\E\subseteq X_{\E}$
+    is $\lfloor D^2/4\rfloor$, even with the requirement $\chi(G)\le\chi(\E)$.
+    The least uniform bound for a channel agreeing with $F$ on $X_F$
+    and realizing all $E_n$ for $n\ge2$ is the same.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:periodic_projected_powers,cor:periodic_peripheral_root,
+        lem:periodic_all_roots_rank}
+    Theorem~\ref{thm:periodic_projected_powers} and
+    Corollary~\ref{cor:periodic_peripheral_root} give $b_D=\lfloor D^2/4\rfloor$.
+    The idempotent in Lemma~\ref{lem:periodic_all_roots_rank} is its own
+    $p$th root and its own second projected power.
+\end{proof}
+
+\subsection{The physical dimension on a ring}
+
+\begin{corollary}[One fine tensor at the prescribed bond dimension]
+    \label{cor:periodic_common_fine_tensor}
+    \lean{MPSTensor.choiRank_transferMap_pow_le, MPSTensor.choiRank_pow_le,
+        MPSTensor.exists_tensor_for_asymptotic_powers}
+    \leanok
+    \uses{def:blocked_tensor,def:transfer_map,def:left_canonical_tensor}
+    There is a left-canonical tensor $A$ on bond $D$ with $r\le b_D$
+    letters, with $r\le2D-1$ if $X_F$ contains an invertible matrix.
+    For each $n\ge2$, $\E_{A^{[n]}}=E_n$. For any representation $B$ of
+    $E_n$ with $s=\chi(E_n)$ letters, $r\le s$ and an isometry
+    $V:\C^s\to(\C^r)^{\otimes n}$ satisfies
+    $(A^{[n]})^\alpha=\sum_j V_{\alpha j} B^j$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:periodic_projected_powers}
+    Take a minimal family for $G$ in Theorem~\ref{thm:periodic_projected_powers}.
+    Its $r^n$ words give $s\le r^n$. Apply \cite[Theorem~2.1(4)]{Wolf2012Quantum}.
+\end{proof}
+
+\begin{lemma}[The exact cost of a uniform reset]
+    \label{lem:periodic_uniform_reset}
+    \lean{MPSTensor.le_choiRank_of_sq_full,MPSTensor.exists_optimal_uniform_reset_tensor}
+    \leanok
+    \uses{def:left_canonical_tensor,def:transfer_map}
+    For $D\ge1$ there is a left-canonical $D$-letter tensor $A$ of
+    bond dimension $D$ with $\E_A^n(Y)=\tr(Y)\Id/D$ for every $n\ge2$.
+    Every completely positive square root of the reset has rank at least $D$.
+\end{lemma}
+\begin{proof}\leanok
+    Measure the standard basis and prepare the corresponding Fourier
+    vector. The second measurement is uniform. The $r^2$ two-letter
+    words must span a space of dimension $D^2$.
+\end{proof}
+
+\begin{lemma}[Compression on the virtual output]
+    \label{lem:periodic_output_compression}
+    \lean{MPSTensor.sameMPV₂Pos_of_output_compression,
+        MPSTensor.exists_isometry_of_output_compression,
+        MPSTensor.exists_tensor_for_compressed_powers}
+    \leanok
+    \uses{def:transfer_map,def:mpv,def:left_canonical_tensor}
+    Suppose $G$ is a channel with $RG(Y)=G(Y)$ for an orthogonal
+    projection $R$ of rank $h$. If $\chi(G\operatorname{Ad}_R)\le r$,
+    there is a left-canonical tensor $A$ on bond $h$ with $r$ letters.
+    For every $n\ge1$ and every $B$ representing $G^n$ with $s\le r^n$
+    labels, some isometry $V:\C^s\to(\C^r)^{\otimes n}$ satisfies
+    \begin{align}
+        \ket{V_{nN}(A)}=V^{\otimes N}\ket{V_N(B)}\quad(N\ge1).
+        \label{eq:periodic_compressed_ring}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Compress $G$ to $R$ and pad its Kraus family to $r$ letters.
+    Since $\sum_j QB^j(B^j)^\dagger Q=0$, every $RB^j=B^j$.
+    Compression therefore preserves every nonempty cyclic trace.
+    Apply \cite[Theorem~2.1(4)]{Wolf2012Quantum} on the smaller bond.
+\end{proof}
+
+\begin{corollary}[Linear physical dimension at every scale]
+    \label{cor:periodic_linear_ring}
+    \lean{MPSTensor.exists_tensor_for_asymptotic_mpv}
+    \leanok
+    \uses{def:transfer_map,def:mpv,def:left_canonical_tensor}
+    For any $F$ there is one left-canonical $A$ with $r\le2D-1$ letters
+    on bond $h\le D$. For every $n\ge2$, $r\le\chi(E_n)\le r^n$, and
+    every $s$-letter representation $B$ of $E_n$ with $s\le r^n$
+    admits an isometry satisfying (\ref{eq:periodic_compressed_ring}).
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_supported_channel,lem:periodic_output_compression}
+    For $G_0$ of Lemma~\ref{lem:periodic_supported_channel}, put
+    $r=\min\{\chi(G_0),2D-1\}$. Then
+    $\chi(E_n)\le\min\{D^2,\chi(G_0)^n\}\le r^n$.
+    Apply Lemma~\ref{lem:periodic_output_compression}.
+\end{proof}
+
+\begin{corollary}[Exact costs for the same idempotent]
+    \label{cor:periodic_state_channel_cost}
+    \lean{MPSTensor.exists_idempotent_sharp_refinement_costs}
+    \leanok
+    \uses{def:transfer_map,def:mpv,def:left_canonical_tensor}
+    For $D\ge4$ the idempotent of Lemma~\ref{lem:periodic_all_roots_rank}
+    with $t=\lfloor D/2\rfloor$ forces rank $\lfloor D^2/4\rfloor$ for
+    every completely positive root. For each $r\ge1$ one left-canonical
+    tensor on bond $D-t$ with $r$ labels works in
+    (\ref{eq:periodic_compressed_ring}) for each $n\ge1$ and each
+    $s$-letter representation of this idempotent exactly when $s\le r^n$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_all_roots_rank,lem:periodic_output_compression}
+    The recurrent restriction in Lemma~\ref{lem:periodic_all_roots_rank}
+    is the identity channel. Apply Lemma~\ref{lem:periodic_output_compression}.
+    The isometry requires $s\le r^n$.
+\end{proof}
+
+\subsection{Finite-time dynamics with local resets}
+
+A channel can retain decaying logical modes at every finite time. In the
+following class the same sparse preparation reproduces the powers
+themselves, including these modes.
+
+\begin{definition}[Logical operations on a directed graph]
+    \label{def:periodic_graph_reset}
+    \lean{MPSTensor.SectorTransport.graphKraus,
+        MPSTensor.SectorTransport.oneCopy}
+    \leanok
+    \uses{def:periodic_recurrent_coordinates}
+    Use Definition~\ref{def:periodic_recurrent_coordinates} with $R=\Id$.
+    Place a rectangular matrix $A_e:\C^{d_j}\to\C^{d_i}$ on each directed
+    edge $e:j\to i$, allowing parallel edges. Suppose the matrices
+    \begin{align*}
+        K_{eab}&=\sqrt{w_{ia}}S_{ia}A_eS_{jb}^\dagger
+    \end{align*}
+    define a channel $F$. Put $L_0=\sum_{e:j\to i}(m_i+m_j-1)$.
+    Fix one label $z_i$ per sector and put
+    $P_0=\sum_i S_{i z_i}S_{i z_i}^\dagger$.
+\end{definition}
+
+\begin{lemma}[One sparse channel for all powers from two onwards]
+    \label{lem:periodic_graph_powers}
+    \lean{MPSTensor.SectorTransport.exists_transitions,
+        MPSTensor.SectorTransport.mapLM_graphKraus,
+        MPSTensor.SectorTransport.exists_channel_graph_powers}
+    \leanok
+    \uses{def:periodic_graph_reset}
+    There is a channel $G$ with $\chi(G)\le L_0$, $G\iota=F\iota$
+    and $G^n=F^n$ for every $n\ge2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_sparse_preparation}
+    Replace the unitary on each edge of
+    Lemma~\ref{lem:periodic_sparse_preparation} by $A_e$ and sum over
+    edges. On any input the measured blocks of the output coincide with
+    those of $F$, so $G$ preserves trace. On embedded inputs the outputs
+    coincide. Since $G$ depends only on the measured blocks and $F$ has
+    range in $\operatorname{ran}\iota$, $G^2=GF=F^2$. Induct on $n$.
+\end{proof}
+
+\begin{lemma}[A dimension bound when squaring preserves rank]
+    \label{lem:periodic_stable_rank}
+    \lean{Matrix.finrank_le_wordExpand_of_commute_rank_sq,
+        Matrix.finrank_le_wordExpand_of_rank_sq,
+        Matrix.hasWordExpansion_of_maximal_rank_sq}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    Let $S,T\subseteq\MD$ be linear spaces, with $\dim TM\ge\dim M$
+    for every matrix subspace $M$. Let $X$ commute with $T$, with
+    $XT\subseteq S$ and $\operatorname{rank}X^2=\operatorname{rank}X$.
+    Suppose the only $Y$ in a subspace $K$ with $YX=XY=0$ is $0$. Then
+    $\dim\sum_{a+b=n-1} S^a K S^b\ge\dim K$ for every $n\ge1$.
+    For $T=\C\Id$ and $X$ of maximal rank in $S$, this holds for
+    every $K\subseteq S$ without the annihilator hypothesis.
+\end{lemma}
+\begin{proof}\leanok
+    Let $k=n-1\ge1$. Map $Y\in K$ to $YX^k$. On the kernel map $Z$
+    to $X^kZ$. The second map is injective because the positive powers
+    of $X$ have the same kernel and image. Multiply the first image on
+    the right by $T^k$ and the second on the left by $T^k$. Neither
+    loses dimension, since $T(MT)^\perp\subseteq M^\perp$ for the
+    trace pairing gives $\dim MT\ge\dim M$. Both are contained in
+    $KS^k+S^kK$. The second vanishes on right multiplication by $X$.
+    In the first, $BX^{k+1}=0$ implies $BX^k=0$, so they are disjoint.
+    For maximal rank, $YX=XY=0$ gives $(X+Y)X=X^2$, so $X+Y$ and $X$
+    have the same image. Thus $\operatorname{im}Y\subseteq
+    \operatorname{im}X\cap\ker X=0$.
+\end{proof}
+
+\begin{lemma}[A corner that shrinks no subspace]
+    \label{lem:periodic_corner_expansion}
+    \lean{Matrix.cornerExtension, Matrix.finrank_le_map₂_of_isUnit_mem,
+        Matrix.finrank_le_pow_of_corner, Matrix.card_le_finrank_pow_of_corner}
+    \leanok
+    Let $P_0^2=P_0$ and $T=\{Z:ZP_0=P_0Z\in S\}$. Assume
+    $\dim TU\ge\dim U$ for every vector subspace $U$, as holds when
+    $T$ contains an invertible matrix. If $K\subseteq S$ has no nonzero
+    $Y$ with $YP_0=P_0Y=0$, then $\dim S^n\ge\dim K$ for $n\ge1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:periodic_nondecreasing_word_expansion,lem:periodic_stable_rank}
+    By Lemma~\ref{thm:periodic_nondecreasing_word_expansion},
+    $\dim TM\ge\dim M$ for every matrix subspace $M$. Apply
+    Lemma~\ref{lem:periodic_stable_rank} with $X=P_0$.
+\end{proof}
+
+\begin{theorem}[Refinement with decaying logical modes]
+    \label{thm:periodic_graph_refinement}
+    \lean{MPSTensor.SectorTransport.cost_le_choiRank_graph_pow,
+        MPSTensor.SectorTransport.isPRefinable_of_graph_root}
+    \leanok
+    \uses{def:periodic_graph_reset,def:transfer_map,def:p_refinable,
+        lem:periodic_corner_expansion}
+    Let the matrices of Definition~\ref{def:periodic_graph_reset} be
+    linearly independent. Suppose their span $S$ satisfies the dimension
+    condition of Lemma~\ref{lem:periodic_corner_expansion} for $P_0$.
+    For every $p\ge1$, $\chi(F^p)\ge L_0$ and every tensor with transfer
+    map $F^p$ is $p$-refinable on its original alphabet.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_corner_expansion,lem:periodic_graph_powers,
+        thm:periodic_root_word_span_dimension,thm:periodic_refinement_from_bounded_root}
+    Retain the $K_{eab}$ for which $a=z_i$ or $b=z_j$. Their span has
+    dimension $L_0$. Each $Y$ in this span satisfies
+    $(\Id-P_0)Y(\Id-P_0)=0$, so $YP_0=P_0Y=0$ forces $Y=0$.
+    Lemma~\ref{lem:periodic_corner_expansion} gives
+    $L_0\le\dim S^p=\chi(F^p)$. For $p\ge2$ use the channel of
+    Lemma~\ref{lem:periodic_graph_powers} in
+    Lemma~\ref{thm:periodic_refinement_from_bounded_root}.
+    Order one uses the original tensor.
+\end{proof}
