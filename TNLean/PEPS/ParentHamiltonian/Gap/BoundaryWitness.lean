@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryRobust
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryMask
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.Basis.Prod
@@ -372,14 +373,6 @@ private lemma angle_coordinates [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   simp only [Angle, le_antisymm h₃ h₁, le_antisymm h₄ h₂]
 
 end Coordinates
-
-/-- Multiply physical coordinates by powers of the same parameter. -/
-def scaleLeft (p : α → ℕ) (s : ℂ) (A : J → α → L → ℂ) :
-    J → α → L → ℂ := fun j i l ↦ s ^ p i * A j i l
-
-/-- Multiply right physical coordinates by powers of the parameter. -/
-def scaleRight (q : γ → ℕ) (s : ℂ) (C : c → R → γ → ℂ) :
-    c → R → γ → ℂ := fun j r i ↦ s ^ q i * C j r i
 
 section Physical
 

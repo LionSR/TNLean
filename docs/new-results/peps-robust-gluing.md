@@ -263,6 +263,28 @@ $s\ne0$.
 Thus (3) holds on the orbit of a single fixed pair with polynomial
 entries of degrees bounded independently of the tensor dimensions.
 
+### Measuring a failed intersection by a physical cutoff
+
+This estimate applies to **any** pair of exteriors. Give their
+physical labels nonnegative integer degrees $p_i,q_j$. Let $\Pi$
+keep the coordinates with $p_i+q_j\le h$, and let $D_s$ multiply
+by $s^{p_i+q_j}$. For $x\in U$ and $y\in V_r$ with $\Pi x=\Pi y$,
+the defect after scaling the two physical legs satisfies
+$$
+ (1-\delta_s^2)\operatorname{dist}(\Pi x,\Pi W)^2
+ \le |s|^2\|x-y\|^2,\qquad 0<|s|\le1.
+$$
+Indeed the scaled one-sided spaces contain $D_s x,D_s y$, and the
+joint space is $D_s W$. Some $z\in W$ therefore satisfies
+$(1-\delta_s^2)\|D_s(x-z)\|^2\le\|D_s(x-y)\|^2$.
+Keep only the degrees through $h$ on the left and use the vanishing
+of those degrees on the right. Cancel $|s|^{2h}$.
+
+In particular robustness forces $\Pi U\cap\Pi V_r=\Pi W$ for every
+such cutoff. The same conclusion holds for a fixed pair if the ratio
+$|s|^2/(1-\delta_s^2)$ tends to zero along a sequence. A positive
+distance gives a computable constant in a quadratic failure estimate.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -450,6 +472,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryAveraging](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryAveraging.lean) | `TraceLift.hasAverage`, `hasAverage_of_graph` |
 | [BoundaryPencil](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPencil.lean) | `graph_attachment`, `hasAverage_of_bounded`, `BoundedAverage.residual` |
 | [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.correction_iff_test`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
+| [BoundaryMask](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryMask.lean) | `discrepancy_bound`, `gluesThrough_of_sequence`, `gluesThrough_of_bound` |
 | [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.average_of_sequence`, `Reduction.failure`, `Reduction.witness_iff`, `Reduction.single_scaling` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |

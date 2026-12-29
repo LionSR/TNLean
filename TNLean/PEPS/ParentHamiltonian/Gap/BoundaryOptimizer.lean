@@ -482,7 +482,8 @@ open scoped InnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {ε : ℝ}
 
-private lemma distance_le (V : Submodule ℂ H) {x y : H} (h : x - y ∈ V) :
+/-- The distance to a subspace is bounded by every admissible error. -/
+lemma projected_distance_le (V : Submodule ℂ H) {x y : H} (h : x - y ∈ V) :
     ‖Vᗮ.starProjection x‖ ^ 2 ≤ ‖y‖ ^ 2 := by
   have he := Submodule.starProjection_orthogonal_apply_eq_zero h
   rw [map_sub, sub_eq_zero] at he
@@ -530,7 +531,7 @@ theorem angle_iff_distance (U V W : Submodule ℂ H) (hu : W ≤ U) (hv : W ≤ 
       exact (ContinuousLinearMap.adjoint F).le_of_opNorm_le
         ((ContinuousLinearMap.adjoint.norm_map F).trans_le h) _
     refine ⟨z, hz, fun y hy ↦ ((projection_bound_iff V _ hε).mp hp).trans
-      (distance_le V ?_)⟩
+      (projected_distance_le V ?_)⟩
     rw [sub_sub_sub_cancel_left]
     exact V.sub_mem hy (hv hz)
   · intro h
@@ -624,7 +625,7 @@ private lemma uniform_projection (P : (L → W) →ₗ[ℂ] H) (Y : Submodule �
       change x l - (x l - s (q l) + F (q l)) = s (q l) - F (q l)
       rw [← sub_sub, sub_sub_cancel]
     rw [hq', ← hu]
-    refine (hb q).trans (distance_le V ?_)
+    refine (hb q).trans (projected_distance_le V ?_)
     exact ⟨s ∘ q - x, Submodule.mem_pi.mpr fun l _ ↦ hy _, P.map_sub _ _⟩
 
 end Lift

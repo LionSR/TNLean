@@ -796,6 +796,47 @@ the formal projection proof.
     to return to the physical angle.
 \end{proof}
 
+\begin{theorem}[Intersections after a physical cutoff]%
+    \label{thm:peps_robust_mask}
+    \lean{TNLean.PEPS.Overlap.projected_distance_le,
+        TNLean.PEPS.Overlap.Robust.scaleLeft,TNLean.PEPS.Overlap.Robust.scaleRight,
+        TNLean.PEPS.Overlap.Robust.total,TNLean.PEPS.Overlap.Robust.lowDegrees,
+        TNLean.PEPS.Overlap.Robust.GluesThrough,
+        TNLean.PEPS.Overlap.Robust.discrepancy,
+        TNLean.PEPS.Overlap.Robust.discrepancy_eq_zero,
+        TNLean.PEPS.Overlap.Robust.discrepancy_bound,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_sequence,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_bound}
+    \leanok
+    \uses{thm:peps_optimal_angle}
+    For arbitrary exteriors write $U,V,W$ for the two physical spaces
+    and their joint space. Give the left and right physical indices
+    nonnegative integer degrees $p_i,q_j$. Let $\Pi$ retain coordinates
+    $p_i+q_j\le d$. For $0<|s|\le1$, scale the two exterior tensors on
+    physical labels by $s^{p_i}$ and $s^{q_j}$, respectively. If the
+    resulting defect is at most $0\le\varepsilon_s<1$, then
+    \[
+      (1-\varepsilon_s^2)\operatorname{dist}(\Pi x,\Pi W)^2
+        \le |s|^2\|x-y\|^2
+        \quad(x\in U,\ y\in V,\ \Pi x=\Pi y).
+    \]
+    If $|s|^2/(1-\varepsilon_s^2)\to0$ along a sequence, then
+    $\Pi U\cap\Pi V=\Pi W$ for every cutoff.
+\end{theorem}
+
+\begin{proof}\leanok
+    Write $D_s$ for multiplication by $s^{p_i+q_j}$. The scaled
+    one-sided spaces contain $D_s U,D_s V$, by absorbing the other
+    multiplier into the free spectator. The joint space is $D_s W$.
+    The distance formulation in Theorem~\ref{thm:peps_optimal_angle}
+    gives $z\in W$ with
+    $(1-\varepsilon_s^2)\|D_s(x-z)\|^2\le\|D_s(x-y)\|^2$.
+    The first squared norm is at least $|s|^{2d}\|\Pi(x-z)\|^2$,
+    and the second is at most $|s|^{2(d+1)}\|x-y\|^2$. Cancel the
+    common factor. The distance vanishes under the stated limit and
+    the image $\Pi W$ is closed.
+\end{proof}
+
 \begin{theorem}[A single family witnesses failure]%
     \label{thm:peps_robust_witness}
     \lean{TNLean.PEPS.Overlap.Robust.deform,
@@ -849,9 +890,7 @@ the formal projection proof.
 
 \begin{theorem}[One diagonal orbit]%
     \label{thm:peps_robust_scaling}
-    \lean{TNLean.PEPS.Overlap.Robust.scaleLeft,
-        TNLean.PEPS.Overlap.Robust.scaleRight,
-        TNLean.PEPS.Overlap.Robust.Reduction.leftSize,
+    \lean{TNLean.PEPS.Overlap.Robust.Reduction.leftSize,
         TNLean.PEPS.Overlap.Robust.Reduction.leftSize_eq,
         TNLean.PEPS.Overlap.Robust.Reduction.single_scaling}
     \leanok
