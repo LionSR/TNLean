@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.AlternatingCut
+public import TNLean.MPS.Tensor.ProductRank.Periodic
 
 /-!
 # Exact MPS under permutations
@@ -30,35 +31,6 @@ open MPTensor ManyBody Module
 namespace MPSTensor
 
 variable {d D N m L₀ b q K : ℕ}
-
-/-- Ordinary tensor rank at most \(K\), expressed as an exact sum of product states.
-No relation between the local factors at different sites is required. -/
-def HasTensorRankLE (ψ : (Fin N → Fin d) → ℂ) (K : ℕ) : Prop :=
-  ∃ (I : Type) (_ : Fintype I) (c : I → ℂ) (v : I → Fin N → Fin d → ℂ),
-    Fintype.card I ≤ K ∧ ∀ σ, ψ σ = ∑ i, c i * ∏ t, v i t (σ t)
-
-/-- The tensor rank bounds every physical Schmidt rank. -/
-theorem HasTensorRankLE.cutRank_le {ψ : (Fin N → Fin d) → ℂ} (h : HasTensorRankLE ψ K)
-    (S : Finset (Fin N)) : cutRank S ψ ≤ K := by
-  classical
-  obtain ⟨I, _, c, v, hI, he⟩ := h
-  let L : Matrix (RegionConfig (fun _ : Fin N ↦ Fin d) S) I ℂ :=
-    Matrix.of fun σ i ↦ c i * ∏ t : {t // t ∈ S}, v i t (σ t)
-  let R : Matrix I (ComplConfig (fun _ : Fin N ↦ Fin d) S) ℂ :=
-    Matrix.of fun i τ ↦ ∏ t : {t // t ∉ S}, v i t (τ t)
-  have hM : cutMatrix S ψ = L * R := by
-    ext σ τ
-    rw [cutMatrix_apply, he, Matrix.mul_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← Fintype.prod_subtype_mul_prod_subtype (fun t ↦ t ∈ S)]
-    have hL (t : {t // t ∈ S}) : (cutEquiv _ S).symm (σ, τ) t = σ t :=
-      cutEquiv_symm_apply_mem σ τ t.property
-    have hR (t : {t // t ∉ S}) : (cutEquiv _ S).symm (σ, τ) t = τ t :=
-      cutEquiv_symm_apply_not_mem σ τ t.property
-    simp only [L, R, Matrix.of_apply, mul_assoc, hL, hR]
-    rw [Subsingleton.elim (Subtype.fintype fun t ↦ t ∈ S) (Finset.Subtype.fintype S)]
-  rw [cutRank, hM]
-  exact (Matrix.rank_mul_le_left L R).trans (L.rank_le_card_width.trans hI)
 
 /-- A periodic block with rank-one sectors gives the translated copies of a
 single product. The same local factors work at every compatible length. -/
@@ -260,6 +232,23 @@ theorem IsBondMinimalAt.ranks_eq_of_all_cuts {T : MPSTensor d D}
   intro hr
   obtain ⟨I, inst, c, v, hI, he⟩ := h
   exact ⟨I, inst, c, v, hI.trans hr, he⟩
+
+/-- A short product decomposition on a sufficiently long cyclic ring determines
+both the minimum homogeneous periodic bond and the middle Schmidt rank. -/
+theorem HasTensorRankLE.exists_minimal_periodic_eq {ψ : (Fin N → Fin d) → ℂ}
+    (hr : HasTensorRankLE ψ K) (hN : 0 < N)
+    (hti : ∀ s σ, ψ (OBCChainTensor.cyclicTranslateConfig s σ) = ψ σ)
+    (hn : 12 * K ^ 2 ≤ N) :
+    ∃ D ≤ K, ∃ T : MPSTensor d D, IsBondMinimalAt T N ∧
+      (∀ σ, mpv T σ = ψ σ) ∧ cutRank (interval N 0 (N / 2)) ψ = D ∧
+      ∀ r, HasTensorRankLE ψ r ↔ D ≤ r := by
+  obtain ⟨E, hE, A, hA⟩ := hr.exists_mpv_eq hti (by omega)
+  obtain ⟨D, T, hd, hT, he⟩ := exists_bondMinimalAt A N
+  have hDK := hd.trans hE
+  have heq (σ) : mpv T σ = ψ σ := (he σ).trans (hA σ)
+  refine ⟨D, hDK, T, hT, heq, ?_⟩
+  rw [← funext heq] at hr ⊢
+  exact hT.ranks_eq_of_all_cuts hN hDK hr.cutRank_le (by nlinarith [Nat.pow_le_pow_left hDK 2])
 
 /-- **Square-root obstruction for exact MPS under permutations.** Suppose every
 bipartition has Schmidt rank at most \(K\), but more than \(K\) product states

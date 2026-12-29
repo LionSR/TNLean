@@ -87,21 +87,26 @@ theorem exists_minimal_mpv_of_middle_cut (hN : 0 < N)
   exact ⟨D, hd.trans (Nat.mul_le_mul_left _ hr), h⟩
 
 /-- **Exact MPS under permutations.** If all bipartitions have Schmidt rank
-at most \(K\), then for \(N\ge12K^2\) the periodic bond, middle rank and
-ordinary tensor rank coincide, or the periodic bond has square-root order. -/
+at most \(K\), then for \(N\ge12K^2\) the three ranks coincide at a value
+at most \(K\), or the tensor rank exceeds \(K\) and the periodic bond has
+square-root order. -/
 theorem exists_minimal_mpv_of_all_cuts (hN : 0 < N)
     (hti : ∀ s σ, ψ (OBCChainTensor.cyclicTranslateConfig s σ) = ψ σ)
     (hr : ∀ S, cutRank S ψ ≤ K) (hn : 12 * K ^ 2 ≤ N) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      ((cutRank (interval N 0 (N / 2)) ψ = D ∧
-        ∀ r, HasTensorRankLE ψ r ↔ D ≤ r) ∨ N < 12 * D ^ 2) := by
+      ((D ≤ K ∧ cutRank (interval N 0 (N / 2)) ψ = D ∧
+        ∀ r, HasTensorRankLE ψ r ↔ D ≤ r) ∨ (¬ HasTensorRankLE ψ K ∧ N < 12 * D ^ 2)) := by
   obtain ⟨D, hd, T, hT, he, ha⟩ := exists_minimal_mpv_of_short_cuts (K := K) hN hti
     (fun _ _ _ ↦ hr _)
-  refine ⟨D, hd, T, hT, he, ha.imp_left fun h ↦ ?_⟩
-  have hDK := h.trans (hr _)
-  rw [← funext he] at hr ⊢
-  exact hT.ranks_eq_of_all_cuts hN hDK hr (by nlinarith [Nat.pow_le_pow_left hDK 2])
+  refine ⟨D, hd, T, hT, he, ?_⟩
+  by_cases hDK : D ≤ K
+  · refine Or.inl ⟨hDK, ?_⟩
+    rw [← funext he] at hr ⊢
+    exact hT.ranks_eq_of_all_cuts hN hDK hr (by nlinarith [Nat.pow_le_pow_left hDK 2])
+  · refine Or.inr ⟨fun h ↦ ?_, ha.resolve_left (fun h ↦ hDK (h.trans (hr _)))⟩
+    obtain ⟨E, hE, B, hB⟩ := h.exists_mpv_eq hti (by omega)
+    exact hDK ((hT B (fun σ ↦ (hB σ).trans (he σ).symm)).trans hE)
 
 end MPSTensor
 
