@@ -249,8 +249,8 @@ private lemma both_map (h : g.Separates Γ) :
 Only the tensor of the middle region appears. -/
 def HasFactorization (ε : ℝ) : Prop :=
   ∃ (S : (g.L A → g.E A → ℂ) →ₗ[ℂ] (g.L A → g.E A → ℂ))
-    (T : (g.E A → g.R A → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (g.E A × g.R A)),
-    IsFactorization (block (g.middleTensor A)) S T ε
+    (T B : (g.E A → g.R A → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (g.E A × g.R A)),
+    IsFactorization (block (g.middleTensor A)) S T B ε
 
 /-- For arbitrary regions, the two projections differ from the projection onto the
 intersection by at most the one-boundary error. No condition on the exterior tensors,
@@ -259,7 +259,7 @@ theorem defect {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : g.HasFactorizat
     let U := ground A (g.X ∪ g.Y)
     let W := ground A (g.Y ∪ g.Z)
     ‖U.starProjection ∘L W.starProjection - (U ⊓ W).starProjection‖ ≤ ε := by
-  obtain ⟨S, T, h⟩ := hf
+  obtain ⟨S, T, B, h⟩ := hf
   have ⟨hi, hp⟩ := h.overlap hε hε1 (g.leftExtended A) (g.rightTensor A)
   apply pullback_defect _ _ (g.physical d) hε
   dsimp only
@@ -278,7 +278,7 @@ theorem martingale (h : g.Separates Γ) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε <
     B = U ⊓ W ∧ ‖U.starProjection ∘L W.starProjection - B.starProjection‖ ≤ ε := by
   dsimp only
   have he : ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) := by
-    obtain ⟨S, T, hst⟩ := hf
+    obtain ⟨S, T, B, hst⟩ := hf
     apply Submodule.map_injective_of_injective
       (f := (g.physical d).toLinearEquiv.toLinearMap) (g.physical d).injective
     rw [g.both_map A h, Submodule.map_inf _ (g.physical d).injective, g.left_map A,

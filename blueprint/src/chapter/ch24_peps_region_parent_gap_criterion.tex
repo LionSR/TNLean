@@ -129,18 +129,22 @@ The projector expansion is that of
         TNLean.PEPS.Overlap.Triplet.Separates, TNLean.PEPS.Overlap.Triplet.middleBoundary,
         TNLean.PEPS.Overlap.Triplet.middleTensor, TNLean.PEPS.Overlap.block,
         TNLean.PEPS.Overlap.onLeft, TNLean.PEPS.Overlap.IsFactorization,
+        TNLean.PEPS.Overlap.IsFactorization.of_injective,
         TNLean.PEPS.Overlap.Triplet.HasFactorization}
     \leanok
     \uses{def:peps_open_region_contraction}
     Let $X,Y,Z$ be pairwise disjoint regions and write $XY=X\cup Y$.
     Split the virtual boundary of $Y$ into the bonds $L$ to $X$, the bonds $R$ to $Z$,
     and the remaining bonds $E$. Write $M$ for the open map of $Y$ on $L\otimes E\otimes R$.
-    We ask for maps $S$ on $L\otimes E$ and $T$ on $E\otimes R$ such that for all $u,v$,
+    We ask for maps $S$ on $L\otimes E$ and $T,B$ on $E\otimes R$ such that for all $u,v$,
     \[
-       \big|\langle Mu,Mv\rangle-\langle TSu,Tv\rangle\big|
+       \big|\langle Mu,Mv\rangle-\langle TSu,Bv\rangle\big|
         \le \varepsilon\|Mu\|\|Mv\|.
     \]
-    Identity factors on the remaining legs are implicit.
+    Identity factors on the remaining legs are implicit. Require either $T=B$ or
+    $\ker\operatorname{Tr}_L(M^*M)\subseteq\ker T$.
+    For injective $M$ and nonempty left basis the support condition is automatic,
+    so both factors $S^*$ and $T^*B$ can be arbitrary.
 \end{definition}
 
 \begin{theorem}[Ground projections from one boundary]%
@@ -158,8 +162,11 @@ The projector expansion is that of
        \|P_{XY}P_{YZ}-P_{U\cap V}\|\le\varepsilon.
     \]
     If no bond joins $X$ and $Z$, then $P_{U\cap V}=P_{XYZ}$.
-    The open maps may have kernels. Compare the four-boundary criterion
-    of \cite[Definition~9 and Theorem~10]{Kastoryano2019Boundary}.
+    The open maps may have kernels. In the injective setting,
+    \cite[Definition~9 and Theorem~10]{Kastoryano2019Boundary}
+    uses compatible approximations on four regions and obtains $8\varepsilon$.
+    Here the relative approximation on $Y$ alone gives $\varepsilon$.
+    Taking the adjoint of the approximant reverses the order of its factors.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -169,10 +176,16 @@ The projector expansion is that of
     Let $W$ be the image imposing both. It lies in $U\cap V$ and equals
     the open space on $XYZ$ with spectators when there is no direct bond.
 
-    For $x\in U$, project each free right coefficient of a lift of $x$
-    onto the right tensor space in the form $T^*T$, by projecting after $T$.
-    The result maps to $z\in W$. Since $S$ preserves the right constraint,
-    the factorized form vanishes between any lift from $V$ and this residual.
+    Let $F$ denote the right tensor space, including its spectator index.
+    The map $P_{TF}B|_F$ is onto $TF$. Indeed, if $y\in F$ and $By\perp TF$,
+    then $Ty=0$ when $T=B$. Otherwise apply the relative bound to
+    $f\otimes y$ for every $f\in L$. Its factorized quadratic form vanishes
+    because $S$ preserves the right constraint. Thus $M(f\otimes y)=0$ and
+    the support condition gives $Ty=0$. Surjectivity follows by rank-nullity.
+
+    For $x\in U$, replace each free right coefficient $v$ of a lift by
+    $w\in F$ with $B(v-w)\perp TF$. The result maps to $z\in W$.
+    The factorized form vanishes between any lift from $V$ and this residual.
     Summing over the physical spectators by Cauchy--Schwarz gives
     $\|P_V(x-z)\|\le\varepsilon\|x-z\|$.
     Taking $x$ in $U\cap V$ gives $x=z$. For $x\perp W$ the squared inequality reads
