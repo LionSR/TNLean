@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.Transfer.Primitivity.Spreading
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import TNLean.MPS.Transfer.Primitivity.Growth.StableRank
+import TNLean.MPS.Transfer.Primitivity.Growth.Singular
+import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
 import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 import QICLean.Kraus.Wielandt.Inequality.Shitov
 import Mathlib.LinearAlgebra.Eigenspace.Basic
@@ -22,8 +24,10 @@ span gives `q ≤ i ≤ D + (D-1)R`. This is linear for bounded rank. In
 particular a singular matrix with a nonzero eigenvalue gives `D(D-1)+1`,
 improving `D²` in arXiv:0909.5347, `main.tex`, Theorem 1, lines 646–653.
 
-Project results. The nonnegative formulation over arbitrary fields is
-in `Growth.StableRank`.
+For a space of rank at most `R`, the alternative bound is `(D-2)R+2D-1`.
+It gives `D(D-1)+1` for an all-singular family, including a space of
+nilpotents. Project results, with the field-level forms in
+`Growth.StableRank` and `Growth.Singular`.
 -/
 
 @[expose] public section
@@ -39,21 +43,13 @@ private lemma block_injective_of_rank (hd : 2 ≤ D) (hA : Kraus.IsNormal A)
     (hx : X ∈ Kraus.wordSpan A 1) (hn : ¬IsNilpotent X)
     {k : ℕ} (hk : D + (D - 1) * X.rank ≤ k) :
     Kraus.IsNBlkInjective A k := by
-  let S := Submodule.span ℂ (Set.range A)
   let e : Matrix (Fin D) (Fin D) ℂ ≃ₐ[ℂ] End ℂ (Fin D → ℂ) := Matrix.toLinAlgEquiv'
   obtain ⟨N, hN, he⟩ := hA
-  have ht : (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)).map e.toLinearMap = ⊤ := by
-    rw [Submodule.map_top, LinearEquiv.range]
-  have hm (n : ℕ) : (S ^ n).map e.toLinearMap = (S.map e.toLinearMap) ^ n :=
-    Submodule.map_pow S e.toAlgHom n
   unfold Kraus.IsNBlkInjective at he ⊢
   rw [Kraus.wordSpan_eq_span_range_pow] at he ⊢
   rw [Kraus.wordSpan_eq_span_range_pow, pow_one] at hx
-  apply Submodule.map_injective_of_injective (f := e.toLinearMap) e.injective
-  change (S ^ k).map e.toLinearMap = _
-  change S ^ N = ⊤ at he
-  rw [hm, ht]
-  exact WordGrowth.full_of_rank (X := e X) (by simpa using hd) hN (by rw [← hm, he, ht])
+  rw [WordGrowth.matrix_pow_eq_top_iff] at he ⊢
+  exact WordGrowth.full_of_rank (X := e X) (by simpa using hd) hN he
     (Submodule.mem_map_of_mem (f := e.toLinearMap) hx) (mt (IsNilpotent.map_iff e.injective).mp hn)
     (by rwa [show e X = X.mulVecLin from rfl, finrank_range_mulVecLin,
       finrank_pi, Fintype.card_fin])
@@ -105,6 +101,38 @@ theorem indices_le_of_singular [NeZero D] (hA : Kraus.IsNormal A)
       simpa [finrank_range_mulVecLin] using Submodule.finrank_lt hn'
     have := Nat.mul_le_mul_left (D - 1) (show X.rank ≤ D - 1 by omega)
     nlinarith [show D - 1 + 1 = D by omega]
+  simpa [show D = 1 by have := NeZero.pos D; omega, blockInjectivityBound] using
+    indices_le_blockInjectivityBound A hA
+
+/-- A uniform rank cap on the one-letter *span* gives linear growth of
+the index for fixed cap, with no spectral assumptions. -/
+theorem indices_le_of_rank_cap [NeZero D] (hA : Kraus.IsNormal A) {R : ℕ}
+    (hR : ∀ Y ∈ Kraus.wordSpan A 1, Y.rank ≤ R) :
+    qIndex A ≤ iIndex A ∧ iIndex A ≤ (D - 2) * R + 2 * D - 1 := by
+  by_cases hd : 2 ≤ D
+  · refine ⟨qIndex_le_iIndex A hA, Nat.sInf_le ⟨by omega, ?_⟩⟩
+    obtain ⟨N, hN, he⟩ := hA
+    unfold Kraus.IsNBlkInjective at he
+    rw [Kraus.wordSpan_eq_span_range_pow] at he ⊢
+    rw [Kraus.wordSpan_eq_span_range_pow, pow_one] at hR
+    exact WordGrowth.matrix_full_of_rank_cap (by simpa using hd) hN he hR
+      (by rw [Fintype.card_fin]; omega)
+  simpa [show D = 1 by have := NeZero.pos D; omega, blockInjectivityBound] using
+    indices_le_blockInjectivityBound A hA
+
+/-- The companion threshold for an all-singular space, including when
+all one-letter combinations are nilpotent. -/
+theorem indices_le_of_no_units [NeZero D] (hA : Kraus.IsNormal A)
+    (hs : ∀ X ∈ Kraus.wordSpan A 1, ¬IsUnit X) :
+    qIndex A ≤ iIndex A ∧ iIndex A ≤ D * (D - 1) + 1 := by
+  by_cases hd : 2 ≤ D
+  · refine ⟨qIndex_le_iIndex A hA, Nat.sInf_le ⟨Nat.succ_pos _, ?_⟩⟩
+    obtain ⟨N, hN, he⟩ := hA
+    unfold Kraus.IsNBlkInjective at he
+    rw [Kraus.wordSpan_eq_span_range_pow] at he ⊢
+    rw [Kraus.wordSpan_eq_span_range_pow, pow_one] at hs
+    exact WordGrowth.matrix_full_of_no_units (by simpa using hd) hN he hs
+      (by rw [Fintype.card_fin])
   simpa [show D = 1 by have := NeZero.pos D; omega, blockInjectivityBound] using
     indices_le_blockInjectivityBound A hA
 

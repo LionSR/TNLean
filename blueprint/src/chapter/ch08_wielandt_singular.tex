@@ -1,0 +1,156 @@
+\subsection{Saving the kernel of a maximal-rank letter}
+\label{sec:singular_growth}
+
+Continue with $S^N=\operatorname{End}_F(V)$ and $D=\dim V\ge2$.
+A spectral hypothesis on a single matrix is unnecessary if the
+\emph{whole} one-letter span has bounded rank. This also handles
+spaces consisting entirely of nilpotents. We give the argument since
+it is the order of the spanning family, which has no effect on $S^n$,
+that makes the saving possible.
+
+\begin{lemma}[Leading continuations]
+    \label{lem:growth_leading}
+    \lean{MPSTensor.WordGrowth.Follows.ker_eq, MPSTensor.WordGrowth.headMap_comp_of_lt,
+        MPSTensor.WordGrowth.leading_head}
+    \leanok
+    \uses{def:growth_observation,def:growth_heads}
+    At a deterministic position $h$ let $a(i)$ be the next letter
+    at head $i$ and $f(i)$ the successor head. Write $P_i$ for the
+    corresponding observation. Then
+    \begin{align*}
+        P_i A_b &= 0 && (b<a(i)),\\
+        \operatorname{im}(P_i A^{f^h(i)}) &= \operatorname{im}P_i,&
+        P_i A^j &=0 \qquad(j<f^h(i),\ |j|=h).
+    \end{align*}
+    On every cycle, $\ker P_{f(i)}=\ker(P_i A_{a(i)})$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_heads,lem:growth_transport}
+    The vanishing for a single letter follows by applying the earlier
+    word argument in Lemma~\ref{lem:growth_heads} to $ib$.
+    Follow the transitions for $n$ steps. The word of chosen letters
+    preserves the observed image by induction, since $P_i A_{a(i)}$
+    factors through $P_{f(i)}$. The same factorization kills any earlier
+    word, by considering the first differing letter. After $h$ steps
+    all the original letters have been dropped. Along a cycle ranks are
+    constant, so the kernel inclusions are equalities.
+\end{proof}
+
+\begin{lemma}[Triangular witnesses]
+    \label{lem:growth_triangular}
+    \lean{MPSTensor.WordGrowth.sum_rank_add_le_of_triangular}
+    \leanok
+    Let $P_i\colon V\to W_i$ and $M_i\colon V\to V$ be indexed by a
+    finite ordered set. If $\operatorname{im}(P_iM_i)=\operatorname{im}P_i$,
+    $P_iM_j=0$ for $j<i$ and $K\subseteq\bigcap_i\ker P_i$, then
+    \begin{align*}
+        \dim K+\sum_i\operatorname{rank}P_i &\le D .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    More generally replace $D$ by the dimension of any subspace $T$
+    containing $K$ and all the images of the $M_i$. For the last index
+    $i$, the intersection $T\cap\ker P_i$ has codimension
+    $\operatorname{rank}P_i$ in $T$ and contains $K$ and the images
+    of all earlier witnesses. Apply induction.
+\end{proof}
+
+\begin{definition}[Redundancy on a subspace]
+    \label{def:growth_redundant}
+    \lean{MPSTensor.WordGrowth.Redundant}
+    \leanok
+    An ordered spanning family $(A_a)$ is redundant on $K\subseteq V$
+    if $A_a K\subseteq\sum_{b<a}\operatorname{im}A_b$ for each $a$.
+\end{definition}
+
+\begin{lemma}[Rank on cycles]
+    \label{lem:growth_cycle_rank}
+    \lean{MPSTensor.WordGrowth.Redundant.cycle_rank, MPSTensor.WordGrowth.full_of_cycle_rank}
+    \leanok
+    \uses{def:growth_redundant,def:growth_heads,def:growth_observation}
+    Under redundancy the ranks of the observations on the cycles of
+    $f$ sum to at most $D-\dim K$. More generally, in the setting of
+    Lemma~\ref{lem:growth_saturation} with $p$ observations of total
+    rank $R$, if the sum of ranks on cycles is at most $r$, then all
+    observations are full by $(D-2)r+2R-p$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_leading,lem:growth_triangular,lem:growth_saturation}
+    By redundancy, $P_iA_{a(i)}K=0$. Hence the observations on the
+    cycles kill $K$. Relabel those observations by $j=f^h(i)$, a
+    permutation on cycles. The matrices $M_j=A^j$ now satisfy the
+    hypotheses of Lemma~\ref{lem:growth_triangular}, proving the rank
+    bound. If all states lie on cycles, $DR-p\le (D-2)r+2R-p$
+    suffices. Otherwise delete a state outside the image. The displayed
+    bound decreases by at least one since $R$ decreases by at least
+    one. Apply induction and propagate fullness back by one step.
+\end{proof}
+
+\begin{theorem}[Ordered kernel bound]
+    \label{thm:growth_redundant}
+    \lean{MPSTensor.WordGrowth.Redundant.pow_eq_top, MPSTensor.WordGrowth.full_of_defect,
+        MPSTensor.WordGrowth.full_of_kernel}
+    \leanok
+    \uses{def:growth_redundant}
+    If the spanning family is redundant on a subspace $K$ of
+    dimension $m$, then $S^n$ is full for
+    \begin{align*}
+        n &\ge D^2-1-(D-2)m .
+    \end{align*}
+    In particular one may take $K=\ker X$ if $X\in S$ and
+    $Y K\subseteq\operatorname{im}X$ for all $Y\in S$.
+    Another choice is any $K\subseteq\ker X$ with
+    $YK\subseteq\operatorname{im}X$ for a single invertible $Y\in S$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_heads,lem:growth_cycle_rank,thm:projected_wielandt}
+    At the first deterministic position use $R\le D$, $h<p$ and
+    $r=D-m$. Adjoining the heads contributes $h$ letters. This gives
+    $(D-2)(D-m)+2D-1$ in total. For the first application put $X$
+    before a basis. For the second put $X,Y$ first, so every later
+    image is already covered.
+\end{proof}
+
+\begin{lemma}[Maximum rank and the kernel]
+    \label{lem:growth_flanders}
+    \lean{MPSTensor.WordGrowth.exists_max_rank,
+        MPSTensor.WordGrowth.map_ker_le_range_of_max_rank}
+    \leanok
+    A member $X$ of maximum rank in $S$ exists. If $F$ is infinite
+    then $Y\ker X\subseteq\operatorname{im}X$ for all $Y\in S$.
+\end{lemma}
+\begin{proof}\leanok
+    Ranks are integers bounded by $D$. For the second assertion
+    (Flanders' lemma), suppose $z\in\ker X$ and
+    $Yz\notin U=\operatorname{im}X$. Take a projection $p\colon V\to U$
+    killing $Yz$ and a section $R\colon U\to V$ of $X$. Avoid the
+    finite spectrum of $pYR$ by choosing $t\in F$ outside it. Then
+    $p(tX-Y)R=tI-pYR$ is invertible. Consequently $p$ maps
+    $\operatorname{im}(tX-Y)$ onto $U$. By maximality of the rank of $X$
+    this restriction must be injective, yet it kills the nonzero
+    vector $(tX-Y)z=-Yz$.
+\end{proof}
+
+\begin{theorem}[Rank cap on the entire span]
+    \label{thm:growth_rank_cap}
+    \lean{MPSTensor.WordGrowth.full_of_rank_cap, MPSTensor.WordGrowth.full_of_no_units,
+        MPSTensor.WordGrowth.matrix_pow_eq_top_iff, MPSTensor.WordGrowth.matrix_full_of_rank_cap,
+        MPSTensor.WordGrowth.matrix_full_of_no_units, MPSTensor.indices_le_of_no_units,
+        MPSTensor.indices_le_of_rank_cap}
+    \leanok
+    \uses{def:wielandt_i_index,def:wielandt_q_index}
+    Over an infinite field, suppose all members of $S$ have rank at
+    most $R$. All powers from $(D-2)R+2D-1$ on are full. In particular,
+    for a normal complex tensor $A$ whose one-letter span is singular,
+    \begin{align*}
+        q(\E_A)&\le \iota(A)\le D(D-1)+1 .
+    \end{align*}
+    The cap is on arbitrary linear combinations of the letters.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_flanders,thm:growth_redundant,thm:q_index_le_i_index}
+    Let $X$ be of maximum rank. Its kernel has dimension at least
+    $D-R$. Apply Theorem~\ref{thm:growth_redundant}, transport the
+    power equality by the matrix algebra isomorphism and specialize
+    to $R=D-1$ in the singular case. Full span implies vector spreading.
+\end{proof}

@@ -136,4 +136,15 @@ theorem follows_drop (hN : 0 < N) (he : Submodule.span F (Set.range A) ^ N = ⊤
   rw [Submodule.ker_mkQ] at hx'
   exact mem_ker.mpr (mem_ker.mp (hk hx'))
 
+/-- Every letter earlier than the unique continuation is killed,
+even before taking the next column quotient. -/
+theorem headMap_comp_of_lt (hN : 0 < N) (he : Submodule.span F (Set.range A) ^ N = ⊤)
+    {w : List ι} {a b : ι} (ha : IsPersistentPrefix A (w ++ [a]))
+    (hs : Steady {t | IsPersistentPrefix A t} w.length (w.length + 1))
+    (hb : b < a) : (headMap A w).comp (A b) = 0 := by
+  have h := kill_earlier_snoc (u := w ++ [b]) hN he ha hs (by simp)
+    (List.append_left_lt (List.cons_lt_cons_iff.mpr (.inl hb)))
+  rw [postcomp_eval_append, show wordEval A [b] = A b by simp [wordEval]] at h
+  exact h
+
 end MPSTensor.WordGrowth

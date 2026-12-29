@@ -2968,11 +2968,16 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.Assembly
 public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 public import TNLean.MPS.Transfer.Primitivity.Growth.Channel
 public import TNLean.MPS.Transfer.Primitivity.Growth.Columns
+public import TNLean.MPS.Transfer.Primitivity.Growth.Cycle
 public import TNLean.MPS.Transfer.Primitivity.Growth.FiniteGrowth
 public import TNLean.MPS.Transfer.Primitivity.Growth.HeadAction
+public import TNLean.MPS.Transfer.Primitivity.Growth.Leading
+public import TNLean.MPS.Transfer.Primitivity.Growth.MaxRank
 public import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
 public import TNLean.MPS.Transfer.Primitivity.Growth.RowImage
+public import TNLean.MPS.Transfer.Primitivity.Growth.Singular
 public import TNLean.MPS.Transfer.Primitivity.Growth.StableRank
+public import TNLean.MPS.Transfer.Primitivity.Growth.Transient
 public import TNLean.MPS.Transfer.Primitivity.Growth.Transition
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 public import TNLean.MPS.Transfer.Primitivity.IndexGauge

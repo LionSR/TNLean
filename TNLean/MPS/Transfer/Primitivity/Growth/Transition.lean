@@ -51,15 +51,19 @@ theorem Follows.rank_le (h : Follows P X Q) :
   have := Q.finrank_range_add_finrank_ker
   omega
 
+/-- For a transition of equal ranks the kernels coincide. -/
+theorem Follows.ker_eq (h : Follows P X Q) (hr : finrank F (range P) = finrank F (range Q)) :
+    ker Q = ker (P.comp X) := by
+  apply Submodule.eq_of_le_of_finrank_le h.2
+  have hh := (P.comp X).finrank_range_add_finrank_ker
+  rw [h.1, hr] at hh
+  have := Q.finrank_range_add_finrank_ker
+  omega
+
 /-- At equal ranks the transition identifies all projected dimensions. -/
 theorem Follows.rowDim_eq (h : Follows P X Q) (hr : finrank F (range P) = finrank F (range Q))
     (S : Submodule F (End F V)) (n : ℕ) : rowDim S (P.comp X) n = rowDim S Q n := by
-  have hk : ker Q = ker (P.comp X) := by
-    apply Submodule.eq_of_le_of_finrank_le h.2
-    have hh := (P.comp X).finrank_range_add_finrank_ker
-    rw [h.1, hr] at hh
-    have := Q.finrank_range_add_finrank_ker
-    omega
+  have hk := h.ker_eq hr
   exact le_antisymm (rowDim_le_of_ker_le hk.le S n) (rowDim_le_of_ker_le hk.ge S n)
 
 /-- Once the successor observation is full, the predecessor is full one step later. -/

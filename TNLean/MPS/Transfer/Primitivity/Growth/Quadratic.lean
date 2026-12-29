@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.Transfer.Primitivity.Growth.Assembly
 public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 import Mathlib.GroupTheory.GroupAction.Ring
@@ -73,19 +73,26 @@ theorem pow_eq_top (S : Submodule F (End F V)) {N k : ℕ} (hd : 2 ≤ finrank F
       b.span_eq, Submodule.map_top, Submodule.range_subtype]
   simpa only [hS] using span_pow_eq_top A hd hN (by rwa [hS]) hk
 
+/-- Transport exact fullness between matrices and endomorphisms. -/
+theorem matrix_pow_eq_top_iff {I : Type*} [Fintype I] [DecidableEq I]
+    (S : Submodule F (Matrix I I F)) (n : ℕ) :
+    S ^ n = ⊤ ↔ (S.map (Matrix.toLinAlgEquiv' (R := F) (n := I)).toLinearMap) ^ n = ⊤ := by
+  let e : Matrix I I F ≃ₐ[F] End F (I → F) := Matrix.toLinAlgEquiv'
+  have ht : (⊤ : Submodule F (Matrix I I F)).map e.toLinearMap = ⊤ := by
+    rw [Submodule.map_top, LinearEquiv.range]
+  have hm : (S ^ n).map e.toLinearMap = (S.map e.toLinearMap) ^ n :=
+    Submodule.map_pow S e.toAlgHom n
+  change _ ↔ (S.map e.toLinearMap) ^ n = ⊤
+  rw [← hm, ← ht]
+  exact (Submodule.map_injective_of_injective (f := e.toLinearMap) e.injective).eq_iff.symm
+
 /-- The exact-length spanning bound for matrix spaces, independent of the basis. -/
 theorem matrix_pow_eq_top {I : Type*} [Fintype I] [DecidableEq I]
     (S : Submodule F (Matrix I I F)) {N k : ℕ} (hd : 2 ≤ Fintype.card I)
     (hN : 0 < N) (he : S ^ N = ⊤) (hk : Fintype.card I ^ 2 - 1 ≤ k) :
     S ^ k = ⊤ := by
-  let e : Matrix I I F ≃ₐ[F] End F (I → F) := Matrix.toLinAlgEquiv'
-  have ht : (⊤ : Submodule F (Matrix I I F)).map e.toLinearMap = ⊤ := by
-    rw [Submodule.map_top, LinearEquiv.range]
-  have hm (n : ℕ) : (S ^ n).map e.toLinearMap = (S.map e.toLinearMap) ^ n :=
-    Submodule.map_pow S e.toAlgHom n
-  apply Submodule.map_injective_of_injective (f := e.toLinearMap) e.injective
-  rw [hm, ht]
-  apply pow_eq_top _ (N := N) (by simpa using hd) hN (by rw [← hm, he, ht])
+  rw [matrix_pow_eq_top_iff] at he ⊢
+  apply pow_eq_top _ (by simpa using hd) hN he
   simpa using hk
 
 end MPSTensor.WordGrowth
