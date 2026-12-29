@@ -57,7 +57,7 @@ private lemma part_apply (i : Fin d) (f : Box d n → ℝ) (x : Box d n) :
 /-- Positive Dirichlet Laplacian, with a zero neighbour for each missing bond. -/
 def laplace : (Box d n → ℝ) →ₗ[ℝ] (Box d n → ℝ) := ∑ i, part i
 
-private lemma laplace_apply (f : Box d n → ℝ) (x : Box d n) :
+theorem laplace_apply (f : Box d n → ℝ) (x : Box d n) :
     laplace f x = ∑ i, part i f x := by
   simp [laplace, LinearMap.sum_apply]
 
@@ -138,7 +138,7 @@ def rigidity (d n : ℕ) [NeZero d] [NeZero n] : ℝ := ∑ x, torsion d n x
 @[simp] theorem laplace_torsion : laplace (torsion d n) = 1 :=
   (exists_unique_torsion d n).exists.choose_spec
 
-private lemma sum_part (x : Box d n) : ∑ i, part i (torsion d n) x = 1 := by
+theorem sum_part (x : Box d n) : ∑ i, part i (torsion d n) x = 1 := by
   rw [← laplace_apply, laplace_torsion]
   rfl
 

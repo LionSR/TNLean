@@ -233,7 +233,44 @@ $$
  \longrightarrow\frac1{2D\tau_D}.
 $$
 
-**Upper bound.** Take a smooth function $f$ on the closed unit cube,
+**A discrete upper bound with $D+1$ squares.** This gives a particularly
+short matching construction for the wider class. Set $m=\ell-1\ge1$.
+Extend the torsion function $u$ on $\{1,\ldots,m\}^D$ by zero to the
+lattice. Its autocorrelation $R(z)=\sum_x u(x)u(x+z)$ is invariant under
+sign changes and coordinate permutations. Put $U=R(0)$, $V=R(e_i)$,
+$W=R(e_i+e_j)$ with $i\ne j$. Then
+$$
+ \max_{z\ne0}R(z)=V,\quad U-V=\frac{T_m}{2D},\qquad
+ 0\le E:=\frac{U-2V+W}4=\frac{\langle L_i u,L_j u\rangle}{16}
+ \le \frac{m^D}{16D^2}.
+$$
+Indeed, the nonnegative directional Laplacians imply unimodality along
+each coordinate. Pairing reflected sites shows $R$ decreases outwards
+on every coordinate line. Expand the differences for the two identities.
+The last inequality follows by summing
+$\sum_{i\ne j}z_i z_j=1-\sum_i z_i^2\le 1-1/D$ over sites and using
+symmetry. It is sharp at $m=1$.
+
+For the bond entering $x$ in direction $i$ use
+$$
+ w_i^0(x)=\tfrac12(u(x)+u(x-e_i)),\qquad
+ w_i^j(x)=\tfrac12\mathbf1_{i=j}(u(x)-u(x-e_i)),\quad 1\le j\le D .
+$$
+Only the first component has nonzero sum, namely $T_m$.
+For two parallel bonds the summed overlap is exactly $R$ of the
+displacement. For perpendicular ones it is the average of $R$ on the
+four endpoint differences. This is $K_3=(U+2V+W)/4=V+E>0$ at a corner
+and at most $V$ on disjoint pairs. With $K_0=U$, $K_1=V$ one gets
+$$
+ \ell^2 t_\ell =
+ \frac{\ell^3(\ell+1)^{D-1}}{T_m^2}
+ \left(\frac{T_m}{2D}+E\right) \longrightarrow \frac1{2D\tau_D}.
+$$
+The proof uses no smooth approximation. The auxiliary squares work
+because the directions may be averaged independently at a corner but
+must use the same endpoint choice on two parallel bonds.
+
+**Upper bound with one positive array.** Take a smooth function $f$ on the closed unit cube,
 positive in the interior, zero on the boundary, invariant under reflections
 and permutations and nondecreasing up to the midpoint of each section.
 Write $S=\int f$, $E=\int|\partial_i f|^2$ (independent of $i$).
@@ -567,6 +604,11 @@ fixed-dimension lower limit are in
 [BoxSpectrum.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxSpectrum.lean).
 See `Sine.rigidity_le_cutoff`, `Sine.cutoff_le_rigidity`,
 `Sine.tendsto_rigidity` and `BoxWeights.eventually_lt_scaled`.
+[BoxAutocorrelation.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxAutocorrelation.lean)
+proves the displacement estimates used in the discrete upper bound.
+See `Lattice.corr_le_axis`, `Lattice.corr_loss`, `Lattice.excess_eq`
+and `Lattice.excess_le`. At this checkpoint the endpoint comparison is
+a mathematical argument tested by `endpoint_test` below.
 The interpretation as PDE torsion and high-dimensional limit use
 analysis outside Lean.
 

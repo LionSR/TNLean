@@ -369,3 +369,41 @@ Their construction is external to this formalization.
     reciprocal squares, and the cosine tends to one at each fixed cutoff.
     Substitute into Theorem~\ref{thm:peps_box_torsion}.
 \end{proof}
+
+\begin{lemma}[Autocorrelation of the discrete torsion function]%
+    \label{lem:peps_box_corr}
+    \lean{TNLean.PEPS.BoxWeights.Lattice.point, TNLean.PEPS.BoxWeights.Lattice.axis,
+        TNLean.PEPS.BoxWeights.Lattice.field, TNLean.PEPS.BoxWeights.Lattice.corr,
+        TNLean.PEPS.BoxWeights.Lattice.excess, TNLean.PEPS.BoxWeights.Lattice.field_mono,
+        TNLean.PEPS.BoxWeights.Lattice.corr_step, TNLean.PEPS.BoxWeights.Lattice.corr_le_axis,
+        TNLean.PEPS.BoxWeights.Lattice.corr_axis_eq, TNLean.PEPS.BoxWeights.Lattice.corr_diag,
+        TNLean.PEPS.BoxWeights.Lattice.rigidity_pos, TNLean.PEPS.BoxWeights.Lattice.corr_pos,
+        TNLean.PEPS.BoxWeights.Lattice.corr_loss, TNLean.PEPS.BoxWeights.Lattice.excess_eq,
+        TNLean.PEPS.BoxWeights.Lattice.excess_nonneg, TNLean.PEPS.BoxWeights.Lattice.excess_le}
+    \leanok
+    \uses{def:peps_box_torsion}
+    For $m\ge1$, extend the torsion function $u$ of the $m^D$ box by zero.
+    Let $R(v)=\sum_xu(x)u(x+v)$, $U=R(0)$, $V=R(e_i)$ and
+    $W=R(e_i+e_j)$ for $i\ne j$. The values are independent of the
+    chosen axes and signs. For $v\ne0$ we have $0\le R(v)\le V$, and
+    \[
+       U-V=\frac{T_m}{2D}>0,\qquad
+       0\le E=\frac{U-2V+W}{4}
+          =\frac1{16}\sum_x(L_i u)(x)(L_j u)(x)\le\frac{m^D}{16D^2}.
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts}
+    Uniqueness implies coordinate and reflection symmetry.
+    The directional Laplacians $z_i=L_i u$ are nonnegative, so along
+    each slice $u$ increases towards the middle. Pair sites related by
+    reflection in the midplane between two shifts of this slice.
+    In each pair the larger values of the unshifted slice and the
+    difference of the two shifted slices occur on the same side.
+    Hence $R$ decreases on moving outwards along any axis.
+    Summation by parts gives $2D(U-V)=\langle u,Lu\rangle=T_m$.
+    Expanding $\langle z_i,z_j\rangle$ gives $16E$, since the two axes
+    are distinct. Pointwise $\sum_i z_i=1$ implies
+    $\sum_{i\ne j}z_i z_j\le1-1/D$. Sum over all sites and use symmetry.
+\end{proof}

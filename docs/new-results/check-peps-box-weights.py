@@ -6,6 +6,9 @@ from itertools import product
 from math import cosh, sqrt, tanh
 import sys
 
+if __name__ != "__main__" or sys.argv[1:] != ["--exact"]:
+    import numpy as np
+
 
 def counts(d, n):
     """Count steps explicitly in segments toward a nearest zero face."""
@@ -85,6 +88,34 @@ def poisson(d, n):
         parts.append(-np.diff(padded, n=2, axis=i))
     assert np.min(parts) > -2e-8 and np.max(np.abs(sum(parts)-1)) < 2e-8
     return u
+
+
+def endpoint_test(d, m):
+    """All displacements for a sum of squares. The last axis can be any transverse one."""
+    from scipy.signal import correlate
+    u = poisson(d, m)
+    v = np.pad(u, 1)
+    shifted = np.roll(v, 1, axis=0)
+    difference = 2*v - shifted - np.roll(v, -1, axis=0)
+    excess = (difference * difference.swapaxes(0, 1)).sum()/16
+    assert -1e-8 < excess <= m**d/(16*d*d) + 1e-8
+    mean, aux = (v+shifted)/2, (v-shifted)/2
+    assert np.isclose(mean.sum(), u.sum()) and np.isclose(aux.sum(), 0, atol=1e-7)
+    same = correlate(mean, mean) + correlate(aux, aux)
+    corner = correlate(mean, mean.swapaxes(0, 1))
+    origin = (m+1,)*d
+    q = (u*u).sum()
+    loss = u.sum()/(2*d)
+    v1 = q-loss
+    assert np.isclose(same[origin], q)
+    same[origin] = 0
+    assert np.isclose(same.max(), v1, atol=1e-7)
+    for a, b in product(range(2), repeat=2):
+        index = (m+1+a, m+1-b)+origin[2:]
+        assert np.isclose(corner[index], v1+excess)
+        corner[index] = 0
+    assert corner.max() <= v1+1e-8*q
+    return (loss+excess)*(m+1)**3*(m+2)**(d-1)/u.sum()**2
 
 
 def torsion_bound(d, ell):
@@ -359,9 +390,12 @@ if __name__ == "__main__":
     finite()
     if sys.argv[1:] == ["--exact"]:
         sys.exit(0)
-    import numpy as np
-
     check_signed()
     check_mass()
     table()
     torsion_table()
+    for d, sizes in [(2, (1, 2, 3, 16, 100)), (3, (1, 3, 8, 16)), (4, (1, 2, 5, 8))]:
+        for m in sizes:
+            upper = endpoint_test(d, m)
+            assert upper >= torsion_bound(d, m+1)
+        print(f"Endpoint test, d={d}, m={m}, scaled threshold {upper:.7f}")
