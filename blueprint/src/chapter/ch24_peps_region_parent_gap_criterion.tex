@@ -389,3 +389,50 @@ The projector expansion is that of
     Interior layers have width $w$ and two consecutive layers have total
     width at most $3w$, including when a short side gives only one strip.
 \end{proof}
+
+\begin{theorem}[A perimeter test with one width for all sizes]%
+    \label{thm:peps_perimeter_width}
+    \lean{TNLean.PEPS.Overlap.Boundary.Within,
+        TNLean.PEPS.Overlap.Boundary.Perimeter,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.seam,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.radius,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.level,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.card_level,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.Local,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.budget,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.Local.levels,
+        TNLean.PEPS.Overlap.Triplet.LocalPerimeter,
+        TNLean.PEPS.Overlap.Triplet.factorization_of_perimeter,
+        TNLean.PEPS.Overlap.StripCover.LocalPerimeters,
+        TNLean.PEPS.Overlap.StripCover.factorizations_of_perimeters,
+        TNLean.PEPS.Overlap.Square.exists_width}
+    \leanok
+    \uses{cor:peps_strip_gap}
+    Fix a range $r\ge1$, an incident strength $J\ge0$ and $0<\varepsilon<1/2$.
+    There is an integer $w\ge1$ such that the following suffices on any
+    open square lattice with nonzero PEPS, using the width-$w$ cover above.
+
+    For each common layer place the virtual boundary bonds in distinct slots
+    on a circle. Allow unused slots. The two attachments must be intervals
+    with at least $w$ slots on each intervening arc. Assume the boundary
+    dimensions are positive and $M^*M=e^{2H}$ for a Hermitian interaction
+    Hamiltonian on these bonds. Each interaction support has cyclic diameter
+    at most $r$, and the sum of incident term norms at any bond is at most $J$.
+
+    Then the canonical patch parent has a unique ground state up to scale
+    and gap at least $(1-2\varepsilon)^2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_boundary_levels,cor:peps_strip_gap}
+    Measure distance to a seam between slots by counting the intervening
+    slots, so both adjacent slots have distance zero. Take the minimum for
+    the two seams of an attachment and divide by $r$, rounding down.
+    There are at most two slots per distance and seam, hence at most $4r$
+    per level. A crossing term lies in level zero. Levels on any term
+    differ by at most one. For $w\ge2(N+1)r$ the two neighborhoods through
+    level $N$ are disjoint and avoid the opposite attachment.
+    Apply Theorem~\ref{thm:peps_boundary_levels} with range one, level
+    strength $4rJ$ and $\theta=1/2$. Choose $N$ so the resulting error
+    is at most $\varepsilon$, then apply Corollary~\ref{cor:peps_strip_gap}.
+\end{proof}

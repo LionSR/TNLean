@@ -188,6 +188,19 @@ in $N$ by choosing $\theta$. The prefactor can be very large. This result
 requires the indicated locality of the logarithm of a Gram matrix.
 A short physical correlation length alone does not establish that input.
 
+**Ordinary per-site version.** Place the boundary bonds in distinct slots
+on a circle. The attachments are intervals separated on both sides by
+at least $w$ slots. Empty slots allow for missing exterior bonds.
+For a rectangular overlap the two long sides are the attachments, and
+the other two sides supply the buffers. Assume cyclic diameter at most
+$r$ for every term, with $r\ge1$, and incident norm sum at most $j$ per
+bond. Distance from a seam starts at zero on both adjacent slots. Take
+the distance from the nearer seam of an attachment, divide by $r$ and
+round down. A level contains at most $4r$ slots. Crossing terms lie at
+level zero. Each term spans at most one step. Thus use **range one and
+$J=4rj$** in the displayed estimate above, provided $w\ge 2(N+1)r$.
+The exponent $2(1+1)J$ in $F(1)$ then scales linearly with the range.
+
 ## 4. Fixed-width strips
 
 Layer the vertices so that no internal edge skips a layer. Take a strip
@@ -236,7 +249,12 @@ into the last layer. A short side gives one strip. Tested overlaps have
 width exactly $w$ and every patch fits inside a $3w$ by $3w$ box.
 The tests still include long thin overlaps. Passing just the bounded-size
 ones would leave a gap in the argument. The first and second sets of tests
-can use different constants.
+can use different constants. With the per-site condition, given any
+$0<\varepsilon<1/2$ take $\theta=1/2$ and $N\ge1$ with
+$8JK^5 F(1/2)2^{-N}\le\varepsilon$. Then $w=2(N+1)r$ suffices for
+every box satisfying that condition on the tested boundaries. The
+canonical patch gap is at least $(1-2\varepsilon)^2$. Increasing the
+patch size here changes the Hamiltonian.
 
 ## Lean and finite checks
 
@@ -250,6 +268,7 @@ last column are under `TNLean.PEPS.Overlap`.
 | Physical projectors | [RegionOverlap](../../TNLean/PEPS/ParentHamiltonian/Gap/RegionOverlap.lean) | `Triplet.defect`, `Triplet.martingale`, `regional_gap` |
 | Relative products | [BoundaryGram](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryGram.lean) | `Boundary.relative_product_of_cuts`, `Boundary.factorization` |
 | Finite-range estimates | [BoundaryLocality](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryLocality.lean) | `Boundary.factorization_of_levels`, `Triplet.factorization_of_local_boundary` |
+| Perimeter and uniform width | [BoundaryPerimeter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPerimeter.lean) | `Boundary.Perimeter.Local.levels`, `Triplet.factorization_of_perimeter`, `Square.exists_width` |
 | Gap and geometry | [StripGap](../../TNLean/PEPS/ParentHamiltonian/Gap/StripGap.lean) | `StripCover.comparison`, `StripCover.open_patch_gap`, `StripCover.open_bulk_gap`, `StripCover.patch_gap`, `StripCover.bulk_gap`, `Square.gap` |
 
 Run [the NumPy checks](check-peps-one-boundary.py) with
