@@ -75,6 +75,44 @@ def identity_probe():
     assert defect(ends, perturbed, ends) > 1e-3
     print(f"singular probe  rank={np.linalg.matrix_rank(g)}  defect={delta:.3g}")
 
+def sharp_probe():
+    """Absolute recovery error and amplification by nonidentity attachments."""
+    t = 0.6
+    for d in (2, 4, 6, 8):
+        phi = np.eye(d).flatten() / np.sqrt(d)
+        p = np.outer(phi, phi)
+        m = np.eye(d*d) + (np.sqrt(1+t)-1) * p
+        g = m.T @ m
+        le, e, er = marginals(g, (d, 1, d))
+        recovered = np.kron(le, er) / e[0, 0]
+        middle = m.reshape(d*d, d, 1, d)
+        ends = np.eye(d)[None, :, :]
+        delta = defect(ends, middle, ends)
+        assert abs(delta - t/(d*d+t)) < 1e-12
+        a, b = op(le)/d, op(er)/d
+        upper = (d*d-1) * np.sqrt(a*b) * delta
+        assert abs(op(g - recovered) - upper) < 1e-11
+        x, z = np.split(np.eye(d), 2)
+        angle = defect(x[:, None, :], middle, z[:, :, None])
+        assert abs(angle - t/(2+t)) < 1e-11
+        print(f"d={d}  probe={delta:.6f}  absolute error={upper:.6f}  "
+              f"other attachments={angle:.6f}")
+
+def ill_conditioned_probe():
+    """Even qubit probes have no uniform converse without conditioning."""
+    c = 9
+    i = np.eye(2)[None, :, :]
+    for u in (0.1, 0.01, 0.001, 0.0001):
+        weights = [1, u, u, c*u*u]
+        middle = np.diag(np.sqrt(weights)).reshape(4, 2, 1, 2)
+        probe = defect(i, middle, i)
+        target = (c-1)*u/((1+u)*(1+c*u))
+        assert abs(probe - target) < 1e-12
+        side = np.diag([np.sqrt(np.sqrt(c)*u), 1])[None, :, :]
+        other = defect(side, middle, side)
+        assert abs(other - 0.5) < 1e-11
+        print(f"u={u:.4g}  probe={probe:.6f}  rescaled probe={other:.6f}")
+
 def sharp_and_singular():
     # Three vertices with a common physical dimension 4 and bond dimension 2.
     ends = np.eye(4)[:, :2][None, :, :]
@@ -216,6 +254,8 @@ def witness(n, omega, alpha):
 
 if __name__ == "__main__":
     identity_probe()
+    sharp_probe()
+    ill_conditioned_probe()
     sharp_and_singular()
     gen = np.random.default_rng(831)
     for length in (1, 2):

@@ -114,13 +114,15 @@ def both (A : a → α → L → ℂ) (C : c → R → γ → ℂ) :
   Submodule.span ℂ (Set.range fun t : a × c × (E → ℂ) ↦
     fun p l e r q ↦ A t.1 p l * (t.2.2 e * C t.2.1 r q))
 
-private lemma both_le_left (A : a → α → L → ℂ) (C : c → R → γ → ℂ) :
+/-- Imposing both tensors includes the left constraint. -/
+lemma both_le_left (A : a → α → L → ℂ) (C : c → R → γ → ℂ) :
     both (E := E) A C ≤ left A := by
   apply Submodule.span_le.mpr
   rintro _ ⟨⟨i, j, f⟩, rfl⟩
   exact Submodule.subset_span ⟨(i, fun e r q ↦ f e * C j r q), rfl⟩
 
-private lemma both_le_right (A : a → α → L → ℂ) (C : c → R → γ → ℂ) :
+/-- Imposing both tensors includes the right constraint. -/
+lemma both_le_right (A : a → α → L → ℂ) (C : c → R → γ → ℂ) :
     both (E := E) A C ≤ right C := by
   apply Submodule.span_le.mpr
   rintro _ ⟨⟨i, j, f⟩, rfl⟩

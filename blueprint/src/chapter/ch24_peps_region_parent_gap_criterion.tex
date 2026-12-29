@@ -128,7 +128,8 @@ The projector expansion is that of
     \lean{TNLean.PEPS.Overlap.Triplet, TNLean.PEPS.Overlap.Triplet.ofPair,
         TNLean.PEPS.Overlap.Triplet.Separates, TNLean.PEPS.Overlap.Triplet.middleBoundary,
         TNLean.PEPS.Overlap.Triplet.middleTensor, TNLean.PEPS.Overlap.block,
-        TNLean.PEPS.Overlap.onLeft, TNLean.PEPS.Overlap.IsFactorization,
+        TNLean.PEPS.Overlap.onLeft, TNLean.PEPS.Overlap.both_le_left,
+        TNLean.PEPS.Overlap.both_le_right, TNLean.PEPS.Overlap.IsFactorization,
         TNLean.PEPS.Overlap.IsFactorization.of_injective,
         TNLean.PEPS.Overlap.Triplet.HasFactorization}
     \leanok
@@ -241,6 +242,54 @@ For nonzero $G$, normalize and restrict $E$ to that support to compare
 with the Belavkin--Staszewski Markov condition of
 \cite[Theorem~3.3]{Bluhm2026Belavkin}. This interpretation is separate from
 the formal projection proof.
+
+\begin{theorem}[Quantitative converse for the identity test]%
+    \label{thm:peps_identity_probe_stability}
+    \lean{TNLean.PEPS.Overlap.Probe.joint, TNLean.PEPS.Overlap.Probe.defect,
+        TNLean.PEPS.Overlap.Probe.mass, TNLean.PEPS.Overlap.Probe.IsRecovery,
+        TNLean.PEPS.Overlap.Probe.exists_recovery,
+        TNLean.PEPS.Overlap.Probe.IsRecovery.product_eq,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE.of_upper,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE.recovery,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE.factorization}
+    \leanok
+    \uses{def:peps_one_boundary,thm:peps_identity_probe}
+    In the notation of Theorem~\ref{thm:peps_identity_probe}, put
+    $\delta=\|P_UP_V-P_W\|$ and assume $d_L=\dim L,d_R=\dim R\ge 1$.
+    The normal equations $G_E S=G_{LE}$ have a solution, and all solutions
+    give the same product $S^*G_{ER}$. Suppose $G_{LE}\le d_R aI$ and
+    $G_{ER}\le d_L bI$ with $a,b\ge 0$. Then
+    \[
+       \|G-S^*G_{ER}\|\le
+         \delta\sqrt{(d_L^2-1)(d_R^2-1)ab}.
+    \]
+    One can take $a=b=\|G\|$. If $G\ge sI$ for $s>0$, dividing the upper
+    bound by $s$ gives an admissible relative factorization error.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_identity_probe}
+    The normal equations say exactly that $J(Sx)_p=P_W R_p x$, so existence
+    follows by the same lift and the recovered product is independent of
+    the lift. Set $D=P_U P_V-P_W$. Both $D$ and $D^*$ annihilate $W$.
+    For inputs $u,v$ write $x_q=u_{\cdot\cdot q}$ and $y_p=v_{p\cdot\cdot}$.
+    The difference of the Gram forms equals
+    \[
+      \sum_{p,q}\left\langle
+          D\big(R_p x_q-J(x_q)_p/d_L\big), C_q y_p-J(y_p)_q/d_R
+        \right\rangle .
+    \]
+    The sum over $p$ of the squared norms before $D$, for fixed $x=x_q$,
+    is at most
+    \[
+      d_R a\sum_{p,i}\|\delta_{ip}x-i\otimes x_p/d_L\|^2
+      =d_R a(d_L-1/d_L)\|x\|^2 .
+    \]
+    The second sum is bounded symmetrically. Sum over the remaining slices
+    and use Cauchy--Schwarz. For the last assertion bound the two input
+    norms by $s^{-1/2}$ times their image norms.
+\end{proof}
 
 \begin{corollary}[A regional gap from the common boundaries]%
     \label{cor:peps_one_boundary_gap}

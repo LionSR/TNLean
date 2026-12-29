@@ -155,6 +155,91 @@ the projection equivalence and the recovered marginal factor. The
 pseudoinverse reformulation and comparison with quantum information
 terminology are mathematical interpretations.
 
+### How stable is the converse?
+
+Let $\delta=\|P_UP_V-P_W\|$ for the identities. Put
+$d_L=\dim L\ge 1$, $d_R=\dim R\ge 1$. If the two normalized
+marginals satisfy $G_{LE}/d_R\le aI$ and $G_{ER}/d_L\le bI$, then
+
+$$
+ \boxed{\quad
+ \|G-G_{LE}G_E^+G_{ER}\|
+ \le \delta \sqrt{(d_L^2-1)(d_R^2-1)ab} . \quad} \tag{4}
+$$
+
+No lower bound is needed for (4). If $G\ge sI>0$, divide the
+right side by $s$ for a relative product error in (1). Whenever
+this is below one, it controls the defect for **every** attachment.
+One may take $a=b=\|G\|$. The smaller marginal bounds can help.
+
+The Lean statement uses a linear solution $S$ of $G_E S=G_{LE}$
+and the product $S^\dagger G_{ER}$. The equation has a solution
+by the orthogonal lift above. Any two solutions give the same
+product because their difference is invisible after contraction
+with $J$. In matrix notation one can use $S=G_E^+G_{LE}$.
+
+**Proof of (4).** Put $D=P_U P_V-P_W$. For inputs $u,v$, the difference
+of their Gram forms equals
+$$
+ \sum_{p,q}\langle D R_p u_q,C_q v_p\rangle,
+$$
+where $u_q$ and $v_p$ are slices as above. Since $D$ and $D^\dagger$
+annihilate $W$, one may replace $R_p x$ by $R_p x-Jx_p/d_L$ and
+$C_q y$ by $C_q y-Jy_q/d_R$. Summing the squared norms of the first
+replacement gives at most
+$$
+ d_R a\sum_{p,i}\|\delta_{ip}x-i\otimes x_p/d_L\|^2
+ = d_R a(d_L-1/d_L)\|x\|^2.
+$$
+The other side gives $d_L b(d_R-1/d_R)\|y\|^2$. Sum over the remaining
+slices and use Cauchy–Schwarz. Keeping the joint component would cost
+$d_L d_R$ in place of $\sqrt{(d_L^2-1)(d_R^2-1)}$.
+
+**Sharpness and relation to maximal correlation.** When $\dim E=1$
+and $G\ne 0$, $\delta$ equals the quantum maximal correlation of
+$G/\operatorname{tr}G$. To see it, write the row and column vectors as
+$M(X\otimes I)$ and $M(I\otimes Y)$, with the spectator coordinates
+as column indices. Their inner product is
+$\operatorname{tr}G(X^\dagger\otimes Y)$ and their squared norms are
+$\operatorname{tr}G_L XX^\dagger$ and $\operatorname{tr}G_R YY^\dagger$.
+The joint line is spanned by $M$. Orthogonality to it gives the two
+centering conditions of [Beigi, equations (2)–(3) and Theorem 1](https://arxiv.org/abs/1210.1689).
+Thus $\delta$ removes precisely the top, constant component. The
+identification with maximal correlation is used here only to interpret
+the formulas.
+
+Take $L=R=\mathbb C^d$, $\dim E=1$, and
+$G=I+t|\Phi\rangle\langle\Phi|$, where
+$\Phi=\sum_i |ii\rangle/\sqrt d$ and $t>0$. Here
+$a=b=1+t/d^2$ and the recovered product is $aI$.
+On centered matrices the $I$ part contributes zero and the rank-one
+part gives $(t/d)\operatorname{tr}(X^\dagger Y^{\mathsf T})$.
+Hence $\delta=t/(d^2+t)$ by Hilbert–Schmidt duality.
+Both sides of (4) equal $t(1-1/d^2)$ for $d\ge 2$.
+
+For even $d$, choose the left tensor to span the first $d/2$ basis
+vectors and the right tensor to span the other half, each with a
+one-dimensional physical index. The two normalized half-diagonals
+of $\Phi$ belong to the respective one-sided input spaces and their
+images are orthogonal to the joint image. Their squared norms after
+$M$ are $1+t/2$, with inner product $t/2$. The defect is therefore at
+least $t/(2+t)$. The scalar product $\frac{2(1+t)}{2+t}I$ in (1)
+gives the matching upper bound. Thus a quadratic dimension loss from
+the identity test to arbitrary attachments is unavoidable even with
+fixed conditioning. This example establishes the order of growth for
+the relative estimate, without claiming the best relative constant.
+
+**Conditioning cannot simply be dropped.** In fixed dimensions
+$d_L=d_R=2$, $\dim E=1$, let $G$ be diagonal with weights
+$(1,u,u,c u^2)$, $0<u<1$ and $c>1$. The normalized two-by-two
+weight matrix gives
+$\delta=(c-1)u/((1+u)(1+cu))\to 0$. Taking both attachments equal
+to $\operatorname{diag}(c^{1/4}\sqrt u,1)$ changes the effective
+weights to a multiple of $(1,1/\sqrt c,1/\sqrt c,1)$, hence the
+defect to $(\sqrt c-1)/(\sqrt c+1)$. These tensors are all injective.
+A small identity-probe error alone gives no uniform modulus for arbitrary
+attachments.
+
 ## 2. Sharpness and the danger of hidden legs
 
 These two examples are analytic checks. Take a path of three sites with
@@ -320,6 +405,7 @@ last column are under `TNLean.PEPS.Overlap`.
 | --- | --- | --- |
 | Correction and relative form | [BoundaryFactorization](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFactorization.lean) | `IsFactorization.of_injective`, `IsFactorization.overlap` |
 | Identity test and converse | [BoundaryProbe](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryProbe.lean) | `Probe.Exact.recovery`, `Probe.exact_iff_factorization`, `Probe.Exact.all_attachments` |
+| Quantitative converse | [BoundaryProbe](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryProbe.lean) | `Probe.exists_recovery`, `Probe.IsRecovery.product_eq`, `Probe.MarginalsLE.recovery`, `Probe.MarginalsLE.of_upper`, `Probe.MarginalsLE.factorization` |
 | Exact tensor contraction | [OpenRegionUnion](../../TNLean/PEPS/Tensor/Region/OpenRegionUnion.lean), [BoundaryContraction](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryContraction.lean) | `Triplet.fullBoundary_weight` |
 | Physical projectors | [RegionOverlap](../../TNLean/PEPS/ParentHamiltonian/Gap/RegionOverlap.lean) | `Triplet.defect`, `Triplet.martingale`, `regional_gap` |
 | Relative products | [BoundaryGram](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryGram.lean) | `Boundary.relative_product_of_cuts`, `Boundary.factorization` |
@@ -334,7 +420,8 @@ OPENBLAS_NUM_THREADS=1 python3 docs/new-results/check-peps-one-boundary.py
 ```
 
 They contract the physical images directly, test the identity probe with
-rank-deficient noncommuting marginals, check both examples in section
+rank-deficient noncommuting marginals, check the sharp bound (4),
+the amplification examples and both examples in section
 2, test the relative exponential identity for noncommuting four- and
 six-qubit cycles and diagonalize a path parent. The path calculation omits
 unused end-spin dimensions. The example calculations and numerical
