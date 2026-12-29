@@ -140,6 +140,43 @@ def strip(t, n=5):
     print(f"path={n}  t={t:.2f}  1-2t={1-2*t:.6f}  gap={eig[1]:.6f}")
 
 
+def long_tail(n, omega, alpha):
+    """An exponentially small mixing of one high mode into two low modes."""
+    # Bits are ordered L, E, R. On-site fields favor h=(1,0...,0).
+    dim = 2**n
+    h = dim//2
+    u, v = dim//2 - 2, dim - 1
+    w = np.zeros(dim)
+    w[u] = w[v] = 2**-0.5
+    high = np.eye(dim)[h]
+    s = np.exp(-alpha*n)
+    c = np.sqrt(1-s*s)
+    rotation = np.eye(dim) + (c-1)*(np.outer(high, high) + np.outer(w, w))
+    rotation += s*(np.outer(w, high) - np.outer(high, w))
+    energies = omega * np.array([n - 2*(i ^ h).bit_count() for i in range(dim)])
+    m = np.diag(np.exp(energies)) @ rotation.T
+    perturbation = (rotation * energies) @ rotation.T - np.diag(energies)
+    assert abs(op(perturbation) - 2*omega*(n-1)*s) < 2e-11
+    ends = np.eye(2)[None, :, :]
+    middle = m.reshape(dim, 2, 2**(n-2), 2)
+    # The two witnesses are exactly orthogonal to every column imposing both tensors.
+    x = np.einsum("pl,bl,q->pbq", np.eye(2), middle[:, :, -1, 0], np.eye(2)[1])
+    y = np.einsum("p,br,rq->pbq", np.eye(2)[0], middle[:, 1, -1, :], np.eye(2))
+    assert np.linalg.norm(np.einsum("pbq,bpeq->e", x, middle)) < 1e-10
+    assert np.linalg.norm(np.einsum("pbq,bpeq->e", y, middle)) < 1e-10
+    measured = np.vdot(x, y)/(np.linalg.norm(x)*np.linalg.norm(y))
+    lower = witness(n, omega, alpha)
+    assert abs(measured - lower) < 1e-10
+    angle = defect(ends, middle, ends)
+    assert angle >= lower - 2e-9
+    print(f"tail={n}  norm={op(perturbation):.6g}  witness={lower:.7f}  angle={angle:.7f}")
+
+
+def witness(n, omega, alpha):
+    amplification = np.exp((4*omega-2*alpha)*n-4*omega) - np.exp(-2*alpha*n)
+    return amplification/(amplification + 2*(1+np.exp(4*omega)))
+
+
 if __name__ == "__main__":
     sharp_and_singular()
     gen = np.random.default_rng(831)
@@ -147,3 +184,5 @@ if __name__ == "__main__":
         ring(length, gen)
     for coupling in (0.0, 0.1, 0.35, 0.49):
         strip(coupling)
+    for size in (4, 6, 8):
+        long_tail(size, 0.8, 0.75)

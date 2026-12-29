@@ -187,6 +187,10 @@ below one. At fixed $r,J$ one gets decay faster than any fixed exponential
 in $N$ by choosing $\theta$. The prefactor can be very large. This result
 requires the indicated locality of the logarithm of a Gram matrix.
 A short physical correlation length alone does not establish that input.
+For interactions with tails, [How fast must the boundary interaction
+decay?](peps-boundary-decay.md) gives a weighted support estimate and
+a family with exponentially small long interactions but defect tending
+to one.
 
 **Ordinary per-site version.** Place the boundary bonds in distinct slots
 on a circle. The attachments are intervals separated on both sides by

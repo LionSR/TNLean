@@ -448,43 +448,89 @@ The projector expansion is that of
         TNLean.PEPS.Overlap.Boundary.Expansion.norm_conjugation_sub_le}
     \leanok
     Let $H=\sum_{i\in s} h_i$ be an interaction on a finite boundary with
-    supports $S_i$. Consider an admissible family of site sets. For each
-    admissible $D$ and each $i\in s$ meeting $D$, let $D_i$ be an admissible
-    set containing $D\cup S_i$. Suppose $a,\mu\ge0$ and
+    supports $S_i$. Choose an upward-closed family of admissible site sets
+    and an increasing integer size $m(D)$, e.g.\ the length of a shortest
+    enclosing interval. For each admissible $D$ put $D_i=D\cup S_i$.
+    Suppose $a,\mu\ge0$ and
     \[
        \sum_{i\in s:\,S_i\cap D\ne\varnothing}
-       \|h_i\| \exp\big((\mu+2a)(|D_i|-|D|)\big)\le a|D|+b .
+       \|h_i\| \exp\big((\mu+2a)(m(D_i)-m(D))\big)\le am(D)+b .
     \]
     For $A$ supported on $D$, $|z|\le1$, $0\le t\le1$, write
     $F_s(A,t)=e^{tzH}Ae^{-tzH}$. Then
     \[
-      \|F_s(A,t)\|\le e^{(\mu+2a)|D|+2b}\|A\|.
+      \|F_s(A,t)\|\le e^{(\mu+2a)m(D)+2b}\|A\|.
     \]
     If $u\subseteq s$ and every admissible set containing the support
     of any omitted term has size at least $L$, then
     \[
-       \|F_s(A,t)-F_u(A,t)\|\le e^{(\mu+2a)|D|+2b-\mu L}\|A\|.
+       \|F_s(A,t)-F_u(A,t)\|\le e^{(\mu+2a)m(D)+2b-\mu L}\|A\|.
     \]
 \end{lemma}
 
 \begin{proof}\leanok
     Use two functions, the difference $F_s-F_u$ and $F_s$ alone.
-    Require $|D|\ge L$ in the second case. The derivative is a sum of the
+    Require $m(D)\ge L$ in the second case. The derivative is a sum of the
     same functions on $[zh_i,A]$, switching from the first to the second
-    whenever $i\notin u$. The switch is valid because then $|D_i|\ge L$.
+    whenever $i\notin u$. The switch is valid because then $m(D_i)\ge L$.
     Disjoint terms give zero.
 
-    Write $W_D(t)=e^{\mu(|D|-L)+2t(a|D|+b)}$, $J=\sum_{i\in s}\|h_i\|$ and
+    Write $W_D(t)=e^{\mu(m(D)-L)+2t(am(D)+b)}$, $J=\sum_{i\in s}\|h_i\|$ and
     $R_k(t)=2^{1-k}e^{4tJ}$. Inductively bound both norms by
     $(W_D(t)+R_k(t))\|A\|$. The case $k=0$ follows immediately from
     $\|e^X\|\le e^{\|X\|}$. Since
-    $W_{D_i}(t)/W_D(t)\le e^{(\mu+2a)(|D_i|-|D|)}$, the derivative norm
+    $W_{D_i}(t)/W_D(t)\le e^{(\mu+2a)(m(D_i)-m(D))}$, the derivative norm
     is at most
     \[
-        \big(2(a|D|+b)W_D(t)+2J R_k(t)\big)\|A\|
+        \big(2(am(D)+b)W_D(t)+2J R_k(t)\big)\|A\|
           =(W_D'(t)+R_{k+1}'(t))\|A\| .
     \]
     The initial inequality holds for every $k$. The mean value inequality
     proves the next bound. Let $k$ tend to infinity, then bound $W_D(t)$
     by $W_D(1)$. Take $L=0$ for the first assertion.
+\end{proof}
+
+\begin{theorem}[Relative factorization for weighted interactions]%
+    \label{thm:peps_boundary_expansion}
+    \lean{TNLean.PEPS.Overlap.Boundary.Expansion.restrict,
+        TNLean.PEPS.Overlap.Boundary.Expansion.Perturbation,
+        TNLean.PEPS.Overlap.Boundary.Expansion.Perturbation.cut,
+        TNLean.PEPS.Overlap.Boundary.crossingTerms,
+        TNLean.PEPS.Overlap.Boundary.CutExpansion,
+        TNLean.PEPS.Overlap.Boundary.decayConstant,
+        TNLean.PEPS.Overlap.Boundary.factorization_of_expansions,
+        TNLean.PEPS.Overlap.Triplet.factorization_of_expansions}
+    \leanok
+    \uses{def:peps_one_boundary,lem:peps_expansion}
+    Suppose $M^*M=e^{2H}$ on the middle virtual boundary with positive
+    bond dimensions and Hermitian $H=\sum_i h_i$. At each attachment
+    choose an expansion as in Lemma~\ref{lem:peps_expansion}. Require each
+    term crossing that cut to have admissible support and assume
+    \[
+       \sum_{i\text{ crossing}}e^{(\mu+2a)m(S_i)+2b}\|h_i\|\le K .
+    \]
+    For each cut all admissible sets of size less than $N$ are contained
+    in a neighborhood missing the opposite attachment. Suppose the two
+    neighborhoods are disjoint. Then Definition~\ref{def:peps_one_boundary}
+    holds with error $4K e^{4K}e^{-\mu N}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_expansion,lem:peps_boundary_cuts}
+    On either cut split the interaction into a generator $X$ of uncut
+    terms and a perturbation $P$ of crossing terms. The estimates also
+    apply with both signs reversed or with any terms omitted.
+    Let $Y,Q$ be their truncations to the cut neighborhood. By
+    Lemma~\ref{lem:peps_expansion} and summation, the functions
+    $A(t)=e^{tX}Pe^{-tX}$ and $B(t)=e^{tY}Qe^{-tY}$ have norms at most
+    $K$ and differ by at most $\delta=K e^{-\mu N}$ on $[0,1]$.
+    Indeed, the omitted perturbation terms already start at size at least $N$.
+
+    The relative exponential $U(t)=e^{tX}e^{-t(X+P)}$ satisfies
+    $U'=-A U$. Define $V$ analogously for $Y,Q$. Their norms and inverse
+    norms are at most $e^{Kt}$. Hence $\|(U-V)'\|\le K\|U-V\|+\delta e^{Kt}$.
+    Compare with $(\delta+\epsilon)t e^{Kt}$ and send $\epsilon$ to zero
+    to get $\|U(1)-V(1)\|\le\delta e^K$. Removing the opposite attachment
+    leaves both truncations unchanged. Apply Lemma~\ref{lem:peps_boundary_cuts}
+    with norm bound $e^K$ and error $\delta e^K$.
 \end{proof}
