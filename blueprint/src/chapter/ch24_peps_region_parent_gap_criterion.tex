@@ -670,6 +670,100 @@ the formal projection proof.
     through $n$ copies of $P$ to obtain the stated operator norm bound.
 \end{proof}
 
+\begin{definition}[Effective row presentation]%
+    \label{def:peps_robust_presentation}
+    \lean{TNLean.PEPS.Overlap.Robust.Reduction,TNLean.PEPS.Overlap.Robust.keep,
+        TNLean.PEPS.Overlap.Robust.readRow,TNLean.PEPS.Overlap.Robust.canonical,
+        TNLean.PEPS.Overlap.Robust.Reduction.Normalized,
+        TNLean.PEPS.Overlap.Robust.canonical_normalized,
+        TNLean.PEPS.Overlap.Robust.Reduction.project,
+        TNLean.PEPS.Overlap.Robust.Reduction.project_onto,
+        TNLean.PEPS.Overlap.Robust.Reduction.project_image,
+        TNLean.PEPS.Overlap.Robust.Reduction.energy_eq,
+        TNLean.PEPS.Overlap.Robust.energy,TNLean.PEPS.Overlap.Robust.Residual}
+    \leanok
+    \uses{def:peps_robust_pencil}
+    Write $M=m(I_L\otimes\pi)$ with $\pi:E\otimes R\twoheadrightarrow V$.
+    A normalized presentation satisfies
+    $\|v\|^2=\sum_i\|m(e_i\otimes v)\|^2$. It always exists by taking
+    $\pi(w)=(M(e_i\otimes w))_i$ with codomain its range, and
+    $m(\sum_i e_i\otimes v_i)=\sum_i(v_i)_i$.
+    Use $C$ from Definition~\ref{def:peps_robust_pencil} and set
+    $B=\{b:(I_L\otimes b)\ker m\subseteq\ker m\}$.
+\end{definition}
+
+\begin{lemma}[Exact compression of the correction problem]%
+    \label{lem:peps_robust_compression}
+    \lean{TNLean.PEPS.Overlap.Robust.adapted_section,
+        TNLean.PEPS.Overlap.Robust.Reduction.correction_iff,
+        TNLean.PEPS.Overlap.Robust.Reduction.bounded_of_correction}
+    \leanok
+    \uses{def:peps_robust_presentation,thm:peps_optimal_angle}
+    For a fixed right tensor the correction test is equivalent to the
+    existence of a projection $D$ on $V\otimes F$ with kernel $Y$ and
+    \[
+       (1-\varepsilon^2)\|(m\otimes I_F)(I_L\otimes D)x\|^2
+       \le \|(m\otimes I_F)x\|^2 \qquad\text{for all }x.
+    \]
+    In a normalized presentation and for $0\le\varepsilon<1$ this implies
+    $D$ has entries in $B$ and $\|D\|\le(1-\varepsilon^2)^{-1/2}$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Write $p=\pi\otimes I_F$, $Y_0=E\otimes Z$. Choose a section $s$ of
+    $p$ taking $Y=pY_0$ into $Y_0$ by first lifting on $Y$ and extending.
+    A correction $T$ gives $D=p(I-T)s$. Conversely for any projection $J$
+    onto $Y_0$ take $T=J+s(I-D)p(I-J)$. This fixes $Y_0$ and
+    $p(I-T)=Dp$. The inequalities follow by substitution. The estimate
+    on $D$ follows by summing over $e_i$ and using normalization.
+    Testing $\ker m$ tensored with arbitrary spectator vectors gives
+    the block condition.
+\end{proof}
+
+\begin{theorem}[Robust gluing for arbitrary exteriors]%
+    \label{thm:peps_robust_gluing}
+    \lean{TNLean.PEPS.Overlap.Robust.Uniform,TNLean.PEPS.Overlap.Robust.Distortion,
+        TNLean.PEPS.Overlap.Robust.exists_distortion,
+        TNLean.PEPS.Overlap.Robust.Distortion.residual,
+        TNLean.PEPS.Overlap.Robust.Reduction.correction_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.uniform_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.rightSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.rightSize_eq,
+        TNLean.PEPS.Overlap.Robust.Reduction.Test,
+        TNLean.PEPS.Overlap.Robust.Reduction.average_of_test,
+        TNLean.PEPS.Overlap.Robust.Reduction.criterion,
+        TNLean.PEPS.Overlap.Robust.Reduction.test_iff,
+        TNLean.PEPS.Overlap.Robust.robust_iff}
+    \leanok
+    \uses{def:peps_robust_presentation,def:peps_robust_average}
+    For every finite middle tensor, the existence of a single
+    $\varepsilon<1$ bounding the physical defect for all pairs of
+    exteriors is equivalent to the averaging test for $C,B$ of a
+    normalized presentation. Existence can be tested with
+    $\dim F=\dim V+(\dim E)(\dim R)$, at most $(\dim R)(\dim F)$ right
+    external indices and the left sizes of Theorem~\ref{thm:peps_optimal_angle}.
+    This equivalence concerns existence of a bound.
+
+    For an average with squared row times column norm at most $t$, and
+    $d$ bounding the squared condition number of $m$ on its kernel
+    quotient, any $0\le\varepsilon<1$ with
+    $(1-\varepsilon^2)dt\le1$ suffices in every dimension.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_optimal_angle,lem:peps_robust_compression,thm:peps_robust_complement}
+    The restricted sizes suffice to obtain the corrections by
+    Theorem~\ref{thm:peps_optimal_angle}, hence bounded projections by
+    Lemma~\ref{lem:peps_robust_compression}, forcing an average by
+    Theorem~\ref{thm:peps_robust_complement}. Conversely apply that
+    theorem to obtain $D$ with $\|D\|^2\le t$. Its entries are in $B$,
+    so it preserves the amplified kernel. Replace each input column
+    by a least-norm representative, apply the norm bound on $D$ and
+    then the norm bound on $m$. This gives the displayed sufficient
+    condition. Apply the compression lemma and the fixed-right theorem
+    to return to the physical angle.
+\end{proof}
+
 \subsection{Classification for a separator with no exposed bonds}%
 \label{sec:peps_nest}
 
