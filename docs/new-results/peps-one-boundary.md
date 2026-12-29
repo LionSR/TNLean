@@ -104,6 +104,57 @@ inverse Gram operators. Grouping the virtual indices of the PEPS gives
 the stated physical images, with $W=\operatorname{ran}P_{XYZ}$ in the
 absence of a bypass.
 
+### At zero error the test is necessary for universal gluing
+
+Attach the identity on each of $L$ and $R$, with no other virtual legs
+on those attachments. Equivalently, put one unnormalized maximally
+entangled pair across each of the two cuts. Use $U,V,W$ for the
+resulting physical images. The following are equivalent.
+
+1. $P_U P_V=P_W$ for **these two identity attachments**.
+2. The relative factorization (3), including its support condition,
+   holds with $\varepsilon=0$.
+3. For **every pair** of outer tensors, the joint image is the
+   intersection and the two projections multiply to its projector.
+
+There is no injectivity requirement. Commutation alone could leave
+the joint image strictly smaller than the intersection. Likewise an
+identity for a *particular* nonidentity pair need not be universal.
+
+For the nontrivial implication, index the two physical spectator spaces
+by $i\in L,j\in R$ and put
+$$
+ (R_p x)_{ij}=\delta_{ip} M(x\otimes j),\quad
+ (C_q y)_{ij}=\delta_{jq} M(i\otimes y),\quad
+ (Jz)_{ij}=M(i\otimes z\otimes j)
+$$
+with $x,y,z$ on $LE,ER,E$ respectively. Thus $R_p x\in V$,
+$C_q y\in U$, and $\operatorname{ran}J=W$. Choose a linear lifting
+$J(Sx)_p=P_W R_p x$ by splitting the surjection onto $W$. Then
+$$
+ \langle R_p x,C_q y\rangle=\langle J(Sx)_p,C_q y\rangle.
+$$
+For full inputs $u,v$ set $x=u_{\cdot\cdot q}$, $y=v_{p\cdot\cdot}$.
+Sum over $p,q$ to get
+$G=S^\dagger G_{ER}$, with $G_{ER}=\operatorname{Tr}_L G$.
+This is (3) with the *actual* right marginal and $T=B$.
+The forward estimate gives the other nontrivial implication.
+
+**Relation to Markov states.** Taking the partial trace over $R$ gives
+$G_{LE}=S^\dagger G_E$, hence
+$$
+ G=G_{LE}G_E^+G_{ER}.
+$$
+Here $+$ denotes the inverse on the support. Indeed $G_{ER}$ is supported
+on $\operatorname{supp}G_E\otimes R$ by positivity. Conversely this product
+is already of the required form. For nonzero $G$ normalize and compress
+$E$ to its support. This is the known Belavkin–Staszewski Markov condition
+in [Bluhm, Capel, Costa Rico and Jenčová, Theorem 3.3](https://arxiv.org/abs/2501.09708).
+The two *unwhitened* marginals need not commute. The Lean proof covers
+the projection equivalence and the recovered marginal factor. The
+pseudoinverse reformulation and comparison with quantum information
+terminology are mathematical interpretations.
+
 ## 2. Sharpness and the danger of hidden legs
 
 These two examples are analytic checks. Take a path of three sites with
@@ -268,6 +319,7 @@ last column are under `TNLean.PEPS.Overlap`.
 | Argument | Module | Entry points |
 | --- | --- | --- |
 | Correction and relative form | [BoundaryFactorization](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFactorization.lean) | `IsFactorization.of_injective`, `IsFactorization.overlap` |
+| Identity test and converse | [BoundaryProbe](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryProbe.lean) | `Probe.Exact.recovery`, `Probe.exact_iff_factorization`, `Probe.Exact.all_attachments` |
 | Exact tensor contraction | [OpenRegionUnion](../../TNLean/PEPS/Tensor/Region/OpenRegionUnion.lean), [BoundaryContraction](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryContraction.lean) | `Triplet.fullBoundary_weight` |
 | Physical projectors | [RegionOverlap](../../TNLean/PEPS/ParentHamiltonian/Gap/RegionOverlap.lean) | `Triplet.defect`, `Triplet.martingale`, `regional_gap` |
 | Relative products | [BoundaryGram](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryGram.lean) | `Boundary.relative_product_of_cuts`, `Boundary.factorization` |
@@ -281,7 +333,8 @@ Run [the NumPy checks](check-peps-one-boundary.py) with
 OPENBLAS_NUM_THREADS=1 python3 docs/new-results/check-peps-one-boundary.py
 ```
 
-They contract the physical images directly, check both examples in section
+They contract the physical images directly, test the identity probe with
+rank-deficient noncommuting marginals, check both examples in section
 2, test the relative exponential identity for noncommuting four- and
 six-qubit cycles and diagonalize a path parent. The path calculation omits
 unused end-spin dimensions. The example calculations and numerical

@@ -193,6 +193,55 @@ The projector expansion is that of
     proving the estimate.
 \end{proof}
 
+\begin{theorem}[An exact test by identity attachments]%
+    \label{thm:peps_identity_probe}
+    \lean{TNLean.PEPS.Overlap.identityEnd, TNLean.PEPS.Overlap.Probe.pinLeft,
+        TNLean.PEPS.Overlap.Probe.pinRight, TNLean.PEPS.Overlap.Probe.marginal,
+        TNLean.PEPS.Overlap.Probe.U, TNLean.PEPS.Overlap.Probe.V,
+        TNLean.PEPS.Overlap.Probe.W, TNLean.PEPS.Overlap.Probe.Exact,
+        TNLean.PEPS.Overlap.Probe.Exact.recovery,
+        TNLean.PEPS.Overlap.Probe.exact_iff_factorization,
+        TNLean.PEPS.Overlap.Probe.Exact.all_attachments}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Attach the identity to $L$ and to $R$, with no other virtual legs on either
+    attachment. Let $U,V,W$ denote the images imposing the left identity, the
+    right identity, and both. Then $P_UP_V=P_W$ if and only if
+    Definition~\ref{def:peps_one_boundary} holds at zero error.
+    In this case $G=M^*M=S^*G_{ER}$ for some $S$ on $LE$, where
+    $G_{ER}=\operatorname{Tr}_L G$. For every pair of outer tensors the
+    corresponding three images satisfy $W'=U'\cap V'$ and $P_{U'}P_{V'}=P_{W'}$.
+    All these statements allow singular $G$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary}
+    For $x$ on $LE$, $y$ on $ER$ and $z$ on $E$, write
+    \[
+      (R_p x)_{ij}=\delta_{ip}M(x\otimes j),\qquad
+      (C_q y)_{ij}=\delta_{jq}M(i\otimes y),\qquad
+      (Jz)_{ij}=M(i\otimes z\otimes j),
+    \]
+    with $i,j$ denoting basis vectors. Then $R_p x\in V$, $C_qy\in U$ and
+    $\operatorname{ran}J=W$. Lift $P_W R_p$ linearly through $J$ to obtain
+    $J(Sx)_p=P_W R_p x$. If $P_UP_V=P_W$, then
+    $\langle R_p x,C_qy\rangle=\langle J(Sx)_p,C_qy\rangle$.
+    Insert the $q$-slice of a full input $u$ for $x$ and the $p$-slice of
+    $v$ for $y$. Summing over $p,q$ gives
+    $\langle Mu,Mv\rangle=\langle Su,G_{ER}v\rangle$.
+    Realize $G_{ER}$ as a Gram form by mapping the range of its rectangular
+    factor isometrically into the input space. This gives the required
+    factorization. Theorem~\ref{thm:peps_one_boundary} at zero error
+    gives the converse and the assertion for arbitrary attachments.
+\end{proof}
+
+Tracing out $R$ in this recovered product gives $G_{LE}=S^*G_E$, so
+$G=G_{LE}G_E^+G_{ER}$, where $+$ denotes the inverse on the support.
+For nonzero $G$, normalize and restrict $E$ to that support to compare
+with the Belavkin--Staszewski Markov condition of
+\cite[Theorem~3.3]{Bluhm2026Belavkin}. This interpretation is separate from
+the formal projection proof.
+
 \begin{corollary}[A regional gap from the common boundaries]%
     \label{cor:peps_one_boundary_gap}
     \lean{TNLean.PEPS.Overlap.ground_orthogonal_projection,

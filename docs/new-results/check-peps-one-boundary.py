@@ -38,6 +38,43 @@ def defect(left, middle, right):
     return op(u.conj().T @ v - (u.conj().T @ w) @ (w.conj().T @ v))
 
 
+def marginals(g, dims):
+    l, e, r = dims
+    t = g.reshape(l, e, r, l, e, r)
+    le = np.einsum("aibcjb->aicj", t).reshape(l*e, l*e)
+    er = np.einsum("aibajd->ibjd", t).reshape(e*r, e*r)
+    return le, np.einsum("aibajb->ij", t), er
+
+
+def identity_probe():
+    """A genuinely singular Gram matrix with a nonunitary mixing on E."""
+    rng = np.random.default_rng(135)
+    def rand(*size):
+        return rng.standard_normal(size) + 1j * rng.standard_normal(size)
+
+    left, right = rand(3, 4), rand(2, 4)
+    # L E1 E2 R with E1 and E2 mixed, plus a kernel on the exposed space.
+    f = rand(4, 5)
+    i = np.eye(2)
+    m = np.kron(left, right) @ np.kron(i, np.kron(f, i))
+    g = m.conj().T @ m
+    le, e, er = marginals(g, (2, 5, 2))
+    assert np.linalg.matrix_rank(g) == 6 and np.linalg.matrix_rank(e) == 4
+    recovered = np.kron(le @ np.kron(i, np.linalg.pinv(e)), i) @ np.kron(i, er)
+    assert op(g - recovered) < 1e-11 * op(g)
+    assert op(np.kron(le, i) @ np.kron(i, er) -
+              np.kron(i, er) @ np.kron(le, i)) > 1e-3 * op(g)**2
+    ends = i[None, :, :]
+    tensor = m.reshape(6, 2, 5, 2)
+    delta = defect(ends, tensor, ends)
+    assert delta < 1e-11
+    for a, c in ((1, 1), (2, 1), (1, 2), (2, 3)):
+        angle = defect(rand(a, 4, 2), tensor, rand(c, 2, 5))
+        assert angle < 1e-11
+    perturbed = tensor + 0.03 * rand(*tensor.shape)
+    assert defect(ends, perturbed, ends) > 1e-3
+    print(f"singular probe  rank={np.linalg.matrix_rank(g)}  defect={delta:.3g}")
+
 def sharp_and_singular():
     # Three vertices with a common physical dimension 4 and bond dimension 2.
     ends = np.eye(4)[:, :2][None, :, :]
@@ -178,6 +215,7 @@ def witness(n, omega, alpha):
 
 
 if __name__ == "__main__":
+    identity_probe()
     sharp_and_singular()
     gen = np.random.default_rng(831)
     for length in (1, 2):
