@@ -1227,6 +1227,39 @@ images see \cite[Proposition~2.3]{Davidson2006Nest}.
     Its dimension therefore drops strictly at each step.
 \end{proof}
 
+\subsection{Stacking separators with coupled exteriors}%
+\label{sec:peps_stacking}
+
+\begin{theorem}[A fixed triangular obstruction]%
+    \label{thm:peps_triangle}
+    \lean{TNLean.PEPS.Overlap.Robust.GluesAll,
+        TNLean.PEPS.Overlap.Robust.stack,TNLean.PEPS.Overlap.Robust.Triangle,
+        TNLean.PEPS.Overlap.Robust.triangle,TNLean.PEPS.Overlap.Robust.triangle_gluesAll,
+        TNLean.PEPS.Overlap.Robust.tagLeft,TNLean.PEPS.Overlap.Robust.tagRight,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_triangle,
+        TNLean.PEPS.Overlap.Robust.robust_of_stack_triangle}
+    \leanok
+    \uses{thm:peps_robust_witness,thm:peps_nest}
+    On two binary interfaces with no exposed bond, let $S$ retain
+    $00,01,10$ in distinct output coordinates and kill $11$.
+    It glues exactly for all exteriors. If the stack $M\otimes S$
+    glues exactly for all exteriors, including those coupling the
+    layers, then $M$ has a uniform strict angle bound.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_witness,thm:peps_nest}
+    The kernel of $S$ is a single product line, so its fibres are
+    nested. To test a rectangular deletion give its chosen rows and
+    columns degree one and all others degree zero. Copy these bits
+    into the auxiliary virtual legs of the two exteriors. Any
+    matching pair of projected vectors lifts to a matching pair for
+    $M\otimes S$ by copying both bits, including on the unconstrained
+    side. A joint lift for the stack restricts, on the specified bits,
+    to a joint lift matching every retained coordinate.
+    Apply Theorem~\ref{thm:peps_robust_witness}.
+\end{proof}
+
 \subsection{Interactions on a single virtual boundary}%
 \label{sec:peps_one_boundary_locality}
 
