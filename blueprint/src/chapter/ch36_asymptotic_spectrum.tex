@@ -823,3 +823,156 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
     orders of a product of two letters. The diagonal letters assigned to a
     source sector have cut-down traces adding to at most its dimension.
 \end{proof}
+
+\section{Exact storage with several costs}
+\label{sec:as_storage}
+
+There is an operational interpretation of the packing order. Suppose a
+memory has orthogonal sectors. An observer can read the sector, while a
+second observer can access the entire memory. To preserve the information
+available to the second observer one would like an isometry. To control
+what the first learns, require that the output label can be simulated
+from the input label. In fact this last requirement already forces the
+isometry.
+
+\begin{definition}[Encoding with an allowed relation]
+    \label{def:as_storage}
+    \lean{SectorStorage.Index, SectorStorage.label, SectorStorage.Encoding}
+    \leanok
+    Let $E_k$ and $D_i$ be the dimensions of the input and output
+    sectors, respectively. Write $P_k$ for the input projections.
+    Fix a relation of allowed pairs $(k,i)$. An encoding consists of
+    maps $V_i\colon\bigoplus_k\C^{E_k}\to\C^{D_i}$ and a column
+    stochastic matrix $p$ supported on the allowed pairs, such that
+    \[
+        \|V_i x\|^2=\sum_k p_{ik}\|P_k x\|^2
+    \]
+    for all $i$ and all $x$. Even a label of dimension zero has a
+    stochastic column and thus requires an allowed output.
+\end{definition}
+
+\begin{theorem}[Exact storage and packing]
+    \label{thm:as_storage_packing}
+    \lean{SectorStorage.Encoding.gram, SectorStorage.Encoding.isometry,
+        SectorStorage.Encoding.reference, SectorStorage.Encoding.assignment,
+        SectorStorage.encoding_of_assignment, SectorStorage.encoding_iff_assignment}
+    \uses{def:as_storage}
+    \leanok
+    The map with components $V_i$ is an isometry and the same simulation
+    holds with an arbitrary finite reference. An encoding exists exactly
+    when one can choose an allowed $f(k)$ for each input with
+    \[
+        \sum_{k:f(k)=i} E_k\le D_i \qquad\text{for all }i.
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    Polarization gives $V_i^*V_i=\sum_k p_{ik}P_k$.
+    Summing gives the isometry. Multiplying on the left by $X^*$ and
+    on the right by $X$, for any matrix of joint amplitudes $X$, gives
+    the equality of conditional reference Gram matrices. The rank on
+    the right is the sum of $E_k$ over the positive entries of row $i$,
+    so that sum is at most $D_i$. Choose any positive entry in each
+    column. Conversely, put the input spaces assigned to $i$ into
+    disjoint coordinate subspaces of $\C^{D_i}$ and take the deterministic
+    matrix of the assignment.
+\end{proof}
+
+\begin{corollary}[Wire rings and memories]
+    \label{cor:as_storage_wires}
+    \lean{SectorStorage.encoding_iff_tiRestricts, SectorStorage.encoding_iff_packs}
+    \uses{def:as_storage,def:as_sectors,def:as_ti_restricts,def:as_packs}
+    \leanok
+    With positive dimensions and all pairs allowed, storing $E$ in $D$
+    is equivalent to packing the dimensions of $E$ into those of $D$.
+    It is also equivalent to translation-invariant restriction of the
+    wire rings from $D$ to $E$.
+\end{corollary}
+\begin{proof}
+    \uses{thm:as_storage_packing,thm:as_packing_iff}
+    \leanok
+    Apply Theorems~\ref{thm:as_storage_packing} and~\ref{thm:as_packing_iff}
+    to the same assignment. The direction of the isometry is opposite
+    to that of the map on physical indices.
+\end{proof}
+
+The finite packing criterion for hybrid memories in
+\cite[Section~3.1]{Kuperberg2002Hybrid} starts from algebra embeddings.
+Here we have derived the packing directly from the probabilities and
+can impose a separate constraint on each allowed pair.
+
+\begin{definition}[Weights of sectors]
+    \label{def:as_storage_weight}
+    \lean{SectorStorage.value, SectorStorage.IsSpectral, SectorStorage.weight}
+    \uses{def:as_storage}
+    \leanok
+    Take positive dimensions and attach a vector of real costs to each
+    sector. The set $J$ of cost coordinates is finite. We allow $(k,i)$
+    when $a_i\le b_k$ coordinatewise, where $a_i,b_k$ are output and
+    input costs. A weight $w(d,x)$ gives the value
+    $\sum_i w(D_i,a_i)$ to the family $(D,a)$. Call it spectral if
+    $w(1,0)=1$, if $w(de,x+y)=w(d,x)w(e,y)$ and if an encoding of
+    $(E,b)$ in $(D,a)$ implies that the input value does not exceed
+    the output value.
+\end{definition}
+
+\begin{theorem}[Spectral points with costs]
+    \label{thm:as_storage_prices}
+    \lean{SectorStorage.IsSpectral.dimension, SectorStorage.IsSpectral.price_eq,
+        SectorStorage.value_le_of_encoding, SectorStorage.isSpectral_weight,
+        SectorStorage.isSpectral_iff}
+    \uses{def:as_storage_weight}
+    \leanok
+    The spectral weights are exactly
+    \[
+        w(d,x)=d^\alpha\exp(-\beta\cdot x),\qquad
+        \alpha\ge1,\quad \beta\in[0,\infty)^J .
+    \]
+    Denote the corresponding value by $Z_{D,a}(\alpha,\beta)$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:as_multiplicative_power,thm:as_storage_packing}
+    \leanok
+    The function $d\mapsto w(d,0)$ is increasing and at least one.
+    By Lemma~\ref{lem:as_multiplicative_power} it equals $d^\alpha$.
+    Two scalar sectors fit into dimension two, so $2^\alpha\ge2$.
+    The factor $w(1,x)$ is positive, since it is the square of
+    $w(1,x/2)$ and has inverse $w(1,-x)$. Thus $-\log w(1,x)$ is
+    additive and increasing. On each coordinate axis it is linear,
+    since a monotone function has a point of continuity and additivity
+    transports continuity to the origin. Its coefficients are nonnegative.
+
+    Conversely, take an assignment as in
+    Theorem~\ref{thm:as_storage_packing}. In the fibre over $i$ the
+    exponential factors are at most $\exp(-\beta\cdot a_i)$. Also
+    $\sum_{f(k)=i} E_k^\alpha\le(\sum_{f(k)=i} E_k)^\alpha\le D_i^\alpha$.
+    Sum over $i$. The unit and product identities follow directly.
+\end{proof}
+
+\begin{theorem}[The price of an allowance]
+    \label{thm:as_storage_copies}
+    \lean{SectorStorage.CanStore, SectorStorage.IsSpectral.value_pow,
+        SectorStorage.IsSpectral.value_supplement, SectorStorage.CanStore.pow_le,
+        SectorStorage.CanStore.log_bound, SectorStorage.value_le_of_small_allowances}
+    \uses{thm:as_storage_prices}
+    \leanok
+    Take two nonempty families and an exact encoding of $n$ copies of
+    $(E,b)$ in $n$ copies of $(D,a)$. Permit an extra multiplicity $r$
+    at each output word and an additive cost allowance $t$ for the
+    whole word. Then
+    \[
+        n\bigl(\log Z_{E,b}(\alpha,\beta)-\log Z_{D,a}(\alpha,\beta)\bigr)
+           \le \alpha\log r+\beta\cdot t .
+    \]
+    If the allowances $\log r/n$ and $t_j/n$ can be made simultaneously
+    arbitrarily small for positive $n$, then $Z_{E,b}\le Z_{D,a}$ at
+    every spectral point.
+\end{theorem}
+\begin{proof}
+    \uses{thm:as_storage_prices}
+    \leanok
+    Subtract $t$ from every output cost. Theorem~\ref{thm:as_storage_prices}
+    gives $Z_{E,b}^n\le w(r,-t)Z_{D,a}^n$. Take logarithms. A strictly
+    positive difference would force at least one allowance per copy
+    to be bounded away from zero.
+\end{proof}
