@@ -3713,6 +3713,7 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryPencil
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryPerimeter
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryProbe
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryRobust
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundarySections
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundarySectors
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryStack
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness

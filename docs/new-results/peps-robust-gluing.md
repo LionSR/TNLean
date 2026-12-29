@@ -385,6 +385,46 @@ intersection but no uniform strict bound. If the two exteriors were
 required to factor between layers, exact intersection on the stack
 would instead follow immediately from the two factor intersections.
 
+## A linear test on just one right attachment
+
+Use the **uncompressed** row space $W=E\otimes R\otimes F_R$,
+right constraint $Y=E\otimes Z$, and let $F$ retain a subset of the
+physical columns, setting all other columns to zero. Call $T$ admissible
+when it maps $W$ into $Y$ and its row action preserves the kernel of
+$M\otimes I_{F_R}$. Write $M_j(x)$ for physical output on column $j$,
+for a tuple $x$ of rows. A section on $F$ is an admissible $T$ with
+$$
+ M_j(TFx)=M_j(x),\qquad x\in L\otimes Y,\quad j\text{ retained}.
+$$
+Only physical equality is required. All conditions are linear in $T$.
+
+**Three nested sets suffice.** On the graph attachment (2) at $t=1$,
+keep first all columns, then slots two and three, then just slot three.
+Robustness is equivalent to existence of a section for each of these
+three selections. It implies existence for every selection on every
+right attachment, by lifting the effective flag splitting above.
+
+Indeed suppose $U$ is a section on all columns and $T$ on $F$.
+Use $P=U-TFU+TF$ on a left lift. It maps into $Y$ and preserves
+the full kernel. On $Y$ it fixes all physical outputs since $U$
+does and $TF$ preserves the kernel. Moreover on the selected
+columns its output always equals that of $TF$, by cancellation.
+It therefore corrects any pair agreeing on the retained entries of
+a binary deletion. On the cut constraint $FY$, a section for $G$ is
+$FT'$ whenever $T'$ is a section on $FG$ for $Y$. This proves
+sufficiency by the two graph tests.
+
+If no section exists there are constrained tuples $x_t$, selected
+columns $j_t$ and physical linear functionals $\phi_t$ with
+$$
+ \sum_t \phi_t M_{j_t}(x_t)=1,\qquad
+ \sum_t \phi_t M_{j_t}(TFx_t)=0
+$$
+for every admissible $T$. Indeed separate the identity outputs from
+the image of the admissible maps on a basis of $L\otimes Y$ and
+the selected columns. The count is at most the dimension of that
+input space times the number of selected columns.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -586,6 +626,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryFlags](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFlags.lean) | `Reduction.exists_flag_test`, `Reduction.flag_test_iff`, `Common.failure` |
 | [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.binary_tests`, `Reduction.binary_iff`, `Reduction.single_scaling`, `robust_iff_binary` |
 | [BoundaryStack](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryStack.lean) | `triangle_gluesAll`, `gluesAll_stack`, `robust_iff_triangle`, `robust_iff_stable` |
+| [BoundarySections](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySections.lean) | `robust_iff_sections`, `Reduction.section_tests`, `obstruction_iff` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 
@@ -602,5 +643,5 @@ finite check, independent of the general proofs.
 python3 -S docs/new-results/check-peps-exact-gluing.py
 scripts/lake_build_locked.sh TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter \
     TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness \
-    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryStack
+    TNLean.PEPS.ParentHamiltonian.Gap.BoundarySections
 ```

@@ -1304,6 +1304,73 @@ images see \cite[Proposition~2.3]{Davidson2006Nest}.
     upstairs. Apply Theorem~\ref{thm:peps_kernel_test}.
 \end{proof}
 
+\begin{theorem}[Three physical sections on one right attachment]%
+    \label{thm:peps_sections}
+    \lean{TNLean.PEPS.Overlap.Robust.Row,TNLean.PEPS.Overlap.Robust.select,
+        TNLean.PEPS.Overlap.Robust.output,TNLean.PEPS.Overlap.Robust.intoRight,
+        TNLean.PEPS.Overlap.Robust.HasSection,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_sections,
+        TNLean.PEPS.Overlap.Robust.HasSection.cut,
+        TNLean.PEPS.Overlap.Robust.hasSection_of_robust,
+        TNLean.PEPS.Overlap.Robust.robust_iff_sections,
+        TNLean.PEPS.Overlap.Robust.Reduction.section_tests}
+    \leanok
+    \uses{thm:peps_robust_witness,thm:peps_robust_flag}
+    Fix a right constraint $Y$ in the raw row space and let $F$ keep
+    any set of spectator columns. Call $T$ admissible if it maps all
+    rows into $Y$ and preserves the amplified kernel row by row. A
+    section is an admissible $T$ satisfying
+    \[
+      M_j(TFx)=M_j(x)
+    \]
+    for all tuples $x$ of rows in $Y$ and each kept column $j$, where
+    $M_j$ is physical output on that column. Robustness is equivalent
+    to the existence of a section for every right tensor and every
+    selection. It suffices to check three nested sets on the same
+    right attachment as in Theorem~\ref{thm:peps_robust_witness}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_flag,thm:peps_robust_witness}
+    Necessity follows by lifting the effective flag splitting in
+    Theorem~\ref{thm:peps_robust_flag} with an adapted section.
+    In the other direction suppose $U,T$ are sections for all columns
+    and for $F$, respectively. The row map $P=U-TFU+TF$ maps into
+    $Y$. On full rows it fixes the physical values on $Y$ and
+    preserves the kernel. On kept columns its physical output on any
+    input agrees with $TF$ by cancellation. Thus it corrects a left
+    lift into a joint lift for the binary deletion. After replacing
+    $Y$ by $FY$, a section for $G$ is given by $FT'$ whenever $T'$
+    is a section for $FG$ on $Y$. Consequently the selections
+    $1,F,FG$ suffice for the two tests of
+    Theorem~\ref{thm:peps_robust_witness}.
+\end{proof}
+
+\begin{lemma}[Separating physical readouts]%
+    \label{lem:peps_sections_dual}
+    \lean{TNLean.PEPS.Overlap.Robust.Obstruction,
+        TNLean.PEPS.Overlap.Robust.Obstruction.not_section,
+        TNLean.PEPS.Overlap.Robust.obstruction_iff}
+    \leanok
+    \uses{thm:peps_sections}
+    For $s$ selected columns, failure of a section is equivalent to a
+    family of at most $s(\dim L)(\dim Y)$ constrained tuples $x_t$,
+    selected labels $j_t$ and physical linear functionals $\phi_t$
+    satisfying
+    \[
+        \sum_t\phi_t M_{j_t}(x_t)=1,\qquad
+        \sum_t\phi_t M_{j_t}(TFx_t)=0
+    \]
+    for every admissible $T$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Use a basis of $L\otimes Y$ and all selected columns. Separate the
+    identity outputs from the linear image of the admissible maps,
+    normalize, and restrict the functional to each coordinate.
+    Conversely such readouts contradict the section equations.
+\end{proof}
+
 \subsection{Interactions on a single virtual boundary}%
 \label{sec:peps_one_boundary_locality}
 
