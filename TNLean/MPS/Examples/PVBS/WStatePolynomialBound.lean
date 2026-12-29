@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockSeparation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCut
 public import TNLean.MPS.Examples.PVBS.WStatePeriodic
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+import TNLean.MPS.CanonicalForm.Periodic.ActiveBlocks
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 
 /-!
@@ -53,74 +52,6 @@ open scoped Matrix BigOperators
 open MPTensor
 
 namespace MPSTensor
-
-/-! ### Sector-dimension lower bound on `cyclicBoundarySpace` -/
-
-/-- The subspace of `Fin D → ℂ` equal to the range of `Matrix.toLin' P`. -/
-abbrev projRange {D : ℕ} (P : Matrix (Fin D) (Fin D) ℂ) : Submodule ℂ (Fin D → ℂ) :=
-  LinearMap.range (Matrix.toLin' P)
-
-private theorem finrank_projRange_pos {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
-    (hne : P ≠ 0) : 0 < Module.finrank ℂ (projRange P) :=
-  Nat.pos_of_ne_zero fun h ↦ hne <| Matrix.toLin'.injective <|
-    (LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp h)).trans (map_zero _).symm
-
-/-- The trace of an orthogonal projection is the dimension of its range. -/
-private theorem trace_eq_finrank_projRange {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
-    (hP : IsOrthogonalProjection P) : Matrix.trace P = Module.finrank ℂ (projRange P) := by
-  have h : IsIdempotentElem P.mulVecLin := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul, hP.right]
-  exact (Matrix.trace_mulVecLin_eq P).symm.trans (LinearMap.IsIdempotentElem.isProj_range _ h).trace
-
-private theorem sum_finrank_projRange_eq {D m : ℕ} [NeZero m]
-    {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ}
-    (hProj : ∀ u, IsOrthogonalProjection (Q u)) (hSum : ∑ u : ZMod m, Q u = 1) :
-    ∑ u : ZMod m, Module.finrank ℂ (projRange (Q u)) = D := by
-  apply Nat.cast_injective (R := ℂ)
-  rw [Nat.cast_sum, ← Finset.sum_congr rfl fun u _ ↦ trace_eq_finrank_projRange (hProj u),
-    ← Matrix.trace_sum, hSum, Matrix.trace_one, Fintype.card_fin]
-
-/-- The dimension of `cyclicBoundarySpace Q R` is at least the sum of the products
-`dim(im Q_u) * dim(im Q_{u + R})` across all cyclic sectors `u : ZMod m`. -/
-theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
-    {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ}
-    (hProj : ∀ u, IsOrthogonalProjection (Q u)) (hOrtho : ∀ u v, u ≠ v → Q u * Q v = 0)
-    (R : ℕ) :
-    ∑ u : ZMod m, Module.finrank ℂ (projRange (Q u)) *
-        Module.finrank ℂ (projRange (Q (u + (R : ZMod m)))) ≤
-      Module.finrank ℂ (cyclicBoundarySpace Q R) := by
-  -- `Φ X = ∑ u, Q (u + R) * X * Q u` is idempotent with range in the cyclic boundary space.
-  let Φ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    ∑ u : ZMod m, LinearMap.mulLeft ℂ (Q (u + R)) ∘ₗ LinearMap.mulRight ℂ (Q u)
-  have hΦ (X : Matrix (Fin D) (Fin D) ℂ) : Φ X = ∑ u : ZMod m, Q (u + R) * (X * Q u) := by
-    simp [Φ]
-  have hQ (u v : ZMod m) : Q u * Q v = if u = v then Q u else 0 := by
-    split_ifs with h
-    · rw [← h, (hProj u).right]
-    · exact hOrtho u v h
-  have hleft (X : Matrix (Fin D) (Fin D) ℂ) (v : ZMod m) :
-      Q (v + R) * Φ X = Q (v + R) * (X * Q v) := by
-    simp [hΦ, Matrix.mul_sum, ← Matrix.mul_assoc, hQ, ite_mul]
-  have hright (X : Matrix (Fin D) (Fin D) ℂ) (v : ZMod m) :
-      Φ X * Q v = Q (v + R) * (X * Q v) := by
-    simp [hΦ, Matrix.sum_mul, Matrix.mul_assoc, hQ, mul_ite]
-  have hidem : IsIdempotentElem Φ := by
-    refine LinearMap.ext fun X ↦ ?_
-    rw [mul_apply_eq_comp, hΦ (Φ X), hΦ X]
-    refine Finset.sum_congr rfl fun u _ ↦ ?_
-    rw [← hΦ X, hright, ← Matrix.mul_assoc, (hProj _).right]
-  have hrange : LinearMap.range Φ ≤ cyclicBoundarySpace Q R := by
-    rintro _ ⟨X, rfl⟩ v
-    rw [hleft, hright]
-  refine le_of_eq_of_le (Nat.cast_injective (R := ℂ) ?_) (Submodule.finrank_mono hrange)
-  rw [← (LinearMap.IsIdempotentElem.isProj_range _ hidem).trace, Nat.cast_sum, map_sum]
-  refine Finset.sum_congr rfl fun u _ ↦ ?_
-  rw [Nat.cast_mul, ← trace_eq_finrank_projRange (hProj _), ← trace_eq_finrank_projRange (hProj _),
-    Matrix.linearMap_trace_eq_sum_apply_single]
-  simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-    ← Matrix.mul_assoc, Matrix.entry_mul_single_mul, Matrix.trace, Matrix.diag_apply,
-    Finset.sum_mul_sum, mul_comm]
-  exact Finset.sum_comm
 
 /-! ### One-dimensional cyclic sectors -/
 
@@ -218,15 +149,6 @@ private theorem wIndicator_single_zero {N : ℕ} (hN : 0 < N) :
   rw [h0, htail, List.ofFn_const, List.count_cons_self]
   simp [List.count_replicate]
 
-private theorem mpvPhaseClassData_repr_inj {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
-    (C : MPVPhaseClassData blocks)
-    (h0 : ∀ j, C.enum j ⟨0, C.copies_pos j⟩ = C.repr j) : Function.Injective C.repr := by
-  intro j₁ j₂ h
-  have heq : C.enumEquiv ⟨j₁, ⟨0, C.copies_pos j₁⟩⟩ = C.enumEquiv ⟨j₂, ⟨0, C.copies_pos j₂⟩⟩ := by
-    simp only [MPVPhaseClassData.enumEquiv_apply, h0, h]
-  exact congrArg Sigma.fst (C.enumEquiv.injective heq)
-
 /-- Step 3 of `not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks`: cutting the chain at
 `R = periodicMultiBlockSpanLength D b` bounds the total sector-pair dimension by `2`. -/
 private theorem sum_mul_finrank_projRange_le_two_of_blocks
@@ -252,101 +174,29 @@ private theorem sum_mul_finrank_projRange_le_two_of_blocks
   let R' := N - R
   have hRR' : R + R' = N := Nat.add_sub_cancel' (by omega)
   have hR'_ge : R ≤ R' := by omega
-  have hdual_eq_R' : ∀ j : Fin b,
-      cyclicBoundarySpace (C j).Q R = cyclicMatrixSubspace (C j).Q R' := fun j ↦ by
-    have hN0 : (N : ZMod (m j)) = 0 := (ZMod.natCast_eq_zero_iff N (m j)).mpr (hm_dvd j)
-    have hR'neg : (R' : ZMod (m j)) = -(R : ZMod (m j)) := by
-      have h : (R : ZMod (m j)) + (R' : ZMod (m j)) = 0 := by rw [← Nat.cast_add, hRR', hN0]
-      exact eq_neg_of_add_eq_zero_right h
-    ext X
-    constructor
-    · intro hX u
-      have := hX (u - (R : ZMod (m j)))
-      simpa [hR'neg, sub_add_cancel, sub_eq_add_neg] using this
-    · intro hX u
-      have := hX (u + (R : ZMod (m j)))
-      simpa [hR'neg, add_assoc] using this
-  let L : (∀ j : Fin b, Matrix (Fin (d j)) (Fin (d j)) ℂ) →ₗ[ℂ] Cfg 2 R → ℂ :=
-    LinearMap.pi fun σ ↦ ∑ j : Fin b, coef j • (Matrix.traceLinearMap (Fin (d j)) ℂ ℂ ∘ₗ
-      LinearMap.mulRight ℂ (Kraus.evalWord (B j) (List.ofFn σ)) ∘ₗ LinearMap.proj j)
-  have hL (Z : ∀ j : Fin b, Matrix (Fin (d j)) (Fin (d j)) ℂ) (σ : Cfg 2 R) :
-      L Z σ = ∑ j : Fin b, coef j * Matrix.trace (Z j * Kraus.evalWord (B j) (List.ofFn σ)) := by
-    simp [L]
-  let Ψ : (∀ j : Fin b, cyclicBoundarySpace (C j).Q R) →ₗ[ℂ] Cfg 2 R → ℂ :=
-    L ∘ₗ LinearMap.pi fun j ↦ (cyclicBoundarySpace (C j).Q R).subtype ∘ₗ LinearMap.proj j
-  have hΨ_inj : Function.Injective Ψ := by
-    rw [injective_iff_map_eq_zero]
-    intro Y hY0
-    funext j
-    apply Subtype.ext
-    let φ : (∀ k : Fin b, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ] ℂ :=
-      ∑ k : Fin b, coef k • (Matrix.traceLinearMap (Fin (d k)) ℂ ℂ ∘ₗ
-        LinearMap.mulLeft ℂ (Y k).val ∘ₗ LinearMap.proj k)
-    have hmem : Pi.single j ((Y j).valᴴ) ∈ Submodule.span ℂ (Set.range fun σ : Cfg 2 R ↦
-        fun k : Fin b ↦ Kraus.evalWord (B k) (List.ofFn σ)) := by
-      refine periodic_multiblock_simultaneous_span B hPerB hd_le hm_le_d C hDistinct le_rfl _ ?_
-      intro k
-      by_cases hkj : k = j
-      · subst hkj
-        rw [Pi.single_eq_same]
-        exact (conjTranspose_mem_cyclicMatrixSubspace_iff (fun u ↦ ((C k).proj u).left)).mpr
-          (Y k).property
-      · rw [Pi.single_eq_of_ne hkj]; exact Submodule.zero_mem _
-    have hker : Submodule.span ℂ (Set.range fun σ : Cfg 2 R ↦
-        fun k : Fin b ↦ Kraus.evalWord (B k) (List.ofFn σ)) ≤ LinearMap.ker φ := by
-      rw [Submodule.span_le]
-      rintro _ ⟨σ, rfl⟩
-      simpa [φ] using (hL _ σ).symm.trans (congrFun hY0 σ)
-    have htr0 : coef j * Matrix.trace ((Y j).val * (Y j).valᴴ) = 0 := by
-      have h : φ (Pi.single j ((Y j).valᴴ)) = 0 := LinearMap.mem_ker.mp (hker hmem)
-      simp only [φ, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-        LinearMap.proj_apply, LinearMap.mulLeft_apply, Matrix.traceLinearMap_apply,
-        smul_eq_mul] at h
-      rw [Finset.sum_eq_single j (fun k _ hkj ↦ by simp [Pi.single_eq_of_ne hkj]) (by simp)] at h
-      simpa using h
-    open scoped ComplexOrder in
-    exact Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp
-      ((mul_eq_zero.mp htr0).resolve_left (hcoef_ne j))
-  let W₂ : Submodule ℂ (Cfg 2 R → ℂ) :=
-    Submodule.span ℂ (Set.range ![weightIndicator R 1, weightIndicator R 0])
-  have hΨ_range : LinearMap.range Ψ ≤ W₂ := by
-    rintro _ ⟨Y, rfl⟩
-    have hmem : (fun j : Fin b ↦ (Y j).val) ∈ Submodule.span ℂ (Set.range fun τ : Cfg 2 R' ↦
-        fun j : Fin b ↦ Kraus.evalWord (B j) (List.ofFn τ)) :=
-      periodic_multiblock_simultaneous_span B hPerB hd_le hm_le_d C hDistinct hR'_ge _
-        (fun j ↦ (hdual_eq_R' j) ▸ (Y j).property)
-    refine (Submodule.span_le.mpr ?_ : _ ≤ W₂.comap L) hmem
-    rintro _ ⟨τ, rfl⟩
-    have hfun : L (fun j ↦ Kraus.evalWord (B j) (List.ofFn τ)) =
-        c • fun σ : Cfg 2 R ↦ wIndicator (R + R') (Fin.append σ τ) := by
-      funext σ
-      have hlist : List.ofFn ((Fin.append σ τ) ∘ finCongr hRR'.symm) =
-          List.ofFn σ ++ List.ofFn τ := by
-        rw [← List.ofFn_fin_append σ τ]
-        exact List.ext_getElem (by simp [hRR']) fun _ _ _ ↦ by
-          simp only [List.getElem_ofFn, Function.comp_apply, finCongr_apply, Fin.cast_mk]
-      have hWσ := hWB ((Fin.append σ τ) ∘ finCongr hRR'.symm)
-      simp only [wIndicator_apply, mpv, coeff, hlist, Kraus.evalWord_append] at hWσ
-      simp only [hL, Pi.smul_apply, smul_eq_mul, wIndicator_apply, List.ofFn_fin_append, ← hWσ]
-      exact Finset.sum_congr rfl fun j _ ↦ by rw [Matrix.trace_mul_comm]
-    change L _ ∈ W₂
-    rw [hfun]
-    exact Submodule.smul_mem _ _ (wIndicator_append_mem_span τ)
-  have hfin_tot : ∑ j : Fin b, ∑ u : ZMod (m j),
-      Module.finrank ℂ (projRange ((C j).Q u)) *
-        Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) ≤ 2 := by
-    calc ∑ j : Fin b, ∑ u : ZMod (m j),
-          Module.finrank ℂ (projRange ((C j).Q u)) *
-            Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j)))))
-        ≤ ∑ j : Fin b, Module.finrank ℂ (cyclicBoundarySpace (C j).Q R) :=
-          Finset.sum_le_sum fun j _ ↦
-            sum_mul_finrank_projRange_le_dualCyclic (C j).proj (C j).ortho R
-      _ = Module.finrank ℂ (∀ j : Fin b, cyclicBoundarySpace (C j).Q R) :=
-          (Module.finrank_pi_fintype ℂ).symm
-      _ = Module.finrank ℂ (LinearMap.range Ψ) := (LinearMap.finrank_range_of_inj hΨ_inj).symm
-      _ ≤ Module.finrank ℂ W₂ := Submodule.finrank_mono hΨ_range
-      _ ≤ 2 := finrank_span_wIndicator_append_le_two R
-  exact hfin_tot
+  refine le_trans (Finset.sum_le_sum fun j _ ↦
+    sum_mul_finrank_projRange_le_dualCyclic (C j).proj (C j).ortho R) ?_
+  rw [← finrank_span_periodic_cut B coef C hRR' hm_dvd hcoef_ne
+    (periodic_multiblock_simultaneous_span B hPerB hd_le hm_le_d C hDistinct le_rfl)
+    (periodic_multiblock_simultaneous_span B hPerB hd_le hm_le_d C hDistinct hR'_ge)]
+  refine le_trans (Submodule.finrank_mono ?_) (finrank_span_wIndicator_append_le_two R)
+  rw [Submodule.span_le]
+  rintro _ ⟨τ, rfl⟩
+  have hfun : (fun σ : Cfg 2 R ↦ ∑ j, coef j * (Kraus.evalWord (B j) (List.ofFn σ) *
+      Kraus.evalWord (B j) (List.ofFn τ)).trace) =
+      c • fun σ : Cfg 2 R ↦ wIndicator (R + R') (Fin.append σ τ) := by
+    funext σ
+    have hlist : List.ofFn ((Fin.append σ τ) ∘ finCongr hRR'.symm) =
+        List.ofFn σ ++ List.ofFn τ := by
+      rw [← List.ofFn_fin_append σ τ]
+      exact List.ext_getElem (by simp [hRR']) fun _ _ _ ↦ by
+        simp only [List.getElem_ofFn, Function.comp_apply, finCongr_apply, Fin.cast_mk]
+    have hWσ := hWB ((Fin.append σ τ) ∘ finCongr hRR'.symm)
+    simpa only [wIndicator_apply, mpv, coeff, hlist, Kraus.evalWord_append, Pi.smul_apply,
+      smul_eq_mul, List.ofFn_fin_append] using hWσ
+  dsimp only
+  rw [hfun]
+  exact Submodule.smul_mem _ _ (wIndicator_append_mem_span τ)
 
 private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
     {D N b : ℕ} {d m : Fin b → ℕ} [∀ j, NeZero (m j)]
@@ -449,76 +299,19 @@ theorem lt_periodic_wState_poly_bound {D N : ℕ}
   have hD_pos : 0 < D := bondDim_pos_of_wIndicator A hN hc hW
   by_contra hN_ge
   push Not at hN_ge
-  obtain ⟨r, dim, μ, blocks, period, hPer, hμ, hDim, hSame, hSumDim⟩ :=
-    exists_periodic_blockDecomposition A
-  let classes := mpvPhaseClassData blocks
-  choose phase hphase_ne hphase_mpv using fun j q ↦ classes.enum_phase j q
-  let rawCoef : Fin classes.g → ℂ := fun j ↦
-    ∑ q : Fin (classes.copies j), (μ (classes.enum j q) * phase j q) ^ N
-  have hmpv_regroup : ∀ σ : Cfg 2 N,
-      mpv A σ = ∑ j : Fin classes.g, rawCoef j * mpv (blocks (classes.repr j)) σ := by
-    intro σ
-    have hsameN := hSame N hN σ
-    rw [hsameN, mpv_toTensorFromBlocks_eq_sum]
-    simp only [smul_eq_mul]
-    rw [← classes.regroup (fun k ↦ μ k ^ N * mpv (blocks k) σ)]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [rawCoef, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun q _ ↦ ?_
-    rw [hphase_mpv j q N hN σ, mul_pow]
-    ring
-  let S : Finset (Fin classes.g) :=
-    Finset.univ.filter fun j ↦ rawCoef j ≠ 0 ∧ period (classes.repr j) ∣ N
-  have hmpv_S : ∀ σ : Cfg 2 N,
-      mpv A σ = ∑ j ∈ S, rawCoef j * mpv (blocks (classes.repr j)) σ := by
-    intro σ
-    rw [hmpv_regroup σ, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    by_cases h1 : rawCoef j ≠ 0 ∧ period (classes.repr j) ∣ N
-    · simp [h1]
-    · simp only [h1, ↓reduceIte]
-      by_cases h2 : rawCoef j = 0
-      · simp [h2]
-      · have hndvd : ¬ period (classes.repr j) ∣ N := fun hd ↦ h1 ⟨h2, hd⟩
-        rw [pgvwc07_stateVector_eq_zero_of_not_dvd (blocks (classes.repr j))
-          (hPer (classes.repr j)) hndvd σ, mul_zero]
-  let b := Fintype.card S
-  let eS : Fin b ≃ S := (Fintype.equivFin S).symm
-  let idx : Fin b → Fin r := fun j ↦ classes.repr (eS j).val
-  let d : Fin b → ℕ := fun j ↦ dim (idx j)
-  let m : Fin b → ℕ := fun j ↦ period (idx j)
-  let B : (j : Fin b) → MPSTensor 2 (d j) := fun j ↦ blocks (idx j)
-  let coef : Fin b → ℂ := fun j ↦ rawCoef (eS j).val
-  have hcoef_ne : ∀ j : Fin b, coef j ≠ 0 :=
-    fun j ↦ (Finset.mem_filter.mp (eS j).property).right.left
-  have hm_dvd : ∀ j : Fin b, m j ∣ N :=
-    fun j ↦ (Finset.mem_filter.mp (eS j).property).right.right
-  have hPerB : ∀ j : Fin b, IsPeriodic (m j) (B j) := fun j ↦ hPer (idx j)
+  obtain ⟨b, d, m, B, coef, hPerB, hm_dvd, hcoef_ne, hDistinct, hSum_d, hsame⟩ :=
+    exists_active_periodic_blocks A hN
   have : ∀ j : Fin b, NeZero (m j) := fun j ↦ ⟨(hPerB j).period_pos.ne'⟩
-  have hidx_inj : Function.Injective idx := fun j₁ j₂ h ↦
-    eS.injective (Subtype.ext
-      (mpvPhaseClassData_repr_inj classes (mpvPhaseClassData_enum_zero_eq_repr blocks) h))
-  have hSum_d : ∑ j : Fin b, d j ≤ D := by
-    have h1 : ∑ j : Fin b, dim (idx j) ≤ ∑ k : Fin r, dim k := by
-      have hmap : ∑ j : Fin b, dim (idx j) = ∑ k ∈ Finset.univ.image idx, dim k :=
-        (Finset.sum_image fun x _ y _ hxy ↦ hidx_inj hxy).symm
-      rw [hmap]
-      exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
-    exact h1.trans hSumDim
   have hd_le : ∀ j : Fin b, d j ≤ D := fun j ↦
     (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hSum_d
   have hb_le : b ≤ D := by
     calc b = ∑ _ : Fin b, 1 := by
           rw [Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one]
-      _ ≤ ∑ j : Fin b, d j := Finset.sum_le_sum fun j _ ↦ hDim (idx j)
+      _ ≤ ∑ j : Fin b, d j := Finset.sum_le_sum fun j _ ↦
+        Nat.pos_of_ne_zero (hPerB j).bondDim_ne_zero
       _ ≤ D := hSum_d
-  have hDistinct : BlocksNotGaugePhaseEquiv B := fun j₁ j₂ hne hdim hGP ↦
-    classes.blocks_not_equiv (eS j₁).val (eS j₂).val
-      (fun heq ↦ hne (eS.injective (Subtype.ext heq))) hdim hGP
-  have hWB : ∀ σ : Cfg 2 N, ∑ j : Fin b, coef j * mpv (B j) σ = c * wIndicator N σ := by
-    intro σ
-    rw [← hW σ, hmpv_S σ, ← Finset.sum_coe_sort S]
-    exact eS.sum_comp (fun x : S ↦ rawCoef x.val * mpv (blocks (classes.repr x.val)) σ)
+  have hWB : ∀ σ : Cfg 2 N, ∑ j : Fin b, coef j * mpv (B j) σ = c * wIndicator N σ :=
+    fun σ ↦ (hsame σ).trans (hW σ)
   have hC_ex : ∀ j : Fin b, m j ≤ d j ∧
       Nonempty (PeriodicCyclicSpanData (B j) (m j) (periodicWordSpanBound D)) :=
     fun j ↦ exists_cyclic_wordSpan_eq_of_isPeriodic (B j) (hPerB j) (hd_le j)
