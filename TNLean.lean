@@ -3709,6 +3709,7 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.BoxComparison
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxProduct
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxSpectrum
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxTorsion
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoxTorus
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxWeights
 public import TNLean.PEPS.ParentHamiltonian.Gap.DiagonalFluctuations
 public import TNLean.PEPS.ParentHamiltonian.Gap.ExactRefinement

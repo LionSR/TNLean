@@ -616,8 +616,11 @@ analysis outside Lean.
 proves (6) and its uniform specialization, including the operator step
 from local spectra to the bulk. See `BoxComparison.gap` and
 `BoxComparison.uniform_gap`. The scalar dual implication is
-`BoxComparison.dual_bound`. The torus counts, explicit integer matrices,
-finite certificates and PVBS applications are outside Lean.
+`BoxComparison.dual_bound`. The torus reduction and the counts for
+an arbitrary finite profile are proved in
+[BoxTorus.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxTorus.lean).
+See `Torus.Test.gap`. The explicit integer matrices, finite certificates
+and PVBS applications are outside Lean.
 
 [BoxProduct.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxProduct.lean)
 proves the discrete resolvent estimate, the existence and uniqueness

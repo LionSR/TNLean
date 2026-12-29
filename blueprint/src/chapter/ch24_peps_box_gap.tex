@@ -407,3 +407,40 @@ Their construction is external to this formalization.
     are distinct. Pointwise $\sum_i z_i=1$ implies
     $\sum_{i\ne j}z_i z_j\le1-1/D$. Sum over all sites and use symmetry.
 \end{proof}
+
+\begin{theorem}[Translated tests on a torus]%
+    \label{thm:peps_box_torus}
+    \lean{TNLean.PEPS.BoxWeights.Torus.Grid, TNLean.PEPS.BoxWeights.Torus.Bond,
+        TNLean.PEPS.BoxWeights.Torus.cells, TNLean.PEPS.BoxWeights.Torus.card_cells,
+        TNLean.PEPS.BoxWeights.Torus.incident, TNLean.PEPS.BoxWeights.Torus.score,
+        TNLean.PEPS.BoxWeights.Torus.Test, TNLean.PEPS.BoxWeights.Torus.reduce,
+        TNLean.PEPS.BoxWeights.Torus.window, TNLean.PEPS.BoxWeights.Torus.Separate,
+        TNLean.PEPS.BoxWeights.Torus.multiplicity, TNLean.PEPS.BoxWeights.Torus.Test.gap}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Let $P_e$ be orthogonal projections on the bonds of a periodic
+    $D$-dimensional lattice of period $L>2\ell$ with $\ell\ge1$.
+    Projections on disjoint bonds commute. Suppose every translated
+    open box of $\ell+1$ sites per side has nonzero spectrum at least
+    $\gamma\ge0$. Give the bonds in one such box vector weights,
+    extended by zero to the lattice. In each direction the sum in one
+    fixed component is at least $S\ge0$. The overlap of a pair is
+    the sum of their weight inner products over all translates.
+    Assume self-overlaps at most $q$, corner overlaps $k>0$, collinear
+    touching overlaps in $[k-\varepsilon,k+\varepsilon]$ and disjoint
+    overlaps at most $k$. Then the nonzero spectrum of $\sum_eP_e$
+    is bounded below by
+    \[
+       \frac{\gamma S^2/(\ell(\ell+1)^{D-1})-(q-k+2\varepsilon)}{k}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_box_operator}
+    Differences of box coordinates lie in $[-\ell,\ell]^D$,
+    on which reduction modulo $L$ is injective. Each torus displacement
+    therefore gives either a single lattice displacement or zero
+    overlap. A fixed bond belongs to $\ell(\ell+1)^{D-1}$ translates
+    and has at most two collinear neighbours. Apply the uniform
+    comparison, with one square per component per translate.
+\end{proof}
