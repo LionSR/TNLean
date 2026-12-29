@@ -436,3 +436,55 @@ The projector expansion is that of
     strength $4rJ$ and $\theta=1/2$. Choose $N$ so the resulting error
     is at most $\varepsilon$, then apply Corollary~\ref{cor:peps_strip_gap}.
 \end{proof}
+
+\subsection{Boundary interactions with long tails}%
+\label{sec:peps_boundary_growth}
+
+\begin{lemma}[Imaginary time by growth of the support]%
+    \label{lem:peps_expansion}
+    \lean{TNLean.PEPS.Overlap.Boundary.Expansion,
+        TNLean.PEPS.Overlap.Boundary.Expansion.Beyond,
+        TNLean.PEPS.Overlap.Boundary.Expansion.norm_conjugation_le,
+        TNLean.PEPS.Overlap.Boundary.Expansion.norm_conjugation_sub_le}
+    \leanok
+    Let $H=\sum_{i\in s} h_i$ be an interaction on a finite boundary with
+    supports $S_i$. Consider an admissible family of site sets. For each
+    admissible $D$ and each $i\in s$ meeting $D$, let $D_i$ be an admissible
+    set containing $D\cup S_i$. Suppose $a,\mu\ge0$ and
+    \[
+       \sum_{i\in s:\,S_i\cap D\ne\varnothing}
+       \|h_i\| \exp\big((\mu+2a)(|D_i|-|D|)\big)\le a|D|+b .
+    \]
+    For $A$ supported on $D$, $|z|\le1$, $0\le t\le1$, write
+    $F_s(A,t)=e^{tzH}Ae^{-tzH}$. Then
+    \[
+      \|F_s(A,t)\|\le e^{(\mu+2a)|D|+2b}\|A\|.
+    \]
+    If $u\subseteq s$ and every admissible set containing the support
+    of any omitted term has size at least $L$, then
+    \[
+       \|F_s(A,t)-F_u(A,t)\|\le e^{(\mu+2a)|D|+2b-\mu L}\|A\|.
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    Use two functions, the difference $F_s-F_u$ and $F_s$ alone.
+    Require $|D|\ge L$ in the second case. The derivative is a sum of the
+    same functions on $[zh_i,A]$, switching from the first to the second
+    whenever $i\notin u$. The switch is valid because then $|D_i|\ge L$.
+    Disjoint terms give zero.
+
+    Write $W_D(t)=e^{\mu(|D|-L)+2t(a|D|+b)}$, $J=\sum_{i\in s}\|h_i\|$ and
+    $R_k(t)=2^{1-k}e^{4tJ}$. Inductively bound both norms by
+    $(W_D(t)+R_k(t))\|A\|$. The case $k=0$ follows immediately from
+    $\|e^X\|\le e^{\|X\|}$. Since
+    $W_{D_i}(t)/W_D(t)\le e^{(\mu+2a)(|D_i|-|D|)}$, the derivative norm
+    is at most
+    \[
+        \big(2(a|D|+b)W_D(t)+2J R_k(t)\big)\|A\|
+          =(W_D'(t)+R_{k+1}'(t))\|A\| .
+    \]
+    The initial inequality holds for every $k$. The mean value inequality
+    proves the next bound. Let $k$ tend to infinity, then bound $W_D(t)$
+    by $W_D(1)$. Take $L=0$ for the first assertion.
+\end{proof}
