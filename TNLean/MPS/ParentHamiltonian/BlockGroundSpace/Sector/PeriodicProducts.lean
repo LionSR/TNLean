@@ -77,7 +77,6 @@ theorem PeriodicCyclicSpanData.exists_product_coefficients [NeZero m]
         (ZMod.natCast_eq_zero_iff _ _).mpr hn, add_zero, Matrix.smul_mul, hRL,
         Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, Nat.cast_one, smul_eq_mul, mul_one]
 
-
 private lemma product_sum {dim p : Fin b → ℕ} [∀ j, NeZero (p j)]
     {B : (j : Fin b) → MPSTensor d (dim j)}
     (hp : ∀ j, IsPeriodic (p j) (B j))

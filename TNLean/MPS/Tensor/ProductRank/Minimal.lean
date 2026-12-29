@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.ProductRank.Tests
 import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.LinearAlgebra.Basis.VectorSpace

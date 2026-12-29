@@ -86,7 +86,6 @@ theorem exists_mpv_eq_tangentMap (A B : MPSTensor d D) (hN : 0 < N) :
   exact ⟨R * D, Nat.mul_le_mul_right _ hR.le, insertionTensor c.tensor A B,
     mpv_insertionTensor hc A B⟩
 
-
 private lemma derivative_boundary (A : MPSTensor d D) (C : Matrix (Fin D) (Fin D) ℂ)
     (f : List (Fin d) → ℂ) (hc : ∀ x y, f (x ++ y) = f (y ++ x))
     (he : ∀ w : List (Fin d), w.length = N → (C * Kraus.evalWord A w).trace = f w)

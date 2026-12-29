@@ -163,7 +163,6 @@ private lemma keep_primary {T S : End ℂ V} (h : Commute T S) (x : V) (f : V �
   rw [map_sub, pow_zero_on_primary T (primary_mem T 0 x) (by omega), sub_zero]
   exact hz _ _ (by omega) (by omega)
 
-
 private lemma primary_nil (X : End ℂ V) (a : ℂ) :
     (X - a • 1) ^ finrank ℂ V * primary X a = 0 := by
   refine LinearMap.ext fun x ↦ ?_
@@ -276,7 +275,6 @@ private lemma primary_difference (X Y : End ℂ V) (C : Finset ℂ)
     · rw [primary_zero (show ¬ Y.HasEigenvalue a from fun hy ↦ ha (hC a hx hy)), mul_zero]
     · rw [primary_zero hx, zero_mul]
 
-
 private lemma trace_eq_common (X Y : End ℂ V) (C : Finset ℂ)
     (hC : ∀ a, X.HasEigenvalue a → Y.HasEigenvalue a → a ∈ C)
     {N r : ℕ} (hn : finrank ℂ V ^ 2 + r ≤ N)
@@ -387,4 +385,3 @@ theorem finite_range_trace_pow_of_mixed {ι : Type*} (X : ι → End ℂ V)
     Submodule.isIdempotentElem_projection (primary_isCompl _ _), trace_primary_pow]
 
 end MPSTensor.Dicke
-

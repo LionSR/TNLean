@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.UniformBoundary.Return
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 
@@ -115,7 +114,6 @@ private lemma continuation (hp : 0 < p)
     intro w hw
     change E w ⟨0, hp⟩ g = _
     simpa using he w ⟨0, hp⟩ g 0 (by simp [hw])
-
 
 /-- One chosen row has a continuation of dimension at most \(K^2\).
 The initial segment before the repeated windows is evaluated at the end. -/

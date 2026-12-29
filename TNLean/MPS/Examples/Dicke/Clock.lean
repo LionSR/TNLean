@@ -153,7 +153,6 @@ private lemma pow_zero (n : ℕ) (i j : Fin D) :
       Finset.mem_univ] at *
     exact ih _
 
-
 private lemma hit {n : ℕ} (hmin : c.gap ≤ n + 1)
     (hmod : c.gap ≡ n + 1 [MOD c.period]) : (c.tensor 0 ^ n) c.start c.mark = 1 := by
   rw [c.pow_zero, ite_eq_left]

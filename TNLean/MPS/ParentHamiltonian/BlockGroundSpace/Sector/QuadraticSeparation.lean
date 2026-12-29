@@ -112,7 +112,6 @@ theorem PeriodicCyclicSpanData.exists_short_connecting_word [NeZero m]
   · exact fun k _ hk ↦ by rw [Matrix.mul_single_apply_of_ne _ _ _ _ _ hk, zero_mul]
   · simp
 
-
 variable {dim period length : Fin b → ℕ}
     {A : (j : Fin b) → MPTensor α (Fin (dim j))}
 
@@ -165,7 +164,6 @@ private lemma mul_mem_cyclicBoundarySpace [NeZero m] {Q : ZMod m → Mat} {n l :
   have hi : u - l + ((l + n : ℕ) : ZMod m) = u + n := by push_cast; abel
   rw [← hi, ← mul_assoc, hZ, mul_assoc, hP, sub_add_cancel, ← mul_assoc]
 
-
 /-- Keep a chosen nonzero boundary alive while eliminating a set of rival blocks. -/
 private theorem trace_vanish_of_length
     (hPer : ∀ j, IsPeriodic (period j) (A j))
@@ -212,7 +210,6 @@ private theorem trace_vanish_of_length
       · rw [hs i hij (by simp [hik, his]), zero_mul]
     · intro Y hY
       simpa only [mul_assoc] using hz _ (pointwise_mul_mem_span_wordTuple_add A hP hY)
-
 
 /-- Simultaneous cyclic spanning from individual thresholds. For each designated block
 one pays the sum of all thresholds and its dimension once for each other block. -/

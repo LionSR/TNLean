@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.UniformBoundary.Completion
 public import TNLean.MPS.Tensor.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank

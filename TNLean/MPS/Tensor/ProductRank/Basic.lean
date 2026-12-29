@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import QICLean.ManyBody.Sites.CutMatrix
 
 /-!

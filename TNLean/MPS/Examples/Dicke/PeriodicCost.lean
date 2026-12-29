@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Examples.Dicke.Minimum
 public import TNLean.MPS.Examples.Dicke.TangentUpper
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicProducts

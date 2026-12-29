@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.List.Lex
@@ -150,7 +149,6 @@ theorem chosen_subword (hc : ∀ x y, f (x ++ y) = f (y ++ x)) (x w y : List (Fi
   refine subset_span ⟨x ++ v ++ y, ⟨by simp [hv], ?_⟩, rfl⟩
   exact (List.append_lt_append_iff_of_length_eq (by simp [hv])).mpr
     (.inl ((List.append_lt_append_iff_of_length_eq rfl).mpr (.inr ⟨rfl, hlt⟩)))
-
 
 /-- Two windows of a chosen word coincide, at distance between one and \(K\). -/
 theorem repeated_window (hc : ∀ x y, f (x ++ y) = f (y ++ x))

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.ProductRank.Contraction
 
 /-!
@@ -102,7 +101,6 @@ private theorem Agree.support_singleton (h : Agree c v w) (hv : Shortest ψ c v)
   rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _) (fun k _ hk ↦
     by rw [hn k hk, mul_zero])] at he
   exact ⟨i, he, hn⟩
-
 
 /-- Disjoint separating sets force a permutation of the normalized terms.
 The extra set \(B\) only has to retain the readings outside \(A\) for the

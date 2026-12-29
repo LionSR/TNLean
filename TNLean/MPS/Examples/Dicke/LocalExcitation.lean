@@ -163,7 +163,6 @@ private lemma vanish {T : MPSTensor d R} {A : MPSTensor d D}
           (w.drop (m - 1)) _ (Or.inr rfl) rfl (reads_insert hx h)
       · rw [mul_zero, Matrix.trace_zero]
 
-
 private lemma segment_vacuum {ι : Type*} [Fintype ι] [DecidableEq ι] (E P : Matrix ι ι ℂ)
     (w : List (Fin 2)) (hw : w.count 1 = 0) :
     Delay.segment m E P w = E ^ w.length := by

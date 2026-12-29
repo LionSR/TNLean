@@ -211,4 +211,3 @@ theorem le_sq_of_isPeriodicWState (A : MPSTensor 2 D) (h : IsPeriodicWState A N)
   le_sq_of_mpv_eq_smul_wIndicator A one_ne_zero fun σ ↦ (h σ).trans (one_mul _).symm
 
 end MPSTensor
-

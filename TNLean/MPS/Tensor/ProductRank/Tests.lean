@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.ProductRank.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 

@@ -56,7 +56,6 @@ theorem cutRank_eq_sum_finrank_cyclicBoundarySpace
     (periodic_multiblock_simultaneous_span_quadratic hPer C hDistinct hD hl)
     (periodic_multiblock_simultaneous_span_quadratic hPer C hDistinct hD hr)
 
-
 /-- Both sides of a sufficiently long cut have Schmidt rank at least the minimum
 periodic bond. This holds on the given ring, with no compatibility across lengths. -/
 theorem IsBondMinimalAt.le_cutRank {T : MPSTensor d D} (hT : IsBondMinimalAt T N)

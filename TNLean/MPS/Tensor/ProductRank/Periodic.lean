@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.ProductRank.Translation
 import TNLean.MPS.Tensor.Words.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic

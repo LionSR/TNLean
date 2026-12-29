@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-
 public import TNLean.MPS.Tensor.UniformBoundary.Prefix
 public import TNLean.MPS.Tensor.VaryingBond.CutRank
 import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
@@ -155,7 +154,6 @@ theorem finrank_rows_eq_cutRank (ψ : (Fin N → Fin d) → ℂ) (hk : k ≤ N) 
     fun σ τ ↦ ofState ψ (List.ofFn σ ++ List.ofFn τ)
   exact (Matrix.finrank_span_range_col M.transpose).trans
     ((Matrix.rank_transpose M).trans (Matrix.finrank_span_range_col M).symm)
-
 
 /-- On a ring the two complementary prefix lengths have the same row dimension. -/
 theorem finrank_rows_compl {ψ : (Fin N → Fin d) → ℂ}
