@@ -546,11 +546,26 @@ Names in the last column use the `MPSTensor` namespace except for
 | Cyclic words | [Radical](../../../TNLean/MPS/Examples/Dicke/Radical.lean) | `CyclicWord.bounded_mpv_iff_vanishes_jacobson` |
 
 From the repository root, with the pinned Lean toolchain available, run
+the following commands. The first import tests the full public interface.
+The second only loads the proof data for the relevant modules and their
+dependencies, keeping the axiom check within ordinary file-mapping limits.
 
 ```sh
 scripts/lake_build_locked.sh
 scripts/lake_build_locked.sh -- lake env lean --stdin <<'LEAN'
+module
 import TNLean
+#check MPSTensor.tendsto_periodicWBond_div_sqrt
+#check OBCChainTensor.exists_periodic_mpv_sqrt
+#check MPSTensor.exists_minimal_mpv_of_middle_cut
+#check MPSTensor.exists_minimal_mpv_of_all_cuts
+#check MPSTensor.bounded_mpv_tangentMap_iff
+#check MPSTensor.CyclicWord.bounded_mpv_iff_vanishes_jacobson
+LEAN
+scripts/lake_build_locked.sh -- lake env lean --stdin <<'LEAN'
+import TNLean.MPS.Examples.Dicke.PeriodicCost
+import TNLean.MPS.Examples.Dicke.TangentLower
+import TNLean.MPS.Examples.Dicke.Radical
 #print axioms MPSTensor.tendsto_periodicWBond_div_sqrt
 #print axioms OBCChainTensor.exists_periodic_mpv_sqrt
 #print axioms MPSTensor.exists_minimal_mpv_of_middle_cut
