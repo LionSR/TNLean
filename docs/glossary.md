@@ -5697,3 +5697,102 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 - **Caveat:** these predicates describe the specific combinatorial support of
   the exchange construction in `TNLean/Network/Bridge/Exchange.lean`, not
   arbitrary bipartite adjacency.
+
+## Network routing and universality at powers
+
+### `TNLean.Network.Routing.Graph.Admissible` and `PassesPartitions`
+
+- **Declarations:** `TNLean.Network.Routing.Graph.Admissible G a z` and
+  `TNLean.Network.Routing.Graph.PassesPartitions G a`, for a finite multigraph
+  `G : TNLean.Network.Routing.Graph V E` with physical bit-exponents `a : V → ℕ`
+  and source vertex `z : V`.
+- **Defined in:** `TNLean/Network/Routing/Cuts.lean`.
+- **Meaning:** `Admissible G a z` states that every vertex set `S` excluding `z`
+  satisfies $\sum_{i \in S} a_i \le \operatorname{cut}(S)$; `PassesPartitions G a`
+  states that every partition of the vertex set has a part `A` with
+  $\sum_{i \notin A} a_i \le \operatorname{cut}(A)$.
+- **Source:** combinatorial cut-and-partition conditions for single-vertex
+  routing on a multigraph (blueprint `def:network_powers`, `lem:network_source`).
+- **Sanctioned bridge:** `TNLean.Network.Routing.Graph.exists_source_iff` proves
+  `(∃ z, G.Admissible a z) ↔ G.PassesPartitions a`, and
+  `TNLean.Network.Routing.Graph.exists_flow_iff` equates `PassesPartitions` with
+  existence of an integral flow `TNLean.Network.Routing.Graph.Supplies`.
+
+### `TNLean.Network.Routing.Graph.Bounded` and `Supplies`
+
+- **Declarations:** `TNLean.Network.Routing.Graph.Bounded G f` and
+  `TNLean.Network.Routing.Graph.Supplies G a z f`, for a signed integer flow
+  `f : E → ℤ` and source vertex `z : V`.
+- **Defined in:** `TNLean/Network/Routing/Flow.lean`.
+- **Meaning:** `Bounded G f` enforces $|f(e)| \le \operatorname{width}(e)$ on
+  every edge; `Supplies G a z f` adds exact demand satisfaction
+  `G.net f i = a i` at every vertex `i ≠ z`.
+- **Source:** integral max-flow routing to a single variable vertex (blueprint
+  `def:network_powers`, `lem:network_source`).
+- **Sanctioned bridge:** `TNLean.Network.Routing.Graph.admissible_of_supplies`
+  and `TNLean.Network.Routing.Graph.supplies_of_admissible` equate `Supplies`
+  with `Admissible` at a fixed source `z`; `TNLean.Network.Routing.Graph.Supplies.oneTable`
+  realizes any supplying flow as `TNLean.Network.Routing.Graph.OneTable` over
+  every commutative semiring.
+
+### `TNLean.Network.Routing.Graph.OneTable`
+
+- **Declaration:** `TNLean.Network.Routing.Graph.OneTable G a R z f`, for a
+  commutative semiring `R`, source vertex `z : V`, and signed wire widths
+  `f : E → ℤ`.
+- **Defined in:** `TNLean/Network/Routing/Powers.lean`.
+- **Meaning:** `G.Bounded f` holds and every target array `A : Config a → R` is
+  represented **exactly** as `contract (T A) = A` while every site tensor at
+  `i ≠ z` is fixed independent of `A`.
+- **Source:** single-table exact representation along fixed directed wires
+  (blueprint `def:network_powers`, `lem:network_representation`,
+  `thm:network_powers`).
+- **Sanctioned bridge:** `TNLean.Network.Routing.Graph.OneTable.dense` deduces
+  `TNLean.Network.Routing.Graph.DenseContractions`, and over `ℂ`
+  `TNLean.Network.Routing.Graph.OneTable.isUniversalAt` pads the wire tensors to
+  `TNLean.Network.Routing.Graph.IsUniversalAt`.
+- **Caveat:** `OneTable` fixes a specific bounded wire allocation `f` and all
+  tensors away from `z`, and demands exact equality rather than dense image.
+
+### `TNLean.Network.Routing.Graph.DenseContractions`
+
+- **Declaration:** `TNLean.Network.Routing.Graph.DenseContractions G a R`, for a
+  topological commutative semiring `R`.
+- **Defined in:** `TNLean/Network/Routing/Powers.lean`.
+- **Meaning:** there exists a bounded signed wire allocation `f` whose
+  contraction map has dense range in `Config a → R`, allowing **every** site
+  tensor to vary with the target array.
+- **Source:** density test for tensor-network expressivity (blueprint
+  `def:network_powers`, `thm:network_powers`).
+- **Sanctioned bridge:** over `ℂ`,
+  `TNLean.Network.Routing.Graph.denseRange_fullContract_iff` equates
+  `DenseContractions` with `DenseRange (G.fullContract a)`. At any power `n`
+  with `Fintype.card V < 2 ^ n`,
+  `TNLean.Network.Routing.Graph.dense_power_iff_flow` and
+  `TNLean.Network.Routing.Graph.power_test` upgrade density at that single power
+  to an integral flow and `OneTable` at **every** power `m : ℕ` (including `m = 1`).
+- **Caveat:** density allows all site tensors to vary and asks only for
+  approximate representation; the reverse implication back to `OneTable` or
+  `IsUniversalAt` is conditional on the power bound `Fintype.card V < 2 ^ n` and
+  does not hold unconditionally at `n = 1`.
+
+### `TNLean.Network.Routing.Graph.IsUniversalAt`
+
+- **Declaration:** `TNLean.Network.Routing.Graph.IsUniversalAt G a z`, for a
+  source vertex `z : V`.
+- **Defined in:** `TNLean/Network/Routing/FullBonds.lean`.
+- **Meaning:** every complex array `x : Config a → ℂ` is represented **exactly**
+  as `G.fullContract a (A x) = x` on the full prescribed bond alphabets while
+  every tensor at `i ≠ z` stays fixed independent of `x`.
+- **Source:** exact single-vertex universality on full bond dimensions
+  (blueprint `def:network_powers`, `thm:network_powers`).
+- **Sanctioned bridge:** `TNLean.Network.Routing.Graph.OneTable.isUniversalAt`
+  lifts `OneTable` over `ℂ` to `IsUniversalAt`, and
+  `TNLean.Network.Routing.Graph.full_power_test` proves that when
+  `Fintype.card V < 2 ^ n`, density of `(G.power n).fullContract` is equivalent
+  to the existence of a single vertex `z` where `(G.power m).IsUniversalAt`
+  holds for every `m : ℕ`.
+- **Caveat:** unlike `DenseContractions` / `DenseRange (G.fullContract a)`,
+  `IsUniversalAt` requires exact surjectivity with all tensors away from `z`
+  fixed; equivalence with density holds only via the power bound
+  `Fintype.card V < 2 ^ n`.
