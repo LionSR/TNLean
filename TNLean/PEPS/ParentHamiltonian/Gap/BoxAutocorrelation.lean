@@ -317,18 +317,24 @@ private lemma symmetric_slice {f : ℤ → ℝ}
   · rw [← hs t]
     exact int_chain (by omega) f (fun k hk hk' ↦ hstep k (by omega) (by omega))
 
-private lemma part_extend (i : Fin d) (z : Vec d) (hl : 0 ≤ z i) (hu : z i < n) :
-    extend (part i (torsion d n)) z =
-      2 * field d n z - field d n (z + axis i) - field d n (z - axis i) := by
+omit [NeZero d] in
+/-- A directional Laplacian of a zero extension agrees with the
+extended Laplacian inside the slab for that coordinate. -/
+theorem extend_part (f : Box d n → ℝ) (i : Fin d) (z : Vec d)
+    (hl : 0 ≤ z i) (hu : z i < n) :
+    extend (part i f) z = 2 * extend f z - extend f (z + axis i) - extend f (z - axis i) := by
   rcases point_or_outside n z with ⟨x, rfl⟩ | ⟨j, hj⟩
-  · rw [extend_point, part_eq, field_point]
-    rfl
+  · rw [extend_point, part_eq, extend_point]
   · have h : j ≠ i := by rintro rfl; omega
-    unfold field
     rw [extend_zero_of_outside _ j hj, extend_zero_of_outside _ j hj,
       extend_zero_of_outside _ j (z := z + axis i) (by simpa [h] using hj),
       extend_zero_of_outside _ j (z := z - axis i) (by simpa [h] using hj)]
     simp
+
+private lemma part_extend (i : Fin d) (z : Vec d) (hl : 0 ≤ z i) (hu : z i < n) :
+    extend (part i (torsion d n)) z =
+      2 * field d n z - field d n (z + axis i) - field d n (z - axis i) :=
+  extend_part _ _ _ hl hu
 
 private lemma field_concave (i : Fin d) (z : Vec d) (hl : 0 ≤ z i) (hu : z i < n) :
     field d n (z + axis i) + field d n (z - axis i) ≤ 2 * field d n z := by
@@ -473,12 +479,8 @@ theorem corr_axis_eq (i j : Fin d) : corr n (axis i) = corr n (axis j) := by
     simp only [axis, Function.comp_apply, Equiv.symm_apply_eq, Equiv.swap_apply_left]
   rwa [he, eq_comm] at h
 
-/-- **Every nonzero displacement.** The largest overlap of the torsion
-function with any nontrivial translate occurs at a nearest neighbour. -/
-theorem corr_le_axis (i : Fin d) {z : Vec d} (hz : z ≠ 0) : corr n z ≤ corr n (axis i) := by
-  obtain ⟨j, hj⟩ : ∃ j, z j ≠ 0 := by
-    by_contra! h
-    exact hz (funext h)
+private lemma corr_coordinate (j : Fin d) {z : Vec d} {a : ℤ} (ha : 0 ≤ a)
+    (hz : a ≤ |z j|) : corr n z ≤ corr n (Function.update (0 : Vec d) j a) := by
   have he := corr_zero_outside (n := n) z (univ.erase j)
   have hu : (fun k ↦ if k ∈ univ.erase j then 0 else z k) =
       Function.update (0 : Vec d) j (z j) := by
@@ -486,14 +488,22 @@ theorem corr_le_axis (i : Fin d) {z : Vec d} (hz : z ≠ 0) : corr n z ≤ corr 
     by_cases hk : k = j <;> simp [hk]
   rw [hu] at he
   refine he.trans ?_
+  rcases le_total 0 (z j) with h | h
+  · exact corr_update 0 j ha (by rwa [abs_of_nonneg h] at hz)
+  rw [← corr_flip j, flip, Function.update_self, Function.update_idem]
+  exact corr_update 0 j ha (by rwa [abs_of_nonpos h] at hz)
+
+/-- **Every nonzero displacement.** The largest overlap of the torsion
+function with any nontrivial translate occurs at a nearest neighbour. -/
+theorem corr_le_axis (i : Fin d) {z : Vec d} (hz : z ≠ 0) : corr n z ≤ corr n (axis i) := by
+  obtain ⟨j, hj⟩ : ∃ j, z j ≠ 0 := by
+    by_contra! h
+    exact hz (funext h)
   have h₁ : axis j = Function.update (0 : Vec d) j 1 := by
     funext k
     by_cases hk : k = j <;> simp [hk]
   rw [corr_axis_eq i j, h₁]
-  by_cases hp : 0 < z j
-  · exact corr_update 0 j (by norm_num) hp
-  rw [← corr_flip j, flip, Function.update_self, Function.update_idem]
-  exact corr_update 0 j (by norm_num) (by omega)
+  exact corr_coordinate j (by norm_num) (by have := abs_pos.mpr hj; omega)
 
 theorem corr_neg_axis (i : Fin d) : corr n (-axis i) = corr n (axis i) := by
   rw [← corr_flip i (axis i)]
@@ -671,5 +681,231 @@ theorem excess_le {i j : Fin d} (h : i ≠ j) :
   rw [le_div_iff₀ (by positivity)]
   apply le_of_mul_le_mul_left _ hd'
   linarith only [hp]
+
+
+-- Subtract the common face value from the sum of the two neighbours.
+-- This combination vanishes just outside either end of a coordinate
+-- line. Thus its Dirichlet Laplacian has no boundary remainder there.
+private def neighbours (n : ℕ) [NeZero n] (i : Fin d) (z : Vec d) : ℝ :=
+  field d n (z + axis i) + field d n (z - axis i) - field d n (Function.update z i 0)
+
+private lemma neighbours_extend (i : Fin d) {z : Vec d} (hl : -1 ≤ z i) (hu : z i ≤ n) :
+    extend (neighbours n i ∘ point (n := n)) z = neighbours n i z := by
+  rcases point_or_outside n z with ⟨x, rfl⟩ | ⟨j, hj⟩
+  · rw [extend_point]; rfl
+  rw [extend_zero_of_outside _ j hj, neighbours]
+  by_cases h : j = i
+  · subst j
+    rcases hj with h | h
+    · have he : z + axis i = Function.update z i 0 := by
+        funext k
+        by_cases hk : k = i
+        · simp [hk]; omega
+        · simp [hk]
+      unfold field
+      rw [he, extend_zero_of_outside _ i (z := z - axis i)
+        (Or.inl (by simp; omega))]
+      ring
+    · have he : mirror n i (z - axis i) = Function.update z i 0 := by
+        funext k
+        by_cases hk : k = i
+        · simp [mirror, hk]; omega
+        · simp [mirror, hk]
+      rw [← field_mirror i (z - axis i), he]
+      unfold field
+      rw [extend_zero_of_outside _ i (z := z + axis i) (Or.inr (by simp; omega))]
+      ring
+  · unfold field
+    rw [extend_zero_of_outside _ j (z := z + axis i) (by simpa [h] using hj),
+      extend_zero_of_outside _ j (z := z - axis i) (by simpa [h] using hj),
+      extend_zero_of_outside _ j (z := Function.update z i 0) (by simpa [h] using hj)]
+    simp
+
+private lemma neighbours_nonneg (hn : 2 ≤ n) (i : Fin d) (x : Box d n) :
+    0 ≤ neighbours n i (point x) := by
+  rw [neighbours, sub_nonneg]
+  have hf (z : Vec d) (hz : 0 ≤ z i) (hz' : z i < n)
+      (he : ∀ j, j ≠ i → point x j = z j) :
+      field d n (Function.update (point x) i 0) ≤ field d n z := by
+    apply field_mono i (fun j hj ↦ by simp [hj, he j hj])
+    · simpa using hz
+    · rw [Function.update_self]; omega
+  have hx : 0 ≤ point x i ∧ point x i < n := by simp [point]
+  by_cases h : point x i + 1 < n
+  · exact (hf (point x + axis i) (by simp; omega) (by simpa using h)
+      (fun j hj ↦ by simp [hj])).trans (le_add_of_nonneg_right (field_nonneg _))
+  · exact (hf (point x - axis i) (by simp; omega) (by simp; omega)
+      (fun j hj ↦ by simp [hj])).trans (le_add_of_nonneg_left (field_nonneg _))
+
+private lemma neighbours_part (i : Fin d) (x : Box d n) :
+    part i (neighbours n i ∘ point) x =
+      2 * field d n (point x + axis i) + 2 * field d n (point x - axis i) -
+      2 * torsion d n x - field d n (point x + (axis i + axis i)) -
+      field d n (point x + (-axis i - axis i)) := by
+  have hx : 0 ≤ point x i ∧ point x i < n := by simp [point]
+  have he (z : Vec d) (hz : ∀ j, j ≠ i → z j = 0) :
+      Function.update (point x + z) i 0 = Function.update (point x) i 0 := by
+    funext j
+    by_cases h : j = i <;> simp [h, hz j]
+  rw [part_eq, neighbours_extend i (by simp; omega) (by simp; omega),
+    neighbours_extend i (by simp; omega) (by simp; omega)]
+  simp only [Function.comp_apply, neighbours, add_sub_cancel_right, sub_add_cancel, field_point]
+  simp only [sub_eq_add_neg, add_assoc, he (axis i) (fun _ h ↦ axis_ne h),
+    he (-axis i) (fun _ h ↦ by simp [h])]
+  ring
+
+
+private lemma corr_neg_two (i : Fin d) :
+    corr n (-axis i - axis i) = corr n (axis i + axis i) := by
+  rw [← corr_flip i (axis i + axis i)]
+  congr 1
+  funext j
+  by_cases h : j = i <;> simp [flip, h]
+
+private lemma neighbours_sum (i : Fin d) :
+    ∑ x, neighbours n i (point x) * part i (torsion d n) x =
+      4 * corr n (axis i) - 2 * corr n (0 : Vec d) - 2 * corr n (axis i + axis i) := by
+  let f := neighbours n i ∘ point (n := n)
+  have he : ∑ x, neighbours n i (point x) * part i (torsion d n) x =
+      ∑ x, torsion d n x * part i f x := by
+    have hs : ∑ x, part i (torsion d n) x * f x =
+        ∑ x, part i f x * torsion d n x := by
+      rw [sum_part_mul, sum_part_mul]
+      simp only [mul_comm]
+    exact (sum_congr rfl fun x _ ↦ mul_comm _ _).trans
+      (hs.trans (sum_congr rfl fun x _ ↦ mul_comm _ _))
+  rw [he]
+  have hm (x : Box d n) : torsion d n x * part i f x =
+      2 * (torsion d n x * field d n (point x + axis i)) +
+      2 * (torsion d n x * field d n (point x - axis i)) -
+      2 * (torsion d n x * torsion d n x) -
+      torsion d n x * field d n (point x + (axis i + axis i)) -
+      torsion d n x * field d n (point x + (-axis i - axis i)) := by
+    unfold f
+    rw [neighbours_part]
+    ring
+  simp_rw [hm, sum_sub_distrib, sum_add_distrib, ← mul_sum]
+  rw [corr_back, ← corr_self,
+    show (∑ x, torsion d n x * field d n (point x + (axis i + axis i))) =
+      corr n (axis i + axis i) from rfl,
+    show (∑ x, torsion d n x * field d n (point x + (-axis i - axis i))) =
+      corr n (-axis i - axis i) from rfl, corr_neg_two,
+    show (∑ x, torsion d n x * field d n (point x + axis i)) = corr n (axis i) from rfl]
+  ring
+
+/-- A double step along an axis loses at least twice the nearest-neighbour
+loss. The two-step displacement is especially useful for plaquette tests. -/
+theorem corr_two_le (hn : 2 ≤ n) (i : Fin d) :
+    corr n (axis i + axis i) ≤ 2 * corr n (axis i) - corr n (0 : Vec d) := by
+  have h := (neighbours_sum (n := n) i).symm.trans_ge (sum_nonneg fun x _ ↦
+    mul_nonneg (neighbours_nonneg hn i x) (part_nonneg i x))
+  linarith only [h]
+
+/-- If a coordinate of the displacement has modulus at least two,
+the overlap is at most the one-step diagonal overlap. -/
+theorem corr_far {i j : Fin d} (h : i ≠ j) (hn : 2 ≤ n)
+    {z : Vec d} (k : Fin d) (hk : 2 ≤ |z k|) :
+    corr n z ≤ corr n (axis i + axis j) := by
+  have he : Function.update (0 : Vec d) k 2 = axis k + axis k := by
+    funext t
+    by_cases ht : t = k <;> simp [ht]
+  refine (corr_coordinate k (by norm_num) hk).trans ?_
+  rw [he]
+  apply (corr_two_le hn k).trans
+  rw [corr_axis_eq k i]
+  have hx := excess_nonneg (n := n) h
+  unfold excess at hx
+  linarith only [hx]
+
+
+private lemma source_sum (i : Fin d) :
+    ∑ x, part i (torsion d n) x = (n : ℝ) ^ d / d := by
+  have he (j : Fin d) :
+      ∑ x, part i (torsion d n) x = ∑ x, part j (torsion d n) x := by
+    let g := permute n (Equiv.swap i j)
+    have hp : g.perm i = j := Equiv.swap_apply_left _ _
+    rw [← Equiv.sum_comp g.box (fun x ↦ part j (torsion d n) x)]
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [← hp, ← g.part_comp, g.invariant]
+  have hs : ∑ _ : Fin d, ∑ x, part i (torsion d n) x = (n : ℝ) ^ d := by
+    rw [sum_congr rfl (g := fun j ↦ ∑ x, part j (torsion d n) x) (fun j _ ↦ he j),
+      sum_comm]
+    simp [sum_part, Box]
+  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hs
+  have hd := NeZero.pos d
+  rw [eq_div_iff (by positivity), mul_comm, hs]
+
+private lemma source_le (i : Fin d) (x : Box d n) : part i (torsion d n) x ≤ 1 :=
+  (single_le_sum (f := fun j ↦ part j (torsion d n) x)
+    (fun j _ ↦ part_nonneg j x) (mem_univ i)).trans_eq (sum_part x)
+
+-- The first difference decreases by at most one at each step. The
+-- exterior values are zero, so the slopes at the ends are opposite.
+private lemma face_le (i : Fin d) (z : Vec d) :
+    field d n (Function.update z i 0) ≤ n / 2 := by
+  let f (k : ℤ) := field d n (Function.update z i k)
+  have he (k : ℤ) (hk : 0 ≤ k) (hk' : k < n) :
+      2 * f k - f (k + 1) - f (k - 1) ≤ 1 := by
+    let p := Function.update z i k
+    have ha : p + axis i = Function.update z i (k + 1) := by
+      funext j
+      by_cases h : j = i <;> simp [p, h]
+    have hb : p - axis i = Function.update z i (k - 1) := by
+      funext j
+      by_cases h : j = i <;> simp [p, h]
+    have hx := part_extend (n := n) i p (by simpa [p] using hk) (by simpa [p] using hk')
+    rw [ha, hb] at hx
+    refine hx.symm.trans_le ?_
+    rcases point_or_outside n p with ⟨x, h⟩ | ⟨j, hj⟩
+    · rw [← h, extend_point]
+      exact source_le i x
+    · rw [extend_zero_of_outside _ j hj]; norm_num
+  have h := int_chain (show (0 : ℤ) ≤ n by omega) (fun k ↦ f k - f (k - 1) + k)
+    (fun k hk hk' ↦ by
+      rw [add_sub_cancel_right, Int.cast_add, Int.cast_one]
+      linarith only [he k hk hk'])
+  have h₀ : f (-1) = 0 := extend_zero_of_outside _ i (Or.inl (by simp))
+  have h₁ : f n = 0 := extend_zero_of_outside _ i (Or.inr (by simp))
+  have hm : f ((n : ℤ) - 1) = f 0 := by
+    simpa only [f, mirror, Function.update_self, Function.update_idem, sub_zero] using
+      field_mirror (n := n) i (Function.update z i 0)
+  rw [zero_sub, h₀, h₁, hm, Int.cast_zero, Int.cast_natCast] at h
+  change f 0 ≤ _
+  linarith only [h]
+
+/-- The departure of the two-step loss from four times the one-step
+loss is a boundary correction, with an explicit bound of order `n^(d+1)`. -/
+theorem corr_two_error (i : Fin d) :
+    let E := corr n (axis i + axis i) + 3 * corr n (0 : Vec d) - 4 * corr n (axis i)
+    0 ≤ E ∧ E ≤ (n : ℝ) ^ d * (n + 2) / (4 * d) := by
+  let p := part i (torsion d n)
+  let b (x : Box d n) := field d n (Function.update (point x) i 0)
+  have he : ∑ x, (p x + b x) * p x =
+      2 * (corr n (axis i + axis i) + 3 * corr n (0 : Vec d) - 4 * corr n (axis i)) := by
+    have hx (x : Box d n) : (p x + b x) * p x =
+        2 * (torsion d n x * p x) - neighbours n i (point x) * p x := by
+      change (part i _ x + b x) * p x = _
+      rw [part_eq]
+      unfold b neighbours field
+      ring
+    simp_rw [hx, sum_sub_distrib, ← mul_sum]
+    unfold p
+    rw [part_sum_eq, neighbours_sum]
+    ring
+  have hh := sum_nonneg (s := univ) fun x _ ↦ mul_nonneg
+    (add_nonneg (part_nonneg (n := n) i x) (show 0 ≤ b x from field_nonneg _))
+    (part_nonneg i x)
+  change 0 ≤ ∑ x, (p x + b x) * p x at hh
+  have hu : ∑ x, (p x + b x) * p x ≤ (1 + n / 2) * ((n : ℝ) ^ d / d) := by
+    rw [← source_sum i, mul_sum]
+    exact sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_right
+      (add_le_add (source_le i x) (face_le i _)) (part_nonneg i x)
+  dsimp
+  rw [he] at hh hu
+  refine ⟨by linarith only [hh], ?_⟩
+  have heq : (1 + n / 2) * ((n : ℝ) ^ d / d) =
+      2 * ((n : ℝ) ^ d * (n + 2) / (4 * d)) := by ring
+  rw [heq] at hu
+  linarith only [hu]
 
 end TNLean.PEPS.BoxWeights.Lattice

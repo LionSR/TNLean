@@ -372,6 +372,70 @@ def dual(d, ell, theta, mu, lower):
     assert total == count
 
 
+def rational_square(m):
+    """Exact discrete torsion, reducing by the eight symmetries of the square."""
+    def key(x):
+        return tuple(sorted(min(i, m-1-i) for i in x))
+    sites = list(product(range(m), repeat=2))
+    classes = sorted({key(x) for x in sites})
+    index = {x: i for i, x in enumerate(classes)}
+    n = len(classes)
+    rows = []
+    for x in classes:
+        row = [Fraction(0)] * (n+1)
+        row[index[x]], row[-1] = Fraction(4), Fraction(1)
+        for i, t in product(range(2), [-1, 1]):
+            y = shift(x, i, t)
+            if 0 <= y[i] < m:
+                row[index[key(y)]] -= 1
+        rows.append(row)
+    for i in range(n):
+        pivot = rows[i][i]
+        assert pivot > 0
+        rows[i] = [v/pivot for v in rows[i]]
+        for j in range(n):
+            if i != j and rows[j][i]:
+                a = rows[j][i]
+                rows[j] = [b-a*c for b, c in zip(rows[j], rows[i])]
+    u = {x: rows[index[key(x)]][-1] for x in sites}
+    assert all(4*t - sum(u.get(shift(x, i, j), 0)
+                         for i, j in product(range(2), [-1, 1])) == 1 for x, t in u.items())
+    return u
+
+
+def check_plaquettes():
+    """Exact certificate for two signed squares, using the squared amplitude."""
+    for m in [2, 3, 4, 6, 8, 10]:
+        u = rational_square(m)
+        r = defaultdict(Fraction)
+        for (x, y), a in u.items():
+            for (s, t), b in u.items():
+                r[x-s, y-t] += a*b
+        t = sum(u.values())
+        q, v, w = r[0, 0], r[1, 0], r[1, 1]
+        assert 4*(q-v) == t and r[2, 0] <= 2*v-q <= w
+        assert 0 <= r[2, 0]+3*q-4*v <= Fraction(m*m*(m+2), 8)
+        tilt = (v-w)/(v+w)
+        k = (1+tilt)*w
+        assert (1-tilt)*v == k > 0 and 0 <= tilt <= m*m/(2*t)
+        for (x, y), c in r.items():
+            if x or y:
+                weight = (1-tilt if (x+y) % 2 else 1+tilt)*c
+                if max(abs(x), abs(y)) == 1:
+                    assert weight == k
+                else:
+                    assert weight <= k
+        mean = t*t/(m*m)
+        threshold = ((1+tilt)*q-k)/mean
+        lower = m*m/(2*t+Fraction(m*(m+1), 4))
+        assert lower <= threshold <= (1+m*m/(2*t))*m*m/(2*t)
+        if m == 10:
+            assert threshold < Fraction("0.099775")
+            assert mean/k*(Fraction("0.1024")-threshold) > Fraction("0.00236")
+        print(f"Plaquettes m={m:2}: [{float(lower):.8f}, {float(threshold):.8f}], "
+              f"prefactor {float(mean/k):.8f}")
+
+
 def finite():
     for (d, ell), (theta, mu, lo, hi, table) in TRIALS.items():
         t, p = coefficients(d, ell, table)
@@ -388,6 +452,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("The certificates require Python assertions.")
     finite()
+    check_plaquettes()
     if sys.argv[1:] == ["--exact"]:
         sys.exit(0)
     check_signed()

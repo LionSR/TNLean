@@ -495,3 +495,99 @@ Their construction is external to this formalization.
     $S^2/(\ell(\ell+1)^{D-1})$. Theorem~\ref{thm:peps_box_continuum}
     gives the matching uniform lower bound. Squeeze the infimum.
 \end{proof}
+
+\subsection{Overlapping square patches with open boundaries}
+
+An inverse-square threshold for inhomogeneous plaquette systems with open
+boundaries is known from the detectability lemma \cite[Theorem~C.1]{Anshu2019Thresholds}.
+Here we allow partial windows at the boundary. A second square gives explicit
+coefficients that treat the diagonal neighbours on equal terms with the axial ones.
+
+\begin{lemma}[The two-step displacement]%
+    \label{lem:peps_box_two}
+    \lean{TNLean.PEPS.BoxWeights.Lattice.extend_part,
+        TNLean.PEPS.BoxWeights.Lattice.corr_two_le, TNLean.PEPS.BoxWeights.Lattice.corr_far,
+        TNLean.PEPS.BoxWeights.Lattice.corr_two_error}
+    \leanok
+    \uses{lem:peps_box_corr}
+    Write $R_2=R(2e_i)$ in the notation of Lemma~\ref{lem:peps_box_corr}.
+    Then $0\le R_2+3U-4V\le m^D(m+2)/(4D)$. If $m\ge2$,
+    \[
+      R_2\le2V-U\le W.
+    \]
+    Thus every translate by two or more units in any coordinate has
+    overlap at most $W$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_corr, lem:peps_box_positive_parts}
+    On each line in direction $i$, let $b$ be the common value at its
+    ends. Put $z=L_i u$ and $f=2u-z-b$. The sum of the two neighbours
+    minus $b$ also vanishes one step outside the line. Hence for $m\ge2$
+    we have $f\ge0$ and $\langle z,f\rangle=4V-2U-2R_2$ by moving $L_i$
+    to $f$. Symmetry gives $\sum z=m^D/D$. Since $0\le z\le1$, the
+    slope changes by at most one at each step from $b$ to $-b$, giving
+    $b\le m/2$. Now use $2(R_2+3U-4V)=\sum z(z+b)$.
+\end{proof}
+
+\begin{theorem}[Open plaquette comparison]%
+    \label{thm:peps_plaquette_test}
+    \lean{TNLean.PEPS.Plaquette.Plane, TNLean.PEPS.Plaquette.Far,
+        TNLean.PEPS.Plaquette.window, TNLean.PEPS.Plaquette.mem_window,
+        TNLean.PEPS.Plaquette.score, TNLean.PEPS.Plaquette.Test,
+        TNLean.PEPS.Plaquette.Test.gap}
+    \leanok
+    \uses{thm:peps_box_operator}
+    Index orthogonal projections by any finite subset of $\mathbb Z^2$,
+    assuming commutation at maximum-coordinate distance at least two.
+    Require a uniform lower bound $\gamma\ge0$ on the nonzero spectra
+    of the sums in every translate of an $m$ by $m$ window, $m\ge1$,
+    intersected with the index set. On a full window take real vector
+    weights with sum at least $S\ge0$ in one component. Suppose their
+    summed overlaps are at most $q$ at zero, equal to $k>0$ at all
+    eight neighbours, and at most $k$ everywhere else.
+    Then the full nonzero spectrum is at least
+    $(\gamma S^2/m^2-(q-k))/k$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_box_operator}
+    Take every translate with nonempty intersection and one square for
+    each component. Every index contributes exactly once at each position
+    in the window. The overlaps are unchanged by clipping each window
+    to the given set. Apply the uniform comparison with zero pair error.
+\end{proof}
+
+\begin{theorem}[Checkerboard weights]%
+    \label{thm:peps_plaquette_gap}
+    \lean{TNLean.PEPS.Plaquette.side, TNLean.PEPS.Plaquette.diagonal,
+        TNLean.PEPS.Plaquette.diagonal_pos, TNLean.PEPS.Plaquette.diagonal_le_side,
+        TNLean.PEPS.Plaquette.tilt, TNLean.PEPS.Plaquette.tilt_nonneg,
+        TNLean.PEPS.Plaquette.shared, TNLean.PEPS.Plaquette.shared_pos,
+        TNLean.PEPS.Plaquette.checker, TNLean.PEPS.Plaquette.profile,
+        TNLean.PEPS.Plaquette.score_profile, TNLean.PEPS.Plaquette.profile_test,
+        TNLean.PEPS.Plaquette.mean, TNLean.PEPS.Plaquette.mean_pos,
+        TNLean.PEPS.Plaquette.threshold, TNLean.PEPS.Plaquette.gap,
+        TNLean.PEPS.Plaquette.diagonal_loss, TNLean.PEPS.Plaquette.mean_le_self,
+        TNLean.PEPS.Plaquette.tilt_le, TNLean.PEPS.Plaquette.threshold_le}
+    \leanok
+    \uses{thm:peps_plaquette_test, lem:peps_box_corr}
+    With $D=2$ and $m\ge2$, put
+    $\lambda=(V-W)/(V+W)$, $M=T_m^2/m^2$, $k=(1+\lambda)W$.
+    Under the operator assumptions of Theorem~\ref{thm:peps_plaquette_test}
+    the full nonzero spectrum is at least $(M/k)(\gamma-t_m)$, where
+    \[
+       t_m=\frac{(1+\lambda)(U-W)}{M}\le b_m(1+b_m),
+       \qquad b_m=\frac{m^2}{2T_m}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_plaquette_test, lem:peps_box_two, lem:peps_box_corr}
+    Use $u(x)$ and $\sqrt\lambda(-1)^{x_1+x_2}u(x)$. At axial neighbours
+    the coefficient is $(1-\lambda)V=k$, at diagonal neighbours it is
+    $(1+\lambda)W=k$. At all more distant pairs apply
+    Lemma~\ref{lem:peps_box_two}. The self term is $(1+\lambda)U$.
+    From $U-W\le2(U-V)=T_m/2$, $\lambda(V+W)=V-W\le T_m/4$ and
+    $0\le\lambda\le1$ we get $\lambda M\le\lambda U\le T_m/2$.
+\end{proof}
