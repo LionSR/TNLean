@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.CutEvaluation
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBondGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.SectorControl
 
 /-!
 # An alternating cut through a periodic sector
@@ -63,9 +64,9 @@ private abbrev Indices (r q : ℕ) := Fin q → Fin r × Fin r
 
 /-- The row carries the incoming virtual index. Each pair of new blocks compares
 two indices, passing the second row index to the rest of the chain. -/
-private lemma matrix_unit_test [NeZero r] (E : Fin r → Fin r → BlockMatrices dim)
-    (hmul : ∀ i j k l, E i j * E k l = if j = k then E i l else 0)
-    (hL : ∀ i j, E i j ∈ Submodule.span ℂ (Set.range (wordTuple B L)))
+private lemma matrix_unit_test [NeZero r] (E F : Fin r → Fin r → BlockMatrices dim)
+    (hmul : ∀ i j k l, F i j * E k l = if j = k then E i l else 0)
+    (hL : ∀ i j, F i j ∈ Submodule.span ℂ (Set.range (wordTuple B L)))
     (hR : ∀ i j, E i j ∈ Submodule.span ℂ (Set.range (wordTuple B R))) (q : ℕ) :
     IsCutEvaluation B (2 * q * L + R)
       (fun (x : Fin r × Indices r q) (y : Indices r q) ↦ if x.2 = y then E x.1 0 else 0) := by
@@ -83,9 +84,9 @@ private lemma matrix_unit_test [NeZero r] (E : Fin r → Fin r → BlockMatrices
     let Y := Indices r (q + 1)
     let p := fun x : X ↦ ((x.2 0).2, Fin.tail x.2)
     let z := fun y : Y ↦ Fin.tail y
-    have h₁ := IsCutEvaluation.left (Y := Y) (fun x : X ↦ E x.1 (x.2 0).1)
+    have h₁ := IsCutEvaluation.left (Y := Y) (fun x : X ↦ F x.1 (x.2 0).1)
       (fun _ ↦ hL _ _)
-    have h₂ := IsCutEvaluation.right (X := X) (fun y : Y ↦ E (y 0).1 (y 0).2)
+    have h₂ := IsCutEvaluation.right (X := X) (fun y : Y ↦ F (y 0).1 (y 0).2)
       (fun _ ↦ hL _ _)
     convert h₁.mul (h₂.mul (ih.reindex p z)) using 1
     funext x y
@@ -105,17 +106,17 @@ private lemma matrix_unit_test [NeZero r] (E : Fin r → Fin r → BlockMatrices
       · simp [ht, hb, Ne.symm hb]
     · simp [ht]
 
-/-- Matrix units available on two block lengths yield a large Schmidt rank.
-The last block has length \(R\), so the number of sites need not be a multiple of \(L\). -/
-theorem exists_cutRank_ge_of_matrix_units [NeZero r] (E : Fin r → Fin r → BlockMatrices dim)
-    (hmul : ∀ i j k l, E i j * E k l = if j = k then E i l else 0)
-    (hL : ∀ i j, E i j ∈ Submodule.span ℂ (Set.range (wordTuple B L)))
+/-- The last block of length \(R\) supplies matrix units. Previous blocks of
+length \(L\) only need to act like matrix units on their range. -/
+theorem exists_cutRank_ge_of_matrix_units [NeZero r] (E F : Fin r → Fin r → BlockMatrices dim)
+    (hmul : ∀ i j k l, F i j * E k l = if j = k then E i l else 0)
+    (hL : ∀ i j, F i j ∈ Submodule.span ℂ (Set.range (wordTuple B L)))
     (hR : ∀ i j, E i j ∈ Submodule.span ℂ (Set.range (wordTuple B R)))
     (τ : BlockMatrices dim →ₗ[ℂ] ℂ) (hτ : τ (E 0 0) ≠ 0) (hn : 2 * q * L + R = n) :
     ∃ S : Finset (Fin n), r ^ (2 * q) ≤ cutRank S (fun σ ↦ τ (wordTuple B n σ)) := by
   classical
   subst n
-  obtain ⟨S, hS⟩ := ((matrix_unit_test E hmul hL hR q).reindex
+  obtain ⟨S, hS⟩ := ((matrix_unit_test E F hmul hL hR q).reindex
     (fun x : Indices r q ↦ (0, x)) id).exists_cutRank_ge τ
   let M := Matrix.of fun x y : Indices r q ↦ τ (if x = y then E 0 0 else 0)
   have hM : M = τ (E 0 0) • (1 : Matrix (Indices r q) (Indices r q) ℂ) := by
@@ -133,13 +134,16 @@ theorem exists_cutRank_ge_of_matrix_units [NeZero r] (E : Fin r → Fin r → Bl
 /-- For \(n\) divisible by the period of the chosen block, the last block
 automatically has the right cyclic degree. All other blocks are eliminated
 by simultaneous separation. -/
-theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
+theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZero (m j)]
     (hp : ∀ j, IsPeriodic (m j) (B j))
     (C : ∀ j, PeriodicCyclicSpanData (B j) (m j) (periodicWordSpanBound (dim j)))
     (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
     (j : Fin b) (u : ZMod (m j)) (hdvd : m j ∣ n)
     {c : Fin b → ℂ} (hc : c j ≠ 0)
-    (hn : 2 * q * (6 * D ^ 2 + D) + 6 * D ^ 2 ≤ n) :
+    (hdiv : m j ∣ L) (hL : 6 * D ^ 2 ≤ L ∨
+      ∃ k, L = k * m j ∧ finrank ℂ (projRange ((C j).Q u)) ^ 2 +
+        2 * finrank ℂ (projRange ((C j).Q u)) - 3 ≤ k)
+    (hfit : 2 * q * L + 6 * D ^ 2 ≤ n) :
     ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
       cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
   classical
@@ -159,6 +163,31 @@ theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
       rw [(ZMod.natCast_eq_zero_iff _ _).mpr hpL, add_zero, hE] at hx
       simpa only [T, Pi.single_eq_same] using hx
     · simp only [T, Pi.single_eq_of_ne ht, Submodule.zero_mem]
+  have hU (i k : Fin r) : ∃ U ∈ Submodule.span ℂ (Set.range (wordTuple B L)),
+      ∀ a l : Fin r, U * T a l = if k = a then T i l else 0 := by
+    rcases hL with hl | ⟨s, rfl, hs⟩
+    · exact ⟨T i k, hspan L hl hdiv i k, hT i k⟩
+    obtain ⟨W, hW, hw⟩ := (C j).exists_word_mul_proj u (r := r) rfl hs (hE i k)
+    have hmap : Kraus.wordSpan (B j) (s * m j) ≤
+        (Submodule.span ℂ (Set.range (wordTuple B (s * m j)))).map (LinearMap.proj j) := by
+      refine Submodule.span_le.mpr ?_
+      rintro _ ⟨σ, rfl⟩
+      exact ⟨_, Submodule.subset_span ⟨σ, rfl⟩, rfl⟩
+    obtain ⟨U, hmem, hj⟩ := hmap hW
+    change U j = W at hj
+    refine ⟨U, hmem, fun a l ↦ ?_⟩
+    rw [← hT]
+    funext t
+    by_cases ht : t = j
+    · subst t
+      have hfix : (C j).Q u * E a l = E a l := by
+        calc
+          _ = (C j).Q u * ((C j).Q u * E a l * (C j).Q u) := by rw [hE]
+          _ = E a l := by rw [← mul_assoc, ← mul_assoc, ((C j).proj u).2, hE]
+      simp only [Pi.mul_apply, T, Pi.single_eq_same, hj]
+      rw [← hw, mul_assoc, hfix]
+    · simp [T, Pi.single_eq_of_ne ht]
+  choose F hF hFT using hU
   let τ : BlockMatrices dim →ₗ[ℂ] ℂ := ∑ i, c i •
     (Matrix.traceLinearMap (Fin (dim i)) ℂ ℂ ∘ₗ LinearMap.proj i)
   have hτ : τ (T 0 0) ≠ 0 := by
@@ -166,6 +195,25 @@ theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
       LinearMap.proj_apply, Matrix.traceLinearMap_apply, smul_eq_mul, T]
     rw [Finset.sum_eq_single j (fun t _ ht ↦ by simp [Pi.single_eq_of_ne ht]) (by simp)]
     simpa [htr] using hc
+  obtain ⟨R, hR⟩ := Nat.exists_eq_add_of_le (show 2 * q * L ≤ n by omega)
+  have hdiv' : m j ∣ R := (Nat.dvd_add_iff_right (dvd_mul_of_dvd_right hdiv (2 * q))).mpr
+    (hR ▸ hdvd)
+  have he (σ : Fin n → Fin d) : τ (wordTuple B n σ) = ∑ i, c i * mpv (B i) σ := by
+    simp [τ, wordTuple, mpv_eq, coeff_eq]
+  rw [← funext he]
+  exact exists_cutRank_ge_of_matrix_units T F hFT hF
+    (hspan R (by omega) hdiv') τ hτ hR.symm
+
+/-- A uniform alternating-cut bound depending only on the total bond. -/
+theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
+    (hp : ∀ j, IsPeriodic (m j) (B j))
+    (C : ∀ j, PeriodicCyclicSpanData (B j) (m j) (periodicWordSpanBound (dim j)))
+    (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
+    (j : Fin b) (u : ZMod (m j)) (hdvd : m j ∣ n)
+    {c : Fin b → ℂ} (hc : c j ≠ 0)
+    (hn : 2 * q * (6 * D ^ 2 + D) + 6 * D ^ 2 ≤ n) :
+    ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
+      cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
   let K := 6 * D ^ 2
   let L := m j * (K / m j + 1)
   have hj : dim j ≤ D := (Finset.single_le_sum (f := dim)
@@ -180,13 +228,6 @@ theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
   have hdiv : m j ∣ L := dvd_mul_right _ _
   have hfit : 2 * q * L + K ≤ n := (Nat.add_le_add_right (Nat.mul_le_mul_left _
     hL.2) _).trans hn
-  obtain ⟨R, hR⟩ := Nat.exists_eq_add_of_le (show 2 * q * L ≤ n by omega)
-  have hdiv' : m j ∣ R := (Nat.dvd_add_iff_right (dvd_mul_of_dvd_right hdiv (2 * q))).mpr
-    (hR ▸ hdvd)
-  have he (σ : Fin n → Fin d) : τ (wordTuple B n σ) = ∑ i, c i * mpv (B i) σ := by
-    simp [τ, wordTuple, mpv_eq, coeff_eq]
-  rw [← funext he]
-  exact exists_cutRank_ge_of_matrix_units T hT (hspan L hL.1 hdiv)
-    (hspan R (by change K ≤ R; omega) hdiv') τ hτ hR.symm
+  exact exists_cutRank_ge_sector_pow_of_length hp C hne hD j u hdvd hc hdiv (Or.inl hL.1) hfit
 
 end MPSTensor
