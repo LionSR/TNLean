@@ -105,6 +105,20 @@ attains both lower bounds. See
 for the channel result and both qubit maxima. The [qubit upper bound](../TNLean/MPS/Transfer/Primitivity/QubitBound.lean)
 uses an invertible linear combination and holds for any alphabet.
 
+The [rank-dependent bound](../TNLean/MPS/Transfer/Primitivity/Growth/Channel.lean)
+is $q\le i\le D+(D-1)R$ whenever the one-letter span contains a
+non-nilpotent matrix of rank $R$. With $R$ fixed it is linear.
+A [trace-preserving example](../TNLean/MPS/Examples/Wielandt/RenewalChannel.lean)
+attains both indices at $2D-1$ for $R=1$.
+
+There is also an [exact trace test](../TNLean/MPS/Examples/Wielandt/RenewalClassification.lean)
+for any binary family $(X,Y)$ with $X$ nilpotent and $Y$ rank one.
+Write $T=\{1\le r\le D:\operatorname{tr}(X^{r-1}Y)\ne0\}$. Normality
+is equivalent to $D\in T$ and $\gcd T=1$. In this case
+$q=i=2D-1+c(T)$, with $c(T)$ the least nonnegative threshold from which
+every integer is a sum of elements of $T$. For $D\ge2$, the maximum
+is $D(D-1)+1$, attained precisely for $T=\{D-1,D\}$.
+
 This sharpens two comparisons in the sources.
 
 - The [cyclic example](../TNLean/MPS/Examples/Wielandt/CyclicIndex.lean)
