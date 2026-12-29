@@ -94,6 +94,30 @@ private theorem tail_small_rank {τ C : ℝ} {q D : ℕ}
   linarith only [mul_le_mul_of_nonneg_right hu ht.le,
     mul_le_mul hc hp ht.le (sq_nonneg C), ht]
 
+/-- **Normalized approximation from projector decay.** The same proof
+works for the cut and site estimates and for any other construction with
+the specified length and prefactor. -/
+theorem HasProjectorDecay.exists_isOpenMPS_infidelity_le {L q : ℕ} [NeZero q]
+    {τ C : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hp : HasProjectorDecay Ω τ C) (hτ : 48 ≤ τ) {D : ℕ} (hd : 0 < D) :
+    let S := areaLawBound τ C q
+    ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
+      1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤
+        ((L - 1 : ℕ) : ℝ) * (4 / τ * C ^ 2 * (exp S / D) ^ schmidtExponent τ q) := by
+  intro S
+  have hC := hp.coeff
+  have hs (j : ℕ) (_ : j ∈ Ico 1 L) := hp.entropy j
+  have hf (j : ℕ) (_ : j ∈ Ico 1 L) := hp.factor j
+  rcases le_or_gt (q ^ ⌊τ⌋₊) D with hD | hD
+  · have hlarge : q ^ (⌊τ⌋₊ + 0) ≤ D := hD
+    simpa using exists_isOpenMPS_of_factorization_spacing hp.unit hτ hC hf hs hlarge
+  · obtain ⟨χ, hm, hr, he⟩ := exists_isOpenMPS_of_spaced_factorization hp.unit
+      hp.pos hC hf hs
+      (by rw [pow_zero]; exact hd : q ^ 0 ≤ D) (by simp : q ^ 0 * D ≤ D)
+    refine ⟨χ, hm, hr, ?_⟩
+    simp only [Nat.sub_zero, zero_add, Nat.cast_zero, mul_zero, div_one] at he
+    exact he.trans (mul_le_mul_of_nonneg_left (tail_small_rank hτ hC hd hD) (Nat.cast_nonneg _))
+
 /-- **Normalized approximation at every positive bond dimension.**
 `4 C²/τ = 6ξ/ρ²`. The infidelity estimate remains valid on
 short chains and with a one-dimensional local space. -/
@@ -110,22 +134,8 @@ theorem exists_isOpenMPS_infidelity_le_of_isGapped {L q R : ℕ} [NeZero q] {J E
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
       1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤
         ((L - 1 : ℕ) : ℝ) * (4 / τ * C ^ 2 * (exp S / D) ^ schmidtExponent τ q) := by
-  intro τ C S
-  have hτ : 48 ≤ τ := by unfold τ; linarith only [eight_le_lemmaOneLength R J ΔE]
-  have hC : 1 ≤ C := one_le_lemmaOneConst _ _ _
-  rcases le_or_gt (q ^ ⌊τ⌋₊) D with hD | hD
-  · have hp : q ^ (⌊τ⌋₊ + 0) ≤ D := hD
-    simpa using exists_isOpenMPS_of_factorization_spacing hΩ hτ hC
-      (fun j _ m _ ↦ exists_projectorFactorization_endpoint h hh hb hΔ hΩ hgap hspan j m)
-      (fun j _ ↦ regionEntropy_prefix_le_of_isGapped h hh hb hΔ hΩ hgap hspan j) hp
-  · obtain ⟨χ, hm, hr, he⟩ := exists_isOpenMPS_of_spaced_factorization hΩ
-      (by linarith : 0 < τ) hC
-      (fun j _ m _ ↦ exists_projectorFactorization_endpoint h hh hb hΔ hΩ hgap hspan j m)
-      (fun j _ ↦ regionEntropy_prefix_le_of_isGapped h hh hb hΔ hΩ hgap hspan j)
-      (by rw [pow_zero]; exact hd : q ^ 0 ≤ D) (by simp : q ^ 0 * D ≤ D)
-    refine ⟨χ, hm, hr, ?_⟩
-    simp only [Nat.sub_zero, zero_add, Nat.cast_zero, mul_zero, div_one] at he
-    exact he.trans (mul_le_mul_of_nonneg_left (tail_small_rank hτ hC hd hD) (Nat.cast_nonneg _))
+  exact (HasProjectorDecay.of_isGapped h hh hb hΔ hΩ hgap hspan).exists_isOpenMPS_infidelity_le
+    (by linarith only [eight_le_lemmaOneLength R J ΔE]) hd
 
 private theorem power_error_le {τ A ε S : ℝ} {D q : ℕ}
     (hq : 2 ≤ q) (ht : 0 < τ) (ha : 0 < A) (he : 0 < ε)
@@ -147,26 +157,20 @@ noncomputable def openMPSBondBound (L q : ℕ) (τ C ε : ℝ) : ℕ :=
   min (q ^ (L / 2)) (max 1 ⌈exp (areaLawBound τ C q) *
     (((L - 1 : ℕ) : ℝ) * (4 / τ * C ^ 2) / ε) ^ (τ * log q)⌉₊)
 
-/-- **Bond dimension at a prescribed infidelity.** The entropy cost is
-`exp(S)`, the chain length enters as `(L-1)^(τ log q)` and the scale
-inside the power is `4 C²/τ`. No asymptotic restriction on `L` or `ε`. -/
-theorem exists_isOpenMPS_of_isGapped_of_infidelity {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
-    (hb : h.HasRangeBudget J) (hΔ : 0 < ΔE)
-    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    (hgap : IsGapped h.hamiltonian E₀ ΔE)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+/-- The explicit bond-dimension guarantee at any verified projector
+decay length of at least 48. -/
+theorem HasProjectorDecay.exists_isOpenMPS_of_infidelity {L q : ℕ} [NeZero q]
+    {τ C : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hp : HasProjectorDecay Ω τ C) (hτ : 48 ≤ τ)
     {ε : ℝ} (he : 0 < ε) {D : ℕ}
-    (hd : openMPSBondBound L q (6 * lemmaOneLength R J ΔE) (lemmaOneConst R J ΔE) ε ≤ D) :
+    (hd : openMPSBondBound L q τ C ε ≤ D) :
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
       1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤ ε := by
-  let τ := 6 * lemmaOneLength R J ΔE
-  let C := lemmaOneConst R J ΔE
-  have ht : 0 < τ := mul_pos (by norm_num) (lemmaOneLength_pos _ _ _)
-  have hc : 0 < C := lemmaOneConst_pos _ _ _
+  have ht := hp.pos
+  have hc : 0 < C := zero_lt_one.trans_le hp.coeff
   by_cases hD : q ^ (L / 2) ≤ D
   · obtain ⟨χ, hχ, hm, hχ'⟩ :=
-      exists_isOpenMPS_of_spaced_tails Ω hΩ hD (by simp : q ^ 0 * D ≤ D)
+      exists_isOpenMPS_of_spaced_tails Ω hp.unit hD (by simp : q ^ 0 * D ≤ D)
     have hI : Ico (L / 2 + 1) (L - L / 2) = ∅ := Ico_eq_empty_of_le (by omega)
     rw [hI, sum_empty, zero_div] at hχ'
     exact ⟨χ, hχ, hm, hχ'.trans he.le⟩
@@ -181,9 +185,25 @@ theorem exists_isOpenMPS_of_isGapped_of_infidelity {L q R : ℕ} [NeZero q] {J E
       have hu : L / 2 = 0 := by omega
       exact hD (by rw [hu, pow_zero]; exact hd')
     obtain ⟨χ, hχ, hm, hχ'⟩ :=
-      exists_isOpenMPS_infidelity_le_of_isGapped h hh hb hΔ hΩ hgap hspan hd'
+      hp.exists_isOpenMPS_infidelity_le hτ hd'
     refine ⟨χ, hχ, hm, hχ'.trans ?_⟩
     rw [← mul_assoc]
     exact power_error_le hq ht (by positivity) he (Nat.ceil_le.mp (max_le_iff.mp hs).2)
+
+/-- **Bond dimension at a prescribed infidelity.** The entropy cost is
+`exp(S)`, the chain length enters as `(L-1)^(τ log q)` and the scale
+inside the power is `4 C²/τ`. No asymptotic restriction on `L` or `ε`. -/
+theorem exists_isOpenMPS_of_isGapped_of_infidelity {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hb : h.HasRangeBudget J) (hΔ : 0 < ΔE)
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped h.hamiltonian E₀ ΔE)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    {ε : ℝ} (he : 0 < ε) {D : ℕ}
+    (hd : openMPSBondBound L q (6 * lemmaOneLength R J ΔE) (lemmaOneConst R J ΔE) ε ≤ D) :
+    ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
+      1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤ ε := by
+  exact (HasProjectorDecay.of_isGapped h hh hb hΔ hΩ hgap hspan).exists_isOpenMPS_of_infidelity
+    (by linarith only [eight_le_lemmaOneLength R J ΔE]) he hd
 
 end TNLean.MPS.AreaLaw.Hastings

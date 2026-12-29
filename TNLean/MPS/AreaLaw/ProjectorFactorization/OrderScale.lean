@@ -77,20 +77,18 @@ theorem chainCutCount_le (R : ℕ) : chainCutCount R ≤ R * 2 ^ R := by
   have := chainCutCount_add R
   omega
 
-/-- Multiplying the order budget by the unrestricted count cancels the
-exponential in the range. The only remaining counts are the active orders. -/
-theorem orderBudget_mul_count_le (R : ℕ) (hf : ∀ n, 0 ≤ f n) :
-    ((max 1 (chainCutCount R) : ℕ) : ℝ) * orderBudget R f ≤
-      rangeStep R * orderEndpointStrength R f := by
-  have ha := orderEndpointStrength_nonneg R hf
-  unfold orderBudget rangeBudget
+/-- A uniform endpoint allowance removes the exponential count in the
+energy scale. -/
+theorem rangeBudget_mul_count_le (R : ℕ) (ha : 0 ≤ a) (hb : b ≤ R * a) :
+    ((max 1 (chainCutCount R) : ℕ) : ℝ) * rangeBudget R b a ≤ rangeStep R * a := by
+  unfold rangeBudget
   rw [mul_max_of_nonneg _ _ (by positivity)]
   refine max_le ?_ ?_
   · rcases Nat.eq_zero_or_pos R with rfl | hR
     · simp [rangeStep, ha]
     · have hc : (0 : ℝ) < chainCutCount R := by exact_mod_cast chainCutCount_pos hR
       rw [max_eq_right (chainCutCount_pos hR), mul_div_cancel₀ _ hc.ne']
-      refine (orderCutStrength_le R hf).trans ?_
+      refine hb.trans ?_
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast le_rangeStep R) ha
   · have hr : max 1 (chainCutCount R) ≤ rangeStep R * 2 ^ R := by
       refine max_le (Nat.one_le_iff_ne_zero.mpr (by have := one_le_rangeStep R; positivity))
@@ -100,6 +98,23 @@ theorem orderBudget_mul_count_le (R : ℕ) (hf : ∀ n, 0 ≤ f n) :
       (show ((max 1 (chainCutCount R) : ℕ) : ℝ) / 2 ^ R ≤ rangeStep R from
         (div_le_iff₀ (by positivity)).mpr (by exact_mod_cast hr)) ha).trans_eq ?_
     rw [mul_comm]
+
+/-- Inverse-range suppression gives an endpoint bound uniform in the range. -/
+theorem orderEndpointStrength_geometric_le (R : ℕ) (hf : ∀ n, 0 ≤ f n)
+    {J u : ℝ} (hJ : 0 ≤ J) (hu : 0 ≤ u) (h : ∀ k ≤ R, f (k + 1) ≤ J * (u / R) ^ k) :
+    orderEndpointStrength R f ≤ J * Real.exp u := by
+  have he : orderEndpointStrength R f ≤ orderEndpointStrength R (fun n ↦ J * (u / R) ^ (n - 1)) :=
+    orderStrength_mono (fun _ _ ↦ le_rfl) hf fun k hk ↦ h k hk
+  rw [orderEndpointStrength_geometric] at he
+  exact he.trans (mul_le_mul_of_nonneg_left
+    (Real.one_add_div_pow_le_exp (m := R) ((neg_nonpos.mpr (Nat.cast_nonneg _)).trans hu)) hJ)
+
+/-- Multiplying the order budget by the unrestricted count cancels the
+exponential in the range. The only remaining counts are the active orders. -/
+theorem orderBudget_mul_count_le (R : ℕ) (hf : ∀ n, 0 ≤ f n) :
+    ((max 1 (chainCutCount R) : ℕ) : ℝ) * orderBudget R f ≤
+      rangeStep R * orderEndpointStrength R f :=
+  rangeBudget_mul_count_le R (orderEndpointStrength_nonneg R hf) (orderCutStrength_le R hf)
 
 /-- Nonnegativity of the range budget, including for an empty chain. -/
 theorem orderBudget_nonneg (R : ℕ) (hf : ∀ n, 0 ≤ f n) : 0 ≤ orderBudget R f :=
@@ -156,11 +171,7 @@ theorem lemmaOneLength_geometric_le (R : ℕ) {f : ℕ → ℝ} (hf : ∀ n, 0 �
     lemmaOneLength R (orderBudget R f) Δ ≤
       max (8 * (rangeStep R : ℝ))
         (8 * rangeStep R ^ 2 * (J * Real.exp u) * Real.exp 1 / Δ) := by
-  have he : orderEndpointStrength R f ≤ orderEndpointStrength R (fun n ↦ J * (u / R) ^ (n - 1)) :=
-    orderStrength_mono (fun _ _ ↦ le_rfl) hf fun k hk ↦ h k hk
-  rw [orderEndpointStrength_geometric] at he
-  have hb := he.trans (mul_le_mul_of_nonneg_left
-    (Real.one_add_div_pow_le_exp (m := R) ((neg_nonpos.mpr (Nat.cast_nonneg _)).trans hu)) hJ)
+  have hb := orderEndpointStrength_geometric_le R hf hJ hu h
   refine (lemmaOneLength_orderBudget_le R hf hΔ).trans ?_
   gcongr
 

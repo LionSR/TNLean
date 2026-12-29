@@ -68,14 +68,14 @@ namespace TNLean.MPS.AreaLaw
 
 open Hastings
 
-variable {L q R : ℕ} {J : ℝ}
+variable {L q R : ℕ} {J a v ρ : ℝ}
 
-/-- The localization error `δ = T 3 C(R) J² e^{vT - k/ρ} + 2 C(R) J² √(2h/π) e^{-T²/(2h)}`
+/-- The localization error `δ = T a C(R) J² e^{vT - k/ρ} + 2 C(R) J² √(2h/π) e^{-T²/(2h)}`
 of a left or right part, with `h = s / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
-noncomputable def partLocalizationError (R : ℕ) (J s ΔE T k : ℝ) : ℝ :=
-  T * (3 * (boundaryCommutatorConst R * J ^ 2) *
-      Real.exp (chainTimeRate R J * T - k / ManyBody.rangeStep R)) +
+noncomputable def partLocalizationError (R : ℕ) (J a v ρ s ΔE T k : ℝ) : ℝ :=
+  T * (a * (boundaryCommutatorConst R * J ^ 2) *
+      Real.exp (v * T - k / ρ)) +
     2 * (boundaryCommutatorConst R * J ^ 2) *
       (Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) *
         Real.exp (-T ^ 2 / (2 * (s / ΔE ^ 2).toNNReal)))
@@ -203,6 +203,7 @@ Then:
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 766–842. -/
 theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInteraction L q R)
     (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
+    (ht : h.HasTimeCone a v ρ)
     {E₀ ΔE : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ ΔE)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (hΔ : 0 < ΔE) {s : ℝ} (hs : 0 ≤ s)
@@ -220,7 +221,7 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
     ‖H₀ * (OL * OR)‖ ≤ 2 * θ ∧
     ‖Ω - toEuclideanLin (OL * OR) Ω‖ ≤
       2 * (ΔE⁻¹ * Real.exp (-s / 2) * (boundaryCommutatorConst R * J ^ 2) +
-        partLocalizationError R J s ΔE T k) / θ ∧
+        partLocalizationError R J a v ρ s ΔE T k) / θ ∧
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - (E₀ : ℂ) • 1 - H₀)
       (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) ∧
     ‖h.hamiltonian - (E₀ : ℂ) • 1 - H₀‖ ≤
@@ -248,22 +249,22 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
   -- the bounds `‖M Ω‖ ≤ μ`
   have hμL : ‖toEuclideanLin ML Ω‖ ≤
       ΔE⁻¹ * Real.exp (-s / 2) * (boundaryCommutatorConst R * J ^ 2) +
-      partLocalizationError R J s ΔE T k :=
+      partLocalizationError R J a v ρ s ΔE T k :=
     h.norm_localizedPart_apply_le hh Ω s ΔE hΩ hgap hspan hΔ hs KL
       (hhJ.commutator_left_le c m)
       (by
         have hloc := norm_gaussianFilteredTerm_partialHamiltonian_cutLeftSupports_sub_localized_le
-          h hh hhJ hq1 c m s ΔE (ℓ := (k : ℝ)) hT
+          h hh hhJ ht hq1 c m s ΔE (ℓ := (k : ℝ)) hT
         rw [Nat.floor_natCast] at hloc
         exact hloc)
   have hμR : ‖toEuclideanLin MR Ω‖ ≤
       ΔE⁻¹ * Real.exp (-s / 2) * (boundaryCommutatorConst R * J ^ 2) +
-      partLocalizationError R J s ΔE T k :=
+      partLocalizationError R J a v ρ s ΔE T k :=
     h.norm_localizedPart_apply_le hh Ω s ΔE hΩ hgap hspan hΔ hs KR
       (hhJ.commutator_right_le c m)
       (by
         have hloc := norm_gaussianFilteredTerm_partialHamiltonian_cutRightSupports_sub_localized_le
-          h hh hhJ hq1 c m s ΔE (ℓ := (k : ℝ)) hT
+          h hh hhJ ht hq1 c m s ΔE (ℓ := (k : ℝ)) hT
         rw [Nat.floor_natCast] at hloc
         exact hloc)
   -- the remainder

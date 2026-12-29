@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.EntropyWindow
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.ProjectorDecay
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
@@ -117,6 +118,12 @@ theorem regionEntropy_prefix_le_of_factorization {L q : ℕ}
       ⌈ξ * (2 * log C + relentConst) / ((⌈x⌉₊ : ℝ) + 1 - x)⌉₊ ⌈x⌉₊
       ((div_le_iff₀' ht).mp (Nat.le_ceil _)) i
 
+/-- Every cut has the same entropy bound from uniform projector decay. -/
+theorem HasProjectorDecay.entropy {L q : ℕ} {τ C : ℝ}
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hp : HasProjectorDecay Ω τ C) (i : ℕ) :
+    ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 i) ≤ areaLawBound τ C q :=
+  regionEntropy_prefix_le_of_factorization hp.unit hp.pos hp.coeff hp.factor i
+
 /-- **Gapped chain area law.** The physical decay length is `6ξ`,
 the constant is `3ξ/ρ`, and neither depends on the number of sites.
 This includes sparse interactions controlled directly at cuts and
@@ -129,9 +136,7 @@ theorem regionEntropy_prefix_le_of_isGapped {L q R : ℕ} [NeZero q] {J E₀ ΔE
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (i : ℕ) :
     ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 i) ≤
       areaLawBound (6 * lemmaOneLength R J ΔE) (lemmaOneConst R J ΔE) q :=
-  regionEntropy_prefix_le_of_factorization hΩ
-    (mul_pos (by norm_num) (lemmaOneLength_pos _ _ _)) (one_le_lemmaOneConst R J ΔE)
-    (fun c l _ ↦ exists_projectorFactorization_endpoint h hh hb hΔ hΩ hgap hspan c l) i
+  (HasProjectorDecay.of_isGapped h hh hb hΔ hΩ hgap hspan).entropy i
 
 /-- The termwise form of the same explicit area law. -/
 theorem regionEntropy_prefix_le_of_norm_le {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}

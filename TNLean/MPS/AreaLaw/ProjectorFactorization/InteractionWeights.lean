@@ -121,6 +121,37 @@ theorem sum_norm_incident_le (h : ChainInteraction L q R) (hhJ : ∀ X, ‖h.ter
       ‖h.term X‖ ≤ chainSiteCount R * J :=
   sum_norm_le hhJ (h.norm_bound_nonneg hhJ x) (ChainSupport.card_incident_le x)
 
+/-- Group terms by the location of a chosen endpoint. -/
+theorem sum_norm_of_endpoint_le (hb : 0 ≤ b) (right : Bool)
+    (he : ∀ i : ℕ, ∑ X ∈ univ.filter (fun X : ChainSupport L R ↦
+      (X.endpoint right).val = i), ‖h.term X‖ ≤ b)
+    {S : Finset (ChainSupport L R)} {a z n : ℕ} (hn : z - a ≤ n)
+    (hs : ∀ X ∈ S, (X.endpoint right).val ∈ Ico a z) :
+    ∑ X ∈ S, ‖h.term X‖ ≤ n * b := by
+  rw [← sum_fiberwise_of_maps_to (g := fun X : ChainSupport L R ↦ (X.endpoint right).val)
+    (t := Ico a z) hs]
+  calc
+    _ ≤ ∑ _i ∈ Ico a z, b := by
+      refine sum_le_sum fun i _ ↦ le_trans ?_ (he i)
+      exact sum_le_sum_of_subset_of_nonneg
+        (filter_subset_filter _ (subset_univ _)) (fun _ _ _ ↦ norm_nonneg _)
+    _ ≤ _ := by
+      rw [sum_const, Nat.card_Ico, nsmul_eq_mul]
+      gcongr
+
+/-- A crossing term starts in the last `R` sites before the cut. -/
+theorem hasCutBound_of_start (hb : 0 ≤ b)
+    (he : ∀ i : ℕ, ∑ X ∈ univ.filter (fun X : ChainSupport L R ↦
+      (X.endpoint false).val = i), ‖h.term X‖ ≤ b) :
+    h.HasCutBound (R * b) := by
+  intro j
+  refine sum_norm_of_endpoint_le hb false he (a := j - R) (z := j) (by omega) ?_
+  intro X hX
+  obtain ⟨⟨x, hx, hxj⟩, y, hy, hyj⟩ := ChainSupport.mem_crossing.mp hX
+  have := X.start_le_and_le_add hx
+  have := X.start_le_and_le_add hy
+  exact mem_Ico.mpr (show j - R ≤ X.start ∧ X.start < j by omega)
+
 namespace HasRangeBudget
 
 /-- Bound a collection by the number of possible positions of an endpoint. -/
@@ -128,17 +159,9 @@ theorem sum_norm_of_endpoint (hb : h.HasRangeBudget J) (right : Bool)
     {S : Finset (ChainSupport L R)} {a z n : ℕ} (hn : z - a ≤ n)
     (hs : ∀ X ∈ S, (X.endpoint right).val ∈ Ico a z) :
     ∑ X ∈ S, ‖h.term X‖ ≤ (n * 2 ^ R : ℕ) * J := by
-  rw [← sum_fiberwise_of_maps_to (g := fun X : ChainSupport L R ↦ (X.endpoint right).val)
-    (t := Ico a z) hs]
+  rw [Nat.cast_mul, mul_assoc]
   have := hb.nonneg
-  calc
-    _ ≤ ∑ _i ∈ Ico a z, (2 ^ R : ℕ) * J := by
-      refine sum_le_sum fun i _ ↦ le_trans ?_ (hb.endpoint right i)
-      exact sum_le_sum_of_subset_of_nonneg
-        (filter_subset_filter _ (subset_univ _)) (fun _ _ _ ↦ norm_nonneg _)
-    _ ≤ _ := by
-      rw [sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_mul, mul_assoc]
-      gcongr
+  exact sum_norm_of_endpoint_le (by positivity) right (hb.endpoint right) hn hs
 
 /-- The buffer contains only terms starting in an interval of length at most `2m+R`. -/
 theorem buffer_le (hb : h.HasRangeBudget J) (j m : ℕ) :

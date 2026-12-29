@@ -107,13 +107,40 @@ The proof bounds the contributions separately,
     3\sqrt s\,\nu e^{g(x)s-p/\rho}&\le2Q e^{-s/6},\\
     5 e^{-s/2}&\le Q e^{-s/6}.
 \end{align*}
-In the middle line $u^2\le e^{u/5}$ absorbs the second power of $Q$.
+For the middle line, one may assume $12Qe^{-s/6}<1$, since the
+zero contraction covers all larger errors. Use $3\nu\le10sQ^2$,
+$\sqrt s\le s/4$ and $s^2 e^{-5s/21}\le(42/(5e))^2<48/5$. This gives
+$3\sqrt s\,\nu e^{g(x)s-p/\rho}\le24Q^2e^{-s/3}\le 2Qe^{-s/6}$.
 The total is bounded by $C_1 e^{-l/(6\xi)}$.
 This is a separate estimate for the construction in the appendix of
 \cite{Hastings2007AreaLaw}, lines~766--907.%
 \footnote{\leanid{TNLean.MPS.AreaLaw.Hastings.lemmaOne_errorBudget} and
 \leanid{TNLean.MPS.AreaLaw.exists_isFactorizationAt_unitGap} in
 \path{FactorizationBudget} and \path{ProjectorFactorization}.}
+
+\section{An independent time cone}
+
+The same proof permits a localization estimate with prefactor $a$ per
+interval and exponent $\lambda|t|-\ell/\sigma$ at $1\le\sigma\le\rho$.
+The range budget can still be used for the energy estimates. Put
+\begin{align*}
+    U&=\max(2,\lambda/\Delta E),&
+    W&=\sqrt{\max(1,a/3)}\max(Q,U),\\
+    \zeta&=4\sigma U,&d_0&=3(\rho-\sigma).
+\end{align*}
+Use $s=(l-d_0)/\zeta$ and $\theta=We^{-s/4}$. In the nontrivial regime
+$12We^{-s/6}<1$ the spatial exponents are at most $-4s/7$,
+$ac\le3W^2/7$ and $a\nu\le10sW^2$. The same absorption gives
+error $12We^{-(l-d_0)/(6\zeta)}$.%
+\footnote{\leanid{TNLean.MPS.AreaLaw.exists_isFactorizationAt_timeCone} in
+\path{ProjectorFactorization}.}
+In particular, the length need only involve the propagation rate.
+For a row bound $b$ on
+$\sum_{X\ni i,\,|X|\ge2}\|h_X\|\sum_{j\in X} e^{|i-j|/\rho}$ one
+may take $(a,\lambda,\sigma)=(4(\rho+1),2b,\rho)$. The length
+$6\zeta$ then excludes the strength of the one-site terms.%
+\footnote{\leanid{TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_endpoint_moment}
+in \path{ConeConsequences}.}
 
 \section{Consequences}
 

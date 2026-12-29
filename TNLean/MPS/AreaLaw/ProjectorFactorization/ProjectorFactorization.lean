@@ -18,12 +18,14 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 We use the three-way decomposition and Gaussian filters of Hastings,
 arXiv:0705.2024v4, appendix, lines 766–907. The quantitative constants are
-project results. Normalize to gap one, let `Q` be the dimensionless time rate
-bounded below by two, put `ρ = max(1,R)` and take `ξ = 4ρQ`. With a common
-time cutoff `s = l/ξ` and spectral threshold `Q exp(-s/4)` the error is
-`12 Q exp(-l/(6ξ))`. The same construction applies to any range budget,
-which bounds sums of norms at cuts and at fixed endpoints. The factors
-are contractions and both lateral factors are orthogonal projections.
+project results. Normalize to gap one, bound the time rate below by two to
+obtain `Q` and take `ξ = 4ρQ` for spatial scale `ρ`. The available distance
+is `l` minus the cost of the three original range windows. Divide by `ξ` for
+the common time cutoff `s`. The spectral threshold `W exp(-s/4)` gives error
+`12 W exp(-s/6)`. For the range budget alone, `ρ = max(1,R)`, `s = l/ξ` and
+`W = Q`. If the site propagation bound has smaller rate, the energy budget
+can be retained in `W` alone. The factors are contractions and both lateral
+factors are orthogonal projections.
 
 **Scope restriction (contiguous chains):** sites form `Fin L`, as recorded
 in `docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
@@ -127,19 +129,6 @@ open Hastings
 
 variable {L q R : ℕ} {J : ℝ}
 
-private theorem short_length_le (R l : ℕ) (x : ℝ) (hl : l / lemmaOneLength R x 1 ≤ 18) :
-    1 ≤ 12 * chainScale R x * exp (-(l / (6 * lemmaOneLength R x 1))) := by
-  have he : (l : ℝ) / (6 * lemmaOneLength R x 1) ≤ 3 := by
-    rw [show (l : ℝ) / (6 * lemmaOneLength R x 1) = l / lemmaOneLength R x 1 / 6 by ring]
-    linarith only [hl]
-  rw [exp_neg, ← div_eq_mul_inv, le_div_iff₀ (exp_pos _), one_mul]
-  refine (exp_le_exp.mpr he).trans ?_
-  have he' : exp 1 ≤ 2.8 := by linarith only [Real.exp_one_lt_d9]
-  rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, exp_add, exp_add]
-  refine (mul_le_mul (mul_le_mul he' he' (exp_pos _).le (by norm_num))
-    he' (exp_pos _).le (by norm_num)).trans ?_
-  linarith only [two_le_chainScale R x]
-
 /-- The trivial factorization `O_B = 0`, `O_L = O_R = 1` of the projector onto a unit vector,
 with error `1`. -/
 theorem isFactorizationAt_zero_one_one {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
@@ -161,37 +150,39 @@ private theorem forward_adjoint_mono {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- **Lemma 1 at gap one.** The indicated three factors work at the endpoint,
 uniformly in the chain length and interaction range. Project estimate for
 Hastings, arXiv:0705.2024v4, Lemma 1, appendix, lines 766–907. -/
-theorem exists_isFactorizationAt_unitGap {L q R : ℕ} [NeZero q] {J E₀ : ℝ}
+theorem exists_isFactorizationAt_unitGap {L q R : ℕ} [NeZero q] {J E₀ a v ρ : ℝ}
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
+    (ht : h.HasTimeCone a v ρ)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ 1)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
     (c l : ℕ) : ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
-      let ε := 12 * chainScale R J * exp (-(l / (6 * lemmaOneLength R J 1)))
+      let ε := coneConst R J a v ρ * exp (-(l / (6 * coneLength ρ v)))
       let P := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
       IsFactorizationAt Ω c l ε OB OL OR ∧ ‖OBᴴ * P - P‖ ≤ 2 * ε := by
-  set ξ := lemmaOneLength R J 1 with hξ
-  have hξ0 : 0 < ξ := lemmaOneLength_pos R J 1
+  simp only [coneConst_mul_exp]
+  set W := coneAmplitude R J a v with hW
+  set s : ℝ := ((l : ℝ) - coneOffset R ρ) / coneLength ρ v with hs
+  have hw : 2 ≤ W := two_le_coneAmplitude R J a v
   have hq1 : 1 ≤ q := NeZero.one_le
-  rcases le_total ((l : ℝ) / ξ) 18 with hl | hl
-  · have he := short_length_le R l J hl
-    refine ⟨0, 1, 1, (isFactorizationAt_zero_one_one hΩ c l).mono he, ?_⟩
+  rcases le_or_gt 1 (12 * W * exp (-s / 6)) with he | he
+  · refine ⟨0, 1, 1, (isFactorizationAt_zero_one_one hΩ c l).mono he, ?_⟩
     rw [conjTranspose_zero, zero_mul, zero_sub, norm_neg]
     exact (isStarProjection_vecMulVec_of_norm_eq_one hΩ).norm_le.trans (by linarith only [he])
+  have hl : 18 ≤ s := le_of_not_ge fun h ↦ he.not_ge (one_le_error_of_le_eighteen hw h)
   have hlarge : 3 * R ≤ l := by
-    have hu : 4 * (rangeStep R : ℝ) * 2 ≤ ξ := by
-      rw [hξ, lemmaOneLength]
-      exact mul_le_mul_of_nonneg_left (two_le_chainScale _ _) (by positivity)
+    have hd := (le_div_iff₀ (coneLength_pos ht.lower v)).mp hl
     have hr : (R : ℝ) ≤ rangeStep R := by exact_mod_cast ManyBody.le_rangeStep R
-    exact_mod_cast (show 3 * (R : ℝ) ≤ l by
-      linarith only [hr, hu, (le_div_iff₀ hξ0).mp hl, hξ0])
+    unfold coneLength coneOffset at hd
+    have hu := mul_le_mul_of_nonneg_left (le_max_left (2 : ℝ) v)
+      (zero_le_one.trans ht.lower)
+    exact_mod_cast (show 3 * (R : ℝ) ≤ l by linarith only [hr, hu, ht.lower, hd])
   set k := (l - 3 * R) / 3 with hk
   set m := R + k with hm
-  set s : ℝ := l / ξ with hs
-  set θ : ℝ := chainScale R J * exp (-(s / 4)) with hθ
-  have hs0 : 0 ≤ s := by positivity
-  have hθ0 : 0 < θ := mul_pos (chainScale_pos _ _) (exp_pos _)
+  set θ : ℝ := W * exp (-(s / 4)) with hθ
+  have hs0 : 0 ≤ s := by linarith only [hl]
+  have hθ0 : 0 < θ := mul_pos (zero_lt_two.trans_le hw) (exp_pos _)
   set ℓn := l - 3 * R - 2 * k with hℓn
-  have hcut := cutoffPair_bounds h hh hhJ hΩ hgap hspan one_pos hs0
+  have hcut := cutoffPair_bounds h hh hhJ ht hΩ hgap hspan one_pos hs0
     (c := c) (m := m) (k := k) (by omega) hθ0 hs0
   extract_lets ML MR H₀ OL OR at hcut
   clear_value H₀ OL OR
@@ -204,7 +195,7 @@ theorem exists_isFactorizationAt_unitGap {L q R : ℕ} [NeZero q] {J E₀ : ℝ}
     hΩ hgap.sub_smul_one_self ((ManyBody.groundSpace_sub_smul_one_self _ _).trans hspan) one_pos
       hOL hOR hcomm s (δ := 0) (by simp) hη
   obtain ⟨OB, hOBs, hOB1, hOB, hAdj⟩ :=
-    TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization hq1 h hh hhJ hH₀ E₀ _ hZ hOL hOR
+    TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization hq1 h hh ht hH₀ E₀ _ hZ hOL hOR
       (s / (1 : ℝ) ^ 2).toNNReal (ℓ' := (ℓn : ℝ)) hs0 hθ' hmoved
   rw [Nat.floor_natCast] at hOBs
   have hstat : (h.hamiltonian - (E₀ : ℂ) • 1) *
@@ -215,18 +206,17 @@ theorem exists_isFactorizationAt_unitGap {L q R : ℕ} [NeZero q] {J E₀ : ℝ}
   specialize hAdj (isStarProjection_vecMulVec_of_norm_eq_one hΩ) hcomm hstat
   refine ⟨OB, OL, OR, ?_⟩
   suffices herr : ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
-      12 * chainScale R J * exp (-(l / (6 * ξ))) ∧
+      12 * W * exp (-s / 6) ∧
       ‖OBᴴ * vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) -
         vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
-          2 * (12 * chainScale R J * exp (-(l / (6 * ξ)))) by
+          2 * (12 * W * exp (-s / 6)) by
     refine ⟨⟨hOL, hOR, hcomm, hOB1, ?_, hsL, hsR, herr.1⟩, herr.2⟩
     refine ManyBody.IsSupportedOn.mono hOBs
       ((graphNeighborhood_pathGraph_interval_subset _ _ ℓn).trans fun x hx ↦ ?_)
     simp only [mem_interval] at hx ⊢
     omega
-  · have hbud := lemmaOne_errorBudget R hhJ.nonneg l k m ℓn hl
-      (by omega) (by omega) (by omega)
-    dsimp only at hbud
+  · have hbud := lemmaOne_errorBudget R (v := v) hhJ.nonneg ht.coeff ht.lower ht.upper
+      l k m ℓn (by omega) (by omega) (by omega) he
     have hi : (intervalCount (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) : ℝ) ≤ 1 :=
       by exact_mod_cast ManyBody.intervalCount_interval_le _ _ _
     simp only [one_pow, div_one, Real.coe_toNNReal _ hs0] at hν
@@ -234,8 +224,9 @@ theorem exists_isFactorizationAt_unitGap {L q R : ℕ} [NeZero q] {J E₀ : ℝ}
     unfold partLocalizationError
     simp only [one_pow, div_one, Real.coe_toNNReal _ hs0, inv_one, one_mul, mul_zero,
       add_zero]
-    simp only [← hξ, ← hs, ← hθ]
-    have hi' := mul_le_of_le_one_right (by norm_num : (0 : ℝ) ≤ 3) hi
+    simp only [← hW, ← hs, ← hθ]
+    have ha := ht.coeff
+    have hi' := mul_le_of_le_one_right ha hi
     gcongr
 
 /-- Uniform prefactor for Lemma 1. It depends only on the range and
@@ -253,14 +244,16 @@ theorem lemmaOneConst_mul_rangeStep (R : ℕ) (J Δ : ℝ) :
   ring
 
 /-- Factorization together with a bound on the adjoint boundary action
-after restoring physical energy units. -/
-theorem exists_isFactorizationAt_adjoint {L q R : ℕ} [NeZero q] {J E₀ Δ : ℝ}
+from an arbitrary localization estimate. Only the spatial scale and the
+time rate enter the decay length. -/
+theorem exists_isFactorizationAt_timeCone {L q R : ℕ} [NeZero q] {J E₀ Δ a v ρ : ℝ}
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
+    (ht : h.HasTimeCone a v ρ)
     (hΔ : 0 < Δ) {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
     (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (c l : ℕ) :
     ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
-      let ε := lemmaOneConst R J Δ * exp (-(l / (6 * lemmaOneLength R J Δ)))
+      let ε := coneConst R (J / Δ) a (v / Δ) ρ * exp (-(l / (6 * coneLength ρ (v / Δ))))
       let P := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
       IsFactorizationAt Ω c l ε OB OL OR ∧ ‖OBᴴ * P - P‖ ≤ 2 * ε := by
   have hgap' := hgap.smul (inv_pos.mpr hΔ)
@@ -272,9 +265,28 @@ theorem exists_isFactorizationAt_adjoint {L q R : ℕ} [NeZero q] {J E₀ Δ : �
   rw [← hsmul] at hspan'
   obtain ⟨OB, OL, OR, hf, hadj⟩ := exists_isFactorizationAt_unitGap (Δ⁻¹ • h)
     (fun X ↦ ManyBody.LocalInteraction.isHermitian_smul_term Δ⁻¹ (hh X)) (hhJ.div hΔ)
-    hΩ hgap' hspan' c l
-  rw [lemmaOneLength_div] at hf hadj
+    (ht.div hΔ) hΩ hgap' hspan' c l
   exact ⟨OB, OL, OR, hf, hadj⟩
+
+/-- Factorization together with a bound on the adjoint boundary action
+after restoring physical energy units. -/
+theorem exists_isFactorizationAt_adjoint {L q R : ℕ} [NeZero q] {J E₀ Δ : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
+    (hΔ : 0 < Δ) {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped h.hamiltonian E₀ Δ)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (c l : ℕ) :
+    ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+      let ε := lemmaOneConst R J Δ * exp (-(l / (6 * lemmaOneLength R J Δ)))
+      let P := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
+      IsFactorizationAt Ω c l ε OB OL OR ∧ ‖OBᴴ * P - P‖ ≤ 2 * ε := by
+  have he : chainTimeRate R J / Δ = chainTimeRate R (J / Δ) := by
+    unfold chainTimeRate
+    rw [abs_div, abs_of_pos hΔ]
+    ring
+  simpa only [he, coneConst, coneOffset, sub_self, mul_zero, zero_div, exp_zero,
+    mul_one, coneAmplitude_cut, lemmaOneConst, coneLength, lemmaOneLength, chainScale] using
+    exists_isFactorizationAt_timeCone h hh hhJ
+      (ManyBody.ChainInteraction.HasRangeBudget.timeCone hh hhJ) hΔ hΩ hgap hspan c l
 
 /-- **Factorization with and without positivity at the same rate.**
 For any range budget `J` the same three contractions give the basic estimate

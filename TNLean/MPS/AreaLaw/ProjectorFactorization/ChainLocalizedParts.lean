@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainScale
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.TimeCone
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.StationaryBoundary
 public import QICLean.ManyBody.Hamiltonian.InteractionPicture
 import QICLean.Analysis.Real.ExplicitThresholds
@@ -30,10 +30,10 @@ and a set of sites `K`, put `M = W + E_K(W_tilde - W)`, with `E_K` the normalize
 onto `K`. Then `M - W` acts on `K` and `M` is Hermitian. Take `K` to be the `ℓ`-neighbourhood
 of the window supporting the commutator `[H, W]`. The chain Lieb–Robinson bound localizes
 `τ_s(i[H, W])` onto `K` with error
-`ε = 3 (ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` for `|s| ≤ T`. The buffer has two
+`ε = a (ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` for `|s| ≤ T`. The buffer has two
 intervals and twice the commutator bound. Localizing the Gaussian filter gives
-`‖W_tilde - M‖ ≤ T ε + 2 ‖[H, W]‖ √(2h/π) e^{-T²/(2h)}`, `h = q' / ΔE²`. The time rate
-depends only on the range and the budget.
+`‖W_tilde - M‖ ≤ T ε + 2 ‖[H, W]‖ √(2h/π) e^{-T²/(2h)}`, `h = q' / ΔE²`. The propagation
+estimate and the energy budget can be supplied independently.
 
 **Local fix (error of the localized parts, lines 816–828):** the source prints
 `‖M_L - H_L‖ ≤ O(ΔE⁻¹ J² e^{-l/3ξ})`, which cannot hold in general. The bound proved here is
@@ -43,8 +43,8 @@ https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_localization.pd
 
 The propagation bound counts intervals. A left or right commutator has one
 interval of support, and a buffer commutator has at most two. Writing
-`ρ = max(1,R)` and `v` for the time rate, the spatial error per interval
-is proportional to `3 exp(v T - ℓ/ρ)`.
+`ρ` for the spatial scale and `v` for the time rate, the spatial error per interval
+is proportional to `a exp(v T - ℓ/ρ)`.
 
 ## Main results
 
@@ -104,7 +104,7 @@ Lieb–Robinson estimates of `BoundaryLocalization.lean`; see
 
 section
 
-open ManyBody (rangeStep intervalCount card_interval_le interval mem_interval ChainInteraction)
+open ManyBody (intervalCount card_interval_le interval mem_interval ChainInteraction)
 open ManyBody (cutLeftSupports cutRightSupports cutBufferSupports boundaryCommutatorConst
   graphNeighborhood)
 open ManyBody (gaussianFilteredTerm regionExpectation isHermitian_regionExpectation
@@ -142,17 +142,17 @@ end Localized
 
 section ChainParts
 
-variable {L q R : ℕ} {J : ℝ}
+variable {L q R : ℕ} {J a v ρ : ℝ}
 
 /-- **Localizing a filtered operator on the chain.** If `[H, W]` is supported on `S`, with
 `|S| ≤ n` and `‖[H, W]‖ ≤ c`, then `M = W + E_K(W_tilde - W)`, with `K` the
 `ℓ`-neighbourhood of `S`, satisfies
-`‖W_tilde - M‖ ≤ T ε + 2 c √(2h/π) e^{-T²/(2h)}` with `ε = 3 n c e^{v T - ℓ/ρ}`.
+`‖W_tilde - M‖ ≤ T ε + 2 c √(2h/π) e^{-T²/(2h)}` with `ε = a n c e^{v T - ℓ/ρ}`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828; the bound is on
 `‖H_tilde_L - M_L‖`, see https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_localization.pdf. -/
 theorem _root_.TNLean.MPS.AreaLaw.norm_gaussianFilteredTerm_sub_localized_le_of_commutator
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
-        (hq : 1 ≤ q) (q' ΔE : ℝ)
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (ht : h.HasTimeCone a v ρ) (hq : 1 ≤ q) (q' ΔE : ℝ)
     (W : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (S : Finset (Fin L)) (n : ℕ) (c : ℝ)
     (hS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian * W - W * h.hamiltonian) S)
     (hSn : intervalCount S ≤ n) (hc : ‖h.hamiltonian * W - W * h.hamiltonian‖ ≤ c)
@@ -160,14 +160,15 @@ theorem _root_.TNLean.MPS.AreaLaw.norm_gaussianFilteredTerm_sub_localized_le_of_
     ‖gaussianFilteredTerm q' ΔE h.hamiltonian W -
         (W + regionExpectation (graphNeighborhood (SimpleGraph.pathGraph L) S ⌊ℓ⌋₊)
           (gaussianFilteredTerm q' ΔE h.hamiltonian W - W))‖ ≤
-      T * (3 * (n : ℝ) * c *
-          Real.exp (chainTimeRate R J * T - ℓ / rangeStep R)) +
+      T * (a * (n : ℝ) * c *
+          Real.exp (v * T - ℓ / ρ)) +
         2 * c * (Real.sqrt (2 * (q' / ΔE ^ 2).toNNReal / Real.pi) *
           Real.exp (-T ^ 2 / (2 * (q' / ΔE ^ 2).toNNReal))) := by
   have : NeZero q := ⟨by omega⟩
   set C := h.hamiltonian * W - W * h.hamiltonian with hC
   have hc0 : 0 ≤ c := (norm_nonneg _).trans hc
-  have hv := chainTimeRate_nonneg R J
+  have hv := ht.rate
+  have ha := ht.coeff
   have hA : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (Complex.I • C) S := by
     change _ ∈ ManyBody.supportedOperators _ _
     exact (SMulMemClass.smul_mem _ hS)
@@ -177,17 +178,16 @@ theorem _root_.TNLean.MPS.AreaLaw.norm_gaussianFilteredTerm_sub_localized_le_of_
         regionExpectation (graphNeighborhood (SimpleGraph.pathGraph L) S ⌊ℓ⌋₊)
           (hermitianUnitaryPath h.hamiltonian s * (Complex.I • C) *
             hermitianUnitaryPath h.hamiltonian (-s))‖ ≤
-        3 * (n : ℝ) * c *
-          Real.exp (chainTimeRate R J * T - ℓ / rangeStep R) := by
+        a * (n : ℝ) * c *
+          Real.exp (v * T - ℓ / ρ) := by
     intro s hs
-    have hlr := ManyBody.ChainInteraction.HasRangeBudget.norm_sub_regionExpectation_le
-      hh hhJ hA hSn ℓ s
+    have hlr := ht.localize hA hSn ℓ s
     have hsT : |s| ≤ T := abs_le.mpr hs
     have hnorm : ‖Complex.I • C‖ ≤ c := by
       rw [norm_smul, Complex.norm_I, one_mul]; exact hc
     refine hlr.trans ?_
-    have hexp : Real.exp (chainTimeRate R J * |s| - ℓ / rangeStep R) ≤
-        Real.exp (chainTimeRate R J * T - ℓ / rangeStep R) :=
+    have hexp : Real.exp (v * |s| - ℓ / ρ) ≤
+        Real.exp (v * T - ℓ / ρ) :=
       Real.exp_mul_sub_le_exp_mul_sub hv hsT
     gcongr
   refine (ManyBody.norm_gaussianFilteredTerm_sub_localized_le q' ΔE
@@ -199,13 +199,14 @@ theorem _root_.TNLean.MPS.AreaLaw.norm_gaussianFilteredTerm_sub_localized_le_of_
 `[j - m - 2R, j - m + R)` that supports `[H, H_L]`, the operator
 `M_L = H_L + E_K(H_tilde_L - H_L)` satisfies
 `‖H_tilde_L - M_L‖ ≤ T ε + 2 (ManyBody.boundaryCommutatorConst R J²) √(2h/π) e^{-T²/(2h)}`, with
-`ε = 3 (ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` and `h = q' / ΔE²`.
+`ε = a (ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` and `h = q' / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. The source bounds
 `‖M_L - H_L‖`; the bound here is on `‖H_tilde_L - M_L‖`, see
 https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_localization.pdf. -/
 theorem norm_gaussianFilteredTerm_partialHamiltonian_cutLeftSupports_sub_localized_le
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
-        (hq : 1 ≤ q) (j m : ℕ) (q' ΔE : ℝ) {ℓ T : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : h.HasRangeBudget J) (ht : h.HasTimeCone a v ρ) (hq : 1 ≤ q)
+    (j m : ℕ) (q' ΔE : ℝ) {ℓ T : ℝ}
     (hT : 0 ≤ T) :
     ‖gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutLeftSupports L R j m)) -
         (h.partialHamiltonian (cutLeftSupports L R j m) + regionExpectation
@@ -214,13 +215,13 @@ theorem norm_gaussianFilteredTerm_partialHamiltonian_cutLeftSupports_sub_localiz
           (gaussianFilteredTerm q' ΔE h.hamiltonian
               (h.partialHamiltonian (cutLeftSupports L R j m)) -
             h.partialHamiltonian (cutLeftSupports L R j m)))‖ ≤
-      T * (3 * (boundaryCommutatorConst R * J ^ 2) *
-          Real.exp (chainTimeRate R J * T - ℓ / rangeStep R)) +
+      T * (a * (boundaryCommutatorConst R * J ^ 2) *
+          Real.exp (v * T - ℓ / ρ)) +
         2 * (boundaryCommutatorConst R * J ^ 2) *
           (Real.sqrt (2 * (q' / ΔE ^ 2).toNNReal / Real.pi) *
             Real.exp (-T ^ 2 / (2 * (q' / ΔE ^ 2).toNNReal))) := by
   simpa only [Nat.cast_one, mul_one] using
-    norm_gaussianFilteredTerm_sub_localized_le_of_commutator h hh hhJ hq q' ΔE _ _ 1 _
+    norm_gaussianFilteredTerm_sub_localized_le_of_commutator h hh ht hq q' ΔE _ _ 1 _
       (h.isSupportedOn_commutator_partialHamiltonian_cutLeftSupports j m)
       (ManyBody.intervalCount_interval_le _ _ _)
       (hhJ.commutator_left_le j m) hT
@@ -229,12 +230,13 @@ theorem norm_gaussianFilteredTerm_partialHamiltonian_cutLeftSupports_sub_localiz
 `[j + m - R, j + m + 2R)` that supports `[H, H_R]`, the operator
 `M_R = H_R + E_K(H_tilde_R - H_R)` satisfies
 `‖H_tilde_R - M_R‖ ≤ T ε + 2 (ManyBody.boundaryCommutatorConst R J²) √(2h/π) e^{-T²/(2h)}`, with
-`ε = 3 (ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` and `h = q' / ΔE²`.
+`ε = a (ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` and `h = q' / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828; see
 https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_localization.pdf. -/
 theorem norm_gaussianFilteredTerm_partialHamiltonian_cutRightSupports_sub_localized_le
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
-        (hq : 1 ≤ q) (j m : ℕ) (q' ΔE : ℝ) {ℓ T : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : h.HasRangeBudget J) (ht : h.HasTimeCone a v ρ) (hq : 1 ≤ q)
+    (j m : ℕ) (q' ΔE : ℝ) {ℓ T : ℝ}
     (hT : 0 ≤ T) :
     ‖gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutRightSupports L R j m)) -
         (h.partialHamiltonian (cutRightSupports L R j m) + regionExpectation
@@ -243,13 +245,13 @@ theorem norm_gaussianFilteredTerm_partialHamiltonian_cutRightSupports_sub_locali
           (gaussianFilteredTerm q' ΔE h.hamiltonian
               (h.partialHamiltonian (cutRightSupports L R j m)) -
             h.partialHamiltonian (cutRightSupports L R j m)))‖ ≤
-      T * (3 * (boundaryCommutatorConst R * J ^ 2) *
-          Real.exp (chainTimeRate R J * T - ℓ / rangeStep R)) +
+      T * (a * (boundaryCommutatorConst R * J ^ 2) *
+          Real.exp (v * T - ℓ / ρ)) +
         2 * (boundaryCommutatorConst R * J ^ 2) *
           (Real.sqrt (2 * (q' / ΔE ^ 2).toNNReal / Real.pi) *
             Real.exp (-T ^ 2 / (2 * (q' / ΔE ^ 2).toNNReal))) := by
   simpa only [Nat.cast_one, mul_one] using
-    norm_gaussianFilteredTerm_sub_localized_le_of_commutator h hh hhJ hq q' ΔE _ _ 1 _
+    norm_gaussianFilteredTerm_sub_localized_le_of_commutator h hh ht hq q' ΔE _ _ 1 _
       (h.isSupportedOn_commutator_partialHamiltonian_cutRightSupports j m)
       (ManyBody.intervalCount_interval_le _ _ _)
       (hhJ.commutator_right_le j m) hT
@@ -257,12 +259,13 @@ theorem norm_gaussianFilteredTerm_partialHamiltonian_cutRightSupports_sub_locali
 /-- **The localized buffer part.** With `K` the `ℓ`-neighbourhood of the union of the two
 windows that supports `[H, H_B]`, the operator `M_B = H_B + E_K(H_tilde_B - H_B)` satisfies
 `‖H_tilde_B - M_B‖ ≤ T ε + 4 (ManyBody.boundaryCommutatorConst R J²) √(2h/π) e^{-T²/(2h)}`, with
-`ε = 6 (2 ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` and `h = q' / ΔE²`.
+`ε = 2 a (2 ManyBody.boundaryCommutatorConst R J²) e^{v T - ℓ/ρ}` and `h = q' / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828; see
 https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_localization.pdf. -/
 theorem norm_gaussianFilteredTerm_partialHamiltonian_cutBufferSupports_sub_localized_le
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
-        (hq : 1 ≤ q) (j m : ℕ) (q' ΔE : ℝ) {ℓ T : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : h.HasRangeBudget J) (ht : h.HasTimeCone a v ρ) (hq : 1 ≤ q)
+    (j m : ℕ) (q' ΔE : ℝ) {ℓ T : ℝ}
     (hT : 0 ≤ T) :
     ‖gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutBufferSupports L R j m)) -
         (h.partialHamiltonian (cutBufferSupports L R j m) + regionExpectation
@@ -271,9 +274,9 @@ theorem norm_gaussianFilteredTerm_partialHamiltonian_cutBufferSupports_sub_local
           (gaussianFilteredTerm q' ΔE h.hamiltonian
               (h.partialHamiltonian (cutBufferSupports L R j m)) -
             h.partialHamiltonian (cutBufferSupports L R j m)))‖ ≤
-      T * (6 *
+      T * (a * 2 *
           (2 * (boundaryCommutatorConst R * J ^ 2)) *
-          Real.exp (chainTimeRate R J * T - ℓ / rangeStep R)) +
+          Real.exp (v * T - ℓ / ρ)) +
         2 * (2 * (boundaryCommutatorConst R * J ^ 2)) *
           (Real.sqrt (2 * (q' / ΔE ^ 2).toNNReal / Real.pi) *
             Real.exp (-T ^ 2 / (2 * (q' / ΔE ^ 2).toNNReal))) := by
@@ -282,8 +285,8 @@ theorem norm_gaussianFilteredTerm_partialHamiltonian_cutBufferSupports_sub_local
     (ManyBody.intervalCount_union_le _ _).trans
       (Nat.add_le_add (ManyBody.intervalCount_interval_le _ _ _)
         (ManyBody.intervalCount_interval_le _ _ _))
-  simpa only [Nat.cast_ofNat, show (3 : ℝ) * 2 = 6 by norm_num] using
-    norm_gaussianFilteredTerm_sub_localized_le_of_commutator h hh hhJ hq q' ΔE _ _ 2 _
+  simpa only [Nat.cast_ofNat] using
+    norm_gaussianFilteredTerm_sub_localized_le_of_commutator h hh ht hq q' ΔE _ _ 2 _
       (h.isSupportedOn_commutator_partialHamiltonian_cutBufferSupports j m) hcount
       (hhJ.commutator_buffer_le j m) hT
 
@@ -329,7 +332,7 @@ end
 
 section
 
-open ManyBody (rangeStep intervalCount ChainInteraction)
+open ManyBody (intervalCount ChainInteraction)
 
 open Matrix MeasureTheory ProbabilityTheory QuantumCircuit
 open scoped Matrix.Norms.L2Operator NNReal
@@ -338,14 +341,14 @@ namespace TNLean.MPS.AreaLaw.Hastings
 
 open TNLean.MPS.AreaLaw
 
-variable {L q R : ℕ} {J : ℝ}
+variable {L q R : ℕ} {a v ρ : ℝ}
 
 /-- **Localization of the interaction-picture average.** At an arbitrary
 time cutoff `T` the localization cost counts the intervals of `Z`.
 Hastings, arXiv:0705.2024v4, appendix, lines 898–901. -/
 theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
-        {H₀ A B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (ht : h.HasTimeCone a v ρ) {H₀ A B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hH₀ : H₀.IsHermitian) (hA : A.IsHermitian) (hB : B.IsHermitian) (Z : Finset (Fin L))
     (hZ : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - H₀) Z)
     (η : ℝ≥0) {ℓ T : ℝ} (hT : 0 ≤ T) :
@@ -355,26 +358,26 @@ theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
           ‖O‖ ≤ 1 ∧
       ‖Matrix.interactionAverage η A B - O‖ ≤
         √(η : ℝ) * (‖A + B - h.hamiltonian‖ + ‖A - H₀‖ +
-          3 * (intervalCount Z : ℝ) * ‖h.hamiltonian - H₀‖ *
-            Real.exp (chainTimeRate R J * T - ℓ / rangeStep R)) +
+          a * (intervalCount Z : ℝ) * ‖h.hamiltonian - H₀‖ *
+            Real.exp (v * T - ℓ / ρ)) +
           4 * Real.exp (-T ^ 2 / (2 * (η : ℝ))) := by
   classical
   have : NeZero q := ⟨by omega⟩
   set H := h.hamiltonian
   set N := ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊
   have hH : H.IsHermitian := (ManyBody.Interaction.isHermitian_hamiltonian hh)
-  have hv := chainTimeRate_nonneg R J
+  have hv := ht.rate
+  have ha := ht.coeff
   obtain ⟨U, hU0, hU, hunit, hsupport, _, hcompare⟩ :=
     ManyBody.exists_supported_projected_relative_evolution N hH hH₀
   -- the Lieb–Robinson localization error of the generator, uniform on `[-T, T]`
-  set E₃ : ℝ := 3 * (intervalCount Z : ℝ) * ‖H - H₀‖ *
-    Real.exp (chainTimeRate R J * T - ℓ / rangeStep R)
+  set E₃ : ℝ := a * (intervalCount Z : ℝ) * ‖H - H₀‖ *
+    Real.exp (v * T - ℓ / ρ)
   have hE₃0 : 0 ≤ E₃ := by positivity
   have hgen (s : ℝ) (hs : |s| ≤ T) :
       ‖ManyBody.heisenbergEvolution H s (H - H₀) -
         ManyBody.regionExpectation N (ManyBody.heisenbergEvolution H s (H - H₀))‖ ≤ E₃ := by
-    have hloc := ManyBody.ChainInteraction.HasRangeBudget.norm_sub_regionExpectation_le
-      hh hhJ hZ le_rfl ℓ s
+    have hloc := ht.localize hZ le_rfl ℓ s
     refine hloc.trans (mul_le_mul_of_nonneg_left
       (Real.exp_mul_sub_le_exp_mul_sub hv hs)
       (by positivity))
@@ -451,8 +454,8 @@ the generator difference. For a stationary projection and commuting cutoffs
 the adjoint error on its range is at most twice the same bound, a project
 strengthening of Hastings, arXiv:0705.2024v4, appendix, lines 881–901. -/
 theorem _root_.TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization (hq : 1 ≤ q)
-    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : h.HasRangeBudget J)
-        {H₀ OL OR P : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (ht : h.HasTimeCone a v ρ) {H₀ OL OR P : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hH₀ : H₀.IsHermitian) (E₀ : ℝ) (Z : Finset (Fin L))
     (hZ : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - (E₀ : ℂ) • 1 - H₀) Z)
     (hOL : IsStarProjection OL) (hOR : IsStarProjection OR) (η : ℝ≥0) {θ ε₀ ℓ' T : ℝ}
@@ -464,9 +467,9 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization (hq : 1 
           (SimpleGraph.pathGraph L) Z ⌊ℓ'⌋₊) ∧
           ‖OB‖ ≤ 1 ∧
       let ε := ε₀ + √(η : ℝ) * θ +
-        (√(η : ℝ) * (3 * (intervalCount Z : ℝ) *
+        (√(η : ℝ) * (a * (intervalCount Z : ℝ) *
             ‖h.hamiltonian - (E₀ : ℂ) • 1 - H₀‖ *
-              Real.exp (chainTimeRate R J * T - ℓ' / rangeStep R)) +
+              Real.exp (v * T - ℓ' / ρ)) +
           4 * Real.exp (-T ^ 2 / (2 * (η : ℝ))))
       ‖OB * OL * OR - P‖ ≤ ε ∧ (IsStarProjection P → Commute OL OR →
         (h.hamiltonian - (E₀ : ℂ) • 1) * P = 0 → ‖OBᴴ * P - P‖ ≤ 2 * ε) := by
@@ -489,12 +492,12 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization (hq : 1 
   have hdiff : h.hamiltonian - H₀₂ = H' - H₀ := by rw [hH₀₂, hH']; abel
   -- the localization of `P_B` near the cut, lines 898–901
   obtain ⟨OB, hOBs, hOB1, hOB⟩ :=
-    exists_supported_interactionAverage_approx hq h hh hhJ hH₀₂h hH₀₂h hB Z (hdiff ▸ hZ)
+    exists_supported_interactionAverage_approx hq h hh ht hH₀₂h hH₀₂h hB Z (hdiff ▸ hZ)
       η (ℓ := ℓ') hT
   refine ⟨OB, hOBs, hOB1, ?_⟩
   set PB := Matrix.interactionAverage η H₀ (H' - H₀)
-  have hloc : ‖PB - OB‖ ≤ √(η : ℝ) * (3 * (intervalCount Z : ℝ) *
-      ‖H' - H₀‖ * Real.exp (chainTimeRate R J * T - ℓ' / rangeStep R)) +
+  have hloc : ‖PB - OB‖ ≤ √(η : ℝ) * (a * (intervalCount Z : ℝ) *
+      ‖H' - H₀‖ * Real.exp (v * T - ℓ' / ρ)) +
         4 * Real.exp (-T ^ 2 / (2 * (η : ℝ))) := by
     rw [← hshift]
     refine hOB.trans_eq ?_

@@ -120,6 +120,59 @@ both the factorization and the entropy bound.
     Also $B_Rx\le3Q/16$. Multiply the two estimates.
 \end{proof}
 
+\subsection*{An independent time cone}
+
+\begin{definition}[Localization parameters]
+    \label{def:hastings_time_cone}
+    \lean{ManyBody.ChainInteraction.HasTimeCone}
+    \leanok
+    \uses{lem:chain_interval_number,def:hastings_chain_rates}
+    For $1\le \sigma\le\rho$ and $a,\lambda\ge0$, suppose that for every
+    observable $A$ on a union $X$ of at most $m$ intervals,
+    \begin{align*}
+        \|\tau_t(A)-\mathbb E_{X^{(\lfloor\ell\rfloor)}}\tau_t(A)\|
+          &\le a m\|A\|e^{\lambda |t|-\ell/\sigma}.
+    \end{align*}
+    We call $(a,\lambda,\sigma)$ a time cone. For $\ell<0$ take radius zero.
+\end{definition}
+
+\begin{lemma}[Energy units and the error amplitude]
+    \label{lem:hastings_cone_scales}
+    \lean{ManyBody.ChainInteraction.HasTimeCone.div,
+        ManyBody.ChainInteraction.HasRangeBudget.timeCone,
+        ManyBody.ChainInteraction.HasCutBound.timeCone, TNLean.MPS.AreaLaw.coneAmplitude,
+        TNLean.MPS.AreaLaw.coneAmplitude_cut, TNLean.MPS.AreaLaw.coneAmplitude_sq,
+        TNLean.MPS.AreaLaw.coneConst, TNLean.MPS.AreaLaw.coneConst_mul_exp,
+        TNLean.MPS.AreaLaw.coneLength, TNLean.MPS.AreaLaw.coneLength_pos,
+        TNLean.MPS.AreaLaw.coneOffset, TNLean.MPS.AreaLaw.eight_le_coneLength,
+        TNLean.MPS.AreaLaw.max_le_coneAmplitude, TNLean.MPS.AreaLaw.one_le_coneConst,
+        TNLean.MPS.AreaLaw.one_le_error_of_le_eighteen, TNLean.MPS.AreaLaw.two_le_coneAmplitude}
+    \leanok
+    \uses{def:hastings_time_cone,def:hastings_chain_rates}
+    A cut strength $b$ gives $(3,2b e^{\rho/\sigma},\sigma)$.
+    The range budget gives $(3,g(J),\rho)$. Changing to gap units
+    replaces $\lambda$ by $w=\lambda/\Delta E$.
+    With $x=J/\Delta E$ put
+    \begin{align*}
+        U&=\max(2,w),& T&=\max(Q,U),& W&=\sqrt{\max(1,a/3)}\, T,\\
+        d_0&=3(\rho-\sigma),& \zeta&=4\sigma U,&
+        C&=12W e^{d_0/(6\zeta)} .
+    \end{align*}
+    Then $\zeta\ge8$, $W\ge T\ge2$, $aT^2\le3W^2$, and
+    \begin{align*}
+        C e^{-l/(6\zeta)}&=12W e^{-s/6},&
+        s&=(l-d_0)/\zeta .
+    \end{align*}
+    In particular $C\ge1$ and the error is at least one if $s\le18$.
+    The range-budget choice gives $\zeta=\xi$ and $C=C_1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_cut_propagation,thm:hastings_chain_lieb_robinson}
+    The evolved observable at time $t$ after rescaling is the original
+    one at $t/\Delta E$. Use $e^3<24$ and the definitions.
+\end{proof}
+
 \subsection*{The cutoffs and their supports}
 
 From here on $H_L,H_B,H_R$ denote the centered parts of
@@ -186,7 +239,7 @@ operator and its input.
         TNLean.MPS.AreaLaw.isHermitian_localized,
         TNLean.MPS.AreaLaw.localizedPart_isHermitian}
     \leanok
-    \uses{thm:hastings_part_commutators,thm:hastings_chain_lieb_robinson,thm:hastings_three_way_splitting_sum}
+    \uses{thm:hastings_part_commutators,def:hastings_time_cone,thm:hastings_three_way_splitting_sum}
     In the setting of Lemma~\ref{thm:hastings_part_commutators}, let $s>0$,
     $h=s/\Delta E^2$, $S_B=S_L\cup S_R$, and for $\ell\ge0$ let $K_\bullet$ be
     the neighbourhood $N_{\lfloor\ell\rfloor}(S_\bullet)$
@@ -207,7 +260,10 @@ operator and its input.
         +4D_R J^2\sqrt{2h/\pi}\,e^{-T^2/(2h)},
         \label{eq:hastings_localized_parts_b}
     \end{align}
-    independently of $L$. This is
+    independently of $L$. For any other time cone
+    $(a,\lambda,\sigma)$ one may replace $3,12$ by $a,4a$
+    and $g(J)T-\ell/\rho$ by $\lambda T-\ell/\sigma$ in the first
+    term of each bound. This is
     \cite[lines 816--828]{Hastings2007AreaLaw} with the error measured from the filtered part
     \cite{gap:hastings07_filtered_part_localization}. Since
     $\widetilde H_L+\widetilde H_B+\widetilde H_R=H-E_0$, the sum
@@ -312,38 +368,43 @@ recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
         TNLean.MPS.AreaLaw.Hastings.errorBudget_boundary_le,
         TNLean.MPS.AreaLaw.Hastings.lemmaOne_errorBudget}
     \leanok
-    \uses{def:hastings_chain_rates,thm:hastings_cutoff_pair}
-    In gap units put $x=J/\Delta E$, $s=l/\xi\ge18$, $u=Qs$,
-    $\theta=Qe^{-s/4}$, $c=D_R x^2$ and $r=\sqrt{2s/\pi}$.
-    Let $l\le 3k+3R+2$, $l\le3p+3R+2$ and $2m+R\le l$.
+    \uses{lem:hastings_cone_scales,thm:hastings_cutoff_pair}
+    In gap units suppose $12W e^{-s/6}<1$. Put $\theta=We^{-s/4}$,
+    $c=D_R x^2$ and $r=\sqrt{2s/\pi}$.
+    Let $l\le3k+3R+2$, $l\le3p+3R+2$ and $2m+R\le l$.
     Use variance and time cutoff both equal to $s$ and set
     \begin{align*}
-        y_i &=g(x)s-i/\rho,\\
-        \delta&=3sc e^{y_k}+2cr e^{-s/2},&
-        \nu &=2(2m+R)2^Rx+2rc.
+        y_i &=ws-i/\sigma,\\
+        \delta&=asc e^{y_k}+2cr e^{-s/2},&
+        \nu &=2(2m+R)2^Rx+2rc .
     \end{align*}
     The contributions from the cutoffs, the boundary and the Gaussian
     tails satisfy
     \begin{align*}
         2(c e^{-s/2}+\delta)/\theta+2\sqrt{s}\,\theta
-          &\le 8Q e^{-s/6},\\
-        3\sqrt{s}\,\nu e^{y_p}&\le 2Q e^{-s/6},\\
-        5e^{-s/2}&\le Q e^{-s/6}.
+          &\le 8W e^{-s/6},\\
+        a\sqrt{s}\,\nu e^{y_p}&\le 2W e^{-s/6},\\
+        5e^{-s/2}&\le W e^{-s/6}.
     \end{align*}
-    Their sum is at most $C_1 e^{-l/\xi'}$.
+    Their sum is at most $C e^{-l/(6\zeta)}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:hastings_strip_weights,thm:hastings_source_lengths}
-    As $u\ge36$ and $l=4\rho u$, both spatial exponents are at most
-    $-2u/7\le-4s/7$, including integer rounding.
-    Use $c\le Q^2/7$, $r\le\sqrt s$ and
-    $\nu\le 3sQ^2+2\sqrt s\,Q^2/7$. In the first estimate the remaining
-    powers are bounded by $\sqrt{s}\,e^{-s/12}\le2$ and
-    $s e^{-13s/84}\le5/2$. In the boundary estimate use
-    $\sqrt s\le u/8$ and $u^2\le e^{u/5}$, the latter from the tangent
-    line of the exponential at $u=36$ applied to $u$ before squaring.
-    This absorbs the extra power of $Q$.
+    \uses{lem:hastings_strip_weights,lem:hastings_cone_scales}
+    Here $s>18$. For $i=k,p$ one has
+    $3i\ge4\sigma Us-3\sigma-2$, so $i/\sigma\ge9Us/7$ and
+    $y_i\le-4s/7$. By Lemma~\ref{lem:hastings_strip_weights},
+    $c\le T^2/7$ and $ac\le3W^2/7$. For the cutoff terms use
+    $\sqrt{s}\,e^{-s/12}\le2$ and $s e^{-13s/84}\le5/2$.
+    Also $l\le4\rho Us$, hence
+    $\nu\le(3s+2\sqrt s/7)T^2$ and $a\nu\le10sW^2$.
+    By $\sqrt s\le s/4$ and $s^2e^{-5s/21}\le(42/(5e))^2<48/5$,
+    \begin{align*}
+        a\sqrt{s}\,\nu e^{y_p}
+        &\le 24 W^2e^{-s/3}
+        =2W e^{-s/6}\bigl(12W e^{-s/6}\bigr).
+    \end{align*}
+    The hypothesis absorbs the second factor.
 \end{proof}
 
 \begin{theorem}[Three contractions at unit gap]
@@ -352,16 +413,16 @@ recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
         TNLean.MPS.AreaLaw.isFactorizationAt_zero_one_one, ManyBody.IsGapped.sub_smul_one_self,
         ManyBody.groundSpace_sub_smul_one_self}
     \leanok
-    \uses{def:hastings_factorization_at,def:hastings_chain_rates}
+    \uses{def:hastings_factorization_at,lem:hastings_cone_scales}
     At unit gap every cut $j$ and width $l\ge0$ admit an approximate
-    factorization with error $E=C_1e^{-l/\xi'}$ and with
+    factorization with error $E=C e^{-l/(6\zeta)}$ and with
     $\|O_B^\dagger P_0-P_0\|\le2E$.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:hastings_cutoff_pair,thm:hastings_moved_estimate,
         thm:hastings_boundary_factorization,lem:hastings_distance_thirds}
-    If $s=l/\xi\le18$, use $(0,1,1)$ since $e^3\le12Q$.
+    If $E\ge1$, use $(0,1,1)$.
     Otherwise take $k=\lfloor(l-3R)/3\rfloor$, $m=R+k$ and
     $p=l-3R-2k$. The cutoffs leave a residual supported within
     $m+2R+k=l-p$ sites of the cut. Apply the Gaussian estimate directly
@@ -382,19 +443,21 @@ recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
         ManyBody.LocalInteraction.isHermitian_smul_term,
         ManyBody.LocalInteraction.norm_smul_term, ManyBody.IsGapped.smul,
         ManyBody.groundSpace_smul, ManyBody.ChainInteraction.HasRangeBudget.div,
+        TNLean.MPS.AreaLaw.exists_isFactorizationAt_timeCone,
         TNLean.MPS.AreaLaw.exists_isFactorizationAt_adjoint}
     \leanok
     \uses{def:chain_range_budget,def:hastings_chain_rates,def:hastings_factorization_at}
     The conclusion of Theorem~\ref{thm:hastings_projector_factorization}
-    holds at every gap $\Delta E>0$ with $\xi$ as in
-    (\ref{eq:hastings_lemma1_xi}).
+    holds at every gap $\Delta E>0$ with the parameters of
+    Lemma~\ref{lem:hastings_cone_scales}. In particular one may take
+    $E=C_1e^{-l/\xi'}$ with $\xi$ as in (\ref{eq:hastings_lemma1_xi}).
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:hastings_projector_factorization,thm:hastings_source_lengths}
     Divide every interaction by $\Delta E$. This preserves the ground
     space, changes the range budget to $J/\Delta E$ and sets the gap
-    to one without changing $Q$.
+    to one without changing $Q$ or $w$.
 \end{proof}
 
 \begin{theorem}[Positive boundary factor at the source length]
