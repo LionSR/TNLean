@@ -74,7 +74,8 @@ theorem contract_eq_iff {x y : Amplitude α L E R γ} :
     ext ⟨p, q⟩
     exact sub_eq_zero.mp ((M.map_sub (slice x (p, q)) (slice y (p, q))).symm.trans (h p q))
 
-private lemma act_mem_both (A : a → α → L → ℂ)
+/-- A common row action into the right space imposes both constraints. -/
+lemma act_mem_both (A : a → α → L → ℂ)
     (T : (E → R → γ → ℂ) →ₗ[ℂ] (E → R → γ → ℂ))
     (hT : ∀ z, T z ∈ rightSpace C) {x : Amplitude α L E R γ} (hx : x ∈ left A) :
     (fun p ↦ T ∘ x p) ∈ both A C := by
@@ -125,33 +126,43 @@ private lemma preserves_of_basis [FiniteDimensional ℂ W] (K : Submodule ℂ (L
   rw [← b.sum_repr u, map_sum]
   exact K.sum_mem fun i _ ↦ by rw [map_smul]; exact K.smul_mem _ (h i)
 
+/-- Encode a stack of quotient maps as the columns of a left attachment. -/
+def leftCoordinates [FiniteDimensional ℂ W] (Y : Submodule ℂ W)
+    (q : α → L → W ⧸ Y) : Fin (finrank ℂ (W ⧸ Y)) → α → L → ℂ :=
+  fun j p l ↦ (finBasis ℂ (W ⧸ Y)).coord j (q p l)
+
 /-- A single left attachment. Its physical labels run over a basis of
 `K` and its exposed labels run over coordinates of the quotient by `Y`. -/
 def testLeft [FiniteDimensional ℂ W] (K : Submodule ℂ (L → W)) (Y : Submodule ℂ W) :
     Fin (finrank ℂ (W ⧸ Y)) → Fin (finrank ℂ K) → L → ℂ :=
-  fun j p l ↦ (finBasis ℂ (W ⧸ Y)).coord j (Y.mkQ ((finBasis ℂ K p).val l))
+  leftCoordinates Y fun p l ↦ Y.mkQ ((finBasis ℂ K p).val l)
 
 variable [Finite E] [Finite R] [Finite γ]
-    (K : Submodule ℂ (L → E → R → γ → ℂ))
 
-private lemma lift_mem (Y : Submodule ℂ (E → R → γ → ℂ))
+omit [Finite L] in
+/-- Applying a common linear lift produces an allowed left amplitude. -/
+lemma lift_mem_leftCoordinates (Y : Submodule ℂ (E → R → γ → ℂ))
+    (q : α → L → (E → R → γ → ℂ) ⧸ Y)
     (s : ((E → R → γ → ℂ) ⧸ Y) →ₗ[ℂ] (E → R → γ → ℂ)) :
-    (fun p l ↦ s (Y.mkQ ((finBasis ℂ K p).val l))) ∈ left (testLeft K Y) := by
+    (fun p l ↦ s (q p l)) ∈ left (leftCoordinates Y q) := by
   let b := finBasis ℂ ((E → R → γ → ℂ) ⧸ Y)
-  have h (j) : (fun p l ↦ testLeft K Y j p l • s (b j)) ∈ left (testLeft K Y) :=
+  have h (j) : (fun p l ↦ leftCoordinates Y q j p l • s (b j)) ∈ left (leftCoordinates Y q) :=
     Submodule.subset_span ⟨(j, s (b j)), rfl⟩
-  convert Submodule.sum_mem (left (testLeft K Y)) (t := univ) (fun j _ ↦ h j) using 1
+  convert Submodule.sum_mem (left (leftCoordinates Y q)) (t := univ) (fun j _ ↦ h j) using 1
   funext p l
   rw [Finset.sum_apply]
-  simp only [Finset.sum_apply, testLeft, Basis.coord_apply, ← map_smul, ← map_sum]
+  simp only [Finset.sum_apply, leftCoordinates, Basis.coord_apply, ← map_smul, ← map_sum]
   exact congrArg s (b.sum_repr _).symm
 
-private lemma form_of_both
-    {z : Amplitude (Fin (finrank ℂ K)) L E R γ}
-    (hz : z ∈ both (testLeft K (rightSpace C)) C) :
+omit [Finite L] in
+/-- Every joint amplitude for this attachment is a common map into the right space. -/
+lemma form_of_both_leftCoordinates
+    (q : α → L → (E → R → γ → ℂ) ⧸ rightSpace C)
+    {z : Amplitude α L E R γ}
+    (hz : z ∈ both (leftCoordinates (rightSpace C) q) C) :
     ∃ F : ((E → R → γ → ℂ) ⧸ rightSpace C) →ₗ[ℂ] (E → R → γ → ℂ),
       (∀ u, F u ∈ rightSpace C) ∧
-      ∀ p l, F ((rightSpace C).mkQ ((finBasis ℂ K p).val l)) = z p l := by
+      ∀ p l, F (q p l) = z p l := by
   induction hz using Submodule.span_induction with
   | mem z hz =>
     obtain ⟨⟨j, i, w⟩, rfl⟩ := hz
@@ -186,7 +197,8 @@ theorem glues_testLeft_iff :
   obtain ⟨s, hs⟩ := LinearMap.exists_rightInverse_of_surjective Y.mkQ
     (LinearMap.range_eq_top.mpr Y.mkQ_surjective)
   have hs' (u) : Y.mkQ (s u) = u := LinearMap.congr_fun hs u
-  let x := fun p l ↦ s (Y.mkQ ((b p).val l))
+  let q := fun p l ↦ Y.mkQ ((b p).val l)
+  let x := fun p l ↦ s (q p l)
   let y := fun p ↦ x p - (b p).val
   have hy : y ∈ right C := by
     refine (mem_right_iff C).mpr fun p l ↦ ?_
@@ -201,9 +213,9 @@ theorem glues_testLeft_iff :
     exact (b p).property
   have hz : contract M x ∈ (both (testLeft B Y) C).map (contract M) := by
     rw [show (both (testLeft B Y) C).map (contract M) = _ from h]
-    exact ⟨Submodule.mem_map_of_mem (lift_mem B Y s), y, hy, he.symm⟩
+    exact ⟨Submodule.mem_map_of_mem (lift_mem_leftCoordinates Y q s), y, hy, he.symm⟩
   obtain ⟨z, hzb, hzx⟩ := hz
-  obtain ⟨F, hf, hf'⟩ := form_of_both C B hzb
+  obtain ⟨F, hf, hf'⟩ := form_of_both_leftCoordinates C q hzb
   let T := LinearMap.id - s.comp Y.mkQ + F.comp Y.mkQ
   refine ⟨T, fun u ↦ ?_, fun u hu ↦ ?_, preserves_of_basis B T fun p ↦ ?_⟩
   · rw [← Submodule.Quotient.mk_eq_zero]

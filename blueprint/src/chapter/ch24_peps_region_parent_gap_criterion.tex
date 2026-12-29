@@ -389,6 +389,106 @@ the formal projection proof.
     apply the overlap estimate to the single left probe.
 \end{proof}
 
+\subsection{The optimal angle with one exterior fixed}%
+\label{sec:peps_optimizer}
+
+\begin{lemma}[One common affine correction]%
+    \label{lem:peps_uniform_residual}
+    \lean{TNLean.PEPS.Overlap.uniform_residual,
+        TNLean.PEPS.Overlap.uniform_residual_of_finrank}
+    \leanok
+    Let $P,R:D\to H$ be linear between finite-dimensional complex
+    spaces with $H$ Hilbert, and let $u\mapsto B_u$ be a linear family
+    of maps $D\to H$. Fix $r>0$. Suppose for every tuple $(x_i)$ of
+    length $\dim D$ there exists $u$ with
+    \[
+       r\sum_i\|(R+B_u)x_i\|^2\le\sum_i\|Px_i\|^2.
+    \]
+    Then a single $u$ satisfies $r\|(R+B_u)x\|^2\le\|Px\|^2$ for every $x$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix $A$ of rows of coordinates of the tuple determines all
+    these sums through $A^*A$. Replace $A$ by a square root of $A^*A$
+    to allow tuples of arbitrary length. Absorb square roots of weights
+    into the inputs to allow all nonnegative weighted sums.
+
+    For any finite list of inputs take the set of coordinatewise
+    upper bounds on $(\|(R+B_u)x_i\|^2)_i$ as $u$ varies. This set is
+    convex. It is closed because a convergent sequence of upper bounds
+    gives bounded witness tuples in a closed affine subspace.
+    If $(\|Px_i\|^2/r)_i$ lies outside it, strict separation gives
+    nonnegative weights contradicting the hypothesis.
+    Include a basis of $D$ in each list. Then the resulting residual
+    maps belong to a fixed compact subset of the affine space of maps.
+    The finite intersection property gives the conclusion.
+\end{proof}
+
+\begin{theorem}[An exact semidefinite test for one fixed exterior]%
+    \label{thm:peps_optimal_angle}
+    \lean{TNLean.PEPS.Overlap.angle_iff_distance, TNLean.PEPS.Overlap.Angle,
+        TNLean.PEPS.Overlap.angle_iff, TNLean.PEPS.Overlap.column,
+        TNLean.PEPS.Overlap.leftCoordinates, TNLean.PEPS.Overlap.act_mem_both,
+        TNLean.PEPS.Overlap.lift_mem_leftCoordinates,
+        TNLean.PEPS.Overlap.form_of_both_leftCoordinates,
+        TNLean.PEPS.Overlap.RightQuotient, TNLean.PEPS.Overlap.HasCorrection,
+        TNLean.PEPS.Overlap.HasCorrection.angle, TNLean.PEPS.Overlap.hasCorrection_iff_test,
+        TNLean.PEPS.Overlap.hasCorrection_iff_all,
+        TNLean.PEPS.Overlap.HasCorrection.splitsRows,
+        TNLean.PEPS.Overlap.SplitsRows.exists_correction,
+        TNLean.PEPS.Overlap.HasFactorization.hasCorrection}
+    \leanok
+    \uses{thm:peps_kernel_test}
+    In Theorem~\ref{thm:peps_kernel_test} call the three images $U,V,D$
+    in order, and set $P=M\otimes I_F$, $q=\dim(W/Y)$.
+    For $0\le\varepsilon<1$ the following are equivalent.
+    \begin{enumerate}
+        \item $\|P_U P_V-P_D\|\le\varepsilon$ for every left attachment.
+        \item The bound holds for every left tensor with $q$ external
+        labels and $q\dim L$ physical labels.
+        \item A linear $T:W\to Y$ fixing $Y$ satisfies
+        \[
+          (1-\varepsilon^2)\|P(I_L\otimes(I-T))x\|^2\le\|Px\|^2
+          \quad\text{for all }x .
+        \]
+    \end{enumerate}
+    The linear gluing test holds if and only if some
+    $\varepsilon<1$ works uniformly in the left tensor.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_uniform_residual,thm:peps_one_boundary,thm:peps_kernel_test}
+    Write $r=1-\varepsilon^2$. By Pythagoras the projection bound
+    is equivalent to
+    \[
+       \forall x\in U\ \exists z\in D\ \forall y\in V,\qquad
+       r\|x-z\|^2\le\|x-y\|^2.
+    \]
+    Indeed one may take $z=P_Dx$. Conversely any successful $z$
+    controls the projection onto $V$ by $\varepsilon\|x-z\|$,
+    so the correction argument of Theorem~\ref{thm:peps_one_boundary}
+    applies. Given $T$, apply it to the rows of a left lift. This
+    produces a joint lift and fixes every right lift, proving the bound.
+
+    Conversely fix a section $s:W/Y\to W$. Choose any tuple
+    $u_i\in L\otimes(W/Y)$ of length $q\dim L$. Use quotient coordinates
+    of $u_i$ as the left tensor and take left lifts $s u_i$,
+    suppressing identities on $L$. Joint lifts have the form $F u_i$
+    for a common map $F:W/Y\to Y$. Minimize over right lifts to obtain
+    \[
+       r\sum_i\|P(s-F)u_i\|^2
+       \le\sum_i\|P_{P(L\otimes Y)^\perp}P s u_i\|^2 .
+    \]
+    Lemma~\ref{lem:peps_uniform_residual} gives a common $F$ for all
+    inputs. Take $T=I-(s-F)\pi$. Orthogonal projection annihilates
+    $P(L\otimes Y)$ and is contractive, giving the required inequality.
+
+    This inequality forces preservation of $K$. Conversely a
+    kernel-preserving projection induces a bounded map on the image
+    of $P$ by finite dimensionality, so its complement admits the
+    inequality for some sufficiently small $r>0$.
+\end{proof}
+
 \subsection{Classification for a separator with no exposed bonds}%
 \label{sec:peps_nest}
 

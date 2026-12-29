@@ -3704,6 +3704,7 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryGram
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryKernel
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryLocality
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryNest
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryOptimizer
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryPerimeter
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryProbe
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxAutocorrelation
