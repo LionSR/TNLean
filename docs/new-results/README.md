@@ -61,6 +61,17 @@ The proof treats positive terms, nonuniform tensors and more general
 supports meeting pairwise at most once. The note gives a family of stars
 approaching equality and an [independent check](check-peps-star-gap.py).
 
+## From one PEPS boundary to a bulk gap
+
+[A gap from the boundary of the overlap alone](peps-one-boundary.md)
+reduces four compatible boundary products to one for injective PEPS
+and improves the physical projection bound from $8\varepsilon$ to
+$\varepsilon$, with a sharp three-site example. It treats singular
+overlaps under a support condition. Uniform error below $1/2$ on
+two strip covers gives a gap $(1-2\varepsilon)^2$ for bounded canonical
+patches. The note includes a finite-range criterion on individual
+boundary Hamiltonians and [independent checks](check-peps-one-boundary.py).
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)
