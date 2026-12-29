@@ -93,6 +93,54 @@ $kH^2+(1+\lambda)(U-W)H$. This proves the gap formula. Finally
 $U-V=T/4$, $V-W\le T/4$, $0\le\lambda\le1$ and $U\ge M$ imply
 $\lambda M\le\lambda U\le T/2$, proving the upper bound on $t_m$.
 
+## The finite optimum and its limit
+
+Consider a finite family of signed weights supported on the $m$ by $m$
+window. Sum overlaps over components and translations. Require self
+overlap at most $q$, a common positive value $k$ at the eight neighbours,
+and every other overlap at most $k$. Let $S>0$ be a lower bound on the
+sum of one component. Write $t_m^*$ for the infimum of $m^2(q-k)/S^2$
+over this class. Then
+$$
+ \frac{m^2}{2T+m(m+1)/4}\ \le\ t_m^*\ \le\ t_m\ \le\ b_m(1+b_m). \tag{3}
+$$
+In particular the explicit construction is within a factor
+$(1+b_m)(1+m(m+1)/(8T))=1+O(m^{-2})$ of the optimum. Using
+$T/m^4\to\tau_2$, the [square torsion constant](peps-box-weights.md#the-joint-weight-optimum),
+$$
+ \lim m^2 t_m^*=\lim m^2t_m=\frac1{2\tau_2}\in(14.227076884,14.227076885).
+$$
+The lower bound applies also if the local gain uses the sum of the
+squared masses of all components. It needs only the **average** of the
+four diagonal overlaps as a lower bound on $k$. It constrains this
+class of coefficient comparisons. Other operator arguments, different
+windows, or interaction-specific information could improve the result.
+
+### Why diagonal steps alone give the leading obstruction
+
+For one component $f$ let $D(f)$ be the loss between its squared norm
+and the mean overlap at $(\pm1,\pm1)$. These steps preserve the checkerboard
+colour. A direct substitution of diagonal energy for ordinary energy
+would miss the slowly varying alternating modes. Instead set
+$L=L_1+L_2$ and $v=Lf/8$. Denote the ordinary and signless energies by
+$E(g)=\langle g,Lg\rangle$ and $E_+(v)=\langle v,(8I-L)v\rangle$.
+Expanding the four shifts gives
+$$
+\begin{aligned}
+ D(f)&=\tfrac12 E(f)-\tfrac14\langle L_1 f,L_2 f\rangle,\\
+ 2D(f)&=E(f-v)+E_+(v)+\tfrac18\|(L_1-L_2)f\|^2.
+\end{aligned}
+$$
+Test the first term against $a u$. The signless energy sums
+$(v(x)+v(y))^2$ over the $2m(m+1)$ edges including exterior edges.
+Every vertex occurs four times, so complete a square at $a/4$ on
+each edge. Adding gives
+$$
+    2D(f)\ge 2a\sum_x f(x)-a^2\left(T+\frac{m(m+1)}8\right).
+$$
+Maximize in $a$, then add over components. Their total diagonal loss is
+at most $q-k$. This proves (3).
+
 ## Finite examples
 
 | Patches per side $m$ | Threshold $t_m$ | Prefactor $M/k$ |
@@ -102,6 +150,10 @@ $\lambda M\le\lambda U\le T/2$, proving the upper bound on $t_m$.
 | 6 | 0.22767693 | 1.05618989 |
 | 8 | 0.14436302 | 0.95454064 |
 | 10 | 0.09977356 | 0.90036875 |
+
+The table entries are rounded. At $m=10$, rounding the bounds in (3)
+outwards gives $0.097132807<t_{10}^*<0.099773559$ using the checkerboard
+trial. Its threshold is less than $1.02719$ times optimal.
 
 For example $m=10$ and $\gamma=0.1024$ give a bulk lower bound above
 $0.00236$. This is a conditional certificate. No local spectrum for a
@@ -115,7 +167,20 @@ proves the clipped-window transfer `Test.gap`, the checkerboard identity
 `gap` and `threshold_le` in namespace `TNLean.PEPS.Plaquette`.
 [BoxAutocorrelation.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxAutocorrelation.lean)
 proves (2) and the two-step error bound in any dimension.
+[PlaquetteOptimal.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/PlaquetteOptimal.lean)
+proves the finite estimate, both limits and the ratio bound in (3).
+See `family_mass`, `Test.lower`, `bounds`, `near_optimal`, `tendsto_threshold`
+and `tendsto_optimum`.
+
 Running `python3 -S docs/new-results/check-peps-box-weights.py --exact`
 from the repository root solves the discrete equations over the rationals
 and checks all displacements, the finite table and the conditional
 example outside Lean.
+
+The numerical enclosure of the limiting constant is also a separate exact
+calculation. In $64\pi^{-6}\sum_{i,j\ {\rm odd}>0}1/(i^2j^2(i^2+j^2))$
+retain $i,j\le N=4096$. Round down each unscaled summand to a multiple
+of $10^{-28}$ and include one unit per term for the upper bound. The
+unscaled tail is at most $4/(3N^3)$ by summing $i^{-4}j^{-2}$ on one
+tail and exchanging indices on the other, using $\sum j^{-2}\le2$.
+The alternating arctangent series in Machin's formula bounds $\pi$.

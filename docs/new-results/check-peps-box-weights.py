@@ -403,6 +403,26 @@ def rational_square(m):
     return u
 
 
+def square_constant(cutoff=4096):
+    """Integer enclosure of the limiting square coefficient from the double sine series."""
+    def atan_interval(q):
+        terms = [Fraction((-1)**j, (2*j+1)*q**(2*j+1)) for j in range(25)]
+        return sum(terms[:-1]), sum(terms)
+
+    a, b = atan_interval(5)
+    c, d = atan_interval(239)
+    lo_pi, hi_pi = 16*a-4*d, 16*b-4*c
+    scale = 10**28
+    squares = [j*j for j in range(1, cutoff+1, 2)]
+    floor = sum(scale//(x*y*(x+y)) for x in squares for y in squares)
+    lo_tau = 64*Fraction(floor, scale)/hi_pi**6
+    hi_tau = 64*(Fraction(floor+len(squares)**2, scale)
+                 + Fraction(4, 3*cutoff**3))/lo_pi**6
+    lo, hi = 1/(2*hi_tau), 1/(2*lo_tau)
+    print("Limiting square coefficient", float(lo), float(hi))
+    return lo, hi
+
+
 def check_plaquettes():
     """Exact certificate for two signed squares, using the squared amplitude."""
     for m in [2, 3, 4, 6, 8, 10]:
@@ -430,10 +450,11 @@ def check_plaquettes():
         lower = m*m/(2*t+Fraction(m*(m+1), 4))
         assert lower <= threshold <= (1+m*m/(2*t))*m*m/(2*t)
         if m == 10:
-            assert threshold < Fraction("0.099775")
+            assert Fraction("0.097132807") < lower <= threshold < Fraction("0.099773559")
+            assert threshold/lower < Fraction("1.02719")
             assert mean/k*(Fraction("0.1024")-threshold) > Fraction("0.00236")
-        print(f"Plaquettes m={m:2}: [{float(lower):.8f}, {float(threshold):.8f}], "
-              f"prefactor {float(mean/k):.8f}")
+        print(f"Plaquettes m={m:2}: rounded lower {float(lower):.8f}, "
+              f"trial {float(threshold):.8f}, prefactor {float(mean/k):.8f}")
 
 
 def finite():
@@ -453,6 +474,8 @@ if __name__ == "__main__":
         raise RuntimeError("The certificates require Python assertions.")
     finite()
     check_plaquettes()
+    low, high = square_constant()
+    assert Fraction("14.227076884") < low <= high < Fraction("14.227076885")
     if sys.argv[1:] == ["--exact"]:
         sys.exit(0)
     check_signed()

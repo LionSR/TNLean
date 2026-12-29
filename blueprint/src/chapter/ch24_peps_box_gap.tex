@@ -591,3 +591,64 @@ coefficients that treat the diagonal neighbours on equal terms with the axial on
     From $U-W\le2(U-V)=T_m/2$, $\lambda(V+W)=V-W\le T_m/4$ and
     $0\le\lambda\le1$ we get $\lambda M\le\lambda U\le T_m/2$.
 \end{proof}
+
+\begin{lemma}[Dual estimate for a diagonal step]%
+    \label{lem:peps_plaquette_mass}
+    \lean{TNLean.PEPS.Plaquette.diagonalForm, TNLean.PEPS.Plaquette.diagonalForm_nonneg,
+        TNLean.PEPS.Plaquette.diagonalForm_mass, TNLean.PEPS.Plaquette.sum_diagonalForm,
+        TNLean.PEPS.Plaquette.family_mass}
+    \leanok
+    \uses{def:peps_box_torsion, thm:peps_plaquette_test}
+    For a real profile $f$ on the $m$ by $m$ square let $D(f)$ be
+    its squared norm minus the mean of the four diagonal overlaps.
+    Then
+    \[
+       \left(\sum f\right)^2\le
+       \left(2T_m+\frac{m(m+1)}4\right)D(f).
+    \]
+    The inequality adds over arbitrary families.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts}
+    Write $E(g)=\langle g,Lg\rangle$ and
+    $E_+(v)=\langle v,(8I-L)v\rangle$. With $v=Lf/8$,
+    \[
+      2D(f)=E(f-v)+E_+(v)+\tfrac18\|(L_1-L_2)f\|^2 .
+    \]
+    Expand the shifts, using
+    $D(f)=E(f)/2-\langle L_1f,L_2f\rangle/4$.
+    Complete a square against $au$ in the first term, giving
+    $2a\sum(f-v)-a^2T_m$ as a lower bound. The second is a sum of
+    squares of endpoint sums, including exterior edges. Subtract $a/4$
+    at each edge to obtain a lower bound $2a\sum v-a^2m(m+1)/8$.
+    Optimize over $a$.
+\end{proof}
+
+\begin{theorem}[Sharp leading cost for open plaquette tests]%
+    \label{thm:peps_plaquette_optimum}
+    \lean{TNLean.PEPS.Plaquette.obstruction, TNLean.PEPS.Plaquette.Test.lower,
+        TNLean.PEPS.Plaquette.thresholds, TNLean.PEPS.Plaquette.threshold_mem,
+        TNLean.PEPS.Plaquette.bounds, TNLean.PEPS.Plaquette.near_optimal,
+        TNLean.PEPS.Plaquette.tendsto_obstruction,
+        TNLean.PEPS.Plaquette.tendsto_threshold, TNLean.PEPS.Plaquette.tendsto_optimum}
+    \leanok
+    \uses{thm:peps_plaquette_test, thm:peps_plaquette_gap, thm:peps_box_continuum}
+    Let $t_m^*$ be the infimum of $m^2(q-k)/S^2$ over all admissible
+    profiles with $S>0$ in Theorem~\ref{thm:peps_plaquette_test}.
+    For $m\ge2$,
+    \[
+      \frac{m^2}{2T_m+m(m+1)/4}\le t_m^*\le t_m\le b_m(1+b_m),
+      \qquad
+      \lim_{m\to\infty}m^2t_m^*=\lim_{m\to\infty}m^2t_m=\frac1{2\tau_2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_plaquette_mass, thm:peps_plaquette_gap, thm:peps_box_continuum}
+    The summed diagonal loss is at most $q-k$, so apply
+    Lemma~\ref{lem:peps_plaquette_mass}. The ratio of the explicit
+    upper and lower bounds is $(1+b_m)(1+m(m+1)/(8T_m))$.
+    Since $T_m/m^4\to\tau_2>0$, the two bounds have the same limit
+    after scaling.
+\end{proof}
