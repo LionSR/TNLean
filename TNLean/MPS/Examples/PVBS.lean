@@ -98,6 +98,7 @@ public import TNLean.MPS.Examples.PVBS.WState.ContactTest
 public import TNLean.MPS.Examples.PVBS.WState.CubicConstants
 public import TNLean.MPS.Examples.PVBS.WState.CubicMaximum
 public import TNLean.MPS.Examples.PVBS.WState.CubicMinimum
+public import TNLean.MPS.Examples.PVBS.WState.FixedAspect
 public import TNLean.MPS.Examples.PVBS.WState.GeneralPairTrial
 public import TNLean.MPS.Examples.PVBS.WState.LongBounds
 public import TNLean.MPS.Examples.PVBS.WState.LongWindows
@@ -108,6 +109,12 @@ public import TNLean.MPS.Examples.PVBS.WState.OmissionScaling
 public import TNLean.MPS.Examples.PVBS.WState.OmissionTrial
 public import TNLean.MPS.Examples.PVBS.WState.OmissionUpper
 public import TNLean.MPS.Examples.PVBS.WState.ProfileComparison
+public import TNLean.MPS.Examples.PVBS.WState.RangeComparison
+public import TNLean.MPS.Examples.PVBS.WState.Shape
+public import TNLean.MPS.Examples.PVBS.WState.ShapeBounds
+public import TNLean.MPS.Examples.PVBS.WState.ShapeFactor
+public import TNLean.MPS.Examples.PVBS.WState.ShapeOmissions
+public import TNLean.MPS.Examples.PVBS.WState.Shortening
 public import TNLean.MPS.Examples.PVBS.WState.SineComparison
 public import TNLean.MPS.Examples.PVBS.WState.SineRows
 public import TNLean.MPS.Examples.PVBS.WState.SingleOffsets
@@ -116,6 +123,8 @@ public import TNLean.MPS.Examples.PVBS.WState.UniformConstruction
 public import TNLean.MPS.Examples.PVBS.WState.UniformCriterion
 public import TNLean.MPS.Examples.PVBS.WState.UniformDispersion
 public import TNLean.MPS.Examples.PVBS.WState.UniformProfile
+public import TNLean.MPS.Examples.PVBS.WState.UniformScaling
+public import TNLean.MPS.Examples.PVBS.WState.WindowCounts
 public import TNLean.MPS.Examples.PVBS.WStateAchievable
 public import TNLean.MPS.Examples.PVBS.WStateBlocking
 public import TNLean.MPS.Examples.PVBS.WStateBond

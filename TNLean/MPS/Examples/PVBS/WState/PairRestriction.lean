@@ -39,6 +39,25 @@ theorem truncateReward_weight (hA : ∀ σ τ, weight σ ≠ weight τ → A σ 
   simp [truncateReward, hA σ τ h]
 
 omit [DecidableEq W] in
+/-- Truncating to low occupations preserves positivity. -/
+theorem truncateReward_nonneg (hp : 0 ≤ A)
+    (hA : ∀ σ τ, weight σ ≠ weight τ → A σ τ = 0) : 0 ≤ truncateReward A := by
+  classical
+  let D : Matrix (W → Fin 2) (W → Fin 2) ℂ :=
+    diagonal fun σ ↦ if weight σ ≤ 1 then 1 else 0
+  have he : truncateReward A = Dᴴ * A * D := by
+    ext σ τ
+    unfold D
+    rw [truncateReward, Matrix.of_apply, mul_diagonal, diagonal_conjTranspose,
+      diagonal_mul, Pi.star_apply]
+    by_cases h : weight σ = weight τ
+    · simp only [h]
+      split <;> simp
+    simp [hA σ τ h]
+  rw [nonneg_iff_posSemidef, he]
+  exact (nonneg_iff_posSemidef.mp hp).conjTranspose_mul_mul_same D
+
+omit [DecidableEq W] in
 /-- Discarding the high blocks can only decrease the reward. -/
 theorem truncateReward_le (hp : 0 ≤ A) (hA : ∀ σ τ, weight σ ≠ weight τ → A σ τ = 0) :
     truncateReward A ≤ A := by

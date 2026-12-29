@@ -34,7 +34,8 @@ local notation "P" => stateProjection (Fin N) 1
 
 variable {A : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ} {E δ : ℝ}
 
-private theorem exists_reward (h : AdmitsGap N 1 L δ) (hN : L ≤ N) :
+/-- A translation-invariant charge-preserving reward realizes the gap. -/
+theorem exists_reward (h : AdmitsGap N 1 L δ) (hN : L ≤ N) :
     ∃ (B : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) (F : ℝ),
       0 ≤ B ∧ B ≤ 1 ∧ (∀ σ τ, weight σ ≠ weight τ → B σ τ = 0) ∧
       (Interaction.translationInvariant N B).hamiltonian * P = F • P ∧
@@ -63,31 +64,35 @@ private theorem vacuum_test (hN : L ≤ N)
   simpa [Matrix.sub_apply, he, stateProjection_apply, h₀, Complex.real_smul, Complex.mul_re,
     sub_nonneg] using hv
 
-private theorem wave_value (hN : L ≤ N) (hA : ∀ σ τ, weight σ ≠ weight τ → A σ τ = 0)
-    (he : (Interaction.translationInvariant N A).hamiltonian * P = E • P) :
-    E = ((N : ℝ) - L) * (A 0 0).re + (siteMatrix A).realForm (fun _ ↦ 1) := by
-  let x : Fin N := 0
-  let H := (Interaction.translationInvariant N A).hamiltonian
-  have hc : Matrix.col P (singleDown x) = (N : ℂ)⁻¹ • oneMagnon (fun _ ↦ 1) := by
-    funext σ
-    simp only [Matrix.col_apply, stateProjection_apply, weight_singleDown, and_true,
-      Fintype.card_fin, Nat.choose_one_right, Pi.smul_apply, smul_eq_mul]
-    by_cases h : weight σ = 1
-    · obtain ⟨i, rfl⟩ := (weight_eq_one_iff _).mp h
-      rw [ite_eq_left h, oneMagnon_singleDown, mul_one]
-    rw [ite_eq_right h, oneMagnon_eq_zero_of_not_singleDown _
-      (not_exists.mp (mt (weight_eq_one_iff _).mpr h)), mul_zero]
-  have hh : (H *ᵥ Matrix.col P (singleDown x)) (singleDown x) =
-      (E : ℂ) * Matrix.col P (singleDown x) (singleDown x) := by
-    change (H * P) (singleDown x) (singleDown x) = _
-    rw [show H * P = _ from he, Matrix.smul_apply, Complex.real_smul]
-    rfl
-  rw [hc, mulVec_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-    oneMagnon_singleDown, mul_one, mul_comm (E : ℂ), ← siteMatrix_mulVec] at hh
-  have hv := mul_left_cancel₀ (inv_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne N))) hh
-  unfold H at hv
-  rw [siteMatrix_translationInvariant_one hN hA] at hv
-  simpa [realForm_eq_sum, Complex.mul_re] using (congrArg Complex.re hv).symm
+/-- Every translation-invariant, charge-preserving Hermitian operator
+has the uniform wave as an eigenvector, with this explicit eigenvalue. -/
+theorem mul_wave (hN : L ≤ N) (hh : A.IsHermitian)
+    (hA : ∀ σ τ, weight σ ≠ weight τ → A σ τ = 0) :
+    (Interaction.translationInvariant N A).hamiltonian * P =
+      (((N : ℝ) - L) * (A 0 0).re + (siteMatrix A).realForm (fun _ ↦ 1)) • P := by
+  apply mul_stateProjection_one_of_siteMatrix (weight_translationInvariant hN hA)
+  rw [siteMatrix_translationInvariant_one hN hA]
+  have hv : ((A 0 0).re : ℂ) = A 0 0 := Complex.conj_eq_iff_re.mp (hh.apply _ _)
+  have hx : (siteMatrix A).IsHermitian := hh.submatrix _
+  have hr : (((∑ i, ∑ j, siteMatrix A i j).re : ℝ) : ℂ) = ∑ i, ∑ j, siteMatrix A i j := by
+    apply Complex.conj_eq_iff_re.mp
+    change star _ = _
+    rw [star_sum, sum_comm (f := fun i j ↦ siteMatrix A i j)]
+    exact sum_congr rfl fun i _ ↦ by rw [star_sum]; exact sum_congr rfl fun j _ ↦ hx.apply _ _
+  funext x
+  rw [Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_natCast,
+    Complex.ofReal_natCast, hv]
+  congr 1
+  simpa [realForm_eq_sum] using hr.symm
+
+/-- The uniform wave projection never vanishes on a nonempty ring. -/
+theorem waveProjection_pos : 0 < P := by
+  have hp := (isStarProjection_stateProjection (V := Fin N) (k := 1)
+    (by rw [Fintype.card_fin]; exact NeZero.pos N)).nonneg
+  refine lt_of_le_of_ne hp (fun he ↦ ?_)
+  have hv := congrArg (fun M : Matrix (Fin N → Fin 2) _ ℂ ↦ M (singleDown 0) (singleDown 0)) he
+  simp [stateProjection_apply, weight_singleDown] at hv
+  exact Nat.cast_ne_zero.mpr (NeZero.ne N) hv.symm
 
 /-- A single charge-preserving contraction suffices for all upper
 tests. The vacuum gives a lower bound on the uniform wave reward. -/
@@ -100,7 +105,8 @@ theorem exists_reward_constraints (h : AdmitsGap N 1 L δ) (hN : L ≤ N) :
         (((N : ℝ) - L) * (B 0 0).re + (siteMatrix B).realForm (fun _ ↦ 1) - δ) •
           (1 : Matrix _ _ ℂ) + δ • P := by
   obtain ⟨B, F, hp, hu, hB, he, hb⟩ := exists_reward h hN
-  have hw := wave_value hN hB he
+  have hw := (smul_left_injective ℝ waveProjection_pos.ne')
+    (he.symm.trans (mul_wave hN (nonneg_iff_posSemidef.mp hp).isHermitian hB))
   have ht := vacuum_test hN hb
   refine ⟨B, hp, hB, nonneg_iff_posSemidef.mpr
     ((nonneg_iff_posSemidef.mp hp).submatrix singleDown),

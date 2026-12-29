@@ -15,6 +15,7 @@ public import TNLean.Algebra.BoundaryPairs
 public import TNLean.Algebra.BoundedTracePowers
 public import TNLean.Algebra.CappedMoments
 public import TNLean.Algebra.CappedPositive
+public import TNLean.Algebra.CappedSums
 public import TNLean.Algebra.CappedTrial
 public import TNLean.Algebra.CenteredGram
 public import TNLean.Algebra.CenteredProfile
@@ -85,6 +86,7 @@ public import TNLean.Algebra.PositiveVector
 public import TNLean.Algebra.PositiveVectorSum
 public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ProjectedSchrodinger
+public import TNLean.Algebra.ProjectionWindow
 public import TNLean.Algebra.ProjectiveTensorPower
 public import TNLean.Algebra.QuadraticMoments
 public import TNLean.Algebra.QuadraticPositive
@@ -1079,6 +1081,7 @@ public import TNLean.MPS.Examples.PVBS.WState.CubicMaximum
 public import TNLean.MPS.Examples.PVBS.WState.CubicMinimum
 public import TNLean.MPS.Examples.PVBS.WState.Dispersion
 public import TNLean.MPS.Examples.PVBS.WState.ExteriorGram
+public import TNLean.MPS.Examples.PVBS.WState.FixedAspect
 public import TNLean.MPS.Examples.PVBS.WState.Fourier
 public import TNLean.MPS.Examples.PVBS.WState.GeneralPairTrial
 public import TNLean.MPS.Examples.PVBS.WState.LongBounds
@@ -1095,7 +1098,13 @@ public import TNLean.MPS.Examples.PVBS.WState.PairTrial
 public import TNLean.MPS.Examples.PVBS.WState.PinnedWindows
 public import TNLean.MPS.Examples.PVBS.WState.Placement
 public import TNLean.MPS.Examples.PVBS.WState.ProfileComparison
+public import TNLean.MPS.Examples.PVBS.WState.RangeComparison
 public import TNLean.MPS.Examples.PVBS.WState.Reward
+public import TNLean.MPS.Examples.PVBS.WState.Shape
+public import TNLean.MPS.Examples.PVBS.WState.ShapeBounds
+public import TNLean.MPS.Examples.PVBS.WState.ShapeFactor
+public import TNLean.MPS.Examples.PVBS.WState.ShapeOmissions
+public import TNLean.MPS.Examples.PVBS.WState.Shortening
 public import TNLean.MPS.Examples.PVBS.WState.SineComparison
 public import TNLean.MPS.Examples.PVBS.WState.SinePair
 public import TNLean.MPS.Examples.PVBS.WState.SineRows
@@ -1105,7 +1114,9 @@ public import TNLean.MPS.Examples.PVBS.WState.UniformConstruction
 public import TNLean.MPS.Examples.PVBS.WState.UniformCriterion
 public import TNLean.MPS.Examples.PVBS.WState.UniformDispersion
 public import TNLean.MPS.Examples.PVBS.WState.UniformProfile
+public import TNLean.MPS.Examples.PVBS.WState.UniformScaling
 public import TNLean.MPS.Examples.PVBS.WState.UpperEstimate
+public import TNLean.MPS.Examples.PVBS.WState.WindowCounts
 public import TNLean.MPS.Examples.PVBS.WState.Windows
 public import TNLean.MPS.Examples.PVBS.WStateAchievable
 public import TNLean.MPS.Examples.PVBS.WStateBlocking
