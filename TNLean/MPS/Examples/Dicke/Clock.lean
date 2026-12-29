@@ -33,6 +33,18 @@ namespace MPSTensor
 
 variable {D N p : ℕ}
 
+/-- A binary word without excitations gives the pure vacuum power. -/
+theorem evalWord_eq_pow_of_count_one_eq_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : MPTensor (Fin 2) ι) (w : List (Fin 2)) (hw : w.count 1 = 0) :
+    Kraus.evalWord A w = A 0 ^ w.length := by
+  have he : w = List.replicate w.length 0 := by
+    apply List.eq_replicate_of_mem
+    intro a ha
+    match a with
+    | 0 => rfl
+    | 1 => exact (List.count_eq_zero.mp hw ha).elim
+  exact (congrArg (Kraus.evalWord A) he).trans (Kraus.evalWord_replicate ..)
+
 /-- A deterministic clock with a cycle on its last few states.
 A physical one resets the clock at the marked state on the cycle. -/
 structure WClock (D : ℕ) where
@@ -145,16 +157,6 @@ private lemma hit {n : ℕ} (hmin : c.gap ≤ n + 1)
   have := c.on_cycle
   exact le_antisymm (hm.le_of_lt_add (by omega)) (hm.symm.le_of_lt_add (by omega))
 
-private lemma eval_vacuum (w : List (Fin 2)) (hw : w.count 1 = 0) :
-    Kraus.evalWord c.tensor w = c.tensor 0 ^ w.length := by
-  have he : w = List.replicate w.length 0 := by
-    apply List.eq_replicate_of_mem
-    intro a ha
-    match a with
-    | 0 => rfl
-    | 1 => exact (List.count_eq_zero.mp hw ha).elim
-  exact (congrArg (Kraus.evalWord c.tensor) he).trans (Kraus.evalWord_replicate ..)
-
 private lemma single (w : List (Fin 2)) (hw : w.count 1 = 1) (hmin : c.gap ≤ w.length)
     (hmod : c.gap ≡ w.length [MOD c.period]) : (Kraus.evalWord c.tensor w).trace = 1 := by
   obtain ⟨u, v, rfl⟩ := List.append_of_mem (List.count_pos_iff.mp (show 0 < w.count 1 by omega))
@@ -162,7 +164,8 @@ private lemma single (w : List (Fin 2)) (hw : w.count 1 = 1) (hmin : c.gap ≤ w
   have hlen : (u ++ 1 :: v).length = v.length + u.length + 1 := by simp; omega
   rw [hlen] at hmin hmod
   rw [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.trace_mul_comm,
-    c.eval_vacuum u (by omega), c.eval_vacuum v (by omega), mul_assoc, ← pow_add,
+    evalWord_eq_pow_of_count_one_eq_zero _ u (by omega),
+    evalWord_eq_pow_of_count_one_eq_zero _ v (by omega), mul_assoc, ← pow_add,
     show c.tensor 1 = Matrix.single c.mark c.start 1 by simp [tensor],
     Matrix.trace_single_mul, one_smul]
   exact c.hit hmin hmod
