@@ -25,6 +25,11 @@ as a resource theory of tensor networks is the subject of
 \section{Restriction, direct sums and spectral points}
 \label{sec:as_restriction}
 
+\begin{tntensors}
+    \tndeclare{A,B}{gate, yellow}            % the map of one party
+    \tndeclare{\psi,\varphi}{state, gray}
+\end{tntensors}
+
 Throughout this section $V$ is a finite set of parties. A family
 $X=(X_v)_{v\in V}$ of finite sets gives the space
 $\bigotimes_{v\in V}\C^{X_v}$, whose vectors $\psi$ have coefficients
@@ -35,9 +40,13 @@ $\psi(w)$ at the configurations $w\in\prod_{v\in V}X_v$.
     \lean{TNLean.Spectrum.Restricts}
     \leanok
     A vector $\varphi\in\bigotimes_{v}\C^{Y_v}$ is a \emph{restriction} of
-    $\psi\in\bigotimes_{v}\C^{X_v}$, written $\varphi\le\psi$, if there are
-    linear maps $A_v:\C^{X_v}\to\C^{Y_v}$ with
-    $\bigl(\bigotimes_{v\in V}A_v\bigr)\psi=\varphi$. This is
+    $\psi\in\bigotimes_{v}\C^{X_v}$, written $\varphi\le\psi$, if linear maps
+    $A_v:\C^{X_v}\to\C^{Y_v}$, one for every party $v$, send $\psi$ to
+    $\varphi$. For three parties
+    \begin{tnmath}
+        \[ \tn{ \varphi : wide=3 & & } = \tn{ A_1 & A_2 & A_3 \\ \psi : wide=3 & & }\,. \]
+    \end{tnmath}
+    This is
     \cite[Section~2]{Strassen1988Asymptotic}; see also
     \cite[Section~1.1]{Christandl2023Universal}.
 \end{definition}
@@ -51,8 +60,10 @@ $\psi(w)$ at the configurations $w\in\prod_{v\in V}X_v$.
     $\psi\le\psi$, and $\chi\le\varphi\le\psi$ implies $\chi\le\psi$.
 \end{lemma}
 \begin{proof}\leanok
-    Take $A_v=\Id$; for transitivity,
-    $\bigl(\bigotimes_vB_v\bigr)\bigl(\bigotimes_vA_v\bigr)=\bigotimes_vB_vA_v$.
+    Take $A_v=\Id$; for transitivity, party $v$ applies $B_vA_v$:
+    \begin{tnmath}
+        \[ \tn{ \chi : state, gray, wide=3 & & } = \tn{ B_1 & B_2 & B_3 \\ \varphi : wide=3 & & } = \tn{ B_1 & B_2 & B_3 \\ A_1 & A_2 & A_3 \\ \psi : wide=3 & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Zero and scalar multiples]
@@ -197,9 +208,11 @@ cut matrix $M_D(\psi)$ of Definition~\ref{def:seqanc_cut_matrix}.
     $D\subseteq V$ \cite[Section~4]{Strassen1988Asymptotic}.
 \end{lemma}
 \begin{proof}\leanok
-    $M_D\bigl((\bigotimes_vA_v)\psi\bigr)
-    =\bigl(\bigotimes_{v\in D}A_v\bigr)\,M_D(\psi)\,
-    \bigl(\bigotimes_{v\notin D}A_v\bigr)^{T}$.
+    Every map acts on one side of the cut, so $M_D(\varphi)$ is $M_D(\psi)$
+    multiplied by one matrix from the left and one from the right:
+    \begin{tnmath}
+        \[ \tn{ \varphi : wide=4 & & & \\ : cut \on (2.5,.4)..(2.5,1.7) } = \tn{ A_1 & A_2 & A_3 & A_4 \\ \psi : wide=4 & & & \\ : cut \on (2.5,.4)..(2.5,2.7) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Ranks add on separated rows and columns]
@@ -268,9 +281,11 @@ cut matrix $M_D(\psi)$ of Definition~\ref{def:seqanc_cut_matrix}.
         TNLean.Spectrum.wireConfig, TNLean.Spectrum.wire_ne_zero}
     \leanok
     For parties $a,b\in V$ and $q\ge0$, the \emph{wire} of dimension $q$
-    between $a$ and $b$ is the vector
-    $\omega^{q}_{ab}=\sum_{i=0}^{q-1}\ket{i}_a\ket{i}_b$, where $a$ and $b$
-    hold $\C^q$ and every other party holds $\C^1$
+    between $a$ and $b$ is the unnormalized maximally entangled vector
+    \begin{tnmath}
+        \[ \omega^q_{ab} = \tn{ \cup : up=a, up_2=b & }\,, \]
+    \end{tnmath}
+    where $a$ and $b$ hold $\C^q$ and every other party holds $\C^1$
     \cite[Section~1]{Christandl2019Graph}. It is nonzero for $q>0$.
 \end{definition}
 
@@ -283,10 +298,11 @@ cut matrix $M_D(\psi)$ of Definition~\ref{def:seqanc_cut_matrix}.
     $\omega^q_{ac}\le\omega^q_{ab}\otimes\omega^q_{bc}$.
 \end{lemma}
 \begin{proof}\leanok
-    The party $b$ applies $\ket{i}\ket{j}\mapsto\delta_{ij}$, and every other
-    party, one of whose two factors is $\C^1$ when it is $a$ or $c$, applies
-    $\ket{i}\ket{j}\mapsto\ket{i+j}$. Only the term with both wires at the
-    value $w_a$ survives, and it requires $w_a=w_c$.
+    The party $b$ joins its two ends; every other party has a factor $\C^1$
+    and drops it:
+    \begin{tnmath}
+        \[ \tn{ | : up=a & \cap & & | : up=c \\ \cup & & \cup & \\ b : region, gray, below \on (2,1)..(3,2) } = \tn{ \cup : up=a, up_2=c & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Triangle inequality for wires]
@@ -314,11 +330,11 @@ cut matrix $M_D(\psi)$ of Definition~\ref{def:seqanc_cut_matrix}.
     both or neither lie in $D$ and $q>0$, then $R_D(\omega^q_{ab})=1$.
 \end{lemma}
 \begin{proof}\leanok
-    The rank is at most the product of the local dimensions on either side
-    of the cut, which is $q$ on the side of one end and $1$ on a side
-    without ends. In the first case the rows and columns at the
-    configurations with the value $i$ at the ends form the identity matrix
-    of size $q$; in the second the wire is nonzero.
+    A cut through the wire gives the identity of size $q$, any other cut a
+    single nonzero row or column:
+    \begin{tnmath}
+        \[ \tn{ \cup : up=a, up_2=b & \\ : cut \on (1.5,.4)..(1.5,1.6) } \qquad\qquad \tn{ \cup : up=a, up_2=b & \\ : cut \on (2.6,.4)..(2.6,1.6) } \]
+    \end{tnmath}
 \end{proof}
 
 \section{Sector profiles and packing}
@@ -348,7 +364,11 @@ cut matrix $M_D(\psi)$ of Definition~\ref{def:seqanc_cut_matrix}.
     \uses{def:as_profile_semiring}
     A profile $b$ \emph{packs into} a profile $a$, written $b\preceq a$, if
     $b=\sum_{x\in a}b_x$ for profiles $b_x$, one for each element $x$ of $a$
-    counted with multiplicity, with $w(b_x)\le x$.
+    counted with multiplicity, with $w(b_x)\le x$. For example
+    $\{3,2,3,1\}\preceq\{5,4,2\}$, with one point for a unit:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.8]{ 5 : region, gray, below \on (1,1)..(5,1) \\ 4 : region, gray, below \on (7,1)..(10,1) \\ 2 : region, gray, below \on (12,1)..(13,1) \\ 3 : region, blue, above \on (1,1)..(3,1) \\ 2 : region, blue, above \on (4,1)..(5,1) \\ 3 : region, blue, above \on (7,1)..(9,1) \\ 1 : region, blue, above \on (12,1)..(12,1) \\ : point \at (x,1) \for x=1,2,3,4,5,7,8,9,10,12,13 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Packing into one bin and into a sum]
@@ -547,6 +567,11 @@ complex matrices indexed by a finite set $\alpha$, with rows and columns
 indexed by a finite set, and $\ket{V^{(N)}(A)}$ is its matrix product
 vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
 
+\begin{tntensors}
+    \tndeclare{P}{gate, yellow}              % the map of one site
+    \tndeclare{A}{mps, gray}
+\end{tntensors}
+
 \begin{definition}[Physical map]
     \label{def:as_phys_map}
     \lean{MPTensor.physMap, MPTensor.physMap_apply, MPTensor.physMap_one,
@@ -554,7 +579,11 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
     \leanok
     \uses{def:mps_tensor}
     For a matrix $P\in\C^{\beta\times\alpha}$ the tensor $PA$ has the
-    matrices $(PA)^j=\sum_{i\in\alpha}P_{ji}A^i$, $j\in\beta$. Then
+    matrices
+    \begin{tnmath}
+        \[ (PA)^j = \tn{ P : up=j \\ A }\,,\qquad j\in\beta. \]
+    \end{tnmath}
+    Then
     $\Id A=A$ and $Q(PA)=(QP)A$, and for a function $g:\beta\to\alpha$ the
     matrix $P_{ji}=\delta_{i,g(j)}$ gives $(PA)^j=A^{g(j)}$.
 \end{definition}
@@ -565,13 +594,15 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
         MPTensor.SameMPV₂Pos.physMap}
     \leanok
     \uses{def:as_phys_map, def:mpv, def:same_mpv2_pos}
-    For every $N$, $\ket{V^{(N)}(PA)}=P^{\otimes N}\ket{V^{(N)}(A)}$. Hence
+    For every $N$,
+    \begin{tnmath}
+        \[ \ket{V^{(N)}(PA)} = \tn[trace]{ P & P & \cdots & P \\ A & A & \cdots & A } = P^{\otimes N}\ket{V^{(N)}(A)}. \]
+    \end{tnmath}
+    Hence
     $\mc{V}^+(A)=\mc{V}^+(A')$ implies $\mc{V}^+(PA)=\mc{V}^+(PA')$.
 \end{lemma}
 \begin{proof}\leanok
-    Induction on $N$:
-    $(PA)^{\sigma_1}\cdots(PA)^{\sigma_N}
-    =\sum_{\tau}\prod_nP_{\sigma_n\tau_n}\,A^{\tau_1}\cdots A^{\tau_N}$;
+    Expand $(PA)^{\sigma_1}\cdots(PA)^{\sigma_N}$ by induction on $N$ and
     take the trace.
 \end{proof}
 
@@ -613,11 +644,14 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
     \uses{def:mps_tensor}
     For functions $s,t:\alpha\to\beta$ the \emph{tensor of matrix units}
     has $A^x=\ketbra{s(x)}{t(x)}$. The \emph{wire tensor} of bond dimension
-    $D$ has the letters $(a,b)$ with $0\le a,b<D$ and
-    $A^{(a,b)}=\ketbra{a}{b}$. For dimensions $(D_i)_{i\in I}$ the
-    \emph{superposition of wire rings on disjoint alphabets} has the letters
-    $(i,a,b)$ with $i\in I$, $0\le a,b<D_i$, and
-    $A^{(i,a,b)}=\ketbra{i,a}{i,b}$ on $\bigoplus_{i\in I}\C^{D_i}$.
+    $D$ has the letters $(a,b)$ with $0\le a,b<D$. For dimensions
+    $(D_i)_{i\in I}$ the \emph{superposition of wire rings on disjoint
+    alphabets} has the letters $(i,a,b)$ with $i\in I$, $0\le a,b<D_i$, and
+    the bond space $\bigoplus_{i\in I}\C^{D_i}$. Their matrices are
+    \begin{tnmath}
+        \[ A^{(a,b)} = \tn{ \lrcorner : up=a & \llcorner : up=b } = \ketbra{a}{b},\qquad
+            A^{(i,a,b)} = \tn{ \lrcorner : up=a & | : up=i, blue & \llcorner : up=b \\ - : blue & \bullet : blue & - : blue } = \ketbra{i,a}{i,b}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coefficients of wire rings]
@@ -629,10 +663,13 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
     Let $N>0$. The coefficient of the tensor of matrix units at
     $\sigma=(\sigma_n)_{n\in\Z/N}$ is $1$ if
     $t(\sigma_n)=s(\sigma_{n+1})$ for all $n\in\Z/N$, and $0$ otherwise.
-    For the wire tensor, with $\sigma_n=(a_n,b_n)$, the condition is
-    $b_n=a_{n+1}$; for the superposition, with $\sigma_n=(i_n,a_n,b_n)$, it
-    is $i_n=i_{n+1}$ and $b_n=a_{n+1}$, so that all letters of $\sigma$ lie
-    in one sector.
+    For the wire tensor and for the superposition, at $N=3$, it is
+    % Each line is the Kronecker delta of the labels at its ends; the blue one joins i_1, i_2 and i_3.
+    \begin{tnmath}
+        \[ \tn[gap=1.2]{ \wire (1,2), (1,.4), (6,.4), (6,2) : start=a_1, end=b_3 \\ \wire (2,2), (2,1), (3,1), (3,2) : start=b_1, end=a_2 \\ \wire (4,2), (4,1), (5,1), (5,2) : start=b_2, end=a_3 }\,,\qquad
+            \tn[gap=.9]{ \wire (1,2), (1,0), (9,0), (9,2) : start=a_1, end=b_3 \\ \wire (3,2), (3,1), (4,1), (4,2) : start=b_1, end=a_2 \\ \wire (6,2), (6,1), (7,1), (7,2) : start=b_2, end=a_3 \\ \wire (2,.5), (8,.5) : blue \\ \wire (2,2), (2,.5) : blue, start=i_1 \\ \wire (5,2), (5,.5) : blue, start=i_2 \\ \wire (8,2), (8,.5) : blue, start=i_3 \\ : node, dot, blue \at (2,.5), (5,.5), (8,.5) }\,, \]
+    \end{tnmath}
+    so that all letters of $\sigma$ lie in one sector.
 \end{lemma}
 \begin{proof}\leanok
     By induction on the length, a product of matrix units is
@@ -674,7 +711,12 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
 \begin{proof}\leanok
     \uses{lem:as_matrix_unit_injective}
     Choose injections
-    $e_j:\bigsqcup_{k:f(k)=j}\{0,\dots,E_k-1\}\to\{0,\dots,D_j-1\}$. Then
+    $e_j:\bigsqcup_{k:f(k)=j}\{0,\dots,E_k-1\}\to\{0,\dots,D_j-1\}$, for
+    example
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.8]{ D_1 : region, gray, below \on (1,1)..(5,1) \\ D_2 : region, gray, below \on (7,1)..(10,1) \\ D_3 : region, gray, below \on (12,1)..(13,1) \\ E_1 : region, blue, above \on (.6,3)..(2.6,3) \\ E_2 : region, blue, above \on (4.4,3)..(5.4,3) \\ E_3 : region, blue, above \on (7,3)..(9,3) \\ E_4 : region, blue, above \on (12,3)..(12,3) \\ \wire (x-.4,3), (x,1) : > \for x=1..3 \\ \wire (x+.4,3), (x,1) : > \for x=4..5 \\ \wire (x,3), (x,1) : > \for x=7,8,9,12 \\ : point \at (x,1) \for x=1,2,3,4,5,7,8,9,10,12,13 \\ : point \at (x,3) \for x=.6,1.6,2.6,4.4,5.4,7,8,9,12 } \]
+    \end{tnmath}
+    Then
     $e(k,c)=(f(k),e_{f(k)}(k,c))$ is injective and
     $g(k,c,c')=(f(k),e_{f(k)}(k,c),e_{f(k)}(k,c'))$ satisfies the hypotheses
     of Lemma~\ref{lem:as_matrix_unit_injective}.
