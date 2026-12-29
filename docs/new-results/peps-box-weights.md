@@ -300,6 +300,130 @@ The steps carrying the result to joint weights here are the discrete
 positive partition of the source and the adjustment at the bond centers.
 
 
+## A finite comparison and certificates for the square and cube
+
+### From windows to the spectrum
+
+For any orthogonal projections $P_i$ in finite dimension let
+$H=\sum_i P_i$. Take **arbitrary** windows $D_b$, also allowing repeats,
+and suppose $H_b=\sum_{i\in D_b}P_i$ has nonzero spectrum above or at
+$\gamma_b\ge0$. Let $w_{bi}$ be real and zero off $D_b$, write
+$T_b=\sum_i w_{bi}P_i$ and choose any real shifts $s_b$. Completing the
+square against the projection $R_b$ off $\ker H_b$ gives
+$$
+ T_b^2\ge\gamma_b(2s_bT_b-s_b^2H_b)
+$$
+because $T_b R_b=T_b$ and $\gamma_b R_b\le H_b$. In particular we can
+set $s_b=0$ on auxiliary squares with signed weights.
+
+Set $C_{ij}=\sum_b w_{bi}w_{bj}$ and fix $k>0$. On the diagonal pay
+$a_{ii}=C_{ii}-k$. For $i\ne j$ pay zero when $P_i,P_j$ commute and
+$C_{ij}\le k$, and $a_{ij}=|C_{ij}-k|$ otherwise. Using
+$\pm\{P_i,P_j\}\le P_i+P_j$ gives
+$\sum_b T_b^2\le kH^2+\sum_i(\sum_j a_{ij})P_i$. Hence every nonzero
+eigenvalue of $H$ is at least $\delta$ if
+$$
+   k\delta+\sum_j a_{ij}\le
+       \sum_b\gamma_b(2s_bw_{bi}-s_b^2\mathbf{1}_{i\in D_b})
+       \quad\text{for every }i. \tag{6}
+$$
+This formulation works on nonperiodic domains as well.
+
+For translated boxes on a torus of side $L>2\ell$, take $k=K_3$ and a
+common $\gamma_\ell$. Each bond is in $r=\ell n^{D-1}$ boxes. Use
+$s_b=S/r$ where $S$ is the common sum of weights per orientation.
+Then the right hand side is $\gamma_\ell S^2/r=\gamma_\ell K_4$.
+For each bond there are two collinear neighbours at cost $K_3-K_1$
+and no further off-diagonal payments. (A translated displacement within
+the box has a unique lift since $L>2\ell$.) Thus (6) gives exactly
+$$
+ \delta=p_\ell(\gamma_\ell-t_\ell),\qquad
+ p_\ell=K_4/K_3,\qquad t_\ell=(K_0+K_3-2K_1)/K_4 .
+$$
+No symmetry of the Hamiltonian is necessary if the local gap is uniform.
+
+### Finite optima at the sizes in the literature
+
+The following are rational bounds for the infimum of the **unscaled**
+$t_\ell$ in the joint comparison in (5), with equal weight sums per
+orientation. The positive profiles need not be unimodal. Every translated
+overlap was checked, including disjoint pairs. The first two numerical
+columns bracket the infimum, with both endpoints strict. The last
+column reports the prefactor of the supplied feasible profile.
+
+| $D$ | $\ell$ | Lower | Upper | $p_\ell$ (rounded) |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 9 | 0.058311606 | 0.058311608 | 0.910250346 |
+| 2 | 10 | 0.048934849 | 0.048934850 | 0.891006773 |
+| 3 | 6 | 0.114847932 | 0.114847933 | 0.997358440 |
+
+[Tan, Zhang and Liao, Section IV.D, Eq. (28), Fig. 6 and Appendix F](https://arxiv.org/abs/2612.35848)
+give shifted Helmholtz trial thresholds below $0.05456211$ on the
+$11\times11$ square and $0.136081212$ on the $7^3$ cube. For their
+one-species PVBS model, use their published lower endpoints for the
+local gaps. At $\lambda=3/4$ the square input is $0.05473796$,
+at $\lambda=0.57$ the cube input is $0.13743112$.
+With those same local inputs and system sizes the reported bulk gap
+certificates change as follows.
+
+| Box | Published bulk lower bound | Joint profile lower bound |
+| --- | ---: | ---: |
+| $11\times11$, $L>20$ | 0.000155 | **0.00517061** |
+| $7^3$, $L>12$ | 0.001313 | **0.02252353** |
+
+These are improvements in what the criterion certifies. The exact
+torus gap of the square example is already known to be $2/25$.
+The certificates take the local spectral intervals from the paper as
+inputs. No optimality claim for the bulk lower bound or prefactor is
+intended.
+
+### How to check the lower endpoints
+
+Index vectors by all $N=D\ell n^{D-1}$ bonds in one box.
+Let $A$ average the two collinear neighbours, $B$ the $2(D-1)$ parallel
+unit transverse neighbours, and $C$ the $4(D-1)$ perpendicular neighbours
+that share an endpoint. Use the given divisors even at a boundary and set
+missing values to zero. For $\theta\ge-1$, $\mu\ge0$ test the matrix
+$$
+ I-(1-\theta)A+\mu B-(\theta+\mu)C
+       -\frac{t}{N}\mathbf{1}\mathbf{1}^{\mathsf T}. \tag{7}
+$$
+If it is positive definite, its quadratic form on any feasible profile,
+divided by $D$, gives
+$$
+ tK_4 < K_0-(1-\theta)K_1+\mu K_2-(\theta+\mu)K_3
+ \le K_0+K_3-2K_1 .
+$$
+Here $K_2$ can be the average over ordered transverse displacements.
+The second step uses $(1+\theta)(K_3-K_1)+\mu(K_3-K_2)\ge0$.
+Positive definiteness leaves room to increase $t$ by a common positive
+amount, so it gives a strict bound on the infimum too. The test also
+works with any number of square channels when the total overlap
+inequalities hold and $K_4$ uses the squared norm of the
+orientation-averaged vector of sums divided by $r$. The lower endpoints
+do not require positivity, symmetry or unimodality of the entries.
+
+For the upper endpoints, the search minimized the quadratic objective
+at fixed total sum in the reflection and permutation invariant subspace,
+near $K_1=K_2=K_3$. A tiny slack was left before rounding to integers.
+The search is dispensable for verification. The script lists each
+profile by its orbits, constructs all displacements by integer addition
+and multiplication, and compares the thresholds and bulk bounds as
+rational numbers.
+
+For the lower endpoints the same script checks (7) on **the full space**.
+The coordinate reflections commute with the three neighbour averages
+and preserve the constant vector. Split into all $2^D$ parity blocks.
+Each has a signed orbit basis, omitting orbits fixed by a reflection of
+negative parity. Clear denominators and eliminate one positive diagonal
+pivot $p$ at a time. In the Schur complement of remaining order $m$,
+replace $x_ix_j/p$ by its floor and subtract $mI$ from the result.
+This gives a lower matrix in the positive-semidefinite order since the
+rounding error is symmetric with entries of magnitude below one. Positive
+pivots down to order zero therefore certify positive definiteness by
+induction. All of this uses unbounded Python integers.
+
+
 ## Verification
 
 [BoxWeights.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxWeights.lean)
@@ -316,9 +440,18 @@ proves the maximum principle, positive partition, and (4). See
 `Weights.torsion_bound_family`. The sine series, passage to the limit,
 admissible trials and high-dimensional slope are outside the Lean proof.
 
-Run the independent [finite checks](check-peps-box-weights.py) from the
-repository root with `OPENBLAS_NUM_THREADS=1 python3 docs/new-results/check-peps-box-weights.py`.
-The script uses NumPy and SciPy. It checks multiplicities, signed arrays,
+[BoxComparison.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxComparison.lean)
+proves (6) and its uniform specialization, including the operator step
+from local spectra to the bulk. See `BoxComparison.gap` and
+`BoxComparison.uniform_gap`. The scalar dual implication is
+`BoxComparison.dual_bound`. The torus counts, explicit integer matrices,
+finite certificates and PVBS applications are outside Lean.
+
+Run the [exact checks](check-peps-box-weights.py) from the repository root
+with `python3 docs/new-results/check-peps-box-weights.py --exact`. This
+requires only Python 3. For the numerical checks as well, run
+`OPENBLAS_NUM_THREADS=1 python3 docs/new-results/check-peps-box-weights.py`.
+These use NumPy and SciPy. The script checks multiplicities, signed arrays,
 the discrete Poisson equation, and the full displacement table for small
 trials. For the numerical examples only, the smooth profile is replaced
 by discrete torsion on a refined grid and the central slab is slightly

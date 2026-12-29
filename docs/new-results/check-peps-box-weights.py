@@ -1,9 +1,10 @@
-"""Independent box-weight checks. Run with Python 3, NumPy and SciPy."""
+"""Finite certificates need only Python 3. The numerical tests use NumPy and SciPy."""
 
+from collections import defaultdict
+from fractions import Fraction
 from itertools import product
 from math import sqrt
-
-import numpy as np
+import sys
 
 
 def counts(d, n):
@@ -173,7 +174,157 @@ def torsion_table():
         assert lower < upper
         print(f"D={d} ell={ell}  lower={lower:.7f} trial={upper:.7f} t={t:.4f}")
 
+
+# theta, mu, lower and upper thresholds in billionths, then one integer
+# per orbit of the first orientation under reflections and transpositions.
+TRIALS = {
+    (2, 9): (35903741, 83538575, 58311606, 58311608, [
+        3324191847, 4238753525, 5808840513, 6159160243, 6648192873,
+        5585109429, 7119451350, 9961414203, 10545866890, 11438705005,
+        7046848952, 8987375982, 12771051432, 13503791208, 14699888335,
+        7861178152, 10020556644, 14373156015, 15179910736, 16560518858,
+        8126280362, 10361824303, 14910821913, 15744131520, 17189017516,
+    ]),
+    (2, 10): (36193355, 71721801, 48934849, 48934850, [
+        2915601380, 3828409043, 5210959730, 5595324207, 6226246231, 6131159505,
+        4942065680, 6514691929, 9038034611, 9697578200, 10866387530, 10670750948,
+        6302987760, 8338383033, 11740127294, 12586881986, 14180051813, 13893759923,
+        7137371248, 9461691693, 13454859293, 14412867200, 16296913879, 15941702396,
+        7534634073, 9999478996, 14291533203, 15302097705, 17334759050, 16942699451,
+    ]),
+    (3, 6): (79880207, 184197555, 114847932, 114847933, [
+        4534356271, 5065466474, 6311633684, 5959413563, 6991820188,
+        7266436196, 8530381995, 9853737634, 8857918494, 10612714712,
+        6996100525, 7691759589, 9812407772, 9108635004, 10787865327,
+        11134107576, 13272374476, 15666475954, 13697465837, 16657126924,
+        8083376998, 8824144044, 11382456226, 10488531260, 12537434452,
+        12851271306, 15508100768, 18350561836, 15885788120, 19571340624,
+    ]),
+}
+SCALE = 10**9
+
+
+def shift(x, i, t):
+    return x[:i] + (x[i]+t,) + x[i+1:]
+
+
+def bonds(d, ell):
+    return [(i, x) for i in range(d) for x in product(range(ell+1), repeat=d) if x[i]]
+
+
+def coefficients(d, ell, values):
+    """Check all nonempty translated intersections. Symmetry reduces to 0,0 and 0,1."""
+    def key(i, x):
+        return (min(x[i]-1, ell-x[i]),) + tuple(sorted(
+            min(z, ell-z) for j, z in enumerate(x) if j != i
+        ))
+    edges = bonds(d, ell)
+    keys = sorted({key(i, x) for i, x in edges})
+    assert len(keys) == len(values) and min(values) > 0
+    table = dict(zip(keys, values))
+    w = [{x: table[key(i, x)] for i, x in edges if i == k} for k in (0, 1)]
+    same, corner = defaultdict(int), defaultdict(int)
+    for x, a in w[0].items():
+        for b, c in zip(w, [same, corner]):
+            for y, v in b.items():
+                c[tuple(s-t for s, t in zip(x, y))] += a*v
+    z = (0,)*d
+    k0 = same.pop(z)
+    k1 = same[shift(z, 0, 1)]
+    k3 = corner[z]
+    for u, v in product(range(2), repeat=2):
+        assert corner[shift(shift(z, 0, u), 1, -v)] == k3
+    assert max(same.values()) <= k3 == max(corner.values())
+    k4 = Fraction(sum(w[0].values())**2, len(w[0]))
+    return (k0+k3-2*k1)/k4, k4/k3
+
+
+def positive(a):
+    """Test positive definiteness by conservative integer Schur complements."""
+    n = len(a)
+    for k in range(n):
+        row = a[k]
+        pivot = row[k]
+        assert pivot > 0, (n, k, pivot)
+        for i in range(k+1, n):
+            x = row[i]
+            b = a[i]
+            for j in range(i, n):
+                b[j] -= (x*row[j]) // pivot
+            # After flooring, each entry exceeds its exact value by < 1.
+            # Subtracting the remaining order times I gives a lower matrix.
+            b[i] -= n-k-1
+
+
+def dual(d, ell, theta, mu, lower):
+    """Certify the full comparison matrix, including nonsymmetric weight arrays."""
+    assert theta >= -SCALE and mu >= 0
+    edges = bonds(d, ell)
+    count = len(edges)
+    matrix = {}
+    # Common denominator 4(D-1) * SCALE * count, plus guard digits for flooring.
+    factor = 4*(d-1)
+    for i, x in edges:
+        row = {(i, x): factor*SCALE}
+        for j in range(d):
+            value = -2*(d-1)*(SCALE-theta) if j == i else 2*mu
+            for u in (-1, 1):
+                row[i, shift(x, j, u)] = value
+            if j != i:
+                for u, v in product(range(2), repeat=2):
+                    row[j, shift(shift(x, i, -u), j, v)] = -(theta+mu)
+        matrix[i, x] = row
+
+    # Orthogonal parity blocks for the d commuting reflections.
+    total = 0
+    for parity in product((1, -1), repeat=d):
+        index = {}
+        basis = {}
+        for i, x in edges:
+            y = tuple(ell+(j == i)-s for j, s in enumerate(x))
+            if any(p < 0 and s == t for p, s, t in zip(parity, x, y)):
+                continue
+            key = i, tuple(map(min, x, y))
+            sign = (-1)**sum(p < 0 and s > t for p, s, t in zip(parity, x, y))
+            basis[i, x] = index.setdefault(key, len(index)), sign
+        n = len(index)
+        total += n
+        a = [[0]*n for _ in range(n)]
+        ones = [0]*n
+        for edge, (i, s) in basis.items():
+            ones[i] += s
+            for other, val in matrix[edge].items():
+                if other in basis:
+                    j, t = basis[other]
+                    a[i][j] += s*t*val
+        for i in range(n):
+            for j in range(n):
+                a[i][j] = (count*a[i][j]-factor*lower*ones[i]*ones[j])*10**10
+        assert all(a[i][j] == a[j][i] for i in range(n) for j in range(i))
+        positive(a)
+    assert total == count
+
+
+def finite():
+    for (d, ell), (theta, mu, lo, hi, table) in TRIALS.items():
+        t, p = coefficients(d, ell, table)
+        assert lo < SCALE*t < hi
+        dual(d, ell, theta, mu, lo)
+        print(f"D={d}, ell={ell}, optimum in ({lo}, {hi})/10^9, prefactor {float(p):.9f}")
+        if (d, ell) == (2, 10):
+            assert p*(Fraction("0.05473796")-t) > Fraction("0.00517061")
+        if (d, ell) == (3, 6):
+            assert p*(Fraction("0.13743112")-t) > Fraction("0.02252353")
+
+
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("The certificates require Python assertions.")
+    finite()
+    if sys.argv[1:] == ["--exact"]:
+        sys.exit(0)
+    import numpy as np
+
     check_signed()
     table()
     torsion_table()

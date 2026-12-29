@@ -158,3 +158,54 @@ the size of patches required by other methods.
     by $\sqrt{2DBT_n}$ and $\sqrt{2DBn^D}$. Use the same channel projection
     as for Theorem~\ref{thm:peps_box_lower_bound}.
 \end{proof}
+
+\begin{theorem}[Weighted region comparison]%
+    \label{thm:peps_box_operator}
+    \lean{TNLean.PEPS.BoxComparison.coefficient, TNLean.PEPS.BoxComparison.gain,
+        TNLean.PEPS.BoxComparison.local_sq, TNLean.PEPS.BoxComparison.upper,
+        TNLean.PEPS.BoxComparison.gap, TNLean.PEPS.BoxComparison.uniform_gap}
+    \leanok
+    Let $P_i$ be orthogonal projections in finite dimension. For each region
+    $D_b$ assume $H_b=\sum_{i\in D_b}P_i$ has gap at least $\gamma_b\ge0$
+    above its kernel. Take real weights $w_{bi}$ supported on $D_b$, real
+    $s_b$, and $k>0$. Set $C_{ij}=\sum_b w_{bi}w_{bj}$.
+    A symmetric cost $a_{ij}$ must satisfy at least one of the conditions
+    \[
+       i=j,\ a_{ij}\ge C_{ii}-k;\qquad
+       [P_i,P_j]=0,\ C_{ij}\le k,\ a_{ij}\ge0;\qquad
+       a_{ij}\ge|C_{ij}-k|.
+    \]
+    Then $\sum_i P_i$ has gap at least $\delta$ above its kernel if
+    \[
+       k\delta+\sum_j a_{ij}\le
+       \sum_b\gamma_b(2s_bw_{bi}-s_b^2\mathbf{1}_{i\in D_b})
+       \qquad\text{for every }i.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    Let $T_b=\sum_iw_{bi}P_i$ and $R_b$ be the projection off $\ker H_b$.
+    Since $T_b R_b=T_b$, positivity of $(T_b-\gamma_b s_b R_b)^2$ and
+    $\gamma_b R_b\le H_b$ give
+    $T_b^2\ge\gamma_b(2s_bT_b-s_b^2H_b)$.
+    In the other direction, expand the squares and use positivity of
+    commuting products or $\pm\{P_i,P_j\}\le P_i+P_j$ for the other pairs.
+    This gives $\sum_b T_b^2\le k(\sum_iP_i)^2+\sum_i(\sum_j a_{ij})P_i$.
+    Combine and apply to an eigenvector.
+\end{proof}
+
+\begin{lemma}[Testing the optimum by a quadratic form]%
+    \label{lem:peps_box_dual}
+    \lean{TNLean.PEPS.BoxComparison.dual_bound}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Suppose $tM\le Q-(1-\theta)A+\mu B-(\theta+\mu)C$ holds on each
+    channel, where $\theta\ge-1$ and $\mu\ge0$. If the summed coefficients
+    satisfy $A,B\le C$ and $M>0$, then $(Q+C-2A)/M\ge t$.
+    Here $B$ is the transverse overlap, distinct from the difference budget.
+\end{lemma}
+
+\begin{proof}\leanok
+    Sum the inequalities and add the nonnegative quantity
+    $(1+\theta)(C-A)+\mu(C-B)$ on the right.
+\end{proof}
