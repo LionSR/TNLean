@@ -86,4 +86,38 @@ theorem exists_mpv_eq_tangentMap (A B : MPSTensor d D) (hN : 0 < N) :
   exact ⟨R * D, Nat.mul_le_mul_right _ hR.le, insertionTensor c.tensor A B,
     mpv_insertionTensor hc A B⟩
 
+
+private lemma derivative_boundary (A : MPSTensor d D) (C : Matrix (Fin D) (Fin D) ℂ)
+    (f : List (Fin d) → ℂ) (hc : ∀ x y, f (x ++ y) = f (y ++ x))
+    (he : ∀ w : List (Fin d), w.length = N → (C * Kraus.evalWord A w).trace = f w)
+    (w x : List (Fin d)) (hw : x.length + w.length = N) :
+    (Kraus.evalWord A x * wordDerivative A (fun i ↦ C * A i) w).trace =
+      (w.length : ℂ) * f (x ++ w) := by
+  induction w generalizing x with
+  | nil => simp [wordDerivative]
+  | cons i w ih =>
+    have h₁ := he ((i :: w) ++ x) (by rw [List.length_append, Nat.add_comm, hw])
+    rw [Kraus.evalWord_append, Kraus.evalWord_cons, hc] at h₁
+    have h₂ := ih (x ++ [i]) (by simp at hw ⊢; omega)
+    simp only [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one,
+      List.append_assoc, List.singleton_append] at h₂
+    rw [wordDerivative, mul_add, Matrix.trace_add, Matrix.trace_mul_comm (Kraus.evalWord A x),
+      mul_assoc C, mul_assoc C, h₁, ← mul_assoc _ (A i), h₂, List.length_cons,
+      Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_comm]
+
+/-- Remove a free boundary from uniform matrices using a single W state.
+The boundary contraction has to be cyclic only at the prescribed length.
+Values of the cyclic function at other lengths play no role. -/
+theorem exists_mpv_eq_cyclic_boundary {W : MPSTensor 2 R} (hW : IsPeriodicWState W N)
+    (hN : 0 < N) (A : MPSTensor d D) (C : Matrix (Fin D) (Fin D) ℂ)
+    (f : List (Fin d) → ℂ) (hc : ∀ x y, f (x ++ y) = f (y ++ x))
+    (he : ∀ w : List (Fin d), w.length = N → (C * Kraus.evalWord A w).trace = f w) :
+    ∃ T : MPSTensor d (R * D), ∀ σ : Cfg d N, mpv T σ = f (List.ofFn σ) := by
+  let B : MPSTensor d D := fun i ↦ C * A i
+  refine ⟨insertionTensor W A ((N : ℂ)⁻¹ • B), fun σ ↦ ?_⟩
+  have ht := derivative_boundary A C f hc he (List.ofFn σ) [] (by simp)
+  rw [Kraus.evalWord_nil, one_mul, List.nil_append, List.length_ofFn] at ht
+  rw [mpv_insertionTensor hW, map_smul, Pi.smul_apply, smul_eq_mul, tangentMap_apply, ht,
+    inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr hN.ne')]
+
 end MPSTensor

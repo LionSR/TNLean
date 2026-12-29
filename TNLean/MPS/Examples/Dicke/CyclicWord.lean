@@ -107,21 +107,6 @@ theorem exists_trace_representation (τ : 𝒜 →ₗ[ℂ] ℂ) :
   rw [← LinearMap.trace_eq_matrix_trace, LinearMap.trace_smulRight, LinearMap.comp_apply,
     LinearMap.mulLeft_apply, mul_one]
 
-omit [FiniteDimensional ℂ 𝒜] in
-private lemma derivative_boundary (a : Fin d → 𝒜) (τ : 𝒜 →ₗ[ℂ] ℂ)
-    (ht : ∀ x y, τ (x * y) = τ (y * x))
-    (π : 𝒜 →ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ) (C : Matrix (Fin D) (Fin D) ℂ)
-    (hC : ∀ x, (C * π x).trace = τ x) (w : List (Fin d)) (x : 𝒜) :
-    (π x * wordDerivative (fun i ↦ π (a i)) (fun i ↦ C * π (a i)) w).trace =
-      (w.length : ℂ) * τ (x * (w.map a).prod) := by
-  induction w generalizing x with
-  | nil => simp [wordDerivative]
-  | cons i w ih =>
-    rw [wordDerivative, mul_add, Matrix.trace_add, Matrix.trace_mul_comm (π x),
-      evalWord_hom, mul_assoc C, ← map_mul, mul_assoc C, ← map_mul, hC, ht _ x,
-      ← mul_assoc (π x), ← map_mul π x, ih, mul_assoc, List.length_cons, List.map_cons,
-      List.prod_cons, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_comm]
-
 /-- A cyclic functional requires at most the regular dimension times the cost of
 a single W tensor. Neither semisimplicity nor a spanning hypothesis is needed. -/
 theorem exists_mpv_eq_state (a : Fin d → 𝒜) (τ : 𝒜 →ₗ[ℂ] ℂ)
@@ -130,13 +115,14 @@ theorem exists_mpv_eq_state (a : Fin d → 𝒜) (τ : 𝒜 →ₗ[ℂ] ℂ)
       ∀ σ : Cfg d N, mpv T σ = state a τ σ := by
   obtain ⟨π, C, hC⟩ := exists_trace_representation τ
   let A : MPSTensor d (finrank ℂ 𝒜) := fun i ↦ π (a i)
-  let B : MPSTensor d (finrank ℂ 𝒜) := fun i ↦ C * π (a i)
-  obtain ⟨R, hR, T, hT⟩ := exists_mpv_eq_tangentMap A ((N : ℂ)⁻¹ • B) hN
-  refine ⟨R, hR, T, fun σ ↦ ?_⟩
-  have he := derivative_boundary a τ ht π C hC (List.ofFn σ) 1
-  rw [map_one, one_mul, one_mul, List.length_ofFn] at he
-  rw [hT, map_smul, Pi.smul_apply, smul_eq_mul, tangentMap_apply, he,
-    inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr hN.ne')]
-  rfl
+  let f := fun w : List (Fin d) ↦ τ (w.map a).prod
+  have hc (x y) : f (x ++ y) = f (y ++ x) := by
+    simp only [f, List.map_append, List.prod_append]
+    exact ht _ _
+  have he (w : List (Fin d)) (_ : w.length = N) : (C * Kraus.evalWord A w).trace = f w := by
+    rw [evalWord_hom a π w, hC]
+  obtain ⟨R, hR, c, hw⟩ := exists_isPeriodicWState_lt_six_mul_sqrt hN
+  obtain ⟨T, hT⟩ := exists_mpv_eq_cyclic_boundary hw hN A C f hc he
+  exact ⟨R * finrank ℂ 𝒜, Nat.mul_le_mul_right _ hR.le, T, hT⟩
 
 end MPSTensor.CyclicWord
