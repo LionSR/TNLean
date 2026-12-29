@@ -9,7 +9,7 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicConstraintPropagation
-public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 import TNLean.MPS.CanonicalForm.TranslationInvariant
 import TNLean.MPS.CanonicalForm.Periodic.ActiveBlocks
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
@@ -114,7 +114,7 @@ theorem exists_period_one_local_kernel_of_length_bound
     hper0, hker 0, c 0, hc 0, hstate⟩
 
 /-- A normal representative satisfying the local constraints generates the unique
-ground line from the larger of the interaction range and the positive Shitov length
+ground line from the larger of the interaction range and the positive blocking length
 onwards. -/
 theorem normal_ground_family_of_local_kernel
     (h : Matrix (Cfg d L) (Cfg d L) ℂ)
@@ -129,7 +129,7 @@ theorem normal_ground_family_of_local_kernel
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M := by
   intro M _ hM
   obtain ⟨hLM, hqM⟩ := max_le_iff.mp hM
-  have hne := mpvState_ne_zero_of_isNBlkInjective (isNBlkInjective_shitov_of_isNormal B hB)
+  have hne := mpvState_ne_zero_of_isNBlkInjective (isNBlkInjective_blockInjectivityBound B hB)
     (blockInjectivityBound_pos D) hqM
   have hz :=
     toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker
@@ -137,7 +137,7 @@ theorem normal_ground_family_of_local_kernel
   exact ⟨hne, eq_span_singleton_of_mem_of_finrank_eq_one (hUnique M hLM) hz hne⟩
 
 /-- A normal tensor that solves one ring of length at least
-`L + (D² + 2D - 3)` generates the ground lines on all rings of length at least
+`L + (D² - 1)` generates the ground lines on all rings of length at least
 `max L (blockInjectivityBound D)`. The original tensor itself works. For bond one
 the complement can be empty. -/
 theorem normal_ground_family_of_length_bound
@@ -146,24 +146,24 @@ theorem normal_ground_family_of_length_bound
       Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
     {D N : ℕ} [NeZero D] [NeZero N] (A : MPSTensor d D) (hn : Kraus.IsNormal A)
-    (hBound : L + (D ^ 2 + 2 * D - 3) ≤ N)
+    (hBound : L + (D ^ 2 - 1) ≤ N)
     (hzero : Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
     ∀ M [NeZero M], max L (blockInjectivityBound D) ≤ M → mpvState A M ≠ 0 ∧
       LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState A M := by
   have hInj : Kraus.IsNBlkInjective A (N - L) :=
-    isNBlkInjective_of_isNormal_of_bondDim_le_shitov A hn le_rfl (by omega)
+    hn.isNBlkInjective_of_sq_sub_one_le (by omega)
   have hAll := toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_all_volumes
     A h hh (by omega) hInj hzero
   intro M _ hM
   obtain ⟨hLM, hqM⟩ := max_le_iff.mp hM
-  have hne := mpvState_ne_zero_of_isNBlkInjective (isNBlkInjective_shitov_of_isNormal A hn)
+  have hne := mpvState_ne_zero_of_isNBlkInjective (isNBlkInjective_blockInjectivityBound A hn)
     (blockInjectivityBound_pos D) hqM
   exact ⟨hne, eq_span_singleton_of_mem_of_finrank_eq_one (hUnique M hLM) (hAll M hLM) hne⟩
 
 /-- At any length with no divisor in `[2,D]`, only normal blocks are needed.
-A complement of the positive Shitov length already suffices. In particular this
+A complement of the positive blocking length already suffices. In particular this
 applies to every prime `N > D`. Project sharpening of SPWC10, lines 858--880. -/
 theorem exists_normal_local_kernel_of_no_small_divisor
     (h : Matrix (Cfg d L) (Cfg d L) ℂ) (hh : h.PosSemidef)
@@ -210,7 +210,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
   have hDN : D < N := by
     by_cases hd : D ≤ 1
     · exact hd.trans_lt hPrime.one_lt
-    have : 4 ≤ D ^ 2 := by nlinarith
+    have : D + 2 ≤ D ^ 2 := by nlinarith
     unfold blockInjectivityBound at hBound
     omega
   obtain ⟨D₀, hpos, hdim, B, hn, hker⟩ :=
@@ -223,7 +223,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
 /-- **All-length ground-state dichotomy.** Either a fixed normal tensor generates
 the ground line at every length from an explicit quadratic threshold, or every
 nonzero periodic ground representation satisfies `N < L + 5D²`. At prime lengths the
-stronger obstruction `N < L + max 1 (D² + 2D - 3)` holds. Project strengthening
+stronger obstruction `N < L + max 1 (D² - 1)` holds. Project strengthening
 of the eventual part of SPWC10, Theorem 5, lines 850--880. -/
 theorem eventually_fixed_mps_or_quadratic_length_bound
     (h : Matrix (Cfg d L) (Cfg d L) ℂ) (hh : h.PosSemidef)

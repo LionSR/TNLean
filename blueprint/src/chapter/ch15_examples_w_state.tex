@@ -370,7 +370,7 @@ the same tensor is not the W state.
         \item If every block is $L$-block injective for some $L>0$ and its matrix $A_0^j$ for the letter $0$ is invertible, then
               $N<2\max\bigl(D^2+1,\,3(D-1)(D^2+2)\bigr)$, so $D=\Omega(N^{1/3})$.
         \item If the dual transfer channel of every block is primitive, then with
-              $L_D=\max\{1,D^2+2D-3\}$ (truncated natural difference),
+              $L_D=\max\{1,D^2-1\}$ (truncated natural difference),
               $N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr)$, so $D=\Omega(N^{1/3})$.
     \end{enumerate}
     The first item holds more generally for $\sum_jc_j\ket{\phi_{A^j}}=c\ket{W_N}$
@@ -380,19 +380,19 @@ the same tensor is not the W state.
     enlarged by $L_0$ to cover a single block, the first item is the
     inequality of the proof in \cite{PerezGarcia2007Matrix}, under a
     distinctness hypothesis stricter than the source's pairwise-different
-    block states. Item~(3) uses Shitov's quadratic quantum Wielandt
-    bound~\cite{Shitov2026Growth}.
+    block states. Item~(3) uses the projected dimension
+    bound of Corollary~\ref{cor:projected_block_injectivity}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,lem:pgvwc07_cut_rank_lower_bound,thm:w_state_two_product_states,cor:shitov_quadratic_block_injectivity}
+    \uses{lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,lem:pgvwc07_cut_rank_lower_bound,thm:w_state_two_product_states,cor:projected_block_injectivity}
     If $N\geq2n_0$, $n_0=\max(L_0,3(b-1)(L_0+1))$, cut the chain into two intervals of at least $n_0$
     sites. The cut rank is at least $\sum_j D_j^2$
     (Lemmas~\ref{lem:pgvwc07_block_tuple_span} and~\ref{lem:pgvwc07_cut_rank_lower_bound}) and at most two
     (Lemma~\ref{lem:w_state_cut_rank}), so there are at most two blocks, of size one, against
     Lemma~\ref{thm:w_state_two_product_states}. For~(2) take $L_0=D^2+1$ from the
-    fixed-length Wielandt theorem, and for~(3) $L_0=\max\{1,D^2+2D-3\}$ from
-    Corollary~\ref{cor:shitov_quadratic_block_injectivity}.
+    fixed-length Wielandt theorem, and for~(3) $L_0=\max\{1,D^2-1\}$ from
+    Corollary~\ref{cor:projected_block_injectivity}.
 \end{proof}
 
 \input{chapter/ch15_examples_w_state_sharper}
@@ -460,7 +460,7 @@ the same tensor is not the W state.
     \uses{def:w_indicator}
     Let $A$ be any translation-invariant tensor of bond dimension $D$. Let
     $N\geq2$, and suppose no integer $m$ with $2\leq m\leq D$ divides $N$. If the periodic vector of $A$ on $N$ sites is $c\ket{W_N}$ with
-    $c\neq0$, then with $L_D=\max\{1,D^2+2D-3\}$ (truncated natural difference),
+    $c\neq0$, then with $L_D=\max\{1,D^2-1\}$ (truncated natural difference),
     \begin{align}
         N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr),
         \label{eq:w_state_no_small_divisor_bound}
@@ -494,7 +494,7 @@ the same tensor is not the W state.
     \leanok
     \uses{thm:w_state_no_small_divisor_bound}
     If $N\leq D$, primality gives $2\le N\le D$, so
-    $N\le D<D^2+2D-3=L_D\le 2\max\bigl(L_D,3(D-1)(L_D+1)\bigr)$. Otherwise a
+    $N\le D<D^2-1=L_D\le 2\max\bigl(L_D,3(D-1)(L_D+1)\bigr)$. Otherwise a
     divisor $m>1$ of the prime $N$ equals $N>D$. Thus no $m$ with
     $2\leq m\leq D$ divides $N$, and
     Lemma~\ref{thm:w_state_no_small_divisor_bound} applies.

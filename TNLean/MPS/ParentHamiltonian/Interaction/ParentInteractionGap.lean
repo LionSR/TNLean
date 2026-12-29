@@ -54,7 +54,7 @@ the usual window multiplicity, and the finitely many shorter chains have their o
   lines 2593--2675.
 
 **Scope restriction (sufficient interaction range):** the statements for canonical tensors assume a
-range \(R>Q(D)=\max(1,D^2+2D-3)\). The gap theorem of arXiv:2011.12127,
+range \(R>Q(D)=\max(1,D^2-1)\). The gap theorem of arXiv:2011.12127,
 lines 2183--2187, is stated without a range hypothesis and fails at some shorter ranges. Documented
 in `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex` and
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.

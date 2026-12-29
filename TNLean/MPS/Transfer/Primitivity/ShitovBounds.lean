@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 public import QICLean.Kraus.Blocking
 import QICLean.Kraus.Wielandt.Inequality.Shitov
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
@@ -26,6 +27,9 @@ indices `MPSTensor.iIndex`, `MPSTensor.qIndex` and positive block-injectivity le
 the positive word-length convention of arXiv:0909.5347 (`L ≥ 1`). Accordingly, the uniform
 positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D - 3` whenever
 `2 ≤ D` and `1` when `D ≤ 1`.
+
+For the sharper project bound `max 1 (D² - 1)`, see `Growth.Blocking`.
+The results below retain the original numerical bound for source reference.
 
 ## Main results
 
@@ -86,17 +90,6 @@ private lemma shitovBound_mono {D K : ℕ} (hDK : D ≤ K) :
     D ^ 2 + 2 * D - 3 ≤ K ^ 2 + 2 * K - 3 :=
   Nat.sub_le_sub_right
     (Nat.add_le_add (Nat.pow_le_pow_left hDK 2) (Nat.mul_le_mul_left 2 hDK)) 3
-
-/-- The positive Shitov length for total bond dimension `D`. It also suffices
-for simultaneous injectivity of a family of inequivalent normal blocks. -/
-def blockInjectivityBound (D : ℕ) : ℕ := max 1 (D ^ 2 + 2 * D - 3)
-
-theorem blockInjectivityBound_pos (D : ℕ) : 0 < blockInjectivityBound D :=
-  lt_max_of_lt_left Nat.one_pos
-
-theorem blockInjectivityBound_mono : Monotone blockInjectivityBound := by
-  intro a b hab
-  exact max_le_max_left _ (shitovBound_mono hab)
 
 /-! ## Block injectivity and blocked-tensor injectivity -/
 

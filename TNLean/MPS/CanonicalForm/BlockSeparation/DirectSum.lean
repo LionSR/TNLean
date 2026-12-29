@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import QICLean.Algebra.Matrix.TraceFormDuality
@@ -23,7 +23,7 @@ Suppose each tensor is injective at a positive length, and no two tensors are re
 by a gauge and a scalar. The tuples of words at every sufficiently large length span
 the product of the matrix algebras. Equivalently the local ground spaces form a direct
 sum, with injective boundary maps. For normal tensors of total dimension at most `K`,
-the single-block bound `max 1 (K² + 2K - 3)` suffices for the whole family.
+the single-block bound `max 1 (K² - 1)` suffices for the whole family.
 
 We refine the proof of quant-ph/0608197, Lemma `lem:direct-sum`. Sandwich a middle
 word of length `M + 1` between two words of length `L`, where the first tensor is
@@ -125,6 +125,26 @@ theorem exists_gaugePhaseEquiv_of_groundSpace_eq [Finite α] [NeZero D₁] [NeZe
       GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B :=
   exists_gaugePhaseEquiv_of_groundSpace_le hL hA hB hLk h.ge
 
+private theorem pairTraceSeparatingAt_of_normal_left [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L M : ℕ}
+    (hn : Kraus.IsNormal A) (hM : 0 < M)
+    (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNBlkInjective B M)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
+    PairTraceSeparatingAt A B (L + (M + 1 + L)) := by
+  intro X Y h
+  have hX : X = 0 := by
+    by_contra hne
+    obtain ⟨hdim, hg⟩ := exists_gaugePhaseEquiv_of_groundSpace_le hM hB hn
+      (Nat.lt_succ_self M) (groundSpace_le_of_trace_relation hA hne h)
+    subst D₂
+    exact hNot rfl hg.symm
+  refine ⟨hX, (injective_iff_map_eq_zero _).mp (groundSpaceMap_injective_of_isNBlkInjective
+    (Kraus.isNBlkInjective_of_le hM hB (show M ≤ L + (M + 1 + L) by omega))) Y ?_⟩
+  funext w
+  rw [groundSpaceMap_apply, Matrix.trace_mul_comm, Pi.zero_apply]
+  simpa only [hX, zero_mul, Matrix.trace_zero, zero_add] using h w
+
 /-- **Separation at unequal lengths.** A trace relation at length `L + (M + 1 + L)`
 with nonzero first coefficient would put the first local space inside the second at
 length `M + 1`. This sharpens the two-block argument of quant-ph/0608197,
@@ -135,19 +155,8 @@ theorem pairTraceSeparatingAt_of_injective_lengths [Finite α] [NeZero D₁] [Ne
     (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNBlkInjective B M)
     (hNot : ∀ hdim : D₁ = D₂,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
-    PairTraceSeparatingAt A B (L + (M + 1 + L)) := by
-  intro X Y h
-  have hX : X = 0 := by
-    by_contra hne
-    obtain ⟨hdim, hg⟩ := exists_gaugePhaseEquiv_of_groundSpace_le hM hB ⟨L, hL, hA⟩
-      (Nat.lt_succ_self M) (groundSpace_le_of_trace_relation hA hne h)
-    subst D₂
-    exact hNot rfl hg.symm
-  refine ⟨hX, (injective_iff_map_eq_zero _).mp (groundSpaceMap_injective_of_isNBlkInjective
-    (Kraus.isNBlkInjective_of_le hM hB (show M ≤ L + (M + 1 + L) by omega))) Y ?_⟩
-  funext w
-  rw [groundSpaceMap_apply, Matrix.trace_mul_comm, Pi.zero_apply]
-  simpa only [hX, zero_mul, Matrix.trace_zero, zero_add] using h w
+    PairTraceSeparatingAt A B (L + (M + 1 + L)) :=
+  pairTraceSeparatingAt_of_normal_left ⟨_, hL, hA⟩ hM hA hB hNot
 
 /-- Separation at the common length of quant-ph/0608197, Lemma `lem:direct-sum`. -/
 theorem pairTraceSeparatingAt_of_isNBlkInjective [Finite α] [NeZero D₁] [NeZero D₂]
@@ -288,7 +297,7 @@ theorem WordTupleSpanTop.blocksNotGaugePhaseEquiv
 /-! ### Normal tensors -/
 
 private lemma blockInjectivityBound_le {a : ℕ} (ha : 0 < a) :
-    blockInjectivityBound a + 2 ≤ a ^ 2 + 2 * a := by
+    blockInjectivityBound a ≤ a ^ 2 := by
   unfold blockInjectivityBound
   have : 0 < a ^ 2 := by positivity
   omega
@@ -298,14 +307,14 @@ in the total dimension. After the first pair, the cross term already contains
 twice the dimension of the distinguished block. -/
 private lemma sum_pair_length_le {a : ℕ} (ha : 0 < a)
     (s : Finset (Fin r)) (hs : ∀ j ∈ s, a ≤ dim j) :
-    ∑ j ∈ s, (blockInjectivityBound a + (blockInjectivityBound (dim j) + 1 +
-      blockInjectivityBound a)) ≤ blockInjectivityBound (a + ∑ j ∈ s, dim j) := by
+    ∑ j ∈ s, ((a ^ 2 - 1) + (blockInjectivityBound (dim j) + 1 +
+      (a ^ 2 - 1))) ≤ blockInjectivityBound (a + ∑ j ∈ s, dim j) := by
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih =>
     have hai := hs i (Finset.mem_insert_self i s)
     have hs' : ∀ j ∈ s, a ≤ dim j := fun j hj ↦ hs j (Finset.mem_insert_of_mem hj)
-    have h₁ := blockInjectivityBound_le ha
+    have h₁ : a ^ 2 - 1 + 1 = a ^ 2 := Nat.sub_add_cancel (show 0 < a ^ 2 by positivity)
     have h₂ := blockInjectivityBound_le (ha.trans_le hai)
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     rcases s.eq_empty_or_nonempty with rfl | ⟨j, hj⟩
@@ -315,8 +324,8 @@ private lemma sum_pair_length_le {a : ℕ} (ha : 0 < a)
       nlinarith
     · have hsum : a ≤ ∑ j ∈ s, dim j :=
         (hs' j hj).trans (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hj)
-      have hstep : blockInjectivityBound a + (blockInjectivityBound (dim i) + 1 +
-          blockInjectivityBound a) + blockInjectivityBound (a + ∑ j ∈ s, dim j) ≤
+      have hstep : (a ^ 2 - 1) + (blockInjectivityBound (dim i) + 1 +
+          (a ^ 2 - 1)) + blockInjectivityBound (a + ∑ j ∈ s, dim j) ≤
           blockInjectivityBound (a + (dim i + ∑ j ∈ s, dim j)) := by
         generalize (∑ j ∈ s, dim j) = b at hsum ⊢
         have hprev := blockInjectivityBound_le (show 0 < a + b by omega)
@@ -327,24 +336,32 @@ private lemma sum_pair_length_le {a : ℕ} (ha : 0 < a)
 
 /-- **Quadratic simultaneous injectivity.** Inequivalent normal tensors of total bond
 dimension at most `K` span the product algebra at every length at least
-`max 1 (K² + 2K - 3)`. This strengthens the quintic estimate of arXiv:1606.00608,
-Proposition `propblockinj`, lines 317–345, using Shitov's single-block bound. -/
+`max 1 (K² - 1)`. This strengthens the quintic estimate of arXiv:1606.00608,
+Proposition `propblockinj`, lines 317–345, using the projected dimension count. -/
 theorem wordTupleSpanTop_of_isNormal_of_sum_le [Finite α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hNormal : ∀ k, Kraus.IsNormal (A k))
     (hdim : ∀ k, 0 < dim k) (hDistinct : BlocksNotGaugePhaseEquiv A) {K n : ℕ}
     (hsum : ∑ k, dim k ≤ K) (hn : blockInjectivityBound K ≤ n) :
     WordTupleSpanTop A n := by
   have : ∀ k, NeZero (dim k) := fun k ↦ ⟨(hdim k).ne'⟩
-  apply wordTupleSpanTop_of_injective_lengths A dim (fun i ↦ blockInjectivityBound (dim i))
-    (fun i ↦ blockInjectivityBound_pos _) (fun i ↦ isNBlkInjective_shitov_of_isNormal _ (hNormal i))
-    hDistinct
-  · intro i
-    exact (blockInjectivityBound_mono ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-      (Finset.mem_univ i)).trans hsum)).trans hn
+  apply eq_top_iff.mpr
+  intro X _
+  refine mem_span_wordTuple_of_pairwise A dim
+    (fun i j ↦ (dim i ^ 2 - 1) + (blockInjectivityBound (dim j) + 1 + (dim i ^ 2 - 1)))
+    ?_ ?_ X ?_
+  · intro i j hij _ Z _
+    exact (pairTraceSeparatingAt_of_normal_left (hNormal i) (blockInjectivityBound_pos _)
+      ((hNormal i).isNBlkInjective_of_sq_sub_one_le le_rfl)
+      (isNBlkInjective_blockInjectivityBound _ (hNormal j))
+      (hDistinct i j hij)).span_eq_top.ge Submodule.mem_top
   · intro i s hi hs
     refine (sum_pair_length_le (hdim i) s hs).trans ((blockInjectivityBound_mono ?_).trans hn)
     rw [← Finset.sum_insert hi]
     exact (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _).trans hsum
+  · intro i
+    have hd : dim i ≤ K := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
+      (Finset.mem_univ i)).trans hsum
+    exact (isNBlkInjective_of_blockInjectivityBound_le _ (hNormal i) hd hn).ge Submodule.mem_top
 
 /-- Comparison with the bound of arXiv:1606.00608, Proposition `propblockinj`. -/
 theorem blockInjectivityBound_succ_le_three_mul_pow_five {K : ℕ} (hK : 0 < K) :

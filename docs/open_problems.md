@@ -74,12 +74,14 @@ and Cirac, quant-ph/0608197, Appendix A
 >
 > Conjecture 2. $f(D)\sim O(D^2)$.
 
-Both conjectures are proved in the library, with $f(D)=D^2+2D-3$: a family of
-$D\times D$ matrices whose words of some positive length span the matrix
-algebra has spanning words at every length at least $D^2+2D-3$
-(`Kraus.wordSpan_eq_top_of_shitov_bound` in QICLean,
-`QICLean/Kraus/Wielandt/Inequality/Shitov.lean`, after Y. Shitov, *Annales
-Henri Poincaré* 2026, doi:10.1007/s00023-026-01728-6).
+For $D\ge2$ the [projected dimension argument](../TNLean/MPS/Transfer/Primitivity/Growth/Quadratic.lean)
+proves both conjectures over any field with $f(D)=D^2-1$. It uses the
+persistent heads from QICLean's proof of Shitov's $D^2+2D-3$ bound
+(*Annales Henri Poincaré* 2026, doi:10.1007/s00023-026-01728-6).
+At the first deterministic depth $h$ the number $p$ of heads is larger
+than $h$. Their column quotients start with $p$ independent dimension
+counts and have combined capacity at most $D^2$. Counting these dimensions
+along the transitions gives $h+D^2-p\le D^2-1$.
 
 Let $i(D)$ denote the worst positive injectivity index of a normal family,
 and $p(D)$ the worst primitivity index of a trace-preserving completely
@@ -89,7 +91,7 @@ positive definite output at a common positive power.
 **Proved in TNLean** for $D\ge2$,
 
 $$
- D(D-1)+1\le p(D)\le i(D)\le D^2+2D-3,\qquad p(2)=i(2)=3.
+ D(D-1)+1\le p(D)\le i(D)\le D^2-1,\qquad p(2)=i(2)=3.
 $$
 
 The [companion pair](../TNLean/MPS/Examples/Wielandt/CompanionMatrix.lean)
@@ -116,7 +118,7 @@ This sharpens two comparisons in the sources.
   The classical lower bound $D^2-2D+2$ is smaller by $D-1$.
 
 The exact values for $D\ge3$ remain open in the library. In particular
-$7\le p(3)\le i(3)\le12$.
+$7\le p(3)\le i(3)\le8$.
 
 ### The W state
 

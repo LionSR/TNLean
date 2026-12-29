@@ -1,0 +1,162 @@
+\subsection{An exact-length bound by projected dimensions}
+\label{sec:projected_growth}
+
+We sharpen the quadratic bound of \cite{Shitov2026Growth} by counting
+several images of the same word space. The alphabet need not be finite.
+In this subsection $V$ has dimension $D\ge2$ over a field $F$ and
+$S\subseteq\operatorname{End}_F(V)$ is a linear subspace such that
+$S^N=\operatorname{End}_F(V)$ for some $N>0$. Then every later power is
+full as well.
+
+\begin{definition}[Observed dimensions and transitions]
+    \label{def:growth_observation}
+    \lean{MPSTensor.WordGrowth.rowDim, MPSTensor.WordGrowth.Follows}
+    \leanok
+    For $P\colon V\to W$ let $g_P(n)=\dim(P S^n)$.
+    There is a transition from $P$ to $Q\colon V\to Z$ along $X\in S$
+    if $\operatorname{im}(PX)=\operatorname{im}P$ and
+    $\ker Q\subseteq\ker(PX)$.
+\end{definition}
+
+\begin{lemma}[Transport of dimensions]
+    \label{lem:growth_transport}
+    \lean{MPSTensor.WordGrowth.finrank_postcomp_range, MPSTensor.WordGrowth.rowDim_eq_iff,
+        MPSTensor.WordGrowth.rowDim_le, MPSTensor.WordGrowth.rowDim_le_of_ker_le,
+        MPSTensor.WordGrowth.rowDim_zero, MPSTensor.WordGrowth.rowImage_full_of_ker_le,
+        MPSTensor.WordGrowth.rowImage_le, MPSTensor.WordGrowth.rowImage_stable,
+        MPSTensor.WordGrowth.Follows.rank_le, MPSTensor.WordGrowth.Follows.rowDim_eq,
+        MPSTensor.WordGrowth.Follows.full}
+    \leanok
+    \uses{def:growth_observation}
+    For $P\ne0$ one has $g_P(0)=1$ and $g_P(n)\le c_P=D\operatorname{rank}P$,
+    with equality at $n\ge N$. Equality means that $P S^n$ contains
+    every map $V\to\operatorname{im}P$.
+    A transition from $P$ to $Q$ gives $c_P\le c_Q$. If $g_Q(n)=c_Q$
+    then $g_P(n+1)=c_P$. If $c_P=c_Q$ then
+    \begin{align*}
+        g_Q(n)&\le g_P(n+1),&
+        g_Q(n)=g_P(n+1)&\ \Longrightarrow\ g_Q(n+1)=g_P(n+2).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    A map into $\operatorname{im}P$ lifts through $P$ by choosing a
+    linear section. If $\ker Q\subseteq\ker R$ then $RY$ is determined
+    by $QY$, also for unrestricted $Y$. Apply this to $R=PX$ and use
+    $PX S^n\subseteq P S^{n+1}$. At equal ranks the two kernels coincide,
+    so $\dim(PX S^n)=g_Q(n)$. Equality in the inclusion persists upon
+    multiplication by $S$ on the right.
+\end{proof}
+
+\begin{lemma}[Saturation on a finite set]
+    \label{lem:growth_saturation}
+    \lean{MPSTensor.WordGrowth.saturated_of_capacity, MPSTensor.WordGrowth.full_of_transitions}
+    \leanok
+    \uses{def:growth_observation}
+    Suppose that for each $i$ in a finite set $I$ a nonzero observation
+    $P_i$ has a transition to $P_{f(i)}$, where $f(I)\subseteq I$.
+    Then every observation is full at all lengths
+    \begin{align*}
+        n&\ge\sum_{i\in I}(D\operatorname{rank}P_i-1).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_transport}
+    The argument applies to any integer sequences satisfying
+    Lemma~\ref{lem:growth_transport} with capacities at least two.
+    If $f$ is a permutation, capacities are constant along each cycle.
+    The sum of the observed dimensions starts at $|I|$ and cannot
+    decrease. If it is unchanged at one step, every transition gives
+    equality, which then persists. The sum is therefore already maximal.
+    Otherwise remove a state outside the image. By induction the remaining
+    observations become full at least one step before the stated bound,
+    and fullness propagates back to the removed state.
+\end{proof}
+
+\begin{definition}[Persistent heads and their observations]
+    \label{def:growth_heads}
+    \lean{MPSTensor.WordGrowth.Head, MPSTensor.WordGrowth.headMap}
+    \leanok
+    Choose a well-ordered spanning family $(A_i)$ of $S$. For a word
+    $w$ put $U_w=\sum_{v<w,\ |v|=|w|}\operatorname{im} A^v$ in lexicographic
+    order and let $P_w\colon V\to V/U_w$ be $A^w$ followed by the quotient.
+    A persistent head of length $h$ is a word $w$ of length $h$ with $P_w\ne0$.
+\end{definition}
+
+\begin{lemma}[Deterministic heads]
+    \label{lem:growth_heads}
+    \lean{MPSTensor.WordGrowth.follows_drop, MPSTensor.WordGrowth.headMap_ne_zero,
+        MPSTensor.WordGrowth.exists_head_transition, MPSTensor.WordGrowth.exists_steady_heads,
+        MPSTensor.WordGrowth.sum_rank_headMap_le}
+    \leanok
+    \uses{def:growth_heads,def:growth_observation}
+    At each depth the sum of observation ranks is at most $D$.
+    At some depth $h$ the $p$ persistent heads satisfy $h<p$ and each
+    has a unique persistent extension $wa$ by one letter. Its suffix
+    $v$ of length $h$ is persistent and $P_w$ has a transition to $P_v$
+    along $A_a$.
+\end{lemma}
+\begin{proof}\leanok
+    The ranks are successive increments in the filtration by column
+    spaces. Use the persistent prefix results of \cite{QICLean2026Blueprint}
+    following \cite{Shitov2026Growth}. Every head extends, and factors
+    of persistent words persist. At depths before the first unique
+    continuation for all heads the number of heads increases strictly,
+    starting at one. Thus $h<p\le D$.
+    For clarity, take a lexicographically greedy basis of words at a length
+    at least $h+1+N$. Its prefixes at depths $h,h+1$ are precisely the
+    persistent heads there. Project columns modulo $U_w$. Earlier
+    prefixes vanish and the words starting with $w$ contribute the
+    whole image of $P_w$ using the common extension $wa$.
+    Hence $P_w A_a$ has this image. Every word of length $h+1$
+    earlier than $wa$ vanishes in this quotient, since it is spanned
+    after appending arbitrary length-$N$ words by earlier basis words.
+    Writing $wa=bv$, this says that $A_b U_v\subseteq U_w$,
+    which gives the kernel inclusion.
+\end{proof}
+
+\begin{theorem}[Exact-length bound over any field]
+    \label{thm:projected_wielandt}
+    \lean{MPSTensor.WordGrowth.full_of_heads, MPSTensor.WordGrowth.full_of_steady_heads,
+        MPSTensor.WordGrowth.matrix_pow_eq_top, MPSTensor.WordGrowth.pow_eq_top,
+        MPSTensor.WordGrowth.span_pow_eq_top}
+    \leanok
+    \uses{def:growth_heads}
+    For every $k\ge D^2-1$ one has $S^k=\operatorname{End}_F(V)$.
+    More precisely, the heads of Lemma~\ref{lem:growth_heads} suffice
+    at length $h+n$ if $p+n\ge D\sum_w\operatorname{rank}P_w$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_heads,lem:growth_saturation}
+    By Lemma~\ref{lem:growth_saturation}, $P_wS^n$ contains every
+    map into the image of $P_w$ for each head. Thus the spaces $A^wS^n$
+    fill the successive column quotients. Induction along the filtration
+    gives all endomorphisms. Now $h+D\sum_w\operatorname{rank}P_w-p
+    \le D^2-1$. Choosing a finite basis and transporting by a matrix
+    algebra isomorphism gives the arbitrary matrix-space version.
+\end{proof}
+
+\begin{corollary}[A single blocking test]
+    \label{cor:projected_block_injectivity}
+    \lean{Kraus.IsNormal.isNBlkInjective_of_sq_sub_one_le,
+        Kraus.IsNormal.wielandtIndex_le_sq_sub_one, MPSTensor.indices_le_blockInjectivityBound,
+        MPSTensor.isInjective_block_of_sq_sub_one_le,
+        MPSTensor.isNBlkInjective_blockInjectivityBound,
+        MPSTensor.isNBlkInjective_of_blockInjectivityBound_le,
+        MPSTensor.isNormal_iff_isInjective_block,
+        MPSTensor.qIndex_le_blockInjectivityBound_of_isPrimitive}
+    \leanok
+    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,def:wielandt_i_index,def:wielandt_q_index}
+    Put $Q(D)=\max(1,D^2-1)$. Normality of a tensor of bond dimension $D$
+    is equivalent to injectivity after blocking $Q(D)$ sites. For a normal
+    tensor $A$ the word span is full whenever $k\ge D^2-1$,
+    $q(\E_A)\le\iota(A)\le Q(D)$ and every blocking at $k\ge Q(K)$
+    with $K\ge D$ is injective. The same bound on $q(\E_A)$ holds
+    for primitive irreducible trace-preserving channels.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:projected_wielandt,thm:q_index_le_i_index,cor:shitov_quadratic_block_injectivity}
+    Apply Theorem~\ref{thm:projected_wielandt} to the one-letter span.
+    For $D\le1$, even the empty word spans. Positive-length injectivity
+    implies normality by definition. The channel follows by the primitive
+    irreducible channel theorem of \cite{QICLean2026Blueprint}.
+\end{proof}

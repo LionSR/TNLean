@@ -149,8 +149,8 @@ assumed.
     \lean{MPSTensor.blockInjectivityBound, MPSTensor.blockInjectivityBound_pos,
         MPSTensor.blockInjectivityBound_mono, MPSTensor.blockInjectivityBound_succ_le_three_mul_pow_five}
     \leanok
-    \uses{cor:shitov_quadratic_block_injectivity}
-    Put $Q(K)=\max\{1,K^2+2K-3\}$. This positive, nondecreasing function
+    \uses{cor:projected_block_injectivity}
+    Put $Q(K)=\max\{1,K^2-1\}$. This positive, nondecreasing function
     satisfies $Q(K)+1\le3K^5$ when $K\ge1$.
 \end{definition}
 
@@ -175,14 +175,17 @@ assumed.
     In particular, for $K>0$ it holds at a positive $L$ with $L+1\le3K^5$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:pgvwc07_block_tuple_span,def:quadratic_injectivity_length,cor:shitov_quadratic_block_injectivity}
-    Use $w_i=D_i$ and Shitov's length $L_i=Q(D_i)$ in
-    Lemma~\ref{lem:pgvwc07_block_tuple_span}. Induction on $J$ gives,
-    for $D_j\ge D_i$ on $J$,
+    \uses{lem:weighted_word_separation,lem:pair_trace_separation_block_injective,def:quadratic_injectivity_length,cor:projected_block_injectivity}
+    Choose weights $w_i=D_i$. In the two-block argument take
+    $L=D_i^2-1$ and $M=Q(D_j)$. The sandwich proof also allows $L=0$
+    when $A_i$ is normal and its empty word spans.
+    If $D_j\ge D_i$ on $J$, induction gives
     \begin{align*}
-        \sum_{j\in J}(2Q(D_i)+Q(D_j)+1)
+        \sum_{j\in J}(2(D_i^2-1)+Q(D_j)+1)
          &\le Q\Bigl(D_i+\sum_{j\in J}D_j\Bigr).
     \end{align*}
+    Indeed $Q(D_j)\le D_j^2$ and $2D_i^2\le2D_i D_j$. Now apply
+    Lemma~\ref{lem:weighted_word_separation}.
 \end{proof}
 
 The scalar cannot be omitted from the hypothesis. The words of $A$ and of $-A$ of

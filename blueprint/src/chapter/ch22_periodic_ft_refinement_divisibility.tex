@@ -25,12 +25,12 @@
     \leanok
     \uses{def:periodic_tensor,def:l_blk_injective}
     A period-one tensor of bond dimension at most $D$ is normal and injective
-    at length $Q(D)=\max\{1,D^2+2D-3\}$.
+    at length $Q(D)=\max\{1,D^2-1\}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{cor:shitov_quadratic_block_injectivity,thm:normality_equivalent_forms}
-    Its transfer map is primitive. Apply the normality criterion and Shitov's bound.
+    \uses{cor:projected_block_injectivity,thm:normality_equivalent_forms}
+    Its transfer map is primitive. Apply the normality criterion and Corollary~\ref{cor:projected_block_injectivity}.
 \end{proof}
 
 \begin{lemma}[Primitive sectors after blocking]

@@ -14,7 +14,7 @@ import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 /-!
 # Uniform open-chain gaps along the isometric deformation
 
-We write \(Q(D)=\max(1,D^2+2D-3)\) for the simultaneous injectivity bound.
+We write \(Q(D)=\max(1,D^2-1)\) for the simultaneous injectivity bound.
 
 The affine positive physical path preserves simultaneous one-site spanning.
 Compactness gives a canonical two-site gap uniform in the path parameter and

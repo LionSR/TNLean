@@ -15,7 +15,7 @@ import QICLean.Kraus.Blocking
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 
 /-!
 # Continuous gauges along a path of normal tensors
@@ -83,12 +83,12 @@ theorem exists_continuous_gauge_path {α : Type*} [Finite α] {D : ℕ} [NeZero 
   have : Fintype α := Fintype.ofFinite α
   choose φ Y hY using h
   have hD := NeZero.pos D
-  let L := D ^ 2 + 2 * D - 3
+  let L := D ^ 2 - 1
   have hw (K : unitInterval → MPTensor α (Fin D)) (hK : Continuous K) :
       Continuous fun t => Kraus.block (K t) L :=
     continuous_pi fun w => continuous_evalWord_family K hK (List.ofFn w)
   obtain ⟨c, hc, hcA⟩ := exists_continuous_coefficients (hw A hA)
-    (fun t => isInjective_block_of_isNormal_shitov (A t) (hN t) le_rfl)
+    (fun t => isInjective_block_of_sq_sub_one_le (A t) (hN t) le_rfl)
   let β (M : Matrix (Fin D) (Fin D) ℂ) (t : unitInterval) := ∑ w, c M w t • Kraus.block (B t) L w
   have hβc (M) : Continuous (β M) := continuous_finsetSum _ fun w _ =>
     (hc M w).smul ((continuous_apply w).comp (hw B hB))

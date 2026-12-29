@@ -33,7 +33,7 @@ arXiv:cond-mat/9410110, Theorem 1.2 and Section 6.
 
 **Scope restriction (sufficient interaction range):** The canonical-tensor
 consequences assume either \(R\geq S+1\) at a supplied simultaneous injectivity
-length, or \(R>\max(1,D^2+2D-3)\).
+length, or \(R>\max(1,D^2-1)\).
 The comparison theorems have no injectivity assumption.
 The range restriction is documented in
 `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex`.

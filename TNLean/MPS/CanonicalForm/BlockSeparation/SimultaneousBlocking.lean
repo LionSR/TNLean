@@ -19,7 +19,7 @@ import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 A basis of normal tensors is stable under blocking, and the tuples of its words of one common
 positive length span the full product of the matrix algebras. For a tensor in canonical form with
-bond dimension `D` every length at least `max 1 (D² + 2D - 3)` works. This sharpens
+bond dimension `D` every length at least `max 1 (D² - 1)` works. This sharpens
 Proposition `propblockinj` of arXiv:1606.00608.
 
 ## Main statements
@@ -110,7 +110,7 @@ theorem _root_.MPTensor.CanonicalFormData.sum_representative_dim_le
   exact (Finset.sum_le_sum_of_subset (Finset.subset_univ _)).trans data.total_dim_le
 
 /-- Distinct representatives span the whole product algebra from the positive
-Shitov bound in the ambient dimension onwards. -/
+quadratic bound in the ambient dimension onwards. -/
 theorem _root_.MPTensor.CanonicalFormData.wordTupleSpanTop_of_blockInjectivityBound_le
     {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {n : ℕ}
     (hn : blockInjectivityBound D ≤ n) :

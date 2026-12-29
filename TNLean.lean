@@ -2956,6 +2956,13 @@ public import TNLean.MPS.Transfer.ObservableTransfer
 public import TNLean.MPS.Transfer.Primitivity.Bounds
 public import TNLean.MPS.Transfer.Primitivity.Definitions
 public import TNLean.MPS.Transfer.Primitivity.Equivalence
+public import TNLean.MPS.Transfer.Primitivity.Growth.Assembly
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
+public import TNLean.MPS.Transfer.Primitivity.Growth.FiniteGrowth
+public import TNLean.MPS.Transfer.Primitivity.Growth.HeadAction
+public import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
+public import TNLean.MPS.Transfer.Primitivity.Growth.RowImage
+public import TNLean.MPS.Transfer.Primitivity.Growth.Transition
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 public import TNLean.MPS.Transfer.Primitivity.IndexGauge
 public import TNLean.MPS.Transfer.Primitivity.QubitBound

@@ -331,7 +331,7 @@ section
 
 namespace MPSTensor
 
-/-- At interaction ranges above `max 1 (D² + 2D - 3)`, the canonical encoder of the retained
+/-- At interaction ranges above `max 1 (D² - 1)`, the canonical encoder of the retained
 representatives has exactly the parent kernel. Its raw columns are the actual periodic
 representatives in the supplied data, and the encoder is their fixed polar factor. No separate
 gauge substitution or sector matching is used. -/
