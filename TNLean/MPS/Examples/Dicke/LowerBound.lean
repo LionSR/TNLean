@@ -132,7 +132,6 @@ private lemma length_lt_of_trace [FiniteDimensional ℂ V] (A : Fin 2 → End �
   rw [Finset.mem_range] at hp
   rw [hs (p + i) (by omega) (by omega), mul_zero, mul_zero, mul_zero]
 
-
 end Dicke
 
 /-- A non-vacuum symmetric state supported on at most \(r\) excitations costs
@@ -176,6 +175,15 @@ private lemma count_complement (l : List (Fin 2)) :
       simp only [beq_self_eq_true, ite_true, Fin.isValue, zero_ne_one, beq_iff_eq, ite_false]
       omega
 
+/-- Interchanging the two physical letters exchanges holes and excitations. -/
+theorem dickeIndicator_complement (hk : k ≤ N) (σ : Cfg 2 N) :
+    dickeIndicator N k (Fin.rev ∘ σ) = dickeIndicator N (N - k) σ := by
+  rw [dickeIndicator, dickeIndicator, ← List.map_ofFn]
+  have hcount := count_complement (List.ofFn σ)
+  rw [List.length_ofFn] at hcount
+  simp only [show (List.map Fin.rev (List.ofFn σ)).count 1 = k ↔
+    (List.ofFn σ).count 1 = N - k by omega]
+
 /-- A nontrivial Dicke state, up to any nonzero scalar, has periodic bond dimension
 \(D^2 \ge 1+\max(k,N-k)\). Counting excitations or holes gives the same statement. -/
 theorem max_lt_sq_of_mpv_eq_smul_dickeIndicator (A : MPSTensor 2 D) {c : ℂ} (hc : c ≠ 0)
@@ -186,12 +194,7 @@ theorem max_lt_sq_of_mpv_eq_smul_dickeIndicator (A : MPSTensor 2 D) {c : ℂ} (h
   have h₁ : N < D ^ 2 + (N - k) := by
     refine length_lt_sq_add_of_dicke (Kraus.reindexPhysical Fin.rev A) hc
       (by omega) (by omega) fun σ ↦ ?_
-    rw [mpv_reindexPhysical, h, dickeIndicator, dickeIndicator,
-      ← Function.comp_def Fin.rev σ, ← List.map_ofFn]
-    have hcount := count_complement (List.ofFn σ)
-    rw [List.length_ofFn] at hcount
-    simp only [show (List.map Fin.rev (List.ofFn σ)).count 1 = k ↔
-        (List.ofFn σ).count 1 = N - k by omega]
+    rw [mpv_reindexPhysical, h, ← Function.comp_def Fin.rev σ, dickeIndicator_complement hkN.le]
   omega
 
 /-- An exact periodic representation of a nonzero multiple of the \(N\)-site W state
