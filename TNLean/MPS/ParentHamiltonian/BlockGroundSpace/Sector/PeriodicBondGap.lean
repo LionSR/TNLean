@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCut
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.QuadraticSeparation
-public import TNLean.MPS.Tensor.VaryingBond.CutRank
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+public import TNLean.MPS.Tensor.UniformBoundary.Cut
 public import TNLean.MPS.CanonicalForm.Periodic.ActiveBlocks
 
 /-!
@@ -25,42 +24,12 @@ letters and rectangular internal bonds. The periodic tensor can depend on \(N\).
 
 noncomputable section
 
-open MPTensor MPSPreparation
-open ManyBody (interval cutMatrix cutRank cutEquiv mem_interval)
+open MPTensor
+open ManyBody (interval cutRank)
 
 namespace MPSTensor
 
 variable {d D N k : ℕ}
-
-/-- Compute the physical cut rank by concatenating words. This identifies the
-prefix and suffix coordinates with the two sides of the actual physical cut. -/
-theorem cutRank_eq_finrank_span_append (hk : k ≤ N) (f : List (Fin d) → ℂ) :
-    cutRank (interval N 0 k) (fun σ : Fin N → Fin d ↦ f (List.ofFn σ)) =
-      Module.finrank ℂ (Submodule.span ℂ (Set.range fun τ : Fin (N - k) → Fin d ↦
-        fun σ : Fin k → Fin d ↦ f (List.ofFn σ ++ List.ofFn τ))) := by
-  let e := cutPrefixConfigEquiv (d := d) hk
-  let g := cutSuffixConfigEquiv (d := d) hk
-  let M := cutMatrix (interval N 0 k) (fun σ : Fin N → Fin d ↦ f (List.ofFn σ))
-  have he : (Matrix.reindex e.symm g.symm M).col =
-      fun (τ : Fin (N - k) → Fin d) (σ : Fin k → Fin d) ↦ f (List.ofFn σ ++ List.ofFn τ) := by
-    funext τ σ
-    change f (List.ofFn ((cutEquiv _ (interval N 0 k)).symm (e σ, g τ))) = _
-    congr 1
-    rw [List.ofFn_congr (show N = k + (N - k) by omega), List.ofFn_add]
-    refine congrArg₂ List.append (congrArg List.ofFn (funext fun p ↦ ?_))
-      (congrArg List.ofFn (funext fun q ↦ ?_))
-    · have hp : Fin.cast (show N = k + (N - k) by omega).symm
-          (Fin.castLE (Nat.le_add_right k (N - k)) p) = Fin.castLE hk p := Fin.ext rfl
-      rw [hp, ManyBody.cutEquiv_symm_apply_mem (v := Fin.castLE hk p) _ _
-        (mem_interval.mpr ⟨Nat.zero_le _, p.isLt⟩)]
-      exact congrFun (e.symm_apply_apply σ) p
-    · have hq : Fin.cast (show N = k + (N - k) by omega).symm (Fin.natAdd k q) =
-          ⟨k + q.val, by omega⟩ := Fin.ext rfl
-      rw [hq, ManyBody.cutEquiv_symm_apply_not_mem (v := (⟨k + q.val, by omega⟩ : Fin N)) _ _
-        (fun h ↦ by have := (mem_interval.mp h).2; simp at this)]
-      exact congrFun (g.symm_apply_apply τ) q
-  rw [← he, Matrix.finrank_span_range_col, Matrix.rank_reindex]
-  rfl
 
 variable {b : ℕ} {dim period : Fin b → ℕ} [∀ j, NeZero (period j)]
     {A : (j : Fin b) → MPSTensor d (dim j)}
