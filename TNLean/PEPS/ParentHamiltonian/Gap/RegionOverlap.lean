@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryContraction
-public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryKernel
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryOptimizer
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentGapCriterion
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 import QICLean.ManyBody.Hamiltonian.KernelGap
@@ -251,19 +251,37 @@ Only the tensor of the middle region appears. -/
 def HasFactorization (ε : ℝ) : Prop :=
   Overlap.HasFactorization (block (g.middleTensor A)) ε
 
+/-- Allow the entire right tensor in the test, keeping the left tensor free. -/
+def HasCorrection (ε : ℝ) : Prop :=
+  Overlap.HasCorrection (block (g.middleTensor A)) (g.rightTensor A) ε
+
+/-- The one-boundary factorization supplies a correction for this right neighbor. -/
+theorem correction_of_factorization {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (hf : g.HasFactorization A ε) : g.HasCorrection A ε :=
+  HasFactorization.hasCorrection _ _ hε hε1 hf
+
+/-- A right correction controls the physical defect. This works even
+with direct bonds from the left to the right. -/
+theorem defect_of_correction {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : g.HasCorrection A ε) :
+    let U := ground A (g.X ∪ g.Y)
+    let W := ground A (g.Y ∪ g.Z)
+    ‖U.starProjection ∘L W.starProjection - (U ⊓ W).starProjection‖ ≤ ε := by
+  have hs := HasCorrection.splitsRows _ _ hε hε1 hf
+  have hi := Glues.of_splitsRows _ _ hs (g.leftExtended A)
+  apply pullback_defect _ _ (g.physical d) hε
+  dsimp only
+  unfold Glues at hi
+  simp only [g.left_map A, g.right_map A, ← hi]
+  exact HasCorrection.angle _ _ (g.leftExtended A) hε hε1 hf
+
 /-- For arbitrary regions, the two projections differ from the projection onto the
 intersection by at most the one-boundary error. No condition on the exterior tensors,
 the presence of direct bonds from `X` to `Z`, or injectivity is required. -/
 theorem defect {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : g.HasFactorization A ε) :
     let U := ground A (g.X ∪ g.Y)
     let W := ground A (g.Y ∪ g.Z)
-    ‖U.starProjection ∘L W.starProjection - (U ⊓ W).starProjection‖ ≤ ε := by
-  obtain ⟨S, T, B, h⟩ := hf
-  have ⟨hi, hp⟩ := h.overlap hε hε1 (g.leftExtended A) (g.rightTensor A)
-  apply pullback_defect _ _ (g.physical d) hε
-  dsimp only
-  simp only [g.left_map A, g.right_map A, ← hi]
-  exact hp
+    ‖U.starProjection ∘L W.starProjection - (U ⊓ W).starProjection‖ ≤ ε :=
+  g.defect_of_correction A hε hε1 (g.correction_of_factorization A hε hε1 hf)
 
 /-- A right constraint that admits a kernel-preserving projection. It
 uses only the open tensors of the middle and right regions. -/
@@ -318,6 +336,19 @@ theorem intersection_of_injective (h : g.Separates Γ)
     ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) :=
   g.intersection_of_splits A h (g.splits_of_injective A hinj)
 
+/-- The right test suffices both for exact intersection and the norm bound. -/
+theorem martingale_of_correction (h : g.Separates Γ) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (hf : g.HasCorrection A ε) :
+    let U := ground A (g.X ∪ g.Y)
+    let W := ground A (g.Y ∪ g.Z)
+    let B := ground A (g.X ∪ g.Y ∪ g.Z)
+    B = U ⊓ W ∧ ‖U.starProjection ∘L W.starProjection - B.starProjection‖ ≤ ε := by
+  dsimp only
+  have he := g.intersection_of_splits A h (HasCorrection.splitsRows _ _ hε hε1 hf)
+  refine ⟨he, ?_⟩
+  rw [he]
+  exact g.defect_of_correction A hε hε1 hf
+
 /-- **Single-boundary martingale estimate.** When `Y` separates `X` and `Z`, the
 open space on the entire union is exactly the intersection, even if the tensors
 are singular. The error in the product of the two physical ground projections is
@@ -327,25 +358,65 @@ theorem martingale (h : g.Separates Γ) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε <
     let U := ground A (g.X ∪ g.Y)
     let W := ground A (g.Y ∪ g.Z)
     let B := ground A (g.X ∪ g.Y ∪ g.Z)
-    B = U ⊓ W ∧ ‖U.starProjection ∘L W.starProjection - B.starProjection‖ ≤ ε := by
-  dsimp only
-  have he := g.intersection_of_splits A h (g.splits_of_factorization A hε hε1 hf)
-  refine ⟨he, ?_⟩
-  rw [he]
-  exact g.defect A hε hε1 hf
+    B = U ⊓ W ∧ ‖U.starProjection ∘L W.starProjection - B.starProjection‖ ≤ ε :=
+  g.martingale_of_correction A h hε hε1 (g.correction_of_factorization A hε hε1 hf)
 
 end Triplet
+
+/-- The data needed when this pair of regions is used to glue strips.
+Linear splitting is used for longer prefixes. The metric estimate
+need only hold for this actual pair. -/
+structure PairBound (A : Tensor Γ d) (D F : Finset V) (ε : ℝ) : Prop where
+  /-- Kernel preservation on the right side of the intersection. -/
+  splits : (Triplet.ofPair D F).Splits A
+  /-- The physical angle, only for these two regions. -/
+  angle : (ground A D).IsFriedrichsBound (ground A F) ε
+
+/-- A single semidefinite test with the right tensor fixed implies both conditions. -/
+theorem PairBound.of_correction (A : Tensor Γ d) (D F : Finset V) {ε : ℝ}
+    (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : (Triplet.ofPair D F).HasCorrection A ε) :
+    PairBound A D F ε := by
+  refine ⟨HasCorrection.splitsRows _ _ hε hε1 hf, ?_⟩
+  apply Submodule.isFriedrichsBound_of_norm_starProjection_comp_sub_inf_starProjection_le
+  have he := (Triplet.ofPair D F).defect_of_correction A hε hε1 hf
+  have hr : D ∩ F ∪ F \ D = F := by
+    rw [Finset.union_comm, Finset.inter_comm, Finset.sdiff_union_inter]
+  simpa only [Triplet.ofPair, Finset.sdiff_union_inter, hr] using he
+
+/-- The stronger relative factorization on the common region is also sufficient. -/
+theorem PairBound.of_factorization (A : Tensor Γ d) (D F : Finset V) {ε : ℝ}
+    (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : (Triplet.ofPair D F).HasFactorization A ε) :
+    PairBound A D F ε :=
+  PairBound.of_correction A D F hε hε1 ((Triplet.ofPair D F).correction_of_factorization A
+    hε hε1 hf)
 
 /-- Bound the angle of any two canonical ground spaces by the factorization
 error of their intersection alone. -/
 theorem friedrichs (A : Tensor Γ d) (D F : Finset V) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
     (hf : (Triplet.ofPair D F).HasFactorization A ε) :
-    (ground A D).IsFriedrichsBound (ground A F) ε := by
-  apply Submodule.isFriedrichsBound_of_norm_starProjection_comp_sub_inf_starProjection_le
-  have he := (Triplet.ofPair D F).defect A hε hε1 hf
-  have hr : D ∩ F ∪ F \ D = F := by
-    rw [Finset.union_comm, Finset.inter_comm, Finset.sdiff_union_inter]
-  simpa only [Triplet.ofPair, Finset.sdiff_union_inter, hr] using he
+    (ground A D).IsFriedrichsBound (ground A F) ε :=
+  (PairBound.of_factorization A D F hε hε1 hf).angle
+
+open Classical in
+/-- Pairwise angles alone give the gap above the common kernel. -/
+theorem regional_gap_of_angles {ι : Type*} [Fintype ι] (A : Tensor Γ d) (D : ι → Finset V)
+    {ε : ℝ} {m : ℕ} (hε : 0 ≤ ε) (hm : 0 < m) (hmε : (m : ℝ) * ε < 1)
+    (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j ↦ ¬ Disjoint (D i) (D j))).card ≤ m)
+    (hf : ∀ i j, j ∈ Finset.univ.erase i → ¬ Disjoint (D i) (D j) →
+      (ground A (D i)).IsFriedrichsBound (ground A (D j)) ε ∨
+        (ground A (D j)).IsFriedrichsBound (ground A (D i)) ε) :
+    let H := toEuclideanLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) D
+      (fun i ↦ canonicalRegionParentInteraction A (D i))).hamiltonian
+    ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ ((1 - (m : ℝ) * ε : ℝ) : ℂ) ≤ μ := by
+  classical
+  apply forall_hasEigenvalue_hamiltonian_ofPlace_of_overlap_anticommutator A D hε hm hmε hCard
+  intro P i j hij hD x
+  have h (u v : ι) (huv : (ground A (D u)).IsFriedrichsBound (ground A (D v)) ε) :=
+    Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
+      _ _ hε huv x
+  rcases hf i j hij hD with hf | hf
+  · simpa only [ground_orthogonal_projection] using! h i j hf
+  · simpa only [ground_orthogonal_projection, add_comm] using! h j i hf
 
 open Classical in
 /-- A finite-overlap gap certificate for the canonical regional PEPS parent, using
@@ -360,16 +431,9 @@ theorem regional_gap {ι : Type*} [Fintype ι] (A : Tensor Γ d) (D : ι → Fin
     let H := toEuclideanLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) D
       (fun i ↦ canonicalRegionParentInteraction A (D i))).hamiltonian
     ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ ((1 - (m : ℝ) * ε : ℝ) : ℂ) ≤ μ := by
-  classical
-  apply forall_hasEigenvalue_hamiltonian_ofPlace_of_overlap_anticommutator A D hε hm hmε hCard
-  intro P i j hij hD x
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hε1 : ε < 1 := (le_mul_of_one_le_left hε hm').trans_lt hmε
-  have h (u v : ι) (huv : (Triplet.ofPair (D u) (D v)).HasFactorization A ε) :=
-    Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
-      _ _ hε (friedrichs A (D u) (D v) hε hε1 huv) x
-  rcases hf i j hij hD with hf | hf
-  · simpa only [ground_orthogonal_projection] using! h i j hf
-  · simpa only [ground_orthogonal_projection, add_comm] using! h j i hf
+  exact regional_gap_of_angles A D hε hm hmε hCard fun i j h d ↦
+    (hf i j h d).imp (friedrichs A _ _ hε hε1) (friedrichs A _ _ hε hε1)
 
 end TNLean.PEPS.Overlap

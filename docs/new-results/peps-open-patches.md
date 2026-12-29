@@ -178,8 +178,23 @@ entire system. Here the **same Hamiltonian** admits this finite test.
 * In every $2\times3$ array use the central row and require relative
   product error at most $\eta<1/2$.
 
-The errors refer to the Gram forms of the middle regions, with exposed
-bonds left open. A translated $m\times m$ square of tile indices clips
+These errors refer to the Gram forms of the middle regions, with exposed
+bonds left open. The same gap follows from either of two weaker inputs,
+chosen independently at each pair.
+
+1. Use [one correction with the right attachment fixed](peps-exact-gluing.md)
+   and the same target error. This allows the tensor on the right of
+   the column or above the row to enter the test.
+2. Solve the linear gluing equations for the middle and right tensors
+   and check the Friedrichs cosine only for the actual pair of strips.
+   Only the linear equations need to work with every earlier prefix.
+
+This separates the identification of the kernel from the quantitative
+angle calculation. For example an injective middle tensor automatically
+passes the linear equations. The angle may still depend on all three
+actual tensors.
+
+A translated $m\times m$ square of tile indices clips
 to a rectangle. Its cells occupy at most $m+1$ rows. Two strip comparisons
 on this rectangle give a bound
 $\gamma=(1-2\varepsilon)(1-2\eta)$ above its kernel, even if a local

@@ -660,6 +660,8 @@ coefficients that treat the diagonal neighbours on equal terms with the axial on
     \label{thm:peps_finite_boundary}
     \lean{TNLean.PEPS.Overlap.StripCover.rect, TNLean.PEPS.Overlap.StripCover.tile,
         TNLean.PEPS.Overlap.StripCover.grid, TNLean.PEPS.Overlap.StripCover.HasBoxes,
+        TNLean.PEPS.Overlap.StripCover.HasBoxes.of_corrections,
+        TNLean.PEPS.Overlap.StripCover.HasBoxes.of_factorizations,
         TNLean.PEPS.Overlap.StripCover.rect_gap, TNLean.PEPS.Overlap.StripCover.finiteBound,
         TNLean.PEPS.Overlap.StripCover.finiteBound_pos,
         TNLean.PEPS.Overlap.StripCover.finite_spectrum,
@@ -676,7 +678,10 @@ coefficients that treat the diagonal neighbours on equal terms with the axial on
     Take two layer coordinates on $D$, each changing by at most one on
     internal edges. A cell consists of all sites with the same coordinate pair.
     Use the canonical penalties $Q_T$ of all $2\times2$ arrays $T$ of cells.
-    For $m\ge2$ perform the following tests of Definition~\ref{def:peps_one_boundary}.
+    For $m\ge2$ perform the following pair tests of
+    Theorem~\ref{thm:peps_strip_comparison}. One may use linear splitting
+    and the actual angle, a single uniform right correction, or
+    Definition~\ref{def:peps_one_boundary}.
     \begin{itemize}
         \item For all $3\times h$ arrays, $2\le h\le m+1$, test the
         central column against its neighbours with error $\varepsilon<1/2$.

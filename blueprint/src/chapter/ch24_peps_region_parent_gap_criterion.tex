@@ -695,17 +695,33 @@ images see \cite[Proposition~2.3]{Davidson2006Nest}.
     \lean{TNLean.PEPS.Overlap.penalty, TNLean.PEPS.Overlap.penalty_positive,
         TNLean.PEPS.Overlap.regional_comparison, TNLean.PEPS.Overlap.Triplet.ground_union,
         TNLean.PEPS.Overlap.StripCover, TNLean.PEPS.Overlap.StripCover.strip,
+        TNLean.PEPS.Overlap.Triplet.HasCorrection,
+        TNLean.PEPS.Overlap.Triplet.correction_of_factorization,
+        TNLean.PEPS.Overlap.Triplet.defect_of_correction,
+        TNLean.PEPS.Overlap.Triplet.martingale_of_correction,
+        TNLean.PEPS.Overlap.PairBound, TNLean.PEPS.Overlap.PairBound.of_correction,
+        TNLean.PEPS.Overlap.PairBound.of_factorization,
+        TNLean.PEPS.Overlap.regional_gap_of_angles,
+        TNLean.PEPS.Overlap.StripCover.HasBounds,
+        TNLean.PEPS.Overlap.StripCover.HasBounds.of_corrections,
         TNLean.PEPS.Overlap.StripCover.HasFactorizations,
+        TNLean.PEPS.Overlap.StripCover.HasFactorizations.bounds,
         TNLean.PEPS.Overlap.StripCover.intersection,
         TNLean.PEPS.Overlap.StripCover.comparison,
         TNLean.PEPS.Overlap.localSum, TNLean.PEPS.Overlap.StripCover.extend}
     \leanok
-    \uses{def:peps_one_boundary,def:peps_region_parent_hamiltonian}
+    \uses{def:peps_one_boundary,def:peps_region_parent_hamiltonian,
+        thm:peps_optimal_angle,thm:peps_kernel_test}
     Split a region $D$ into layers $D_0,\ldots,D_{n+1}$ with no internal edge
     skipping a layer. Set $S_i=D_i\cup D_{i+1}$ and write $Q_T=I-P_T$ for
-    the placed canonical penalty of a region $T$. Suppose the middle tensor
-    of each triple $D_i,D_{i+1},D_{i+2}$ satisfies Definition~\ref{def:peps_one_boundary}
-    with error at most $\varepsilon<1/2$. Then
+    the placed canonical penalty of a region $T$. At each pair
+    $S_i,S_{i+1}$ assume the linear splitting test of
+    Theorem~\ref{thm:peps_kernel_test} for the middle and right layers,
+    and a Friedrichs cosine at most $0\le\varepsilon<1/2$ for
+    the actual pair of ground spaces. One may supply both conditions by
+    Theorem~\ref{thm:peps_optimal_angle}, or by
+    Definition~\ref{def:peps_one_boundary} on the middle layer alone.
+    Then
     \[
         \bigcap_i\ker Q_{S_i}=\ker Q_D,\qquad
         \sum_i Q_{S_i}\ \ge\ (1-2\varepsilon)Q_D .
@@ -716,13 +732,15 @@ images see \cite[Proposition~2.3]{Davidson2006Nest}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:peps_one_boundary,cor:peps_one_boundary_gap}
+    \uses{thm:peps_one_boundary,cor:peps_one_boundary_gap,
+        cor:peps_kernel_region,thm:peps_optimal_angle}
     Enlarge $D_i$ to $\bigcup_{j\le i}D_j$. The bonds of the common layer into
     the left block are unchanged, and no bond connects the outer blocks.
-    Thus Theorem~\ref{thm:peps_one_boundary} applies with the same middle
-    tensor and the same splitting of its legs. Inductively gluing strips gives
-    the kernel identity. Each strip meets at most two others. Apply
-    Corollary~\ref{cor:peps_one_boundary_gap} and use the kernel identity to
+    The linear splitting test is unchanged. Apply
+    Corollary~\ref{cor:peps_kernel_region} inductively to get the kernel
+    identity. Each strip meets at most two others. Apply the angle
+    argument of Corollary~\ref{cor:peps_one_boundary_gap} to the original
+    pairs and use the kernel identity to
     express the spectral estimate as an operator inequality. Every nonempty
     support belongs to at most two strips since any of its vertices does.
     Hence $2H_D\ge\sum_i H_{S_i}$, giving the final claim.

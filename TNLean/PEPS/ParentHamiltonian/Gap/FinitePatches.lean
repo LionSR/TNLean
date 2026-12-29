@@ -58,9 +58,31 @@ def grid (i : Fin (n + 1) × Fin (r + 1)) := a.tile b i.1 i.2
 The second involves only two columns and three rows. -/
 def HasBoxes (m : ℕ) (ε η : ℝ) : Prop :=
   (∀ x y t, x < n → y + t ≤ r → t < m →
-    (Triplet.ofPair (a.rect b x y 0 t) (a.rect b (x + 1) y 0 t)).HasFactorization A ε) ∧
+    PairBound A (a.rect b x y 0 t) (a.rect b (x + 1) y 0 t) ε) ∧
   (∀ x y, x ≤ n → y < r →
-    (Triplet.ofPair (a.tile b x y) (a.tile b x (y + 1))).HasFactorization A η)
+    PairBound A (a.tile b x y) (a.tile b x (y + 1)) η)
+
+/-- All bounded-window hypotheses from tests on the middle and right tensors. -/
+theorem HasBoxes.of_corrections {m : ℕ} {ε η : ℝ}
+    (hε : 0 ≤ ε) (hε1 : ε < 1) (hη : 0 ≤ η) (hη1 : η < 1)
+    (hc : ∀ x y t, x < n → y + t ≤ r → t < m →
+      (Triplet.ofPair (a.rect b x y 0 t) (a.rect b (x + 1) y 0 t)).HasCorrection A ε)
+    (hr : ∀ x y, x ≤ n → y < r →
+      (Triplet.ofPair (a.tile b x y) (a.tile b x (y + 1))).HasCorrection A η) :
+    a.HasBoxes A b m ε η :=
+  ⟨fun x y t hi hj ht ↦ PairBound.of_correction A _ _ hε hε1 (hc x y t hi hj ht),
+    fun x y hi hj ↦ PairBound.of_correction A _ _ hη hη1 (hr x y hi hj)⟩
+
+/-- All bounded-window hypotheses from tests of the middle tensors alone. -/
+theorem HasBoxes.of_factorizations {m : ℕ} {ε η : ℝ}
+    (hε : 0 ≤ ε) (hε1 : ε < 1) (hη : 0 ≤ η) (hη1 : η < 1)
+    (hc : ∀ x y t, x < n → y + t ≤ r → t < m →
+      (Triplet.ofPair (a.rect b x y 0 t) (a.rect b (x + 1) y 0 t)).HasFactorization A ε)
+    (hr : ∀ x y, x ≤ n → y < r →
+      (Triplet.ofPair (a.tile b x y) (a.tile b x (y + 1))).HasFactorization A η) :
+    a.HasBoxes A b m ε η :=
+  ⟨fun x y t hi hj ht ↦ PairBound.of_factorization A _ _ hε hε1 (hc x y t hi hj ht),
+    fun x y hi hj ↦ PairBound.of_factorization A _ _ hη hη1 (hr x y hi hj)⟩
 
 private def columns (x y s t : ℕ) : StripCover Γ (a.rect b x y s t) s where
   index v := a.index v - x
@@ -109,12 +131,12 @@ theorem rect_gap {ε η : ℝ}
         μ = 0 ∨ (((1 - 2 * η) * (1 - 2 * ε) : ℝ) : ℂ) ≤ μ := by
   let c := a.columns b x y s t
   let f := a.rows b x y s t
-  have hc : c.HasFactorizations A ε := by
+  have hc : c.HasBounds A ε := by
     intro i hi
     dsimp [c]
     rw [columns_strip _ _ _ hi.le, columns_strip _ _ _ hi]
     exact hf.1 _ _ _ (by omega) hy ht
-  have hr (i) : (f i).HasFactorizations A η := by
+  have hr (i) : (f i).HasBounds A η := by
     intro j hj
     dsimp [f]
     rw [rows_strip _ _ _ _ hj.le, rows_strip _ _ _ _ hj]
@@ -384,8 +406,8 @@ theorem gridGround_ne_bot (hA : stateCoeff A ≠ 0) : a.gridGround A b ≠ ⊥ :
 /-- If all full internal columns pass the linear test, the bounded
 row tests give the entire open space of the union. -/
 theorem gridGround_eq_of_splits (hc : a.HasSplittings A)
-    (hη : 0 ≤ η) (hη1 : η < 1) (hf : ∀ x y, x ≤ n → y < r →
-      (Triplet.ofPair (a.tile b x y) (a.tile b x (y + 1))).HasFactorization A η) :
+    (hf : ∀ x y, x ≤ n → y < r →
+      (Triplet.ofPair (a.tile b x y) (a.tile b x (y + 1))).Splits A) :
     a.gridGround A b = ground A D := by
   have he (i : Fin (n + 1)) (j : ℕ) :
       (b.restrict (a.strip_subset i)).strip j = a.tile b i j := by
@@ -394,11 +416,11 @@ theorem gridGround_eq_of_splits (hc : a.HasSplittings A)
     grind
   rw [gridGround, iInf_prod, ← a.intersection_of_splits A hc]
   refine iInf_congr fun i ↦ ?_
-  have h : (b.restrict (a.strip_subset i)).HasFactorizations A η := by
+  have h : (b.restrict (a.strip_subset i)).HasSplittings A := by
     intro j hj
     rw [he, he]
     exact hf _ _ (Nat.le_of_lt_succ i.isLt) hj
-  simpa only [he, grid] using! (b.restrict (a.strip_subset i)).intersection A hη hη1 h
+  simpa only [he, grid] using! (b.restrict (a.strip_subset i)).intersection_of_splits A h
 
 /-- Injectivity on the one-by-two middle blocks of the shortest column
 tests. There is no such condition on the first and last columns. -/
@@ -433,9 +455,10 @@ omit [NeZero m] in
 /-- **The open ground space from bounded tests.** No arbitrarily tall
 overlap needs a singular-value estimate, even implicitly in the gap bound. -/
 theorem gridGround_eq_of_injectiveSeams (hpos : ∀ e, 0 < A.bondDim e)
-    (hinj : a.InjectiveSeams A b) (hη : 0 ≤ η) (hη1 : η < 1)
+    (hinj : a.InjectiveSeams A b)
     (hf : a.HasBoxes A b m ε η) : a.gridGround A b = ground A D :=
-  a.gridGround_eq_of_splits A b (a.splits_of_injectiveSeams A b hpos hinj) hη hη1 hf.2
+  a.gridGround_eq_of_splits A b (a.splits_of_injectiveSeams A b hpos hinj)
+    (fun i j hi hj ↦ (hf.2 i j hi hj).splits)
 
 variable (a : StripCover Γ univ n) (b : StripCover Γ univ r)
 
@@ -452,7 +475,7 @@ theorem finite_unique_gap (hA : stateCoeff A ≠ 0) (hinj : a.InjectiveSeams A b
   apply isGapped_of_penalty_le A hA _ (finiteBound_pos hm h)
   · have hle := a.finite_comparison A b hm hε hε2 hη hη2 hf
     have he := a.gridGround_eq_of_injectiveSeams A b (bondDim_pos_of_stateCoeff_ne_zero A hA)
-      hinj hη (by linarith) hf
+      hinj hf
     have hq : (ground A univ)ᗮ.starProjection.toLinearMap = penalty A univ :=
       LinearMap.ext (ground_orthogonal_projection A _)
     rw [he, hq] at hle

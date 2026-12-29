@@ -18,10 +18,11 @@ import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
 
 Group the vertices of a region into consecutive layers. Assume every edge
 inside it stays within a layer or joins neighbors. Place one canonical parent
-projection on each pair of consecutive layers. A relative factorization on
-each internal layer controls both the pairwise angles and exact gluing to
-the entire region. The factorization uses only the bonds into the two adjacent
-layers, so it works unchanged when attaching the entire preceding prefix.
+projection on each pair of consecutive layers. A physical angle bound
+is needed only for neighboring strips. A linear projection test on the
+middle and right layers handles exact gluing to all earlier strips.
+A relative factorization on each middle layer suffices for both tests,
+as does a uniform correction for the right layer.
 -/
 
 @[expose] public section
@@ -48,8 +49,8 @@ theorem regional_comparison {ι : Type*} [Fintype ι] (D : ι → Finset V) (U :
     {ε : ℝ} {m : ℕ} (hε : 0 ≤ ε) (hm : 0 < m) (hmε : (m : ℝ) * ε < 1)
     (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j ↦ ¬ Disjoint (D i) (D j))).card ≤ m)
     (hf : ∀ i j, j ∈ Finset.univ.erase i → ¬ Disjoint (D i) (D j) →
-      (Triplet.ofPair (D i) (D j)).HasFactorization A ε ∨
-        (Triplet.ofPair (D j) (D i)).HasFactorization A ε)
+      (ground A (D i)).IsFriedrichsBound (ground A (D j)) ε ∨
+        (ground A (D j)).IsFriedrichsBound (ground A (D i)) ε)
     (hk : (⨅ i, ground A (D i)) = ground A U) :
     ((1 - (m : ℝ) * ε : ℝ) : ℂ) • penalty A U ≤ ∑ i, penalty A (D i) := by
   classical
@@ -58,7 +59,7 @@ theorem regional_comparison {ι : Type*} [Fintype ι] (D : ι → Finset V) (U :
   have hp : (∑ i, P i).IsPositive := LinearMap.isPositive_sum _ fun i _ ↦ hP i
   have hgap : ∀ μ : ℂ, Module.End.HasEigenvalue (∑ i, P i) μ →
       μ = 0 ∨ ((1 - (m : ℝ) * ε : ℝ) : ℂ) ≤ μ := by
-    have hg := regional_gap A D hε hm hmε hCard hf
+    have hg := regional_gap_of_angles A D hε hm hmε hCard hf
     simpa only [Interaction.hamiltonian_ofPlace, map_sum] using! hg
   have he := hp.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hgap
   have hk' : LinearMap.ker (∑ i, P i) = ground A U :=
@@ -140,6 +141,21 @@ def restrict {F : Finset V} (h : F ⊆ D) : StripCover Γ F n where
 /-- Test only the middle layer of each triple of consecutive layers. -/
 def HasFactorizations (ε : ℝ) : Prop :=
   ∀ k, k < n → (Triplet.ofPair (c.strip k) (c.strip (k + 1))).HasFactorization A ε
+
+/-- A linear gluing test and a physical angle test on each consecutive triple. -/
+def HasBounds (ε : ℝ) : Prop :=
+  ∀ k, k < n → PairBound A (c.strip k) (c.strip (k + 1)) ε
+
+/-- The correction inequality on the middle and right layers supplies both tests. -/
+theorem HasBounds.of_corrections {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (h : ∀ k, k < n → (Triplet.ofPair (c.strip k) (c.strip (k + 1))).HasCorrection A ε) :
+    c.HasBounds A ε :=
+  fun k hk ↦ PairBound.of_correction A _ _ hε hε1 (h k hk)
+
+/-- A middle-only relative product estimate also supplies both tests. -/
+theorem HasFactorizations.bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (h : c.HasFactorizations A ε) : c.HasBounds A ε :=
+  fun k hk ↦ PairBound.of_factorization A _ _ hε hε1 (h k hk)
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private lemma prefix_separates (k : ℕ) :
@@ -239,16 +255,16 @@ private lemma count (i : Fin (n + 1)) (s : Finset (Fin (n + 1)))
 
 /-- The canonical strip Hamiltonian dominates `1 - 2ε` times the full
 regional penalty. The bound is independent of the number of layers. -/
-theorem comparison {ε : ℝ} (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε) :
+theorem comparison {ε : ℝ} (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε) :
     ((1 - 2 * ε : ℝ) : ℂ) • penalty A D ≤ ∑ i : Fin (n + 1), penalty A (c.strip i) := by
   have hp (i j : Fin (n + 1)) (h : i.val + 1 = j.val) :
-      (Triplet.ofPair (c.strip i) (c.strip j)).HasFactorization A ε := by
+      (ground A (c.strip i)).IsFriedrichsBound (ground A (c.strip j)) ε := by
     rw [← h]
-    exact hf i (by omega)
+    exact (hf i (by omega)).angle
   have h := regional_comparison A (fun i : Fin (n + 1) ↦ c.strip i) D hε (by decide : 0 < 2)
     (by simpa using hε2) (fun i ↦ c.count i _ fun _ hj ↦ by simpa using hj)
     (fun i j hj ho ↦ (c.adjacent i j (by simpa using hj) ho).imp (hp i j) (hp j i))
-    (c.intersection A hε (by linarith) hf)
+    (c.intersection_of_splits A fun i hi ↦ (hf i hi).splits)
   simpa using h
 
 
@@ -317,7 +333,7 @@ private lemma sum_strips_le (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPo
 /-- A lower bound for the energy in each strip gives a lower bound on
 the whole region. Each nonempty interaction occurs in at most two strips. -/
 theorem extend (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositive)
-    {ε γ : ℝ} (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
+    {ε γ : ℝ} (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
     (hγ : 0 ≤ γ) (hlocal : ∀ k : Fin (n + 1),
       (γ : ℂ) • penalty A (c.strip k) ≤ localSum S P (c.strip k)) :
     ((γ * (1 - 2 * ε) / 2 : ℝ) : ℂ) • penalty A D ≤ localSum S P D := by
@@ -414,8 +430,8 @@ def patch (t : Fin (n + 1) × Fin (m + 1)) : Finset V := (b t.1).strip t.2
 /-- The canonical patch parent dominates the penalty of the whole open
 region. The estimate has no dependence on the rank of its boundary map. -/
 theorem patch_comparison {ε η : ℝ}
-    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
-    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η) :
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasBounds A η) :
     (((1 - 2 * η) * (1 - 2 * ε) : ℝ) : ℂ) • penalty A D ≤
       ∑ t, penalty A (c.patch b t) := by
   have h := scale_le (sub_pos.mpr hη2).le (c.comparison A hε hε2 hf)
@@ -427,8 +443,8 @@ theorem patch_comparison {ε η : ℝ}
 /-- **Open patch gap with free boundary conditions.** The exact ground
 space can be degenerate. No injectivity of the full region is assumed. -/
 theorem open_patch_gap (hne : ground A D ≠ ⊥) {ε η : ℝ}
-    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
-    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η) :
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasBounds A η) :
     let R := c.patch b
     let H := (Interaction.ofPlace (X := fun _ ↦ Fin d) R
       (fun t ↦ canonicalRegionParentInteraction A (R t))).hamiltonian
@@ -466,8 +482,8 @@ theorem patch_transfer (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositiv
 only its restrictions to the bounded patches. -/
 theorem bulk_comparison (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositive)
     {ε η γ : ℝ}
-    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
-    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η)
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasBounds A η)
     (hγ : 0 < γ) (hpatch : ∀ i, ∀ j : Fin (m + 1),
       (γ : ℂ) • penalty A ((b i).strip j) ≤ localSum S P ((b i).strip j)) :
     ((γ * (1 - 2 * η) * (1 - 2 * ε) / 4 : ℝ) : ℂ) • penalty A D ≤ localSum S P D := by
@@ -482,8 +498,8 @@ open space of its support. Only terms contained in `D` are included. -/
 theorem open_bulk_gap (H : Interaction (fun _ : V ↦ Fin d) S) (hs : ∀ i, (S i).Nonempty)
     (hp : ∀ i, (H.term i).PosSemidef) (hne : ground A D ≠ ⊥)
     (hk : ∀ i, ground A (S i) ≤ groundSpace (H.term i) 0) {ε η γ : ℝ}
-    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
-    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η)
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasBounds A η)
     (hγ : 0 < γ) (hpatch : ∀ i, ∀ j : Fin (m + 1),
       (γ : ℂ) • penalty A ((b i).strip j) ≤
         localSum S (fun a ↦ toEuclideanLin (H.term a)) ((b i).strip j)) :
@@ -508,8 +524,8 @@ variable (c : StripCover Γ Finset.univ n)
 by patches in any other direction. The full parent uses only the patch terms.
 Neither the number of strips nor the number of patches enters the bound. -/
 theorem patch_gap (hA : stateCoeff A ≠ 0) {ε η : ℝ}
-    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
-    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η) :
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasBounds A η) :
     let D := c.patch b
     let H := (Interaction.ofPlace (X := fun _ ↦ Fin d) D
       (fun i ↦ canonicalRegionParentInteraction A (D i))).hamiltonian
@@ -530,8 +546,8 @@ The original terms can have arbitrary nonempty supports and weights. -/
 theorem bulk_gap (H : Interaction (fun _ : V ↦ Fin d) S) (hs : ∀ i, (S i).Nonempty)
     (hp : ∀ i, (H.term i).PosSemidef) (hA : stateCoeff A ≠ 0)
     (hψ : stateCoeff A ∈ H.hamiltonian.mulVecLin.ker) {ε η γ : ℝ}
-    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
-    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η)
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasBounds A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasBounds A η)
     (hγ : 0 < γ) (hpatch : ∀ i, ∀ j : Fin (m + 1),
       (γ : ℂ) • penalty A ((b i).strip j) ≤
         localSum S (fun a ↦ toEuclideanLin (H.term a)) ((b i).strip j)) :
@@ -626,7 +642,9 @@ theorem gap (Ψ : Tensor (squareLatticeGraph a b) d) (hΨ : stateCoeff Ψ ≠ 0)
       (fun i ↦ canonicalRegionParentInteraction Ψ (D i))).hamiltonian
     H.mulVecLin.ker = Submodule.span ℂ {stateCoeff Ψ} ∧ IsGapped H 0 ((1 - 2 * ε) ^ 2) := by
   simpa only [pow_two] using!
-    (vertical a b w hw).patch_gap Ψ (horizontal a b w hw) hΨ hε hε2 hv hε hε2 hh
+    (vertical a b w hw).patch_gap Ψ (horizontal a b w hw) hΨ hε hε2
+      (hv.bounds Ψ _ hε (by linarith)) hε hε2
+      (fun i ↦ (hh i).bounds Ψ _ hε (by linarith))
 
 end Square
 

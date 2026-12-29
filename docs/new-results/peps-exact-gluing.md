@@ -369,12 +369,14 @@ proves `Glues.of_splitsRows`, `glues_testLeft_iff`,
 `glues_all_iff_testLeft`, `Glues.of_injective` and
 `HasFactorization.splitsRows`.
 [RegionOverlap.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/RegionOverlap.lean)
-proves `Triplet.intersection_of_splits` and `Triplet.intersection_of_injective`.
+proves `Triplet.intersection_of_splits`, `Triplet.intersection_of_injective`,
+`Triplet.martingale_of_correction` and `PairBound.of_correction`.
 [StripGap.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/StripGap.lean)
 proves `StripCover.intersection_of_splits` and
 `StripCover.intersection_of_injective`.
 [FinitePatches.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/FinitePatches.lean)
-proves `StripCover.gridGround_eq_of_splits`,
+proves `StripCover.HasBoxes.of_corrections`,
+`StripCover.gridGround_eq_of_splits`,
 `StripCover.gridGround_eq_of_injectiveSeams` and
 `StripCover.finite_unique_gap`.
 
