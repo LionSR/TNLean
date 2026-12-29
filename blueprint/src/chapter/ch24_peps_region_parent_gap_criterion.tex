@@ -595,6 +595,81 @@ the formal projection proof.
     Lemma~\ref{lem:peps_robust_trace}.
 \end{proof}
 
+\begin{definition}[The algebra of the right pencil]%
+    \label{def:peps_robust_pencil}
+    \lean{TNLean.PEPS.Overlap.Robust.exposeLeg,TNLean.PEPS.Overlap.Robust.regroup,
+        TNLean.PEPS.Overlap.Robust.rawRight,TNLean.PEPS.Overlap.Robust.Stable,
+        TNLean.PEPS.Overlap.Robust.pencil,TNLean.PEPS.Overlap.Robust.afterLift,
+        TNLean.PEPS.Overlap.Robust.effective}
+    \leanok
+    For a quotient $\pi:W=E\otimes R\to V$ put $N=\ker\pi$.
+    A right tensor with physical space $F$ spans $Z\subseteq R\otimes F$
+    over its external indices. Its effective space is
+    $Y=(\pi\otimes I_F)(E\otimes Z)$. Write $X_a=\pi(a\otimes I_R)$
+    for $a\in\operatorname{End}(E)$. The algebra
+    $C=\{c\in\operatorname{End}(V): c\pi=X_a\text{ for some }a\}$
+    acts on every such $Y$ by $c\otimes I_F$.
+\end{definition}
+
+\begin{lemma}[Realizing the graphs by tensors]%
+    \label{lem:peps_robust_realize}
+    \lean{TNLean.PEPS.Overlap.Robust.rawRight_stable,
+        TNLean.PEPS.Overlap.Robust.Stable.realize,
+        TNLean.PEPS.Overlap.Robust.mem_pencil,
+        TNLean.PEPS.Overlap.Robust.effective_invariant,
+        TNLean.PEPS.Overlap.Robust.pack,TNLean.PEPS.Overlap.Robust.pack_apply,
+        TNLean.PEPS.Overlap.Robust.graph_attachment}
+    \leanok
+    \uses{def:peps_robust_pencil,thm:peps_robust_graph}
+    Fix a section $\sigma$ of $\pi$. Take $r(a)=X_a\sigma$ and $g(a)=X_a|_N$.
+    Then $r(\ker g)=C$ and every $G_s$ is an effective right space for
+    $F=(V\oplus V\oplus N)^*$ with at most $(\dim R)(\dim F)$ external labels.
+\end{lemma}
+
+\begin{proof}\leanok
+    The first assertion follows by descent through $\pi$. Every subspace of
+    $W\otimes F$ invariant under all changes of $E$ has the form $E\otimes Z$,
+    by applying matrix units to individual rows. Take the invariant span
+    of the map $(s\sigma,\sigma,s^{-1}\iota_N):V\oplus V\oplus N\to W$.
+    Add in the second slot all $z:V\to W$ with
+    $\operatorname{tr}(X_a z)=0$ for every $a$. These give precisely
+    $C^\circ$ after applying $\pi$. Indeed, given $d\in C^\circ$,
+    $a\mapsto\operatorname{tr}(r(a)d)$ vanishes on $\ker g$, so is
+    $\operatorname{tr}(g(a)b)$ for some $b:V\to N$ by rectangular trace
+    duality. Take $z=\sigma d-\iota_N b$. This proves the realization.
+\end{proof}
+
+\begin{theorem}[Uniform complementability of effective spaces]%
+    \label{thm:peps_robust_complement}
+    \lean{TNLean.PEPS.Overlap.Robust.block,TNLean.PEPS.Overlap.Robust.Blocks,
+        TNLean.PEPS.Overlap.Robust.Blocks.complement,
+        TNLean.PEPS.Overlap.Robust.BoundedResidual,
+        TNLean.PEPS.Overlap.Robust.hasAverage_of_bounded,
+        TNLean.PEPS.Overlap.Robust.BoundedAverage,
+        TNLean.PEPS.Overlap.Robust.HasAverage.bounded,
+        TNLean.PEPS.Overlap.Robust.BoundedAverage.residual}
+    \leanok
+    \uses{def:peps_robust_average,def:peps_robust_pencil}
+    Suppose every effective $Y$ at the dimensions of
+    Lemma~\ref{lem:peps_robust_realize} has a projection with kernel $Y$,
+    entries in $B$ and uniformly bounded norm. Then $C,B$ admit an average.
+    Conversely, for any average, every $C$-invariant subspace of $V\otimes F$
+    has such a projection for every $F$. Its norm is at most
+    $\|[c_1\ \cdots\ c_n]\|\,\|[d_1\ \cdots\ d_n]^{\mathsf T}\|$,
+    with the transpose here only rearranging blocks.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_realize,thm:peps_robust_graph}
+    Apply Theorem~\ref{thm:peps_robust_graph} with $s_n=1/(n+1)$ and
+    complementary projections from the realization lemma. Uniform boundedness
+    implies the required weak limit in any fixed coordinates.
+    Conversely, for the orthogonal projection $P$ onto $Y^\perp$ take
+    $D=\sum_i(c_i\otimes I_F)P(d_i\otimes I_F)$. Invariance gives $DY=0$
+    and $(I-D)(V\otimes F)\subseteq Y$. Each block is in $B$. Factor $D$
+    through $n$ copies of $P$ to obtain the stated operator norm bound.
+\end{proof}
+
 \subsection{Classification for a separator with no exposed bonds}%
 \label{sec:peps_nest}
 
