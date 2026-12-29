@@ -389,6 +389,98 @@ the formal projection proof.
     apply the overlap estimate to the single left probe.
 \end{proof}
 
+\subsection{Classification for a separator with no exposed bonds}%
+\label{sec:peps_nest}
+
+\begin{theorem}[Universal exact gluing]%
+    \label{thm:peps_nest}
+    \lean{TNLean.PEPS.Overlap.productRows, TNLean.PEPS.Overlap.fibre,
+        TNLean.PEPS.Overlap.productSpan, TNLean.PEPS.Overlap.productSpan_le,
+        TNLean.PEPS.Overlap.IsNest, TNLean.PEPS.Overlap.HasRankOne,
+        TNLean.PEPS.Overlap.hasRankOne_of_hyperplanes, TNLean.PEPS.Overlap.HasRankOne.chain,
+        TNLean.PEPS.Overlap.HasRankOne.splitsRows, TNLean.PEPS.Overlap.HasRankOne.isNest,
+        TNLean.PEPS.Overlap.IsNest.hasRankOne, TNLean.PEPS.Overlap.isNest_iff_splitsRows,
+        TNLean.PEPS.Overlap.IsNest.amplify, TNLean.PEPS.Overlap.isNest_spectatorKernel,
+        TNLean.PEPS.Overlap.Glues.of_isNest, TNLean.PEPS.Overlap.unitRight,
+        TNLean.PEPS.Overlap.splitsRows_of_unitRight,
+        TNLean.PEPS.Overlap.isNest_iff_hyperplane_probes,
+        TNLean.PEPS.Overlap.glues_all_iff_isNest}
+    \leanok
+    \uses{thm:peps_kernel_test}
+    Suppose $\dim E=1$. Put $K=\ker M\subset L\otimes R$ and
+    $U_f=\{v\in R:f\otimes v\in K\}$. Then every pair of attachments
+    glues exactly if and only if $K$ is spanned by its product vectors
+    and the family $(U_f)_{f\in L}$ is totally ordered by inclusion.
+    It suffices to test right hyperplanes with a one-dimensional physical
+    spectator, paired with the single left probe of
+    Theorem~\ref{thm:peps_kernel_test}. For general $E$ the same nest
+    conditions on $L\otimes(E\otimes R)$ are sufficient.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_kernel_test}
+    Take the right hyperplane $\ker\phi$, with $\phi\ne0$. The linear test
+    gives a projection preserving $K$ on the right. Its complement is
+    $v\phi$ with $\phi(v)=1$. Call this the rank-one condition.
+
+    Incomparable fibres $U_f,U_g$ admit functionals $\phi,\psi$ such that
+    $\phi$ kills $U_g$ but not $U_f$, and $\psi$ kills $U_f$ but not $U_g$.
+    A rank-one map $v(\phi+\psi)$ forces $v\in U_f\cap U_g$ while
+    $(\phi+\psi)(v)=1$, a contradiction.
+
+    For any $Y\subseteq R$ start with $T=I$ and keep $T|_Y=I$.
+    If $\operatorname{ran}T$ exceeds $Y$, choose $\phi$ killing $Y$ with
+    $\psi=\phi T\ne0$. Use the rank-one condition for $\psi$ to replace
+    $T$ by $T(I-v\psi)$. The new image is contained in
+    $\operatorname{ran}T\cap\ker\phi$. Each step preserves $K$ and
+    subtracts a product vector in $K$ from the image of each $x\in K$.
+    Termination gives the desired projection. With $Y=0$ it proves
+    generation by products.
+
+    Conversely, take a smallest fibre on which $\phi$ is nonzero and
+    choose $v$ there with $\phi(v)=1$. The map $v\phi$ preserves every
+    fibre, hence $K$ by generation. Finally adjoining a right spectator
+    tensors each fibre with its full space and preserves generation.
+    Apply the projection construction and Theorem~\ref{thm:peps_kernel_test}.
+\end{proof}
+
+This nested class corresponds to finite-dimensional nest bimodules.
+For a recognition theorem in terms of reflexivity and nested operator
+images see \cite[Proposition~2.3]{Davidson2006Nest}.
+
+\begin{theorem}[Finite recognition by linear elimination]%
+    \label{thm:peps_nest_elimination}
+    \lean{TNLean.PEPS.Overlap.FullColumn, TNLean.PEPS.Overlap.cut,
+        TNLean.PEPS.Overlap.rightSupport, TNLean.PEPS.Overlap.IsNest.exists_fullColumn,
+        TNLean.PEPS.Overlap.FullColumn.isNest_cut_iff,
+        TNLean.PEPS.Overlap.FullColumn.rank_cut_lt, TNLean.PEPS.Overlap.passes,
+        TNLean.PEPS.Overlap.passes_iff_isNest, TNLean.PEPS.Overlap.Triplet.splits_of_passes,
+        TNLean.PEPS.Overlap.Triplet.intersection_of_passes}
+    \leanok
+    \uses{thm:peps_nest}
+    For $K\subset L\otimes W$ solve the linear equations
+    $(I_L\otimes v\phi)K\subseteq K$ in $v$, simultaneously for all
+    $\phi\in W^*$. Accept $K=0$. If $K\ne0$ and there is no nonzero
+    solution reject. Otherwise take any nonzero solution $v$ and any
+    $\psi$ with $\psi(v)=1$ and replace $K$ by
+    $K'=K\cap(L\otimes\ker\psi)$. This recognizes the nested class
+    in at most $\dim W$ reductions.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_nest, cor:peps_kernel_region}
+    For a nonzero nest take a vector in the smallest nonzero fibre.
+    Conversely any solution lies in every nonzero fibre. The projection
+    $I-v\psi$ sends $K$ onto $K'$ and sends products to products.
+    Each $x\in K$ differs from its projection by a product in $K$.
+    For every nonzero left factor, its fibre is intersected with
+    $\ker\psi$. Each previously nonzero fibre can be recovered by
+    adding the line of $v$. Hence generation and the chain property
+    are preserved in both directions. The right support, the span
+    of all rows of elements of $K$, contains $v$ when $K\ne0$.
+    Its dimension therefore drops strictly at each step.
+\end{proof}
+
 \subsection{Interactions on a single virtual boundary}%
 \label{sec:peps_one_boundary_locality}
 
