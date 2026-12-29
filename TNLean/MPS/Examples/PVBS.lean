@@ -93,6 +93,10 @@ public import TNLean.MPS.Examples.PVBS.PVBSThermalScaling
 public import TNLean.MPS.Examples.PVBS.WState
 public import TNLean.MPS.Examples.PVBS.WState.Asymptotics
 public import TNLean.MPS.Examples.PVBS.WState.Construction
+public import TNLean.MPS.Examples.PVBS.WState.ContactRecurrence
+public import TNLean.MPS.Examples.PVBS.WState.ContactTest
+public import TNLean.MPS.Examples.PVBS.WState.CubicConstants
+public import TNLean.MPS.Examples.PVBS.WState.CubicMinimum
 public import TNLean.MPS.Examples.PVBS.WState.GeneralPairTrial
 public import TNLean.MPS.Examples.PVBS.WState.LongBounds
 public import TNLean.MPS.Examples.PVBS.WState.LongWindows

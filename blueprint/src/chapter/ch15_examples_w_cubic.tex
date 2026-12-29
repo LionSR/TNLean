@@ -1,0 +1,99 @@
+\subsection{The sharp lower coefficient for the W gap}
+\label{sec:w_cubic}
+
+The previous lower bounds allow the worst normalized gap to be
+identified by a finite computation. The nearest competitors differ
+by less than $4\cdot10^{-7}$, so we give a test involving only
+integers. These are project results.
+
+\begin{lemma}[Exact test for the contact energy]
+    \label{lem:w_contact_test}
+    \lean{MPSTensor.WState.contactRatio, MPSTensor.WState.contactRatio_end,
+        MPSTensor.WState.contactRatio_pos, MPSTensor.WState.contactRatio_succ,
+        MPSTensor.WState.contactRatio_zero, MPSTensor.WState.contactWave,
+        MPSTensor.WState.contactWave_pos, MPSTensor.WState.contactTransfer,
+        MPSTensor.WState.contactTransfer_lower, MPSTensor.WState.contactTransfer_upper,
+        MPSTensor.WState.le_optimalGap_iff_transfer, MPSTensor.WState.lt_optimalGap_iff_transfer}
+    \leanok
+    \uses{thm:w_optimum}
+    Let $N\ge3$. To compare $\Delta_N$ with $2a/b$ for integers
+    $a\ge0$, $b>0$, initialize
+    $(p,q)=(b,(2b-3a)_+)$ and iterate $N-3$ times
+    \begin{align*}
+        (p,q)\ \longmapsto\ \left(bq,(2bq-4aq-bp)_+\right)
+    \end{align*}
+    where $x_+=\max(x,0)$. Then
+    \begin{align*}
+      2a<b\Delta_N&\iff bp+3aq<2bq,\\
+      2a\le b\Delta_N&\iff q>0\text{ and } bp+3aq\le2bq.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Write $v_i=\cos((N/2-i-1)\theta_N)$ for $0\le i\le N-2$,
+    and put $u_i=v_{i+1}/v_i$ for $0\le i\le N-3$.
+    These values are positive. By the contact equation, the
+    cosine recurrence and reflection,
+    \begin{align*}
+      u_0&=2-3\Delta_N/2,&
+      u_{i+1}&=2-2\Delta_N-1/u_i,&
+      u_{N-3}u_0&=1.
+    \end{align*}
+    If $2a\le b\Delta_N$, after $i$ steps $p>0$ and
+    $q\ge p u_i$. Indeed the next numerator before taking the
+    positive part exceeds $bq u_{i+1}$ by
+    $2(b\Delta_N-2a)q+b(q/u_i-p)$. For $2a\ge b\Delta_N$
+    reverse the ratio inequality, which is preserved by truncation.
+    At the last step use $u_{N-3}u_0=1$ and
+    \begin{align*}
+      2bq-bp-3aq=b(qu_0-p)+\tfrac32(b\Delta_N-2a)q.
+    \end{align*}
+    This gives both tests, including when the numerator vanishes.
+\end{proof}
+
+\begin{theorem}[Worst normalized gap]
+    \label{thm:w_cubic_minimum}
+    \lean{MPSTensor.WState.cubicMinimum, MPSTensor.WState.cubicMinimum_bounds,
+        MPSTensor.WState.cubicMinimum_le_optimalGap, MPSTensor.WState.optimalGap_separation,
+        MPSTensor.WState.maximumGap_cubic_lower, MPSTensor.WState.maximumGap_cubic_strict}
+    \leanok
+    \uses{def:dicke_maximum,thm:w_optimum}
+    Let $c_*=18^2\Delta_{18}/8$. Then
+    \begin{align*}
+       0.61631204448<c_*<0.61631204449,\qquad
+       c_* \frac{L^3}{N^2}\le G_W(N,L)\quad(2\le L\le N).
+    \end{align*}
+    Equality holds precisely at $(N,L)=(18,2)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_contact_test,thm:w_blocking,thm:w_uniform}
+    At $L\ge3$ the normalized value is at least
+    $(7/10)(1-1/L^2)\ge28/45$. At $L=2$ it equals
+    $N^2\Delta_N/8$. Lemma~\ref{lem:w_contact_test} gives
+    the stated enclosure at eighteen sites and the strict bound
+    $N^2\Delta_N/8>0.6163121$ at $3\le N<32$, $N\ne18$.
+    The two-site value is one. For larger $N$ use
+    \begin{align*}
+      \frac{N^2\Delta_N}{8}
+        >\frac{N^2}{8}(1-\cos(\pi/N))
+        \ge\frac{\pi^2}{16}-\frac{\pi^4}{192N^2}>0.6163121.
+    \end{align*}
+\end{proof}
+
+\begin{theorem}[Cubic dependence on interaction length]
+    \label{thm:w_cubic}
+    \lean{MPSTensor.WState.maximumGap_cubic, MPSTensor.WState.tendsto_maximumGap_zero_iff}
+    \leanok
+    \uses{def:dicke_maximum,thm:w_cubic_minimum}
+    Uniformly for $2\le L\le N$,
+    \begin{align*}
+       c_*\frac{L^3}{N^2} &\le G_W(N,L)
+       \le \frac{(1+\sqrt3)\pi^2}{6}\frac{L^3}{N^2}.
+    \end{align*}
+    Along any family in this range, $G_W(N,L)\to0$ if and only
+    if $L^3/N^2\to0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dicke_admissible}
+    Combine Theorem~\ref{thm:w_cubic_minimum} and
+    Lemma~\ref{lem:dicke_admissible}, then squeeze in both directions.
+\end{proof}

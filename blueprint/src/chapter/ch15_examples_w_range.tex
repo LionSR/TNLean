@@ -113,37 +113,7 @@
     At range two use Theorem~\ref{thm:w_optimum}.
 \end{proof}
 
-\begin{theorem}[Cubic dependence on interaction length]
-    \label{thm:w_cubic}
-    \lean{MPSTensor.WState.exists_balanced_size, MPSTensor.WState.maximumGap_cubic,
-        MPSTensor.WState.maximumGap_cubic_lower,
-        MPSTensor.WState.nine_halves_lt_optimalGap_mul_sq,
-        MPSTensor.WState.tendsto_maximumGap_zero_iff}
-    \leanok
-    \uses{def:dicke_maximum}
-    Uniformly for $2\le L\le N$,
-    \begin{align*}
-       \frac{L^3}{48 N^2} &< G_W(N,L)
-       \le \frac{(1+\sqrt3)\pi^2}{6}\frac{L^3}{N^2}.
-    \end{align*}
-    Along any family in this range, $G_W(N,L)\to0$ if and only
-    if $L^3/N^2\to0$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:w_blocking,thm:w_optimum,lem:dicke_admissible}
-    One has $n^2\Delta_n>9/2$ for $n\ge2$. For $n=2$ evaluate
-    directly. For $n\ge3$ use $\Delta_n>2\sin^2(\pi/(2n))$
-    and the chord of the sine between $0$ and $\pi/6$.
-    When $L\le6$ take $n=N$. For $L\ge7$ set
-    $n=\lceil 2N/(L-2)\rceil$. Then $2\le n$ and
-    $5(n-1)<2N$ gives $2n\le N$ for $N\ge7$. In both cases
-    the dimensions fit at logical range two and $Ln\le6N$.
-    Hence Theorem~\ref{thm:w_blocking} gives
-    $N^2G_W(N,L)>(9/2)(N/n)^3\ge L^3/48$.
-    The upper bound follows from Lemma~\ref{lem:dicke_admissible}.
-    Apply the squeeze theorem in both directions.
-\end{proof}
-
 \input{chapter/ch15_examples_w_stiffness}
 \input{chapter/ch15_examples_w_omissions}
 \input{chapter/ch15_examples_w_uniform}
+\input{chapter/ch15_examples_w_cubic}

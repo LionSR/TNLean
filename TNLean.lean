@@ -1061,7 +1061,11 @@ public import TNLean.MPS.Examples.PVBS.WState
 public import TNLean.MPS.Examples.PVBS.WState.Asymptotics
 public import TNLean.MPS.Examples.PVBS.WState.Comparison
 public import TNLean.MPS.Examples.PVBS.WState.Construction
+public import TNLean.MPS.Examples.PVBS.WState.ContactRecurrence
+public import TNLean.MPS.Examples.PVBS.WState.ContactTest
 public import TNLean.MPS.Examples.PVBS.WState.Costs
+public import TNLean.MPS.Examples.PVBS.WState.CubicConstants
+public import TNLean.MPS.Examples.PVBS.WState.CubicMinimum
 public import TNLean.MPS.Examples.PVBS.WState.Dispersion
 public import TNLean.MPS.Examples.PVBS.WState.ExteriorGram
 public import TNLean.MPS.Examples.PVBS.WState.Fourier
