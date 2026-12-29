@@ -3697,6 +3697,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProjector
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryAveraging
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryContraction
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryExpansion
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFactorization

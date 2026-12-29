@@ -510,6 +510,91 @@ the formal projection proof.
     inequality for some sufficiently small $r>0$.
 \end{proof}
 
+\subsection{A finite averaging problem for varying exteriors}%
+\label{sec:peps_robust}
+
+\begin{definition}[An elementary averaging map]%
+    \label{def:peps_robust_average}
+    \lean{TNLean.PEPS.Overlap.Robust.HasAverage,
+        TNLean.PEPS.Overlap.Robust.polar,TNLean.PEPS.Overlap.Robust.entry,
+        TNLean.PEPS.Overlap.Robust.HasEntries,TNLean.PEPS.Overlap.Robust.TraceLift}
+    \leanok
+    Let $V$ be a finite-dimensional complex vector space and $C,B$ unital
+    subalgebras of $A=\operatorname{End}(V)$. Seek $c_i,d_i\in C$ with
+    \[
+        \sum_i c_i d_i=I,\qquad Q(X)=\sum_i c_i X d_i\in B\quad(X\in A).
+    \]
+    This is a linear problem in the coefficients of a tensor in $C\otimes C$.
+    Write $C^\circ$ for the annihilator in the bilinear trace pairing.
+    A trace lift is a linear $T:A\to C$ killing $C^\circ$, inducing the
+    identity on $C/(C\cap C^\circ)$, whose column blocks
+    $v\mapsto T(v\phi)w$ belong to $B$ for all $\phi\in V^*$ and $w\in V$.
+\end{definition}
+
+\begin{lemma}[Normalization of the trace lift]%
+    \label{lem:peps_robust_trace}
+    \lean{TNLean.PEPS.Overlap.Robust.tracePair,
+        TNLean.PEPS.Overlap.Robust.tracePair_rankOne,
+        TNLean.PEPS.Overlap.Robust.tracePair_surjective,
+        TNLean.PEPS.Overlap.Robust.polar_polar,
+        TNLean.PEPS.Overlap.Robust.polar.mul_left,
+        TNLean.PEPS.Overlap.Robust.HasEntries.mul,
+        TNLean.PEPS.Overlap.Robust.TraceLift.square,
+        TNLean.PEPS.Overlap.Robust.TraceLift.expansion,
+        TNLean.PEPS.Overlap.Robust.TraceLift.hasAverage}
+    \leanok
+    \uses{def:peps_robust_average}
+    A trace lift implies the existence of an elementary averaging map.
+\end{lemma}
+
+\begin{proof}\leanok
+    Squaring the lift gives an idempotent lift. By trace duality write
+    $T(X)=\sum_i c_i\operatorname{tr}(d_i X)$ with both factors in $C$.
+    Its column blocks are $Q(w\phi)$, so $Q(A)\subseteq B$. We show that
+    $F=Q(I)\in C\cap B$ is invertible there.
+
+    Let $e\in C$ be idempotent and $L_e$ left multiplication. The map
+    $T L_e T$ is idempotent, since $C^\circ$ is a left $C$-module. Its
+    trace equals $\operatorname{tr}_A(L_e T)=\operatorname{tr}_V(eF)$.
+    If this vanishes then $T L_e T=0$, hence $T(e)=0$ and $e\in C^\circ$.
+    Thus $\operatorname{tr}_V e=0$ so $e=0$. In $\mathbb C[F]$ choose
+    $n$ and $y$ with $F^n=F^{n+1}y$, by finite dimensionality.
+    Then $e=1-(Fy)^n$ is idempotent and $eF$ nilpotent. Hence $e=0$
+    and $F$ is invertible. Replace $d_i$ by $d_i F^{-1}$.
+\end{proof}
+
+\begin{theorem}[A single family of graphs tests averaging]%
+    \label{thm:peps_robust_graph}
+    \lean{TNLean.PEPS.Overlap.Robust.ProbeSpace,
+        TNLean.PEPS.Overlap.Robust.InGraph,TNLean.PEPS.Overlap.Robust.cross,
+        TNLean.PEPS.Overlap.Robust.factor_dual,
+        TNLean.PEPS.Overlap.Robust.hasAverage_of_graph}
+    \leanok
+    \uses{def:peps_robust_average}
+    Let $r:U\to A$, $g:U\to K$ be linear with $r(\ker g)=C$.
+    For nonzero $s$ form
+    \[
+       G_s=\{(s r(u),r(u)+d,s^{-1}g(u)):u\in U,\ d\in C^\circ\}.
+    \]
+    Suppose projections $P_n$ onto $G_{s_n}$ have column blocks in
+    $B$ from the second matrix to the first, and
+    $s_n P_n\to0$ weakly. Then the averaging problem has a solution.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_trace}
+    Write $T_n=s_n^{-1}(P_n)_{12}$. It kills $C^\circ$.
+    For $d\in C^\circ$ the functional $u\mapsto\operatorname{tr}(d r(u))$
+    factors through $g$. Hence $\operatorname{tr}(d T_n X)\to0$ by
+    the third component of $s_nP_n(0,X,0)$. For $a\in C$ the projection
+    fixes $(s_n a,a,0)$, so $T_n a-a=-(P_n)_{11}a$.
+    This differs from $-s_n(P_n)_{21}a$ by an element of $C^\circ$.
+    Thus all the required trace equations hold in the limit.
+    The set of achievable moments is a finite-dimensional linear image
+    and hence closed, even if $T_n$ itself has no limit. Apply
+    Lemma~\ref{lem:peps_robust_trace}.
+\end{proof}
+
 \subsection{Classification for a separator with no exposed bonds}%
 \label{sec:peps_nest}
 
