@@ -5616,3 +5616,84 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
   and `MPTensor.tiRestricts_wire_iff_le` specializes this to single wire rings.
 - **Caveat:** this is exact translation-invariant restriction without blocking
   or scalar factors, matching the formalized wire-ring sector theorem.
+
+## Bridge contraction and exchange
+
+### `TNLean.Network.Bridge.IsBasic`
+
+- **Declaration:** `TNLean.Network.Bridge.IsBasic A`, for a slice family
+  `A : TNLean.Network.Bridge.Slices R r m n` over a commutative ring `R`.
+- **Defined in:** `TNLean/Network/Bridge/Pivot.lean`.
+- **Meaning:** every entry of `A` lies in $\{0, 1, -1\}$, and some slice `l : Fin r`
+  contains the `m × m` identity matrix as a column submatrix.
+- **Source:** auxiliary integral-pivot invariant for castling in the bridge
+  graph of arXiv:2212.09794v2 (blueprint `def:network_bridge`).
+- **Sanctioned bridge:** used in `TNLean.Network.Bridge.HasSplitInjection` so
+  that reflection (`TNLean.Network.Bridge.HasSplitInjection.reflect`) preserves
+  ternary integral entries and an identity minor without divisions.
+- **Caveat:** `IsBasic` is strictly stronger than full row rank over a field;
+  do not treat an arbitrary full-rank slice family as `IsBasic`.
+
+### `TNLean.Network.Bridge.IsInCone`
+
+- **Declaration:** `TNLean.Network.Bridge.IsInCone r p q`, for natural numbers
+  `r p q : ℕ`.
+- **Defined in:** `TNLean/Network/Bridge/Bridge.lean`.
+- **Meaning:** the quadratic inequality $p^2 + q^2 \le r p q$ holds; when
+  $0 < q \le p$ and $r \ge 2$, this is the integral form of the symmetric region
+  $p/q \le (r + \sqrt{r^2 - 4})/2$.
+- **Source:** arXiv:2212.09794v2, Conjectures 1.4, 3.14, and 3.15 (blueprint
+  `def:network_bridge`, `thm:bridge_rank`).
+- **Sanctioned bridge:** `TNLean.Network.Bridge.symmetric` constructs
+  `TNLean.Network.Bridge.HasSplitInjection` whenever both endpoint pairs satisfy
+  `IsInCone` and $p s \le t q$; `TNLean.Network.Bridge.isGreatest_ranks_minCut`
+  turns this into attainment of `TNLean.Network.Bridge.minCut` in
+  `TNLean.Network.Bridge.ranks` over every field.
+
+### `TNLean.Network.Bridge.HasSplitInjection`
+
+- **Declaration:** `TNLean.Network.Bridge.HasSplitInjection R r p q s t`, for a
+  commutative ring `R` and dimensions `r p q s t : ℕ`.
+- **Defined in:** `TNLean/Network/Bridge/Castling.lean`.
+- **Meaning:** there exist slice families `A : TNLean.Network.Bridge.Slices R r q p`
+  and `B : TNLean.Network.Bridge.Slices R r s t` and a matrix `D` over `R` such
+  that `TNLean.Network.Bridge.IsBasic A`, `TNLean.Network.Bridge.IsBasic B`, and
+  `D * TNLean.Network.Bridge.channel A B = 1`.
+- **Source:** integral induction invariant for the bridge-graph attainment of
+  arXiv:2212.09794v2, Conjectures 1.4 and 3.14 (blueprint `def:network_bridge`,
+  `lem:bridge_reflection`).
+- **Sanctioned bridge:** `TNLean.Network.Bridge.symmetric` establishes
+  `HasSplitInjection` across the symmetric cone by repeated castling
+  (`TNLean.Network.Bridge.HasSplitInjection.reflect`), and over any field
+  `TNLean.Network.Bridge.HasSplitInjection.attains` deduces
+  `p * s ∈ TNLean.Network.Bridge.ranks K r p q s t`.
+- **Caveat:** `HasSplitInjection` is strictly stronger than mere injectivity or
+  rank attainment of `TNLean.Network.Bridge.channel A B`: it bundles ternary
+  `TNLean.Network.Bridge.IsBasic` witnesses with identity minors and an explicit
+  left inverse `D` over `R` so castling works over arbitrary commutative rings
+  (and hence arbitrary characteristic).
+
+### `TNLean.Network.Bridge.Exchange.IsWrap`, `IsOffset`, and `IsAdjacent`
+
+- **Declarations:** `TNLean.Network.Bridge.Exchange.IsWrap i o`,
+  `TNLean.Network.Bridge.Exchange.IsOffset i o`, and
+  `TNLean.Network.Bridge.Exchange.IsAdjacent i o`, for input index `i` of size
+  `(q + a) × s` and output index `o` of size `q × (s + b)`.
+- **Defined in:** `TNLean/Network/Bridge/Diagonals.lean`.
+- **Meaning:** `IsWrap` reduces the first coordinate modulo `q` and transfers
+  the quotient into the second register ($o_1 = i_1 \bmod q$,
+  $o_2 = i_2 + s \lfloor i_1 / q \rfloor$); `IsOffset` shifts both coordinates
+  by $(a, b)$ while excluding the first $\gcd(a, q)$ residue outputs
+  ($o_1 + a = i_1$, $\gcd(a, q) \le o_1$, $o_2 = i_2 + b$); and `IsAdjacent` is
+  their disjoint union (`IsWrap i o ∨ IsOffset i o`), recording the nonzero
+  support of the exchange map between rectangles.
+- **Source:** division-free rectangular exchange construction for the bridge
+  contraction (blueprint `lem:bridge_exchange`).
+- **Sanctioned bridge:** `TNLean.Network.Bridge.Exchange.IsOffset.not_wrap`
+  shows the two relations are disjoint, and
+  `TNLean.Network.Bridge.Exchange.expose` proves that every nonempty subset of
+  inputs has an output receiving a unique input, giving division-free
+  triangular elimination over any commutative ring.
+- **Caveat:** these predicates describe the specific combinatorial support of
+  the exchange construction in `TNLean/Network/Bridge/Exchange.lean`, not
+  arbitrary bipartite adjacency.
