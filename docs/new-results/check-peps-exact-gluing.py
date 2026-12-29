@@ -6,7 +6,8 @@ Kernel vectors are flattened in (left, right) order. Pairings are bilinear.
 """
 
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, product
+from math import isqrt
 
 
 def reduce_rows(vectors, n):
@@ -128,6 +129,55 @@ def shear(e, left, right):
     return x
 
 
+def check_height(y, q):
+    """Check the sharpness construction in Hermitian coordinates over Q.
+
+    Exactly scaled Gaussian integers are stored as real/imaginary pairs.
+    The isometry factor 1/sqrt(q) in each equation can be dropped.
+    """
+    d = isqrt(2*y*q + 1)
+    assert d >= 2
+    n = d*d
+    zeros = [0]*n
+    units = [[int(i == j) for i in range(n)] for j in range(n)]
+    diagonals = [units[k*(d+1)] for k in range(d)]
+    changes = [[a-b for a, b in zip(e, diagonals[-1])] for e in diagonals[:-1]]
+    changes.append(zeros)
+    # Each complex equation supplies the real and imaginary part of Tr(rho S).
+    pairs = list(combinations(range(d), 2))
+    operators = [(units[i*d+j], zeros) for i, j in pairs]
+    operators += [(changes[i], changes[i+1]) for i in range(0, d-1, 2)]
+    assert len(operators) == d*d//2 <= y*q
+    operators += [(zeros, zeros)]*(y*q - len(operators))
+
+    def trace_pair(op, state):
+        s, t = op
+        u, v = state
+        return (sum(s[i*d+j]*u[j*d+i] - t[i*d+j]*v[j*d+i]
+                    for i, j in product(range(d), repeat=2)),
+                sum(s[i*d+j]*v[j*d+i] + t[i*d+j]*u[j*d+i]
+                    for i, j in product(range(d), repeat=2)))
+
+    states = [(e, zeros) for e in diagonals]
+    for i, j in pairs:
+        a, b = units[i*d+j], units[j*d+i]
+        states.append(([x+z for x, z in zip(a, b)], zeros))
+        states.append((zeros, [x-z for x, z in zip(a, b)]))
+    rows = []
+    for op in operators:
+        rows.extend(zip(*(trace_pair(op, state) for state in states)))
+    # Only the full-rank scalar survives the physical orthogonality conditions.
+    assert null(rows, n) == [[1]*d + [0]*(n-d)]
+    # Independent check of injectivity of A by realification.
+    realified = []
+    for s, t in operators:
+        for i in range(d):
+            a, b = s[i*d:i*d+d], t[i*d:i*d+d]
+            realified += [a + [-x for x in b], b + a]
+    assert len(basis(realified, 2*d)) == 2*d
+    print("Height", d, "for y, q =", y, q, "forces scalar density and injective A.")
+
+
 def check():
     left = right = 3
     units = null([], left*right)
@@ -154,3 +204,5 @@ def check():
 
 if __name__ == "__main__":
     check()
+    for dims in [(1, 2), (2, 1), (2, 2), (7, 1), (3, 4), (9, 2), (4, 6)]:
+        check_height(*dims)

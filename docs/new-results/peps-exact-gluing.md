@@ -1,4 +1,4 @@
-# Exact PEPS gluing with one exterior fixed
+# Exact PEPS gluing and the optimal angle with one exterior fixed
 
 The intersection problem is local. Consider three disjoint regions with
 no bond directly joining the first to the third. When is the physical
@@ -20,8 +20,10 @@ exploit structure shared by the tensors. Our test allows completely
 unconstrained left attachments and need not hold in either class.
 The [one-boundary angle test](peps-one-boundary.md) suffices for
 exact gluing and also bounds the physical angle. The linear test here
-addresses equality of spaces. No lower bound on a singular value or
-uniform angle estimate is implicit in it.
+addresses equality of spaces. At fixed right data it implies some
+strictly subunit bound uniform in the left attachment. The next
+optimization gives the best such bound. It may deteriorate as the
+right data vary.
 
 ## The linear test
 
@@ -67,6 +69,180 @@ $B\otimes K$. Apply $T$ in each row. The right lift stays unchanged,
 the difference stays in $B\otimes K$, and the left lift is now in
 $X\otimes Y$. This proves the first test. In particular when $M$ is
 injective, $K=0$ and any projection onto $Y$ works.
+
+## The exact angle test
+
+Set $P=M\otimes I_F$. Let $y=\dim Y$, $q=\dim(W/Y)$, and
+$\delta=\|P_UP_V-P_D\|$, with orthogonal physical projections.
+The definition retains the specified joint image $D$. An extra common
+vector orthogonal to $D$ forces $\delta=1$.
+
+**Theorem.** Fix $0\le\varepsilon<1$. The following are equivalent.
+
+1. Every left attachment has $\delta\le\varepsilon$.
+2. Every left tensor with $q$ external labels and physical dimension
+   $$
+        h=\min\{q\dim L,\lfloor\sqrt{2yq+1}\rfloor\}
+   $$
+   has $\delta\le\varepsilon$.
+3. There is **one** linear $T:W\to Y$, fixing $Y$ pointwise, with
+   $$
+       (1-\varepsilon^2)\|P (I_L\otimes(I-T))x\|^2\le\|Px\|^2
+       \qquad(x\in L\otimes W). \tag{3}
+   $$
+
+This is exact for the fixed right tensor, with no condition number
+and no injectivity assumption. The earlier factorization criterion
+controlled every choice of *both* exterior tensors. Here one may use
+the actual right image and optimize. There is no assertion that all
+left attachments are realized in a given lattice model.
+
+For implementation choose coordinates on $Y$ and a complement in $W$.
+There are $yq$ free complex entries in $T$. Put $G=P^*P$,
+$N=I_L\otimes(I-T)$. For fixed $\varepsilon$ the Schur complement
+form of (3) is
+$$
+   \begin{pmatrix}
+      G & \sqrt{1-\varepsilon^2}\,N^*P^*\\
+      \sqrt{1-\varepsilon^2}\,PN & I
+   \end{pmatrix}\succeq0 .
+$$
+The bottom block is invertible even for singular $G$. One can replace
+$P$ by any factor of $G$. Feasibility forces (1). Conversely a solution
+of (1) makes $Px\mapsto PNx$ well-defined on the range of $P$,
+hence bounded in finite dimension. This proves the qualitative
+equivalence with the existence of some $\varepsilon<1$.
+One may first solve (1), then minimize the operator norm of this
+induced map on the resulting affine family. In particular, if $c$ is
+the least norm and (1) is feasible, the worst defect equals
+$\sqrt{1-1/\max(1,c)^2}$. The minimum exists since the attainable
+maps form a closed affine subspace. This reasoning needs no inverse
+of $G$ on the full boundary.
+
+### Why the common correction is necessary
+
+Write $r=1-\varepsilon^2$. The physical inequality is equivalent to
+$$
+    \forall x\in U\quad\exists z\in D\quad\forall v\in V,\qquad
+        r\|x-z\|^2\le\|x-v\|^2. \tag{4}
+$$
+For necessity take $z=P_Dx$ and use Pythagoras. For sufficiency
+minimize over $v$, giving $\|P_V(x-z)\|\le\varepsilon\|x-z\|$.
+If $x\perp D$, then $P_Vx\perp D$, so subtracting $\|z\|^2$ on
+both sides after squaring suffices. A solution of (3) gives (4)
+by acting with $T$ on each row of a left lift, since it fixes
+every right lift.
+
+Conversely let $Q=W/Y$ and fix a linear section $s:Q\to W$. Take
+any stack $(u_i)_{i=1}^h$ in $L\otimes Q$. Use its entries
+$[u_i(l)]_j$ for the left tensor. Left lifts include the stack
+$(su_i)$, omitting identities on $L$. Joint lifts are precisely
+$(Fu_i)$ with one common map $F:Q\to Y$. Minimizing (4) over all
+right lifts gives
+$$
+   \exists F\quad r\sum_i\|P(s-F)u_i\|^2
+      \le\sum_i\|(I-P_{P(L\otimes Y)})Ps u_i\|^2. \tag{5}
+$$
+Here $P_{P(L\otimes Y)}$ is the orthogonal projection onto
+$P(L\otimes Y)$. One common $F$ works pointwise by the next lemma.
+Now set $T=I-(s-F)\pi$ and substitute $u=\pi x$ in (5).
+The complementary projection on the right annihilates $P(x-s\pi x)$,
+so the right side is at most $\|Px\|^2$.
+
+### Compression lemma
+
+For linear maps $R,H:D_0\to H_0$ with $H_0$ Hilbert, replace
+$P(s-F)$ and the comparator on the right of (5) by $R+B_a$ and $H$.
+The family $a\mapsto B_a$ is linear in $p$ complex parameters.
+Testing stacks of length $\min(\dim D_0,\lfloor\sqrt{2p+1}\rfloor)$
+suffices for one common $a$ on all inputs.
+
+* **Input dimension.** The Gram matrix of the stacked coordinate
+  rows determines both sums at every parameter. A square root
+  compresses the stack to $\dim D_0$ rows.
+* **Parameter dimension.** For $m$ rows choose a least-squares
+  minimizer $a$ and write $S=R+B_a$. Preserve the complex normal
+  equations $\sum_i\langle S u_i,B_v u_i\rangle=0$ for a basis
+  of parameters $v$. Also preserve the real number
+  $\sum_i(r\|S u_i\|^2-\|Hu_i\|^2)$. Under mixing the rows with a
+  matrix $C$ these values are real-linear in $C^*C$. If $m^2>2p+1$,
+  a nonzero Hermitian direction $J$ preserves them. With $\lambda$
+  an eigenvalue of maximal modulus take $C^*C=I-J/\lambda$.
+  This is positive semidefinite and singular. Fewer rows suffice
+  and the normal equations still certify the minimizer. Iterate
+  and pad by zeros.
+* **Simultaneous choice.** For finitely many inputs the attainable
+  tuples of residual vectors form a closed affine space. The set of
+  coordinatewise upper bounds on their squared norms is closed by
+  bounded subsequences and convex by convexity of the squared norm.
+  If the coordinatewise target lies outside, strict separation gives
+  nonnegative weights that contradict the stack test after scaling
+  each input by the square root of its weight. Include a basis of
+  $D_0$ in each list to bound the residual maps in one compact set.
+  Finite intersection now gives a single admissible map.
+
+The ingredients have classical counterparts. See
+[Grover, Theorem 1](https://arxiv.org/abs/1705.07288) for matrix
+approximation in operator norm via density matrices, and
+[Huang and Palomar](https://doi.org/10.1109/TSP.2009.2031732)
+for Hermitian rank reduction in semidefinite programs. The reduction
+here keeps one *optimal difference* and all the normal equations.
+This permits singular comparators without a positive regularizer.
+The PEPS step is the realization of arbitrary stacks by actual left
+attachments, with the quantifiers in (5).
+
+### Sharpness of the parameter bound
+
+Here is an analytic construction outside Lean. Fix positive $y,q$,
+$d=\lfloor\sqrt{2yq+1}\rfloor\ge2$, $\dim L\ge qd$, and take
+$E=F=\mathbb C$, $R=Y\oplus Q$ with dimensions $y,q$. Even an
+**injective** $M$ can require left physical dimension $d$.
+
+Choose $yq$ traceless $d$-by-$d$ matrices $S_{aj}$ whose expectation
+values determine a Hermitian matrix up to a scalar. Use $E_{ik}$
+for all $i<k$, then pair the $d-1$ diagonal differences
+$D_i=E_{ii}-E_{dd}$ as $D_1+\mathrm iD_2,D_3+\mathrm iD_4,\ldots$,
+padding by zeros. These require exactly $\lceil(d^2-1)/2\rceil$
+slots. Vanishing expectations kill all off-diagonal entries and
+make all diagonal entries equal. There is no common nonzero kernel
+vector since its rank-one projector would be scalar.
+
+Use $q$ mutually orthogonal copies of $\mathbb C^d$ in $L$ and form
+$$
+   Jv=q^{-1/2}\sum_j |j,v\rangle\otimes|j\rangle_Q,\qquad
+   Av=\sum_{a,j}|j,S_{aj}v\rangle\otimes|a\rangle_Y .
+$$
+Then $J$ is isometric and $A$ injective. With $\Pi$ the projection
+onto $\ker A^*$ put
+$$
+   M(w,z)=(A^*w+J^* z,\ \Pi w,\ z),\qquad
+   (w,z)\in(L\otimes Y)\oplus(L\otimes Q).
+$$
+This map is injective. The right image consists of the first two
+summands with last coordinate zero.
+
+Suppressing the physical spectator $B$, fix a left subspace
+$X\subset B\otimes L$. Vectors of $U$ modulo $D$ have representatives
+$(J^*z,0,z)$ for $z\in X\otimes Q$. Orthogonalize by subtracting
+the projection onto $D$. For $\|z\|=1$ the squared cosine is
+$\|b\|^2/(1+\|b\|^2)$ where $b=(I-P_D)(J^*z,0,0)$.
+Consequently $\delta\le 1/\sqrt2$. Equality requires
+$z=(I_B\otimes J)v$ for a unit $v\in B\otimes\mathbb C^d$ and
+$(v,0,0)\perp D$. In particular each $Q$ component of $z$ is
+in $X$. Tensoring these components with each basis vector of $Y$
+forces
+$$
+       \operatorname{Tr}(\rho S_{aj})=0,\qquad
+       \rho=\operatorname{Tr}_B |v\rangle\langle v| .
+$$
+Thus $\rho=I/d$ and $\dim B\ge d$. Conversely take a maximally
+entangled $v$ and let $X$ be the span of the $q$ components of $z$.
+The equations give all the required orthogonalities. For any smaller
+fixed $\dim B$ the bound is uniformly strict by compactness of the
+finite union of Grassmannians. The joint image has constant dimension
+on each because $M$ is injective. This establishes sharpness for
+the indicated family. For example $y=3,q=4,\dim L=20$ takes the
+guaranteed test height from $80$ to $5$, and $4$ cannot suffice.
 
 ## Consequences for actual PEPS
 
@@ -202,6 +378,14 @@ proves `StripCover.gridGround_eq_of_splits`,
 `StripCover.gridGround_eq_of_injectiveSeams` and
 `StripCover.finite_unique_gap`.
 
+[BoundaryOptimizer.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryOptimizer.lean)
+proves `uniform_residual_of_size`, `angle_iff_distance`,
+`hasCorrection_iff_test`, `testHeight_eq`, `hasCorrection_iff_all`,
+`HasCorrection.splitsRows` and `SplitsRows.exists_correction`.
+Lean checks the quadratic inequality formulation. The Schur
+complement translation, least-norm expression, and sharpness
+construction are analytic arguments in this note.
+
 [BoundaryNest.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryNest.lean)
 proves `glues_all_iff_isNest`, `isNest_iff_hyperplane_probes`,
 `FullColumn.isNest_cut_iff`, `FullColumn.rank_cut_lt`,
@@ -214,3 +398,6 @@ choices on all 512 coordinate masks of size three by three after
 invertible changes of both bases, 230 of which are nests. It also
 contracts the three physical images for the three example kernels
 and checks excess intersection dimensions against the projection test.
+For seven pairs $(y,q)$ it checks the sharpness construction's
+traceless equations and injectivity of $A$ by exact realification.
+These checks concern the linear systems, without floating-point SDP solves.
