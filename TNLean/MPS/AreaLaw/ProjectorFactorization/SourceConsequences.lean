@@ -23,7 +23,7 @@ comparison of two different lengths or an unspecified cubic constant.
 Here we prove the normalized approximation at every positive bond
 dimension and invert it at a prescribed infidelity. The prefactor
 `4 C²/τ` is linear in the decay length at fixed range. The entropy
-enters as `exp(S)`.
+enters as `exp(S)/(τ log q)` at `q ≥ 2`.
 
 Project strengthening of Hastings, arXiv:0705.2024v4, lines 505–557.
 See `docs/paper-gaps/hastings07_mps_entropy_stage.tex` and
@@ -69,7 +69,8 @@ single-cut bound fits directly into the final power law. -/
 private theorem tail_small_rank {τ C : ℝ} {q D : ℕ}
     (hτ : 48 ≤ τ) (hC : 1 ≤ C) (hd : 0 < D) (hD : D < q ^ ⌊τ⌋₊) :
     schmidtTailBound τ C q (areaLawBound τ C q) D ≤
-      4 / τ * C ^ 2 * (exp (areaLawBound τ C q) / D) ^ schmidtExponent τ q := by
+      4 / τ * C ^ 2 *
+        (exp (schmidtLogScale τ q (areaLawBound τ C q)) / D) ^ schmidtExponent τ q := by
   have ht : 0 < τ := by linarith
   have hq : 2 ≤ q := by
     by_contra! h
@@ -80,19 +81,20 @@ private theorem tail_small_rank {τ C : ℝ} {q D : ℕ}
   have hb := log_le_log hd' (show (D : ℝ) ≤ (q : ℝ) ^ ⌊τ⌋₊ by exact_mod_cast hD.le)
   rw [log_pow] at hb
   have hh : log D ≤ τ * log q := hb.trans (mul_le_mul_of_nonneg_right (Nat.floor_le ht.le) hl.le)
-  have hp : τ ≤ (exp (areaLawBound τ C q) / D) ^ schmidtExponent τ q := by
+  have hp : τ / 2 ≤ (exp (schmidtLogScale τ q (areaLawBound τ C q)) / D) ^ schmidtExponent τ q := by
     rw [rpow_def_of_pos (by positivity), log_div (exp_pos _).ne' hd'.ne', log_exp,
       schmidtExponent, mul_one_div]
-    refine le_trans (b := exp (τ - 1)) (by linarith only [add_one_le_exp (τ - 1)])
+    refine le_trans (b := exp (τ - 2)) (by linarith only [add_one_le_exp (τ - 2), hτ])
       (exp_le_exp.mpr ((le_div_iff₀ (by positivity)).mpr ?_))
-    linarith only [hh, entropy_budget_large ht hC hq]
+    rw [schmidtLogScale, schmidtExponent, one_div, log_inv]
+    linarith only [hh, entropy_budget_large ht hC hq, log_le_sub_one_of_pos (mul_pos ht hl)]
   have hu : schmidtTailBound τ C q (areaLawBound τ C q) D ≤ 1 := by
     rw [schmidtTailBound, ite_eq_right (show ¬q ≤ 1 by omega)]
     exact min_le_left _ _
   rw [mul_assoc, div_mul_eq_mul_div, le_div_iff₀ ht]
   have hc : 1 ≤ C ^ 2 := one_le_pow₀ hC
   linarith only [mul_le_mul_of_nonneg_right hu ht.le,
-    mul_le_mul hc hp ht.le (sq_nonneg C), ht]
+    mul_le_mul hc hp (by positivity) (sq_nonneg C), ht]
 
 /-- **Normalized approximation from projector decay.** The same proof
 works for the cut and site estimates and for any other construction with
@@ -103,7 +105,8 @@ theorem HasProjectorDecay.exists_isOpenMPS_infidelity_le {L q : ℕ} [NeZero q]
     let S := areaLawBound τ C q
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
       1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤
-        ((L - 1 : ℕ) : ℝ) * (4 / τ * C ^ 2 * (exp S / D) ^ schmidtExponent τ q) := by
+        ((L - 1 : ℕ) : ℝ) *
+          (4 / τ * C ^ 2 * (exp (schmidtLogScale τ q S) / D) ^ schmidtExponent τ q) := by
   intro S
   have hC := hp.coeff
   have hs (j : ℕ) (_ : j ∈ Ico 1 L) := hp.entropy j
@@ -133,7 +136,8 @@ theorem exists_isOpenMPS_infidelity_le_of_isGapped {L q R : ℕ} [NeZero q] {J E
     let S := areaLawBound τ C q
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
       1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤
-        ((L - 1 : ℕ) : ℝ) * (4 / τ * C ^ 2 * (exp S / D) ^ schmidtExponent τ q) := by
+        ((L - 1 : ℕ) : ℝ) *
+          (4 / τ * C ^ 2 * (exp (schmidtLogScale τ q S) / D) ^ schmidtExponent τ q) := by
   exact (HasProjectorDecay.of_isGapped h hh hb hΔ hΩ hgap hspan).exists_isOpenMPS_infidelity_le
     (by linarith only [eight_le_lemmaOneLength R J ΔE]) hd
 
@@ -154,7 +158,7 @@ private theorem power_error_le {τ A ε S : ℝ} {D q : ℕ}
 /-- Sufficient bond dimension for infidelity at most `ε`, capped
 by the exact worst-case rank on a chain of length `L`. -/
 noncomputable def openMPSBondBound (L q : ℕ) (τ C ε : ℝ) : ℕ :=
-  min (q ^ (L / 2)) (max 1 ⌈exp (areaLawBound τ C q) *
+  min (q ^ (L / 2)) (max 1 ⌈exp (schmidtLogScale τ q (areaLawBound τ C q)) *
     (((L - 1 : ℕ) : ℝ) * (4 / τ * C ^ 2) / ε) ^ (τ * log q)⌉₊)
 
 /-- The explicit bond-dimension guarantee at any verified projector
@@ -190,8 +194,8 @@ theorem HasProjectorDecay.exists_isOpenMPS_of_infidelity {L q : ℕ} [NeZero q]
     rw [← mul_assoc]
     exact power_error_le hq ht (by positivity) he (Nat.ceil_le.mp (max_le_iff.mp hs).2)
 
-/-- **Bond dimension at a prescribed infidelity.** The entropy cost is
-`exp(S)`, the chain length enters as `(L-1)^(τ log q)` and the scale
+/-- **Bond dimension at a prescribed infidelity.** The rank scale is
+`exp(S)/(τ log q)` for `q ≥ 2`, the chain length enters as `(L-1)^(τ log q)` and the scale
 inside the power is `4 C²/τ`. No asymptotic restriction on `L` or `ε`. -/
 theorem exists_isOpenMPS_of_isGapped_of_infidelity {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)

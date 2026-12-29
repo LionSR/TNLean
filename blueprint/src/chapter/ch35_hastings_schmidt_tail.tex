@@ -212,38 +212,99 @@
 
 \begin{lemma}[Leading mass and entropy]
     \label{lem:hastings_prefix_mass}
-    \lean{Entropy.exists_prefix_log_le, Entropy.sum_mul_neg_log_cumulative_le,
-        Matrix.exists_kyFanNorm_log_le, Matrix.exists_kyFanNorm_log_le_of_nonneg}
+    \lean{Entropy.exists_prefix_log_le, Entropy.exists_prefix_log_le_of_pos,
+        Entropy.sum_mul_prefix_increment_le, Matrix.exists_kyFanNorm_log_le,
+        Matrix.exists_kyFanNorm_log_le_of_nonneg}
     \leanok
     Let $p_1\ge\cdots\ge p_N\ge0$ be a probability vector of entropy $S$,
-    and $P(k)=\sum_{i\le k}p_i$. For $\beta\ge0$, set $a=\min(1,\beta)$.
-    There is a $k\ge1$ with $P(k)>0$ and
+    and $P(k)=\sum_{i\le k}p_i$. For every $b>0$ there is a positive rank
+    $k\le N$ with $P(k)>0$ and
+    \begin{align}
+        \ln k-b\ln P(k)&\le S+b-1-\ln b .
+        \label{eq:hastings_prefix_cost}
+    \end{align}
+    Equivalently, for $0<\beta\le1$ and $a=\beta$ one can attain
     \begin{align*}
-        \beta\ln k-\ln P(k)&\le aS+1-a.
+        \beta\ln k-\ln P(k)&\le aS+1-a+a\ln a .
     \end{align*}
-    In particular this holds for the eigenvalues of a density matrix.
+    The latter holds for every $\beta\ge0$ with $a=\min(1,\beta)$ and
+    $0\ln 0=0$. It applies in particular to eigenvalues of a density matrix.
 \end{lemma}
 \begin{proof}
     \leanok
-    Write $f(x)=-x\ln x$, $f(0)=0$. For $0\le x\le y$,
-    $(y-x)(-\ln y)\le y-x+f(y)-f(x)$. Summing over cumulative
-    probabilities gives $\sum_k p_k(-\ln P(k))\le1$.
-    For $0\le\beta\le1$ combine this with $kp_k\le P(k)$ to bound the
-    weighted average of the left side. For $\beta>1$, choose $k=1$
-    and use $-\ln p_1\le S$.
+    Write $f(x)=-x\ln x$, $f(0)=0$, $M=S+b-1-\ln b$ and
+    $G(k)=e^M P(k)^b$. On $[P(i-1),P(i)]$ with $p_i>0$, the function
+    \begin{align*}
+        t&\longmapsto p_i e^M t^b+(b-1)f(t)
+                 +(b-2-M-\ln b-\ln p_i)t
+    \end{align*}
+    has derivative $z-1-\ln z\ge0$ at positive $t$,
+    where $z=p_i e^M b t^{b-1}$. Sum the increments. Those of $f$
+    telescope, and the last term contributes $-1$. Thus
+    \begin{align*}
+        1&\le\sum_i p_i(G(i)-G(i-1))
+          =\sum_i(p_i-p_{i+1})G(i)
+          \le\max_{1\le k\le N}\frac{G(k)}k ,
+    \end{align*}
+    using $p_{N+1}=0$ and $\sum_i i(p_i-p_{i+1})=1$. A maximizing
+    rank works. For $\beta>0$ take $b=1/\beta$ and multiply by
+    $\beta$. When $\beta>1$ one can also take $k=1$ and use
+    $-\ln p_1\le S$. At $\beta=0$ take $k=N$.
+\end{proof}
+
+\begin{theorem}[Optimal cost for choosing a prefix]
+    \label{thm:hastings_sharp_prefix}
+    \lean{Entropy.isLeast_prefix_cost, Entropy.sum_mul_neg_log_cumulative_le,
+        Entropy.le_sum_mul_neg_log_cumulative, Entropy.powerMass, Entropy.powerMass_antitone,
+        Entropy.powerMass_entropy_le, Entropy.powerMass_pos, Entropy.powerPrefix,
+        Entropy.powerPrefix_cost, Entropy.sum_powerMass, Entropy.tendsto_powerMass_deficit}
+    \leanok
+    \uses{lem:hastings_prefix_mass}
+    For each $b\ge1$ the least universal additive cost in
+    (\ref{eq:hastings_prefix_cost}) is $b-1-\ln b$. In fact
+    \begin{align*}
+        P(i)&=(i/N)^{1/b},&p_i&=P(i)-P(i-1)
+    \end{align*}
+    give a decreasing positive probability vector for $N\ge1$.
+    Every positive rank has cost $\ln N$. Its entropy $S_N$ obeys
+    \begin{align*}
+        0\le b-1-\ln b-(\ln N-S_N)
+            &\le (b-1)p_1(1-\ln p_1).
+    \end{align*}
+    Thus the cost is sharp over finite spectra of arbitrary size.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:hastings_prefix_mass}
+    Any decreasing probability vector satisfies
+    \begin{align*}
+        1-p_1(1-\ln p_1)&\le\sum_i p_i(-\ln P(i))\le1 .
+    \end{align*}
+    Indeed, putting $x=P(i-1)$ and $y=P(i)$, the difference
+    $y-x+f(y)-f(x)-(y-x)(-\ln y)$ is nonnegative by $\ln t\le t-1$.
+    It is $p_1$ at the first step and at most $p_1\ln(y/x)$ for $x>0$
+    by $1-x/y\le\ln(y/x)$. Sum over positive steps.
+    For the prescribed profile Bernoulli's inequality gives
+    $p_i\ge P(i)/(bi)\ge p_{i+1}$. Hence
+    $-\ln p_i\le\ln N+\ln b+(b-1)\ln P(i)$.
+    Taking expectations gives the upper estimate on $S_N$.
+    Lemma~\ref{lem:hastings_prefix_mass} gives the other side.
+    Since $p_1=N^{-1/b}\to0$, the entropy deficit tends to $b-1-\ln b$.
 \end{proof}
 
 \begin{definition}[A bound at every positive rank]
     \label{def:hastings_tail_bound}
     \lean{TNLean.MPS.AreaLaw.Hastings.schmidtExponent,
+        TNLean.MPS.AreaLaw.Hastings.schmidtLogScale,
         TNLean.MPS.AreaLaw.Hastings.schmidtTailBound}
     \leanok
     For $q>1$ put $\beta=1/(\tau\ln q)$, $a=\min(1,\beta)$ and
     \begin{align*}
         T(n,S)&=\min\bigl(1,C^2
-        \exp(2/\tau+aS+1-a-\beta\ln n)\bigr).
+        \exp(2/\tau+aS+1-a+a\ln a-\beta\ln n)\bigr).
     \end{align*}
-    At $q=1$ put $\beta=0$ and $T(n,S)=0$.
+    Write $H_\beta=S+\ln\beta$. At $q=1$ put $\beta=0$,
+    $H_\beta=S$ and $T(n,S)=0$.
 \end{definition}
 
 \begin{theorem}[Schmidt tail at every rank]
@@ -272,17 +333,19 @@
 
 \begin{lemma}[Effective rank and prescribed tail weight]
     \label{lem:hastings_tail_rank}
-    \lean{TNLean.MPS.AreaLaw.Hastings.schmidtTailBound_le_exp_exact,
+    \lean{TNLean.MPS.AreaLaw.Hastings.exp_schmidtLogScale,
+        TNLean.MPS.AreaLaw.Hastings.schmidtTailBound_le_exp_exact,
         TNLean.MPS.AreaLaw.Hastings.schmidtTailBound_le_exp,
         TNLean.MPS.AreaLaw.Hastings.schmidtTailBound_le_rpow,
         TNLean.MPS.AreaLaw.Hastings.schmidtTailBound_le_of_rank}
     \leanok
     \uses{def:hastings_tail_bound}
-    For $\beta\le1$ and $n\ge1$, the bound is at most
-    $C^2 e^{2/\tau+1-\beta}(e^S/n)^\beta$.
-    For $\tau\ge21$ this gives $T(n,S)\le3 C^2(e^S/n)^\beta$.
+    For $q>1$, $\beta\le1$ and $n\ge1$ we have $e^{H_\beta}=\beta e^S$,
+    and the bound is at most
+    $C^2 e^{2/\tau+1-\beta}(\beta e^S/n)^\beta$.
+    For $\tau\ge21$ this gives $T(n,S)\le3 C^2(\beta e^S/n)^\beta$.
     When $C,\delta>0$, a sufficient rank for $T(n,S)\le\delta$ in this
-    regime is $n\ge e^S(3C^2/\delta)^{\tau\ln q}$.
+    regime is $n\ge \beta e^S(3C^2/\delta)^{\tau\ln q}$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -305,7 +368,7 @@
     $\tau=\kappa\xi$, $C=C_1^{6/\kappa}$ and $S=S_*$ at these parameters
     for any $\kappa\ge6$. In particular at $\tau=6\xi$,
     \begin{align*}
-        \|\Phi-\Omega\|^2 &\le 3(L-1)_+ C_1^2 (e^{S_*}/n)^{1/(\tau\ln q)}
+        \|\Phi-\Omega\|^2 &\le 3(L-1)_+ C_1^2 (\beta e^{S_*}/n)^{1/(\tau\ln q)}
     \end{align*}
     for $q\ge2$, with exact equality $\Phi=\Omega$ for $q=1$.
 \end{theorem}

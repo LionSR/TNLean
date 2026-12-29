@@ -17,8 +17,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Use the entire family of geometric constraints with a starting rank
 selected from each marginal spectrum. In the physical regime
 `β = 1/(ξ log q) ≤ 1` the bound is
-`C² exp(2/ξ+1-β) (exp(S)/n)^β` at every rank `n ≥ 1`.
-The leading scale is `exp(S)`, even though no particular rank near
+`C² exp(2/ξ+1-β) (β exp(S)/n)^β` at every rank `n ≥ 1`.
+The leading scale is `β exp(S)`, even though no particular rank near
 that scale need carry half the probability.
 
 Project strengthening of Hastings, arXiv:0705.2024v4, lines 505–557.
@@ -36,13 +36,24 @@ namespace TNLean.MPS.AreaLaw.Hastings
 dimension `q` and factorization decay length `ξ`. -/
 noncomputable def schmidtExponent (ξ : ℝ) (q : ℕ) : ℝ := 1 / (ξ * log q)
 
+/-- The log rank scale. At `q = 1` the tail is always zero and this
+convention returns `S`. -/
+noncomputable def schmidtLogScale (ξ : ℝ) (q : ℕ) (S : ℝ) : ℝ :=
+  S + log (schmidtExponent ξ q)
+
+/-- Exponentiating the shifted entropy saves a factor `ξ log q`. -/
+theorem exp_schmidtLogScale {ξ : ℝ} (hξ : 0 < ξ) {q : ℕ} (hq : 2 ≤ q) (S : ℝ) :
+    exp (schmidtLogScale ξ q S) = exp S / (ξ * log q) := by
+  have : 0 < log q := log_pos (by exact_mod_cast hq)
+  rw [schmidtLogScale, schmidtExponent, exp_add, exp_log (by positivity), mul_one_div]
+
 /-- Bound on the tail at rank `n ≥ 1` from entropy at most `S`. In
 the fast-decay regime only the entropy multiplier is capped at one. -/
 noncomputable def schmidtTailBound (ξ C : ℝ) (q : ℕ) (S : ℝ) (n : ℕ) : ℝ :=
   let β := schmidtExponent ξ q
   let a := min β 1
   if q ≤ 1 then 0 else
-    min 1 (C ^ 2 * exp (2 / ξ + (a * S + (1 - a)) - β * log n))
+    min 1 (C ^ 2 * exp (2 / ξ + (a * S + (1 - a) + a * log a) - β * log n))
 
 theorem schmidtExponent_nonneg {ξ : ℝ} (hξ : 0 ≤ ξ) (q : ℕ) :
     0 ≤ schmidtExponent ξ q :=
@@ -125,7 +136,8 @@ contributions appear as separate terms in the exponent. -/
 theorem schmidtTailBound_le_exp_exact {ξ C S : ℝ} {q : ℕ}
     (hβ : schmidtExponent ξ q ≤ 1) (n : ℕ) :
     schmidtTailBound ξ C q S n ≤
-      C ^ 2 * exp (2 / ξ + 1 - schmidtExponent ξ q + (S - log n) / (ξ * log q)) := by
+      C ^ 2 * exp (2 / ξ + 1 - schmidtExponent ξ q +
+        (schmidtLogScale ξ q S - log n) / (ξ * log q)) := by
   unfold schmidtTailBound
   split
   · exact by positivity
@@ -133,14 +145,14 @@ theorem schmidtTailBound_le_exp_exact {ξ C S : ℝ} {q : ℕ}
     rw [min_eq_left hβ]
     refine (min_le_right _ _).trans_eq ?_
     congr 2
-    unfold schmidtExponent
+    unfold schmidtLogScale schmidtExponent
     ring
 
-/-- The base of the rank power law is the exponential of the entropy.
+/-- The rank scale is the exponential of the entropy times the tail exponent.
 For the physical decay lengths the numerical cost is at most three. -/
 theorem schmidtTailBound_le_exp {ξ C S : ℝ} (hξ : 21 ≤ ξ) (q n : ℕ) :
     schmidtTailBound ξ C q S n ≤
-      3 * C ^ 2 * exp ((S - log n) / (ξ * log q)) := by
+      3 * C ^ 2 * exp ((schmidtLogScale ξ q S - log n) / (ξ * log q)) := by
   by_cases hq : q ≤ 1
   · rw [schmidtTailBound, ite_eq_left hq]
     positivity
@@ -161,16 +173,17 @@ theorem schmidtTailBound_le_exp {ξ C S : ℝ} (hξ : 21 ≤ ξ) (q n : ℕ) :
 /-- The corresponding power-law formula for positive rank. -/
 theorem schmidtTailBound_le_rpow {ξ C S : ℝ} {n : ℕ} (hξ : 21 ≤ ξ) (q : ℕ) (hn : 0 < n) :
     schmidtTailBound ξ C q S n ≤
-      3 * C ^ 2 * (exp S / n) ^ schmidtExponent ξ q := by
+      3 * C ^ 2 * (exp (schmidtLogScale ξ q S) / n) ^ schmidtExponent ξ q := by
   refine (schmidtTailBound_le_exp hξ q n).trans_eq ?_
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  rw [rpow_def_of_pos (by positivity : 0 < exp S / n), log_div (exp_pos _).ne' hn'.ne', log_exp,
+  rw [rpow_def_of_pos (by positivity : 0 < exp (schmidtLogScale ξ q S) / n),
+    log_div (exp_pos _).ne' hn'.ne', log_exp,
     schmidtExponent, mul_one_div]
 
 /-- A sufficient integer rank to bring the single-cut probability
 below a prescribed tolerance `δ`. -/
 theorem schmidtTailBound_le_of_rank {ξ C S δ : ℝ} {q n : ℕ} (hξ : 21 ≤ ξ) (hC : 0 < C)
-    (hδ : 0 < δ) (hn : exp S * (3 * C ^ 2 / δ) ^ (ξ * log q) ≤ n) :
+    (hδ : 0 < δ) (hn : exp (schmidtLogScale ξ q S) * (3 * C ^ 2 / δ) ^ (ξ * log q) ≤ n) :
     schmidtTailBound ξ C q S n ≤ δ := by
   rcases lt_or_ge q 2 with hq | hq
   · simpa [schmidtTailBound, show q ≤ 1 by omega] using hδ.le

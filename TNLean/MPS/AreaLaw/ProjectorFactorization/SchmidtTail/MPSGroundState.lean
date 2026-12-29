@@ -15,7 +15,7 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.AdaptiveTail
 The half-mass construction in Hastings, arXiv:0705.2024v4, lines 505–557,
 is available with squared-error coefficient `2 C₁² exp(2/ξ')`, by the
 improved overlap estimate. A second proof selects a starting rank
-separately for each spectrum, giving the scale `exp(S)` where `S` bounds
+separately for each spectrum, giving the scale `exp(S)/(τ log q)` at `q ≥ 2`, where `S` bounds
 the entropy of the cuts. It uses the actual product of leading
 projections at every cut, for every positive target rank.
 
@@ -241,7 +241,7 @@ theorem isOpenMPS_norm_sub_sq_le_of_isGapped {L q R : ℕ} [NeZero q] {J E₀ Δ
 
 /-- **Gapped MPS approximation at the physical endpoint.** At every
 positive bond dimension `n` the actual leading spectral truncation has
-squared error at most `3(L−1)C² (exp(S)/n)^(1/(τ log q))`.
+squared error at most `3(L−1)C² (exp(S)/(n τ log q))^(1/(τ log q))`.
 Project strengthening of Hastings, arXiv:0705.2024v4, lines 505–557. -/
 theorem isOpenMPS_norm_sub_sq_le_of_isGapped_endpoint {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
@@ -259,7 +259,7 @@ theorem isOpenMPS_norm_sub_sq_le_of_isGapped_endpoint {L q R : ℕ} [NeZero q] {
     let Φ := sequentialTruncation P (L - 1) Ω
     IsOpenMPS L q n (fun x ↦ Φ x) ∧
       ‖Φ - Ω‖ ^ 2 ≤ ((L - 1 : ℕ) : ℝ) *
-        (3 * C ^ 2 * (exp S / n) ^ schmidtExponent τ q) := by
+        (3 * C ^ 2 * (exp (schmidtLogScale τ q S) / n) ^ schmidtExponent τ q) := by
   intro τ C S P Φ
   have ht : 21 ≤ τ := by unfold τ; linarith only [eight_le_lemmaOneLength R J ΔE]
   have hτ : 0 < τ := by linarith

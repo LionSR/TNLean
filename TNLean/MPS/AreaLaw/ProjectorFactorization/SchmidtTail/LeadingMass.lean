@@ -6,15 +6,16 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Entropy.VonNeumann.LeadingWeights
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.PrefixEntropy
 
 /-!
-# Choosing a Schmidt rank by averaging over the spectrum
+# Choosing a Schmidt rank by testing cumulative powers
 
 The starting rank in a power-law tail bound can depend on the cut.
 If `F(k)` is the sum of the first `k` probabilities of a decreasing
 distribution and `0 ≤ β ≤ 1`, some rank gives
-`k^β / F(k) ≤ exp(β H + 1 - β)`. This replaces the half-mass threshold
-`exp(2H)/2` by the effective rank `exp H` in the final estimate.
+`k^β / F(k) ≤ exp(β H + 1 - β + β log β)`. This replaces the half-mass threshold
+`exp(2H)/2` by the scale `β exp H` for positive tail exponents.
 
 Project strengthening of Hastings, arXiv:0705.2024v4, lines 526–557.
 -/
@@ -61,43 +62,19 @@ theorem sum_mul_neg_log_cumulative_le {n : ℕ} (p : ℕ → ℝ) (hp : ∀ i, 0
 decreasing distribution has the indicated logarithmic cost. -/
 theorem exists_prefix_log_le {n : ℕ} (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i)
     (hm : Antitone p) (hs : ∑ i ∈ range n, p i = 1)
-    {β : ℝ} (hβ : 0 ≤ β) (hβ' : β ≤ 1) :
+    {β : ℝ} (hβ : 0 ≤ β) :
     ∃ k : ℕ, 0 < k ∧ k ≤ n ∧ 0 < ∑ j ∈ range k, p j ∧
       β * log k - log (∑ j ∈ range k, p j) ≤
-        β * (∑ j ∈ range n, negMulLog (p j)) + (1 - β) := by
-  let F (k : ℕ) := ∑ j ∈ range k, p j
-  let M := β * (∑ j ∈ range n, negMulLog (p j)) + (1 - β)
-  let g (i : ℕ) := β * negMulLog (p i) + (1 - β) * (p i * (-log (F (i + 1))))
-  have hsum : ∑ i ∈ range n, g i ≤ M := by
-    unfold g M F
-    rw [sum_add_distrib, ← mul_sum, ← mul_sum]
-    exact add_le_add le_rfl (mul_le_of_le_one_right (sub_nonneg.mpr hβ')
-      (sum_mul_neg_log_cumulative_le p hp hs))
-  obtain ⟨i, hi, hpi, hg⟩ : ∃ i ∈ range n, 0 < p i ∧ g i ≤ p i * M := by
-    by_contra! h
-    have hlt : ∑ i ∈ range n, p i * M < ∑ i ∈ range n, g i := by
-      have hw : ∃ i ∈ range n, 0 < p i := by
-        by_contra! h'
-        linarith only [hs, sum_nonpos h']
-      obtain ⟨i, hi, hpi⟩ := hw
-      refine sum_lt_sum (fun j hj ↦ ?_) ⟨i, hi, h i hi hpi⟩
-      rcases (hp j).eq_or_lt with he | he
-      · simp [g, ← he]
-      · exact (h j hj he).le
-    rw [← sum_mul, hs, one_mul] at hlt
-    exact hlt.not_ge hsum
-  have hk : 0 < ((i + 1 : ℕ) : ℝ) := by positivity
-  have hf : ((i + 1 : ℕ) : ℝ) * p i ≤ F (i + 1) := by
-    simpa only [sum_const, card_range, nsmul_eq_mul] using
-      sum_le_sum (s := range (i + 1)) (f := fun _ ↦ p i) (g := p)
-        (fun j hj ↦ hm (Nat.le_of_lt_succ (mem_range.mp hj)))
-  refine ⟨i + 1, Nat.succ_pos _, mem_range.mp hi, (mul_pos hk hpi).trans_le hf, ?_⟩
-  have hlog := log_le_log (mul_pos hk hpi) hf
-  rw [log_mul hk.ne' hpi.ne'] at hlog
-  change β * log ((i + 1 : ℕ) : ℝ) - log (F (i + 1)) ≤ M
-  apply le_of_mul_le_mul_left _ hpi
-  unfold g negMulLog at hg
-  linarith only [hg, mul_le_mul_of_nonneg_left hlog (mul_nonneg hpi.le hβ)]
+        β * (∑ j ∈ range n, negMulLog (p j)) + (1 - β) + β * log β := by
+  rcases hβ.eq_or_lt with hb | hb
+  · have hn : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at hs)
+    exact ⟨n, hn, le_rfl, by simp [hs], by simp [hs, ← hb]⟩
+  obtain ⟨k, hk, hkn, hp', h⟩ := exists_prefix_log_le_of_pos p hp hm hs (inv_pos.mpr hb)
+  refine ⟨k, hk, hkn, hp', ?_⟩
+  rw [log_inv] at h
+  have h₁ := mul_le_mul_of_nonneg_left h hb.le
+  linarith only [h₁, mul_inv_cancel₀ hb.ne',
+    congrArg (fun x ↦ x * log (∑ j ∈ range k, p j)) (mul_inv_cancel₀ hb.ne')]
 
 end Entropy
 
@@ -107,10 +84,10 @@ namespace Matrix
 positive rank pays only one copy of its entropy in the power-law scale. -/
 theorem exists_kyFanNorm_log_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {ρ : Matrix ι ι ℂ} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
-    {β : ℝ} (hβ : 0 ≤ β) (hβ' : β ≤ 1) :
+    {β : ℝ} (hβ : 0 ≤ β) :
     ∃ k : ℕ, 0 < k ∧ k ≤ Fintype.card ι ∧ 0 < hρ.isHermitian.kyFanNorm k ∧
       β * log k - log (hρ.isHermitian.kyFanNorm k) ≤
-        β * vonNeumannEntropy ρ hρ.isHermitian + (1 - β) := by
+        β * vonNeumannEntropy ρ hρ.isHermitian + (1 - β) + β * log β := by
   have hs : ∑ i ∈ range (Fintype.card ι), hρ.isHermitian.descEigenvalue i = 1 := by
     rw [← IsHermitian.kyFanNorm, IsHermitian.kyFanNorm_card_eq_trace_re, htr, Complex.one_re]
   have he : ∑ i ∈ range (Fintype.card ι), negMulLog (hρ.isHermitian.descEigenvalue i) =
@@ -120,7 +97,7 @@ theorem exists_kyFanNorm_log_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     simp [Entropy.probabilityEntropy, IsHermitian.descEigenvalue]
   rw [← he]
   exact Entropy.exists_prefix_log_le _ hρ.descEigenvalue_nonneg hρ.descEigenvalue_antitone
-    hs hβ hβ'
+    hs hβ
 
 /-- Beyond exponent one the first eigenvector alone gives cost at
 most the entropy. Together these estimates cover every exponent. -/
@@ -128,9 +105,10 @@ theorem exists_kyFanNorm_log_le_of_nonneg {ι : Type*} [Fintype ι] [DecidableEq
     {ρ : Matrix ι ι ℂ} (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {β : ℝ} (hβ : 0 ≤ β) :
     ∃ k : ℕ, 0 < k ∧ 0 < hρ.isHermitian.kyFanNorm k ∧
       β * log k - log (hρ.isHermitian.kyFanNorm k) ≤
-        min β 1 * vonNeumannEntropy ρ hρ.isHermitian + (1 - min β 1) := by
+        min β 1 * vonNeumannEntropy ρ hρ.isHermitian + (1 - min β 1) +
+          min β 1 * log (min β 1) := by
   obtain ⟨k, hk, -, hp, he⟩ := exists_kyFanNorm_log_le hρ htr
-    (le_min hβ zero_le_one) (min_le_right _ _)
+    (le_min hβ zero_le_one)
   rcases le_total β 1 with h | h
   · rw [min_eq_left h] at he ⊢
     exact ⟨k, hk, hp, he⟩
@@ -142,6 +120,7 @@ theorem exists_kyFanNorm_log_le_of_nonneg {ι : Type*} [Fintype ι] [DecidableEq
     rw [log_mul hk'.ne' hp₁.ne'] at hl
     refine ⟨1, by decide, hp₁, ?_⟩
     rw [Nat.cast_one, log_one]
+    rw [log_one] at he
     linarith only [he, hl]
 
 end Matrix

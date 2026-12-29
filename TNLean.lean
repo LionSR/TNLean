@@ -524,8 +524,10 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstr
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.LeadingMass
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.Overlap
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.PrefixEntropy
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SharpPrefix
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SpacedApproximation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SiteDistance
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SitePropagation

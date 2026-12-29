@@ -84,7 +84,7 @@ roundings is included in the numerical constant four. -/
 theorem schmidtTailBound_spaced_le {τ C S : ℝ} {q D : ℕ}
     (hτ : 48 ≤ τ) (hD : q ^ ⌊τ⌋₊ ≤ D) :
     schmidtTailBound τ C q S (D / q ^ ⌊τ⌋₊) / (2 * ⌊τ⌋₊ + 1) ≤
-      4 / τ * C ^ 2 * (exp S / D) ^ schmidtExponent τ q := by
+      4 / τ * C ^ 2 * (exp (schmidtLogScale τ q S) / D) ^ schmidtExponent τ q := by
   have ht : 0 < τ := by linarith
   rcases lt_or_ge q 2 with hq | hq
   · rw [schmidtTailBound, ite_eq_left (show q ≤ 1 by omega), zero_div]
@@ -98,9 +98,10 @@ theorem schmidtTailBound_spaced_le {τ C S : ℝ} {q D : ℕ}
   have hl₀ : 0 < log q := by linarith
   have hβ : schmidtExponent τ q ≤ 1 :=
     (div_le_one (by positivity)).mpr (by nlinarith only [hl, hτ])
-  have hu : 2 / τ + 1 - schmidtExponent τ q + (S - log K) / (τ * log q) ≤
-      2 + 3 / τ + (S - log D) / (τ * log q) := by
-    have he : (S - log K) / (τ * log q) - (S - log D) / (τ * log q) ≤
+  have hu : 2 / τ + 1 - schmidtExponent τ q + (schmidtLogScale τ q S - log K) / (τ * log q) ≤
+      2 + 3 / τ + (schmidtLogScale τ q S - log D) / (τ * log q) := by
+    have he : (schmidtLogScale τ q S - log K) / (τ * log q) -
+        (schmidtLogScale τ q S - log D) / (τ * log q) ≤
         (τ + 1) / τ := by
       rw [← sub_div, div_le_div_iff₀ (by positivity) ht]
       have h := (floor_rank_log hq hD (rfl : K = _)).trans
@@ -110,13 +111,15 @@ theorem schmidtTailBound_spaced_le {τ C S : ℝ} {q D : ℕ}
     rw [add_div, div_self ht.ne'] at he
     simp only [div_eq_mul_inv] at he ⊢
     linarith only [he, schmidtExponent_nonneg ht.le q]
-  rw [rpow_def_of_pos (by positivity : 0 < exp S / D), log_div (exp_pos _).ne' hd.ne',
+  rw [rpow_def_of_pos (by positivity : 0 < exp (schmidtLogScale τ q S) / D),
+    log_div (exp_pos _).ne' hd.ne',
     log_exp, schmidtExponent, mul_one_div]
   refine (div_le_div_of_nonneg_right ((schmidtTailBound_le_exp_exact hβ K).trans
     (mul_le_mul_of_nonneg_left (exp_le_exp.mpr hu) (sq_nonneg _))) (by positivity)).trans ?_
   rw [exp_add (2 + 3 / τ)]
   convert mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-    (exp_spacing_le hτ) (sq_nonneg C)) (exp_pos ((S - log D) / (τ * log q))).le using 1
+    (exp_spacing_le hτ) (sq_nonneg C))
+      (exp_pos ((schmidtLogScale τ q S - log D) / (τ * log q))).le using 1
   ring
 
 /-- Normalized approximation at fixed output rank, without the
@@ -131,7 +134,8 @@ theorem exists_isOpenMPS_of_factorization_spacing {L q : ℕ} [NeZero q]
     {a D : ℕ} (hD : q ^ (⌊τ⌋₊ + a) ≤ D) :
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
       1 - ‖⟪χ, Ω⟫_ℂ‖ ^ 2 ≤
-        ((L - a - (a + 1) : ℕ) : ℝ) * (4 / τ * C ^ 2 * (exp S / D) ^ schmidtExponent τ q) := by
+        ((L - a - (a + 1) : ℕ) : ℝ) *
+          (4 / τ * C ^ 2 * (exp (schmidtLogScale τ q S) / D) ^ schmidtExponent τ q) := by
   have hp : 0 < q := NeZero.pos _
   have hd : q ^ ⌊τ⌋₊ ≤ D := (Nat.pow_le_pow_right hp (Nat.le_add_right _ a)).trans hD
   have hh : q ^ a ≤ D / q ^ ⌊τ⌋₊ :=

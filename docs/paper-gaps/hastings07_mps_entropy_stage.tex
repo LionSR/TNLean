@@ -77,14 +77,21 @@ $P(k)=\sum_{i\le k}p_i$.
 
 For $\beta=1/(\xi'\ln D)\le1$ some $k$ satisfies
 \begin{align*}
-    \beta\ln k-\ln P(k)&\le\beta S+1-\beta ,
+    \beta\ln k-\ln P(k)&\le\beta S+1-\beta+\beta\ln\beta ,
 \end{align*}
-where $S$ is the entropy at that cut. Indeed $kp_k\le P(k)$, and the
-sum $\sum_k p_k(-\ln P(k))$ is at most one by telescoping the increments
-of $-x\ln x$. Take the weighted average of the left side and choose a term
-below the average. Consequently for every $n\ge1$ the tail is at most
+where $S$ is the entropy at that cut. Put $b=1/\beta$,
+$M=S+b-1-\ln b$ and $G(i)=e^M P(i)^b$. Integrate
+$z-1-\ln z\ge0$ on $[P(i-1),P(i)]$ with $z=p_i e^M b t^{b-1}$
+at positive mass. Summing gives
+$\sum_i p_i(G(i)-G(i-1))\ge1$, so by summation by parts some
+$G(k)\ge k$. This constant is optimal over probability vectors.
+Indeed for $P(k)=(k/n)^\beta$ every rank gives the same left
+side $\beta\ln n$, and $\ln n-S\to b-1-\ln b$.
+See \leanid{Entropy.isLeast_prefix_cost} in
+\doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/SharpPrefix}.
+Consequently for every $n\ge1$ the tail is at most
 \begin{align*}
-    C_1^2 e^{2/\xi'+1-\beta}(e^S/n)^\beta .
+    C_1^2 e^{2/\xi'+1-\beta}(\beta e^S/n)^\beta .
 \end{align*}
 For $n<k$ the bound before inserting the entropy estimate already exceeds
 one. This is \leanid{TNLean.MPS.AreaLaw.Hastings.one_sub_kyFanNorm_le_adaptive}
@@ -100,10 +107,10 @@ information gain and centered iteration in \path{hastings07_doubling_constants.t
 In particular one may use this entropy bound in the original threshold.
 The new estimate for truncation at every cut is
 \begin{align*}
-    \|\Phi-\Psi_0\|^2&\le 3(N-1)_+ C_1^2(e^{S_*}/n)^\beta ,
+    \|\Phi-\Psi_0\|^2&\le 3(N-1)_+ C_1^2(\beta e^{S_*}/n)^\beta ,
 \end{align*}
 for every $n\ge1$. Keeping fewer cuts and normalizing gives infidelity
-at most $(N-1)_+(4 C_1^2/\xi')(e^{S_*}/n)^\beta$ at the same bond bound.
+at most $(N-1)_+(4 C_1^2/\xi')(\beta e^{S_*}/n)^\beta$ at the same bond bound.
 These are
 \leanid{TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_isGapped_endpoint}
 and \leanid{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_infidelity_le_of_isGapped}.

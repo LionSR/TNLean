@@ -100,7 +100,7 @@ vector on a finite chain.
     For $\tau\ge48$ and $D\ge q^{\lfloor\tau\rfloor+a}$ one may achieve
     \begin{align}
         1-|\langle\chi,\Omega\rangle|^2
-            &\le (L-2a-1)_+\frac{4 C^2}{\tau}(e^S/D)^\beta .
+            &\le (L-2a-1)_+\frac{4 C^2}{\tau}(\beta e^S/D)^\beta .
         \label{eq:hastings_spacing}
     \end{align}
 \end{theorem}
@@ -126,7 +126,7 @@ vector on a finite chain.
     open MPS $\chi$ of bond dimension at most $D$ such that
     \begin{align}
         1-|\langle\chi,\Omega\rangle|^2
-          &\le (L-1)_+ \frac{4 C^2}{\tau}(e^{S_*}/D)^\beta .
+          &\le (L-1)_+ \frac{4 C^2}{\tau}(\beta e^{S_*}/D)^\beta .
         \label{eq:hastings_mps_source_error}
     \end{align}
     In particular $4C^2/\tau=6\xi/\rho^2$.
@@ -141,7 +141,8 @@ vector on a finite chain.
     For smaller $D$ we have $q\ge2$. In (\ref{eq:hastings_area_law_bound})
     the leaf width is at least $2\tau$ and $2^m\ge\tau/2$.
     Thus $S_*\ge\tau^2\ln q$, giving
-    $(e^{S_*}/D)^\beta\ge e^{\tau-1}\ge\tau$.
+    $\ln(\tau\ln q)\le\tau\ln q$ implies
+    $(\beta e^{S_*}/D)^\beta\ge e^{\tau-2}\ge\tau/2$.
     The asserted per-cut bound now dominates one. Use $a=b=0$ and $K=D$.
 \end{proof}
 
@@ -155,7 +156,7 @@ vector on a finite chain.
     infidelity at most $\epsilon>0$ is
     \begin{align*}
         \min\left(q^{\lfloor L/2\rfloor},
-          \max\left(1,\left\lceil e^{S_*}
+          \max\left(1,\left\lceil \beta e^{S_*}
           \left(\frac{4(L-1)_+C^2}{\tau\epsilon}\right)^{\tau\ln q}
           \right\rceil\right)\right).
     \end{align*}
