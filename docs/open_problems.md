@@ -110,14 +110,16 @@ about the vanishing of minors, which an algebraic certificate can decide.
 
 The source conjectures (quant-ph/0608197, lines 655–657) that a
 translation-invariant matrix product representation of the $N$-site W state
-needs matrices whose size grows with $N$. This is proved in the library: such
-a representation with $D\times D$ matrices forces $N<36D^3$
-(`MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState`,
-`TNLean/MPS/Examples/PVBS/WStatePolynomialBound.lean`).
+needs matrices whose size grows with $N$. For an exact homogeneous periodic
+representation the library proves $N\le D^2$ and that the least bond
+$D_W(N)$ satisfies $D_W(N)/\sqrt N\to1$
+(`MPSTensor.le_sq_of_isPeriodicWState` and
+`MPSTensor.tendsto_periodicWBond_div_sqrt`). The tensor may depend on $N$.
+See [the proofs and clock construction](new-results/periodic-bond/README.md).
 
-The least bond dimension of a translation-invariant representation of the
-$N$-site W state is open. For a fixed $N$ and $D$, the absence of a
-representation is the infeasibility of a polynomial system.
+The exact value of $D_W(N)$ as a function of $N$ remains open here. For a
+fixed $N$ and $D$, the absence of a representation is the infeasibility of
+a polynomial system.
 
 ### The bulk–boundary conjecture
 

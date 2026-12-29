@@ -207,6 +207,14 @@ Ref.~\cite{PerezGarcia2007MPSReps}. The open-boundary representation is also
 proved.\footnote{Formal declaration:
     \leanid{MPSTensor.wTensor_openState_eq_wIndicator}.}
 
+A separate argument using mixed matrix powers gives $N\le D^2$.
+A family of zero-one matrices attains the leading constant, so the minimum
+periodic bond divided by $\sqrt N$ tends to one.\footnote{Formal declarations
+    \leanid{MPSTensor.le_sq_of_isPeriodicWState} and
+    \leanid{MPSTensor.tendsto_periodicWBond_div_sqrt} in
+    \doclink{TNLean/MPS/Examples/Dicke/LowerBound} and
+    \doclink{TNLean/MPS/Examples/Dicke/Minimum}.}
+
 Two elementary facts concern one tensor at several lengths. The printed tensor
 closed with a trace has amplitude $2$ on the vacuum and $0$ elsewhere. If a
 tensor $B$ of bond dimension $D$ represents $\ket{W_k}$ for all $1\le k\le D$,

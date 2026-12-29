@@ -115,7 +115,9 @@ excluded from the root import and from the checks. It holds three counterexample
 | `MPS/Tensor/HalfChain` | the half-chain Schmidt spectrum of a translation-invariant ring: reduction, spectral representatives, stability independent of the physical dimension |
 | `MPS/Tensor/OpenMPS` | open-boundary matrix product states: cut ranks, ranks of reduced states, fixing exterior coordinates, sequential states from marginal tails, products and product replacement |
 | `MPS/Tensor/Physical` | maps on the physical index: rotation `A^i ↦ Σ Λ_ij A^j`, physical matrices (reshapes), physical embedding, independent tensor products, physical blocking and the blocked transfer map, polar decomposition of a tensor read as `ℂ^{D²} → ℂ^n` |
+| `MPS/Tensor/ProductRank` | ordinary tensor rank, partial contractions of product sums and the action of translation on shortest expansions |
 | `MPS/Tensor/Reduction` | rectangular reductions `(V,W)` between tensors of different bond dimension: residual letters and their nilpotency, blocking, the cross matrix, boundary-dressed uniqueness |
+| `MPS/Tensor/UniformBoundary` | representations by uniform matrices and one boundary from a bounded set of short interval ranks |
 | `MPS/Tensor/VaryingBond` | chains whose bond dimension varies: open-boundary chains (`OBCChainTensor`, `Matrix.zeroPad`), periodic rings with varying bonds, site-independent matrices of translation-invariant states, isometric chains and their staircase circuits, cut ranks and minimal cut representations, open MPS of bounded bond dimension and sequential truncation, bond padding of periodic tensors |
 | `MPS/Tensor/Words` | word products and traces (cyclic path sums, forced bonds, split indices), trace pairing, one-sided inverses of injective tensors, virtual insertions, scaled normality, word spans and cumulative spans (`WordSpan`), linear extension `A^i ↦ B^i` |
 | `MPS/Transfer` | transfer matrix, transfer insertions of physical observables, transfer map of a rescaled tensor, existence of reductions |
@@ -467,6 +469,7 @@ One directory per model or small family of models. No library module imports an 
 | `MPS/Examples/Cluster` | Cluster state: tensor from controlled-`Z`, stabilizer parent Hamiltonian, `ℤ₂ × ℤ₂` SPT fixed point, physical string order, ground state of the source tensor; zero correlation length of GHZ and cluster states (renormalization fixed points) |
 | `MPS/Examples/ControlledZ` | Next-nearest-neighbour controlled-`Z` MPU and the gauging of its non-on-site `ℤ₂` symmetry |
 | `MPS/Examples/CorrelatedFlip` | correlated flip MPDO (Example 4.10): flip weights, operator, spectrum, entropy |
+| `MPS/Examples/Dicke` | exact periodic cost of W and Dicke states, single insertions, tangents, cyclic word functionals and conversion of open chains |
 | `MPS/Examples/Dimer` | Quantum dimer: the rescaling-stable Bell-bond tensor (strong `ZZ`, weak `XX` symmetry), the twisted and graded dimer (MPDO symmetries and renormalization fixed points, fusion rule) |
 | `MPS/Examples/Fibonacci` | Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`: MPO algebra, action on normal states, anomaly (no single normal invariant state), NIM-representations, L-symbol equals F-symbol, golden chain, string-net F- and G-symbols |
 | `MPS/Examples/GHZ` | GHZ state (qubit and `d`-level): non-injective normal form with `d` blocks, `G`-injective fixed-point tensor, parent-Hamiltonian ground space |

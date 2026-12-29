@@ -233,27 +233,27 @@ private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintyp
   rw [← hu_eq]
   exact hshift_all k hk_le (Submodule.subset_span ⟨Z, rfl⟩)
 
-/-- Step 5 of `periodic_pairwise_trace_vanish`: an inclusion of ground spaces at length
+/-- An inclusion of ground spaces at length
 `L₀ + 1` propagates to all longer lengths and contradicts the decay of the overlap between the
 ground spaces of inequivalent periodic tensors. -/
-private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
-    {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₂]
+theorem not_groundSpace_le_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
+    {L₀ D₁ D₂ m₁ m₂ : ℕ} [NeZero m₂]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hA : IsPeriodic m₁ A) (hB : IsPeriodic m₂ B)
-    (CB : PeriodicCyclicSpanData B m₂ (periodicWordSpanBound D))
+    (CB : PeriodicCyclicSpanData B m₂ L₀)
     (hNe : ∀ hdim : D₁ = D₂,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
-    (hBase : groundSpace A (periodicWordSpanBound D + 1) ≤
-      groundSpace B (periodicWordSpanBound D + 1)) : False := by
+    (hBase : groundSpace A (L₀ + 1) ≤
+      groundSpace B (L₀ + 1)) : False := by
   have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
-  obtain ⟨N, hN, hOverlap⟩ := ((Filter.eventually_ge_atTop (periodicWordSpanBound D + 1)).and
+  obtain ⟨N, hN, hOverlap⟩ := ((Filter.eventually_ge_atTop (L₀ + 1)).and
     (hA.eventually_norm_inner_map_groundSpace_le_of_inequivalent hB
       (fun e h ↦ by subst e; exact hNe rfl h.symm) (one_half_pos (α := ℝ)))).exists
   exact not_groundSpace_le_of_forall_norm_inner_le hA.leftCanonical one_half_lt_one hOverlap
     (groundSpace_le_of_groundSpace_le_succ hB.leftCanonical CB hBase N hN)
 
 /-- Compressing between sectors \(u\) and \(u+n\) produces a matrix of cyclic degree \(n\). -/
-private theorem PeriodicCyclicSpanData.proj_mul_mul_proj_mem {α : Type*} [Fintype α]
+theorem PeriodicCyclicSpanData.proj_mul_mul_proj_mem {α : Type*} [Fintype α]
     {D m L₀ : ℕ} [NeZero m] {A : MPTensor α (Fin D)} (C : PeriodicCyclicSpanData A m L₀)
     (u : ZMod m) (n : ℕ) (Z : Matrix (Fin D) (Fin D) ℂ) :
     C.Q u * Z * C.Q (u + n) ∈ cyclicMatrixSubspace C.Q n := fun v ↦ by
@@ -367,7 +367,7 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
     dsimp only
     rw [← hZ, Matrix.mul_sum, Matrix.sum_mul, map_sum]
     exact sum_mem fun b _ ↦ hcol b
-  exact false_of_groundSpace_succ_le hA hB CB hNe
+  exact not_groundSpace_le_of_not_gaugePhaseEquiv hA hB CB hNe
     (groundSpace_succ_le_of_sectorGroundSpace_le hA hD₁ hm₁ CA u₀ hSec)
 
 /-- **Pairwise periodic trace separation:**

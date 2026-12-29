@@ -1,0 +1,850 @@
+\section{The cost of closing a translation-invariant chain}\label{sec:periodic_bond}
+
+Throughout this section $N>0$. A periodic representation uses one tuple of complex matrices,
+chosen separately at each $N$. The minimum bond of the W state is asymptotic to $\sqrt N$
+(Theorem~\ref{thm:periodic_w_asymptotic}). For any cyclic state of bounded middle Schmidt rank,
+the minimum bond is either bounded by that rank or of order $\sqrt N$
+(Theorem~\ref{thm:periodic_cost}). With bounded ranks across all bipartitions, the first case
+is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
+
+\subsection{A lower bound from mixed matrix powers}
+
+\begin{lemma}[Finitely many diagonal traces]
+    \label{lem:periodic_mixed_traces}
+    \lean{MPSTensor.Dicke.finite_range_trace_pow_of_mixed}
+    \leanok
+    Let $X_t$ be any family of complex $D\times D$ matrices and $L_X,R_X$ denote left and
+    right multiplication. Suppose $D^2+r\le N$ and, for every $X=X_s$, $Y=X_t$ and $r<i\le N$,
+    \begin{align*}
+        \tr\bigl(((L_X-R_Y)^i\Id)Y^{N-i}\bigr)&=0.
+    \end{align*}
+    Then $\{\tr(X_t^N):t\}$ is finite.
+\end{lemma}
+\begin{proof}\leanok
+    On the invertible part of $T=L_X-R_Y$, Cayley--Hamilton for $T^{-1}R_Y$ propagates
+    vanishing to $i=0$. Thus only common primary projections contribute.
+    Take a free ultrafilter on distinct traces. For fixed $Y$, eventually
+    \begin{align*}
+        \tr(Y^N)&=\sum_{\lambda\ \mathrm{persistent}}
+            \tr(P_X(\lambda)P_Y(\lambda)Y^N).
+    \end{align*}
+    Finitely many equations span these linear constraints. Setting $Y=X$ leaves only finitely
+    many multiplicities.
+\end{proof}
+
+\begin{definition}[Dicke amplitudes]
+    \label{def:periodic_dicke}
+    \lean{MPSTensor.dickeIndicator}
+    \leanok
+    The unnormalized Dicke amplitude of weight $k$ is one on binary words with exactly
+    $k$ ones and zero elsewhere.
+\end{definition}
+
+\begin{lemma}[Excitation cutoff]
+    \label{lem:periodic_cutoff}
+    \lean{MPSTensor.length_lt_sq_add_of_excitation_cutoff, MPSTensor.dickeIndicator_complement,
+        MPSTensor.max_lt_sq_of_mpv_eq_smul_dickeIndicator, MPSTensor.le_sq_of_mpv_eq_smul_wIndicator,
+        MPSTensor.le_sq_of_isPeriodicWState}
+    \leanok
+    \uses{def:periodic_dicke,def:w_state_periodic_rep}
+    Suppose the amplitude of a binary periodic tensor of bond $D$ depends only on the
+    number $k$ of ones, with value $f(k)$. If $f$ vanishes above $r$ and some
+    $f(k)\ne0$ for $1\le k\le N$, then $N<D^2+r$. In particular $N\le D^2$ for W,
+    and $\max(k,N-k)<D^2$ for a Dicke state with $0<k<N$, also up to nonzero scale.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_mixed_traces}
+    Set $X_t=A^0+tA^1$. Symmetry replaces each difference by insertion of $(s-t)A^1$.
+    But $\tr(X_t^N)=\sum_k\binom Nk f(k)t^k$ has infinite image. Apply
+    Lemma~\ref{lem:periodic_mixed_traces} and exchange zeros and ones for Dicke states.
+\end{proof}
+
+\subsection{A zero-one representation with optimal leading constant}
+
+\begin{definition}[Clock with one reset]
+    \label{def:periodic_clock}
+    \lean{MPSTensor.WClock, MPSTensor.WClock.gap, MPSTensor.WClock.start, MPSTensor.WClock.next,
+        MPSTensor.WClock.tensor, MPSTensor.WClock.tensor_eq_zero_or_one, MPSTensor.WClock.ofGap}
+    \leanok
+    Number $D$ states from zero. Choose $1<p\le D$ and $D-p<T\le D$.
+    The zero letter advances one step, wrapping $D-1$ to $D-p$.
+    The one letter has only the transition $T-1\to0$.
+    Each matrix entry is one for an allowed transition and zero otherwise.
+    For prescribed $p>1$ and $T>0$ take $D=\max(p,T)$.
+\end{definition}
+
+\begin{lemma}[One reset per circuit]
+    \label{lem:periodic_clock}
+    \lean{MPSTensor.evalWord_eq_pow_of_count_one_eq_zero, MPSTensor.WClock.isPeriodicWState,
+        MPSTensor.WClock.isPeriodicWState_ofGap, MPSTensor.WClock.exists_of_coprime,
+        MPSTensor.exists_isPeriodicWState_lt_six_mul_sqrt}
+    \leanok
+    \uses{def:periodic_clock,def:w_state_periodic_rep}
+    The clock represents W if $\gcd(p,N)=1$, $T\equiv N\bmod p$ and $T\le N<(p+1)T$.
+    For every $p>\sqrt N$ coprime to $N$, bond at most $p+(N\bmod p)$ suffices.
+    In particular a clock exists with bond below $6\lfloor\sqrt N\rfloor$.
+\end{lemma}
+\begin{proof}\leanok
+    A vacuum loop requires $p\mid N$. For $k>0$ resets, $N=kT+jp$ forces $k=1$,
+    fixing the path. Take $T=p+(N\bmod p)$ if $p\le N$, otherwise $T=N$.
+    Choose a Bertrand prime $\lfloor\sqrt N\rfloor<p\le2\lfloor\sqrt N\rfloor$,
+    replacing it by $p+N/p$ if $p\mid N$.
+\end{proof}
+
+\begin{lemma}[A coprime integer in a short interval]
+    \label{lem:periodic_coprime}
+    \lean{MPSTensor.Dicke.exists_coprime_in_interval,
+        MPSTensor.Dicke.eventually_coprime_interval_pow_le}
+    \leanok
+    Let $H=4^{\omega(N)}$, where $\omega(N)$ counts distinct prime divisors.
+    Every interval of $H$ consecutive integers contains one coprime to $N$.
+    For each fixed $k$, eventually $H^k\le N$.
+\end{lemma}
+\begin{proof}\leanok
+    Inclusion--exclusion gives main term $H\prod_{p\mid N}(1-1/p)\ge2^{\omega(N)}$
+    over primes and error strictly smaller than $2^{\omega(N)}$.
+    Separate primes below $4^{2k}$ to bound $H^k$.
+\end{proof}
+
+\begin{lemma}[Choice of period]
+    \label{lem:periodic_sharp_clock}
+    \lean{MPSTensor.Dicke.clockOverhead, MPSTensor.Dicke.eventually_clockOverhead_pow_le,
+        MPSTensor.exists_isPeriodicWState_le_sqrt_add_clockOverhead,
+        MPSTensor.eventually_isPeriodicWState_near_sqrt}
+    \leanok
+    \uses{def:periodic_clock,def:w_state_periodic_rep}
+    Write $s=\lfloor\sqrt N\rfloor$, $b=\lfloor\sqrt{(s+1)^2-N}\rfloor$,
+    $H=4^{\omega(N)}$ and $E=1+b+H+2bH+H^2$.
+    There is a clock for W with $D\le s+E$.
+    For each fixed $k$, eventually $(D-s)^{4k}\le E^{4k}\le N^{k+1}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_clock,lem:periodic_coprime,lem:periodic_cutoff}
+    By Lemma~\ref{lem:periodic_coprime} choose $p=s+1+j$ coprime to $N$, $b<j\le b+H$.
+    Use Lemma~\ref{lem:periodic_clock} with
+    $N\bmod p\le j^2-((s+1)^2-N)\le 2bH+H^2$.
+    Now $b^2\le 3s$, $H=N^{o(1)}$ and $D\ge s$ by Lemma~\ref{lem:periodic_cutoff}.
+\end{proof}
+
+\begin{theorem}[Minimum periodic bond of the W state]
+    \label{thm:periodic_w_asymptotic}
+    \lean{MPSTensor.periodicWBond, MPSTensor.exists_isPeriodicWState_periodicWBond,
+        MPSTensor.periodicWBond_le, MPSTensor.periodicWBond_bounds,
+        MPSTensor.tendsto_periodicWBond_div_sqrt}
+    \leanok
+    \uses{def:w_state_periodic_rep}
+    Write $D_W(N)$ for the least periodic bond of $\ket{W_N}$ as in
+    \cite[Appendix~A]{Cirac2021Matrix}. This minimum is attained and satisfies
+    \begin{align*}
+        \sqrt N&\le D_W(N)\le\lfloor\sqrt N\rfloor+N^{1/4+o(1)},\\
+        \lim_{N\to\infty}\frac{D_W(N)}{\sqrt N}&=1.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_clock,lem:periodic_cutoff,lem:periodic_sharp_clock}
+    Minimize over the nonempty set from Lemma~\ref{lem:periodic_clock}.
+    Apply Lemmas~\ref{lem:periodic_cutoff} and~\ref{lem:periodic_sharp_clock}.
+    $E^8\le N^3$ already gives the limit.
+\end{proof}
+
+\subsection{Single insertions and local tests}
+
+\begin{lemma}[Inserting a tangent or a boundary once]
+    \label{lem:periodic_insert}
+    \lean{MPSTensor.insertionTensor, MPSTensor.mpv_insertionTensor, MPSTensor.exists_mpv_eq_tangentMap,
+        MPSTensor.exists_mpv_eq_cyclic_boundary}
+    \leanok
+    \uses{thm:mps_tangent_space_dimension,def:w_state_periodic_rep}
+    If $W$ represents $\ket{W_N}$ with bond $r$, then
+    \begin{align*}
+        T^i&=W^0\otimes A^i+W^1\otimes B^i
+    \end{align*}
+    represents the sum over all single insertions of $B$ into $A$, with bond $rh$ for
+    $A,B$ of size $h$. This gives bond at most $6h\lfloor\sqrt N\rfloor$.
+    The same construction removes a boundary $C$ whenever $\tr(CA^w)$ is cyclic
+    at length $N$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_clock}
+    Expand the product. Only terms containing one $W^1$ survive. Take $B^i=CA^i/N$
+    for the boundary, and use Lemma~\ref{lem:periodic_clock} for the estimate.
+\end{proof}
+
+\begin{corollary}[Periodic cost of an excitation cutoff]
+    \label{cor:periodic_cutoff_upper}
+    \lean{MPSTensor.Dicke.counter, MPSTensor.Dicke.column, MPSTensor.Dicke.readout,
+        MPSTensor.Dicke.tangentMap_counter, MPSTensor.mpv_insertionTensor_counter,
+        MPSTensor.exists_mpv_eq_of_excitation_cutoff, MPSTensor.exists_mpv_eq_smul_dickeIndicator}
+    \leanok
+    \uses{def:periodic_dicke}
+    Every symmetric binary amplitude $f(k)$ vanishing for $k>r$, $r>0$, admits bond
+    below $6r\lfloor\sqrt N\rfloor$. For a Dicke state with $0<k<N$ one may use
+    $r=\min(k,N-k)$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_insert,lem:periodic_clock,lem:periodic_cutoff}
+    Use $A^0=\Id_r$, $A^1$ the upper nilpotent shift, $B^0=f(0)E_{00}/N$,
+    $B^1=\sum_{j=0}^{r-1}f(j+1)E_{j0}/(j+1)$.
+    In Lemma~\ref{lem:periodic_insert}, each of $k>0$ insertions gives $f(k)/k$.
+    Apply Lemma~\ref{lem:periodic_clock} and exchange symbols as in Lemma~\ref{lem:periodic_cutoff}.
+\end{proof}
+
+\begin{lemma}[Disjoint marked intervals]
+    \label{lem:periodic_delay}
+    \lean{MPSTensor.Dicke.Delay.advance, MPSTensor.Dicke.Delay.weight, MPSTensor.Dicke.Delay.tensor,
+        MPSTensor.Dicke.Delay.block, MPSTensor.Dicke.Delay.segment, MPSTensor.Dicke.Delay.segment_nil,
+        MPSTensor.Dicke.Delay.segment_zero, MPSTensor.Dicke.Delay.segment_one,
+        MPSTensor.Dicke.Delay.trace_one}
+    \leanok
+    \uses{def:eval_word}
+    Let $m>0$. On $m$ copies of a matrix space use a counter, initially zero.
+    At zero, read $E$ on a zero and $P$ on a one. The latter sets the counter to $m-1$.
+    At positive counts only zero is allowed and acts by the identity while decrementing.
+    The zero-to-zero block $S$ satisfies $S(\varnothing)=\Id$, $S(0w)=ES(w)$,
+    $S(10^{m-1}w)=PS(w)$, and vanishes for a malformed initial mark.
+    For words beginning in one the full trace equals $\tr S(w)$.
+\end{lemma}
+\begin{proof}\leanok
+    Follow the unique allowed counter path. An initial one rules out every other diagonal block.
+\end{proof}
+
+\begin{lemma}[Detecting one local excitation]
+    \label{lem:periodic_local}
+    \lean{MPSTensor.le_sq_of_single_mark, MPSTensor.le_sq_of_local_excitation}
+    \leanok
+    \uses{def:mpv,def:eval_word}
+    Let $\psi$ have periodic bond $D$, $A$ have size $h$, and $x$ be a covector on
+    $m$ sites, $1\le m\le N$. Suppose $A(x)=\sum_u x_u A^u=0$ and for $|v|=N-m$
+    \begin{align*}
+        \sum_u x_u\psi(uv)&=\tr(CA^v)
+    \end{align*}
+    with at least one nonzero value. Then $N\le(mDh)^2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_delay,lem:periodic_cutoff}
+    For the representing tensor $T$ take $E=\sum_i T^i\otimes\overline{A^i}$,
+    $P=T(x)\otimes\overline C$ in Lemma~\ref{lem:periodic_delay}.
+    One mark gives $\sum_v|\tr(CA^v)|^2>0$ and two or more give zero by $A(x)=0$.
+    Apply Lemma~\ref{lem:periodic_cutoff}, allowing arbitrary vacuum amplitude.
+\end{proof}
+
+\begin{corollary}[Tangent vectors of normal tensors]
+    \label{cor:periodic_tangents}
+    \lean{MPSTensor.le_sq_of_mpv_eq_tangentMap, MPSTensor.bounded_mpv_tangentMap_iff}
+    \leanok
+    \uses{thm:mps_tangent_space_dimension,def:l_blk_injective}
+    Let $A$ of size $h>0$ be $L$-block injective, $L>0$. The minimum bond $D$ of
+    the tangent in direction $B$ stays bounded along arbitrarily large lengths exactly when
+    $B=eA+[K,A]$. Otherwise for $N\ge3L$ one has
+    $\sqrt N/(2Lh)\le D\le6h\lfloor\sqrt N\rfloor$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:mps_local_tangent,lem:periodic_local,lem:periodic_insert,thm:mps_tangent_space_dimension}
+    Use the length-$2L$ test of Lemma~\ref{lem:mps_local_tangent}. The remaining products
+    detect its derivative by trace duality. Apply Lemmas~\ref{lem:periodic_local}
+    and~\ref{lem:periodic_insert}. In the exceptional case absorb $eN$ by an $N$th root.
+\end{proof}
+
+\begin{lemma}[Words in a finite-dimensional algebra]
+    \label{lem:periodic_cyclic_word}
+    \lean{MPSTensor.CyclicWord.product, MPSTensor.CyclicWord.state, MPSTensor.CyclicWord.IsSpanning,
+        MPSTensor.CyclicWord.product_append, MPSTensor.CyclicWord.IsSpanning.mono,
+        MPSTensor.CyclicWord.IsSpanning.exists_combination, MPSTensor.CyclicWord.evalWord_hom,
+        MPSTensor.CyclicWord.exists_trace_representation, MPSTensor.CyclicWord.exists_mpv_eq_state}
+    \leanok
+    \uses{def:mpv}
+    Let $a_i$ belong to a finite-dimensional unital complex algebra $\mathcal A$.
+    If length-$L$ products span $\mathcal A$ and $L>0$, then so do all longer products.
+    Every linear functional $\tau$ has a matrix boundary representation in the regular
+    action. If $\tau(xy)=\tau(yx)$, then $\psi(w)=\tau(a^w)$ admits periodic bond at most
+    $6\lfloor\sqrt N\rfloor\dim\mathcal A$ without a spanning assumption.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_insert,lem:periodic_clock}
+    Expand the unit at length $L$ and absorb all but the last factor.
+    For left multiplication $L_x$, $\tau(x)=\tr((1\otimes\tau)L_x)$.
+    Apply Lemmas~\ref{lem:periodic_insert} and~\ref{lem:periodic_clock}.
+\end{proof}
+
+\begin{corollary}[Criterion on the Jacobson radical]
+    \label{cor:periodic_radical}
+    \lean{MPSTensor.CyclicWord.exists_fixed_bond_of_vanishes_jacobson,
+        MPSTensor.CyclicWord.le_sq_of_nonzero_jacobson,
+        MPSTensor.CyclicWord.bounded_mpv_iff_vanishes_jacobson}
+    \leanok
+    \uses{lem:periodic_cyclic_word}
+    In Lemma~\ref{lem:periodic_cyclic_word} assume cyclicity and spanning at $L>0$.
+    Put $J=\operatorname{Jac}(\mathcal A)$, $h=\dim(\mathcal A/J)$.
+    The periodic cost is bounded along arbitrarily large lengths if and only if
+    $\tau(J)=0$. Otherwise $N\le(LDh)^2$ at every $N\ge2L$ for any representation
+    of bond $D$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_cyclic_word,lem:periodic_local}
+    On the semisimple quotient use weighted traces and absorb the weights by $N$th roots.
+    Otherwise nilpotence gives $z\in J$ with $\tau(z)\ne0$, $\tau(zJ)=0$.
+    Express $z$ at length $L$. Apply Lemma~\ref{lem:periodic_local} to
+    $y\mapsto\tau(zy)$ in the quotient's regular action.
+\end{proof}
+
+\subsection{Recovering site-independent letters from short cuts}
+
+\begin{definition}[Spaces of rows]
+    \label{def:periodic_rows}
+    \lean{MPSTensor.UniformBoundary.Series, MPSTensor.UniformBoundary.row,
+        MPSTensor.UniformBoundary.rows, MPSTensor.UniformBoundary.readWord,
+        MPSTensor.UniformBoundary.addEnd, MPSTensor.UniformBoundary.readWord_row,
+        MPSTensor.UniformBoundary.addEnd_row, MPSTensor.UniformBoundary.readWord_addEnd,
+        MPSTensor.UniformBoundary.row_mem_rows, MPSTensor.UniformBoundary.finite_words}
+    \leanok
+    For a complex function $f$ on words over a finite ordered alphabet set
+    \begin{align*}
+        g_w(z)&=f(wz),\\
+        H_j&=\operatorname{span}\{g_w:|w|=j\}.
+    \end{align*}
+    The commuting actions $R_v g(z)=g(vz)$ and $L_u g(z)=g(zu)$ give
+    $R_vg_w=g_{wv}$ and, for cyclic $f$, $L_ug_w=g_{uw}$.
+\end{definition}
+
+\begin{lemma}[Physical cuts]
+    \label{lem:periodic_rows_cut}
+    \lean{MPSTensor.cutRank_eq_finrank_span_append, MPSTensor.UniformBoundary.ofState,
+        MPSTensor.UniformBoundary.ofState_apply, MPSTensor.UniformBoundary.ofState_cyclic,
+        MPSTensor.UniformBoundary.rows_eq_bot_of_lt, MPSTensor.UniformBoundary.finrank_rows,
+        MPSTensor.UniformBoundary.finrank_rows_eq_cutRank, MPSTensor.UniformBoundary.finrank_rows_compl}
+    \leanok
+    \uses{def:periodic_rows,def:seqanc_cut_matrix}
+    Extend a state $\psi$ by zero off length $N$ to give $f$.
+    Write $R_j(\psi)$ for the Schmidt rank of the first $j$ sites against the rest.
+    Then $\dim H_j=R_j(\psi)$ for $j\le N$ and $H_j=0$ for $j>N$.
+    If $\psi$ is cyclic then so is $f$ and $R_j(\psi)=R_{N-j}(\psi)$.
+\end{lemma}
+\begin{proof}\leanok
+    Restrict each row to the only suffix length where it can be nonzero.
+    Cyclic rotation transposes the cut matrix.
+\end{proof}
+
+\begin{lemma}[A repeated window among independent rows]
+    \label{lem:periodic_window}
+    \lean{MPSTensor.UniformBoundary.earlier, MPSTensor.UniformBoundary.chosen,
+        MPSTensor.UniformBoundary.span_chosen, MPSTensor.UniformBoundary.card_chosen_le,
+        MPSTensor.UniformBoundary.chosen_subword, MPSTensor.UniformBoundary.repeated_window}
+    \leanok
+    \uses{def:periodic_rows}
+    For cyclic $f$, at each length choose the words whose rows are outside the span of
+    lexicographically earlier rows. They give a basis closed under contiguous subwords.
+    If $\dim H_{K^2}\le K$, every chosen word of length $K^2+K$ has the form $xv$,
+    where two length-$K^2$ windows of $v$ at offsets $0$ and $p$ coincide, $1\le p\le K$.
+\end{lemma}
+\begin{proof}\leanok
+    Prepending and appending preserve any dependence on earlier rows, by the two actions.
+    Among the $K+1$ windows of length $K^2$, two must agree.
+\end{proof}
+
+\begin{lemma}[Control by the middle cut]
+    \label{lem:periodic_overlap}
+    \lean{MPSTensor.UniformBoundary.finrank_rows_le_product,
+        MPSTensor.UniformBoundary.finrank_rows_le_sq_middle}
+    \leanok
+    \uses{def:periodic_rows,lem:periodic_rows_cut}
+    For cyclic $f$ and $k\le L\le N-k$,
+    $\dim H_{N-k}\le\dim H_{N-L}\dim H_L$.
+    Consequently every interval rank of a cyclic state is at most $R^2$ for
+    $R=R_{\lfloor N/2\rfloor}(\psi)$. This is the interval case of
+    \cite[Theorem~1]{Cadney2014Inequalities}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_window,lem:periodic_rows_cut}
+    Split each chosen length-$(N-L)$ word from Lemma~\ref{lem:periodic_window} as
+    $xy$, $|y|=k$. Its continuations $g_{xyz}=L_xg_{yz}$ with $|z|=L-k$
+    lie in $L_x H_L$. Apply Lemma~\ref{lem:periodic_rows_cut}.
+\end{proof}
+
+\begin{lemma}[Returning to a shorter prefix]
+    \label{lem:periodic_return}
+    \lean{MPSTensor.UniformBoundary.starts, MPSTensor.UniformBoundary.starts_le,
+        MPSTensor.UniformBoundary.read_mem_starts, MPSTensor.UniformBoundary.exists_return,
+        MPSTensor.UniformBoundary.lift_linear}
+    \leanok
+    \uses{def:periodic_rows,lem:periodic_window}
+    Let $v,p$ have the repeated windows of Lemma~\ref{lem:periodic_window},
+    let $u$ be the initial $p$ letters of $v$ and let $\dim H_{|v|+p}\le K$.
+    Write $U(z,j)$ for the span of length-$j$ rows whose words begin with $z$.
+    For some prefix $z$ of $v$,
+    \begin{align*}
+        R_aU(z,j)&\subseteq U(z,j+1),\\
+        U(z,|v|+p)&\subseteq L_u U(z,|v|).
+    \end{align*}
+    Hence the last step from $j=|v|+p-1$ lifts linearly through $L_u$.
+\end{lemma}
+\begin{proof}\leanok
+    The overlap gives prefix $u^{K+1}$. The $K+2$ nested spaces
+    $U(u^i,|v|+p)$ contain an equal consecutive pair. Take $z=u^i$ and
+    a linear section onto the image.
+\end{proof}
+
+\begin{definition}[Extension at one length]
+    \label{def:periodic_extension}
+    \lean{MPSTensor.UniformBoundary.Stable, MPSTensor.UniformBoundary.Extends}
+    \leanok
+    \uses{def:periodic_rows}
+    A space of functions is stable if each $R_a$ preserves it.
+    A function admits an extension of dimension at most $h$ at length $n$ if
+    it agrees there with a member of such a space of dimension at most $h$.
+\end{definition}
+
+\begin{lemma}[Extending the rows]
+    \label{lem:periodic_extension}
+    \lean{MPSTensor.UniformBoundary.finrank_sum_le, MPSTensor.UniformBoundary.stable_sum,
+        MPSTensor.UniformBoundary.extends_chosen, MPSTensor.UniformBoundary.exists_extension}
+    \leanok
+    \uses{def:periodic_extension,lem:periodic_window}
+    Suppose $f$ is cyclic and $\dim H_j\le K$ for $0\le j\le K^2+2K$.
+    At any prescribed length, each chosen row at $K^2+K$ admits an extension of
+    dimension at most $K^2$, and $f$ one of dimension at most $2K^3+K^2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_window,lem:periodic_return}
+    For $xv$ from Lemma~\ref{lem:periodic_window}, cycle through the $p$ spaces
+    from Lemma~\ref{lem:periodic_return}. After $q$ returns restore $L_u^q$
+    and evaluate at $x$. Sum these spaces, costing $KpK\le K^3$.
+    Lift each earlier row through its one-letter continuations, adding at most
+    $(K^2+K)K$ dimensions.
+\end{proof}
+
+\begin{lemma}[Uniform matrices with a boundary]
+    \label{lem:periodic_uniform}
+    \lean{MPSTensor.UniformBoundary.Extends.exists_matrices,
+        MPSTensor.UniformBoundary.exists_boundary_of_rows, MPSTensor.exists_boundary_of_short_cuts,
+        MPSTensor.exists_boundary_of_middle_cut, OBCChainTensor.exists_uniform_boundary}
+    \leanok
+    \uses{def:periodic_extension,lem:periodic_rows_cut,def:varying_bond_obc_ti}
+    An extension of dimension $h$ at $N$ gives $f(w)=\tr(CA^w)$ there with
+    matrices of size at most $h$ and $\operatorname{rank} C\le1$.
+    For a cyclic state $h=2K^3+K^2$ suffices if $R_j(\psi)\le K$ through
+    $\min(N,K^2+2K)$, in particular for any open chain of bond at most $K$.
+    The middle rank $R$ alone gives $h=2R^6+R^4$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_extension,lem:periodic_rows_cut,lem:periodic_overlap,thm:seqanc_cut_rank_lower}
+    Use $R_a^*$ on the dual space with evaluation at the empty word.
+    Apply Lemmas~\ref{lem:periodic_extension}, \ref{lem:periodic_rows_cut} and
+    \ref{thm:seqanc_cut_rank_lower}. For the middle rank use $K=R^2$ by
+    Lemma~\ref{lem:periodic_overlap}.
+\end{proof}
+
+\subsection{How the physical cut detects the virtual blocks}
+
+\begin{definition}[Minimum periodic bond at one length]
+    \label{def:periodic_minimum}
+    \lean{MPSTensor.IsBondMinimalAt}
+    \leanok
+    \uses{def:mpv}
+    A tensor is minimal at $N$ if every tensor giving the same periodic state at $N$
+    has at least its bond dimension. The zero state has minimum bond zero.
+\end{definition}
+
+\begin{lemma}[Active periodic blocks]
+    \label{lem:periodic_active}
+    \lean{MPSTensor.exists_active_periodic_blocks, MPSTensor.exists_bondMinimalAt,
+        MPSTensor.exists_mpv_eq_weighted_sum, MPSTensor.IsBondMinimalAt.exists_active_periodic_blocks}
+    \leanok
+    \uses{def:periodic_minimum,def:periodic_tensor,def:blocks_not_gauge_phase_equiv}
+    Every periodic representation of bond $D$ admits a minimum representation and a
+    decomposition $\psi=\sum_j c_j\psi_N(B_j)$ into pairwise inequivalent periodic blocks
+    of dimensions $d_j$ and periods $p_j$, with $c_j\ne0$, $p_j\mid N$ and $\sum_j d_j\le D$.
+    For a minimum representation equality holds.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:periodic_positive_decomposition,def:mpv_phase_class_data}
+    In Theorem~\ref{thm:periodic_positive_decomposition}, combine equivalent blocks,
+    discarding zero coefficients and inactive periods. Absorb each $c_j$ by an $N$th root
+    before taking the direct sum.
+\end{proof}
+
+\begin{lemma}[Short connecting words]
+    \label{lem:periodic_short_word}
+    \lean{MPSTensor.PeriodicCyclicSpanData.proj_mul_mul_proj_mem,
+        MPSTensor.exists_short_connecting_word,
+        MPSTensor.PeriodicCyclicSpanData.exists_short_connecting_word}
+    \leanok
+    \uses{def:eval_word,lem:periodic_cyclic_word_span}
+    Whenever $XA^wY\ne0$ is possible for size $d$ letters, it is possible with
+    $|w|<d$. For a periodic block this applies to every $X,Y\ne0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_cyclic_word_span}
+    For a shortest $w$ of length $m$, fix a nonzero entry. Pair prefixes and suffixes
+    at the $m+1$ cuts. The resulting triangular matrix with nonzero diagonal factors
+    through $\C^d$. For existence, each $Q_uZQ_v$ has cyclic degree $v-u$
+    in Lemma~\ref{lem:periodic_cyclic_word_span}.
+\end{proof}
+
+\begin{lemma}[Eliminating a competing periodic block]
+    \label{lem:periodic_eliminate}
+    \lean{MPSTensor.not_groundSpace_le_of_not_gaugePhaseEquiv,
+        MPSTensor.exists_wordTuple_of_not_groundSpace_le}
+    \leanok
+    \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
+    For inequivalent periodic blocks $j,k$ let $L_k$ be a cyclic spanning threshold
+    for $k$. At length $L_k+1$ the ground space of $j$ is not contained in that of $k$.
+    At any length with this non-inclusion, a linear combination of words gives zero in
+    $k$ and a nonzero matrix in $j$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay}
+    Inclusion would persist by Lemma~\ref{lem:periodic_cyclic_word_span}, contradicting
+    Theorem~\ref{thm:periodic_boundary_overlap_decay}. Use a physical covector
+    separating the ground spaces.
+\end{proof}
+
+\begin{lemma}[Quadratic simultaneous cyclic spanning]
+    \label{lem:periodic_quadratic}
+    \lean{MPSTensor.periodic_multiblock_simultaneous_span_of_lengths,
+        MPSTensor.periodic_multiblock_simultaneous_span_quadratic}
+    \leanok
+    \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
+    For pairwise inequivalent periodic blocks, the length-$n$ word tuples span the
+    product of the cyclic matrix spaces of degree $n$ whenever for each $j$
+    \begin{align*}
+        n&\ge L_j+\sum_{k\ne j}(L_k+d_j).
+    \end{align*}
+    In particular $n\ge6D^2$ suffices when $\sum_jd_j\le D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_short_word,lem:periodic_eliminate,lem:periodic_cyclic_word_span}
+    In a trace relation keep a nonzero boundary $Z_j$.
+    For each $k\ne j$ choose $T$ by Lemma~\ref{lem:periodic_eliminate} and
+    $|w|<d_j$ with $Z_j B_j^w T_j\ne0$ by Lemma~\ref{lem:periodic_short_word}.
+    This eliminates $k$. Finish by Lemma~\ref{lem:periodic_cyclic_word_span}
+    with $L_j=6d_j^2$.
+\end{proof}
+
+\begin{lemma}[Dimension of a cyclic boundary space]
+    \label{lem:periodic_cyclic_dimension}
+    \lean{MPSTensor.projRange, MPSTensor.finrank_projRange_pos, MPSTensor.trace_eq_finrank_projRange,
+        MPSTensor.sum_finrank_projRange_eq, MPSTensor.finrank_cyclicBoundarySpace,
+        MPSTensor.PeriodicCyclicSpanData.bond_le_finrank_cyclicBoundarySpace,
+        MPSTensor.exists_factorization_of_finrank_projRange}
+    \leanok
+    \uses{def:cyclic_boundary_degree,lem:periodic_cyclic_word_span}
+    For the sector projections $Q_u$ of a periodic block of dimension $d$, write
+    $r_u=\dim\operatorname{im}Q_u=\tr Q_u>0$. Then $\sum_u r_u=d$, and the
+    boundary space dual to degree $k$ has dimension $\sum_u r_u r_{u+k}\ge d$.
+    Each $Q_u$ factors as $LR$ with $RL=\Id_{r_u}$.
+\end{lemma}
+\begin{proof}\leanok
+    Split each projection through its image. The boundary space is a direct sum
+    of the rectangular spaces between sectors at displacement $k$.
+\end{proof}
+
+\begin{lemma}[Exact Schmidt rank across two long intervals]
+    \label{lem:periodic_cut}
+    \lean{MPSTensor.finrank_span_periodic_cut, MPSTensor.cutRank_eq_sum_finrank_cyclicBoundarySpace,
+        MPSTensor.IsBondMinimalAt.le_cutRank}
+    \leanok
+    \uses{lem:periodic_active,lem:periodic_rows_cut}
+    Suppose the active blocks of total dimension at most $D$ span their cyclic
+    matrix spaces simultaneously at $k$ and $N-k$, in particular if
+    $\min(k,N-k)\ge6D^2$. Then
+    \begin{align*}
+        R_k(\psi)&=\sum_j\sum_{u\in\Z/p_j\Z} r_{j,u}r_{j,u+k}
+        \ge\sum_j d_j.
+    \end{align*}
+    If $D$ is minimal, $R_k(\psi)\ge D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_quadratic,lem:periodic_cyclic_dimension,lem:periodic_rows_cut,lem:periodic_active}
+    Apply Lemma~\ref{lem:periodic_quadratic} on both sides.
+    Since $p_j\mid N$ and $c_j\ne0$, $\sum_j c_j\tr(X_jY_j)$ pairs complementary
+    spaces nondegenerately. Use Lemmas~\ref{lem:periodic_cyclic_dimension} and~\ref{lem:periodic_rows_cut}.
+\end{proof}
+
+\begin{corollary}[A gap for the minimum periodic bond]
+    \label{cor:periodic_gap}
+    \lean{MPSTensor.IsBondMinimalAt.le_cutRank_or_length_lt, MPSTensor.exists_mpv_eq_le_middle_cutRank,
+        MPSTensor.IsBondMinimalAt.le_open_bond_or_length_lt}
+    \leanok
+    \uses{def:periodic_minimum,lem:periodic_rows_cut}
+    For minimum bond $D$ and middle rank $R$, either $D\le R$ or $N<12D^2$.
+    The middle open bond of any open representation can replace $R$.
+    In particular any representation of bond $d$ with $N\ge12d^2$ can be replaced
+    by one of bond at most $R$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_cut,lem:periodic_active,thm:seqanc_cut_rank_lower}
+    Minimize and apply Lemma~\ref{lem:periodic_cut} at $k=\lfloor N/2\rfloor$.
+    Lemma~\ref{thm:seqanc_cut_rank_lower} gives the open-chain bound.
+\end{proof}
+
+\begin{theorem}[Periodic cost from a middle cut or short cuts]
+    \label{thm:periodic_cost}
+    \lean{MPSTensor.exists_minimal_mpv_of_short_cuts, MPSTensor.exists_minimal_mpv_of_middle_cut,
+        OBCChainTensor.exists_periodic_mpv_sqrt}
+    \leanok
+    \uses{def:periodic_minimum,lem:periodic_rows_cut,thm:periodic_w_asymptotic}
+    Every cyclic state has minimum periodic bond $D$ satisfying
+    \begin{align*}
+        D&\le (2R^6+R^4)D_W(N),\\
+        D&\le R\quad\text{or}\quad D>\sqrt{N/12}.
+    \end{align*}
+    If $R_j(\psi)\le K$ for $j\le\min(N,K^2+2K)$ then also
+    $D\le(2K^3+K^2)D_W(N)$. This bound applies to site-dependent
+    open chains of bond $K$, including rectangular letters, extending the
+    conversion in \cite[Theorem~3]{PerezGarcia2007Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_uniform,lem:periodic_insert,thm:periodic_w_asymptotic,cor:periodic_gap}
+    Close the boundary from Lemma~\ref{lem:periodic_uniform} by
+    Lemma~\ref{lem:periodic_insert} with a minimizing W tensor from
+    Theorem~\ref{thm:periodic_w_asymptotic}. Apply Corollary~\ref{cor:periodic_gap}.
+\end{proof}
+
+\subsection{Translation of a short sum of product vectors}
+
+\begin{definition}[Ordinary tensor rank]
+    \label{def:periodic_product_rank}
+    \lean{MPSTensor.HasTensorRankLE}
+    \leanok
+    Let $r$ be the smallest number of terms in
+    $\psi=\sum_i c_i\bigotimes_{t\in\Z/N\Z} v_i(t)$. Factors may vary with the site.
+\end{definition}
+
+\begin{lemma}[Rank of a cut of a product sum]
+    \label{lem:periodic_product_cut}
+    \lean{MPSTensor.HasTensorRankLE.cutRank_le, MPSTensor.cutRank_wIndicator_le_two,
+        MPSTensor.hasTensorRankLE_wIndicator_iff}
+    \leanok
+    \uses{def:periodic_product_rank,def:seqanc_cut_matrix,def:w_indicator}
+    Every bipartition has Schmidt rank at most $r$. For W every cut has rank at most
+    two, whereas $r=N$.
+\end{lemma}
+\begin{proof}\leanok
+    Each product gives rank at most one. For W the excitation is on either side.
+    Allow any additional vacuum amplitude. Contract the first site with $(1,\beta)$
+    killing a term with nonzero excited coordinate. Induct on the remaining W
+    plus vacuum. The $N$ positions attain the bound.
+\end{proof}
+
+\begin{definition}[Partial contractions of product terms]
+    \label{def:periodic_tests}
+    \lean{MPSTensor.ProductRank.Factors, MPSTensor.ProductRank.monomial, MPSTensor.ProductRank.tests,
+        MPSTensor.ProductRank.restrict, MPSTensor.ProductRank.readings,
+        MPSTensor.ProductRank.tests_mono, MPSTensor.ProductRank.readings_mono,
+        MPSTensor.ProductRank.monomial_mem, MPSTensor.ProductRank.coordinate_mem,
+        MPSTensor.ProductRank.tests_congr, MPSTensor.ProductRank.readings_congr,
+        MPSTensor.ProductRank.Selects, MPSTensor.ProductRank.Separates}
+    \leanok
+    \uses{def:periodic_product_rank}
+    A test on $A$ is a linear combination of functions
+    $v\mapsto\prod_{t\in S}v(t)_{\sigma_t}$ with $S\subseteq A$.
+    Write $E_A$ for the subspace of $\C^r$ formed by the readings $(f(v_i))_i$ of
+    these tests. A test selects $i$ if its readings give the $i$th coordinate vector.
+    A set separates the terms if it admits a selector for each.
+\end{definition}
+
+\begin{lemma}[Small sets of sites]
+    \label{lem:periodic_readings}
+    \lean{MPSTensor.ProductRank.tests_mul, MPSTensor.ProductRank.exists_small_readings}
+    \leanok
+    \uses{def:periodic_tests}
+    For any $U$ there exists $A\subseteq U$ with $|A|\le r$ and $E_A=E_U$.
+\end{lemma}
+\begin{proof}\leanok
+    Add one site at a time while the dimension grows. Once it stops, $E_A$ is
+    preserved by multiplication by each coordinate from $U\setminus A$.
+    Products on disjoint supports are tests on the union.
+\end{proof}
+
+\begin{lemma}[Normalized shortest expansions]
+    \label{lem:periodic_normalized}
+    \lean{MPSTensor.ProductRank.Shortest, MPSTensor.ProductRank.Normalized,
+        MPSTensor.ProductRank.Shortest.coeff_ne_zero, MPSTensor.ProductRank.Shortest.normalize,
+        MPSTensor.ProductRank.Shortest.subsum, MPSTensor.ProductRank.Shortest.selector,
+        MPSTensor.ProductRank.exists_shortest, MPSTensor.ProductRank.Shortest.exists_separating,
+        MPSTensor.ProductRank.Separates.eq_of_eqOn, MPSTensor.ProductRank.Selects.sum}
+    \leanok
+    \uses{def:periodic_product_rank,def:periodic_tests}
+    In a shortest expansion all coefficients are nonzero, a sum of two or more terms
+    cannot be a product, and some $A$ of size at most $r$ separates the terms.
+    One can normalize every factor so $\ell(v_i(t))=1$ for one common covector $\ell$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_readings}
+    Avoid the finitely many hyperplanes where a factor vanishes under $\ell$.
+    A dependence would eliminate one term, so the full set admits selectors.
+    Apply Lemma~\ref{lem:periodic_readings}.
+\end{proof}
+
+\begin{lemma}[Matching normalized expansions]
+    \label{lem:periodic_matching}
+    \lean{MPSTensor.ProductRank.Agree, MPSTensor.ProductRank.agree_of_normalized,
+        MPSTensor.ProductRank.Agree.condition, MPSTensor.ProductRank.Agree.matching}
+    \leanok
+    \uses{def:periodic_tests,lem:periodic_normalized}
+    Two commonly normalized expansions with the same coefficients have equal
+    weighted readings for every test if they represent the same state.
+    Suppose the first is shortest and $A$ separates it. Choose $B\subseteq A^c$ with
+    $E_B=E_{A^c}$ for this expansion. If $C$ disjoint from $A\cup B$ separates
+    the second, the expansions agree up to permutation, including coefficients.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_normalized}
+    Contract omitted sites with $\ell$. Multiply a selector $g$ on $C$ by each
+    selector on $A$ and a coordinate on $B$. Terms surviving $g$ agree on $B$,
+    hence on $A^c$. Their sum is a product by testing $A$ against $g$, hence
+    one term by Lemma~\ref{lem:periodic_normalized}. Selectors on $A$ ensure surjectivity.
+\end{proof}
+
+\begin{lemma}[Translation permutes short expansions]
+    \label{lem:periodic_translation}
+    \lean{MPSTensor.ProductRank.Shortest.exists_translation}
+    \leanok
+    \uses{lem:periodic_normalized}
+    For cyclic $\psi$ and $N>4r^2$, each normalized shortest expansion admits a permutation
+    $e$ with $c_{e(i)}=c_i$ and $v_{e(i)}(t)=v_i(t+1)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_readings,lem:periodic_matching,lem:periodic_normalized}
+    Choose $A,B$ of size at most $r$ by Lemmas~\ref{lem:periodic_normalized}
+    and~\ref{lem:periodic_readings}. At most $2r^2$ translates of $A$ meet $A\cup B$.
+    Compose the matchings from Lemma~\ref{lem:periodic_matching} for two consecutive
+    good shifts, inverting one.
+\end{proof}
+
+\begin{corollary}[A periodic tensor on the product terms]
+    \label{cor:periodic_product_sum}
+    \lean{MPSTensor.ProductRank.Shortest.exists_mpv_eq, MPSTensor.HasTensorRankLE.exists_mpv_eq,
+        MPSTensor.HasTensorRankLE.exists_minimal_periodic_eq}
+    \leanok
+    \uses{def:periodic_product_rank,def:periodic_minimum}
+    For cyclic $\psi$ and $N>4r^2$ one has $D\le r$. For $N\ge12r^2$, $D=R=r$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_translation,lem:periodic_normalized,lem:periodic_product_cut,cor:periodic_gap}
+    In Lemma~\ref{lem:periodic_translation}, distinctness gives $e^N=1$.
+    Choose $\alpha(c)^N=c$ and take $A^a_{ij}=\delta_{e(i),j}\alpha(c_i)v_i(0)_a$.
+    Apply Corollary~\ref{cor:periodic_gap} and Lemma~\ref{lem:periodic_product_cut}.
+\end{proof}
+
+\subsection{All bipartitions and exact matrix product states under permutations}
+
+\begin{lemma}[Independent tests on two sides of a cut]
+    \label{lem:periodic_cut_tests}
+    \lean{MPSTensor.BlockMatrices, MPSTensor.SeparatedSites, MPSTensor.IsCutEvaluation,
+        MPSTensor.SeparatedSites.exists_cutRank_ge, MPSTensor.IsCutEvaluation.left,
+        MPSTensor.IsCutEvaluation.right, MPSTensor.IsCutEvaluation.reindex,
+        MPSTensor.IsCutEvaluation.mul, MPSTensor.IsCutEvaluation.exists_cutRank_ge}
+    \leanok
+    \uses{def:seqanc_cut_matrix,def:eval_word}
+    For block tuples $B^w=(B_j^w)_j$, suppose
+    \begin{align*}
+        F(x,y)&=\sum_{u,v}f_x(u)g_y(v) B^{w(u,v)}
+    \end{align*}
+    where each site of the fixed-length word $w$ depends only on $u$ or only on $v$.
+    Such tests include arbitrary one-sided combinations and are closed under
+    reindexing and concatenation. For linear $\tau$ the matrix
+    $(\tau(F(x,y)))_{x,y}$ has rank at most the rank of some cut of $w\mapsto\tau(B^w)$.
+\end{lemma}
+\begin{proof}\leanok
+    Concatenate the words and multiply the two sets of coefficients separately.
+    The resulting matrix factors through the physical cut separating $u$ from $v$.
+\end{proof}
+
+\begin{lemma}[Alternating intervals]
+    \label{lem:periodic_alternating}
+    \lean{MPSTensor.exists_cutRank_ge_of_matrix_units}
+    \leanok
+    \uses{lem:periodic_cut_tests}
+    Suppose the word spans at $L$ and $M$ contain respectively $F_{ij}$ and $E_{ij}$
+    for $0\le i,j<s$, with $F_{ij}E_{kl}=\delta_{jk}E_{il}$ and
+    $\tau(E_{00})\ne0$. At $N=2qL+M$ some bipartition of the state
+    $w\mapsto\tau(B^w)$ has rank at least $s^{2q}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_cut_tests}
+    By Lemma~\ref{lem:periodic_cut_tests}, for row indices $(a_i,b_i)$ and columns
+    $(c_i,d_i)$ take $b_0=0$ and use
+    \begin{align*}
+        \left(\prod_{i=1}^q F_{b_{i-1},a_i}F_{c_i,d_i}\right)E_{b_q,0}
+        &=E_{00}\prod_{i=1}^q\delta_{a_ic_i}\delta_{b_id_i}.
+    \end{align*}
+\end{proof}
+
+\begin{lemma}[Controlling one sector]
+    \label{lem:periodic_sector_control}
+    \lean{MPSTensor.PeriodicCyclicSpanData.exists_word_mul_proj,
+        MPSTensor.exists_cutRank_ge_sector_pow_of_length, MPSTensor.exists_cutRank_ge_sector_pow}
+    \leanok
+    \uses{lem:periodic_active,lem:periodic_cyclic_dimension}
+    For a sector of dimension $s$ and period $p$ in an active block, words of
+    length $L=pk$ can induce any endomorphism there if $k\ge s^2+2s-3$.
+    If $2qL+6D^2\le N$, some cut has rank at least $s^{2q}$.
+    The same holds for any multiple $L\ge6D^2$ of $p$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_cyclic_dimension,lem:periodic_cyclic_word_span,cor:shitov_quadratic_block_injectivity,lem:periodic_quadratic,lem:periodic_alternating}
+    Compress the $p$-site products to this sector. Eventual spanning gives
+    $k\ge s^2+2s-3$ as a sufficient threshold by
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity}.
+    Isolate the sector on the last interval by Lemma~\ref{lem:periodic_quadratic}.
+    Apply Lemma~\ref{lem:periodic_alternating}.
+\end{proof}
+
+\begin{lemma}[One-dimensional sectors or a large cut]
+    \label{lem:periodic_product_alternative}
+    \lean{MPSTensor.PeriodicCyclicSpanData.exists_product_coefficients,
+        MPSTensor.hasTensorRankLE_or_exists_cutRank_ge}
+    \leanok
+    \uses{def:periodic_product_rank,lem:periodic_active}
+    A block of period $p$ with one-dimensional sectors is a sum of $p$ translated
+    products whenever $p\mid N$. For any periodic representation of bond $D$,
+    if $2q(6D^2+D)+6D^2\le N$, then $r\le D$ or some cut has rank at least $4^q$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_active,lem:periodic_sector_control}
+    Each starting sector contributes a product of scalars. Otherwise use
+    Lemma~\ref{lem:periodic_sector_control} with $s\ge2$ and a multiple of $p$
+    between $6D^2$ and $6D^2+D$.
+\end{proof}
+
+\begin{lemma}[Coincidence of the three ranks]
+    \label{lem:periodic_ranks}
+    \lean{MPSTensor.IsBondMinimalAt.hasTensorRankLE_of_all_cuts,
+        MPSTensor.IsBondMinimalAt.ranks_eq_of_all_cuts,
+        MPSTensor.length_lt_twelve_mul_sq_of_not_tensorRankLE,
+        MPSTensor.eventually_length_lt_twelve_mul_sq}
+    \leanok
+    \uses{def:periodic_minimum,def:periodic_product_rank,def:seqanc_cut_matrix}
+    Suppose every cut has rank at most $K$. If $D\le K$ is minimal and
+    $N\ge6D^2+6DK$, then $r=R=D$. Consequently for $N\ge12K^2$ and $r>K$ every
+    periodic representation has bond greater than $\sqrt{N/12}$. This also holds
+    eventually along any family satisfying the rank hypotheses eventually.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_cut,lem:periodic_sector_control,lem:periodic_product_alternative,lem:periodic_product_cut,cor:periodic_gap}
+    A sector of size $s\ge2$ gives $D<K$ by Lemma~\ref{lem:periodic_cut}, allowing
+    a cut at a period multiple, hence $s^2\le K$. Take $q=\lfloor K/s^2\rfloor+1$
+    and $L=p(s^2+2s-3)$. Then $2qL\le6DK$, contradicting $s^{2q}>K$ by
+    Lemma~\ref{lem:periodic_sector_control}. Thus $r\le D\le R\le r$.
+\end{proof}
+
+\begin{theorem}[Exact periodic cost under permutations]
+    \label{thm:periodic_all_cuts}
+    \lean{MPSTensor.exists_minimal_mpv_of_all_cuts}
+    \leanok
+    \uses{def:periodic_minimum,def:periodic_product_rank,def:seqanc_cut_matrix}
+    Suppose $\psi$ is cyclic, all its Schmidt ranks are at most $K$, and $N\ge12K^2$.
+    Then either $D=R=r\le K$, or
+    \begin{align*}
+        r&>K,\\
+        \sqrt{N/12}&<D\le (2K^3+K^2)D_W(N).
+    \end{align*}
+    For fixed $K$ this gives the square-root scale in the growing-rank regime of
+    \cite[Section~VIII]{Florido2025Product}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:periodic_cost,lem:periodic_ranks,cor:periodic_product_sum}
+    Apply Theorem~\ref{thm:periodic_cost}. If $D\le K$ use Lemma~\ref{lem:periodic_ranks}.
+    Otherwise Corollary~\ref{cor:periodic_product_sum} rules out $r\le K$.
+\end{proof}
