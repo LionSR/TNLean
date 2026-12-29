@@ -208,6 +208,9 @@ contains a bond. Every proper tile admits both constant physical
 strings separately, whereas the closed PEPS is their sum. Thus the
 two tests can certify a gap without identifying the common kernel
 with the span of the closed PEPS. This example is an analytic check.
+[An additional injectivity check](peps-exact-gluing.md) on just the
+$1\times2$ overlaps of the shortest column tests guarantees uniqueness
+for a nonzero closed PEPS without changing the gap estimate.
 
 ## Verification
 

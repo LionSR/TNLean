@@ -10,10 +10,14 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.Plaquette
 import TNLean.PEPS.ParentHamiltonian.Gap.PlaquetteOptimal
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import QICLean.Spectral.Gap.WeightedPositiveKernel
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Gap.EigenvalueGap
+import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
+import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveRegionSupport
+import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
 
 /-!
 # A finite boundary test for the two-dimensional patch parent
@@ -376,6 +380,85 @@ theorem gridGround_ne_bot (hA : stateCoeff A ≠ 0) : a.gridGround A b ≠ ⊥ :
   intro hz
   rw [hz, Submodule.mem_bot] at hv
   exact hA (congrArg WithLp.ofLp hv)
+
+/-- If all full internal columns pass the linear test, the bounded
+row tests give the entire open space of the union. -/
+theorem gridGround_eq_of_splits (hc : a.HasSplittings A)
+    (hη : 0 ≤ η) (hη1 : η < 1) (hf : ∀ x y, x ≤ n → y < r →
+      (Triplet.ofPair (a.tile b x y) (a.tile b x (y + 1))).HasFactorization A η) :
+    a.gridGround A b = ground A D := by
+  have he (i : Fin (n + 1)) (j : ℕ) :
+      (b.restrict (a.strip_subset i)).strip j = a.tile b i j := by
+    ext v
+    simp only [strip, restrict, tile, rect, mem_filter]
+    grind
+  rw [gridGround, iInf_prod, ← a.intersection_of_splits A hc]
+  refine iInf_congr fun i ↦ ?_
+  have h : (b.restrict (a.strip_subset i)).HasFactorizations A η := by
+    intro j hj
+    rw [he, he]
+    exact hf _ _ (Nat.le_of_lt_succ i.isLt) hj
+  simpa only [he, grid] using! (b.restrict (a.strip_subset i)).intersection A hη hη1 h
+
+/-- Injectivity on the one-by-two middle blocks of the shortest column
+tests. There is no such condition on the first and last columns. -/
+def InjectiveSeams : Prop :=
+  ∀ k < n, ∀ j : Fin (r + 1),
+    RegionBlockedTensorInjective A (a.tile b k j ∩ a.tile b (k + 1) j)
+
+/-- Each complete internal column is a union of the short injective overlaps. -/
+theorem splits_of_injectiveSeams (hpos : ∀ e, 0 < A.bondDim e) (hinj : a.InjectiveSeams A b) :
+    a.HasSplittings A := by
+  intro k hk
+  apply Triplet.splits_of_injective
+  apply openRegionMap_injective_of_regionBlockedTensorInjective
+  let B := fun j : Fin (r + 1) ↦ a.tile b k j ∩ a.tile b (k + 1) j
+  have he : (Triplet.ofPair (a.strip k) (a.strip (k + 1))).Y = univ.biUnion B := by
+    ext v
+    rw [mem_biUnion]
+    simp only [Triplet.ofPair, strip, mem_inter, mem_filter, mem_univ, true_and, B, tile, rect]
+    constructor
+    · intro hv
+      have := b.bounded v hv.1.1
+      refine ⟨⟨min r (b.index v), by omega⟩, ?_⟩
+      dsimp
+      grind
+    · rintro ⟨j, hj⟩
+      grind
+  rw [he]
+  exact regionBlockedTensorInjective_biUnion_overlap univ_nonempty B
+    (fun j _ ↦ hinj k hk j) hpos
+
+omit [NeZero m] in
+/-- **The open ground space from bounded tests.** No arbitrarily tall
+overlap needs a singular-value estimate, even implicitly in the gap bound. -/
+theorem gridGround_eq_of_injectiveSeams (hpos : ∀ e, 0 < A.bondDim e)
+    (hinj : a.InjectiveSeams A b) (hη : 0 ≤ η) (hη1 : η < 1)
+    (hf : a.HasBoxes A b m ε η) : a.gridGround A b = ground A D :=
+  a.gridGround_eq_of_splits A b (a.splits_of_injectiveSeams A b hpos hinj) hη hη1 hf.2
+
+variable (a : StripCover Γ univ n) (b : StripCover Γ univ r)
+
+/-- **Unique ground state and gap from finite windows.** Only the short
+column overlaps require injectivity. The outer tensors may be singular. -/
+theorem finite_unique_gap (hA : stateCoeff A ≠ 0) (hinj : a.InjectiveSeams A b)
+    (hm : 2 ≤ m) (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hη : 0 ≤ η) (hη2 : 2 * η < 1)
+    (hf : a.HasBoxes A b m ε η) (h : Plaquette.threshold m < (1 - 2 * η) * (1 - 2 * ε)) :
+    let R := a.grid b
+    let H := (Interaction.ofPlace (X := fun _ ↦ Fin d) R
+      (fun i ↦ canonicalRegionParentInteraction A (R i))).hamiltonian
+    H.mulVecLin.ker = Submodule.span ℂ {stateCoeff A} ∧
+      IsGapped H 0 (finiteBound m ε η) := by
+  apply isGapped_of_penalty_le A hA _ (finiteBound_pos hm h)
+  · have hle := a.finite_comparison A b hm hε hε2 hη hη2 hf
+    have he := a.gridGround_eq_of_injectiveSeams A b (bondDim_pos_of_stateCoeff_ne_zero A hA)
+      hinj hη (by linarith) hf
+    have hq : (ground A univ)ᗮ.starProjection.toLinearMap = penalty A univ :=
+      LinearMap.ext (ground_orthogonal_projection A _)
+    rw [he, hq] at hle
+    simpa only [Interaction.hamiltonian_ofPlace, map_sum] using! hle
+  · rw [ker_hamiltonian_ofPlace A _ _ (fun _ ↦ isRegionParentInteraction_canonical A _)]
+    exact stateCoeff_mem_regionParentGroundSpace A _
 
 end TNLean.PEPS.Overlap.StripCover
 

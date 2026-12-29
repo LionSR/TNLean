@@ -735,3 +735,37 @@ coefficients that treat the diagonal neighbours on equal terms with the axial on
     in $D$ annihilate $G$. Each term is counted at most twice in each
     direction, so $4H_D\ge\gamma\sum_T Q_T$.
 \end{proof}
+
+\begin{corollary}[Unique ground state from bounded overlaps]%
+    \label{cor:peps_finite_unique}
+    \lean{TNLean.PEPS.Overlap.StripCover.HasSplittings,
+        TNLean.PEPS.Overlap.StripCover.intersection_of_splits,
+        TNLean.PEPS.Overlap.StripCover.intersection_of_injective,
+        TNLean.PEPS.Overlap.StripCover.gridGround_eq_of_splits,
+        TNLean.PEPS.Overlap.StripCover.InjectiveSeams,
+        TNLean.PEPS.Overlap.StripCover.splits_of_injectiveSeams,
+        TNLean.PEPS.Overlap.StripCover.gridGround_eq_of_injectiveSeams,
+        TNLean.PEPS.Overlap.StripCover.finite_unique_gap}
+    \leanok
+    \uses{thm:peps_finite_boundary, cor:peps_kernel_region}
+    In Theorem~\ref{thm:peps_finite_boundary} suppose all bonds have
+    positive dimension. Assume each $1\times 2$ middle column in a
+    $3\times 2$ test is injective. Then $G=\ker Q_D$. In particular
+    for $D$ the full graph, a nonzero PEPS and $\delta_m>0$, the
+    patch Hamiltonian has the PEPS as unique ground state up to scale
+    and gap at least $\delta_m$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_finite_boundary, thm:peps_strip_comparison,
+        cor:peps_kernel_region, lem:peps_injectiveRegion_union_pos}
+    Glue each pair of columns along the row direction using the row
+    tests. Every complete internal column is a finite union of the
+    short injective blocks, hence injective by
+    Lemma~\ref{lem:peps_injectiveRegion_union_pos}. When growing the
+    union from the left, only the middle bonds to the left neighbour
+    appear. Thus the same linear projection test glues each new strip.
+    Apply Corollary~\ref{cor:peps_kernel_region} successively. The first
+    and last columns need no injectivity. The same equality of spaces
+    holds directly under the linear tests on the complete columns.
+\end{proof}

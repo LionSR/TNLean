@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryContraction
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryKernel
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentGapCriterion
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 import QICLean.ManyBody.Hamiltonian.KernelGap
@@ -264,6 +265,59 @@ theorem defect {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : g.HasFactorizat
   simp only [g.left_map A, g.right_map A, ← hi]
   exact hp
 
+/-- A right constraint that admits a kernel-preserving projection. It
+uses only the open tensors of the middle and right regions. -/
+def Splits : Prop :=
+  SplitsRows (spectatorKernel (RegionPhysicalConfig (d := d) g.Z)
+    (block (g.middleTensor A))) (rightSpace (g.rightTensor A))
+
+private lemma intersection_of_glues (h : g.Separates Γ)
+    (hg : Glues (block (g.middleTensor A)) (g.rightTensor A) (g.leftExtended A)) :
+    ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) := by
+  apply Submodule.map_injective_of_injective
+    (f := (g.physical d).toLinearEquiv.toLinearMap) (g.physical d).injective
+  rw [g.both_map A h, Submodule.map_inf _ (g.physical d).injective, g.left_map A, g.right_map A]
+  exact hg
+
+/-- **Intersection with a singular overlap.** The right projection criterion
+is sufficient for all left attachments. Direct left-right bonds are excluded. -/
+theorem intersection_of_splits (h : g.Separates Γ) (hs : g.Splits A) :
+    ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) :=
+  g.intersection_of_glues A h (Glues.of_splitsRows _ _ hs _)
+
+/-- The three-way splitting of the virtual boundary preserves injectivity. -/
+theorem block_injective (hinj : Function.Injective (openRegionMap A g.Y)) :
+    Function.Injective (block (g.middleTensor A)) := by
+  let f (x : g.L A → g.E A → g.R A → ℂ) := fun μ ↦
+    let p := g.middleBoundary A μ
+    x p.1 p.2.1 p.2.2
+  have he (x) (σ) : openRegionMap A g.Y (f x) σ = block (g.middleTensor A) x σ := by
+    rw [openRegionMap_apply, ← Equiv.sum_comp (g.middleBoundary A).symm]
+    simp only [Fintype.sum_prod_type, f, Equiv.apply_symm_apply]
+    rfl
+  intro x y h
+  have h' : f x = f y := hinj (funext fun σ ↦ by rw [he, h, he])
+  funext l e r
+  simpa only [f, Equiv.apply_symm_apply] using
+    congrFun h' ((g.middleBoundary A).symm (l, e, r))
+
+/-- The linear feasibility test is automatic for an injective middle tensor. -/
+theorem splits_of_injective (hinj : Function.Injective (openRegionMap A g.Y)) :
+    g.Splits A :=
+  splitsRows_of_injective _ _ (g.block_injective A hinj)
+
+/-- A relative product bound below one suffices, including for singular overlaps. -/
+theorem splits_of_factorization {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (hf : g.HasFactorization A ε) : g.Splits A :=
+  HasFactorization.splitsRows _ _ hε hε1 hf
+
+/-- Only the intersection has to be injective. Compare the assumptions of
+Pérez-García et al., arXiv:0707.2260, Lemma 2(2). -/
+theorem intersection_of_injective (h : g.Separates Γ)
+    (hinj : Function.Injective (openRegionMap A g.Y)) :
+    ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) :=
+  g.intersection_of_splits A h (g.splits_of_injective A hinj)
+
 /-- **Single-boundary martingale estimate.** When `Y` separates `X` and `Z`, the
 open space on the entire union is exactly the intersection, even if the tensors
 are singular. The error in the product of the two physical ground projections is
@@ -275,13 +329,7 @@ theorem martingale (h : g.Separates Γ) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε <
     let B := ground A (g.X ∪ g.Y ∪ g.Z)
     B = U ⊓ W ∧ ‖U.starProjection ∘L W.starProjection - B.starProjection‖ ≤ ε := by
   dsimp only
-  have he : ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) := by
-    obtain ⟨S, T, B, hst⟩ := hf
-    apply Submodule.map_injective_of_injective
-      (f := (g.physical d).toLinearEquiv.toLinearMap) (g.physical d).injective
-    rw [g.both_map A h, Submodule.map_inf _ (g.physical d).injective, g.left_map A,
-      g.right_map A]
-    exact (hst.overlap hε hε1 (g.leftExtended A) (g.rightTensor A)).1
+  have he := g.intersection_of_splits A h (g.splits_of_factorization A hε hε1 hf)
   refine ⟨he, ?_⟩
   rw [he]
   exact g.defect A hε hε1 hf

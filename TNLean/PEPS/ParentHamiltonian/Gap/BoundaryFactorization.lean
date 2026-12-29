@@ -190,7 +190,8 @@ private def alongRight (T : (E → R → ℂ) →ₗ[ℂ] K) :
     ext q
     exact T.map_smul z (fun e r ↦ x e r q)
 
-private def rightSpace (C : c → R → γ → ℂ) : Submodule ℂ (E → R → γ → ℂ) :=
+/-- Right virtual constraint including the free exposed leg. -/
+def rightSpace (C : c → R → γ → ℂ) : Submodule ℂ (E → R → γ → ℂ) :=
   Submodule.span ℂ (Set.range fun t : c × (E → ℂ) ↦
     fun e r q ↦ t.2 e * C t.1 r q)
 
@@ -216,7 +217,8 @@ private lemma actSlice_mem (S : (L → E → ℂ) →ₗ[ℂ] (L → E → ℂ))
   simp_rw [mul_comm _ (C j r q)]
   exact (congrFun (congrFun (S.map_smul (C j r q) (w p)) l) e).symm
 
-private lemma left_mul_mem_both (A : a → α → L → ℂ) (C : c → R → γ → ℂ) (i : a)
+/-- Tensor a left generator with any vector satisfying the right constraint. -/
+lemma left_mul_mem_both (A : a → α → L → ℂ) (C : c → R → γ → ℂ) (i : a)
     {z : E → R → γ → ℂ} (hz : z ∈ rightSpace C) :
     (fun p l ↦ A i p l • z) ∈ both A C := by
   let f : (E → R → γ → ℂ) →ₗ[ℂ] Amplitude α L E R γ :=
@@ -228,19 +230,37 @@ private lemma left_mul_mem_both (A : a → α → L → ℂ) (C : c → R → γ
   rintro _ ⟨⟨j, w⟩, rfl⟩
   exact Submodule.subset_span ⟨(i, j, w), rfl⟩
 
-private lemma tensor_mem_right (C : c → R → γ → ℂ) (f : L → ℂ)
+private lemma tensor_mem_right (C : c → R → γ → ℂ) (f : α → L → ℂ)
     {z : E → R → γ → ℂ} (hz : z ∈ rightSpace C) :
-    (fun (_ : Unit) l ↦ f l • z) ∈ right C := by
-  let g : (E → R → γ → ℂ) →ₗ[ℂ] Amplitude Unit L E R γ :=
-    { toFun z := fun _ l ↦ f l • z
+    (fun p l ↦ f p l • z) ∈ right C := by
+  let g : (E → R → γ → ℂ) →ₗ[ℂ] Amplitude α L E R γ :=
+    { toFun z := fun p l ↦ f p l • z
       map_add' x y := by funext p l; exact smul_add _ _ _
       map_smul' w x := by funext p l; exact smul_comm _ _ _ }
   suffices rightSpace C ≤ (right C).comap g from this hz
   apply Submodule.span_le.mpr
   rintro _ ⟨⟨j, w⟩, rfl⟩
-  refine Submodule.subset_span ⟨(j, fun _ l e ↦ f l * w e), ?_⟩
+  refine Submodule.subset_span ⟨(j, fun p l e ↦ f p l * w e), ?_⟩
   funext p l e r q
   exact mul_assoc _ _ _
+
+/-- A right constraint on the full virtual array acts separately on
+every pair of left labels. -/
+theorem mem_right_iff [Finite α] [Finite L] (C : c → R → γ → ℂ)
+    {x : Amplitude α L E R γ} : x ∈ right C ↔ ∀ p l, x p l ∈ rightSpace C := by
+  classical
+  constructor
+  · exact fun h p l ↦ actSlice_mem LinearMap.id C p l h
+  · intro h
+    let := Fintype.ofFinite α
+    let := Fintype.ofFinite L
+    have ht (p : α) (l : L) := tensor_mem_right C
+      (fun i j ↦ if p = i ∧ l = j then 1 else 0) (h p l)
+    have he : x = ∑ p, ∑ l, fun i j ↦ (if p = i ∧ l = j then (1 : ℂ) else 0) • x p l := by
+      funext i j
+      simp [Finset.sum_apply, ite_smul, ite_and, Finset.sum_ite_irrel]
+    rw [he]
+    exact Submodule.sum_mem _ fun p _ ↦ Submodule.sum_mem _ fun l _ ↦ ht p l
 
 private lemma exists_residual {D : Type*} [AddCommGroup D] [Module ℂ D]
     [FiniteDimensional ℂ D] (Y : Submodule ℂ D) (T B : D →ₗ[ℂ] K)
@@ -342,7 +362,7 @@ private lemma IsFactorization.compatible {M : (L → E → R → ℂ) →ₗ[ℂ
   apply hs (fun e r ↦ z e r q)
   intro f
   let x : Amplitude Unit L E R γ := fun _ l ↦ f l • z
-  have h := hf.inner_le hε (tensor_mem_right C f hz) (x := x) (fun _ l ↦ by
+  have h := hf.inner_le hε (tensor_mem_right C (fun _ ↦ f) hz) (x := x) (fun _ l ↦ by
     change alongRight B (f l • z) ∈ _
     rw [map_smul]
     exact Submodule.smul_mem _ _ hb)

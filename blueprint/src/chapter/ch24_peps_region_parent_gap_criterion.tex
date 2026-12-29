@@ -311,6 +311,84 @@ the formal projection proof.
     complements gives the hypothesis of Lemma~\ref{thm:peps_finite_overlap_gap}.
 \end{proof}
 
+\subsection{Exact gluing with one exterior fixed}%
+\label{sec:peps_exact_kernel}
+
+\begin{theorem}[One left tensor tests every left attachment]%
+    \label{thm:peps_kernel_test}
+    \lean{TNLean.PEPS.Overlap.rightSpace, TNLean.PEPS.Overlap.left_mul_mem_both,
+        TNLean.PEPS.Overlap.mem_right_iff, TNLean.PEPS.Overlap.PreservesRows,
+        TNLean.PEPS.Overlap.SplitsRows, TNLean.PEPS.Overlap.spectatorKernel,
+        TNLean.PEPS.Overlap.Glues, TNLean.PEPS.Overlap.contract_eq_iff,
+        TNLean.PEPS.Overlap.Glues.of_splitsRows, TNLean.PEPS.Overlap.testLeft,
+        TNLean.PEPS.Overlap.glues_testLeft_iff, TNLean.PEPS.Overlap.glues_all_iff_testLeft}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Fix $M$ and the right attachment $C$, with physical spectator $F$
+    and virtual image $Z_C\subset R\otimes F$. Set
+    \[
+       W=E\otimes R\otimes F,\qquad Y=E\otimes Z_C,\qquad
+       K=\ker(M\otimes I_F)\subset L\otimes W .
+    \]
+    A left attachment is a subspace $X\subset B\otimes L$ with
+    arbitrary finite physical spectator $B$. Under $I_B\otimes M\otimes I_F$
+    compare the images of $X\otimes W$, $B\otimes L\otimes Y$
+    and $X\otimes Y$. Call equality of the intersection of the first
+    two images with the third image exact gluing.
+    The following are equivalent.
+    \begin{enumerate}
+        \item Every left attachment glues exactly.
+        \item The single tensor $A$ with entries
+        $A_{jpl}=[\pi(k_p(l))]_j$ glues exactly, where $\pi:W\to W/Y$,
+        $(k_p)$ is a basis of $K$, and $j$ runs over quotient coordinates.
+        \item Some linear $T:W\to Y$ fixes $Y$ pointwise and
+        $(I_L\otimes T)K\subseteq K$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For the last implication, two lifts of a common image differ by
+    a vector in $B\otimes K$. Apply $T$ to each row. The right lift is
+    unchanged, and the left lift now belongs to $X\otimes Y$ with the
+    same image. The first assertion implies the second immediately.
+
+    For the converse choose a linear section $s$ of $\pi$. The rows
+    $s\pi k_p$ and $s\pi k_p-k_p$ give left and right lifts of the same
+    image. A joint lift has rows $D\pi k_p$ for a single map $D:W/Y\to Y$.
+    Subtract the right lift. The differences are the rows of
+    $(I_L\otimes T)k_p$ with $T=I-s\pi+D\pi$, and lie in $K$. By
+    linearity this works on all of $K$.
+\end{proof}
+
+\begin{corollary}[Exact intersection from the middle tensor and one neighbour]%
+    \label{cor:peps_kernel_region}
+    \lean{TNLean.PEPS.Overlap.SplitsRows.bot, TNLean.PEPS.Overlap.splitsRows_of_injective,
+        TNLean.PEPS.Overlap.Glues.of_injective,
+        TNLean.PEPS.Overlap.HasFactorization.splitsRows,
+        TNLean.PEPS.Overlap.Triplet.Splits, TNLean.PEPS.Overlap.Triplet.intersection_of_splits,
+        TNLean.PEPS.Overlap.Triplet.block_injective,
+        TNLean.PEPS.Overlap.Triplet.splits_of_injective,
+        TNLean.PEPS.Overlap.Triplet.splits_of_factorization,
+        TNLean.PEPS.Overlap.Triplet.intersection_of_injective,
+        TNLean.PEPS.Overlap.Triplet.ground_union_of_splits}
+    \leanok
+    \uses{def:peps_one_boundary, thm:peps_kernel_test}
+    For separated exterior regions the linear test in
+    Theorem~\ref{thm:peps_kernel_test} implies equality of the
+    intersection of the two physical spaces with the space of their
+    union. In particular, injectivity of the overlap alone suffices.
+    Compare the additional outer injectivity in \cite[Lemma~2(2)]{PerezGarcia2008PEPS}.
+    A relative factorization with error below one also suffices.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{lem:peps_open_region_union, thm:peps_one_boundary, thm:peps_kernel_test}
+    Reindex the physical and virtual labels and apply
+    Lemma~\ref{lem:peps_open_region_union}. When the middle tensor is
+    injective $K=0$, so any projection works. For the relative condition
+    apply the overlap estimate to the single left probe.
+\end{proof}
+
 \subsection{Interactions on a single virtual boundary}%
 \label{sec:peps_one_boundary_locality}
 

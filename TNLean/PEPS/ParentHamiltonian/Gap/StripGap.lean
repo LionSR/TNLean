@@ -71,36 +71,42 @@ namespace Triplet
 
 open OpenRegion
 
-/-- The factorization only depends on the common region and the way its
-boundary splits. Adding sites not incident to the common region is harmless. -/
-private def splitCondition (Y : Finset V) (l e r z : Edge Γ → Prop)
-    [Fintype (Labels A l)] [Fintype (Labels A e)] [Fintype (Labels A r)]
-    (h : Split (IsRegionBoundaryEdge Y) l z) (k : Split z e r) (ε : ℝ) : Prop :=
-  Overlap.HasFactorization
-    (block fun i j m ↦ openRegionWeight A Y ((h.equiv A).symm (i, (k.equiv A).symm (j, m)))) ε
+/-- This test sees only `Y`, `Z` and the splitting of the boundary of `Y`.
+Adding sites on the left not incident to `Y` is harmless. -/
+private def splitCondition (Y Z : Finset V) (hd : Disjoint Y Z)
+    (l e z : Edge Γ → Prop) [Fintype (Labels A l)] [Fintype (Labels A e)]
+    (h : Split (IsRegionBoundaryEdge Y) l z) (k : Split z e (bridge Y Z)) : Prop :=
+  SplitsRows (spectatorKernel (RegionPhysicalConfig (d := d) Z)
+    (block fun i j m ↦ openRegionWeight A Y ((h.equiv A).symm (i, (k.equiv A).symm (j, m)))))
+      (rightSpace fun i r ↦ openRegionWeight A Z (((OpenRegion.second hd).equiv A).symm (r, i)))
 
-private lemma same_middle {g g' : Triplet V} {ε : ℝ} (h : g.HasFactorization A ε)
-    (hy : g.Y = g'.Y)
+private lemma same_middle_right {g g' : Triplet V} (h : g.Splits A)
+    (hy : g.Y = g'.Y) (hr : g.Z = g'.Z)
     (hl : bridge (Γ := Γ) g.X g.Y = bridge g'.X g'.Y)
     (he : exterior (Γ := Γ) g.Y (g.X ∪ g.Z) = exterior g'.Y (g'.X ∪ g'.Z))
-    (hr : bridge (Γ := Γ) g.Y g.Z = bridge g'.Y g'.Z)
-    (hz : exterior (Γ := Γ) g.Y g.X = exterior g'.Y g'.X) : g'.HasFactorization A ε := by
-  change splitCondition A g.Y (bridge g.X g.Y) (exterior g.Y (g.X ∪ g.Z))
-    (bridge g.Y g.Z) (exterior g.Y g.X) (OpenRegion.second g.xy) g.rightLeg ε at h
-  change splitCondition A g'.Y (bridge g'.X g'.Y) (exterior g'.Y (g'.X ∪ g'.Z))
-    (bridge g'.Y g'.Z) (exterior g'.Y g'.X) (OpenRegion.second g'.xy) g'.rightLeg ε
-  convert h using 1 <;> first | exact hy.symm | exact hl.symm | exact he.symm | exact hr.symm |
+    (hz : exterior (Γ := Γ) g.Y g.X = exterior g'.Y g'.X) : g'.Splits A := by
+  change splitCondition A g.Y g.Z g.yz (bridge g.X g.Y) (exterior g.Y (g.X ∪ g.Z))
+    (exterior g.Y g.X) (OpenRegion.second g.xy) g.rightLeg at h
+  change splitCondition A g'.Y g'.Z g'.yz (bridge g'.X g'.Y) (exterior g'.Y (g'.X ∪ g'.Z))
+    (exterior g'.Y g'.X) (OpenRegion.second g'.xy) g'.rightLeg
+  convert h using 1 <;> first | exact hy.symm | exact hr.symm | exact hl.symm | exact he.symm |
     exact hz.symm
 
-/-- Glue the open spaces across a separating overlap. -/
-theorem ground_union (D F : Finset V) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
-    (hf : (ofPair D F).HasFactorization A ε) (hs : (ofPair D F).Separates Γ) :
+/-- Glue across a separating overlap by solving the right projection problem. -/
+theorem ground_union_of_splits (D F : Finset V) (hf : (ofPair D F).Splits A)
+    (hs : (ofPair D F).Separates Γ) :
     ground A (D ∪ F) = ground A D ⊓ ground A F := by
-  have h := ((ofPair D F).martingale A hs hε hε1 hf).1
+  have h := (ofPair D F).intersection_of_splits A hs hf
   have hr : D ∩ F ∪ F \ D = F := by
     rw [Finset.union_comm, Finset.inter_comm, Finset.sdiff_union_inter]
   have hu : D ∪ F \ D = D ∪ F := by ext; simp
   simpa only [ofPair, Finset.sdiff_union_inter, hr, hu] using h
+
+/-- Glue the open spaces across a separating overlap. -/
+theorem ground_union (D F : Finset V) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (hf : (ofPair D F).HasFactorization A ε) (hs : (ofPair D F).Separates Γ) :
+    ground A (D ∪ F) = ground A D ⊓ ground A F :=
+  ground_union_of_splits A D F ((ofPair D F).splits_of_factorization A hε hε1 hf) hs
 
 end Triplet
 
@@ -146,11 +152,18 @@ private lemma prefix_separates (k : ℕ) :
   simp only [Triplet.ofPair, bridge, IsRegionIncidentEdge, mem_sdiff, strip, through, mem_filter]
   grind
 
-private lemma prefix_factor {ε : ℝ} (hf : c.HasFactorizations A ε) (k : ℕ) (hk : k < n) :
-    (Triplet.ofPair (c.through (k + 1)) (c.strip (k + 1))).HasFactorization A ε := by
-  refine Triplet.same_middle A (hf k hk) ?_ ?_ ?_ ?_ ?_
+/-- Linear tests on the middle and right layers of consecutive triples. -/
+def HasSplittings : Prop :=
+  ∀ k, k < n → (Triplet.ofPair (c.strip k) (c.strip (k + 1))).Splits A
+
+private lemma prefix_splits (hf : c.HasSplittings A) (k : ℕ) (hk : k < n) :
+    (Triplet.ofPair (c.through (k + 1)) (c.strip (k + 1))).Splits A := by
+  refine Triplet.same_middle_right A (hf k hk) ?_ ?_ ?_ ?_ ?_
   · ext
     simp only [Triplet.ofPair, strip, through, mem_inter, mem_filter]
+    grind
+  · ext
+    simp only [Triplet.ofPair, strip, through, mem_sdiff, mem_filter]
     grind
   all_goals
     funext b
@@ -165,7 +178,7 @@ private lemma prefix_factor {ε : ℝ} (hf : c.HasFactorizations A ε) (k : ℕ)
 
 /-- Exact gluing of all strips. Only adjacent pairs are tested, even when
 a much larger region is attached on one side of the middle layer. -/
-theorem intersection {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : c.HasFactorizations A ε) :
+theorem intersection_of_splits (hf : c.HasSplittings A) :
     (⨅ i : Fin (n + 1), ground A (c.strip i)) = ground A D := by
   have hrec (k : ℕ) (hk : k ≤ n) (x : EuclideanSpace ℂ (V → Fin d)) :
       x ∈ ground A (c.through (k + 1)) ↔ ∀ j ≤ k, x ∈ ground A (c.strip j) := by
@@ -178,7 +191,7 @@ theorem intersection {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : c.HasFact
         ext
         simp only [through, strip, mem_union, mem_filter]
         grind
-      rw [he, Triplet.ground_union A _ _ hε hε1 (c.prefix_factor A hf k hk)
+      rw [he, Triplet.ground_union_of_splits A _ _ (c.prefix_splits A hf k hk)
         (c.prefix_separates k), Submodule.mem_inf, ih (Nat.le_of_succ_le hk)]
       exact ⟨fun h j hj ↦ (Nat.eq_or_lt_of_le hj).elim (fun he ↦ he.symm ▸ h.2)
         (fun hj' ↦ h.1 j (Nat.le_of_lt_succ hj')),
@@ -190,6 +203,19 @@ theorem intersection {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : c.HasFact
   rw [Submodule.mem_iInf, h]
   exact ⟨fun h j hj ↦ h ⟨j, Nat.lt_succ_of_le hj⟩,
     fun h j ↦ h j (Nat.le_of_lt_succ j.isLt)⟩
+
+/-- Relative product tests imply exact gluing. -/
+theorem intersection {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : c.HasFactorizations A ε) :
+    (⨅ i : Fin (n + 1), ground A (c.strip i)) = ground A D :=
+  c.intersection_of_splits A fun k hk ↦
+    Triplet.splits_of_factorization _ A hε hε1 (hf k hk)
+
+/-- No condition is imposed on the two outside layers. -/
+theorem intersection_of_injective
+    (h : ∀ k < n, Function.Injective (openRegionMap A (c.strip k ∩ c.strip (k + 1)))) :
+    (⨅ i : Fin (n + 1), ground A (c.strip i)) = ground A D :=
+  c.intersection_of_splits A fun k hk ↦
+    Triplet.splits_of_injective _ A (h k hk)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [LinearOrder V] in
 private lemma adjacent (i j : Fin (n + 1)) (hne : j ≠ i)
