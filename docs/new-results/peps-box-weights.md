@@ -23,10 +23,12 @@ positivity, product, or separability assumption on the weights.
 A second finite inequality, (4) below, replaces the distance estimate by
 the Dirichlet torsion of the box. Together with a matching construction
 it leads to the fixed-dimension optimum (5) and high-dimensional slope
-$4/\pi$ for joint weights. The finite and limiting lower bounds have
-Lean proofs. The positive scalar joint construction and high-dimensional
-slope are proved on paper. For the original product class, the uniform limiting lower bound
-in (8) is also formalized. The published upper trials match it exactly.
+$4/\pi$ for joint weights. **Lean proves both bounds and convergence of
+the infimum for the sum-of-squares test**, including the spectral
+comparison on the torus. The strictly positive scalar joint construction
+and high-dimensional slope are proved on paper. For the original product
+class, the uniform limiting lower bound in (8) is also formalized. The
+published upper trials match it exactly.
 
 This concerns the numerical threshold of the comparison. It says nothing
 against different decompositions, operator inequalities that use more
@@ -269,6 +271,25 @@ $$
 The proof uses no smooth approximation. The auxiliary squares work
 because the directions may be averaged independently at a corner but
 must use the same endpoint choice on two parallel bonds.
+
+Here is the precise optimization in Lean. For $L>2\ell$ suppose every open
+box has nonzero spectrum at least $\gamma$ and disjoint projections commute.
+The torus test allows any finite number of real components. Require one
+component with mass at least $S>0$ in each direction, self coefficients at
+most $q$, perpendicular touching coefficients exactly $k>0$, collinear
+touching coefficients within $\varepsilon\ge0$ of $k$, and disjoint ones at
+most $k$. Put $M=S^2/(\ell(\ell+1)^{D-1})$. The bulk lower bound is
+$$
+   \frac M k\left(\gamma-\frac{q-k+2\varepsilon}{M}\right).
+$$
+No homogeneity or common zero vector is assumed for this spectral
+statement. For the endpoint weights take $q=U$, $k=V+E$, $\varepsilon=E$,
+$S=T_m$. Conversely $B=q-k+2\varepsilon$ meets (2) for the summed overlaps,
+and the sum of mean coefficients dominates $M$. Therefore (4) applies.
+The infimum of $\ell^2(q-k+2\varepsilon)/M$ converges to the value in (5).
+The scalar constraint $K_1\le K_3$ holds for the explicit endpoint test.
+The lower bound also covers criteria using the full sum of the mean
+coefficients instead of a distinguished component.
 
 **Upper bound with one positive array.** Take a smooth function $f$ on the closed unit cube,
 positive in the interior, zero on the boundary, invariant under reflections
@@ -607,8 +628,12 @@ See `Sine.rigidity_le_cutoff`, `Sine.cutoff_le_rigidity`,
 [BoxAutocorrelation.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxAutocorrelation.lean)
 proves the displacement estimates used in the discrete upper bound.
 See `Lattice.corr_le_axis`, `Lattice.corr_loss`, `Lattice.excess_eq`
-and `Lattice.excess_le`. At this checkpoint the endpoint comparison is
-a mathematical argument tested by `endpoint_test` below.
+and `Lattice.excess_le`.
+[BoxEndpoints.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxEndpoints.lean)
+proves the spectral upper construction and convergence of the infimum.
+See `Endpoint.test`, `Endpoint.gap`, `Endpoint.tendsto_threshold`,
+`Torus.Test.lower` and `Torus.tendsto_optimum`. The numerical displacement
+checks are in `endpoint_test` below.
 The interpretation as PDE torsion and high-dimensional limit use
 analysis outside Lean.
 

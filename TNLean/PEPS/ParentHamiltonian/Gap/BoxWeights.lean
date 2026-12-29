@@ -474,7 +474,8 @@ structure Budget (W : Weights d n) (B : ℝ) : Prop where
 
 variable {W : Weights d n} {B : ℝ}
 
-private lemma gradient_sq (W : Weights d n) (i : Fin d) :
+/-- Longitudinal difference energy of the zero-padded weights. -/
+theorem gradient_sq (W : Weights d n) (i : Fin d) :
     ∑ x, W.gradient (i, x) ^ 2 = 2 * (W.self i - W.along i) := by
   have hshift : ∑ x, W.w i (shift i x) ^ 2 = W.self i :=
     Equiv.sum_comp (Equiv.ofBijective _ (shift_bijective i)) (fun x ↦ W.w i x ^ 2)

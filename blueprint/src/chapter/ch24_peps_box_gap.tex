@@ -444,3 +444,54 @@ Their construction is external to this formalization.
     and has at most two collinear neighbours. Apply the uniform
     comparison, with one square per component per translate.
 \end{proof}
+
+\begin{theorem}[Exact leading coefficient of the torus test]%
+    \label{thm:peps_box_optimum}
+    \lean{TNLean.PEPS.BoxWeights.Endpoint.interior, TNLean.PEPS.BoxWeights.Endpoint.weight,
+        TNLean.PEPS.BoxWeights.Endpoint.corner, TNLean.PEPS.BoxWeights.Endpoint.sum_weight,
+        TNLean.PEPS.BoxWeights.Endpoint.parallel, TNLean.PEPS.BoxWeights.Endpoint.perpendicular,
+        TNLean.PEPS.BoxWeights.Endpoint.at_corner, TNLean.PEPS.BoxWeights.Endpoint.disjoint,
+        TNLean.PEPS.BoxWeights.Endpoint.corner_pos, TNLean.PEPS.BoxWeights.Endpoint.test,
+        TNLean.PEPS.BoxWeights.Endpoint.mean, TNLean.PEPS.BoxWeights.Endpoint.threshold,
+        TNLean.PEPS.BoxWeights.Endpoint.gap, TNLean.PEPS.BoxWeights.Endpoint.tendsto_excess,
+        TNLean.PEPS.BoxWeights.Endpoint.tendsto_threshold,
+        TNLean.PEPS.BoxWeights.Weights.gradient_sq,
+        TNLean.PEPS.BoxWeights.Torus.Test.lower, TNLean.PEPS.BoxWeights.Torus.thresholds,
+        TNLean.PEPS.BoxWeights.Torus.thresholds_lower,
+        TNLean.PEPS.BoxWeights.Torus.endpoint_mem, TNLean.PEPS.BoxWeights.Torus.tendsto_optimum}
+    \leanok
+    \uses{thm:peps_box_torus, lem:peps_box_corr, thm:peps_box_continuum}
+    Let $D\ge2$. In Theorem~\ref{thm:peps_box_torus} take $S>0$ and
+    minimize $\ell^2(q-k+2\varepsilon)\ell(\ell+1)^{D-1}/S^2$ over all
+    admissible tests with any finite number of real components.
+    The infimum tends to $1/(2D\tau_D)$ as $\ell\to\infty$.
+
+    Explicitly, for $m=\ell-1\ge1$ use the torsion function $u$ of
+    $\{1,\ldots,m\}^D$ with the notation of Lemma~\ref{lem:peps_box_corr}.
+    Put $M=T_m^2/(\ell(\ell+1)^{D-1})$ and $k=V+E$. The nonzero
+    spectrum is bounded below by
+    \[
+       \frac{M}{k}\left(\gamma-\frac{T_m/(2D)+E}{M}\right).
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_corr, thm:peps_box_torus, thm:peps_box_continuum}
+    In a common component put half the sum of the endpoint values of $u$.
+    In the component indexed by the direction put half the difference.
+    The common sum is $T_m$. For parallel bonds, the inner product of
+    weights is the mean of products at corresponding ends. Summing over
+    translations gives the autocorrelation at the bond displacement.
+    For perpendicular bonds average over all four pairs of ends. This
+    gives $k$ at corners and at most $V$ on disjoint pairs.
+    Thus $q=U$ and $\varepsilon=E$ suffice. The explicit bound follows,
+    with the claimed limiting threshold since $E=O(m^D)$.
+
+    Conversely restrict each component to the open box, using zero
+    padding on the lower face. Its cyclic step gives the same overlap
+    as the zero-extended lattice step. Summing the corresponding
+    coefficients over components gives a budget $q-k+2\varepsilon$.
+    The sum of their mean coefficients is at least
+    $S^2/(\ell(\ell+1)^{D-1})$. Theorem~\ref{thm:peps_box_continuum}
+    gives the matching uniform lower bound. Squeeze the infimum.
+\end{proof}
