@@ -76,6 +76,8 @@ public import TNLean.MPS.Examples.PVBS.PVBSRingThresholds
 public import TNLean.MPS.Examples.PVBS.PVBSThermal
 public import TNLean.MPS.Examples.PVBS.PVBSThermalScaling
 public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Examples.PVBS.WState.Asymptotics
+public import TNLean.MPS.Examples.PVBS.WState.Construction
 public import TNLean.MPS.Examples.PVBS.WStateAchievable
 public import TNLean.MPS.Examples.PVBS.WStateBlocking
 public import TNLean.MPS.Examples.PVBS.WStateBond
