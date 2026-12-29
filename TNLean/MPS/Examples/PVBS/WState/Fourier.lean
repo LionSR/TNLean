@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.PVBS.PVBSRingFourier
 public import TNLean.MPS.Examples.PVBS.WState.Placement
 public import TNLean.Algebra.PinnedSine
+import TNLean.Algebra.FiniteSpectrum
 
 /-!
 # Dispersion of a translated spin interaction
@@ -103,6 +104,46 @@ theorem siteMatrix_stateProjection_wave (m : Fin N) :
   · subst m
     simp [pvbsSiteWave, NeZero.ne N]
   simp [h, sum_pvbsSiteWave h]
+
+open ManyBody.Fermion in
+/-- Test a scalar comparison separately on the constant and nonconstant
+one-particle waves. The other sectors do not enter the criterion. -/
+theorem numberSector_one_le_of_waves {H : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+    {p : Fin N → ℝ} {c δ : ℝ} (hH : H.IsHermitian)
+    (he : ∀ m, siteMatrix H *ᵥ pvbsSiteWave N m = (p m : ℂ) • pvbsSiteWave N m)
+    (h₀ : p 0 ≤ c + δ) (hu : ∀ m ≠ 0, p m ≤ c) :
+    numberSector H 1 ≤ numberSector
+      (c • (1 : Matrix _ _ ℂ) + δ • stateProjection (Fin N) 1) 1 := by
+  let P := stateProjection (Fin N) 1
+  let B := c • (1 : Matrix _ _ ℂ) + δ • P - H
+  let d (m : Fin N) := if m = 0 then c + δ - p m else c - p m
+  have hs : siteMatrix B = c • 1 + δ • siteMatrix P - siteMatrix H := by
+    simp only [B, siteMatrix, submatrix_sub, submatrix_add, submatrix_smul, Pi.sub_apply,
+      Pi.add_apply, Pi.smul_apply, submatrix_one _ singleDown_injective]
+  have hd (m) : siteMatrix B *ᵥ pvbsSiteWave N m = (d m : ℂ) • pvbsSiteWave N m := by
+    rw [hs, sub_mulVec, add_mulVec, smul_mulVec, one_mulVec, smul_mulVec,
+      siteMatrix_stateProjection_wave, he, ← Complex.coe_smul, ← Complex.coe_smul,
+      smul_smul, ← add_smul, ← sub_smul]
+    by_cases h : m = 0 <;> simp [d, h]
+  have hp := (isStarProjection_stateProjection
+    (show 1 ≤ Fintype.card (Fin N) by rw [Fintype.card_fin]; exact NeZero.pos N)).isSelfAdjoint
+  have hb : B.IsHermitian :=
+    ((isHermitian_one.smul (IsSelfAdjoint.all _)).add
+      (hp.isHermitian.smul (IsSelfAdjoint.all _))).sub hH
+  have hm : (siteMatrix B).IsHermitian := hb.submatrix _
+  have hc := charpoly_eq_of_mulVec_eq_smul (linearIndependent_pvbsSiteWave N) hd
+  obtain ⟨e, hv⟩ := hm.exists_equiv_eigenvalues_of_charpoly hc
+  apply numberSector_one_le_of_siteMatrix
+  rw [Matrix.le_iff]
+  change (siteMatrix B).PosSemidef
+  rw [hm.posSemidef_iff_eigenvalues_nonneg]
+  intro i
+  obtain ⟨m, rfl⟩ := e.surjective i
+  rw [Pi.zero_apply, Complex.ofReal_inj.mp (hv m)]
+  by_cases h : m = 0
+  · subst m
+    simpa [d] using sub_nonneg.mpr h₀
+  simpa [d, h] using sub_nonneg.mpr (hu m h)
 
 end Dicke
 

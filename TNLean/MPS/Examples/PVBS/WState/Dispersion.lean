@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Examples.PVBS.WState.Fourier
 public import TNLean.MPS.Examples.PVBS.WState.Reward
-import TNLean.Algebra.FiniteSpectrum
 
 /-!
 # Dispersion of the quadratic window reward
@@ -69,52 +68,16 @@ theorem windowReward_mul_stateProjection (hL : 2 ≤ L) (hN : L ≤ N) :
   funext x
   simpa [hz, ringMomentum, loss] using congrFun he x
 
-private theorem siteMatrix_defect_wave (hL : 2 ≤ L) (hN : L ≤ N) (m : Fin N) :
-    siteMatrix ((N * w) • (1 : Matrix _ _ ℂ) + δ • P - H) *ᵥ pvbsSiteWave N m =
-      ((if m = 0 then 0 else loss L (ringMomentum m) - δ : ℝ) : ℂ) • pvbsSiteWave N m := by
-  have he : siteMatrix ((N * w) • (1 : Matrix _ _ ℂ) + δ • P - H) =
-      (N * w) • 1 + δ • siteMatrix P - siteMatrix H := by
-    simp only [siteMatrix, submatrix_sub, submatrix_add, submatrix_smul, Pi.sub_apply, Pi.add_apply,
-      Pi.smul_apply, submatrix_one _ singleDown_injective]
-  rw [he, sub_mulVec, add_mulVec, smul_mulVec, one_mulVec, smul_mulVec,
-    siteMatrix_stateProjection_wave, siteMatrix_windowReward_wave hL hN,
-    ← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul, ← sub_smul]
-  congr 1
-  split
-  · next hm =>
-    subst m
-    have hz : loss L (ringMomentum (0 : Fin N)) = 0 := by simp [ringMomentum, loss]
-    rw [hz]
-    push_cast
-    ring
-  push_cast
-  ring
-
 /-- On the one-particle block only the uniform wave can improve
 on the vacuum value. -/
 theorem numberSector_one_windowReward_le (hL : 2 ≤ L) (hN : L ≤ N) :
     numberSector H 1 ≤ numberSector ((N * w) • (1 : Matrix _ _ ℂ) + δ • P) 1 := by
-  let B := (N * w) • (1 : Matrix _ _ ℂ) + δ • P - H
   have hh := (nonneg_iff_posSemidef.mp (windowReward_bounds hL hN).1).isHermitian
-  have hp := (isStarProjection_stateProjection
-    (show 1 ≤ Fintype.card (Fin N) by rw [Fintype.card_fin]; omega)).isSelfAdjoint.isHermitian
-  have hb : B.IsHermitian :=
-    ((isHermitian_one.smul (IsSelfAdjoint.all _)).add
-      (hp.smul (IsSelfAdjoint.all _))).sub
-        (Interaction.isHermitian_hamiltonian (Interaction.isHermitian_translationInvariant_term hh))
-  have hs : (siteMatrix B).IsHermitian := hb.submatrix _
-  have he := charpoly_eq_of_mulVec_eq_smul (linearIndependent_pvbsSiteWave N)
-    (siteMatrix_defect_wave hL hN)
-  obtain ⟨e, he⟩ := hs.exists_equiv_eigenvalues_of_charpoly he
-  apply numberSector_one_le_of_siteMatrix
-  rw [Matrix.le_iff]
-  change (siteMatrix B).PosSemidef
-  rw [hs.posSemidef_iff_eigenvalues_nonneg]
-  intro i
-  obtain ⟨m, rfl⟩ := e.surjective i
-  rw [Pi.zero_apply, Complex.ofReal_inj.mp (he m)]
-  split
-  · exact le_rfl
-  next hm => exact sub_nonneg.mpr (loss_frequency_le_momentum hL hN hm)
+  refine numberSector_one_le_of_waves (Interaction.isHermitian_hamiltonian
+    (Interaction.isHermitian_translationInvariant_term hh))
+    (p := fun m ↦ N * w + δ - loss L (ringMomentum m)) (siteMatrix_windowReward_wave hL hN)
+    ?_ (fun m hm ↦ ?_)
+  · simp [loss, ringMomentum]
+  exact sub_le_iff_le_add.mpr (add_le_add_right (loss_frequency_le_momentum hL hN hm) _)
 
 end MPSTensor.WState

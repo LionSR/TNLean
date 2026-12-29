@@ -121,10 +121,12 @@ theorem layerReward_mul_stateProjection (hL : L ≤ N) (he : ∀ σ : Fin N → 
   · rw [he _ h]
   simp [amplitude, h]
 
-/-- Pointwise upper bounds on a classical score control the quantum
-block, even if the score varies from one configuration to another. -/
-theorem numberSector_layerReward_le (hL : L ≤ N) (ha : ∀ j, a j ∈ Set.Icc (0 : ℝ) 1)
-    (hu : ∀ σ : Fin N → Fin 2, weight σ = k → windowScore hL a σ ≤ c) :
+/-- A positive test function only has to satisfy the row inequalities
+on the sector being estimated. -/
+theorem numberSector_layerReward_le_of_test (hL : L ≤ N)
+    (ha : ∀ j, a j ∈ Set.Icc (0 : ℝ) 1) {f : (Fin N → Fin 2) → ℝ}
+    (hf : ∀ σ, 0 < f σ)
+    (hu : ∀ σ, weight σ = k → ((H *ᵥ fun τ ↦ (f τ : ℂ)) σ).re ≤ c * f σ) :
     numberSector H k ≤ c • (1 : Matrix _ _ ℂ) := by
   have hh := Interaction.isHermitian_hamiltonian (Φ := Interaction.translationInvariant N
     (layerReward (Fin L) a)) (Interaction.isHermitian_translationInvariant_term
@@ -137,11 +139,17 @@ theorem numberSector_layerReward_le (hL : L ≤ N) (ha : ∀ j, a j ∈ Set.Icc 
     · exact layerReward_entry_nonneg (fun j ↦ (ha j).1) _ _
     exact le_rfl
   refine (hh.submatrix_le_diagonal_of_positive_vector
-    (fun σ ↦ (occupied σ).card = k) (f := fun _ ↦ 1) (d := fun _ ↦ c) hn
-    (fun _ ↦ one_pos) (fun σ hσ ↦ ?_)).trans_eq ?_
-  · simpa only [Complex.ofReal_one, layerReward_row hL, Complex.ofReal_re, mul_one] using
-      hu σ hσ
+    (fun σ ↦ (occupied σ).card = k) (d := fun _ ↦ c) hn hf hu).trans_eq ?_
   rw [← Complex.coe_smul, smul_one_eq_diagonal]
+
+/-- Pointwise upper bounds on a classical score control the quantum
+block, even if the score varies from one configuration to another. -/
+theorem numberSector_layerReward_le (hL : L ≤ N) (ha : ∀ j, a j ∈ Set.Icc (0 : ℝ) 1)
+    (hu : ∀ σ : Fin N → Fin 2, weight σ = k → windowScore hL a σ ≤ c) :
+    numberSector H k ≤ c • (1 : Matrix _ _ ℂ) := by
+  refine numberSector_layerReward_le_of_test hL ha (fun _ ↦ one_pos) fun σ hσ ↦ ?_
+  simpa only [Complex.ofReal_one, layerReward_row hL, Complex.ofReal_re, mul_one] using
+    hu σ hσ
 
 /-- A score construction reduces to one operator inequality on the
 selected block, together with two scalar tests on classical configurations. -/

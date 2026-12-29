@@ -49,27 +49,31 @@ private theorem sum_pairs_split {V : Type*} [Fintype V] [DecidableEq V]
 
 variable {A : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ}
 
-private theorem trial_split (e : Fin L ↪ Fin N)
+omit [NeZero N] in
+/-- Pair trial formula for an arbitrary symmetric kernel, after
+truncating to the first two local weights. -/
+theorem realForm_truncated_pair (e : Fin L ↪ Fin N) (f : Fin N → Fin N → ℝ)
+    (hf : ∀ i j, f i j = f j i) (hzero : ∀ i, f i i = 0)
     (hA : ∀ σ τ, weight σ ≠ weight τ → A σ τ = 0) :
     let T := placeAlong (X := fun _ ↦ Fin 2) e (truncateReward A)
     let S := univ.map e
-    2 * T.realForm (sineTrial N) =
-      (A 0 0).re * (∑ x ∈ Sᶜ, ∑ y ∈ Sᶜ, pairSine x y ^ 2) +
-      2 * ∑ y ∈ Sᶜ, (siteMatrix A).realForm (fun i ↦ pairSine (e i) y) := by
+    2 * T.realForm (pairAmplitude f) =
+      (A 0 0).re * (∑ x ∈ Sᶜ, ∑ y ∈ Sᶜ, f x y ^ 2) +
+      2 * ∑ y ∈ Sᶜ, (siteMatrix A).realForm (fun i ↦ f (e i) y) := by
   intro T S
-  let ψ := fun σ ↦ (sineTrial N σ : ℂ)
-  let F (x y : Fin N) := pairSine x y * ((T *ᵥ ψ) (pairConfig x y)).re
+  let ψ := fun σ ↦ (pairAmplitude f σ : ℂ)
+  let F (x y : Fin N) := f x y * ((T *ᵥ ψ) (pairConfig x y)).re
   have hs (x y : Fin N) : F x y = F y x := by
     unfold F
-    rw [pairConfig_comm, pairSine_comm]
+    rw [pairConfig_comm, hf]
   have hz (x : Fin N) (hx : x ∈ S) (y : Fin N) (hy : y ∈ S) : F x y = 0 := by
     obtain ⟨i, _, rfl⟩ := mem_map.mp hx
     obtain ⟨j, _, rfl⟩ := mem_map.mp hy
     by_cases h : i = j
-    · simp [F, h]
+    · simp [F, h, hzero]
     unfold F T
     rw [placeAlong_pairConfig_two _ _ h, Complex.zero_re, mul_zero]
-  rw [realForm_rows, sum_sineTrial_mul, sum_pairs_split S F hs hz]
+  rw [realForm_rows, sum_pairAmplitude_mul f hzero, sum_pairs_split S F hs hz]
   congr 1
   · simp only [mul_sum]
     refine sum_congr rfl fun x hx ↦ sum_congr rfl fun y hy ↦ ?_
@@ -77,8 +81,8 @@ private theorem trial_split (e : Fin L ↪ Fin N)
       simp [truncateReward, (weight_eq_zero_iff (V := Fin L) 0).mpr rfl]
     unfold F T
     rw [placeAlong_vacuum (truncateReward_weight hA) (pairConfig_restrict_zero hx hy), hv]
-    simp only [ψ, sineTrial_pairConfig, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      mul_zero, sub_zero]
+    simp only [ψ, pairAmplitude_pairConfig_of_self hf hzero, Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
     ring
   congr 1
   refine sum_congr rfl fun y hy ↦ ?_
@@ -86,7 +90,7 @@ private theorem trial_split (e : Fin L ↪ Fin N)
   refine sum_congr rfl fun i _ ↦ ?_
   unfold F T
   rw [placeAlong_pairConfig_one hA i hy, mulVec, dotProduct]
-  simp only [ψ, sineTrial_pairConfig]
+  simp only [ψ, pairAmplitude_pairConfig_of_self hf hzero]
 
 local notation "θ" => (π / (N : ℝ))
 local notation "u" => oddMass L θ
@@ -101,9 +105,10 @@ theorem realForm_pair_lower (h : 2 ≤ N) (hN : L ≤ N) (a : Fin N)
       (N / 2 - v) * (siteMatrix A).realForm (oddWave θ) ≤
         (placeAlong (X := fun _ ↦ Fin 2) (ringWindow hN a) A).realForm (sineTrial N) := by
   apply le_trans _ (realForm_mono (placeAlong_truncateReward_le (ringWindow hN a) hp hA) _)
-  have he := trial_split (ringWindow hN a) hA
+  have he := realForm_truncated_pair (ringWindow hN a) pairSine pairSine_comm pairSine_self hA
   dsimp only at he
   rw [exterior_pairSine_sq h hN, exterior_realForm h hN] at he
+  unfold sineTrial
   linarith
 
 /-- Integrated bound for the complete translated reward. -/

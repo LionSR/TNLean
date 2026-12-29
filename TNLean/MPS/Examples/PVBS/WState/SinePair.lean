@@ -73,6 +73,15 @@ theorem sum_pairAmplitude_mul (F : V → V → ℝ) (h : ∀ i, F i i = 0)
   rw [sum_comm]
   simp [G]
 
+/-- Symmetric two-site amplitudes vanishing at a collision are recovered
+on every labelled pair. -/
+theorem pairAmplitude_pairConfig_of_self {F : V → V → ℝ} (hf : ∀ i j, F i j = F j i)
+    (hz : ∀ i, F i i = 0) (x y : V) : pairAmplitude F (pairConfig x y) = F x y := by
+  rw [pairAmplitude_pairConfig hf]
+  split
+  · next he => rw [he, hz]
+  rfl
+
 end ManyBody.Fermion
 
 namespace MPSTensor.WState
@@ -104,10 +113,7 @@ def sineTrial (N : ℕ) [NeZero N] : (Fin N → Fin 2) → ℝ := pairAmplitude 
 
 theorem sineTrial_pairConfig (x y : Fin N) :
     sineTrial N (pairConfig x y) = pairSine x y := by
-  rw [sineTrial, pairAmplitude_pairConfig pairSine_comm]
-  split
-  · next he => rw [he, pairSine_self]
-  rfl
+  exact pairAmplitude_pairConfig_of_self pairSine_comm pairSine_self x y
 
 theorem sum_sineTrial_mul (g : (Fin N → Fin 2) → ℝ) :
     2 * (∑ σ, sineTrial N σ * g σ) = ∑ x, ∑ y, pairSine x y * g (pairConfig x y) :=
@@ -120,13 +126,18 @@ theorem sum_sineTrial_sq (hN : 2 ≤ N) :
     Fintype.card_fin, nsmul_eq_mul] at he
   linarith
 
-theorem realForm_stateProjection_sineTrial :
-    (stateProjection (Fin N) 1).realForm (sineTrial N) = 0 := by
+omit [NeZero N] in
+theorem realForm_stateProjection_pairAmplitude (F : Fin N → Fin N → ℝ) :
+    (stateProjection (Fin N) 1).realForm (pairAmplitude F) = 0 := by
   rw [realForm_eq_sum]
   refine sum_eq_zero fun σ _ ↦ sum_eq_zero fun τ _ ↦ ?_
   by_cases hs : weight σ = 1
   · have hk : (occupied σ).card ≠ 2 := by change weight σ ≠ 2; omega
-    rw [sineTrial, pairAmplitude_eq_zero _ hk, zero_mul, zero_mul]
+    rw [pairAmplitude_eq_zero _ hk, zero_mul, zero_mul]
   simp [stateProjection_apply, hs]
+
+theorem realForm_stateProjection_sineTrial :
+    (stateProjection (Fin N) 1).realForm (sineTrial N) = 0 :=
+  realForm_stateProjection_pairAmplitude _
 
 end MPSTensor.WState

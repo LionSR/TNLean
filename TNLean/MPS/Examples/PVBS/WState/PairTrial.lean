@@ -89,6 +89,25 @@ private theorem wave_value (hN : L ≤ N) (hA : ∀ σ τ, weight σ ≠ weight 
   rw [siteMatrix_translationInvariant_one hN hA] at hv
   simpa [realForm_eq_sum, Complex.mul_re] using (congrArg Complex.re hv).symm
 
+/-- A single charge-preserving contraction suffices for all upper
+tests. The vacuum gives a lower bound on the uniform wave reward. -/
+theorem exists_reward_constraints (h : AdmitsGap N 1 L δ) (hN : L ≤ N) :
+    ∃ B : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ,
+      0 ≤ B ∧ (∀ σ τ, weight σ ≠ weight τ → B σ τ = 0) ∧
+      0 ≤ siteMatrix B ∧ siteMatrix B ≤ 1 ∧
+      L * (B 0 0).re + δ ≤ (siteMatrix B).realForm (fun _ ↦ 1) ∧
+      (Interaction.translationInvariant N B).hamiltonian ≤
+        (((N : ℝ) - L) * (B 0 0).re + (siteMatrix B).realForm (fun _ ↦ 1) - δ) •
+          (1 : Matrix _ _ ℂ) + δ • P := by
+  obtain ⟨B, F, hp, hu, hB, he, hb⟩ := exists_reward h hN
+  have hw := wave_value hN hB he
+  have ht := vacuum_test hN hb
+  refine ⟨B, hp, hB, nonneg_iff_posSemidef.mpr
+    ((nonneg_iff_posSemidef.mp hp).submatrix singleDown),
+    (submatrix_mono singleDown hu).trans_eq (submatrix_one _ singleDown_injective),
+    by linarith only [ht, hw], ?_⟩
+  rwa [← hw]
+
 local notation "θ" => (π / (N : ℝ))
 local notation "u" => oddMass L θ
 local notation "v" => evenMass L θ
@@ -101,18 +120,12 @@ theorem exists_trial_bounds (h : AdmitsGap N 1 L δ) (hL : 2 ≤ L) (hN : L ≤ 
       (u * v - (N : ℝ) / 4 * L) * w + (N / 2 - u) * X.realForm (evenWave θ) +
         (N / 2 - v) * X.realForm (oddWave θ) ≤
           N / 4 * (X.realForm (fun _ ↦ 1) - δ) := by
-  obtain ⟨B, F, hp, hu, hB, he, hb⟩ := exists_reward h hN
-  have hw := wave_value hN hB he
-  have ht := vacuum_test hN hb
-  have hx : 0 ≤ siteMatrix B := nonneg_iff_posSemidef.mpr
-    ((nonneg_iff_posSemidef.mp hp).submatrix singleDown)
-  have hy : siteMatrix B ≤ 1 := (submatrix_mono singleDown hu).trans_eq
-    (submatrix_one _ singleDown_injective)
-  refine ⟨siteMatrix B, (B 0 0).re, hx, hy, by linarith, ?_⟩
+  obtain ⟨B, hp, hB, hx, hy, hw, hb⟩ := exists_reward_constraints h hN
+  refine ⟨siteMatrix B, (B 0 0).re, hx, hy, hw, ?_⟩
   have hi := (realForm_translationInvariant_pair_lower (hL.trans hN) hN hp hB).trans
     (realForm_mono hb _)
   rw [realForm_add, realForm_smul, realForm_smul, realForm_one, sum_sineTrial_sq (hL.trans hN),
-    realForm_stateProjection_sineTrial, hw] at hi
+    realForm_stateProjection_sineTrial] at hi
   apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr (NeZero.pos N) : (0 : ℝ) < N)
   linarith only [hi]
 

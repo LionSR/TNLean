@@ -33,6 +33,7 @@ public import TNLean.Algebra.CyclicBuffers
 public import TNLean.Algebra.CyclicLayers
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.Algebra.DistanceSum
 public import TNLean.Algebra.EntanglementSwapping
 public import TNLean.Algebra.FaithfulTensorPower
 public import TNLean.Algebra.FermiCosine
@@ -56,6 +57,7 @@ public import TNLean.Algebra.IntervalContraction
 public import TNLean.Algebra.IntervalCosine
 public import TNLean.Algebra.IntervalDispersion
 public import TNLean.Algebra.IntervalDrift
+public import TNLean.Algebra.IntervalMeanBound
 public import TNLean.Algebra.IntervalSymbol
 public import TNLean.Algebra.IntervalWeights
 public import TNLean.Algebra.IrreducibleIntertwiner
@@ -986,6 +988,7 @@ public import TNLean.MPS.Examples.PVBS.DickeParent
 public import TNLean.MPS.Examples.PVBS.DickePolarized
 public import TNLean.MPS.Examples.PVBS.DickeRange
 public import TNLean.MPS.Examples.PVBS.DickeRewardCriterion
+public import TNLean.MPS.Examples.PVBS.DickeRewardWaves
 public import TNLean.MPS.Examples.PVBS.DickeRewards
 public import TNLean.MPS.Examples.PVBS.DickeRigidity
 public import TNLean.MPS.Examples.PVBS.DickeRingGap
@@ -1058,6 +1061,15 @@ public import TNLean.MPS.Examples.PVBS.WState.Costs
 public import TNLean.MPS.Examples.PVBS.WState.Dispersion
 public import TNLean.MPS.Examples.PVBS.WState.ExteriorGram
 public import TNLean.MPS.Examples.PVBS.WState.Fourier
+public import TNLean.MPS.Examples.PVBS.WState.GeneralPairTrial
+public import TNLean.MPS.Examples.PVBS.WState.LongBounds
+public import TNLean.MPS.Examples.PVBS.WState.LongWindows
+public import TNLean.MPS.Examples.PVBS.WState.OmissionLower
+public import TNLean.MPS.Examples.PVBS.WState.OmissionProfile
+public import TNLean.MPS.Examples.PVBS.WState.OmissionRows
+public import TNLean.MPS.Examples.PVBS.WState.OmissionScaling
+public import TNLean.MPS.Examples.PVBS.WState.OmissionTrial
+public import TNLean.MPS.Examples.PVBS.WState.OmissionUpper
 public import TNLean.MPS.Examples.PVBS.WState.PairEnergy
 public import TNLean.MPS.Examples.PVBS.WState.PairRestriction
 public import TNLean.MPS.Examples.PVBS.WState.PairTrial
@@ -1065,6 +1077,8 @@ public import TNLean.MPS.Examples.PVBS.WState.PinnedWindows
 public import TNLean.MPS.Examples.PVBS.WState.Placement
 public import TNLean.MPS.Examples.PVBS.WState.Reward
 public import TNLean.MPS.Examples.PVBS.WState.SinePair
+public import TNLean.MPS.Examples.PVBS.WState.UniformCriterion
+public import TNLean.MPS.Examples.PVBS.WState.UniformProfile
 public import TNLean.MPS.Examples.PVBS.WState.UpperEstimate
 public import TNLean.MPS.Examples.PVBS.WState.Windows
 public import TNLean.MPS.Examples.PVBS.WStateAchievable
@@ -2146,6 +2160,8 @@ public import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionD
 public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 public import TNLean.MPS.ParentHamiltonian.Interaction.RingAverage
 public import TNLean.MPS.ParentHamiltonian.Interaction.RingCoordinates
+public import TNLean.MPS.ParentHamiltonian.Interaction.RingOmissionCounts
+public import TNLean.MPS.ParentHamiltonian.Interaction.RingOmissions
 public import TNLean.MPS.ParentHamiltonian.Interaction.SchmidtParent
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalMarginalOverlap

@@ -30,6 +30,7 @@ public import TNLean.MPS.Examples.PVBS.DickeParent
 public import TNLean.MPS.Examples.PVBS.DickePolarized
 public import TNLean.MPS.Examples.PVBS.DickeRange
 public import TNLean.MPS.Examples.PVBS.DickeRewardCriterion
+public import TNLean.MPS.Examples.PVBS.DickeRewardWaves
 public import TNLean.MPS.Examples.PVBS.DickeRewards
 public import TNLean.MPS.Examples.PVBS.DickeRigidity
 public import TNLean.MPS.Examples.PVBS.DickeRingGap
@@ -92,6 +93,17 @@ public import TNLean.MPS.Examples.PVBS.PVBSThermalScaling
 public import TNLean.MPS.Examples.PVBS.WState
 public import TNLean.MPS.Examples.PVBS.WState.Asymptotics
 public import TNLean.MPS.Examples.PVBS.WState.Construction
+public import TNLean.MPS.Examples.PVBS.WState.GeneralPairTrial
+public import TNLean.MPS.Examples.PVBS.WState.LongBounds
+public import TNLean.MPS.Examples.PVBS.WState.LongWindows
+public import TNLean.MPS.Examples.PVBS.WState.OmissionLower
+public import TNLean.MPS.Examples.PVBS.WState.OmissionProfile
+public import TNLean.MPS.Examples.PVBS.WState.OmissionRows
+public import TNLean.MPS.Examples.PVBS.WState.OmissionScaling
+public import TNLean.MPS.Examples.PVBS.WState.OmissionTrial
+public import TNLean.MPS.Examples.PVBS.WState.OmissionUpper
+public import TNLean.MPS.Examples.PVBS.WState.UniformCriterion
+public import TNLean.MPS.Examples.PVBS.WState.UniformProfile
 public import TNLean.MPS.Examples.PVBS.WStateAchievable
 public import TNLean.MPS.Examples.PVBS.WStateBlocking
 public import TNLean.MPS.Examples.PVBS.WStateBond
