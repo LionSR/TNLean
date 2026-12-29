@@ -15,6 +15,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Tactic.Abel
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
+import QICLean.Channel.Dilation.GramEffectInterval
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.Matrix
 
@@ -222,26 +226,164 @@ theorem uniform_residual [FiniteDimensional ℂ D] (hr : 0 < r)
   rw [hv] at hx
   exact (mul_comm _ _).trans_le ((le_div_iff₀ hr).mp hx)
 
+end Simultaneous
+
 open scoped InnerProductSpace Matrix ComplexOrder
 
-omit [FiniteDimensional ℂ H] in
-private lemma energy_gram [Fintype ι] {σ : Type*} [Fintype σ] (A : Matrix ι σ ℂ) (v : σ → H) :
-    ((∑ i, ‖∑ j, A i j • v j‖ ^ 2 : ℝ) : ℂ) =
-      ∑ j, ∑ k, (Aᴴ * A) j k * ⟪v j, v k⟫_ℂ := by
-  rw [Complex.ofReal_sum]
-  have he (x : H) : ((‖x‖ ^ 2 : ℝ) : ℂ) = ⟪x, x⟫_ℂ :=
-    by rw [Complex.ofReal_pow, inner_self_eq_norm_sq_to_K]; rfl
-  simp only [he, sum_inner]
+private lemma lower_rank_gram {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] {n : ℕ} (F : Matrix (Fin n) (Fin n) ℂ →ₗ[ℝ] E)
+    (hn : finrank ℝ E < n ^ 2) :
+    ∃ m < n, ∃ B : Matrix (Fin m) (Fin n) ℂ, F (Bᴴ * B) = F 1 := by
+  classical
+  let T : selfAdjoint (Matrix (Fin n) (Fin n) ℂ) →ₗ[ℝ] E :=
+    { toFun H := F H.val
+      map_add' H K := F.map_add _ _
+      map_smul' z H := F.map_smul _ _ }
+  have hT : ¬ Function.Injective T := by
+    intro hi
+    have h := LinearMap.finrank_le_finrank_of_injective hi
+    rw [Matrix.finrank_selfAdjoint_matrix, Fintype.card_fin] at h
+    exact hn.not_ge h
+  obtain ⟨X, hX, hne⟩ := (Submodule.ne_bot_iff _).mp (mt LinearMap.ker_eq_bot.mp hT)
+  let A := X.val
+  have hA : A.IsHermitian := X.property
+  have hF : F A = 0 := hX
+  have hne' : hA.eigenvalues ≠ 0 := fun h ↦ hne (Subtype.ext (hA.eigenvalues_eq_zero_iff.mp h))
+  obtain ⟨k, hk⟩ := Function.ne_iff.mp hne'
+  obtain ⟨i, _, hi⟩ := univ.exists_max_image (fun j ↦ |hA.eigenvalues j|) ⟨k, mem_univ _⟩
+  let a := hA.eigenvalues i
+  have ha : 0 < |a| := (abs_pos.mpr hk).trans_le (hi k (mem_univ _))
+  let d := fun j ↦ (1 : ℂ) - (↑a⁻¹ : ℂ) * (hA.eigenvalues j : ℂ)
+  have hd : (Matrix.diagonal d).PosSemidef := by
+    refine Matrix.posSemidef_diagonal_iff.mpr fun j ↦ ?_
+    have h : hA.eigenvalues j / a ≤ 1 :=
+      (le_abs_self _).trans (by rw [abs_div]; exact (div_le_one ha).mpr (hi j (mem_univ _)))
+    have hc : (↑(hA.eigenvalues j / a) : ℂ) ≤ ↑(1 : ℝ) := by exact_mod_cast h
+    simpa only [d, div_eq_inv_mul, Complex.ofReal_one, Complex.ofReal_mul, Complex.ofReal_inv]
+      using sub_nonneg.mpr hc
+  have hr : (Matrix.diagonal d).rank < n := by
+    rw [Matrix.rank_diagonal]
+    have hz : d i = 0 := by
+      have : a ≠ 0 := abs_pos.mp ha
+      simp [d, ← show a = hA.eigenvalues i from rfl, this]
+    simpa only [Fintype.card_fin] using
+      Fintype.card_subtype_lt (p := fun j ↦ d j ≠ 0) (not_not.mpr hz)
+  let U := hA.eigenvectorUnitary
+  let Z := Unitary.conjStarAlgAut ℂ _ U (Matrix.diagonal d)
+  have he : Z = 1 - a⁻¹ • A := by
+    have he' : Matrix.diagonal d =
+        1 - (↑a⁻¹ : ℂ) • Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) := by
+      rw [← Matrix.diagonal_smul, ← Matrix.diagonal_one, Matrix.diagonal_sub]
+      rfl
+    unfold Z
+    rw [he', map_sub, map_one, map_smul, Complex.coe_smul]
+    exact congrArg (fun X ↦ 1 - a⁻¹ • X) hA.spectral_theorem.symm
+  have hZ : Z.PosSemidef := by
+    unfold Z
+    rw [Unitary.conjStarAlgAut_apply]
+    exact hd.mul_mul_conjTranspose_same _
+  have hl : Z.rank < n := by
+    unfold Z
+    rw [Unitary.conjStarAlgAut_apply]
+    exact ((Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)).trans_lt hr
+  obtain ⟨B, _, hB, _⟩ := hZ.exists_rank_gram_factor_rightInverse
+  exact ⟨_, hl, B, by rw [hB, he, map_sub, map_smul, hF, smul_zero, sub_zero]⟩
+
+section Rank
+
+variable {ι D J H : Type*} [Fintype ι] [AddCommGroup D] [Module ℂ D]
+    [AddCommGroup J] [Module ℂ J] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (P R : D →ₗ[ℂ] H) (L : J →ₗ[ℂ] D →ₗ[ℂ] H)
+
+private def stacked (x : ι → D) (T : D →ₗ[ℂ] H) : PiLp 2 (fun _ : ι ↦ H) :=
+  WithLp.toLp 2 fun i ↦ T (x i)
+
+private def stackGrad (x : ι → D) : J →ₗ[ℂ] PiLp 2 (fun _ : ι ↦ H) where
+  toFun u := stacked x (L u)
+  map_add' u v := by ext; simp [stacked]
+  map_smul' c u := by ext; simp [stacked]
+
+private lemma exists_normal [FiniteDimensional ℂ H] (x : ι → D) :
+    ∃ u, ∀ v, ⟪stacked x (R + L u), stacked x (L v)⟫_ℂ = 0 := by
+  let V := (stackGrad L x).range
+  obtain ⟨u, hu⟩ := V.starProjection_apply_mem (stacked x R)
+  have he : stacked x (R + L (-u)) = stacked x R - V.starProjection (stacked x R) := by
+    rw [← hu, map_neg, ← sub_eq_add_neg]
+    rfl
+  refine ⟨-u, fun v ↦ ?_⟩
+  rw [he]
+  exact (V.mem_orthogonal' _).mp (Submodule.sub_starProjection_mem_orthogonal _)
+    _ ⟨v, rfl⟩
+
+private lemma normal_minimal (x : ι → D) {u : J}
+    (hn : ∀ v, ⟪stacked x (R + L u), stacked x (L v)⟫_ℂ = 0) (w : J) :
+    ‖stacked x (R + L u)‖ ^ 2 ≤ ‖stacked x (R + L w)‖ ^ 2 := by
+  have he : stacked x (R + L w) = stacked x (R + L u) + stacked x (L (w - u)) := by
+    rw [map_sub]
+    ext i
+    simp only [stacked, WithLp.ofLp_toLp, PiLp.add_apply, LinearMap.add_apply, LinearMap.sub_apply]
+    abel
+  rw [he, norm_add_sq (𝕜 := ℂ), hn, map_zero, mul_zero, add_zero]
+  exact le_add_of_nonneg_right (sq_nonneg _)
+
+private def gramEval (x : ι → D) (S T : D →ₗ[ℂ] H) (X : Matrix ι ι ℂ) : ℂ :=
+  ∑ j, ∑ k, X j k * ⟪S (x j), T (x k)⟫_ℂ
+
+private def normalConstraints (x : ι → D) (S : D →ₗ[ℂ] H) (r : ℝ) :
+    Matrix ι ι ℂ →ₗ[ℝ] (J →ₗ[ℂ] ℂ) × ℝ where
+  toFun X :=
+    ( { toFun v := gramEval x S (L v) X
+        map_add' v w := by
+          simp only [gramEval, map_add, LinearMap.add_apply, inner_add_right, mul_add,
+            sum_add_distrib]
+        map_smul' c v := by
+          simp only [gramEval, map_smul, LinearMap.smul_apply, inner_smul_right, RingHom.id_apply,
+            smul_eq_mul, Finset.mul_sum, mul_left_comm] },
+      r * (gramEval x S S X).re - (gramEval x P P X).re )
+  map_add' X Y := by
+    apply Prod.ext
+    · ext1 v
+      simp [gramEval, add_mul, sum_add_distrib]
+    · simp [gramEval, add_mul, sum_add_distrib, mul_add]
+      ring
+  map_smul' c X := by
+    have h (A B : D →ₗ[ℂ] H) : gramEval x A B (c • X) = c • gramEval x A B X := by
+      simp only [gramEval, Matrix.smul_apply, smul_mul_assoc, Finset.smul_sum]
+    apply Prod.ext
+    · ext1 v
+      exact h S (L v)
+    · change r * (gramEval x S S (c • X)).re - (gramEval x P P (c • X)).re =
+        c * (r * (gramEval x S S X).re - (gramEval x P P X).re)
+      rw [h, h, Complex.real_smul, Complex.real_smul]
+      simp
+      ring
+
+private lemma gramEval_mix {σ : Type*} [Fintype σ] (x : ι → D) (S T : D →ₗ[ℂ] H)
+    (B : Matrix σ ι ℂ) :
+    let y := fun i ↦ ∑ j, B i j • x j
+    gramEval x S T (Bᴴ * B) = ⟪stacked y S, stacked y T⟫_ℂ := by
+  dsimp only
+  rw [PiLp.inner_apply]
+  simp only [gramEval, stacked, WithLp.ofLp_toLp, map_sum, map_smul, sum_inner]
   simp only [inner_sum, inner_smul_left, inner_smul_right, Matrix.mul_apply,
-    Matrix.conjTranspose_apply, sum_mul, mul_assoc, starRingEnd_apply]
-  rw [sum_comm]
-  refine sum_congr rfl fun _ _ ↦ ?_
-  rw [sum_comm]
+    Matrix.conjTranspose_apply, Finset.sum_mul, mul_assoc, starRingEnd_apply]
+  symm
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun _ _ ↦ ?_
+  rw [Finset.sum_comm]
   simp only [mul_left_comm]
 
-omit [FiniteDimensional ℂ H] in
+private lemma gramEval_one [DecidableEq ι] (x : ι → D) (S T : D →ₗ[ℂ] H) :
+    gramEval x S T 1 = ⟪stacked x S, stacked x T⟫_ℂ := by
+  simp [gramEval, Matrix.one_apply, PiLp.inner_apply, ite_mul, stacked]
+
+private lemma gram_self (v : H) : (⟪v, v⟫_ℂ).re = ‖v‖ ^ 2 := by
+  rw [inner_self_eq_norm_sq_to_K]
+  change ((‖v‖ : ℂ) ^ 2).re = _
+  rw [← Complex.ofReal_pow, Complex.ofReal_re]
+
 open scoped MatrixOrder Matrix.Norms.L2Operator in
-private lemma compress_stack [Fintype ι] [FiniteDimensional ℂ D] (x : ι → D) :
+private lemma compress_stack [FiniteDimensional ℂ D] (x : ι → D) :
     ∃ y : Fin (finrank ℂ D) → D, ∀ T : D →ₗ[ℂ] H,
       ∑ i, ‖T (x i)‖ ^ 2 = ∑ j, ‖T (y j)‖ ^ 2 := by
   classical
@@ -250,16 +392,16 @@ private lemma compress_stack [Fintype ι] [FiniteDimensional ℂ D] (x : ι → 
   obtain ⟨S, hs⟩ : ∃ S, Aᴴ * A = (S : Matrix (Fin (finrank ℂ D)) (Fin (finrank ℂ D)) ℂ)ᴴ * S :=
     CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.posSemidef_conjTranspose_mul_self A).nonneg
   refine ⟨fun i ↦ ∑ j, S i j • b j, fun T ↦ ?_⟩
-  have h (i) : T (x i) = ∑ j, A i j • T (b j) := by
-    simpa only [A, Matrix.of_apply, map_sum, map_smul] using (congrArg T (b.sum_repr (x i))).symm
-  apply Complex.ofReal_injective
-  simp only [h, map_sum, map_smul]
-  have ha := energy_gram A (T ∘ b)
-  rw [hs] at ha
-  exact ha.trans (energy_gram S (T ∘ b)).symm
+  have hx : (fun i ↦ ∑ j, A i j • b j) = x := funext fun i ↦ b.sum_repr _
+  have ha := gramEval_mix b T T A
+  rw [hs, gramEval_mix, hx] at ha
+  have he := congrArg Complex.re ha
+  rw [gram_self, gram_self, PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2] at he
+  exact he.symm
 
 /-- It suffices to test stacks no larger than the input dimension. -/
-theorem uniform_residual_of_finrank [FiniteDimensional ℂ D] (hr : 0 < r)
+theorem uniform_residual_of_finrank [FiniteDimensional ℂ H] [FiniteDimensional ℂ D]
+    {r : ℝ} (hr : 0 < r)
     (h : ∀ x : Fin (finrank ℂ D) → D, ∃ u : J,
       r * (∑ i, ‖(R + L u) (x i)‖ ^ 2) ≤ ∑ i, ‖P (x i)‖ ^ 2) :
     ∃ u : J, ∀ x, r * ‖(R + L u) x‖ ^ 2 ≤ ‖P x‖ ^ 2 := by
@@ -268,7 +410,70 @@ theorem uniform_residual_of_finrank [FiniteDimensional ℂ D] (hr : 0 < r)
   obtain ⟨u, hu⟩ := h y
   exact ⟨u, by rw [hy (R + L u), hy P]; exact hu⟩
 
-end Simultaneous
+/-- **Rank bound for a violating stack.** It suffices to test tuples of
+length at most the square root of one plus twice the number of complex
+parameters. A Hermitian perturbation preserves the normal equations and
+the optimal residual error simultaneously. -/
+theorem uniform_residual_of_parameters [FiniteDimensional ℂ H] [FiniteDimensional ℂ D]
+    [FiniteDimensional ℂ J] {r : ℝ} (hr : 0 < r)
+    (h : ∀ n : ℕ, n ^ 2 ≤ 2 * finrank ℂ J + 1 → ∀ x : Fin n → D, ∃ u : J,
+      r * (∑ i, ‖(R + L u) (x i)‖ ^ 2) ≤ ∑ i, ‖P (x i)‖ ^ 2) :
+    ∃ u : J, ∀ x, r * ‖(R + L u) x‖ ^ 2 ≤ ‖P x‖ ^ 2 := by
+  refine uniform_residual P R L hr ?_
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    by_cases hn : n ^ 2 ≤ 2 * finrank ℂ J + 1
+    · exact h n hn
+    intro x
+    obtain ⟨u, hu⟩ := exists_normal R L x
+    let S := R + L u
+    have ht : finrank ℝ ((J →ₗ[ℂ] ℂ) × ℝ) < n ^ 2 := by
+      rw [finrank_prod, finrank_linearMap, Complex.finrank_real_complex, finrank_self,
+        mul_comm]
+      exact lt_of_not_ge hn
+    obtain ⟨m, hm, B, hB⟩ := lower_rank_gram (normalConstraints P L x S r) ht
+    let y := fun i ↦ ∑ j, B i j • x j
+    have hg (v) : ⟪stacked y S, stacked y (L v)⟫_ℂ = 0 := by
+      have he : gramEval x S (L v) (Bᴴ * B) = gramEval x S (L v) 1 :=
+        congrArg (fun z ↦ z.1 v) hB
+      rw [gramEval_mix, gramEval_one] at he
+      exact he.trans (hu v)
+    have he : r * (gramEval x S S (Bᴴ * B)).re - (gramEval x P P (Bᴴ * B)).re =
+        r * (gramEval x S S 1).re - (gramEval x P P 1).re := congrArg Prod.snd hB
+    simp only [gramEval_mix, gramEval_one, gram_self] at he
+    obtain ⟨w, hw⟩ := ih m hm y
+    have hl : r * ‖stacked y S‖ ^ 2 ≤ ‖stacked y P‖ ^ 2 := by
+      refine (mul_le_mul_of_nonneg_left (normal_minimal R L y hg w) hr.le).trans ?_
+      rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
+      exact hw
+    have hx := sub_nonpos.mp (he.symm.trans_le (sub_nonpos.mpr hl))
+    rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2] at hx
+    exact ⟨u, hx⟩
+
+/-- Number of inputs in a single test. -/
+def stackSize (D J : Type*) [AddCommGroup D] [Module ℂ D] [AddCommGroup J] [Module ℂ J] :=
+  min (finrank ℂ D) (Nat.sqrt (2 * finrank ℂ J + 1))
+
+/-- Choose the smaller of the Gram and parameter bounds. -/
+theorem uniform_residual_of_size [FiniteDimensional ℂ H] [FiniteDimensional ℂ D]
+    [FiniteDimensional ℂ J] {r : ℝ} (hr : 0 < r)
+    (h : ∀ x : Fin (stackSize D J) → D, ∃ u : J,
+      r * (∑ i, ‖(R + L u) (x i)‖ ^ 2) ≤ ∑ i, ‖P (x i)‖ ^ 2) :
+    ∃ u : J, ∀ x, r * ‖(R + L u) x‖ ^ 2 ≤ ‖P x‖ ^ 2 := by
+  unfold stackSize at h
+  rcases le_total (finrank ℂ D) (Nat.sqrt (2 * finrank ℂ J + 1)) with hl | hl
+  · rw [min_eq_left hl] at h
+    exact uniform_residual_of_finrank P R L hr h
+  rw [min_eq_right hl] at h
+  refine uniform_residual_of_parameters P R L hr fun n hn x ↦ ?_
+  have hl' : n ≤ (2 * finrank ℂ J + 1).sqrt := Nat.le_sqrt.mpr (by rwa [← sq])
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hl'
+  rw [hk] at h
+  obtain ⟨u, hu⟩ := h (Fin.addCases x fun _ : Fin k ↦ 0)
+  exact ⟨u, by simpa [Fin.sum_univ_add] using hu⟩
+
+end Rank
 
 section Angle
 
@@ -349,12 +554,22 @@ variable {L W H : Type*} [Finite L] [AddCommGroup W] [Module ℂ W]
     [FiniteDimensional ℂ W] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {r : ℝ}
 
+/-- The smaller of the input and parameter bounds for the left physical dimension. -/
+def testHeight (L : Type*) {W : Type*} [AddCommGroup W] [Module ℂ W] (Y : Submodule ℂ W) :=
+  stackSize (L → W ⧸ Y) ((W ⧸ Y) →ₗ[ℂ] Y)
+
+omit [Finite L] in
+theorem testHeight_eq [Fintype L] (Y : Submodule ℂ W) :
+    testHeight L Y = min (Fintype.card L * finrank ℂ (W ⧸ Y))
+      (Nat.sqrt (2 * (finrank ℂ (W ⧸ Y) * finrank ℂ Y) + 1)) := by
+  simp [testHeight, stackSize, finrank_pi_fintype, finrank_linearMap]
+
 private lemma uniform_projection (P : (L → W) →ₗ[ℂ] H) (Y : Submodule ℂ W)
     (hr : 0 < r)
     (h : ∀ (s : (W ⧸ Y) →ₗ[ℂ] W)
-        (q : Fin (finrank ℂ (L → W ⧸ Y)) → L → W ⧸ Y),
+        (q : Fin (testHeight L Y) → L → W ⧸ Y),
       ∃ F : (W ⧸ Y) →ₗ[ℂ] W, (∀ z, F z ∈ Y) ∧
-        ∀ y : Fin (finrank ℂ (L → W ⧸ Y)) → L → W, (∀ i l, y i l ∈ Y) →
+        ∀ y : Fin (testHeight L Y) → L → W, (∀ i l, y i l ∈ Y) →
           r * (∑ i, ‖P (s ∘ q i - F ∘ q i)‖ ^ 2) ≤ ∑ i, ‖P (s ∘ q i - y i)‖ ^ 2) :
     ∃ T : W →ₗ[ℂ] W, (∀ z, T z ∈ Y) ∧ (∀ z ∈ Y, T z = z) ∧
       ∀ x, r * ‖P (x - T ∘ x)‖ ^ 2 ≤ ‖P x‖ ^ 2 := by
@@ -380,7 +595,7 @@ private lemma uniform_projection (P : (L → W) →ₗ[ℂ] H) (Y : Submodule �
       (R + B u) x = P (s ∘ x - (Y.subtype.comp u) ∘ x) := by
     rw [map_sub, sub_eq_add_neg]
     rfl
-  have hq (q : Fin (finrank ℂ (L → W ⧸ Y)) → L → W ⧸ Y) :
+  have hq (q : Fin (testHeight L Y) → L → W ⧸ Y) :
       ∃ u, r * (∑ i, ‖(R + B u) (q i)‖ ^ 2) ≤ ∑ i, ‖Q (q i)‖ ^ 2 := by
     obtain ⟨F, hf, ht⟩ := h s q
     choose y hy he using fun i ↦ V.starProjection_apply_mem (R (q i))
@@ -391,7 +606,7 @@ private lemma uniform_projection (P : (L → W) →ₗ[ℂ] H) (Y : Submodule �
       rfl
     simp only [hu, he']
     exact ht y fun i l ↦ Submodule.mem_pi.mp (hy i) l (Set.mem_univ _)
-  obtain ⟨u, hb⟩ := uniform_residual_of_finrank Q R B hr hq
+  obtain ⟨u, hb⟩ := uniform_residual_of_size Q R B hr hq
   let F := Y.subtype.comp u
   let T := LinearMap.id - s.comp Y.mkQ + F.comp Y.mkQ
   have hy (z) : s (Y.mkQ z) - z ∈ Y := by
@@ -538,7 +753,7 @@ even though no linearity or compatibility is assumed of individual tests. -/
 theorem hasCorrection_iff_test (hε : 0 ≤ ε) (he : ε < 1) :
     HasCorrection M C ε ↔
       ∀ A : Fin (finrank ℂ (RightQuotient E C)) →
-          Fin (finrank ℂ (L → RightQuotient E C)) → L → ℂ, Angle M C A ε := by
+          Fin (testHeight L (rightSpace (E := E) C)) → L → ℂ, Angle M C A ε := by
   refine ⟨fun h A ↦ h.angle M C A hε he, fun h ↦ ?_⟩
   have hr : 0 < 1 - ε ^ 2 := sub_pos.mpr (pow_lt_one₀ hε he (by decide))
   refine uniform_projection (column M γ) (rightSpace C) hr fun s q ↦ ?_

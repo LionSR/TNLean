@@ -395,7 +395,9 @@ the formal projection proof.
 \begin{lemma}[One common affine correction]%
     \label{lem:peps_uniform_residual}
     \lean{TNLean.PEPS.Overlap.uniform_residual,
-        TNLean.PEPS.Overlap.uniform_residual_of_finrank}
+        TNLean.PEPS.Overlap.uniform_residual_of_finrank,
+        TNLean.PEPS.Overlap.uniform_residual_of_parameters,
+        TNLean.PEPS.Overlap.stackSize, TNLean.PEPS.Overlap.uniform_residual_of_size}
     \leanok
     Let $P,R:D\to H$ be linear between finite-dimensional complex
     spaces with $H$ Hilbert, and let $u\mapsto B_u$ be a linear family
@@ -405,6 +407,8 @@ the formal projection proof.
        r\sum_i\|(R+B_u)x_i\|^2\le\sum_i\|Px_i\|^2.
     \]
     Then a single $u$ satisfies $r\|(R+B_u)x\|^2\le\|Px\|^2$ for every $x$.
+    For a parameter space of complex dimension $p$ one may instead test
+    tuples of length $\min(\dim D,\lfloor\sqrt{2p+1}\rfloor)$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -422,6 +426,22 @@ the formal projection proof.
     Include a basis of $D$ in each list. Then the resulting residual
     maps belong to a fixed compact subset of the affine space of maps.
     The finite intersection property gives the conclusion.
+
+    For the parameter bound consider a tuple of length $m$ and choose
+    a least-squares minimizer $u$. Write $S=R+B_u$. Mixing the tuple by
+    a matrix $C$ replaces the standard inner products of stacks by
+    pairings with $C^*C$. Preserve the $p$ complex normal equations
+    \[
+       \sum_i \langle Sx_i,B_v x_i\rangle=0
+    \]
+    for basis parameters $v$, and preserve the real scalar
+    $\sum_i (r\|Sx_i\|^2-\|Px_i\|^2)$. If $m^2>2p+1$, the homogeneous
+    real-linear system in Hermitian matrices has a nonzero solution $J$.
+    For an eigenvalue $\lambda$ of maximum absolute value take
+    $C^*C=I-J/\lambda$. This matrix is positive semidefinite and
+    singular, so $C$ needs fewer than $m$ rows. The new tuple has the
+    same minimizer and the same optimal difference. Iterate and pad with
+    zeros if needed.
 \end{proof}
 
 \begin{theorem}[An exact semidefinite test for one fixed exterior]%
@@ -432,6 +452,7 @@ the formal projection proof.
         TNLean.PEPS.Overlap.lift_mem_leftCoordinates,
         TNLean.PEPS.Overlap.form_of_both_leftCoordinates,
         TNLean.PEPS.Overlap.RightQuotient, TNLean.PEPS.Overlap.HasCorrection,
+        TNLean.PEPS.Overlap.testHeight, TNLean.PEPS.Overlap.testHeight_eq,
         TNLean.PEPS.Overlap.HasCorrection.angle, TNLean.PEPS.Overlap.hasCorrection_iff_test,
         TNLean.PEPS.Overlap.hasCorrection_iff_all,
         TNLean.PEPS.Overlap.HasCorrection.splitsRows,
@@ -440,12 +461,12 @@ the formal projection proof.
     \leanok
     \uses{thm:peps_kernel_test}
     In Theorem~\ref{thm:peps_kernel_test} call the three images $U,V,D$
-    in order, and set $P=M\otimes I_F$, $q=\dim(W/Y)$.
+    in order, and set $P=M\otimes I_F$, $q=\dim(W/Y)$, $y=\dim Y$.
     For $0\le\varepsilon<1$ the following are equivalent.
     \begin{enumerate}
         \item $\|P_U P_V-P_D\|\le\varepsilon$ for every left attachment.
         \item The bound holds for every left tensor with $q$ external
-        labels and $q\dim L$ physical labels.
+        labels and $\min(q\dim L,\lfloor\sqrt{2yq+1}\rfloor)$ physical labels.
         \item A linear $T:W\to Y$ fixing $Y$ satisfies
         \[
           (1-\varepsilon^2)\|P(I_L\otimes(I-T))x\|^2\le\|Px\|^2
@@ -471,7 +492,7 @@ the formal projection proof.
     produces a joint lift and fixes every right lift, proving the bound.
 
     Conversely fix a section $s:W/Y\to W$. Choose any tuple
-    $u_i\in L\otimes(W/Y)$ of length $q\dim L$. Use quotient coordinates
+    $u_i\in L\otimes(W/Y)$ of the prescribed length. Use quotient coordinates
     of $u_i$ as the left tensor and take left lifts $s u_i$,
     suppressing identities on $L$. Joint lifts have the form $F u_i$
     for a common map $F:W/Y\to Y$. Minimize over right lifts to obtain
