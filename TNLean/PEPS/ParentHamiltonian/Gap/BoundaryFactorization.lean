@@ -157,6 +157,12 @@ theorem IsFactorization.of_injective [Fintype L] [Nonempty L]
   have h0 : (fun _ : L ↦ (1 : ℂ) • z) = 0 := hinj ((hz fun _ ↦ 1).trans (map_zero M).symm)
   rw [show z = 0 by simpa using congrFun h0 l, map_zero]
 
+/-- The single-boundary criterion with existentially quantified factors. -/
+def HasFactorization [Fintype L] [Fintype E] [Fintype R]
+    (M : (L → E → R → ℂ) →ₗ[ℂ] H) (ε : ℝ) : Prop :=
+  ∃ (S : (L → E → ℂ) →ₗ[ℂ] (L → E → ℂ))
+    (T B : (E → R → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (E × R)), IsFactorization M S T B ε
+
 /-- The virtual boundary at fixed spectator indices. -/
 def slice (x : Amplitude α L E R γ) (i : α × γ) : L → E → R → ℂ :=
   fun l e r ↦ x i.1 l e r i.2

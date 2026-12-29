@@ -248,9 +248,7 @@ private lemma both_map (h : g.Separates Γ) :
 /-- A relative approximation of the Gram form on the boundary of `g.Y`.
 Only the tensor of the middle region appears. -/
 def HasFactorization (ε : ℝ) : Prop :=
-  ∃ (S : (g.L A → g.E A → ℂ) →ₗ[ℂ] (g.L A → g.E A → ℂ))
-    (T B : (g.E A → g.R A → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (g.E A × g.R A)),
-    IsFactorization (block (g.middleTensor A)) S T B ε
+  Overlap.HasFactorization (block (g.middleTensor A)) ε
 
 /-- For arbitrary regions, the two projections differ from the projection onto the
 intersection by at most the one-boundary error. No condition on the exterior tensors,

@@ -212,3 +212,88 @@ The projector expansion is that of
     angle by $\varepsilon$. The two-projection inequality for the orthogonal
     complements gives the hypothesis of Lemma~\ref{thm:peps_finite_overlap_gap}.
 \end{proof}
+
+\subsection{Interactions on a single virtual boundary}%
+\label{sec:peps_one_boundary_locality}
+
+\begin{lemma}[Relative error from two interface neighborhoods]%
+    \label{lem:peps_boundary_cuts}
+    \lean{TNLean.PEPS.Overlap.HasFactorization,
+        TNLean.PEPS.Overlap.Boundary, TNLean.PEPS.Overlap.Boundary.HasGram,
+        TNLean.PEPS.Overlap.Boundary.factorization,
+        TNLean.PEPS.Overlap.Boundary.CutEstimate,
+        TNLean.PEPS.Overlap.Boundary.relative_product_of_cuts,
+        TNLean.PEPS.Overlap.Boundary.factorization_of_cuts}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Suppose $M^*M=e^{2H}$ for a Hermitian interaction Hamiltonian $H$ on $LER$.
+    For a set of sites $D$ let $H_D$ be the sum of terms supported inside $D$.
+    Put $A=H_{LE}$, $B=H_{ER}$, $C=H_E$ and let $P,Q$ collect the terms with
+    nonempty support inside $L,R$ respectively.
+    Consider the four relative exponentials
+    \[
+    \begin{aligned}
+        U&=e^{B+P}e^{-H},& U'&=e^{C+P}e^{-A},\\
+        V&=e^{-(A+Q)}e^H,& V'&=e^{-(C+Q)}e^B .
+    \end{aligned}
+    \]
+    Suppose $U,U'$ are within $\eta$ of $U_0$, and $V,V'$ within $\eta$ of $V_0$,
+    with $U_0V_0=V_0U_0$. Assume the four relative exponentials, their inverses
+    and both approximants have norm at most $K$. Then
+    \[
+       \| e^{-H}e^{2A}e^{-2C}e^{2B}e^{-H}-I\|\le 4K^3\eta .
+    \]
+    Thus Definition~\ref{def:peps_one_boundary} holds with this error.
+\end{lemma}
+
+\begin{proof}\leanok
+    The difference inside the norm equals $V^{-1}(U')^{-1}(V'U-U'V)$.
+    Expand the exponentials of sums and cancel $e^{\pm P}$ and $e^{\pm Q}$
+    across factors with disjoint supports. The two products in parentheses
+    are each within $2K\eta$ of $V_0U_0=U_0V_0$. For the form bound apply
+    the relative norm inequality between $e^H u$ and $e^H v$, using
+    $\|e^H u\|=\|Mu\|$. The factors $e^{2A}e^{-2C}$ and $e^{2B}$ act off
+    the right and left interfaces respectively.
+\end{proof}
+
+\begin{theorem}[Finite-range locality on one boundary]%
+    \label{thm:peps_boundary_levels}
+    \lean{TNLean.PEPS.Overlap.Boundary.zone, TNLean.PEPS.Overlap.Boundary.restriction,
+        TNLean.PEPS.Overlap.Boundary.Levels, TNLean.PEPS.Overlap.Boundary.cutNorm,
+        TNLean.PEPS.Overlap.Boundary.cutError, TNLean.PEPS.Overlap.Boundary.localityConstant,
+        TNLean.PEPS.Overlap.Boundary.factorization_of_levels,
+        TNLean.PEPS.Overlap.Triplet.boundary,
+        TNLean.PEPS.Overlap.Triplet.factorization_of_local_boundary}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Take the actual open tensor $M$ of $Y$ with positive boundary dimensions
+    and $M^*M=e^{2H}$ as above. At each interface choose a nonnegative
+    integer level on the sites of the virtual boundary. Terms crossing the
+    interface have support at level zero. On each term the level varies by
+    at most $r\ge1$. The norms of all terms meeting each level sum to at most $J$.
+    Suppose the two neighborhoods through level $Nr$, $N\ge1$, are disjoint
+    and each misses the opposite interface.
+
+    For $0<\theta\le1$, put
+    \[
+       F(t)=\exp\!\left(e^{2(r+1)J/t}-1\right),\qquad K=\exp(JF(1)).
+    \]
+    Then Definition~\ref{def:peps_one_boundary} holds with error
+    \[
+       \varepsilon=8JK^5 F(\theta)\theta^N.
+    \]
+    There is no condition on the interactions of any other boundary.
+    Compare \cite[Theorems~5.5 and 5.7]{Perez2023Locality}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_boundary_cuts}
+    At each interface remove the crossing terms. Their sum has norm at most $J$.
+    The imaginary-time locality estimate of Araki~\cite{Araki1969Gibbs}
+    bounds the relative exponential and its inverse by $K$. Restricting
+    to levels through $Nr$ costs at most $2JF(\theta)K^2\theta^N$.
+    Removing the opposite interface leaves this truncation unchanged, so
+    the two approximants in Lemma~\ref{lem:peps_boundary_cuts} have disjoint
+    supports. Apply the lemma and identify the boundary sites with the
+    individual bonds crossing $Y$.
+\end{proof}
