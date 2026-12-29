@@ -13,12 +13,16 @@ public import TNLean.Algebra.BalancedWindows
 public import TNLean.Algebra.BooleanDifferences
 public import TNLean.Algebra.BoundaryPairs
 public import TNLean.Algebra.BoundedTracePowers
+public import TNLean.Algebra.CappedMoments
+public import TNLean.Algebra.CappedPositive
+public import TNLean.Algebra.CappedTrial
 public import TNLean.Algebra.CenteredGram
 public import TNLean.Algebra.CenteredProfile
 public import TNLean.Algebra.CharacterFourier
 public import TNLean.Algebra.CircleAverages
 public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
+public import TNLean.Algebra.ContractionTest
 public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CoordinateBlocks
 public import TNLean.Algebra.CoprimeIntervals
@@ -59,8 +63,10 @@ public import TNLean.Algebra.IntervalDispersion
 public import TNLean.Algebra.IntervalDrift
 public import TNLean.Algebra.IntervalIntensity
 public import TNLean.Algebra.IntervalMeanBound
+public import TNLean.Algebra.IntervalPolynomials
 public import TNLean.Algebra.IntervalSineBound
 public import TNLean.Algebra.IntervalSymbol
+public import TNLean.Algebra.IntervalTrial
 public import TNLean.Algebra.IntervalUniform
 public import TNLean.Algebra.IntervalWeights
 public import TNLean.Algebra.IrreducibleIntertwiner
@@ -80,8 +86,12 @@ public import TNLean.Algebra.PositiveVectorSum
 public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ProjectedSchrodinger
 public import TNLean.Algebra.ProjectiveTensorPower
+public import TNLean.Algebra.QuadraticMoments
+public import TNLean.Algebra.QuadraticPositive
+public import TNLean.Algebra.QuadraticTrial
 public import TNLean.Algebra.QueryProgram.ForallQueries
 public import TNLean.Algebra.QueryProgram.MatrixProgram
+public import TNLean.Algebra.RealFormAverage
 public import TNLean.Algebra.RealQuadraticForm
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
@@ -1065,6 +1075,7 @@ public import TNLean.MPS.Examples.PVBS.WState.ContactRecurrence
 public import TNLean.MPS.Examples.PVBS.WState.ContactTest
 public import TNLean.MPS.Examples.PVBS.WState.Costs
 public import TNLean.MPS.Examples.PVBS.WState.CubicConstants
+public import TNLean.MPS.Examples.PVBS.WState.CubicMaximum
 public import TNLean.MPS.Examples.PVBS.WState.CubicMinimum
 public import TNLean.MPS.Examples.PVBS.WState.Dispersion
 public import TNLean.MPS.Examples.PVBS.WState.ExteriorGram
@@ -1083,6 +1094,7 @@ public import TNLean.MPS.Examples.PVBS.WState.PairRestriction
 public import TNLean.MPS.Examples.PVBS.WState.PairTrial
 public import TNLean.MPS.Examples.PVBS.WState.PinnedWindows
 public import TNLean.MPS.Examples.PVBS.WState.Placement
+public import TNLean.MPS.Examples.PVBS.WState.ProfileComparison
 public import TNLean.MPS.Examples.PVBS.WState.Reward
 public import TNLean.MPS.Examples.PVBS.WState.SineComparison
 public import TNLean.MPS.Examples.PVBS.WState.SinePair

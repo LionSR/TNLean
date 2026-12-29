@@ -38,11 +38,8 @@ local notation "D" => meanDeficit d
 theorem sum_sq_omissionTrial (hL : L ≤ N) (hn : N ≤ 2 * L) :
     2 * ∑ σ, pairAmplitude (separatingCount hL) σ ^ 2 =
       (N : ℝ) * (d * (d * L - D)) := by
-  simp only [sq (pairAmplitude _ _)]
-  rw [sum_pairAmplitude_mul _ (separatingCount_self hL), sum_comm]
-  simp only [pairAmplitude_pairConfig_of_self (separatingCount_comm hL)
-    (separatingCount_self hL), ← sq, sum_sq_separatingCount hL hn,
-    sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [sum_sq_pairAmplitude _ (separatingCount_comm hL) (separatingCount_self hL)]
+  simp only [sum_sq_separatingCount hL hn, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 /-- The total one-particle reward with one particle pinned outside.
 The error depends on the exact integrated overlap deficit. -/

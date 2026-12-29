@@ -79,6 +79,8 @@ integers. These are project results.
     \end{align*}
 \end{proof}
 
+\input{chapter/ch15_examples_w_global_upper}
+
 \begin{theorem}[Cubic dependence on interaction length]
     \label{thm:w_cubic}
     \lean{MPSTensor.WState.maximumGap_cubic, MPSTensor.WState.tendsto_maximumGap_zero_iff}
@@ -87,13 +89,12 @@ integers. These are project results.
     Uniformly for $2\le L\le N$,
     \begin{align*}
        c_*\frac{L^3}{N^2} &\le G_W(N,L)
-       \le \frac{(1+\sqrt3)\pi^2}{6}\frac{L^3}{N^2}.
+       \le \frac{L^3}{N^2}.
     \end{align*}
     Along any family in this range, $G_W(N,L)\to0$ if and only
     if $L^3/N^2\to0$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:dicke_admissible}
-    Combine Theorem~\ref{thm:w_cubic_minimum} and
-    Lemma~\ref{lem:dicke_admissible}, then squeeze in both directions.
+    \uses{thm:w_cubic_maximum}
+    Combine Theorems~\ref{thm:w_cubic_minimum} and~\ref{thm:w_cubic_maximum}, then squeeze in both directions.
 \end{proof}

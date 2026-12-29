@@ -96,6 +96,7 @@ public import TNLean.MPS.Examples.PVBS.WState.Construction
 public import TNLean.MPS.Examples.PVBS.WState.ContactRecurrence
 public import TNLean.MPS.Examples.PVBS.WState.ContactTest
 public import TNLean.MPS.Examples.PVBS.WState.CubicConstants
+public import TNLean.MPS.Examples.PVBS.WState.CubicMaximum
 public import TNLean.MPS.Examples.PVBS.WState.CubicMinimum
 public import TNLean.MPS.Examples.PVBS.WState.GeneralPairTrial
 public import TNLean.MPS.Examples.PVBS.WState.LongBounds
@@ -106,6 +107,7 @@ public import TNLean.MPS.Examples.PVBS.WState.OmissionRows
 public import TNLean.MPS.Examples.PVBS.WState.OmissionScaling
 public import TNLean.MPS.Examples.PVBS.WState.OmissionTrial
 public import TNLean.MPS.Examples.PVBS.WState.OmissionUpper
+public import TNLean.MPS.Examples.PVBS.WState.ProfileComparison
 public import TNLean.MPS.Examples.PVBS.WState.SineComparison
 public import TNLean.MPS.Examples.PVBS.WState.SineRows
 public import TNLean.MPS.Examples.PVBS.WState.SingleOffsets
