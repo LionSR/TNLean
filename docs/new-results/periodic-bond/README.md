@@ -40,7 +40,11 @@ Thus for fixed $K$ the worst-case dependence on length in the open-to-periodic
 conversion is of square-root order as soon as $K\ge2$. The W family witnesses
 it. The alternatives are **pointwise**. A family can switch between them,
 even at arbitrarily late lengths. A bound on every bipartition is stronger
-than a bound on cuts in one chosen ordering.
+than a bound on cuts in one chosen ordering. For example the tensor with
+four physical letters $A^{ij}=E_{ij}$ for $i,j=0,1$ is a ring of entangled
+pairs. An interval with two endpoints cuts two pairs, so $R=4$ for $N\ge2$.
+An alternating cut on an even ring cuts all $N$ pairs and has rank $2^N$.
+The periodic bond remains two.
 
 The [2007 construction](https://arxiv.org/abs/quant-ph/0608197)
 (Theorem 3) uses $NK$ virtual states to mark the site of the cut.
@@ -564,11 +568,16 @@ provide independent finite checks of the constructions.
 
 * [check_excitations.py](check_excitations.py) checks the two clock choices
   through $N=100000$, all admissible small clocks through $N=12$, rational
-  cutoff profiles and an explicit two-dimensional tangent example.
+  cutoff profiles and an explicit two-dimensional tangent example. It also
+  tests the radical criterion in the algebra of two-by-two matrices over
+  the dual numbers, including the induced test on the semisimple quotient.
 * [check_boundary.py](check_boundary.py) constructs the return maps for
   sparse cyclic states, including maps with nonzero kernel. It checks the
   amplitudes on the support and the squared norm by a doubled contraction,
-  which detects any spurious amplitude off the support.
+  which detects any spurious amplitude off the support. For ten examples it
+  also closes the boundary with a clock and evaluates every periodic trace.
+  These include signed rational states and a period-three return with a
+  two-dimensional kernel.
 * [check_sectors.py](check_sectors.py) checks joint spanning and 184 interval
   ranks on an example with periods one, two and three. It also tests
   alternating cuts and translation of a five-term product sum.

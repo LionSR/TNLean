@@ -7,7 +7,9 @@ to exclude any spurious word, without enumerating all d**N configurations.
 
 from collections import defaultdict
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, product
+
+from check_excitations import choices, clock, insertion, matrix, multiply, traces
 
 
 def axpy(x, c, y):
@@ -96,8 +98,7 @@ def realize(state, alphabet, k):
     """Construct literal left and right boundaries and one matrix per letter."""
     n = len(next(iter(state)))
     assert all(len(w) == n and state.get(w[1:] + w[:1]) == c for w, c in state.items())
-    h = k*k+k
-    assert n >= h
+    h = min(k*k+k, n+1)
     chain = [prefixes(state, j) for j in range(h+1)]
     assert max(len(prefixes(state, j)) for j in range(min(h+k, n)+1)) == k
     letters = {a: {} for a in alphabet}
@@ -105,6 +106,10 @@ def realize(state, alphabet, k):
     transitions = {}
     witnesses = []
     dimension = sum(len(U) for U in chain[:-1])
+    if n < h:
+        # With all cuts available the ordinary prefix representation suffices.
+        for z, row in chain[n].rows.items():
+            right[n, z] = row.get((), 0)
     for b in chain[-1].rows:
         x, u, spaces, lifted = return_spaces(state, k, b)
         p = len(u)
@@ -183,9 +188,52 @@ def alternating(n):
     return state
 
 
+def close_and_check(state, alphabet, k):
+    """Close the constructed boundary, then read every amplitude by an ordinary trace."""
+    n = len(next(iter(state)))
+    left, letters, right, d, witnesses = realize(state, alphabet, k)
+    ix = {v: i for i, v in enumerate(letters[0])}
+    assert len(ix) == d and all(set(row) == set(ix) for row in letters.values())
+    a = [matrix(d, ((ix[i], ix[j], c) for i, row in t.items() for j, c in row.items()))
+         for t in letters.values()]
+    c = matrix(d, ((ix[i], ix[j], u*v*Fraction(1, n))
+                   for i, u in right.items() for j, v in left.items()))
+    w = clock(*min(choices(n), key=max))
+    tensor = insertion(w, a, [multiply(c, letter) for letter in a])
+    count = 0
+    for word, value in traces(tensor, n):
+        assert value == state.get(word, 0)
+        count += 1
+    assert count == len(alphabet)**n
+    print(f"N={n}, K={k}, uniform size {d}, periodic size {len(tensor[0])}, "
+          f"all {count} amplitudes exact, {len(witnesses)} returns.")
+
+
+def test_reconstruction():
+    for n in range(1, 8):
+        # Give each binary necklace a signed rational amplitude.
+        state = {}
+        for w in product(range(2), repeat=n):
+            canonical = min(w[s:] + w[:s] for s in range(n))
+            z = (sum(x*(i+2)**2 for i, x in enumerate(canonical)) + 1) % 11 - 5
+            if z:
+                state[w] = Fraction(z, 7)
+        k = max(len(prefixes(state, j)) for j in range(n+1))
+        close_and_check(state, range(2), k)
+    # Here n exceeds k^2+k, so the cyclic return, including non-injective
+    # lifting, is exercised before the clock closes the boundary.
+    close_and_check(dicke(7, 1), range(2), 2)
+    close_and_check(dicke(9, 1), range(2), 2)
+    w = (0, 0, 1) * 5
+    period_three = {w[t:] + w[:t]: Fraction(-2, 3) for t in range(3)}
+    assert all(p == 3 and kernel == 2 for _, p, kernel in certify(period_three, range(2), 3))
+    close_and_check(period_three, range(2), 3)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run without -O so assertions are enabled.")
+    test_reconstruction()
     data = []
     for n, r in [(6, 1), (7, 1), (25, 1), (13, 2), (27, 2), (34, 3)]:
         data.extend(certify(dicke(n, r), range(2), r+1))

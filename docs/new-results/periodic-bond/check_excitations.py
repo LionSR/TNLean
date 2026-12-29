@@ -163,6 +163,30 @@ def check_tangent(n, w):
     return signal
 
 
+def check_radical(n):
+    """Letters E_ij times 1 or epsilon in M_2(Q[epsilon]/epsilon^2)."""
+    units = [matrix(2, [(i, j, 1)]) for i, j in product(range(2), repeat=2)]
+    # The regular action keeps the column index unchanged.
+    shift = matrix(2, [(0, 1, 1)])
+    a = [kron(kron(x, identity(2)), y) for y in (identity(2), shift) for x in units]
+    # The boundary reads twice the ordinary trace minus three times its epsilon part.
+    c = kron(kron(identity(2), diagonal(1, 0)), matrix(2, [(0, 0, 2), (1, 0, -3)]))
+    b = [scale(Fraction(1, n), multiply(c, x)) for x in a]
+    t = insertion(clock(*min(choices(n), key=max)), a, b)
+    for word, value in traces(t, n):
+        degree = sum(i//4 for i in word)
+        coefficient = 2 if degree == 0 else -3 if degree == 1 else 0
+        target = coefficient * trace(evaluate(units, [i % 4 for i in word]))
+        assert value == target
+    # Mark epsilon times the identity. The residual is -3 times the quotient trace.
+    idle = add(*(kron(t[i], unit) for i, unit in enumerate(units)))
+    marked = kron(add(t[4], t[7]), scale(-3, identity(2)))
+    for word, value in traces((idle, marked), n):
+        if sum(word):
+            assert value == (9 * 2**(n-1) if sum(word) == 1 else 0)
+    print(f"N={n}, dual numbers over matrix units, checked all {8**n} traces and the quotient mark.")
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run without -O so assertions are enabled.")
@@ -179,6 +203,8 @@ def main():
         for r in range(1, min(n, 4) + 1):
             check_symmetric(n, r, w)
     print("Checked rational amplitudes for all cutoffs through min(4,N) at N = 1,...,11.")
+    for n in (3, 4):
+        check_radical(n)
     for n in (6, 7, 8, 9, 11):
         signal = check_tangent(n, clock(*near_square(n)))
         print(f"N = {n:2d}  four-site tangent detector signal = {signal}")
