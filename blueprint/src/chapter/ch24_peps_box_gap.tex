@@ -98,3 +98,63 @@ the size of patches required by other methods.
     nonzero preserves $M_i$ and cannot increase either squared difference
     energy. Finally, $B=K_0-K_1$ is admissible and at most $K_0+K_3-2K_1$.
 \end{proof}
+
+\begin{definition}[Discrete torsion]%
+    \label{def:peps_box_torsion}
+    \lean{TNLean.PEPS.BoxWeights.step, TNLean.PEPS.BoxWeights.part,
+        TNLean.PEPS.BoxWeights.laplace, TNLean.PEPS.BoxWeights.torsion,
+        TNLean.PEPS.BoxWeights.rigidity, TNLean.PEPS.BoxWeights.torsionBound}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    On $Q$ with zero exterior values let $L_j$ be twice the identity minus
+    the two shifts in direction $j$. Write $L=\sum_jL_j$. Define $u$ by
+    $Lu=1$ and $T_n=\sum_xu(x)$.
+\end{definition}
+
+\begin{lemma}[Splitting the source]%
+    \label{lem:peps_box_positive_parts}
+    \lean{TNLean.PEPS.BoxWeights.nonneg_of_laplace,
+        TNLean.PEPS.BoxWeights.exists_unique_torsion,
+        TNLean.PEPS.BoxWeights.laplace_torsion,
+        TNLean.PEPS.BoxWeights.part_nonneg}
+    \leanok
+    \uses{def:peps_box_torsion}
+    The solution exists uniquely for $D,n\ge1$, and $z_j=L_ju$ are
+    nonnegative functions summing to one.
+\end{lemma}
+
+\begin{proof}\leanok
+    The maximum principle follows by taking a negative minimum with
+    smallest first coordinate. A nonnegative Laplacian would force all
+    neighbours to take the same value, including the preceding neighbour
+    or the zero exterior. This also gives invertibility in finite dimension.
+    The $L_j$ commute, so $Lz_j=L_j1\ge0$.
+\end{proof}
+
+\begin{theorem}[Torsion obstruction for joint weights]%
+    \label{thm:peps_box_torsion}
+    \lean{TNLean.PEPS.BoxWeights.sum_part_mul,
+        TNLean.PEPS.BoxWeights.Weights.Budget.torsion_bound,
+        TNLean.PEPS.BoxWeights.Weights.family_transfer,
+        TNLean.PEPS.BoxWeights.Weights.torsion_bound_family}
+    \leanok
+    \uses{def:peps_box_torsion, def:peps_box_coefficients}
+    With $M_i>0$ and $\ell\ge1$, also for coefficients summed over
+    multiple real arrays, one has
+    \[
+       \ell^2\frac{B}{M_i}\ge
+       \frac{\ell^3 n^{D-1}}{2D(\sqrt{T_n}+\sqrt{n^D})^2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts, thm:peps_box_lower_bound}
+    Write $\sum_xw_i=\sum_j\langle L_ju,w_j\rangle+
+    \sum_j\langle z_j,w_i-w_j\rangle$.
+    Sum by parts in the first term, using that $w_j$ vanishes on the
+    lower $j$-face. The squared differences of $u$, including exterior
+    steps, sum to $\langle u,Lu\rangle=T_n$. The other term uses
+    $\sum_j\|z_j\|^2\le n^D$. By Cauchy--Schwarz the two terms are bounded
+    by $\sqrt{2DBT_n}$ and $\sqrt{2DBn^D}$. Use the same channel projection
+    as for Theorem~\ref{thm:peps_box_lower_bound}.
+\end{proof}

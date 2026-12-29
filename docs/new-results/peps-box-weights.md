@@ -20,6 +20,12 @@ This holds for arbitrary signed arrays and has a version for multiple
 squares. The proof uses only *incident* coefficients. There is no symmetry,
 positivity, product, or separability assumption on the weights.
 
+A second finite inequality, (4) below, replaces the distance estimate by
+the Dirichlet torsion of the box. Together with a matching construction
+it leads to the fixed-dimension optimum (5) and high-dimensional slope
+$4/\pi$ for joint weights. The finite lower bounds have Lean proofs.
+The limiting arguments and matching construction are given on paper.
+
 This concerns the numerical threshold of the comparison. It says nothing
 against different decompositions, operator inequalities that use more
 than pair coefficients, or criteria based on additional properties of a
@@ -134,6 +140,166 @@ difference energies in (2) can only decrease. This proves the same
 bound for summed coefficients, even if individual channels would not
 meet any common comparison constraint.
 
+## From the finite obstruction to the optimal leading constant
+
+Here is a sharper finite inequality and a matching large-box argument.
+**The finite inequality is formalized.** The analysis of the limit and
+the trial construction below are mathematical arguments outside Lean.
+
+Let $L=\sum_j L_j$ be the Dirichlet Laplacian on $Q$, with diagonal
+$2D$, nearest-neighbour entries $-1$, and exterior values zero. Solve
+$Lu=1$ and write $T_n=\sum_xu(x)$. For every $\ell\ge1$,
+$$
+ \boxed{\displaystyle
+ \ell^2\frac{B}{M_i}\ \ge\
+ \frac{\ell^3 n^{D-1}}{2D(\sqrt{T_n}+\sqrt{n^D})^2}.} \tag{4}
+$$
+Indeed $z_j=L_j u$ satisfy $Lz_j=L_j 1\ge0$ by commutation. Thus they
+are nonnegative by the discrete maximum principle and sum pointwise to
+one. In particular $\sum_j\|z_j\|^2\le n^D$. Split the total weight as
+$$
+  \sum_xw_i(x) = \sum_j\langle L_j u,w_j\rangle
+       +\sum_j\langle z_j,w_i-w_j\rangle.
+$$
+Sum by parts in the first term. The sum of squared differences of $u$,
+including the exterior steps, is $\langle u,Lu\rangle=T_n$. For $w_j$
+the step at the lower $j$-face costs zero and the step beyond the upper
+face goes to zero just as in the cyclic sum. Cauchy–Schwarz and (2)
+bound the two terms by $\sqrt{2DBT_n}$ and $\sqrt{2DBn^D}$ respectively.
+The channel projection above works unchanged.
+
+### The joint-weight optimum
+
+Consider the scalar comparison with identical coefficients $K_0,K_1,K_3,K_4$
+for every orientation and choice of touching endpoints. Require
+$K_1\le K_3$, all disjoint coefficients at most $K_3$, and $K_3,K_4>0$.
+Let $b^{\rm joint}_{D,\ell}$ be the infimum of $\ell^2 t_\ell$ with these
+constraints. Then for every fixed $D\ge2$,
+$$
+ \lim_{\ell\to\infty} b^{\rm joint}_{D,\ell}
+ = \frac1{2D\tau_D},\qquad
+ \tau_D=\int_{(0,1)^D}(-\Delta_{\rm Dir})^{-1}1. \tag{5}
+$$
+The lower bound applies even with summed coefficients. The upper bound
+uses one strictly positive array, symmetric and unimodal in each direction,
+with the directions related by coordinate permutations. Thus (5) holds
+for either of these variants as well. The construction handles the
+shifted bond and site grids and the disjoint coefficients. Merely sampling
+a continuum optimizer need not meet those constraints.
+
+**Lower bound.** The sine basis diagonalizes $L$. For $k=1,\ldots,n$
+put $\alpha_k=\pi k/(2(n+1))$,
+$e_n(k)=4(n+1)^2\sin^2\alpha_k$, and
+$p_n(k)=2\cot^2\alpha_k/(n+1)^2$ for odd $k$, zero for even $k$.
+The squared sum of a normalized sine vector is $(n+1)p_n(k)$.
+Consequently
+$$
+ \frac{T_n}{(n+1)^{D+2}}
+  =\sum_{k\in\{1,\ldots,n\}^D}
+       \frac{\prod_j p_n(k_j)}{\sum_j e_n(k_j)}
+ \longrightarrow
+ \sum_{k\in(2\mathbb N+1)^D}
+       \frac{\prod_j 8/(\pi k_j)^2}{\pi^2\sum_j k_j^2}
+ =\tau_D .
+$$
+Here $\mathbb N$ includes zero. Dominated convergence follows from
+$p_n(k)\le 8/(\pi k)^2$ and $e_n(k)\ge4k^2$. The last equality follows
+by expanding the constant function in the continuum sine basis.
+Equation (4) gives the lower bound in (5).
+
+**Upper bound.** Take a smooth function $f$ on the closed unit cube,
+positive in the interior, zero on the boundary, invariant under reflections
+and permutations and nondecreasing up to the midpoint of each section.
+Write $S=\int f$, $E=\int|\partial_i f|^2$ (independent of $i$).
+Let $\chi$ indicate the middle half of the interval and write
+$H=\int(\chi(x_i)-\chi(x_j))^2=1/2$ for $i\ne j$. At the center
+$y=(x-e_i/2)/\ell$ of each *internal* bond put
+$$
+ w_i(x)=f(y)+\ell^{-2} + t\ell^{-1}\chi(y_i),\qquad t\ge0.
+$$
+All other entries are zero. These profiles have the stated symmetries
+and shape. Write $K_2$ for the coefficient at unit transverse displacement
+of two parallel bonds. A disjoint pair has coefficient at most
+$\max(K_1,K_2,K_3)$. Indeed along any one coordinate, at fixed remaining
+coordinates, the nonnegative superlevel sets of both profiles are
+intervals with a common center or centers offset by half a step.
+Their intersection is largest at the nearest alignment and decreases
+with distance. Integrate over levels and sum the sections. For parallel
+distinct bonds keep one nonzero displacement of size one and minimize
+all others. For perpendicular bonds the nearest alignments are precisely
+the four endpoint choices at a common vertex.
+
+Uniformly on bounded intervals of $t$, as $\ell$ tends to infinity,
+$$
+ \begin{aligned}
+  \ell^{2-D}(K_0-K_1),\ \ell^{2-D}(K_0-K_2)&\longrightarrow E/2,\\
+  \ell^{2-D}(K_0-K_3)&= E/4+t^2H/2+o(1),\\
+  \ell^{-D}K_4&\longrightarrow S^2 .
+ \end{aligned}
+$$
+For the first line take half the sum of squared first differences of
+the zero extensions. The added slab term changes across only
+$O(\ell^{D-1})$ steps. For the second line take half the sum of
+$(w_i-w_j)^2$. After multiplication by $\ell$ the difference in the
+interior equals
+$(\partial_j f-\partial_i f)/2+t(\chi_i-\chi_j)+O(1/\ell)$
+at $x/\ell$ outside the slab transition layers. All mixed integrals
+vanish by the independent reflections. On the exceptional layers and
+the boundary, rescaled differences stay bounded, so the discarded
+contribution is $O(1/\ell)$. The last line is a Riemann sum.
+
+Thus $K_3-\max(K_1,K_2)$ is positive at zero and negative at a sufficiently
+large fixed $t$ for all sufficiently large $\ell$. Choose a root by
+continuity. This enforces admissibility at each such size and gives
+$\ell^2 t_\ell\to E/(2S^2)$. The parameter $t$ only adjusts the weights,
+and is distinct from the threshold $t_\ell$.
+
+To approximate torsion take
+$f_\epsilon=\int_\epsilon^\infty e^{s\Delta_{\rm Dir}}1\,ds$.
+The positive-time heat solution is a product of one-variable solutions.
+Each is symmetric and increases up to the center by reflection and the
+parabolic maximum principle. Specifically, on $(0,a)$ for $a<1/2$ compare
+the value at $x$ to the value at $2a-x$ using the ordered boundary
+values and equal initial data. Equivalently one can start with smooth
+symmetric unimodal cutoffs converging to one in the interior.
+The sine series gives smoothness up to the faces for $\epsilon>0$ and
+convergence to the torsion function in $H^1_0$ as $\epsilon\downarrow0$.
+Then $S\to\tau_D$ and $DE\to\tau_D$, proving (5) in the order of limits
+claimed.
+
+### High dimensions
+
+The sine series gives
+$$
+ \tau_D=\int_0^\infty h(t)^D\,dt,\qquad
+ h(t)=\sum_{k\ {\rm odd},\ k>0}\frac8{(\pi k)^2}e^{-(\pi k)^2t}.
+$$
+Here $h(0)=1$ and $-\sqrt{t}\,h'(t)\to2/\sqrt{\pi}$ by the midpoint
+Riemann sum with mesh $2\sqrt{t}$ for the Gaussian on the positive
+half-line. Thus $1-h(t)\sim4\sqrt{t/\pi}$. Together with exponential
+decay at infinity this implies $h(t)\le e^{-c\sqrt{t}}$ for some $c>0$.
+Set $s=D\sqrt{t}$ and apply dominated convergence to get
+$$
+ D^2\tau_D\longrightarrow\int_0^\infty 2s e^{-4s/\sqrt{\pi}}\,ds
+ =\frac{\pi}{8}.
+$$
+Hence the limiting slope in (5) is **$4/\pi$**, compared with **$e/2$**
+in the product class, a reduction of about 6.3%. This is an iterated
+limit, with large boxes first. It gives no uniform estimate on the box
+size needed to approach the limiting coefficient.
+
+| Dimension | Product trial in Tan et al., Eq. (26) | Joint limit (5), numerical |
+| --- | ---: | ---: |
+| 2 | 7.12130–7.12132 | 7.11354 |
+| 3 | 8.29272–8.29274 | 8.26371 |
+
+The last column uses numerical quadrature. It is not an interval enclosure.
+The identification of the continuum product trial with a torsion quotient
+is already in [Tan et al., Section V and Eq. (29)](https://arxiv.org/abs/2612.35848).
+The steps carrying the result to joint weights here are the discrete
+positive partition of the source and the adjustment at the bond centers.
+
+
 ## Verification
 
 [BoxWeights.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxWeights.lean)
@@ -144,7 +310,16 @@ In namespace `TNLean.PEPS.BoxWeights`, see `Weights.mass_le`, `moment_le`,
 a Hamiltonian coefficient budget, and numerical table are interpretations
 of the finite inequalities.
 
+[BoxTorsion.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxTorsion.lean)
+proves the maximum principle, positive partition, and (4). See
+`part_nonneg`, `Weights.Budget.torsion_bound` and
+`Weights.torsion_bound_family`. The sine series, passage to the limit,
+admissible trials and high-dimensional slope are outside the Lean proof.
+
 Run the independent [finite checks](check-peps-box-weights.py) from the
 repository root with `OPENBLAS_NUM_THREADS=1 python3 docs/new-results/check-peps-box-weights.py`.
-They count segment multiplicities, test signed channel arrays, and compare
-the two lower bounds.
+The script uses NumPy and SciPy. It checks multiplicities, signed arrays,
+the discrete Poisson equation, and the full displacement table for small
+trials. For the numerical examples only, the smooth profile is replaced
+by discrete torsion on a refined grid and the central slab is slightly
+narrower. The integral uses a small-time approximation and truncation.

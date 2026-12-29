@@ -132,7 +132,8 @@ against a Dirichlet boundary. -/
 def shift (i : Fin d) (x : Box d n) : Box d n :=
   Function.update x i (x i + 1)
 
-private lemma shift_bijective (i : Fin d) :
+/-- The coordinate shift permutes the counting measure. -/
+lemma shift_bijective (i : Fin d) :
     Function.Bijective (shift (n := n) i) := by
   apply (Fintype.bijective_iff_injective_and_card _).mpr
   refine ⟨?_, rfl⟩
@@ -492,13 +493,15 @@ private lemma diff_sq (W : Weights d n) (i j : Fin d) :
   simp only [he, sum_sub_distrib, sum_add_distrib, ← mul_sum]
   rfl
 
-private lemma budget_iff :
+/-- Incident product losses are precisely the two squared difference energies. -/
+theorem budget_iff :
     W.Budget B ↔ (∀ i, ∑ x, W.gradient (i, x) ^ 2 ≤ 2 * B) ∧
       ∀ i j, ∑ x, (W.w i x - W.w j x) ^ 2 ≤ 2 * B := by
   simp only [gradient_sq, diff_sq, mul_le_mul_iff_right₀ (show (0 : ℝ) < 2 by norm_num)]
   exact ⟨fun h ↦ ⟨h.line, h.turn⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
-private lemma Budget.nonneg (h : W.Budget B) (i : Fin d) : 0 ≤ B := by
+/-- The budget is nonnegative whenever there is a bond orientation. -/
+theorem Budget.nonneg (h : W.Budget B) (i : Fin d) : 0 ≤ B := by
   have he : 0 ≤ 2 * B := (sum_nonneg fun _ _ ↦ sq_nonneg _).trans ((budget_iff.mp h).1 i)
   linarith
 
@@ -603,16 +606,15 @@ private lemma contract_sq {X : Type*} [Fintype X] (u : ι → ℝ) (g : ι → X
   refine (sum_le_sum fun x _ ↦ sum_mul_sq_le_sq_mul_sq univ u (fun a ↦ g a x)).trans_eq ?_
   rw [← mul_sum, sum_comm (f := fun x a ↦ g a x ^ 2)]
 
-/-- **Several squares and signed coefficients.** Sum the self, longitudinal
-and common-head coefficients over an arbitrary finite family before comparing
-them. The same lower bound applies to this enlarged comparison. -/
-theorem scaled_family (hd : 2 ≤ d) (hℓ : 6 * (d + 2) ≤ ℓ + 1)
+/-- Project a vector of weights onto its vector of sums. This transfers any
+linear scalar budget estimate to the sum of coefficients of several squares. -/
+theorem family_transfer {L R : ℝ} (hR : 0 ≤ R)
     (F : ι → Weights d (ℓ + 1))
     (hl : ∀ i, ∑ a, ((F a).self i - (F a).along i) ≤ B)
     (hc : ∀ i j, ∑ a, ((F a).self i + (F a).self j - 2 * (F a).corner i j) ≤ 2 * B)
-    (i : Fin d) :
-    ((d : ℝ) + 1) * (d + 2) * (∑ a, (F a).meanCoefficient i) ≤
-      d * ((ℓ : ℝ) + 6 * (d + 2)) ^ 2 * B := by
+    (i : Fin d)
+    (hs : ∀ (W : Weights d (ℓ + 1)) (b : ℝ), W.Budget b → L * W.meanCoefficient i ≤ R * b) :
+    L * (∑ a, (F a).meanCoefficient i) ≤ R * B := by
   let u (a : ι) := ∑ x, (F a).w i x
   let m := ∑ a, u a ^ 2
   have hm : 0 ≤ m := sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -647,9 +649,21 @@ theorem scaled_family (hd : 2 ≤ d) (hℓ : 6 * (d + 2) ≤ ℓ + 1)
     simp only [← mul_sum, m, u, sq]
   have hm' : (combine F u).meanCoefficient i = m * ∑ a, (F a).meanCoefficient i := by
     rw [he, meanCoefficient, hsum, sq, mul_div_assoc]
-  have hs := hd'.scaled hd hℓ i
+  have hs := hs _ _ hd'
   rw [hm', mul_left_comm _ m, mul_left_comm _ m] at hs
   exact le_of_mul_le_mul_left hs hpos
+
+/-- **Several squares and signed coefficients.** Sum the self, longitudinal
+and common-head coefficients over an arbitrary finite family before comparing
+them. The same lower bound applies to this enlarged comparison. -/
+theorem scaled_family (hd : 2 ≤ d) (hℓ : 6 * (d + 2) ≤ ℓ + 1)
+    (F : ι → Weights d (ℓ + 1))
+    (hl : ∀ i, ∑ a, ((F a).self i - (F a).along i) ≤ B)
+    (hc : ∀ i j, ∑ a, ((F a).self i + (F a).self j - 2 * (F a).corner i j) ≤ 2 * B)
+    (i : Fin d) :
+    ((d : ℝ) + 1) * (d + 2) * (∑ a, (F a).meanCoefficient i) ≤
+      d * ((ℓ : ℝ) + 6 * (d + 2)) ^ 2 * B := by
+  exact family_transfer (by positivity) F hl hc i (fun _ _ h ↦ h.scaled hd hℓ i)
 
 end Families
 
