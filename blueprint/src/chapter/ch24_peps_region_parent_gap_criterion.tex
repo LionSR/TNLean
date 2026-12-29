@@ -297,3 +297,81 @@ The projector expansion is that of
     supports. Apply the lemma and identify the boundary sites with the
     individual bonds crossing $Y$.
 \end{proof}
+
+\subsection{Gluing strips and a bounded-patch gap}%
+\label{sec:peps_strip_bulk_gap}
+
+\begin{theorem}[Strip comparison from a single scale]%
+    \label{thm:peps_strip_comparison}
+    \lean{TNLean.PEPS.Overlap.penalty, TNLean.PEPS.Overlap.penalty_positive,
+        TNLean.PEPS.Overlap.regional_comparison, TNLean.PEPS.Overlap.Triplet.ground_union,
+        TNLean.PEPS.Overlap.StripCover, TNLean.PEPS.Overlap.StripCover.strip,
+        TNLean.PEPS.Overlap.StripCover.HasFactorizations,
+        TNLean.PEPS.Overlap.StripCover.intersection,
+        TNLean.PEPS.Overlap.StripCover.comparison,
+        TNLean.PEPS.Overlap.localSum, TNLean.PEPS.Overlap.StripCover.extend}
+    \leanok
+    \uses{def:peps_one_boundary,def:peps_region_parent_hamiltonian}
+    Split a region $D$ into layers $D_0,\ldots,D_{n+1}$ with no internal edge
+    skipping a layer. Set $S_i=D_i\cup D_{i+1}$ and write $Q_T=I-P_T$ for
+    the placed canonical penalty of a region $T$. Suppose the middle tensor
+    of each triple $D_i,D_{i+1},D_{i+2}$ satisfies Definition~\ref{def:peps_one_boundary}
+    with error at most $\varepsilon<1/2$. Then
+    \[
+        \bigcap_i\ker Q_{S_i}=\ker Q_D,\qquad
+        \sum_i Q_{S_i}\ \ge\ (1-2\varepsilon)Q_D .
+    \]
+    For positive terms with nonempty supports write $H_T$ for the sum of
+    all terms supported in $T$. If $H_{S_i}\ge\gamma Q_{S_i}$ on every strip,
+    $\gamma\ge0$, then $H_D\ge\gamma(1-2\varepsilon)Q_D/2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary,cor:peps_one_boundary_gap}
+    Enlarge $D_i$ to $\bigcup_{j\le i}D_j$. The bonds of the common layer into
+    the left block are unchanged, and no bond connects the outer blocks.
+    Thus Theorem~\ref{thm:peps_one_boundary} applies with the same middle
+    tensor and the same splitting of its legs. Inductively gluing strips gives
+    the kernel identity. Each strip meets at most two others. Apply
+    Corollary~\ref{cor:peps_one_boundary_gap} and use the kernel identity to
+    express the spectral estimate as an operator inequality. Every nonempty
+    support belongs to at most two strips since any of its vertices does.
+    Hence $2H_D\ge\sum_i H_{S_i}$, giving the final claim.
+\end{proof}
+
+\begin{corollary}[Two directions suffice for a bulk gap]%
+    \label{cor:peps_strip_gap}
+    \lean{TNLean.PEPS.Overlap.isGapped_of_penalty_le, TNLean.PEPS.Overlap.StripCover.patch,
+        TNLean.PEPS.Overlap.StripCover.patch_gap, TNLean.PEPS.Overlap.StripCover.bulk_gap,
+        TNLean.PEPS.Overlap.Square.layer, TNLean.PEPS.Overlap.Square.overlap_iff,
+        TNLean.PEPS.Overlap.Square.vertical, TNLean.PEPS.Overlap.Square.horizontal,
+        TNLean.PEPS.Overlap.Square.patches, TNLean.PEPS.Overlap.Square.patch_bounds,
+        TNLean.PEPS.Overlap.Square.gap}
+    \leanok
+    \uses{thm:peps_strip_comparison}
+    Suppose the full PEPS is nonzero. Cover the graph as in
+    Theorem~\ref{thm:peps_strip_comparison} with error $\varepsilon$, then
+    cover each strip in a second direction with error $\eta<1/2$.
+    Let $\mathcal P$ be the resulting indexed family of patches.
+    The canonical parent $\sum_{T\in\mathcal P}Q_T$ has the PEPS as unique
+    ground state up to scale and gap at least $(1-2\eta)(1-2\varepsilon)$.
+    A positive interaction with nonempty supports annihilating the PEPS,
+    with $H_T\ge\gamma Q_T$ for each patch and $\gamma>0$, has the same
+    kernel and gap at least $\gamma(1-2\eta)(1-2\varepsilon)/4$.
+
+    On an open square lattice take layers of width $w\ge1$ in both directions,
+    adding each remainder to the last layer. Each common layer has width
+    exactly $w$ and each patch fits into a $3w$ by $3w$ box.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_strip_comparison}
+    Sum the second comparisons over the first strips and then apply the
+    first comparison. This bounds the Hamiltonian below by the stated
+    multiple of the full-region penalty, whose kernel is the PEPS line.
+    For the lattice, label a coordinate $x$ on a side of length $a$ by
+    $\min(\lfloor x/w\rfloor,\max(\lfloor a/w\rfloor-2,0)+1)$.
+    Neighboring coordinates have labels differing by at most one.
+    Interior layers have width $w$ and two consecutive layers have total
+    width at most $3w$, including when a short side gives only one strip.
+\end{proof}

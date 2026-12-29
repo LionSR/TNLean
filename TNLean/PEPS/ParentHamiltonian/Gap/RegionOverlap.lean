@@ -307,7 +307,8 @@ theorem regional_gap {ι : Type*} [Fintype ι] (A : Tensor Γ d) (D : ι → Fin
     {ε : ℝ} {m : ℕ} (hε : 0 ≤ ε) (hm : 0 < m) (hmε : (m : ℝ) * ε < 1)
     (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j ↦ ¬ Disjoint (D i) (D j))).card ≤ m)
     (hf : ∀ i j, j ∈ Finset.univ.erase i → ¬ Disjoint (D i) (D j) →
-      (Triplet.ofPair (D i) (D j)).HasFactorization A ε) :
+      (Triplet.ofPair (D i) (D j)).HasFactorization A ε ∨
+        (Triplet.ofPair (D j) (D i)).HasFactorization A ε) :
     let H := toEuclideanLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) D
       (fun i ↦ canonicalRegionParentInteraction A (D i))).hamiltonian
     ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ ((1 - (m : ℝ) * ε : ℝ) : ℂ) ≤ μ := by
@@ -316,9 +317,11 @@ theorem regional_gap {ι : Type*} [Fintype ι] (A : Tensor Γ d) (D : ι → Fin
   intro P i j hij hD x
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hε1 : ε < 1 := (le_mul_of_one_le_left hε hm').trans_lt hmε
-  have h := friedrichs A (D i) (D j) hε hε1 (hf i j hij hD)
-  simpa only [ground_orthogonal_projection] using!
+  have h (u v : ι) (huv : (Triplet.ofPair (D u) (D v)).HasFactorization A ε) :=
     Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
-      _ _ hε h x
+      _ _ hε (friedrichs A (D u) (D v) hε hε1 huv) x
+  rcases hf i j hij hD with hf | hf
+  · simpa only [ground_orthogonal_projection] using! h i j hf
+  · simpa only [ground_orthogonal_projection, add_comm] using! h j i hf
 
 end TNLean.PEPS.Overlap
