@@ -10,18 +10,17 @@ public import TNLean.MPS.Transfer.Primitivity.IndexGauge
 public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Primitivity.QubitBound
-import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Channel
+import TNLean.MPS.Transfer.Primitivity.Growth.Companion
 import TNLean.MPS.Transfer.Primitivity.Equivalence
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
-# Trace-preserving examples and the exact qubit and qutrit maxima
+# Trace-preserving examples and the exact maxima through dimension five
 
 Project results for the questions of Cirac, Garre-Rubio and Pérez-García,
 arXiv:1903.09439, `FinalversionOP.tex`, lines 925–929 and 944–948. The same
 binary, trace-preserving family attains `q = i = D(D-1)+1`. In dimensions
-two and three these are the largest possible positive indices, equal to
-three and seven respectively.
+two through five these are the largest possible positive indices.
 
 The bound `2(D-1)²` quoted at line 929 has an additional Schwarz hypothesis
 in the cited arXiv:1807.06872, `wielandt-revised-sept20.tex`, lines 469–472.
@@ -100,17 +99,33 @@ theorem isGreatest_positivityImprovingIndex_two :
   greatest_q_of_upper (D := 2) le_rfl fun _ A ha ↦
     (qIndex_le_iIndex A ha).trans (iIndex_le_three_of_isNormal_two A ha)
 
+/-- The largest injectivity index in any dimension from two to five. -/
+theorem isGreatest_iIndex_of_le_five {D : ℕ} (hd : 2 ≤ D) (hu : D ≤ 5) :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d D, Kraus.IsNormal A ∧ iIndex A = n}
+      (D * (D - 1) + 1) := by
+  let : NeZero D := ⟨by omega⟩
+  exact greatest_i_of_upper hd fun _ _ ha ↦ (indices_le_companion_of_le_five ha hu).2
+
+/-- The largest primitivity index of a primitive channel in any dimension
+from two to five. -/
+theorem isGreatest_positivityImprovingIndex_of_le_five {D : ℕ} (hd : 2 ≤ D) (hu : D ≤ 5) :
+    IsGreatest {n | ∃ d, ∃ A : MPSTensor d D, Kraus.IsTP A ∧
+      (∃ m : ℕ, 0 < m ∧ IsPositivityImproving (Kraus.mapLM A ^ m)) ∧
+      positivityImprovingIndex (Kraus.mapLM A) = n} (D * (D - 1) + 1) := by
+  let : NeZero D := ⟨by omega⟩
+  exact greatest_q_of_upper hd fun _ _ ha ↦
+    (indices_le_companion_of_le_five ha hu).1.trans (indices_le_companion_of_le_five ha hu).2
+
 /-- The largest positive injectivity index of a normal bond-three MPS is seven. -/
 theorem isGreatest_iIndex_three :
     IsGreatest {n | ∃ d, ∃ A : MPSTensor d 3, Kraus.IsNormal A ∧ iIndex A = n} 7 :=
-  greatest_i_of_upper (D := 3) (by decide) fun _ _ ha ↦ (indices_le_seven ha).2
+  isGreatest_iIndex_of_le_five (D := 3) (by decide) (by decide)
 
 /-- The largest primitivity index of a primitive qutrit channel is seven. -/
 theorem isGreatest_positivityImprovingIndex_three :
     IsGreatest {n | ∃ d, ∃ A : MPSTensor d 3, Kraus.IsTP A ∧
       (∃ m : ℕ, 0 < m ∧ IsPositivityImproving (Kraus.mapLM A ^ m)) ∧
       positivityImprovingIndex (Kraus.mapLM A) = n} 7 :=
-  greatest_q_of_upper (D := 3) (by decide) fun _ _ ha ↦
-    (indices_le_seven ha).1.trans (indices_le_seven ha).2
+  isGreatest_positivityImprovingIndex_of_le_five (D := 3) (by decide) (by decide)
 
 end MPSTensor

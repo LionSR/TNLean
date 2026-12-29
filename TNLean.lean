@@ -2970,9 +2970,9 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.Centralizer
 public import TNLean.MPS.Transfer.Primitivity.Growth.Channel
 public import TNLean.MPS.Transfer.Primitivity.Growth.Columns
 public import TNLean.MPS.Transfer.Primitivity.Growth.Commutator
+public import TNLean.MPS.Transfer.Primitivity.Growth.Companion
 public import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Band
 public import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Chain
-public import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Channel
 public import TNLean.MPS.Transfer.Primitivity.Growth.Corank.NormalForm
 public import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Periodic
 public import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Plane
@@ -2992,6 +2992,12 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.LieIdeal
 public import TNLean.MPS.Transfer.Primitivity.Growth.MaxRank
 public import TNLean.MPS.Transfer.Primitivity.Growth.Normalizer
 public import TNLean.MPS.Transfer.Primitivity.Growth.NullityOne
+public import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.Binary
+public import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.Diagonal
+public import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.Projection
+public import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.Quadratic
+public import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.Resolvent
+public import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.SmallDimension
 public import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
 public import TNLean.MPS.Transfer.Primitivity.Growth.RankPencil
 public import TNLean.MPS.Transfer.Primitivity.Growth.Regular.Conjugation

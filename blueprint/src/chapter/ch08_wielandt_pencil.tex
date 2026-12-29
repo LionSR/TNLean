@@ -1,0 +1,152 @@
+\subsection{The relative spectrum and the sharp bounds through dimension five}
+\label{sec:growth_pencil}
+
+Throughout this subsection $F$ is algebraically closed of characteristic
+zero. As before let $K=D(D-1)+1$ and $D\ge2$. Division by a unit refers
+to $F_1=B^{-1}S$ from Definition~\ref{def:growth_flag}.
+
+\begin{definition}[Failure and spectral data]
+    \label{def:growth_failure}
+    \lean{MPSTensor.WordGrowth.Pencil.Failure, MPSTensor.WordGrowth.Pencil.Diagonal,
+        MPSTensor.WordGrowth.Pencil.HasThree, MPSTensor.WordGrowth.Pencil.Projects}
+    \leanok
+    Failure means $S^N=E$ for some $N>0$ but $S^K\ne E$.
+    We say that an operator is diagonalizable when its ordinary
+    eigenspaces span $V$. We distinguish operators having three
+    distinct eigenvalues. A spectral projection at $a$ acts as the
+    identity on the eigenspace at $a$ and kills all other eigenspaces.
+\end{definition}
+
+\begin{lemma}[Relative diagonalizability]
+    \label{lem:growth_diagonal}
+    \lean{MPSTensor.WordGrowth.Pencil.Diagonal.ext,
+        MPSTensor.WordGrowth.Pencil.Diagonal.zero_of_nilpotent,
+        MPSTensor.WordGrowth.Pencil.Failure.diagonal,
+        MPSTensor.WordGrowth.Pencil.Failure.exists_unit,
+        MPSTensor.WordGrowth.Pencil.Failure.multiplicity,
+        MPSTensor.WordGrowth.Pencil.Failure.traceless, MPSTensor.WordGrowth.Pencil.Failure.two,
+        MPSTensor.WordGrowth.Pencil.diagonal_of_no_defect}
+    \leanok
+    \uses{def:growth_failure}
+    Under failure, $S$ consists of traceless operators and contains
+    a unit. For every choice of unit $B\in S$, every $X\in F_1$
+    is diagonalizable and each eigenvalue has geometric multiplicity
+    at least two.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_relative_spectrum,thm:growth_rank_cap,thm:growth_sharp_corank}
+    Apply the relative kernel estimate to $B(X-aI)$ for every $a$.
+    Thus $\ker(X-aI)$ meets $\operatorname{im}(X-aI)$ trivially.
+    By induction $\ker(X-aI)^n=\ker(X-aI)$ for all $n>0$, so the
+    ordinary eigenspaces span by generalized eigenspace decomposition.
+    A simple eigenspace would give a corank-one letter. Equality on
+    eigenvectors implies equality of maps, and in particular a
+    diagonalizable nilpotent vanishes.
+\end{proof}
+
+\begin{lemma}[Resolvents and spectral projections]
+    \label{lem:growth_projections}
+    \lean{MPSTensor.WordGrowth.Pencil.powers_of_resolvent,
+        MPSTensor.WordGrowth.Pencil.relative_powers,
+        MPSTensor.WordGrowth.Pencil.Diagonal.mem_of_projections,
+        MPSTensor.WordGrowth.Pencil.Projects.idempotent,
+        MPSTensor.WordGrowth.Pencil.Projects.nonzero,
+        MPSTensor.WordGrowth.Pencil.Projects.orthogonal,
+        MPSTensor.WordGrowth.Pencil.projection_mem}
+    \leanok
+    \uses{def:growth_failure,def:growth_lie}
+    Suppose a linear subspace contains every existing resolvent
+    $(tI-X)^{-1}$. Then it contains all powers of $X$, hence also
+    a spectral projection at each eigenvalue. In particular this
+    holds for $X\in F_1$ and the Lie normalizer of any space
+    normalized by $S$. When $X$ is diagonalizable the projections
+    are pairwise orthogonal idempotents, and any linear space
+    containing them contains $X$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_relative,lem:growth_rank_pencil,lem:growth_diagonal}
+    With $U=tI-X$ the resolvent is $(BU)^{-1}B$, a relative
+    letter. For a subspace $T$ containing all the resolvents,
+    induct on $n$. The identity
+    $U^{-1}X^{n+1}=tU^{-1}X^n-X^n$ gives $U^{-1}X^n\in T$
+    from the previous steps. Thus $X^n\in(tI-X)T$ for all but
+    finitely many $t$. The fixed-vector pencil estimate for
+    the inclusion $T\hookrightarrow E$ forces $X^n\in T$.
+
+    For a given $a$ multiply the factors $(X-bI)/(a-b)$ over
+    the other spectral values. The asserted actions follow by
+    evaluation on eigenvectors. For diagonalizable $X$, equality
+    on eigenvectors proves orthogonality, idempotence and
+    $X=\sum_a aP_a$.
+\end{proof}
+
+\begin{lemma}[Spaces with pointwise quadratic relations]
+    \label{lem:growth_two_values}
+    \lean{MPSTensor.WordGrowth.Pencil.Diagonal.quadratic,
+        MPSTensor.WordGrowth.Pencil.Diagonal.zero_of_trace_square,
+        MPSTensor.WordGrowth.Pencil.proportional, MPSTensor.WordGrowth.Pencil.mul_le_of_two}
+    \leanok
+    \uses{def:growth_failure}
+    Suppose every element of a space $T$ is diagonalizable with
+    at most two eigenvalues. Its traceless part has dimension at
+    most one. If $I\in T$ then $TT\subseteq T$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_diagonal,lem:growth_high_rank}
+    For $X\in T$ with eigenvalues among $a,b$, evaluating on
+    eigenvectors gives $X^2=(a+b)X-abI$. Thus if $X$ is traceless
+    and $\operatorname{tr}(X^2)=0$, the recurrence gives zero trace
+    for all positive powers. The stable-image argument in
+    Lemma~\ref{lem:growth_high_rank} makes $X$ nilpotent and hence zero.
+    For a nonzero traceless $X$ and another traceless $Y$,
+    $\operatorname{tr}((tX+Y)^2)$ is a genuine quadratic and has a
+    root. Hence $Y$ is proportional to $X$. If $I\in T$, subtracting
+    scalar parts reduces all products to the quadratic relation.
+\end{proof}
+
+\begin{theorem}[Three spectral values are necessary for failure]
+    \label{thm:growth_three_values}
+    \lean{MPSTensor.WordGrowth.Pencil.Failure.exists_three,
+        MPSTensor.WordGrowth.Pencil.full_of_relative_algebra,
+        MPSTensor.WordGrowth.Pencil.Failure.rank_shift, MPSTensor.WordGrowth.Pencil.Failure.six,
+        MPSTensor.WordGrowth.Pencil.add_le_rank, MPSTensor.WordGrowth.Pencil.eigenspace_le,
+        MPSTensor.WordGrowth.Pencil.full_of_le_five}
+    \leanok
+    \uses{def:growth_failure,def:growth_flag}
+    Failure forces some $X\in F_1$ with at least three distinct
+    eigenvalues, for each unit $B\in S$. Such an $X$ satisfies
+    $\operatorname{rank}(X-tI)\ge4$ for every $t$. In particular,
+    failure requires $D\ge6$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_diagonal,lem:growth_two_values,thm:growth_normalized_power,
+        lem:growth_intermediate}
+    Otherwise $F_1$ is a unital algebra. Then $SF_1=S$ and hence
+    $S^n F_1=S^n$ for every $n>0$. Choose a normalized power with
+    $1\le n\le K$. We obtain
+    \begin{align*}
+        S^{n+1}=S^nBF_1=BS^nF_1=BS^n.
+    \end{align*}
+    Its dimension cannot increase, so $S^n=E$ by strict growth.
+    This contradicts failure. Two eigenspaces at distinct values
+    different from $t$ lie in the image of $X-tI$, giving the
+    rank bound. At an eigenvalue the kernel contributes at least
+    two further dimensions.
+\end{proof}
+
+\begin{corollary}[Exact first lengths in small dimensions]
+    \label{cor:growth_five}
+    \lean{MPSTensor.indices_le_companion_of_le_five, MPSTensor.isGreatest_iIndex_of_le_five,
+        MPSTensor.isGreatest_positivityImprovingIndex_of_le_five}
+    \leanok
+    For $2\le D\le5$, the maximum positive injectivity index of
+    a normal MPS and the maximum primitivity index of a primitive
+    quantum channel are both $D(D-1)+1$. In order these values are
+    $3,7,13,21$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:growth_three_values,thm:companion_indices,lem:companion_indices}
+    The span of the one-letter matrices satisfies the preceding
+    bound, and $q\le\iota$. The trace-preserving two-letter examples
+    attain both upper bounds.
+\end{proof}
