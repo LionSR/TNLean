@@ -569,6 +569,7 @@ the formal projection proof.
     \lean{TNLean.PEPS.Overlap.Robust.ProbeSpace,
         TNLean.PEPS.Overlap.Robust.InGraph,TNLean.PEPS.Overlap.Robust.cross,
         TNLean.PEPS.Overlap.Robust.factor_dual,
+        TNLean.PEPS.Overlap.Robust.hasAverage_of_graph_limit,
         TNLean.PEPS.Overlap.Robust.hasAverage_of_graph}
     \leanok
     \uses{def:peps_robust_average}
@@ -580,6 +581,9 @@ the formal projection proof.
     Suppose projections $P_n$ onto $G_{s_n}$ have column blocks in
     $B$ from the second matrix to the first, and
     $s_n P_n\to0$ weakly. Then the averaging problem has a solution.
+    More generally the block condition can hold asymptotically for
+    $s_n^{-1}(P_n)_{12}$, meaning every linear functional vanishing on
+    the subspace of maps with blocks in $B$ tends to zero there.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -591,8 +595,9 @@ the formal projection proof.
     fixes $(s_n a,a,0)$, so $T_n a-a=-(P_n)_{11}a$.
     This differs from $-s_n(P_n)_{21}a$ by an element of $C^\circ$.
     Thus all the required trace equations hold in the limit.
-    The set of achievable moments is a finite-dimensional linear image
-    and hence closed, even if $T_n$ itself has no limit. Apply
+    Include the linear functionals testing the block condition among
+    these moments. The set of achievable moments is a finite-dimensional
+    linear image and hence closed, even if $T_n$ itself has no limit. Apply
     Lemma~\ref{lem:peps_robust_trace}.
 \end{proof}
 
@@ -644,6 +649,7 @@ the formal projection proof.
     \label{thm:peps_robust_complement}
     \lean{TNLean.PEPS.Overlap.Robust.block,TNLean.PEPS.Overlap.Robust.Blocks,
         TNLean.PEPS.Overlap.Robust.Blocks.complement,
+        TNLean.PEPS.Overlap.Robust.hasEntries_cross,
         TNLean.PEPS.Overlap.Robust.BoundedResidual,
         TNLean.PEPS.Overlap.Robust.hasAverage_of_bounded,
         TNLean.PEPS.Overlap.Robust.BoundedAverage,
@@ -750,6 +756,7 @@ the formal projection proof.
         TNLean.PEPS.Overlap.Robust.exists_distortion,
         TNLean.PEPS.Overlap.Robust.Distortion.residual,
         TNLean.PEPS.Overlap.Robust.Reduction.correction_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.corrections_of_average,
         TNLean.PEPS.Overlap.Robust.Reduction.uniform_of_average,
         TNLean.PEPS.Overlap.Robust.Reduction.rightSize,
         TNLean.PEPS.Overlap.Robust.Reduction.rightSize_eq,
@@ -787,6 +794,57 @@ the formal projection proof.
     then the norm bound on $m$. This gives the displayed sufficient
     condition. Apply the compression lemma and the fixed-right theorem
     to return to the physical angle.
+\end{proof}
+
+\begin{theorem}[A single family witnesses failure]%
+    \label{thm:peps_robust_witness}
+    \lean{TNLean.PEPS.Overlap.Robust.deform,
+        TNLean.PEPS.Overlap.Robust.Reduction.GraphAt,
+        TNLean.PEPS.Overlap.Robust.Reduction.witnessLeft,
+        TNLean.PEPS.Overlap.Robust.Reduction.average_of_sequence,
+        TNLean.PEPS.Overlap.Robust.Reduction.failure,
+        TNLean.PEPS.Overlap.Robust.Reduction.witness_iff}
+    \leanok
+    \uses{lem:peps_robust_realize,thm:peps_robust_gluing}
+    Use a normalized presentation. For $s\ne0$ take any right tensor
+    with effective space $Y_s=G_s$ as in Lemma~\ref{lem:peps_robust_realize}.
+    Let $P=m\otimes I_F$, let $J$ be any fixed projection onto $\ker P$
+    and fix a basis $(x_i)$ of $L\otimes V\otimes F$. For the left tensor
+    take the coordinates modulo $Y_s$ of the rows of
+    $H_s x_i$, where $H_s=J+s^2(I-J)$. Let $\delta_s$ be this pair's defect.
+
+    A strict uniform bound on these defects along any sequence of
+    nonzero $s$ tending to zero is equivalent to robust gluing.
+    If the linear test fails then for some fixed $d\ge0$
+    \[
+       1-\delta_s^2\le d|s|^2\qquad(s\ne0)
+    \]
+    simultaneously for all the right realizations.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_compression,thm:peps_robust_graph}
+    Suppose along some sequence $r_s=1-\delta_s^2>0$ and $|s|^2/r_s\to0$.
+    Apply the single-stack inequality in Lemma~\ref{lem:peps_robust_compression}
+    with zero comparators to obtain a projection $D_s$ with kernel $Y_s$ and
+    \[
+        r_s\sum_i\|PD_sH_sx_i\|^2
+          \le |s|^4\sum_i\|Px_i\|^2 .
+    \]
+    Thus $s^{-1}PD_sH_s x\to0$ for every $x$. On the kernel of $P$
+    this gives $s^{-1}PD_s x\to0$. Off the kernel decompose $x$ using
+    $J$ to conclude $sPD_s x\to0$ for all $x$.
+
+    The map $T\mapsto PT$ with row amplification is injective by
+    normalization. The kernel of $T\mapsto PTJ$ consists of operators
+    with blocks in $B$, by testing single columns. Hence $sD_s\to0$
+    weakly and $s^{-1}D_s$ satisfies the block condition asymptotically.
+    Indeed each relevant functional factors through the corresponding
+    finite list of evaluations on the basis. Apply
+    Theorem~\ref{thm:peps_robust_graph} to $I-D_s$.
+    If the quadratic estimate failed one could choose such a sequence
+    with $|s|^2/r_s<1/(n+1)$, a contradiction. The converse follows
+    from uniformity over all exteriors.
 \end{proof}
 
 \subsection{A simultaneous sector decomposition}%

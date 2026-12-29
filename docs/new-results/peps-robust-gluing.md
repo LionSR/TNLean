@@ -195,6 +195,53 @@ would have a nonzero spectral idempotent at zero, polynomial in $F$,
 contradicting this test. Thus $F^{-1}\in C\cap B$ and replacing $d_i$
 by $d_iF^{-1}$ gives a unital average.
 
+## One witness for the failure of robustness
+
+Use the graph (2) as the right effective space $Y_s$ at a nonzero
+scale $s$, real or complex. Set $P=m\otimes I_{F_R}$. Choose once a
+basis $(x_i)$ of $L\otimes V\otimes F_R$ and a projection $J$ onto
+$\ker P$. With $\rho_s$ the quotient by $Y_s$, take the left tensor
+$$
+  A_s(j,i,l)=\big[\rho_s((H_s x_i)_l)\big]_j,\qquad
+  H_s=J+s^2(I-J).
+$$
+This uses $g(\dim V)(\dim L)$ physical labels and $\operatorname{codim}Y_s$
+external labels on the left. That codimension is constant for $s\ne0$.
+The right tensor can be *any* realization of (2) with finitely many
+external labels.
+
+**Dichotomy.** If $M$ is robust, all these pairs satisfy a common
+strict bound. Otherwise their physical defects satisfy
+$$
+  1-\delta_s^2\le d |s|^2 \tag{3}
+$$
+for some finite $d$ depending on the fixed choices. Thus a single
+pair per scale $s=1/(n+1)$ detects robustness. This conclusion
+uses larger left sizes than the finite test above, but there is no
+optimization over the exterior tensors. The exponent concerns the
+specified parameterization of a finite tensor family. No universal
+value of $d$ is asserted.
+
+**Proof.** Otherwise there would be a sequence with
+$r_s=1-\delta_s^2>0$ and $|s|^2/r_s\to0$. In particular $s\to0$.
+Use the single-stack inequality with zero comparators. We get a
+projection $D_s$ with kernel $Y_s$ satisfying
+$$
+ r_s\sum_i\|P D_s H_s x_i\|^2
+       \le |s|^4\sum_i\|P x_i\|^2 .
+$$
+Consequently $s^{-1}P D_s H_s x\to0$ for every fixed input $x$.
+For $x\in\ker P$ this is $s^{-1}P D_s x\to0$. Decomposing $x$
+using $J$ gives $s P D_s x\to0$ on all inputs. By normalization of
+the effective rows $D\mapsto P D$ is injective. Also
+$D\mapsto P D J$ kills exactly the maps with blocks in $B$.
+Every linear functional vanishing on those maps factors through
+$D\mapsto P D J$. Hence $sD_s\to0$ and $s^{-1}D_s$ satisfies the
+block constraints asymptotically. Use $I-D_s$ for $P_s$ in the
+graph argument above. Include the block constraints among the
+linear moments that converge. This forces an average, giving the
+contradiction.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -382,6 +429,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryAveraging](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryAveraging.lean) | `TraceLift.hasAverage`, `hasAverage_of_graph` |
 | [BoundaryPencil](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPencil.lean) | `graph_attachment`, `hasAverage_of_bounded`, `BoundedAverage.residual` |
 | [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.correction_iff_test`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
+| [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.average_of_sequence`, `Reduction.failure`, `Reduction.witness_iff` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 
@@ -396,5 +444,6 @@ finite check, independent of the general proofs.
 
 ```bash
 python3 -S docs/new-results/check-peps-exact-gluing.py
-scripts/lake_build_locked.sh TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter
+scripts/lake_build_locked.sh TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter \
+    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness
 ```

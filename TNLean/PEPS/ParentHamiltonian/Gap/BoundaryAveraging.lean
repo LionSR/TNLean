@@ -315,42 +315,50 @@ section Limit
 
 open Filter Topology
 
-private def admissible (C B : Subalgebra ℂ (End ℂ V)) :
-    Submodule ℂ (End ℂ (End ℂ V)) where
-  carrier := {T | HasEntries B T ∧ ∀ d ∈ polar C.toSubmodule, T d = 0}
-  zero_mem' := ⟨fun _ _ ↦ B.zero_mem, fun _ _ ↦ rfl⟩
-  add_mem' {T U} ht hu := ⟨fun f w ↦ B.add_mem (ht.1 f w) (hu.1 f w), fun d hd ↦ by
-    rw [LinearMap.add_apply, ht.2 _ hd, hu.2 _ hd, add_zero]⟩
-  smul_mem' z T ht := ⟨fun f w ↦ B.smul_mem (ht.1 f w) z, fun d hd ↦ by
-    rw [LinearMap.smul_apply, ht.2 _ hd, smul_zero]⟩
+private def entries (B : Subalgebra ℂ (End ℂ V)) : Submodule ℂ (End ℂ (End ℂ V)) where
+  carrier := {T | HasEntries B T}
+  zero_mem' := fun _ _ ↦ B.zero_mem
+  add_mem' ht hu f w := B.add_mem (ht f w) (hu f w)
+  smul_mem' z _ ht f w := B.smul_mem (ht f w) z
+
+private def vanishes (C : Subalgebra ℂ (End ℂ V)) : Submodule ℂ (End ℂ (End ℂ V)) where
+  carrier := {T | ∀ d ∈ polar C.toSubmodule, T d = 0}
+  zero_mem' := fun _ _ ↦ rfl
+  add_mem' {T U} ht hu d hd := by rw [LinearMap.add_apply, ht _ hd, hu _ hd, add_zero]
+  smul_mem' z T ht d hd := by rw [LinearMap.smul_apply, ht _ hd, smul_zero]
 
 private def moments (C B : Subalgebra ℂ (End ℂ V)) :
-    admissible C B →ₗ[ℂ] (End ℂ V → polar C.toSubmodule → ℂ) × (C → C → ℂ) where
-  toFun T := (fun x d ↦ tracePair d.val (T.val x), fun a b ↦ tracePair b.val (T.val a.val))
+    vanishes C →ₗ[ℂ] (End ℂ V → polar C.toSubmodule → ℂ) × (C → C → ℂ) ×
+      ((entries B).dualAnnihilator → ℂ) where
+  toFun T := (fun x d ↦ tracePair d.val (T.val x),
+    fun a b ↦ tracePair b.val (T.val a.val), fun f ↦ f.val T.val)
   map_add' T U := by ext <;> simp
   map_smul' z T := by ext <;> simp
 
 /-- The lift itself need not converge. Only its prescribed moments
 must converge, by closedness of a finite-dimensional linear image. -/
 private lemma lift_of_moments (R : ℕ → End ℂ (End ℂ V))
-    (hb : ∀ n, HasEntries B (R n))
+    (hb : ∀ f : Dual ℂ (End ℂ (End ℂ V)), (∀ T, HasEntries B T → f T = 0) →
+      Tendsto (fun n ↦ f (R n)) atTop (𝓝 0))
     (hk : ∀ n, ∀ d ∈ polar C.toSubmodule, R n d = 0)
     (hm : ∀ x, ∀ d ∈ polar C.toSubmodule, Tendsto
       (fun n ↦ tracePair d (R n x)) atTop (𝓝 0))
     (hf : ∀ a ∈ C, ∀ b ∈ C, Tendsto (fun n ↦ tracePair b (R n a)) atTop
       (𝓝 (tracePair b a))) :
     ∃ T, TraceLift C B T := by
-  let z : (End ℂ V → polar C.toSubmodule → ℂ) × (C → C → ℂ) :=
-    (0, fun a b ↦ tracePair b.val a.val)
-  let r (n) : admissible C B := ⟨R n, hb n, hk n⟩
+  let z : (End ℂ V → polar C.toSubmodule → ℂ) × (C → C → ℂ) ×
+      ((entries B).dualAnnihilator → ℂ) :=
+    (0, fun a b ↦ tracePair b.val a.val, 0)
+  let r (n) : vanishes C := ⟨R n, hk n⟩
   have ht : Tendsto (fun n ↦ moments C B (r n)) atTop (𝓝 z) :=
     Tendsto.prodMk_nhds (tendsto_pi_nhds.mpr fun x ↦
       tendsto_pi_nhds.mpr fun d ↦ hm x d.val d.property)
-      (tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr fun b ↦
-        hf a.val a.property b.val b.property)
+      (Tendsto.prodMk_nhds (tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr fun b ↦
+        hf a.val a.property b.val b.property) (tendsto_pi_nhds.mpr fun f ↦
+        hb f.val ((Submodule.mem_dualAnnihilator _).mp f.property)))
   obtain ⟨u, hu⟩ := (moments C B).range.isClosed_of_finiteDimensional.mem_of_tendsto
     ht (Eventually.of_forall fun n ↦ LinearMap.mem_range_self _ (r n))
-  refine ⟨u.val, fun x ↦ ?_, u.property.2, fun a ha b hb' ↦ ?_, u.property.1⟩
+  refine ⟨u.val, fun x ↦ ?_, u.property, fun a ha b hb' ↦ ?_, ?_⟩
   · change u.val x ∈ C.toSubmodule
     rw [← polar_polar C.toSubmodule]
     intro d hd
@@ -359,7 +367,13 @@ private lemma lift_of_moments (R : ℕ → End ℂ (End ℂ V))
   · rw [LinearMap.trace_mul_comm]
     change tracePair b (u.val a - a) = 0
     rw [map_sub, sub_eq_zero]
-    exact congrFun (congrFun (congrArg Prod.snd hu) ⟨a, ha⟩) ⟨b, hb'⟩
+    exact congrFun (congrFun (congrArg Prod.fst (congrArg Prod.snd hu)) ⟨a, ha⟩) ⟨b, hb'⟩
+  · change u.val ∈ entries B
+    by_contra hn
+    obtain ⟨f, hf, hk⟩ := Submodule.exists_le_ker_of_notMem hn
+    apply hf
+    exact congrFun (congrArg Prod.snd (congrArg Prod.snd hu))
+      ⟨f, (Submodule.mem_dualAnnihilator _).mpr fun _ h ↦ hk h⟩
 
 /-- A linear functional killing a kernel is a functional of the image. -/
 lemma factor_dual {U K : Type*} [AddCommGroup U] [Module ℂ U]
@@ -398,19 +412,20 @@ def cross (T : End ℂ (ProbeSpace V K)) : End ℂ (End ℂ V) where
     rfl
 
 /-- **A degenerating graph gives the linear averaging criterion.**
-It suffices that the rescaled corrections tend weakly to zero.
-In particular they may be uniformly bounded, even along a subsequence. -/
-theorem hasAverage_of_graph (r : U →ₗ[ℂ] End ℂ V) (g : U →ₗ[ℂ] K)
+The rescaled corrections tend weakly to zero. The off-diagonal
+blocks, divided by the graph scale, can satisfy the `B` constraints
+asymptotically in the dual pairing. -/
+theorem hasAverage_of_graph_limit (r : U →ₗ[ℂ] End ℂ V) (g : U →ₗ[ℂ] K)
     (hc : ∀ a, a ∈ C ↔ ∃ u, g u = 0 ∧ r u = a)
     (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0) (P : ℕ → End ℂ (ProbeSpace V K))
-    (hb : ∀ n, HasEntries B (cross (P n)))
+    (hb : ∀ f : Dual ℂ (End ℂ (End ℂ V)), (∀ T, HasEntries B T → f T = 0) →
+      Tendsto (fun n ↦ f ((s n)⁻¹ • cross (P n))) atTop (𝓝 0))
     (hp : ∀ n x, InGraph C r g (s n) (P n x))
     (hq : ∀ n x, InGraph C r g (s n) x → P n x = x)
     (ht : ∀ x (f : Dual ℂ (ProbeSpace V K)),
       Tendsto (fun n ↦ s n * f (P n x)) atTop (𝓝 0)) :
     HasAverage C B := by
   let R (n : ℕ) := (s n)⁻¹ • cross (P n)
-  have hB (n) : HasEntries B (R n) := fun f v ↦ B.smul_mem (hb n f v) _
   have hk (n) (d) (hd : d ∈ polar C.toSubmodule) : R n d = 0 := by
     have hz : InGraph C r g (s n) (0, d, 0) :=
       ⟨0, by simp, by simpa only [map_zero, sub_zero] using hd, by simp⟩
@@ -453,8 +468,22 @@ theorem hasAverage_of_graph (r : U →ₗ[ℂ] End ℂ V) (g : U →ₗ[ℂ] K)
       exact (LinearMap.trace_mul_comm ℂ _ _).trans (hv' b hb')
     change tracePair b a - s n * tracePair b (P n (a, 0, 0)).2.1 = tracePair b (R n a)
     rw [hR, hv, hv'', map_sub, map_smul, smul_eq_mul]
-  obtain ⟨T, ht⟩ := lift_of_moments R hB hk hm hf
+  obtain ⟨T, ht⟩ := lift_of_moments R hb hk hm hf
   exact ht.hasAverage
+
+/-- For exact blocks only weak smallness of the rescaled corrections is needed. -/
+theorem hasAverage_of_graph (r : U →ₗ[ℂ] End ℂ V) (g : U →ₗ[ℂ] K)
+    (hc : ∀ a, a ∈ C ↔ ∃ u, g u = 0 ∧ r u = a)
+    (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0) (P : ℕ → End ℂ (ProbeSpace V K))
+    (hb : ∀ n, HasEntries B (cross (P n)))
+    (hp : ∀ n x, InGraph C r g (s n) (P n x))
+    (hq : ∀ n x, InGraph C r g (s n) x → P n x = x)
+    (ht : ∀ x (f : Dual ℂ (ProbeSpace V K)),
+      Tendsto (fun n ↦ s n * f (P n x)) atTop (𝓝 0)) :
+    HasAverage C B := by
+  refine hasAverage_of_graph_limit r g hc s hs P (fun f hf ↦ ?_) hp hq ht
+  exact tendsto_const_nhds.congr' (Eventually.of_forall fun n ↦
+    (hf _ fun a b ↦ B.smul_mem (hb n a b) _).symm)
 
 end Limit
 

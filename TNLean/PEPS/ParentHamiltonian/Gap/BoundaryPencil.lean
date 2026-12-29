@@ -395,7 +395,8 @@ theorem Blocks.complement {B : Subalgebra ℂ (End ℂ V)} {T : End ℂ (γ → 
   rw [he]
   exact B.sub_mem (B.smul_mem B.one_mem _) (h _ _)
 
-private lemma hasEntries_cross [Finite γ] {N : Type*} [AddCommGroup N] [Module ℂ N]
+/-- Restricting to the two matrix components keeps the block constraints. -/
+theorem hasEntries_cross [Finite γ] {N : Type*} [AddCommGroup N] [Module ℂ N]
     (b : Basis γ ℂ (V × V × N)) {B : Subalgebra ℂ (End ℂ V)} {T : End ℂ (γ → V)}
     (h : Blocks B T) : HasEntries B (cross ((pack b).symm.conj T)) := by
   let := Fintype.ofFinite γ

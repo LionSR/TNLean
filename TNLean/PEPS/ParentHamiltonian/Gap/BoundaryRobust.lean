@@ -401,9 +401,11 @@ theorem correction_iff_test [Finite L] {ε : ℝ} (hε : 0 ≤ ε) (he : ε < 1)
   · rw [← norm_columns, ← norm_columns]
     exact hb x
 
-/-- Every average gives an angle strictly below one uniformly in both exteriors. -/
-theorem uniform_of_average [Finite L] (ha : HasAverage (pencil D.π) (keep D.m.ker)) :
-    ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε := by
+omit [FiniteDimensional ℂ H] in
+/-- An average supplies corrections uniformly for arbitrary spectator types. -/
+theorem corrections_of_average [Finite L] (ha : HasAverage (pencil D.π) (keep D.m.ker)) :
+    ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ ∀ (F : Type*) [Fintype F] (J : Type*) (C : J → R → F → ℂ),
+      HasCorrection M C ε := by
   let := Fintype.ofFinite L
   obtain ⟨d, _, hd⟩ := exists_distortion D.m
   obtain ⟨t, ht, havg⟩ := ha.bounded
@@ -416,13 +418,18 @@ theorem uniform_of_average [Finite L] (ha : HasAverage (pencil D.π) (keep D.m.k
   have he : ε < 1 := (Real.sqrt_lt' one_pos).mpr (by
     rw [one_pow]
     exact sub_lt_self _ (inv_pos.mpr hp))
-  refine ⟨ε, hε, he, fun _ _ _ _ C A ↦ ?_⟩
-  apply HasCorrection.angle M C A hε he
+  refine ⟨ε, hε, he, fun _ _ _ C ↦ ?_⟩
   apply D.correction_of_average C hd ht havg
   · rw [show ε ^ 2 = _ from Real.sq_sqrt hn, sub_sub_cancel]
     exact (inv_pos.mpr hp).le
   · rw [show ε ^ 2 = _ from Real.sq_sqrt hn, sub_sub_cancel, inv_mul_le_iff₀ hp, mul_one]
     exact le_max_right _ _
+
+/-- Every average gives an angle strictly below one uniformly in both exteriors. -/
+theorem uniform_of_average [Finite L] (ha : HasAverage (pencil D.π) (keep D.m.ker)) :
+    ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε := by
+  obtain ⟨ε, hε, he, h⟩ := D.corrections_of_average ha
+  exact ⟨ε, hε, he, fun _ _ _ _ C A ↦ (h _ _ C).angle M C A hε he⟩
 
 /-- A sufficient test size for the right physical spectator. -/
 def rightSize := finrank ℂ (V × V × D.π.ker)
