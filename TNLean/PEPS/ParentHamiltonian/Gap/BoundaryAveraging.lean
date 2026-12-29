@@ -93,20 +93,22 @@ theorem tracePair_rankOne (a : End ℂ V) (f : Dual ℂ V) (v : V) :
   change LinearMap.trace ℂ V (a * f.smulRight v) = _
   rw [he, LinearMap.trace_smulRight]
 
+private def tracePairLinear : End ℂ V →ₗ[ℂ] Dual ℂ (End ℂ V) :=
+  { toFun := tracePair
+    map_add' x y := by
+      ext z
+      change LinearMap.trace ℂ V ((x + y) * z) = _ + _
+      rw [add_mul, map_add]
+      rfl
+    map_smul' z x := by
+      ext y
+      change LinearMap.trace ℂ V ((z • x) * y) = z • _
+      rw [smul_mul_assoc, map_smul]
+      rfl }
+
 /-- Nondegeneracy of the bilinear trace pairing. -/
 theorem tracePair_surjective : Function.Surjective (tracePair (V := V)) := by
-  let T : End ℂ V →ₗ[ℂ] Dual ℂ (End ℂ V) :=
-    { toFun := tracePair
-      map_add' x y := by
-        ext z
-        change LinearMap.trace ℂ V ((x + y) * z) = _ + _
-        rw [add_mul, map_add]
-        rfl
-      map_smul' z x := by
-        ext y
-        change LinearMap.trace ℂ V ((z • x) * y) = z • _
-        rw [smul_mul_assoc, map_smul]
-        rfl }
+  let T := tracePairLinear (V := V)
   refine (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (f := T) Subspace.dual_finrank_eq.symm).mp ?_
   intro x y he
@@ -122,6 +124,33 @@ def polar (S : Submodule ℂ (End ℂ V)) : Submodule ℂ (End ℂ V) where
   zero_mem' y _ := by rw [zero_mul, map_zero]
   add_mem' {x z} hx hz y hy := by rw [add_mul, map_add, hx y hy, hz y hy, add_zero]
   smul_mem' c x hx y hy := by rw [smul_mul_assoc, map_smul, hx y hy, smul_zero]
+
+/-- The quotient by the trace annihilator has the original dimension. -/
+theorem finrank_quotient_polar (S : Submodule ℂ (End ℂ V)) :
+    finrank ℂ ((End ℂ V) ⧸ polar S) = finrank ℂ S := by
+  let f := S.dualRestrict.comp tracePairLinear
+  have hf : Function.Surjective f := by
+    intro g
+    obtain ⟨h, hh⟩ := LinearMap.exists_extend g
+    obtain ⟨x, rfl⟩ := tracePair_surjective h
+    exact ⟨x, hh⟩
+  have hk : f.ker = polar S := by
+    ext x
+    rw [LinearMap.mem_ker]
+    exact ⟨fun h y hy ↦ LinearMap.congr_fun h ⟨y, hy⟩,
+      fun h ↦ LinearMap.ext fun y ↦ h y.val y.property⟩
+  have he := f.finrank_range_add_finrank_ker
+  rw [LinearMap.range_eq_top.mpr hf, finrank_top, Subspace.dual_finrank_eq, hk] at he
+  exact Nat.add_right_cancel ((polar S).finrank_quotient_add_finrank.trans he.symm)
+
+/-- The second quotient measures just the trace radical. -/
+theorem finrank_quotient_sup_polar (S : Submodule ℂ (End ℂ V)) :
+    finrank ℂ ((End ℂ V) ⧸ (S ⊔ polar S)) = finrank ℂ ↥(S ⊓ polar S) := by
+  have h := (polar S).finrank_quotient_add_finrank
+  rw [finrank_quotient_polar] at h
+  have ht := S.finrank_sup_add_finrank_inf_eq (polar S)
+  rw [h, add_comm] at ht
+  exact Nat.add_right_cancel ((S ⊔ polar S).finrank_quotient_add_finrank.trans ht.symm)
 
 /-- Taking the trace annihilator twice recovers a matrix space. -/
 theorem polar_polar (S : Submodule ℂ (End ℂ V)) : polar (polar S) = S := by

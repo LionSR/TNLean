@@ -5,24 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryRobust
-public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryMask
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Real.Sqrt
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFlags
 import Mathlib.LinearAlgebra.Basis.Prod
-import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.Tactic.Positivity
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
-# A single family witnessing failure of robust PEPS gluing
+# Two binary physical projections determine robust PEPS gluing
 
-Take the graph on the right. On the left take quotient coordinates of
-a fixed basis after rescaling the complement of the physical kernel.
-The two scales turn a single angle bound into approximate linear
-constraints on the graph. In adapted bases this is one pair of fixed
-exterior tensors with just diagonal monomial weights, of degrees at
-most four on the left and two on the right.
+Use the graph of the exposed-leg pencil and its image with the first
+slot deleted. A partial lift for each graph suffices to produce a
+trace lift by composition. Thus the two masked tests are algebraic
+and the corresponding diagonal orbits use just degrees zero and one.
 -/
 
 @[expose] public section
@@ -33,580 +27,391 @@ open Finset Module Filter Topology
 
 namespace TNLean.PEPS.Overlap.Robust
 
-section Stack
-
-variable {U H ι : Type*} [AddCommGroup U] [Module ℂ U] [Fintype ι]
-    [NormedAddCommGroup H] [NormedSpace ℂ H]
-
-/-- Preserve the kernel directions and shrink the other inputs quadratically.
-Here `K` will be a projection onto the kernel of the physical map. -/
-def deform (K : End ℂ U) (s : ℂ) : End ℂ U :=
-  s ^ 2 • 1 + (1 - s ^ 2) • K
-
-omit [NormedSpace ℂ H] in
-private lemma tendsto_zero_of_sq {z : ℕ → ℝ} {x : ℕ → H}
-    (hz : Tendsto z atTop (𝓝 0)) (h : ∀ n, ‖x n‖ ^ 2 ≤ z n) :
-    Tendsto x atTop (𝓝 0) := by
-  have he := hz.sqrt
-  rw [Real.sqrt_zero] at he
-  refine tendsto_zero_iff_norm_tendsto_zero.mpr
-    (squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) he)
-  simpa only [Real.sqrt_sq (norm_nonneg _)] using Real.sqrt_le_sqrt (h n)
-
-/-- A fixed input basis controls all linear evaluations in the limit.
-No topology on the input space is needed. -/
-private lemma stack_limit (b : Basis ι ℂ U) (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0)
-    (r z : ℕ → ℝ) (hr : ∀ n, 0 < r n) (hz : Tendsto z atTop (𝓝 0))
-    (hb : ∀ n, ‖s n‖ ^ 2 ≤ z n * r n)
-    (F : ℕ → U →ₗ[ℂ] H) (c : ℝ) (hc : 0 ≤ c)
-    (h : ∀ n, r n * ∑ i, ‖F n (b i)‖ ^ 2 ≤ (‖s n‖ ^ 2) ^ 2 * c) (x : U) :
-    Tendsto (fun n ↦ (s n)⁻¹ • F n x) atTop (𝓝 0) := by
-  have hi (i) : Tendsto (fun n ↦ (s n)⁻¹ • F n (b i)) atTop (𝓝 0) := by
-    have ht := hz.mul_const c
-    rw [zero_mul] at ht
-    refine tendsto_zero_of_sq ht fun n ↦ ?_
-    have hp := pow_pos (norm_pos_iff.mpr (hs n)) 2
-    rw [norm_smul, norm_inv, mul_pow, inv_pow, inv_mul_le_iff₀ hp]
-    apply (mul_le_mul_iff_right₀ (hr n)).mp
-    refine (mul_le_mul_of_nonneg_left
-      (single_le_sum (f := fun j ↦ ‖F n (b j)‖ ^ 2)
-        (fun _ _ ↦ sq_nonneg _) (mem_univ i)) (hr n).le).trans ((h n).trans ?_)
-    rw [sq (‖s n‖ ^ 2), mul_left_comm (r n) _, ← mul_assoc (r n), mul_comm (r n),
-      mul_assoc]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hb n) hc) hp.le
-  have he := tendsto_finsetSum univ fun i _ ↦ (hi i).const_smul (b.repr x i)
-  simp only [smul_zero, sum_const_zero] at he
-  refine he.congr' (Eventually.of_forall fun n ↦ ?_)
-  simp_rw [smul_comm _ ((s n)⁻¹), ← smul_sum, ← map_smul, ← map_sum, b.sum_repr]
-  rw [map_smul]
-
-private lemma deform_eq {K : End ℂ U} {P : U →ₗ[ℂ] H}
-    (hk : ∀ x, P (K x) = 0) (x : U) (s : ℂ) :
-    P (deform K s x) = s ^ 2 • P x := by
-  simp [deform, hk]
-
-/-- The same test controls ordinary entries at one scale, and kernel
-violations at its reciprocal. -/
-private lemma two_limits (P : U →ₗ[ℂ] H) (K : End ℂ U)
-    (hk : ∀ x, P (K x) = 0) (hf : ∀ x, P x = 0 → K x = x)
-    (b : Basis ι ℂ U) (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0)
-    (r z : ℕ → ℝ) (hr : ∀ n, 0 < r n) (hz : Tendsto z atTop (𝓝 0))
-    (hb : ∀ n, ‖s n‖ ^ 2 ≤ z n * r n) (ht : Tendsto s atTop (𝓝 0))
-    (F : ℕ → U →ₗ[ℂ] H)
-    (h : ∀ n, r n * ∑ i, ‖F n (deform K (s n) (b i))‖ ^ 2 ≤
-        ∑ i, ‖P (deform K (s n) (b i))‖ ^ 2) :
-    (∀ x, Tendsto (fun n ↦ s n • F n x) atTop (𝓝 0)) ∧
-    (∀ x, P x = 0 → Tendsto (fun n ↦ (s n)⁻¹ • F n x) atTop (𝓝 0)) := by
-  have he (x) : Tendsto (fun n ↦ (s n)⁻¹ • F n (deform K (s n) x)) atTop (𝓝 0) := by
-    refine stack_limit b s hs r z hr hz hb (fun n ↦ (F n).comp (deform K (s n)))
-      (∑ i, ‖P (b i)‖ ^ 2) (sum_nonneg fun _ _ ↦ sq_nonneg _) (fun n ↦ ?_) x
-    simpa only [LinearMap.comp_apply, deform_eq hk, norm_smul, norm_pow, mul_pow,
-      ← mul_sum] using h n
-  have hy (x) (hx : P x = 0) :
-      Tendsto (fun n ↦ (s n)⁻¹ • F n x) atTop (𝓝 0) := by
-    refine (he x).congr' (Eventually.of_forall fun n ↦ ?_)
-    simp [deform, hf x hx, ← add_smul]
-  refine ⟨fun x ↦ ?_, hy⟩
-  have hl := (he x).sub ((tendsto_const_nhds (x := (1 : ℂ)) |>.sub (ht.pow 2)).smul
-    (hy _ (hk x)))
-  rw [smul_zero, sub_zero] at hl
-  refine hl.congr' (Eventually.of_forall fun n ↦ ?_)
-  simp only [deform, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
-    map_add,
-    map_smul, smul_add, smul_smul, sq, inv_mul_cancel_left₀ (hs n)]
-  rw [mul_comm (1 - _), add_sub_cancel_right]
-
-omit [Fintype ι] in
-/-- Obtain the weak constraints on the operators from the physical
-evaluations. This also applies when some operators are invisible. -/
-private lemma dual_limit [Finite ι] {L W : Type*} [AddCommGroup W] [Module ℂ W]
-    [FiniteDimensional ℂ H] (P : (L → W) →ₗ[ℂ] H)
-    (b : Basis ι ℂ (L → W)) (K : End ℂ (L → W))
-    (T : ℕ → End ℂ W)
-    (h : ∀ x, Tendsto (fun n ↦ P (T n ∘ K x)) atTop (𝓝 0))
-    (f : Dual ℂ (End ℂ W))
-    (hf : ∀ S : End ℂ W, (∀ x, P (S ∘ K x) = 0) → f S = 0) :
-    Tendsto (fun n ↦ f (T n)) atTop (𝓝 0) := by
-  let A : End ℂ W →ₗ[ℂ] ι → H :=
-    { toFun S i := P (S ∘ K (b i))
-      map_add' S R := funext fun i ↦ P.map_add (S ∘ K (b i)) (R ∘ K (b i))
-      map_smul' c S := funext fun i ↦ P.map_smul c (S ∘ K (b i)) }
-  obtain ⟨g, hg⟩ := factor_dual A f fun S hS ↦ hf S (by
-    have he : P.comp ((S.compLeft L).comp K) = 0 :=
-      b.ext fun i ↦ congrFun hS i
-    exact fun x ↦ LinearMap.congr_fun he x)
-  have ha : Tendsto (fun n ↦ A (T n)) atTop (𝓝 0) :=
-    tendsto_pi_nhds.mpr fun i ↦ h (b i)
-  have ht := (g.toContinuousLinearMap.continuous.tendsto 0).comp ha
-  rw [map_zero] at ht
-  exact ht.congr' (Eventually.of_forall fun n ↦ hg _)
-
-end Stack
-
-section Graph
-
-variable {L E R V H ι γ : Type*}
+variable {L E R H V N γ c U : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [NormedAddCommGroup V] [InnerProductSpace ℂ V]
-    {M : (L → E → R → ℂ) →ₗ[ℂ] H} (D : Reduction M V)
-    [Fintype L] [DecidableEq L] [Fintype γ]
+    [AddCommGroup N] [Module ℂ N] [AddCommGroup U] [Module ℂ U]
 
-omit [Fintype γ] in
-private lemma zero_of_columns [Finite γ] (hn : D.Normalized) {T : End ℂ (γ → V)}
-    (ht : ∀ x, columns γ D.m (T ∘ x) = 0) : T = 0 := by
-  let := Fintype.ofFinite γ
-  ext y j
-  have hy : ∑ i, ‖T y i‖ ^ 2 = 0 := by
-    rw [← D.energy_rows hn]
-    refine sum_eq_zero fun l _ ↦ ?_
-    have he : (Pi.single l (T y) : L → γ → V) = T ∘ Pi.single l y := by
-      funext i
-      by_cases hi : i = l <;> simp [hi]
-    rw [he, ← norm_columns, ht, norm_zero, zero_pow (by decide : 2 ≠ 0)]
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-    ((sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp hy j (mem_univ _)))
+private abbrev Slots (V N : Type*) [AddCommGroup V] [Module ℂ V]
+    [AddCommGroup N] [Module ℂ N] := ProbeSpace V (N →ₗ[ℂ] V)
 
-private def packedCross {N : Type*} [AddCommGroup N] [Module ℂ N]
-    (b : Basis γ ℂ (V × V × N)) : End ℂ (γ → V) →ₗ[ℂ] End ℂ (End ℂ V) where
-  toFun T := cross ((pack b).symm.conj T)
-  map_add' T S := by
-    rw [map_add]
-    rfl
-  map_smul' z T := by
-    rw [map_smul]
-    rfl
+section Columns
 
-variable [FiniteDimensional ℂ H] [FiniteDimensional ℂ V]
-    (σ : V →ₗ[ℂ] E → R → ℂ) (b : Basis γ ℂ (V × V × D.π.ker))
-    (K : End ℂ (L → γ → V)) (a : Basis ι ℂ (L → γ → V))
+variable (b : Basis γ ℂ (V × V × N))
 
-/-- A right tensor representing the graph of the effective row pencil. -/
-def Reduction.GraphAt {c : Type*} (s : ℂ) (C : c → R → γ → ℂ) : Prop :=
-  ∀ w, pack b w ∈ effective D.π C ↔
-    InGraph (pencil D.π) (afterLift D.π σ) (afterLift D.π D.π.ker.subtype) s w
+/-- Insert a matrix into the middle slot of the graph coordinates. -/
+private def middle : End ℂ V →ₗ[ℂ] γ → V :=
+  (pack b).toLinearMap.comp ((LinearMap.inr ℂ _ _).comp (LinearMap.inl ℂ _ _))
 
-include K a in
-omit [Fintype γ] in
-private lemma average_of_limits [Finite ι] [Finite γ]
-    (hn : D.Normalized) (hσ : ∀ v, D.π (σ v) = v)
-    (hf : ∀ x, columns γ D.m x = 0 → K x = x)
-    (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0) (ht : Tendsto s atTop (𝓝 0))
-    {k : ℕ → ℕ} (C : ∀ n, Fin (k n) → R → γ → ℂ)
-    (hC : ∀ n, D.GraphAt σ b (s n) (C n))
-    (T : ℕ → End ℂ (γ → V))
-    (hp : ∀ n x, x - T n x ∈ effective D.π (C n))
-    (hq : ∀ n x, x ∈ effective D.π (C n) → T n x = 0)
-    (h₁ : ∀ x, Tendsto (fun n ↦ s n • columns γ D.m (T n ∘ x)) atTop (𝓝 0))
-    (h₂ : ∀ x, columns γ D.m x = 0 →
-      Tendsto (fun n ↦ (s n)⁻¹ • columns γ D.m (T n ∘ x)) atTop (𝓝 0))
-    (hk : ∀ x, columns γ D.m (K x) = 0) :
-    HasAverage (pencil D.π) (keep D.m.ker) := by
-  let := Fintype.ofFinite γ
-  refine hasAverage_of_graph_limit _ _ (mem_pencil D.π σ hσ) s hs
-    (fun n ↦ (pack b).symm.conj (1 - T n)) ?_ ?_ ?_ ?_
-  · intro f h
-    have hd := dual_limit (columns γ D.m) a K (fun n ↦ (s n)⁻¹ • T n)
-      (fun x ↦ (h₂ _ (hk x)).congr' (Eventually.of_forall fun n ↦
-        ((columns γ D.m).map_smul _ (T n ∘ K x)).symm))
-      (f.comp (packedCross b)) (fun S hS ↦ h _ (hasEntries_cross b
-        (D.blocks_of_kernel fun x hx ↦ by simpa only [hf x hx] using hS x)))
-    have hz : packedCross b 1 = 0 := by
-      ext1 X
-      change (((pack b).symm.conj 1) (0, X, 0)).1 = 0
-      rw [LinearEquiv.conj_apply_apply, one_apply_eq_self, LinearEquiv.apply_symm_apply]
-    have he := hd.neg
-    rw [neg_zero] at he
-    refine he.congr' (Eventually.of_forall fun n ↦ ?_)
-    change -f (packedCross b ((s n)⁻¹ • T n)) = f ((s n)⁻¹ • packedCross b (1 - T n))
-    rw [map_smul, map_sub, hz, zero_sub, smul_neg, map_neg]
-  · intro n x
-    rw [← hC n, LinearEquiv.conj_apply_apply, LinearEquiv.apply_symm_apply]
-    exact hp n _
-  · intro n x hx
-    rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm, LinearMap.sub_apply,
-      hq n _ ((hC n x).mpr hx), sub_zero, one_apply_eq_self,
-      LinearEquiv.symm_apply_apply]
-  · intro x f
-    let g := f.comp (pack b).symm.toLinearMap
-    have hd := dual_limit (columns γ D.m) a 1 (fun n ↦ s n • T n)
-      (fun x ↦ (h₁ x).congr' (Eventually.of_forall fun n ↦
-        ((columns γ D.m).map_smul _ (T n ∘ x)).symm))
-      (g.comp (LinearMap.applyₗ (pack b x))) fun S hS ↦ by
-        rw [zero_of_columns D hn (T := S) hS, map_zero]
-    have he := (ht.mul_const (g (pack b x))).sub hd
-    rw [zero_mul, sub_zero] at he
-    refine he.congr' (Eventually.of_forall fun n ↦ ?_)
-    change s n * g (pack b x) - g (s n • T n (pack b x)) = _
-    rw [map_smul, smul_eq_mul, ← mul_sub, ← map_sub]
-    rfl
+private lemma middle_apply (X : End ℂ V) : middle b X = pack b (0, X, 0) := rfl
 
-/-- Left tensor testing the right attachment at scale `s`. Choose a
-fixed basis `a` of the input and a projection `K` onto the kernel. -/
-def Reduction.witnessLeft {c : Type*} (s : ℂ) (C : c → R → γ → ℂ) :
-    Fin (finrank ℂ ((γ → V) ⧸ effective D.π C)) → ι → L → ℂ :=
-  let Y := effective D.π C
-  leftCoordinates Y fun i ↦ Y.mkQ ∘ (deform K s (a i))
-
-variable [Fintype ι] (hn : D.Normalized) (hσ : ∀ v, D.π (σ v) = v)
-    (hk : ∀ x, columns γ D.m (K x) = 0)
-    (hf : ∀ x, columns γ D.m x = 0 → K x = x)
-
-include hn hσ hk hf in
-/-- **A single sequence detects robustness.** It suffices that along
-this sequence, |s|² divided by the squared sine of the angle goes to
-zero. The angle need not be bounded away from the obstruction. -/
-theorem Reduction.average_of_sequence (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0)
-    {k : ℕ → ℕ} (C : ∀ n, Fin (k n) → R → γ → ℂ)
-    (hC : ∀ n, D.GraphAt σ b (s n) (C n))
-    (ε : ℕ → ℝ) (hε : ∀ n, 0 ≤ ε n) (he : ∀ n, ε n < 1)
-    (h : ∀ n, Angle M (C n) (D.witnessLeft K a (s n) (C n)) (ε n))
-    (z : ℕ → ℝ) (hz : Tendsto z atTop (𝓝 0))
-    (hb : ∀ n, ‖s n‖ ^ 2 ≤ z n * (1 - ε n ^ 2)) :
-    HasAverage (pencil D.π) (keep D.m.ker) := by
-  let P := columns γ D.m
-  let r (n) := 1 - ε n ^ 2
-  have hr (n) : 0 < r n := sub_pos.mpr (pow_lt_one₀ (hε n) (he n) (by decide))
-  have ht : Tendsto s atTop (𝓝 0) := by
-    refine tendsto_zero_of_sq hz fun n ↦ (hb n).trans ?_
-    have hp := pos_of_mul_pos_left
-      ((pow_pos (norm_pos_iff.mpr (hs n)) 2).trans_le (hb n)) (hr n).le
-    exact mul_le_of_le_one_right hp.le (sub_le_self _ (sq_nonneg _))
-  have hP (x) : ‖P (D.project γ ∘ x)‖ ^ 2 = ‖column M γ x‖ ^ 2 := by
-    unfold P
-    rw [norm_columns, D.energy_eq]
-  choose T hp hq hT using fun n ↦
-    residual_for_stack M (C n) (D.project γ) (D.project_onto γ) _ (D.project_image (C n))
-      P hP (hε n) (he n) (fun i ↦ deform K (s n) (a i)) (h n)
-  obtain ⟨h₁, h₂⟩ := two_limits P K hk hf a s hs r z hr hz hb ht
-    (fun n ↦ P.comp ((T n).compLeft L)) (fun n ↦ by
-      simpa only [Pi.zero_apply, sub_zero] using!
-        hT n 0 (fun _ _ ↦ Submodule.zero_mem _))
-  exact average_of_limits D σ b K a hn hσ hf s hs ht C hC T hp hq h₁ h₂ hk
-
-include hn hσ hk hf in
-/-- **Quadratic failure witness.** If the linear test fails, this
-specific left tensor and any right realization of the graph already
-have squared defect at least `1 - d * ‖s‖ ^ 2` for a fixed `d`. -/
-theorem Reduction.failure (h : ¬HasAverage (pencil D.π) (keep D.m.ker)) :
-    ∃ d : ℝ, 0 ≤ d ∧ ∀ s : ℂ, s ≠ 0 → ∀ k : ℕ, ∀ C : Fin k → R → γ → ℂ,
-      D.GraphAt σ b s C → ∀ ε, Angle M C (D.witnessLeft K a s C) ε →
-        1 - d * ‖s‖ ^ 2 ≤ ε ^ 2 := by
-  by_contra! ht
-  choose s hs k C hC ε ha he using fun n : ℕ ↦ ht (n + 1) (by positivity)
-  have hε (n) : 0 ≤ ε n := (norm_nonneg _).trans (ha n)
-  have hl (n) : ε n < 1 := by
-    have hp : ε n ^ 2 < 1 := (he n).trans_le (sub_le_self _ (by positivity))
-    by_contra! hn
-    exact hp.not_ge (by simpa using pow_le_pow_left₀ zero_le_one hn 2)
-  apply h
-  refine D.average_of_sequence σ b K a hn hσ hk hf s hs C hC ε hε hl ha
-    (fun n ↦ 1 / (n + 1 : ℝ)) tendsto_one_div_add_atTop_nhds_zero_nat (fun n ↦ ?_)
-  rw [one_div, le_inv_mul_iff₀ (by positivity : (0 : ℝ) < n + 1)]
-  exact (lt_sub_comm.mp (he n)).le
-
-include hn hσ hk hf in
-/-- **One prescribed pair per scale.** For any sequence of nonzero
-scales tending to zero, test the graph and the associated left tensor.
-This determines existence of a strict bound over both exteriors. -/
-theorem Reduction.witness_iff [Finite E] [Finite R]
-    (s : ℕ → ℂ) (hs : ∀ n, s n ≠ 0) (ht : Tendsto s atTop (𝓝 0))
-    {k : ℕ → ℕ} (C : ∀ n, Fin (k n) → R → γ → ℂ)
-    (hC : ∀ n, D.GraphAt σ b (s n) (C n)) :
-    (∃ ε, 0 ≤ ε ∧ ε < 1 ∧ ∀ n, Angle M (C n) (D.witnessLeft K a (s n) (C n)) ε) ↔
-    ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε := by
-  rw [← D.criterion hn]
+private lemma entries_of_middle (m : (L → V) →ₗ[ℂ] H)
+    (F : End ℂ V →ₗ[ℂ] γ → V)
+    (hk : ∀ x, columns γ m (middle b ∘ x) = 0 → columns γ m (F ∘ x) = 0) :
+    let A := (pack b).symm.toLinearMap.comp F
+    HasEntries (keep m.ker) ((LinearMap.fst ℂ _ _).comp A) ∧
+      HasEntries (keep m.ker) ((LinearMap.fst ℂ _ _).comp ((LinearMap.snd ℂ _ _).comp A)) := by
+  intro A
+  have he (f : Dual ℂ V) (x : L → V) (hx : x ∈ m.ker) :
+      ∀ z : V × V × N, m (fun l ↦ (A (f.smulRight (x l))).1 z.1 +
+        ((A (f.smulRight (x l))).2.1 z.2.1 + (A (f.smulRight (x l))).2.2 z.2.2)) = 0 := by
+    let X := fun l ↦ f.smulRight (x l)
+    have hh : columns γ m (middle b ∘ X) = 0 := by
+      ext i
+      change m (fun l ↦ pack b (0, f.smulRight (x l), 0) i) = 0
+      simp only [pack_apply, LinearMap.zero_apply, zero_add, add_zero,
+        LinearMap.smulRight_apply]
+      exact (m.map_smul _ x).trans (by rw [LinearMap.mem_ker.mp hx, smul_zero])
+    let e : (V × V × N) →ₗ[ℂ] L → V :=
+      LinearMap.pi fun l ↦ (A (X l)).1.coprod ((A (X l)).2.1.coprod (A (X l)).2.2)
+    have hv : m.comp e = 0 := by
+      apply b.ext
+      intro i
+      have h (l) : e (b i) l = F (X l) i :=
+        congrFun ((pack b).apply_symm_apply (F (X l))) i
+      rw [LinearMap.comp_apply, show e (b i) = _ from funext h]
+      exact congrArg (fun z ↦ z i) (hk X hh)
+    exact fun z ↦ LinearMap.congr_fun hv z
   constructor
-  · rintro ⟨ε, hε, he, h⟩
-    have hr : 0 < 1 - ε ^ 2 := sub_pos.mpr (pow_lt_one₀ hε he (by decide))
-    have hz := (ht.norm.pow 2).div_const (1 - ε ^ 2)
-    rw [norm_zero, zero_pow (by decide : 2 ≠ 0), zero_div] at hz
-    exact D.average_of_sequence σ b K a hn hσ hk hf s hs C hC (fun _ ↦ ε)
-      (fun _ ↦ hε) (fun _ ↦ he) h _ hz (fun n ↦ (div_mul_cancel₀ _ hr.ne').symm.le)
-  · intro ha
-    obtain ⟨ε, hε, he, h⟩ := D.corrections_of_average ha
-    exact ⟨ε, hε, he, fun n ↦ (h _ _ (C n)).angle M (C n) _ hε he⟩
+  · intro f w x hx
+    have h := he f x hx (w, 0, 0)
+    simp only [map_zero, add_zero] at h
+    exact h
+  · intro f w x hx
+    have h := he f x hx (0, w, 0)
+    simp only [map_zero, add_zero, zero_add] at h
+    exact h
 
-end Graph
+private def FirstSlice (C : Subalgebra ℂ (End ℂ V)) (Y : Submodule ℂ (γ → V)) : Prop :=
+  ∀ x y, pack b (x, y, 0) ∈ Y ↔ x ∈ C ∧ y - x ∈ polar C.toSubmodule
 
-section Scaling
+private def MiddleSlice (C : Subalgebra ℂ (End ℂ V)) (Z : Submodule ℂ (γ → V)) : Prop :=
+  ∀ y, middle b y ∈ Z ↔ y ∈ C.toSubmodule ⊔ polar C.toSubmodule
 
-variable {L E R V H α γ J c : Type*}
+private def Flags (q r : γ → ℕ) : Prop :=
+  (∀ z w : Slots V N, (∀ i, q i = 0 → pack b z i = pack b w i) ↔ z.2 = w.2) ∧
+  (∀ z w : Slots V N, (∀ i, r i = 0 → pack b z i = pack b w i) ↔
+    z.1 = w.1 ∧ z.2.2 = w.2.2)
 
-section Coordinates
+private lemma average_of_slices [FiniteDimensional ℂ V]
+    (m : (L → V) →ₗ[ℂ] H) (C : Subalgebra ℂ (End ℂ V))
+    {Y Z : Submodule ℂ (γ → V)} {q r : γ → ℕ} (hf : Flags b q r)
+    (hY : FirstSlice b C Y) (hZ : MiddleSlice b C Z)
+    (h₁ : SplitOn m Y q (middle b)) (h₂ : SplitOn m Z r (middle b)) :
+    HasAverage C (keep m.ker) := by
+  obtain ⟨A, ha, ha', hx, hA⟩ := h₁
+  obtain ⟨B, hb, hb', hy, hB⟩ := h₂
+  let a := (pack b).symm.toLinearMap.comp A
+  let d := (pack b).symm.toLinearMap.comp B
+  let T : End ℂ (End ℂ V) := (LinearMap.fst ℂ _ _).comp a
+  let R : End ℂ (End ℂ V) := (LinearMap.fst ℂ _ _).comp ((LinearMap.snd ℂ _ _).comp d)
+  have hpa (x) : pack b (a x) = A x := (pack b).apply_symm_apply _
+  have hpd (x) : pack b (d x) = B x := (pack b).apply_symm_apply _
+  have hT (x) (hc : x ∈ C) : T x ∈ C ∧ T x - x ∈ polar C.toSubmodule := by
+    have h : pack b (x, x, 0) ∈ Y := (hY x x).mpr ⟨hc, by
+      rw [sub_self]
+      exact Submodule.zero_mem _⟩
+    have he : (a x).2 = (x, 0) := by
+      apply (hf.1 (a x) (0, x, 0)).mp
+      rw [hpa]
+      exact hx x _ h ((hf.1 (0, x, 0) (x, x, 0)).mpr rfl)
+    have hy' : pack b (T x, x, 0) ∈ Y := by
+      rw [show (T x, x, 0) = a x from Prod.ext rfl he.symm, hpa]
+      exact ha _
+    obtain ⟨h₃, h₄⟩ := (hY _ _).mp hy'
+    exact ⟨h₃, by simpa only [neg_sub] using (polar _).neg_mem h₄⟩
+  have hK (x) (hc : x ∈ polar C.toSubmodule) : T x = 0 := by
+    have hz : middle b x ∈ Y := (hY 0 x).mpr ⟨C.zero_mem, by rwa [sub_zero]⟩
+    have he : a x = (0, x, 0) := (pack b).injective ((hpa x).trans (ha' x hz))
+    exact congrArg Prod.fst he
+  have hR (x) : R x ∈ C.toSubmodule ⊔ polar C.toSubmodule := by
+    have he : (d x).1 = 0 ∧ (d x).2.2 = 0 := by
+      apply (hf.2 (d x) (0, x, 0)).mp
+      rw [hpd]
+      exact hy x 0 Z.zero_mem (by
+        intro i hi
+        exact ((hf.2 (0, x, 0) 0).mpr ⟨rfl, rfl⟩ i hi).trans (congrFun (map_zero _) i))
+    apply (hZ _).mp
+    rw [middle_apply, show (0, R x, 0) = d x from Prod.ext he.1.symm
+      (Prod.ext rfl he.2.symm), hpd]
+    exact hb _
+  have hF (x) (hx : x ∈ C.toSubmodule ⊔ polar C.toSubmodule) : R x = x := by
+    have h : d x = (0, x, 0) := (pack b).injective ((hpd x).trans (hb' x ((hZ _).mpr hx)))
+    exact congrArg (fun z ↦ z.2.1) h
+  have hLift : TraceLift C (keep m.ker) (T * R) := by
+    refine ⟨fun x ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
+      HasEntries.mul _ (entries_of_middle b m A hA).1 (entries_of_middle b m B hB).2⟩
+    · change T (R x) ∈ C
+      obtain ⟨u, hu, v, hv, he⟩ := Submodule.mem_sup.mp (hR x)
+      rw [← he, map_add, hK v hv, add_zero]
+      exact (hT u hu).1
+    · change T (R x) = 0
+      rw [hF x (Submodule.mem_sup_right hx), hK x hx]
+    · change T (R x) - x ∈ _
+      rw [hF x (Submodule.mem_sup_left hx)]
+      exact (hT x hx).2
+  exact hLift.hasAverage
 
-variable {W W' : Type*} [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
-    [AddCommGroup W'] [Module ℂ W'] [FiniteDimensional ℂ W']
-    (Y : Submodule ℂ W) (Z : Submodule ℂ W')
-    (u : α → L → W ⧸ Y) (v : α → L → W' ⧸ Z)
-    (C : c → R → γ → ℂ)
+private def cut (V : Type*) [AddCommGroup V] [Module ℂ V]
+    (q : γ → ℕ) : End ℂ (γ → V) where
+  toFun x i := (0 : ℂ) ^ q i • x i
+  map_add' _ _ := funext fun _ ↦ smul_add _ _ _
+  map_smul' _ _ := funext fun _ ↦ smul_comm _ _ _
 
-private lemma coordinates_le (e : (W ⧸ Y) →ₗ[ℂ] (W' ⧸ Z))
-    (he : ∀ i l, e (u i l) = v i l) :
-    left (E := E) (R := R) (γ := γ) (leftCoordinates Z v) ≤ left (leftCoordinates Y u) ∧
-      both (E := E) (leftCoordinates Z v) C ≤ both (leftCoordinates Y u) C := by
-  have hm (j) (x : E → R → γ → ℂ) :
-      (fun p l ↦ leftCoordinates Z v j p l • x) ∈ left (leftCoordinates Y u) := by
-    let f := ((finBasis ℂ (W' ⧸ Z)).coord j).comp e
-    simpa only [LinearMap.smulRight_apply, f, LinearMap.comp_apply, he, leftCoordinates]
-      using lift_mem_leftCoordinates Y u (f.smulRight x)
+private lemma cut_eq_iff (q : γ → ℕ) (x y : γ → V) :
+    cut V q x = cut V q y ↔ ∀ i, q i = 0 → x i = y i := by
   constructor
-  · refine Submodule.span_le.mpr ?_
-    rintro _ ⟨⟨j, x⟩, rfl⟩
-    exact hm j x
-  · refine Submodule.span_le.mpr ?_
-    rintro _ ⟨⟨j, i, t⟩, rfl⟩
-    let x := fun a r q ↦ t a * C i r q
-    have hx : x ∈ rightSpace C := Submodule.subset_span ⟨(i, t), rfl⟩
-    obtain ⟨S, hs⟩ := (rightSpace (E := E) C).exists_isCompl
-    let T := (rightSpace C).projection S hs
-    have hg := act_mem_both C _ T (Submodule.projection_apply_mem hs) (hm j x)
-    have ht : T x = x := Submodule.projection_apply_left hs ⟨x, hx⟩
-    simpa only [Function.comp_def, map_smul, ht] using! hg
+  · intro h i hi
+    have he : (0 : ℂ) ^ q i • x i = (0 : ℂ) ^ q i • y i := congrFun h i
+    simpa [hi] using he
+  · intro h
+    funext i
+    change (0 : ℂ) ^ q i • x i = (0 : ℂ) ^ q i • y i
+    by_cases hi : q i = 0
+    · rw [h i hi]
+    · rw [zero_pow hi, zero_smul, zero_smul]
 
-private lemma angle_coordinates [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [FiniteDimensional ℂ H] [Fintype γ] [Fintype α] (M : (L → E → R → ℂ) →ₗ[ℂ] H)
-    (e : (W ⧸ Y) ≃ₗ[ℂ] (W' ⧸ Z)) (he : ∀ i l, e (u i l) = v i l) (ε : ℝ) :
-    Angle M C (leftCoordinates Y u) ε ↔ Angle M C (leftCoordinates Z v) ε := by
-  obtain ⟨h₁, h₂⟩ := coordinates_le (E := E) Y Z u v C e.toLinearMap he
-  obtain ⟨h₃, h₄⟩ := coordinates_le (E := E) Z Y v u C e.symm.toLinearMap
-    (fun i l ↦ e.symm_apply_eq.mpr (he i l).symm)
-  simp only [Angle, le_antisymm h₃ h₁, le_antisymm h₄ h₂]
+private lemma exists_flags [FiniteDimensional ℂ V] [FiniteDimensional ℂ N] :
+    let l := finrank ℂ (V × V × N)
+    ∃ (b : Basis (Fin l) ℂ (V × V × N)) (q r : Fin l → ℕ),
+      (∀ i, q i ≤ 1) ∧ (∀ i, r i ≤ 1) ∧ Flags b q r ∧
+      ∀ z, cut V q (pack b z) = pack b (0, z.2) := by
+  let a := finBasis ℂ V
+  let b := a.prod (a.prod (finBasis ℂ N))
+  let e := b.indexEquiv (finBasis ℂ (V × V × N))
+  let b' := b.reindex e
+  let q := fun i ↦ Sum.elim (fun _ ↦ 1) (fun _ ↦ 0) (e.symm i)
+  let r := fun i ↦ Sum.elim (fun _ ↦ 0) (Sum.elim (fun _ ↦ 1) (fun _ ↦ 0)) (e.symm i)
+  have hq (z : Slots V N) :
+      cut V q (pack b' z) = pack b' (0, z.2) := by
+    funext i
+    change (0 : ℂ) ^ q i • pack b' z i = _
+    simp only [q, b', pack_apply, Basis.reindex_apply]
+    rcases e.symm i with _ | _ | _ <;> simp [b]
+  have hr (z : Slots V N) :
+      cut V r (pack b' z) = pack b' (z.1, 0, z.2.2) := by
+    funext i
+    change (0 : ℂ) ^ r i • pack b' z i = _
+    simp only [r, b', pack_apply, Basis.reindex_apply]
+    rcases e.symm i with _ | _ | _ <;> simp [b]
+  refine ⟨b', q, r, fun i ↦ ?_, fun i ↦ ?_, ⟨fun z w ↦ ?_, fun z w ↦ ?_⟩, hq⟩
+  · rcases h : e.symm i with _ | _ <;> simp [q, h]
+  · rcases h : e.symm i with _ | _ | _ <;> simp [r, h]
+  · rw [← cut_eq_iff, hq, hq, (pack b').injective.eq_iff]
+    simp
+  · rw [← cut_eq_iff, hr, hr, (pack b').injective.eq_iff]
+    simp
 
-end Coordinates
-
-section Physical
-
-variable [AddCommGroup V] [Module ℂ V]
-
-private def diag (V : Type*) [AddCommGroup V] [Module ℂ V]
-    (q : γ → ℕ) (s : ℂ) (hs : s ≠ 0) : (γ → V) ≃ₗ[ℂ] (γ → V) :=
-  LinearEquiv.piCongrRight fun i ↦ LinearEquiv.smulOfNeZero ℂ V _ (pow_ne_zero (q i) hs)
-
-private lemma effective_scaleRight (π : (E → R → ℂ) →ₗ[ℂ] V)
-    (q : γ → ℕ) (s : ℂ) (hs : s ≠ 0) (C : c → R → γ → ℂ) :
-    (effective π C).map (diag V q s hs).toLinearMap =
-      effective π (scaleRight q s C) := by
+private lemma effective_cut (π : (E → R → ℂ) →ₗ[ℂ] V)
+    (q : γ → ℕ) (C : c → R → γ → ℂ) :
+    (effective π C).map (cut V q) = effective π (scaleRight q 0 C) := by
   simp only [effective, rawRight, rightSpace, Submodule.map_span, ← Set.range_comp]
   apply congrArg (Submodule.span ℂ)
   apply congrArg Set.range
   funext ⟨j, t⟩ i
-  change s ^ q i • π (fun e r ↦ t e * C j r i) =
-    π (fun e r ↦ t e * (s ^ q i * C j r i))
+  change (0 : ℂ) ^ q i • π (fun e r ↦ t e * C j r i) =
+    π (fun e r ↦ t e * ((0 : ℂ) ^ q i * C j r i))
   rw [← map_smul]
   exact congrArg π (funext fun e ↦ funext fun r ↦ mul_left_comm _ _ _)
 
-private lemma right_weights {N : Type*} [AddCommGroup N] [Module ℂ N]
-    [FiniteDimensional ℂ V] [FiniteDimensional ℂ N] :
-    ∃ (b : Basis (Fin (finrank ℂ (V × V × N))) ℂ (V × V × N))
-      (q : Fin (finrank ℂ (V × V × N)) → ℕ), (∀ i, q i ≤ 2) ∧
-      ∀ (s : ℂ) (z : ProbeSpace V (N →ₗ[ℂ] V)) i, s ^ q i • pack b z i =
-        pack b (s ^ 2 • z.1, s • z.2.1, z.2.2) i := by
-  let a := finBasis ℂ V
-  let b := a.prod (a.prod (finBasis ℂ N))
-  let e := b.indexEquiv (finBasis ℂ (V × V × N))
-  let w : _ → ℕ := Sum.elim (fun _ : Fin (finrank ℂ V) ↦ 2)
-    (Sum.elim (fun _ : Fin (finrank ℂ V) ↦ 1) (fun _ : Fin (finrank ℂ N) ↦ 0))
-  refine ⟨b.reindex e, w ∘ e.symm, fun i ↦ ?_, fun s z i ↦ ?_⟩
-  · rcases h : e.symm i with _ | _ | _ <;> simp [h, w]
-  · simp only [pack_apply, Basis.reindex_apply, Function.comp_apply]
-    rcases e.symm i with _ | _ | _ <;> simp [b, w]
-
-private lemma graph_scale {U K : Type*} [AddCommGroup U] [Module ℂ U]
-    [AddCommGroup K] [Module ℂ K] [FiniteDimensional ℂ V] (B : Subalgebra ℂ (End ℂ V))
-    (r : U →ₗ[ℂ] End ℂ V) (g : U →ₗ[ℂ] K) (s : ℂ) (hs : s ≠ 0) (z : ProbeSpace V K) :
-    InGraph B r g 1 z ↔ InGraph B r g s (s ^ 2 • z.1, s • z.2.1, z.2.2) := by
+private lemma slice_of_graph [FiniteDimensional ℂ V]
+    (C : Subalgebra ℂ (End ℂ V)) (Y : Submodule ℂ (γ → V))
+    (r : U →ₗ[ℂ] End ℂ V) (g : U →ₗ[ℂ] N →ₗ[ℂ] V)
+    (hc : ∀ x, x ∈ C ↔ ∃ u, g u = 0 ∧ r u = x)
+    (hy : ∀ w, pack b w ∈ Y ↔ InGraph C r g 1 w) : FirstSlice b C Y := by
+  intro x y
+  rw [hy]
   simp only [InGraph, one_smul]
   constructor
-  · rintro ⟨u, hu, hd, hg⟩
-    refine ⟨s • u, ?_, ?_, ?_⟩
-    · rw [hu, map_smul, smul_smul, sq]
-    · rw [map_smul, ← smul_sub]
-      exact Submodule.smul_mem _ _ hd
-    · rw [map_smul, hg]
-  · rintro ⟨u, hu, hd, hg⟩
-    refine ⟨s⁻¹ • u, ?_, ?_, ?_⟩
-    · rw [map_smul]
-      have h := congrArg (fun w ↦ s⁻¹ • w) hu
-      rw [sq, mul_smul, inv_smul_smul₀ hs, inv_smul_smul₀ hs] at h
-      rw [← h, inv_smul_smul₀ hs]
-    · have h := (polar B.toSubmodule).smul_mem s⁻¹ hd
-      rwa [map_smul, ← inv_smul_smul₀ hs z.2.1, ← smul_sub]
-    · rw [map_smul, hg, inv_smul_smul₀ hs]
+  · rintro ⟨u, rfl, h, he⟩
+    exact ⟨(hc _).mpr ⟨u, he, rfl⟩, h⟩
+  · rintro ⟨h, hx⟩
+    obtain ⟨u, hu, rfl⟩ := (hc _).mp h
+    exact ⟨u, rfl, hx, hu⟩
 
-private lemma kernel_weights {U W : Type*} [AddCommGroup U] [Module ℂ U]
-    [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ U] (m : U →ₗ[ℂ] W) :
-    ∃ (T : End ℂ U) (a : Basis (Fin (finrank ℂ U)) ℂ U)
-      (w : Fin (finrank ℂ U) → ℕ), (∀ i, w i ≤ 2) ∧ (∀ x, m (T x) = 0) ∧
-      (∀ x, m x = 0 → T x = x) ∧ ∀ i s, deform T s (a i) = s ^ w i • a i := by
-  obtain ⟨S, hs⟩ := m.ker.exists_isCompl
-  let T := m.ker.projection S hs
-  let P := m.ker.prodEquivOfIsCompl S hs
-  let b := ((finBasis ℂ m.ker).prod (finBasis ℂ S)).map P
-  let e := b.indexEquiv (finBasis ℂ U)
-  let v : _ → ℕ := Sum.elim (fun _ : Fin (finrank ℂ m.ker) ↦ 0)
-    (fun _ : Fin (finrank ℂ S) ↦ 2)
-  refine ⟨T, b.reindex e, v ∘ e.symm, fun i ↦ ?_,
-    fun x ↦ LinearMap.mem_ker.mp (Submodule.projection_apply_mem hs x),
-    fun x hx ↦ Submodule.projection_apply_left hs ⟨x, hx⟩, fun i s ↦ ?_⟩
-  · rcases h : e.symm i with _ | _ <;> simp [v, h]
-  · simp only [Basis.reindex_apply, Function.comp_apply]
-    rcases e.symm i with j | j
-    · have hb : b (.inl j) = (finBasis ℂ m.ker j).val := by
-        unfold b
-        rw [Basis.map_apply]
-        change (_ : m.ker).val + (_ : S).val = _
-        simp
-      rw [hb]
-      have he : T _ = _ := Submodule.projection_apply_left hs (finBasis ℂ m.ker j)
-      simp [deform, he, v, ← add_smul]
-    · have hb : b (.inr j) = (finBasis ℂ S j).val := by
-        unfold b
-        rw [Basis.map_apply]
-        change (_ : m.ker).val + (_ : S).val = _
-        simp
-      rw [hb]
-      have he : T _ = _ := Submodule.projection_apply_right hs (finBasis ℂ S j)
-      simp [deform, he, v]
+private lemma middle_of_first {C : Subalgebra ℂ (End ℂ V)}
+    {Y : Submodule ℂ (γ → V)} {q : γ → ℕ}
+    (hc : ∀ z, cut V q (pack b z) = pack b (0, z.2))
+    (hY : FirstSlice b C Y) : MiddleSlice b C (Y.map (cut V q)) := by
+  intro y
+  constructor
+  · rintro ⟨z, hz, he⟩
+    obtain ⟨v, rfl⟩ := (pack b).surjective z
+    have h : v.2 = (y, 0) := congrArg Prod.snd
+      ((pack b).injective ((hc v).symm.trans (he.trans (middle_apply b y))))
+    rw [show v = (v.1, y, 0) from Prod.ext rfl h] at hz
+    obtain ⟨hx, hd⟩ := (hY _ _).mp hz
+    exact Submodule.mem_sup.mpr ⟨_, hx, _, hd, add_sub_cancel _ _⟩
+  · intro h
+    obtain ⟨x, hx, d, hd, rfl⟩ := Submodule.mem_sup.mp h
+    exact ⟨_, (hY x (x + d)).mpr ⟨hx, by rwa [add_sub_cancel_left]⟩, hc _⟩
 
-end Physical
+private lemma first_dim [FiniteDimensional ℂ V] {C : Subalgebra ℂ (End ℂ V)}
+    {Y : Submodule ℂ (γ → V)} (hY : FirstSlice b C Y) :
+    finrank ℂ ((End ℂ V) ⧸ Y.comap (middle b)) = finrank ℂ C := by
+  have he : Y.comap (middle b) = polar C.toSubmodule := by
+    ext x
+    rw [Submodule.mem_comap, middle_apply, hY, sub_zero]
+    exact and_iff_right C.zero_mem
+  rw [he, finrank_quotient_polar]
+  rfl
 
-section Fixed
+private lemma middle_dim [FiniteDimensional ℂ V] {C : Subalgebra ℂ (End ℂ V)}
+    {Z : Submodule ℂ (γ → V)} (hZ : MiddleSlice b C Z) :
+    finrank ℂ ((End ℂ V) ⧸ Z.comap (middle b)) =
+      finrank ℂ ↥(C.toSubmodule ⊓ polar C.toSubmodule) := by
+  have he : Z.comap (middle b) = C.toSubmodule ⊔ polar C.toSubmodule :=
+    Submodule.ext fun x ↦ hZ x
+  rw [he, finrank_quotient_sup_polar]
 
-variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
-    {M : (L → E → R → ℂ) →ₗ[ℂ] H} (D : Reduction M V)
+end Columns
 
-private lemma right_scaling [Finite E] [Finite R] (σ : V →ₗ[ℂ] E → R → ℂ)
-    (hσ : ∀ v, D.π (σ v) = v) :
-    ∃ (b : Basis (Fin D.rightSize) ℂ (V × V × D.π.ker))
-      (q : Fin D.rightSize → ℕ) (k : ℕ) (C : Fin k → R → Fin D.rightSize → ℂ),
-      (∀ j, q j ≤ 2) ∧ k ≤ finrank ℂ (R → Fin D.rightSize → ℂ) ∧
-      ∀ s : ℂ, s ≠ 0 → D.GraphAt σ b s (scaleRight q s C) := by
-  unfold Reduction.rightSize
-  obtain ⟨b, q, hq, hb⟩ := right_weights (V := V) (N := D.π.ker)
-  obtain ⟨k, C, hk, hC⟩ := graph_attachment D.π σ b 1 hσ one_ne_zero
-  refine ⟨b, q, k, C, hq, hk, fun s hs x ↦ ?_⟩
-  let T := diag V q s hs
-  obtain ⟨z, hz⟩ := ((pack b).trans T).surjective (pack b x)
-  have hz' : T (pack b z) = pack b x := hz
-  have he : (s ^ 2 • z.1, s • z.2.1, z.2.2) = x :=
-    (pack b).injective ((funext (hb s z)).symm.trans hz')
-  rw [← effective_scaleRight D.π q s hs C, Submodule.mem_map_equiv, ← hz',
-    show (diag V q s hs).symm (T (pack b z)) = pack b z from T.symm_apply_apply _,
-    hC, ← he]
-  exact graph_scale _ _ _ s hs z
+section Probes
 
-private lemma left_weights [Finite L] [Finite γ] (q : γ → ℕ) (hq : ∀ j, q j ≤ 2) :
-    ∃ (K : End ℂ (L → γ → V)) (a : Basis (Fin (finrank ℂ (L → γ → V))) ℂ (L → γ → V))
-      (p : Fin (finrank ℂ (L → γ → V)) → ℕ), (∀ i, p i ≤ 4) ∧
-      (∀ x, columns γ D.m (K x) = 0) ∧ (∀ x, columns γ D.m x = 0 → K x = x) ∧
-      ∀ (s : ℂ) i l j, s ^ p i • s ^ q j • a i l j =
-        s ^ 2 • deform K s (a i) l j := by
-  classical
-  let := Fintype.ofFinite γ
-  obtain ⟨T, b, w, hw, ht, hf, hb⟩ := kernel_weights D.m
-  let τ : (γ → L → V) ≃ₗ[ℂ] (L → γ → V) :=
-    { toFun x l i := x i l
-      invFun x i l := x l i
-      left_inv _ := rfl
-      right_inv _ := rfl
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl }
-  let K := τ.conj (T.compLeft γ)
-  let a := (Pi.basis (fun _ : γ ↦ b)).map τ
-  let e := a.indexEquiv (finBasis ℂ (L → γ → V))
-  let p := fun i ↦ w (e.symm i).2 + (2 - q (e.symm i).1)
-  refine ⟨K, a.reindex e, p, fun i ↦ ?_, fun x ↦ ?_, fun x hx ↦ ?_, fun s i l j ↦ ?_⟩
-  · exact Nat.add_le_add (hw _) (Nat.sub_le _ _)
-  · ext j
-    exact ht (fun l ↦ x l j)
-  · funext l j
-    exact congrFun (hf (fun l ↦ x l j) (congrArg (fun z ↦ z j) hx)) l
-  · suffices he : ∀ (t : γ) (k : Fin (finrank ℂ (L → V))),
-        s ^ (w k + (2 - q t)) • s ^ q j • (Pi.single t (b k) : γ → L → V) j =
-        s ^ 2 • deform T s ((Pi.single t (b k) : γ → L → V) j) by
-      rw [Basis.reindex_apply, show a = (Pi.basis fun _ : γ ↦ b).map τ from rfl,
-        Basis.map_apply, Pi.basis_apply]
-      exact congrFun (he (e.symm i).1 (e.symm i).2) l
-    intro t k
-    by_cases hj : j = t
-    · subst j
-      rw [Pi.single_eq_same, hb, smul_smul, smul_smul, ← pow_add, ← pow_add,
-        Nat.add_assoc, Nat.sub_add_cancel (hq _), Nat.add_comm]
-    · rw [Pi.single_eq_of_ne hj, map_zero, smul_zero, smul_zero, smul_zero]
+variable {M : (L → E → R → ℂ) →ₗ[ℂ] H} (D : Reduction M V)
+    [Fintype L] [DecidableEq L] [Finite E] [Finite R]
+    [FiniteDimensional ℂ V]
+
+/-- The number of external labels for the first test. -/
+def Reduction.pencilSize := finrank ℂ (pencil D.π)
+
+/-- Only the trace radical contributes to the second test. -/
+def Reduction.radicalSize :=
+  let C := (pencil D.π).toSubmodule
+  finrank ℂ ↥(C ⊓ polar C)
+
+omit [DecidableEq L] [Fintype L] [Finite E] [Finite R] in
+theorem Reduction.radicalSize_le : D.radicalSize ≤ D.pencilSize :=
+  Submodule.finrank_mono (show (pencil D.π).toSubmodule ⊓ _ ≤ (pencil D.π).toSubmodule
+    from inf_le_left)
 
 variable [FiniteDimensional ℂ H]
 
-private lemma angle_scale [Fintype α] [Fintype γ]
-    (K : End ℂ (L → γ → V)) (a : Basis α ℂ (L → γ → V))
-    (p : α → ℕ) (q : γ → ℕ) (s : ℂ) (hs : s ≠ 0)
-    (h : ∀ i l j, s ^ p i • s ^ q j • a i l j = s ^ 2 • deform K s (a i) l j)
-    (C : c → R → γ → ℂ) (ε : ℝ) :
-    let Y := effective D.π C
-    let A := leftCoordinates Y (fun i ↦ Y.mkQ ∘ a i)
-    let R' := scaleRight q s C
-    Angle M R' (scaleLeft p s A) ε ↔ Angle M R' (D.witnessLeft K a s R') ε := by
-  intro Y A R'
-  let Z := effective D.π R'
-  let u := fun i l ↦ s ^ p i • Y.mkQ (a i l)
-  have hA : scaleLeft p s A = leftCoordinates Y u := by
-    funext j i l
-    simp only [scaleLeft, A, leftCoordinates, Function.comp_apply, u, map_smul, smul_eq_mul]
-  let e := Submodule.Quotient.equiv Y Z (diag V q s hs)
-    (effective_scaleRight D.π q s hs C)
-  let g := LinearEquiv.smulOfNeZero ℂ ((γ → V) ⧸ Z) (s ^ 2) (pow_ne_zero _ hs)
-  rw [hA]
-  refine angle_coordinates Y Z u _ R' M (e.trans g.symm) (fun i l ↦ ?_) ε
-  change g.symm (e (s ^ p i • Y.mkQ (a i l))) = Z.mkQ _
-  apply g.symm_apply_eq.mpr
-  rw [map_smul]
-  change s ^ p i • Z.mkQ (diag V q s hs (a i l)) = s ^ 2 • Z.mkQ (deform K s (a i) l)
-  rw [← Z.mkQ.map_smul, ← Z.mkQ.map_smul]
-  exact congrArg Z.mkQ (funext fun j ↦ h i l j)
+omit [DecidableEq L] [Finite E] [Finite R] [Fintype L] in
+/-- An average forces every projected intersection. -/
+theorem Reduction.gluesThrough_of_average [Finite L] [Finite γ] {a α : Type*} [Finite α]
+    (ha : HasAverage (pencil D.π) (keep D.m.ker)) (C : c → R → γ → ℂ)
+    (A : a → α → L → ℂ) (p : α → ℕ) (q : γ → ℕ) (d : ℕ) :
+    GluesThrough M C A p q d := by
+  let := Fintype.ofFinite γ
+  let := Fintype.ofFinite α
+  obtain ⟨ε, hε, he, h⟩ := D.corrections_of_average ha
+  exact gluesThrough_of_bound M C A p q d (fun n ↦ 1 / (n + 1 : ℂ))
+    (fun n ↦ one_div_ne_zero (Nat.cast_add_one_ne_zero n))
+    tendsto_one_div_add_atTop_nhds_zero_nat hε he fun _ ↦
+      (h _ _ _).angle M _ _ hε he
 
-/-- The physical size of the left tensor in the fixed-pair test. -/
-def Reduction.leftSize := finrank ℂ (L → Fin D.rightSize → V)
-
-omit [FiniteDimensional ℂ H] in
-theorem Reduction.leftSize_eq [Fintype L] :
-    D.leftSize = Fintype.card L * (D.rightSize * finrank ℂ V) := by
-  simp [Reduction.leftSize, finrank_pi_fintype]
-
-/-- **One diagonal orbit detects robustness.** Fix both tensors and
-scale only physical labels by monomials of degrees at most four on
-the left and two on the right. The same tensors work on every
-sequence tending to zero. -/
-theorem Reduction.single_scaling [Fintype L] [DecidableEq L] [Finite E] [Finite R]
-    (hn : D.Normalized) :
-    ∃ (n k : ℕ) (A : Fin n → Fin D.leftSize → L → ℂ) (C : Fin k → R → Fin D.rightSize → ℂ)
-      (p : Fin D.leftSize → ℕ) (q : Fin D.rightSize → ℕ),
-      n ≤ finrank ℂ (Fin D.rightSize → V) ∧ k ≤ finrank ℂ (R → Fin D.rightSize → ℂ) ∧
-      (∀ i, p i ≤ 4) ∧ (∀ j, q j ≤ 2) ∧
-      (∀ s : ℕ → ℂ, (∀ m, s m ≠ 0) → Tendsto s atTop (𝓝 0) →
-        ((∃ ε, 0 ≤ ε ∧ ε < 1 ∧ ∀ m, Angle M (scaleRight q (s m) C)
-          (scaleLeft p (s m) A) ε) ↔ ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε)) ∧
-      (¬HasAverage (pencil D.π) (keep D.m.ker) →
-        ∃ d : ℝ, 0 ≤ d ∧ ∀ s : ℂ, s ≠ 0 → ∀ ε : ℝ,
-          Angle M (scaleRight q s C) (scaleLeft p s A) ε → 1 - d * ‖s‖ ^ 2 ≤ ε ^ 2) := by
-  unfold Reduction.leftSize
+/-- **Two binary tests.** Two fixed joint memberships decide the entire
+averaging problem. The second right tensor is obtained from the first
+by setting a group of physical coordinates to zero. Only the trace
+radical contributes to the left dimensions of that test. -/
+theorem Reduction.binary_tests (hn : D.Normalized) :
+    ∃ (k : ℕ) (C : Fin k → R → Fin D.rightSize → ℂ) (q r : Fin D.rightSize → ℕ)
+      (h l : ℕ) (A : Fin D.pencilSize → Fin h → L → ℂ) (p : Fin h → ℕ)
+      (B : Fin D.radicalSize → Fin l → L → ℂ) (t : Fin l → ℕ),
+      k ≤ finrank ℂ (R → Fin D.rightSize → ℂ) ∧
+      h ≤ Fintype.card L * D.pencilSize ∧ l ≤ Fintype.card L * D.radicalSize ∧
+      (∀ i, q i ≤ 1) ∧ (∀ i, r i ≤ 1) ∧ (∀ i, p i ≤ 1) ∧ (∀ i, t i ≤ 1) ∧
+      ∃ (u : Common M C A p q) (v : Common M (scaleRight q 0 C) B t r),
+        (u.Lifts ∧ v.Lifts ↔ HasAverage (pencil D.π) (keep D.m.ker)) := by
   obtain ⟨σ, hs⟩ := LinearMap.exists_rightInverse_of_surjective D.π
     (LinearMap.range_eq_top.mpr D.onto)
   have hσ (v) : D.π (σ v) = v := LinearMap.congr_fun hs v
-  obtain ⟨b, q, k, C, hq, hk, hC⟩ := right_scaling D σ hσ
-  obtain ⟨K, a, p, hp, hK, hf, h⟩ := left_weights D q hq
-  let Y := effective D.π C
-  let A := leftCoordinates Y (fun i ↦ Y.mkQ ∘ a i)
-  refine ⟨_, k, A, C, p, q, Y.finrank_quotient_le, hk, hp, hq, fun s hs ht ↦ ?_, fun ha ↦ ?_⟩
-  · rw [← D.witness_iff σ b K a hn hσ hK hf s hs ht
-      (k := fun _ ↦ k) (fun m ↦ scaleRight q (s m) C) (fun m ↦ hC _ (hs m))]
-    exact exists_congr fun ε ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-      forall_congr' fun m ↦ angle_scale D K a p q _ (hs m) (h _) C ε
-  · obtain ⟨d, hd, hd'⟩ := D.failure σ b K a hn hσ hK hf ha
-    exact ⟨d, hd, fun s hs ε he ↦ hd' s hs k _ (hC s hs) ε
-      ((angle_scale D K a p q s hs (h s) C ε).mp he)⟩
+  unfold Reduction.rightSize Reduction.pencilSize Reduction.radicalSize
+  obtain ⟨b, q, r, hq, hr, hf, hc⟩ := exists_flags (V := V) (N := D.π.ker)
+  obtain ⟨k, C, hk, hC⟩ := graph_attachment D.π σ b 1 hσ one_ne_zero
+  have hY := slice_of_graph b _ _ _ _ (mem_pencil D.π σ hσ) hC
+  have hZ := middle_of_first b hc hY
+  rw [effective_cut] at hZ
+  have h₁ := D.exists_flag_test hn C q hq (middle b)
+  have h₂ := D.exists_flag_test hn (scaleRight q 0 C) r hr (middle b)
+  rw [first_dim b hY] at h₁
+  rw [middle_dim b hZ] at h₂
+  obtain ⟨h, A, p, hh, hp, ha⟩ := h₁
+  obtain ⟨l, B, t, hl, ht, hb⟩ := h₂
+  obtain ⟨u, hu⟩ := ha
+  obtain ⟨v, hv⟩ := hb
+  refine ⟨k, C, q, r, h, l, A, p, B, t, hk, hh, hl, hq, hr, hp, ht, u, v,
+    fun hx ↦ average_of_slices b D.m _ hf hY hZ (hu hx.1) (hv hx.2), fun h ↦ ?_⟩
+  exact ⟨u.lifts_of_gluesThrough (D.gluesThrough_of_average h _ _ _ _ _),
+    v.lifts_of_gluesThrough (D.gluesThrough_of_average h _ _ _ _ _)⟩
 
-end Fixed
+/-- Testing the triangular mask with these finite sizes suffices. -/
+theorem Reduction.binary_iff (hn : D.Normalized) :
+    (∀ k ≤ finrank ℂ (R → Fin D.rightSize → ℂ), ∀ n ≤ D.pencilSize,
+      ∀ h ≤ Fintype.card L * n,
+      ∀ (C : Fin k → R → Fin D.rightSize → ℂ) (A : Fin n → Fin h → L → ℂ)
+        (p : Fin h → ℕ) (q : Fin D.rightSize → ℕ),
+        (∀ i, p i ≤ 1) → (∀ j, q j ≤ 1) → GluesThrough M C A p q 1) ↔
+    HasAverage (pencil D.π) (keep D.m.ker) := by
+  refine ⟨fun h ↦ ?_, fun ha _ _ _ _ _ _ C A p q _ _ ↦ D.gluesThrough_of_average ha C A p q _⟩
+  obtain ⟨k, C, q, r, a, b, A, p, B, t, hk, ha, hb, hq, hr, hp, ht, u, v, huv⟩ :=
+    D.binary_tests hn
+  exact huv.mp ⟨u.lifts_of_gluesThrough (h _ hk _ le_rfl _ ha C A p q hp hq),
+    v.lifts_of_gluesThrough (h _ hk _ D.radicalSize_le _ hb _ B t r ht hr)⟩
 
-end Scaling
+/-- **One fixed diagonal orbit detects robustness.** Check the first
+membership from `binary_tests`. On failure retain that pair, otherwise
+take the second. Only two powers on each side, 0 and 1, are needed. -/
+theorem Reduction.single_scaling (hn : D.Normalized) :
+    ∃ (k n h : ℕ) (C : Fin k → R → Fin D.rightSize → ℂ)
+      (A : Fin n → Fin h → L → ℂ) (p : Fin h → ℕ) (q : Fin D.rightSize → ℕ),
+      k ≤ finrank ℂ (R → Fin D.rightSize → ℂ) ∧
+      n ≤ D.pencilSize ∧ h ≤ Fintype.card L * n ∧ (∀ i, p i ≤ 1) ∧ (∀ j, q j ≤ 1) ∧
+      ∃ u : Common M C A p q,
+        (u.Lifts ↔ ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε) ∧
+        ∀ s : ℕ → ℂ, (∀ m, s m ≠ 0) → Tendsto s atTop (𝓝 0) →
+          ((∃ ε, 0 ≤ ε ∧ ε < 1 ∧ ∀ m, Angle M (scaleRight q (s m) C)
+            (scaleLeft p (s m) A) ε) ↔ ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε) := by
+  have orbit (k n h : ℕ) (C : Fin k → R → Fin D.rightSize → ℂ)
+      (A : Fin n → Fin h → L → ℂ) (p : Fin h → ℕ) (q : Fin D.rightSize → ℕ)
+      (u : Common M C A p q) (hu : u.Lifts ↔ HasAverage (pencil D.π) (keep D.m.ker))
+      (s : ℕ → ℂ) (hs : ∀ m, s m ≠ 0) (ht : Tendsto s atTop (𝓝 0)) :
+      ((∃ ε, 0 ≤ ε ∧ ε < 1 ∧ ∀ m, Angle M (scaleRight q (s m) C)
+        (scaleLeft p (s m) A) ε) ↔ ∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε) := by
+    constructor
+    · rintro ⟨ε, hε, he, h⟩
+      exact D.uniform_of_average (hu.mp (u.lifts_of_gluesThrough
+        (gluesThrough_of_bound M C A p q 1 s hs ht hε he h)))
+    · rintro ⟨ε, hε, he, h⟩
+      exact ⟨ε, hε, he, fun _ ↦ h _ _ _ _ _ _⟩
+  obtain ⟨k, C, q, r, a, b, A, p, B, t, hk, ha, hb, hq, hr, hp, ht, u, v, huv⟩ :=
+    D.binary_tests hn
+  by_cases h : u.Lifts
+  · have hv : v.Lifts ↔ HasAverage (pencil D.π) (keep D.m.ker) := by
+      simpa only [h, true_and] using huv
+    exact ⟨_, _, _, _, _, _, _, hk, D.radicalSize_le, hb, ht, hr, v,
+      hv.trans (D.criterion hn), orbit _ _ _ _ _ _ _ v hv⟩
+  · have hu : u.Lifts ↔ HasAverage (pencil D.π) (keep D.m.ker) :=
+      ⟨fun h' ↦ (h h').elim, fun h' ↦ (huv.mpr h').1⟩
+    exact ⟨_, _, _, _, _, _, _, hk, le_rfl, ha, hp, hq, u,
+      hu.trans (D.criterion hn), orbit _ _ _ _ _ _ _ u hu⟩
+
+end Probes
+
+/-- Every rectangular deletion, with arbitrary finite exterior tensors,
+has exactly the projected joint space as intersection. -/
+def BinaryGlues (M : (L → E → R → ℂ) →ₗ[ℂ] H) : Prop :=
+  ∀ k g n h : ℕ, ∀ (C : Fin k → R → Fin g → ℂ) (A : Fin n → Fin h → L → ℂ)
+    (p : Fin h → ℕ) (q : Fin g → ℕ),
+    (∀ i, p i ≤ 1) → (∀ j, q j ≤ 1) → GluesThrough M C A p q 1
+
+/-- **Robustness as exact intersection.** A uniform strict angle is
+equivalent to exact intersection after arbitrary rectangular deletions
+from the two physical spectators. -/
+theorem robust_iff_binary [Finite L] [Finite E] [Finite R]
+    [FiniteDimensional ℂ H] (M : (L → E → R → ℂ) →ₗ[ℂ] H) :
+    (∃ ε, 0 ≤ ε ∧ ε < 1 ∧ Uniform M ε) ↔ BinaryGlues M := by
+  constructor
+  · rintro ⟨ε, hε, he, h⟩ k g n l C A p q _ _
+    exact gluesThrough_of_bound M C A p q 1 (fun m ↦ 1 / (m + 1 : ℂ))
+      (fun m ↦ one_div_ne_zero (Nat.cast_add_one_ne_zero m))
+      tendsto_one_div_add_atTop_nhds_zero_nat hε he (fun _ ↦ h _ _ _ _ _ _)
+  · intro h
+    classical
+    let := Fintype.ofFinite L
+    refine (canonical M).uniform_of_average
+      (((canonical M).binary_iff (canonical_normalized M)).mp ?_)
+    exact fun _ _ _ _ _ _ ↦ h _ _ _ _
 
 end TNLean.PEPS.Overlap.Robust

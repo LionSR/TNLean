@@ -840,6 +840,8 @@ the formal projection proof.
 \begin{theorem}[A single binary flag test]%
     \label{thm:peps_robust_flag}
     \lean{TNLean.PEPS.Overlap.Robust.SplitOn,
+        TNLean.PEPS.Overlap.Robust.Common,TNLean.PEPS.Overlap.Robust.Common.Lifts,
+        TNLean.PEPS.Overlap.Robust.Common.lifts_of_gluesThrough,
         TNLean.PEPS.Overlap.Robust.Detects,
         TNLean.PEPS.Overlap.Robust.Detects.of_gluesThrough,
         TNLean.PEPS.Overlap.Robust.Reduction.exists_flag_test,
@@ -885,85 +887,81 @@ the formal projection proof.
     gives a matching joint lift.
 \end{proof}
 
-\begin{theorem}[A single family witnesses failure]%
+\begin{theorem}[Two binary memberships determine robustness]%
     \label{thm:peps_robust_witness}
-    \lean{TNLean.PEPS.Overlap.Robust.deform,
-        TNLean.PEPS.Overlap.Robust.Reduction.GraphAt,
-        TNLean.PEPS.Overlap.Robust.Reduction.witnessLeft,
-        TNLean.PEPS.Overlap.Robust.Reduction.average_of_sequence,
-        TNLean.PEPS.Overlap.Robust.Reduction.failure,
-        TNLean.PEPS.Overlap.Robust.Reduction.witness_iff}
+    \lean{TNLean.PEPS.Overlap.Robust.finrank_quotient_polar,
+        TNLean.PEPS.Overlap.Robust.finrank_quotient_sup_polar,
+        TNLean.PEPS.Overlap.Robust.Reduction.pencilSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.radicalSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.radicalSize_le,
+        TNLean.PEPS.Overlap.Robust.Reduction.gluesThrough_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.binary_tests,
+        TNLean.PEPS.Overlap.Robust.Reduction.binary_iff,
+        TNLean.PEPS.Overlap.Robust.BinaryGlues,
+        TNLean.PEPS.Overlap.Robust.robust_iff_binary}
     \leanok
-    \uses{lem:peps_robust_realize,thm:peps_robust_gluing}
-    Use a normalized presentation. For $s\ne0$ take any right tensor
-    with effective space $Y_s=G_s$ as in Lemma~\ref{lem:peps_robust_realize}.
-    Let $P=m\otimes I_F$, let $J$ be any fixed projection onto $\ker P$
-    and fix a basis $(x_i)$ of $L\otimes V\otimes F$. For the left tensor
-    take the coordinates modulo $Y_s$ of the rows of
-    $H_s x_i$, where $H_s=J+s^2(I-J)$. Let $\delta_s$ be this pair's defect.
-
-    A strict uniform bound on these defects along any sequence of
-    nonzero $s$ tending to zero is equivalent to robust gluing.
-    If the linear test fails then for some fixed $d\ge0$
-    \[
-       1-\delta_s^2\le d|s|^2\qquad(s\ne0)
-    \]
-    simultaneously for all the right realizations.
+    \uses{thm:peps_robust_flag,thm:peps_robust_gluing}
+    A uniform strict angle for all exterior pairs is equivalent to exact
+    projected intersection after deleting any physical rectangle for
+    any pair. Two fixed vector memberships after such deletions suffice.
+    Write $g=\dim V+(\dim E)(\dim R)$, $d=\dim C$, and
+    $j=\dim(C\cap C^\circ)$. The right sizes are $g$ physical and at
+    most $g\dim R$ external. The second right tensor is obtained by
+    setting a group of physical coordinates of the first to zero.
+    The left external counts are $d$ and $j$ respectively, with at
+    most $d\dim L$ and $j\dim L$ physical coordinates.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peps_robust_compression,thm:peps_robust_graph}
-    Suppose along some sequence $r_s=1-\delta_s^2>0$ and $|s|^2/r_s\to0$.
-    Apply the single-stack inequality in Lemma~\ref{lem:peps_robust_compression}
-    with zero comparators to obtain a projection $D_s$ with kernel $Y_s$ and
+    \uses{lem:peps_robust_realize,lem:peps_robust_trace,thm:peps_robust_mask}
+    Necessity follows by applying Theorem~\ref{thm:peps_robust_mask}.
+    Use the graph $Y=G_1$ of Lemma~\ref{lem:peps_robust_realize} and
+    delete its first slot to get the second right space $Z$. With
+    $D=C+C^\circ$ their relevant slices are
     \[
-        r_s\sum_i\|PD_sH_sx_i\|^2
-          \le |s|^4\sum_i\|Px_i\|^2 .
+      (x,y,0)\in Y\ \Longleftrightarrow\ x\in C,\ y-x\in C^\circ,
+      \qquad (0,y,0)\in Z\ \Longleftrightarrow\ y\in D.
     \]
-    Thus $s^{-1}PD_sH_s x\to0$ for every $x$. On the kernel of $P$
-    this gives $s^{-1}PD_s x\to0$. Off the kernel decompose $x$ using
-    $J$ to conclude $sPD_s x\to0$ for all $x$.
+    Both tests use $g_0(X)=(0,X,0)$. The quotients are by $C^\circ$
+    and $D$, with dimensions $d$ and $j$ by nondegeneracy of the
+    trace pairing and the dimension formula for a sum.
+    Select the first slot as the high coordinates of $Y$, and the
+    second slot for $Z$. Apply Theorem~\ref{thm:peps_robust_flag}.
 
-    The map $T\mapsto PT$ with row amplification is injective by
-    normalization. The kernel of $T\mapsto PTJ$ consists of operators
-    with blocks in $B$, by testing single columns. Hence $sD_s\to0$
-    weakly and $s^{-1}D_s$ satisfies the block condition asymptotically.
-    Indeed each relevant functional factors through the corresponding
-    finite list of evaluations on the basis. Apply
-    Theorem~\ref{thm:peps_robust_graph} to $I-D_s$.
-    If the quadratic estimate failed one could choose such a sequence
-    with $|s|^2/r_s<1/(n+1)$, a contradiction. The converse follows
-    from uniformity over all exteriors.
+    Let $T(X)$ be the first component of the resulting lift into $Y$.
+    It kills $C^\circ$. For $a\in C$ use $(a,a,0)\in Y$ to see the
+    lift has form $(T(a),a,0)$. Thus $T(a)\in C$ and
+    $T(a)-a\in C^\circ$. The second lift has form $(0,R(X),0)$
+    since $g_0(X)$ is supported on its high slot. Hence $R$ maps onto
+    $D$ and fixes $D$. Both $T$ and $R$ have entries in $B$ by feeding
+    the lifts the rows $v_\ell\varphi$ for $v\in\ker m$ and a linear
+    functional $\varphi$ on $V$. Therefore $TR$ has entries in $B$,
+    maps into $C$, kills $C^\circ$, and fixes $C$ modulo $C^\circ$.
+    Lemma~\ref{lem:peps_robust_trace} yields the average.
 \end{proof}
 
-\begin{theorem}[One diagonal orbit]%
+\begin{corollary}[One binary diagonal orbit]%
     \label{thm:peps_robust_scaling}
-    \lean{TNLean.PEPS.Overlap.Robust.Reduction.leftSize,
-        TNLean.PEPS.Overlap.Robust.Reduction.leftSize_eq,
-        TNLean.PEPS.Overlap.Robust.Reduction.single_scaling}
+    \lean{TNLean.PEPS.Overlap.Robust.Reduction.single_scaling,
+        TNLean.PEPS.Overlap.Robust.Common.failure}
     \leanok
     \uses{thm:peps_robust_witness}
-    One can fix both tensors in Theorem~\ref{thm:peps_robust_witness}
-    and only multiply physical labels by monomials in $s$. Degrees at
-    most $4$ on the left and $2$ on the right suffice, in all dimensions.
-    For $g=\dim V+(\dim E)(\dim R)$ the right and left physical sizes are
-    $g$ and $g(\dim L)(\dim V)$. The external counts are at most
-    $g\dim R$ and $g\dim V$, respectively.
-\end{theorem}
+    Choose the first exterior pair if its membership fails and the
+    second otherwise. Multiply its selected physical coordinates by
+    $s$ on both sides. A strict bound on this one orbit along any
+    sequence of nonzero $s\to0$ is equivalent to robustness. On failure
+    the squared defect is at least
+    \[
+      1-|s|^2\|x-y\|^2/\operatorname{dist}(\Pi x,\Pi W)^2,\qquad 0<|s|\le1,
+    \]
+    for the chosen common vector $\Pi x=\Pi y$.
+\end{corollary}
 
 \begin{proof}\leanok
-    \uses{lem:peps_robust_realize}
-    Choose bases adapted to the three slots of $G_1$. Scale the right
-    labels by $s^{q_j}$ with $q=2,1,0$ respectively. This sends $G_1$
-    onto $G_s$ via the invertible diagonal $D_s$. On the left use an
-    input basis indexed by $(j,k)$ where $j$ denotes the spectator and
-    $k$ runs through a basis adapted to $\ker m$ and a complement. Put
-    $w_k=0$ on the kernel and $2$ on the complement. Thus $H_s$ acts
-    on this basis vector by $s^{w_k}$. The left degrees are
-    $p_{jk}=2-q_j+w_k$. Indeed, applying $s^{-2}D_s$ to the scaled
-    rows gives exactly the $H_s$ rows. The induced isomorphism of
-    quotients changes only the external coordinates and so leaves
-    the physical spaces unchanged.
+    \uses{thm:peps_robust_mask}
+    The selected membership is equivalent to the conjunction of the
+    two tests. On failure its distance is positive, so apply
+    Theorem~\ref{thm:peps_robust_mask}. The converse is uniformity.
 \end{proof}
 
 \subsection{A simultaneous sector decomposition}%

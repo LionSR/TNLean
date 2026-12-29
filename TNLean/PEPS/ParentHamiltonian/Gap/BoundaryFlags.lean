@@ -179,23 +179,67 @@ private lemma split_of_match [Fintype L] [DecidableEq L] (hn : D.Normalized)
     rw [map_sub, he j 0 (by simpa using hq j) _ h, sub_zero]
     exact congrArg (fun z ↦ z j) hx
 
-/-- A single shared vector after deleting the high-high rectangle.
-Membership of this vector in the projected joint space forces `P`. -/
-def Detects {a : Type*} (M : (L → E → R → ℂ) →ₗ[ℂ] H)
-    (C : c → R → γ → ℂ) (A : a → α → L → ℂ) (p : α → ℕ) (q : γ → ℕ) (P : Prop) : Prop :=
-  let F := lowDegrees (H := H) (total p q) 1
-  ∃ x ∈ (left A).map (contract M), ∃ y ∈ (right C).map (contract M),
-    F x = F y ∧ (F x ∈ ((both A C).map (contract M)).map F → P)
+/-- Two physical amplitudes agreeing off the high-high rectangle. -/
+structure Common {a : Type*} (M : (L → E → R → ℂ) →ₗ[ℂ] H)
+    (C : c → R → γ → ℂ) (A : a → α → L → ℂ) (p : α → ℕ) (q : γ → ℕ) where
+  /-- Left amplitude. -/
+  x : PiLp 2 (fun _ : α × γ ↦ H)
+  /-- Left admissibility. -/
+  hx : x ∈ (left A).map (contract M)
+  /-- Right amplitude. -/
+  y : PiLp 2 (fun _ : α × γ ↦ H)
+  /-- Right admissibility. -/
+  hy : y ∈ (right C).map (contract M)
+  /-- The matching coordinates. -/
+  agrees : lowDegrees (total p q) 1 x = lowDegrees (total p q) 1 y
 
-theorem Detects.of_gluesThrough {a : Type*} {C : c → R → γ → ℂ} {A : a → α → L → ℂ}
-    {p : α → ℕ} {q : γ → ℕ} {P : Prop} (h : Detects M C A p q P)
-    (hg : GluesThrough M C A p q 1) : P := by
-  obtain ⟨x, hx, y, hy, he, hP⟩ := h
-  refine hP ?_
+section Membership
+
+variable {a : Type*} {C : c → R → γ → ℂ} {A : a → α → L → ℂ} {p : α → ℕ} {q : γ → ℕ}
+
+/-- A single linear membership in the projected joint space. -/
+def Common.Lifts (u : Common M C A p q) : Prop :=
+  let F := lowDegrees (H := H) (total p q) 1
+  F u.x ∈ ((both A C).map (contract M)).map F
+
+theorem Common.lifts_of_gluesThrough (u : Common M C A p q)
+    (hg : GluesThrough M C A p q 1) : u.Lifts := by
   unfold GluesThrough at hg
   dsimp only at hg
+  unfold Common.Lifts
+  dsimp only
   rw [hg]
-  exact ⟨Submodule.mem_map_of_mem hx, y, hy, he.symm⟩
+  exact ⟨Submodule.mem_map_of_mem u.hx, u.y, u.hy, u.agrees.symm⟩
+
+/-- A single joint membership forces `P`. -/
+def Detects (M : (L → E → R → ℂ) →ₗ[ℂ] H)
+    (C : c → R → γ → ℂ) (A : a → α → L → ℂ) (p : α → ℕ) (q : γ → ℕ) (P : Prop) : Prop :=
+  ∃ u : Common M C A p q, u.Lifts → P
+
+theorem Detects.of_gluesThrough {P : Prop} (h : Detects M C A p q P)
+    (hg : GluesThrough M C A p q 1) : P := by
+  obtain ⟨u, hu⟩ := h
+  exact hu (u.lifts_of_gluesThrough hg)
+
+/-- If the common vector has no joint lift, the original squared
+distance is positive and determines a quantitative obstruction. -/
+theorem Common.failure [FiniteDimensional ℂ H] [Fintype α] [Fintype γ]
+    (u : Common M C A p q) (hu : ¬u.Lifts) :
+    let d := discrepancy M C A p q 1 u.x
+    0 < d ∧ ∀ s : ℂ, s ≠ 0 → ‖s‖ ≤ 1 → ∀ ε : ℝ,
+      Angle M (scaleRight q s C) (scaleLeft p s A) ε →
+        1 - ε ^ 2 ≤ ‖s‖ ^ 2 * ‖u.x - u.y‖ ^ 2 / d := by
+  have hd : 0 < discrepancy M C A p q 1 u.x :=
+    lt_of_le_of_ne (sq_nonneg _) (fun h ↦ hu ((discrepancy_eq_zero _ _ _ _ _ _ _).mp h.symm))
+  refine ⟨hd, fun s hs hs' ε he ↦ (le_div_iff₀ hd).mpr ?_⟩
+  by_cases hl : ε < 1
+  · exact discrepancy_bound M C A p q s 1 hs hs' ((norm_nonneg _).trans he) hl he
+      u.hx u.hy u.agrees
+  · have hn : 1 ≤ ε ^ 2 := by simpa using pow_le_pow_left₀ zero_le_one (le_of_not_gt hl) 2
+    exact (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hn) hd.le).trans
+      (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+
+end Membership
 
 private lemma contract_entry (x : Amplitude α L E R γ) (i : α) (j : γ) :
     contract M x (i, j) = atColumn D.m j (D.project γ ∘ x i) :=
@@ -238,7 +282,7 @@ theorem Reduction.exists_flag_test [Fintype L] [DecidableEq L] [FiniteDimensiona
     (mem_right_iff C).mpr fun i l ↦ hy _ (hY i l)
   have hP (i) : P ∘ x i = s ∘ a i := funext fun l ↦ hv _
   refine ⟨h, A, p, by simpa [finrank_pi_fintype] using! hh, hp,
-    _, Submodule.mem_map_of_mem hx, _, Submodule.mem_map_of_mem hy', ?_, ?_⟩
+    ⟨_, Submodule.mem_map_of_mem hx, _, Submodule.mem_map_of_mem hy', ?_⟩, ?_⟩
   · ext ⟨i, j⟩
     change (if p i + q j ≤ 1 then contract M x (i, j) else 0) =
       if p i + q j ≤ 1 then contract M (fun i ↦ v ∘ y i) (i, j) else 0

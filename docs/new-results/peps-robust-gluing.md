@@ -66,6 +66,10 @@ $$
 5. Some relative error $\varepsilon<1$ satisfies the
    [one-boundary factorization condition](peps-one-boundary.md)
    for $M$, including its support condition.
+6. After deleting any rectangle of physical exterior coordinates,
+   the projected pair spaces intersect exactly in the projected
+   joint space for every exterior pair. Two specified joint vector
+   memberships after such deletions suffice.
 
 Existence of a uniform bound in item 1 can already be tested at
 $\dim F_R=g=\dim V+(\dim E)(\dim R)$ and at most $g\dim R$ right
@@ -195,73 +199,12 @@ would have a nonzero spectral idempotent at zero, polynomial in $F$,
 contradicting this test. Thus $F^{-1}\in C\cap B$ and replacing $d_i$
 by $d_iF^{-1}$ gives a unital average.
 
-## One witness for the failure of robustness
+## Robustness from two rectangular deletions
 
-Use the graph (2) as the right effective space $Y_s$ at a nonzero
-scale $s$, real or complex. Set $P=m\otimes I_{F_R}$. Choose once a
-basis $(x_i)$ of $L\otimes V\otimes F_R$ and a projection $J$ onto
-$\ker P$. With $\rho_s$ the quotient by $Y_s$, take the left tensor
-$$
-  A_s(j,i,l)=\big[\rho_s((H_s x_i)_l)\big]_j,\qquad
-  H_s=J+s^2(I-J).
-$$
-This uses $g(\dim V)(\dim L)$ physical labels and $\operatorname{codim}Y_s$
-external labels on the left. That codimension is constant for $s\ne0$.
-The right tensor can be *any* realization of (2) with finitely many
-external labels.
-
-**Dichotomy.** If $M$ is robust, all these pairs satisfy a common
-strict bound. Otherwise their physical defects satisfy
-$$
-  1-\delta_s^2\le d |s|^2 \tag{3}
-$$
-for some finite $d$ depending on the fixed choices. Thus a single
-pair per scale $s=1/(n+1)$ detects robustness. This conclusion
-uses larger left sizes than the finite test above, but there is no
-optimization over the exterior tensors. The exponent concerns the
-specified parameterization of a finite tensor family. No universal
-value of $d$ is asserted.
-
-**Proof.** Otherwise there would be a sequence with
-$r_s=1-\delta_s^2>0$ and $|s|^2/r_s\to0$. In particular $s\to0$.
-Use the single-stack inequality with zero comparators. We get a
-projection $D_s$ with kernel $Y_s$ satisfying
-$$
- r_s\sum_i\|P D_s H_s x_i\|^2
-       \le |s|^4\sum_i\|P x_i\|^2 .
-$$
-Consequently $s^{-1}P D_s H_s x\to0$ for every fixed input $x$.
-For $x\in\ker P$ this is $s^{-1}P D_s x\to0$. Decomposing $x$
-using $J$ gives $s P D_s x\to0$ on all inputs. By normalization of
-the effective rows $D\mapsto P D$ is injective. Also
-$D\mapsto P D J$ kills exactly the maps with blocks in $B$.
-Every linear functional vanishing on those maps factors through
-$D\mapsto P D J$. Hence $sD_s\to0$ and $s^{-1}D_s$ satisfies the
-block constraints asymptotically. Use $I-D_s$ for $P_s$ in the
-graph argument above. Include the block constraints among the
-linear moments that converge. This forces an average, giving the
-contradiction.
-
-### One diagonal orbit
-
-Even the tensors can be fixed, up to diagonal changes of their
-**physical** labels. Use bases adapted to the three slots of (2).
-Construct the pair at $s=1$. The following weights work for every
-$s\ne0$.
-
-* On the right take degrees $q_j=2,1,0$ on the three slots in order.
-  Multiplying by $s^{q_j}$ sends $G_1$ onto $G_s$. Call this diagonal
-  matrix $D_s$.
-* On the left use the product of the spectator basis and a basis
-  adapted to $\ker m$ and a complement. Write $w_k=0$ on the kernel
-  and $w_k=2$ on the complement. On physical label $(j,k)$ take
-  degree $p_{jk}=2-q_j+w_k$. These degrees lie between 0 and 4.
-  The map $s^{-2}D_s$ takes $s^{p_{jk}}x_{jk}$ to $H_s x_{jk}$.
-  On the quotients it induces an invertible change of external
-  coordinates, which does not change any of the physical spaces.
-
-Thus (3) holds on the orbit of a single fixed pair with polynomial
-entries of degrees bounded independently of the tensor dimensions.
+In fact the uniform strict bound in item 1 is equivalent to two
+membership tests on explicit finite tensors. The tests use only
+linear maps and subspaces. They also produce a single pair of
+exteriors whose diagonal rescalings detect robustness.
 
 ### Measuring a failed intersection by a physical cutoff
 
@@ -321,6 +264,66 @@ retained columns of every chosen vector, hence on $U_0,U_1$ by
 linearity. Set $T=g-(s-G)\rho$. The degree-zero tests give kernel
 preservation. The degree-one tests on single rows with $gx\in Y+S$
 give the condition on $S$ by normalization.
+
+### The two graph tests
+
+Let $Y=G_1$ in (2) and obtain a second space $Y'$ by replacing the
+first slot of $Y$ by zero. This means setting the corresponding
+physical entries in the right tensor to zero. Put $D=C+C^\circ$.
+The useful slices are
+$$
+ \begin{aligned}
+ (x,y,0)\in Y &\iff x\in C,\ y-x\in C^\circ,\\
+ (0,y,0)\in Y' &\iff y\in D .
+ \end{aligned}
+$$
+Use $X=\operatorname{End}V$ and $g(X_0)=(0,X_0,0)$ in the preceding
+construction. Select the first slot as the high columns of $Y$, and
+the second slot for $Y'$. Then $g^{-1}Y=C^\circ$ and $g^{-1}Y'=D$.
+The respective left dimensions follow by trace duality.
+
+| Test | Left external labels | Left physical labels, at most |
+| --- | ---: | ---: |
+| First | $d=\dim C$ | $d\dim L$ |
+| Second | $j=\dim(C\cap C^\circ)$ | $j\dim L$ |
+
+Both use $\dim F_R=\dim V+(\dim E)(\dim R)$ right physical labels
+and at most $(\dim F_R)(\dim R)$ right external labels. The second
+test is vacuous for nondegenerate trace on $C$.
+
+Suppose both common projected vectors have joint lifts. Denote the
+first component of the resulting map into $Y$ by $T$. It kills
+$C^\circ$. For $a\in C$ use $(a,a,0)\in Y$ and the condition on the
+high columns to see that the lift has form $(T(a),a,0)$. Thus
+$T(a)\in C$ and $T(a)-a\in C^\circ$. The lift into $Y'$ has form
+$(0,R(X_0),0)$ for every $X_0$, because $g(X_0)$ is supported on
+its high columns. Hence $R$ maps onto $D$ and fixes $D$.
+
+Both maps have column blocks in $B$. For $v\in\ker m$ and a
+functional $\phi$ on $V$, apply kernel preservation to the tuple
+of rank-one maps $v_\ell\phi$. Evaluate the output slot at any
+$w\in V$. Consequently $TR$ also has blocks in $B$, maps into $C$,
+kills $C^\circ$ and fixes $C$ modulo $C^\circ$. The trace
+normalization above gives the required average directly. The
+converse follows from the physical cutoff estimate.
+
+### One diagonal orbit
+
+Keep the first pair if its membership fails and the second otherwise.
+Scale the selected physical labels by $s$ on both sides. Either the
+tensor is robust, or the selected pair has a common projected vector
+with $\operatorname{dist}(\Pi x,\Pi W)>0$. In the latter case
+$$
+ 1-\delta_s^2\le
+ |s|^2\frac{\|x-y\|^2}{\operatorname{dist}(\Pi x,\Pi W)^2},
+ \qquad 0<|s|\le 1.
+$$
+Thus a strict bound on this orbit along **any** sequence of nonzero
+$s\to0$ detects robustness. The constant depends on the pair. Compared
+with using all rows of the scaled graph (2), this reduces the degrees
+from at most four on the left and two on the right to one on each
+side. The left physical bound falls from $(\dim F_R)(\dim V)(\dim L)$
+to at most $(\dim C)(\dim L)$.
 
 ## Why the sector algebra can be chosen compatibly
 
@@ -510,8 +513,8 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryPencil](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryPencil.lean) | `graph_attachment`, `hasAverage_of_bounded`, `BoundedAverage.residual` |
 | [BoundaryRobust](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryRobust.lean) | `Reduction.correction_iff`, `Reduction.correction_iff_test`, `Reduction.test_iff`, `robust_iff`, `robust_iff_sectors` |
 | [BoundaryMask](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryMask.lean) | `discrepancy_bound`, `gluesThrough_of_sequence`, `gluesThrough_of_bound` |
-| [BoundaryFlags](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFlags.lean) | `Reduction.exists_flag_test`, `Reduction.flag_test_iff` |
-| [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.average_of_sequence`, `Reduction.failure`, `Reduction.witness_iff`, `Reduction.single_scaling` |
+| [BoundaryFlags](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFlags.lean) | `Reduction.exists_flag_test`, `Reduction.flag_test_iff`, `Common.failure` |
+| [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.binary_tests`, `Reduction.binary_iff`, `Reduction.single_scaling`, `robust_iff_binary` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 
