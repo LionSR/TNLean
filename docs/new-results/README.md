@@ -72,6 +72,12 @@ two strip covers gives a gap $(1-2\varepsilon)^2$ for bounded canonical
 patches. The note includes a finite-range criterion on individual
 boundary Hamiltonians and [independent checks](check-peps-one-boundary.py).
 
+[Robust gluing for arbitrary exteriors](peps-robust-gluing.md)
+turns the existence of a uniform angle below one into linear equations
+on the middle tensor. Equivalently one invertible physical filter makes
+every pair exact. The [fixed-right criterion](peps-exact-gluing.md)
+gives a lossless semidefinite test at a specified error.
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)

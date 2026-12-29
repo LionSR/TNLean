@@ -1,4 +1,4 @@
-"""Exact arithmetic checks for PEPS gluing through a closed separator.
+"""Exact arithmetic checks for PEPS gluing with arbitrary exteriors.
 
 Run with python3 -S docs/new-results/check-peps-exact-gluing.py.
 Rows are rational, hence their ranks are the same over the complex numbers.
@@ -202,7 +202,130 @@ def check():
         print("Kernel", k, "extra intersection dimensions", errors)
 
 
+def row_algebras(middle, left, exposed, right):
+    """Return dimension of V, a basis of C and equations defining B.
+
+    Operators are flattened in (output, input) order. The row echelon
+    quotient has a coordinate section at its pivot columns.
+    """
+    w = exposed*right
+    rows = [[row[i*w:(i+1)*w] for i in range(left)] for row in middle]
+    pi, pivots = reduce_rows((x for block in rows for x in block), w)
+    v = len(pi)
+    dead = null(pi, w)
+    # Each column in this list is pi (E_pq tensor I_R).
+    trial = [[[x[t % right + p*right] if t//right == q else 0
+               for t in range(w)] for x in pi]
+             for p, q in product(range(exposed), repeat=2)]
+    lifts = null(([dot(a[i], z) for a in trial]
+                  for i in range(v) for z in dead), exposed**2)
+    c = basis(([dot(u, [a[i][j] for a in trial])
+                for i in range(v) for j in pivots] for u in lifts), v*v)
+    m = [[x[j] for x in block for j in pivots] for block in rows]
+    ker = null(m, left*v)
+    b_perp = basis(([dot(r[i::v], x[j::v]) for i, j in product(range(v), repeat=2)]
+                    for r in m for x in ker), v*v)
+    return v, c, b_perp
+
+
+def average_test(middle, left, exposed, right):
+    """Linear test over Q. Return a primal or a separating certificate."""
+    v, c, equations = row_algebras(middle, left, exposed, right)
+    pairs = list(product(c, repeat=2))
+    variables = len(pairs)
+    target = [Fraction(i == j) for i, j in product(range(v), repeat=2)]
+    # Output of the superoperator at the identity.
+    contract = [[dot(a[i*v:(i+1)*v], b[j::v]) for a, b in pairs]
+                for i, j in product(range(v), repeat=2)]
+    conditions = []
+    # For each equation on B and matrix unit X_ij constrain Q(X_ij).
+    for functional in equations:
+        sparse = [(k//v, k % v, t) for k, t in enumerate(functional) if t]
+        for i, j in product(range(v), repeat=2):
+            condition = [sum(t*a[u*v+i]*b[j*v+w] for u, w, t in sparse)
+                         for a, b in pairs]
+            if any(condition):
+                conditions.append(condition)
+    homogeneous = null(conditions, variables)
+    image = [[dot(row, z) for row in contract] for z in homogeneous]
+    dual = next((w for w in null(image, v*v) if dot(w, target)), None)
+    stats = (v, len(c), v*v - len(equations), len(homogeneous))
+    if dual is not None:
+        dual = [x/dot(dual, target) for x in dual]
+        assert dot(dual, target) == 1 and all(dot(w, dual) == 0 for w in image)
+        return False, stats, dual
+    # Recover coefficients of a unital average in the computed basis.
+    augmented = [row + [0] for row in conditions]
+    augmented += [row + [t] for row, t in zip(contract, target)]
+    rr, pivots = reduce_rows(augmented, variables+1)
+    coefs = [Fraction(0)]*variables
+    for i, row in zip(pivots, rr):
+        assert i < variables
+        coefs[i] = row[-1]
+    assert all(dot(row, coefs) == 0 for row in conditions)
+    assert [dot(row, coefs) for row in contract] == target
+    return True, stats, coefs
+
+
+def check_robust():
+    """Exposed legs, noncommutative sectors and a radical obstruction."""
+    # All coordinate supports after invertible local shear matrices in (L,E,R) order.
+    def local(x):
+        y = list(x)
+        for stride in (1, 2, 4):
+            for i in range(8):
+                if i & stride:
+                    y[i] += (stride+1)*y[i-stride]
+        return y
+
+    units = null([], 8)
+    good = 0
+    for mask in range(256):
+        middle = [local(x) for i, x in enumerate(units) if mask >> i & 1]
+        ok, _, _ = average_test(middle, 2, 2, 2)
+        rectangles = True
+        for e in range(2):
+            support = {(l, r) for l, r in product(range(2), repeat=2)
+                       if mask >> (4*l+2*e+r) & 1}
+            rectangles &= len(support) == len({l for l, _ in support})*len(
+                {r for _, r in support})
+        assert ok == rectangles
+        good += int(ok)
+    print(f"All 256 mixed exposed support masks passed, {good} robust.")
+
+    # A Bell kernel on L,E tensored with a free R. The only possible
+    # source sector algebra is the full 2 by 2 algebra on E.
+    bell = [[int(j in (i, i+6)) for j in range(8)] for i in range(2)]
+    ok, stats, _ = average_test(null(bell, 8), 2, 2, 2)
+    assert ok and stats[:3] == (4, 4, 4)
+    print("Noncommutative sector accepted", stats)
+
+    # W -> V discards e0 r1. The reduced kernel is the graph of
+    # H = diag(1,0,0) and J = E_01 on V, so B is the commutant of C.
+    blocks = []
+    for a in (1, 2):
+        for j in range(3):
+            u = [0]*12
+            if a == 1 and j == 0:
+                u[0] = -1
+            if a == 2 and j == 0:
+                u[2] = -1
+            u[4*a + (0, 2, 3)[j]] = 1
+            blocks.append(u)
+    graph = blocks
+    ok, stats, dual = average_test(graph, 3, 2, 2)
+    assert not ok and stats[:3] == (3, 3, 3)
+    print("Triangular pencil rejected", stats, "separator", list(map(str, dual)))
+
+    # The same nonsemisimple pencil can pass with a compatible B.
+    direct = [units[j] for j in (0, 6, 7)]
+    ok, stats, _ = average_test(direct, 2, 2, 2)
+    assert ok and stats[:3] == (3, 3, 5)
+    print("Triangular pencil with compatible sectors accepted", stats)
+
+
 if __name__ == "__main__":
     check()
+    check_robust()
     for dims in [(1, 2), (2, 1), (2, 2), (7, 1), (3, 4), (9, 2), (4, 6)]:
         check_height(*dims)
