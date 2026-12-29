@@ -3706,6 +3706,7 @@ public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryPerimeter
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryProbe
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxComparison
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxProduct
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoxSpectrum
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxTorsion
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoxWeights
 public import TNLean.PEPS.ParentHamiltonian.Gap.DiagonalFluctuations

@@ -297,3 +297,75 @@ the size of patches required by other methods.
 
 The matching upper trials are those of \cite[Eq.~(25)]{Tan2026Sharp}.
 Their construction is external to this formalization.
+
+\begin{lemma}[Sine series for box torsion]%
+    \label{lem:peps_box_spectrum}
+    \lean{TNLean.PEPS.BoxWeights.Sine.mode, TNLean.PEPS.BoxWeights.Sine.source,
+        TNLean.PEPS.BoxWeights.Sine.wave, TNLean.PEPS.BoxWeights.Sine.energy,
+        TNLean.PEPS.BoxWeights.Sine.mass, TNLean.PEPS.BoxWeights.Sine.orthogonal,
+        TNLean.PEPS.BoxWeights.Sine.laplace_wave, TNLean.PEPS.BoxWeights.Sine.torsion_eq,
+        TNLean.PEPS.BoxWeights.Sine.rigidity_eq}
+    \leanok
+    \uses{def:peps_box_torsion}
+    For $1\le k\le n$ put $x_k=\pi k/(2(n+1))$ and
+    $p_{n,k}=2\cot^2 x_k/(n+1)^2$ for odd $k$, zero otherwise. Then
+    \[
+       \frac{T_n}{(n+1)^{D+2}}=
+       \sum_{k\in\{1,\dots,n\}^D}
+       \frac{\prod_i p_{n,k_i}}{\sum_i 4(n+1)^2\sin^2 x_{k_i}} .
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts}
+    The modes $\sin(2jx_k)$ have squared norm $(n+1)/2$ and are orthogonal,
+    by telescoping sums of cosines. Expand the constant source in tensor
+    products of these modes. Divide each coefficient by the sum of the
+    directional eigenvalues. Uniqueness identifies the result with $u$.
+    Summing the modes gives the stated cotangents.
+\end{proof}
+
+\begin{theorem}[Uniform obstruction from the continuum series]%
+    \label{thm:peps_box_continuum}
+    \lean{TNLean.PEPS.BoxWeights.Sine.frequency,
+        TNLean.PEPS.BoxWeights.Sine.probability, TNLean.PEPS.BoxWeights.Sine.cutoff,
+        TNLean.PEPS.BoxWeights.Sine.continuum, TNLean.PEPS.BoxWeights.Sine.continuum_pos,
+        TNLean.PEPS.BoxWeights.Sine.rigidity_le_cutoff,
+        TNLean.PEPS.BoxWeights.Sine.rigidity_le_continuum,
+        TNLean.PEPS.BoxWeights.Sine.cutoff_le_rigidity,
+        TNLean.PEPS.BoxWeights.Sine.tendsto_rigidity,
+        TNLean.PEPS.BoxWeights.continuumBound,
+        TNLean.PEPS.BoxWeights.continuumBound_le,
+        TNLean.PEPS.BoxWeights.tendsto_continuumBound,
+        TNLean.PEPS.BoxWeights.eventually_lt_scaled}
+    \leanok
+    \uses{def:peps_box_coefficients, def:peps_box_torsion}
+    Let $\tau_{D,m}$ be the sum over odd $1\le k_i\le m$ of
+    $(\prod_i 8/(\pi k_i)^2)/(\pi^2\sum_i k_i^2)$.
+    Put $\tau_D=\sup_m\tau_{D,m}$. For $m\le n$,
+    \[
+       \cos^{2D}\left(\frac{m\pi}{2(n+1)}\right)\tau_{D,m}
+         \le\frac{T_n}{(n+1)^{D+2}}\le\tau_{D,n}\le\tau_D .
+    \]
+    The middle expression converges to $\tau_D$. Consequently for
+    $\ell>0$, also for signed families with summed coefficients,
+    \[
+       \ell^2 B/M_i\ge
+       \frac{(\ell/(\ell+2))^{D+2}}{2D(\sqrt{\tau_D}+1/(\ell+2))^2}.
+    \]
+    This lower bound tends to $1/(2D\tau_D)$ at fixed dimension.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_spectrum, thm:peps_box_torsion}
+    Relative to a continuum summand the source factors are multiplied by
+    $(x\cot x)^2$ and each directional eigenvalue by $(\sin x/x)^2$.
+    For $0<x<\pi/2$,
+    $\cos x\le x\cot x\le\sin x/x\le1$.
+    Indeed $\sin x/x\ge(1+\cos x)/2\ge\sqrt{\cos x}$ by $x\le2\tan(x/2)$.
+    The product of the squared source corrections is therefore at most
+    every eigenvalue factor. Keeping a fixed smaller cutoff gives the
+    reverse bound. The series is bounded by comparison with a product of
+    reciprocal squares, and the cosine tends to one at each fixed cutoff.
+    Substitute into Theorem~\ref{thm:peps_box_torsion}.
+\end{proof}

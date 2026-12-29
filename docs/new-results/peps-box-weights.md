@@ -23,9 +23,9 @@ positivity, product, or separability assumption on the weights.
 A second finite inequality, (4) below, replaces the distance estimate by
 the Dirichlet torsion of the box. Together with a matching construction
 it leads to the fixed-dimension optimum (5) and high-dimensional slope
-$4/\pi$ for joint weights. The finite lower bounds have Lean proofs.
-The matching joint construction and its large-box analysis are given
-on paper. For the original product class, the uniform limiting lower bound
+$4/\pi$ for joint weights. The finite and limiting lower bounds have
+Lean proofs. The positive scalar joint construction and high-dimensional
+slope are proved on paper. For the original product class, the uniform limiting lower bound
 in (8) is also formalized. The published upper trials match it exactly.
 
 This concerns the numerical threshold of the comparison. It says nothing
@@ -145,8 +145,10 @@ meet any common comparison constraint.
 ## From the finite obstruction to the optimal leading constant
 
 Here is a sharper finite inequality and a matching large-box argument.
-**The finite inequality is formalized.** The analysis of the limit and
-the trial construction below are mathematical arguments outside Lean.
+**The finite inequality and its fixed-dimension limit are formalized.**
+Lean uses a supremum of finite sine sums for the continuum constant.
+The PDE interpretation, scalar trial construction and high-dimensional
+asymptotic below are mathematical arguments outside Lean.
 
 Let $L=\sum_j L_j$ be the Dirichlet Laplacian on $Q$, with diagonal
 $2D$, nearest-neighbour entries $-1$, and exterior values zero. Solve
@@ -204,10 +206,32 @@ $$
        \frac{\prod_j 8/(\pi k_j)^2}{\pi^2\sum_j k_j^2}
  =\tau_D .
 $$
-Here $\mathbb N$ includes zero. Dominated convergence follows from
-$p_n(k)\le 8/(\pi k)^2$ and $e_n(k)\ge4k^2$. The last equality follows
-by expanding the constant function in the continuum sine basis.
-Equation (4) gives the lower bound in (5).
+Here $\mathbb N$ includes zero. The last equality follows by expanding
+the constant function in the continuum sine basis.
+
+There is a finite comparison **in both directions**. Write $\tau_{D,m}$
+for the continuum series cut off at $k_j\le m$. For $m\le n$,
+$$
+ \cos^{2D}\!\left(\frac{m\pi}{2(n+1)}\right)\tau_{D,m}
+ \le \frac{T_n}{(n+1)^{D+2}}\le\tau_{D,n}\le\tau_D .
+$$
+Relative to a nonzero continuum summand the source probabilities
+gain factors $(x\cot x)^2$ at $x=\alpha_{k_i}$, while the individual
+energies gain factors $(\sin x/x)^2$. On $(0,\pi/2)$,
+$$
+ \cos x\le x\cot x\le\sin x/x\le1,
+$$
+where the middle inequality follows from
+$\sin x/x\ge(1+\cos x)/2\ge\sqrt{\cos x}$ by $x\le2\tan(x/2)$.
+Thus the product of the probability factors is at most each energy
+factor, while on the smaller grid it is bounded below by the cosine
+power shown. Taking $n\to\infty$ at fixed $m$ proves convergence to
+the supremum. Equation (4) now gives the explicit lower bound
+$$
+ \ell^2 B/M_i\ge
+ \frac{(\ell/(\ell+2))^{D+2}}{2D(\sqrt{\tau_D}+1/(\ell+2))^2}
+ \longrightarrow\frac1{2D\tau_D}.
+$$
 
 **Upper bound.** Take a smooth function $f$ on the closed unit cube,
 positive in the interior, zero on the boundary, invariant under reflections
@@ -538,8 +562,13 @@ of the finite inequalities.
 [BoxTorsion.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxTorsion.lean)
 proves the maximum principle, positive partition, and (4). See
 `part_nonneg`, `Weights.Budget.torsion_bound` and
-`Weights.torsion_bound_family`. The sine series, passage to the limit,
-admissible trials and high-dimensional slope are outside the Lean proof.
+`Weights.torsion_bound_family`. The calculation of the spectrum and the
+fixed-dimension lower limit are in
+[BoxSpectrum.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxSpectrum.lean).
+See `Sine.rigidity_le_cutoff`, `Sine.cutoff_le_rigidity`,
+`Sine.tendsto_rigidity` and `BoxWeights.eventually_lt_scaled`.
+The interpretation as PDE torsion and high-dimensional limit use
+analysis outside Lean.
 
 [BoxComparison.lean](../../TNLean/PEPS/ParentHamiltonian/Gap/BoxComparison.lean)
 proves (6) and its uniform specialization, including the operator step
