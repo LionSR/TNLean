@@ -25,6 +25,10 @@ directions `B i = K * A i - A i * K`. These form a space of dimension `D² - 1`,
 vectors at `A` span a space of dimension `(d - 1) D² + 1`. It contains the state itself; modulo the
 state the dimension is `(d - 1) D²`.
 
+The project result `exists_local_tangent_witness` detects a variation modulo gauge and scale
+by a linear combination of words of length \(2L\). The combination annihilates the
+background product but has nonzero derivative.
+
 **Local fix (count of the gauge directions):** the source counts `D²` gauge directions, but `K = 1`
 gives zero. Its dimension `(d - 1) D²` is that of the tangent vectors modulo the state; see
 `docs/paper-gaps/cpgsv21_tangent_space_dimension.tex`.
@@ -167,7 +171,8 @@ private lemma exists_eq_commutator [NeZero D]
     exact Finset.sum_comm
   rw [h1, h3, sub_sub_cancel]
 
-private lemma eq_zero_of_trace_mul_evalWord {A : MPSTensor d D} {n : ℕ}
+/-- Products at an injectivity length separate matrices by the trace pairing. -/
+theorem eq_zero_of_trace_mul_evalWord {A : MPSTensor d D} {n : ℕ}
     (hA : Kraus.IsNBlkInjective A n) {M : Matrix (Fin D) (Fin D) ℂ}
     (hM : ∀ w : Fin n → Fin d, (M * Kraus.evalWord A (List.ofFn w)).trace = 0) : M = 0 := by
   refine (Matrix.trace_mul_right_eq_zero_iff M).mp fun X ↦ ?_
@@ -178,103 +183,66 @@ private lemma eq_zero_of_trace_mul_evalWord {A : MPSTensor d D} {n : ℕ}
   | add X Y _ _ hX hY => rw [Matrix.mul_add, Matrix.trace_add, hX, hY, add_zero]
   | smul c X _ hX => rw [Matrix.mul_smul, Matrix.trace_smul, hX, smul_zero]
 
-/-- On words of length `L` the derivative is a linear function of the product. -/
-private lemma exists_linear {A B : MPSTensor d D} {L N : ℕ} (hL : 0 < L)
-    (hA : Kraus.IsNBlkInjective A L) (hN : 2 * L ≤ N) (hB : tangentMap A N B = 0) :
-    ∃ δ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ,
-      ∀ w : List (Fin d), w.length = L → δ (Kraus.evalWord A w) = wordDerivative A B w := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (show L ≤ N by omega)
-  have hAm := Kraus.isNBlkInjective_of_le hL hA (show L ≤ m by omega)
+/-- If the local derivative preserves all linear relations between the products of
+length \(2L\), the direction consists of a rescaling and an infinitesimal gauge change. -/
+private lemma exists_smul_add_gaugeDirection [NeZero D] {A B : MPSTensor d D} {L : ℕ}
+    (hL : 0 < L) (hA : Kraus.IsNBlkInjective A L)
+    (hker : ∀ x : (Fin (L + L) → Fin d) → ℂ,
+      (∑ w, x w • Kraus.evalWord A (List.ofFn w)) = 0 →
+      (∑ w, x w • wordDerivative A B (List.ofFn w)) = 0) :
+    ∃ (K : Matrix (Fin D) (Fin D) ℂ) (e : ℂ), B - gaugeDirection A K = e • A := by
+  -- First factor the derivative on two blocks through the product.
+  let Φ := Fintype.linearCombination ℂ fun w : Fin (L + L) → Fin d ↦
+    Kraus.evalWord A (List.ofFn w)
+  let Ψ := Fintype.linearCombination ℂ fun w : Fin (L + L) → Fin d ↦
+    wordDerivative A B (List.ofFn w)
+  have hΦ : LinearMap.range Φ = ⊤ := by
+    rw [Fintype.range_linearCombination]
+    exact Kraus.isNBlkInjective_of_le hL hA (by omega)
+  obtain ⟨G, hG⟩ := Φ.exists_rightInverse_of_surjective hΦ
+  let F := Ψ ∘ₗ G
+  have hF₂ (x) : F (Φ x) = Ψ x := by
+    change Ψ (G (Φ x)) = Ψ x
+    rw [← sub_eq_zero, ← map_sub]
+    have hx : Φ (G (Φ x) - x) = 0 := by
+      rw [map_sub, ← LinearMap.comp_apply, hG, LinearMap.id_apply, sub_self]
+    exact hker _ hx
+  -- Lift arbitrary matrices to the first block. The product rule then descends
+  -- to the full matrix algebra.
   let φ := Fintype.linearCombination ℂ fun w : Fin L → Fin d ↦ Kraus.evalWord A (List.ofFn w)
   let ψ := Fintype.linearCombination ℂ fun w : Fin L → Fin d ↦ wordDerivative A B (List.ofFn w)
   have hφ : LinearMap.range φ = ⊤ := by
     rw [Fintype.range_linearCombination]; exact hA
   obtain ⟨g, hg⟩ := φ.exists_rightInverse_of_surjective hφ
-  have hker (c : (Fin L → Fin d) → ℂ) (hc : φ c = 0) : ψ c = 0 := by
-    refine eq_zero_of_trace_mul_evalWord hAm fun v ↦ ?_
-    have h (u : Fin L → Fin d) :
-        (wordDerivative A B (List.ofFn u) * Kraus.evalWord A (List.ofFn v)).trace =
-          -(Kraus.evalWord A (List.ofFn u) * wordDerivative A B (List.ofFn v)).trace := by
-      have h0 := congrFun hB (Fin.append u v)
-      rw [tangentMap_apply, List.ofFn_fin_append, wordDerivative_append, Matrix.trace_add] at h0
-      exact eq_neg_of_add_eq_zero_left h0
-    have h1 : (ψ c * Kraus.evalWord A (List.ofFn v)).trace =
-        -(φ c * wordDerivative A B (List.ofFn v)).trace := by
-      simp only [φ, ψ, Fintype.linearCombination_apply, Finset.sum_mul, Matrix.trace_sum,
-        Matrix.smul_mul, Matrix.trace_smul, h, smul_neg, Finset.sum_neg_distrib]
-    rw [h1, hc, Matrix.zero_mul, Matrix.trace_zero, neg_zero]
-  refine ⟨ψ ∘ₗ g, fun w hw ↦ ?_⟩
-  subst hw
-  have h2 : φ (Pi.single w.get 1) = Kraus.evalWord A w := by
-    simp [φ, Fintype.linearCombination_apply_single]
-  have h3 : ψ (Pi.single w.get 1) = wordDerivative A B w := by
-    simp [ψ, Fintype.linearCombination_apply_single]
-  rw [LinearMap.comp_apply, ← h2, ← h3, ← sub_eq_zero, ← map_sub]
-  refine hker _ ?_
-  rw [map_sub, ← LinearMap.comp_apply, hg, LinearMap.id_apply, sub_self]
-
-/-- **The directions that do not change the state are the gauge directions.** Let the products of
-`L ≥ 1` matrices of `A` span all matrices and let `N ≥ 3L`. Source: CPGSV21, line 657. -/
-theorem ker_tangentMap [NeZero D] {A : MPSTensor d D} {L N : ℕ} (hL : 0 < L)
-    (hA : Kraus.IsNBlkInjective A L) (hN : 3 * L ≤ N) :
-    LinearMap.ker (tangentMap A N) = LinearMap.range (gaugeDirection A) := by
-  refine le_antisymm (fun B hB ↦ ?_) ?_
-  swap
-  · rintro _ ⟨K, rfl⟩
-    exact tangentMap_gaugeDirection A K N
-  rw [LinearMap.mem_ker] at hB
-  obtain ⟨δ, hδ⟩ := exists_linear hL hA (by omega) hB
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (show L + L ≤ N by omega)
-  have hAm := Kraus.isNBlkInjective_of_le hL hA (show L ≤ m by omega)
-  -- the trace identity for two products of length `L` and one of length `m`
-  have htr (X Y : Matrix (Fin D) (Fin D) ℂ) (w : Fin m → Fin d) :
-      ((δ X * Y + X * δ Y) * Kraus.evalWord A (List.ofFn w)).trace =
-        -(X * Y * wordDerivative A B (List.ofFn w)).trace := by
-    have hX : X ∈ Kraus.wordSpan A L := (show Kraus.wordSpan A _ = ⊤ from hA) ▸ Submodule.mem_top
-    have hY : Y ∈ Kraus.wordSpan A L := (show Kraus.wordSpan A _ = ⊤ from hA) ▸ Submodule.mem_top
-    induction hX using Submodule.span_induction with
-    | zero => simp
-    | add X X' _ _ hX hX' =>
-      have e1 : δ (X + X') * Y + (X + X') * δ Y =
-          (δ X * Y + X * δ Y) + (δ X' * Y + X' * δ Y) := by rw [map_add]; noncomm_ring
-      rw [e1, Matrix.add_mul, Matrix.trace_add, hX, hX', Matrix.add_mul, Matrix.add_mul,
-        Matrix.trace_add, neg_add]
-    | smul c X _ hX =>
-      have e1 : δ (c • X) * Y + (c • X) * δ Y = c • (δ X * Y + X * δ Y) := by
-        rw [map_smul, Matrix.smul_mul, Matrix.smul_mul, smul_add]
-      rw [e1, Matrix.smul_mul, Matrix.trace_smul, hX, Matrix.smul_mul, Matrix.smul_mul,
-        Matrix.trace_smul, smul_neg]
-    | mem X hX =>
-      obtain ⟨u, rfl⟩ := hX
-      induction hY using Submodule.span_induction with
-      | zero => simp
-      | add Y Y' _ _ hY hY' =>
-        have e1 (Z : Matrix (Fin D) (Fin D) ℂ) : δ Z * (Y + Y') + Z * δ (Y + Y') =
-            (δ Z * Y + Z * δ Y) + (δ Z * Y' + Z * δ Y') := by rw [map_add]; noncomm_ring
-        rw [e1, Matrix.add_mul, Matrix.trace_add, hY, hY', Matrix.mul_add, Matrix.add_mul,
-          Matrix.trace_add, neg_add]
-      | smul c Y _ hY =>
-        have e1 (Z : Matrix (Fin D) (Fin D) ℂ) :
-            δ Z * (c • Y) + Z * δ (c • Y) = c • (δ Z * Y + Z * δ Y) := by
-          rw [map_smul, Matrix.mul_smul, Matrix.mul_smul, smul_add]
-        rw [e1, Matrix.smul_mul, Matrix.trace_smul, hY, Matrix.mul_smul, Matrix.smul_mul,
-          Matrix.trace_smul, smul_neg]
-      | mem Y hY =>
-        obtain ⟨v, rfl⟩ := hY
-        have h0 := congrFun hB (Fin.append (Fin.append u v) w)
-        rw [tangentMap_apply, List.ofFn_fin_append, List.ofFn_fin_append, wordDerivative_append,
-          wordDerivative_append, Kraus.evalWord_append, Matrix.trace_add] at h0
-        beta_reduce
-        rw [hδ _ (by simp), hδ _ (by simp)]
-        exact eq_neg_of_add_eq_zero_left h0
+  have hg' (X) : φ (g X) = X := by rw [← LinearMap.comp_apply, hg, LinearMap.id_apply]
+  have hpair (x y : (Fin L → Fin d) → ℂ) :
+      F (φ x * φ y) = ψ x * φ y + φ x * ψ y := by
+    have hu (u v : Fin L → Fin d) :
+        F (Kraus.evalWord A (List.ofFn u) * Kraus.evalWord A (List.ofFn v)) =
+          wordDerivative A B (List.ofFn u) * Kraus.evalWord A (List.ofFn v) +
+          Kraus.evalWord A (List.ofFn u) * wordDerivative A B (List.ofFn v) := by
+      simpa only [Φ, Ψ, Fintype.linearCombination_apply_single, one_smul, List.ofFn_fin_append,
+        Kraus.evalWord_append, wordDerivative_append] using hF₂ (Pi.single (Fin.append u v) 1)
+    simp only [φ, ψ, Fintype.linearCombination_apply, Finset.sum_mul, Finset.mul_sum,
+      Matrix.smul_mul, Matrix.mul_smul, map_sum, map_smul, hu, smul_add, Finset.sum_add_distrib]
+  let δ := ψ ∘ₗ g
+  have hδ (w : List (Fin d)) (hw : w.length = L) :
+      δ (Kraus.evalWord A w) = wordDerivative A B w := by
+    subst L
+    have he (x) : δ (φ x) = ψ x := by
+      have h₁ := hpair (g (φ x)) (g 1)
+      have h₂ := hpair x (g 1)
+      rw [hg', hg', Matrix.mul_one, Matrix.mul_one] at h₁
+      rw [hg', Matrix.mul_one, Matrix.mul_one] at h₂
+      exact add_right_cancel (h₁.symm.trans h₂)
+    simpa [φ, ψ, Fintype.linearCombination_apply_single] using he (Pi.single w.get 1)
   have hF (X Y : Matrix (Fin D) (Fin D) ℂ) :
       δ X * Y + X * δ Y = δ (X * Y) + X * Y * δ 1 := by
-    rw [← sub_eq_zero]
-    refine eq_zero_of_trace_mul_evalWord hAm fun w ↦ ?_
-    have h1 := htr X Y w
-    have h2 := htr (X * Y) 1 w
-    rw [Matrix.mul_one, Matrix.mul_one] at h2
-    rw [Matrix.sub_mul, Matrix.trace_sub, h1, h2, sub_self]
+    have h₁ := hpair (g X) (g Y)
+    have h₂ := hpair (g (X * Y)) (g 1)
+    rw [hg', hg'] at h₁
+    rw [hg', hg', Matrix.mul_one, Matrix.mul_one] at h₂
+    exact h₁.symm.trans h₂
   have hnormal : Kraus.IsNormal A := ⟨L, hL, hA⟩
   obtain ⟨c, hc⟩ := hnormal.eq_smul_one_of_commute (S := δ 1) fun i ↦ by
     have h := hF 1 (A i)
@@ -289,8 +257,6 @@ theorem ker_tangentMap [NeZero D] {A : MPSTensor d D} {L N : ℕ} (hL : 0 < L)
     abel
   -- remove the gauge direction
   let C : MPSTensor d D := B - gaugeDirection A K
-  have hC : tangentMap A (L + L + m) C = 0 := by
-    rw [map_sub, hB, tangentMap_gaugeDirection, sub_zero]
   have hCL (w : List (Fin d)) (hw : w.length = L) :
       wordDerivative A C w = c • Kraus.evalWord A w := by
     have h := hK (Kraus.evalWord A w)
@@ -321,6 +287,53 @@ theorem ker_tangentMap [NeZero D] {A : MPSTensor d D} {L N : ℕ} (hL : 0 < L)
       exact add_left_cancel h1
   obtain ⟨e, he⟩ := hnormal.eq_smul_of_cross_mul_eq fun i j ↦ by simpa using hcross i j 1
   have hCe : C = e • A := funext he
+  exact ⟨K, e, hCe⟩
+
+/-- Every direction that changes the state up to scale is detected by a local covector
+on two injective blocks. It kills the unperturbed matrix product and has nonzero
+derivative, with no reference to a boundary condition or a ring length. -/
+theorem exists_local_tangent_witness [NeZero D] {A B : MPSTensor d D} {L : ℕ}
+    (hL : 0 < L) (hA : Kraus.IsNBlkInjective A L)
+    (hB : ∀ (K : Matrix (Fin D) (Fin D) ℂ) (e : ℂ), B ≠ e • A + gaugeDirection A K) :
+    ∃ x : (Fin (L + L) → Fin d) → ℂ,
+      (∑ w, x w • Kraus.evalWord A (List.ofFn w)) = 0 ∧
+      (∑ w, x w • wordDerivative A B (List.ofFn w)) ≠ 0 := by
+  by_contra! h
+  obtain ⟨K, e, he⟩ := exists_smul_add_gaugeDirection hL hA h
+  exact hB K e (sub_eq_iff_eq_add.mp he)
+
+/-- **The directions that do not change the state are the gauge directions.** Let the products of
+`L ≥ 1` matrices of `A` span all matrices and let `N ≥ 3L`. Source: CPGSV21, line 657. -/
+theorem ker_tangentMap [NeZero D] {A : MPSTensor d D} {L N : ℕ} (hL : 0 < L)
+    (hA : Kraus.IsNBlkInjective A L) (hN : 3 * L ≤ N) :
+    LinearMap.ker (tangentMap A N) = LinearMap.range (gaugeDirection A) := by
+  refine le_antisymm (fun B hB ↦ ?_) ?_
+  swap
+  · rintro _ ⟨K, rfl⟩
+    exact tangentMap_gaugeDirection A K N
+  rw [LinearMap.mem_ker] at hB
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (show L + L ≤ N by omega)
+  have hAm := Kraus.isNBlkInjective_of_le hL hA (show L ≤ m by omega)
+  have hker (x : (Fin (L + L) → Fin d) → ℂ)
+      (hx : (∑ w, x w • Kraus.evalWord A (List.ofFn w)) = 0) :
+      (∑ w, x w • wordDerivative A B (List.ofFn w)) = 0 := by
+    refine eq_zero_of_trace_mul_evalWord hAm fun v ↦ ?_
+    have h (u : Fin (L + L) → Fin d) :
+        (wordDerivative A B (List.ofFn u) * Kraus.evalWord A (List.ofFn v)).trace =
+          -(Kraus.evalWord A (List.ofFn u) * wordDerivative A B (List.ofFn v)).trace := by
+      have h0 := congrFun hB (Fin.append u v)
+      rw [tangentMap_apply, List.ofFn_fin_append, wordDerivative_append, Matrix.trace_add] at h0
+      exact eq_neg_of_add_eq_zero_left h0
+    have h1 : ((∑ w, x w • wordDerivative A B (List.ofFn w)) *
+          Kraus.evalWord A (List.ofFn v)).trace =
+        -((∑ w, x w • Kraus.evalWord A (List.ofFn w)) *
+          wordDerivative A B (List.ofFn v)).trace := by
+      simp only [Finset.sum_mul, Matrix.trace_sum, Matrix.smul_mul, Matrix.trace_smul, h,
+        smul_neg, Finset.sum_neg_distrib]
+    rw [h1, hx, Matrix.zero_mul, Matrix.trace_zero, neg_zero]
+  obtain ⟨K, e, hCe⟩ := exists_smul_add_gaugeDirection hL hA hker
+  have hC : tangentMap A (L + L + m) (B - gaugeDirection A K) = 0 := by
+    rw [map_sub, hB, tangentMap_gaugeDirection, sub_zero]
   have he0 : e = 0 := by
     by_contra he0
     have hAN := Kraus.isNBlkInjective_of_le hL hA (show L ≤ L + L + m by omega)
