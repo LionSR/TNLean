@@ -60,6 +60,41 @@ as the function replacing $F(\xi',D)$, so the restriction is removed.\footnote{%
     (\ref{eq:hastings07_renyi_bootstrap_orders_jensen}) is
     \leanid{Entropy.inv_one_sub_mul_log_sum_rpow_le_probabilityEntropy} in the
     companion library QICLean.}
+
+\section{An estimate through order one}
+
+There is a separate bound using the actual entropy $S$ of the cut.
+Consider any uniform projector estimate with length $\tau$ and
+prefactor $C\ge1$. Write $x=\tau\ln D\ge1$, $g=x+1$ and
+\begin{align*}
+    U &= x(1+2\ln C)+2\ln D+1/x .
+\end{align*}
+The convergence condition at $\xi'=\tau$ becomes $\alpha>x/(x+1)$.
+For these orders below one, $s=1-\alpha$ gives
+\begin{align*}
+    S_\alpha&\le S+U-\ln(1-sg)/s .
+\end{align*}
+On either side of one, when $|s|\le 1/(2(S+U+g))$, one has
+\begin{align*}
+    |S_\alpha-S|&\le 2|s|\bigl(g^2+(U+g)(S+U)\bigr).
+\end{align*}
+Thus one can take a common neighborhood and slope across all
+chain lengths by inserting the area-law bound in place of $S$ in the
+radius and upper estimate. This uses the leading-mass choice in
+\path{hastings07_mps_entropy_stage.tex} and subtracts the term $sS$
+before bounding the power sum.\footnote{%
+\leanid{TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.renyiAreaLaw}
+and \leanid{TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.abs_renyiEntropy_sub_areaLaw}
+in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/RenyiContinuity}.}
+
+The threshold is sharp for the rank-tail inference. Even with discarded
+mass at most $k^{-1/x}$, the power sum at the threshold can grow
+like the logarithm of the dimension.\footnote{%
+\leanid{Entropy.uniform_sum_rpow_iff} and \leanid{Entropy.criticalSpectrum_lower}
+in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/CriticalTail}.}
+These examples are probability vectors. Further structure of a particular
+ground state may permit lower orders.
+
 \bibliographystyle{unsrt}
 \bibliography{references}
 \end{document}

@@ -521,11 +521,15 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.RangePropagation
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.AdaptiveTail
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.CriticalTail
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.LeadingMass
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.Overlap
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.PrefixEntropy
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.QuantileTail
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiContinuity
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiPower
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SharpPrefix
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SpacedApproximation

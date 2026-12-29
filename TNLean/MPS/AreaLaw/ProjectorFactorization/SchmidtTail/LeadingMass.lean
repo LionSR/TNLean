@@ -80,6 +80,15 @@ end Entropy
 
 namespace Matrix
 
+/-- Entropy as a sum over natural-number ranks in descending order. -/
+theorem IsHermitian.sum_negMulLog_descEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ρ : Matrix ι ι ℂ} (hρ : ρ.IsHermitian) :
+    ∑ i ∈ range (Fintype.card ι), negMulLog (hρ.descEigenvalue i) =
+      vonNeumannEntropy ρ hρ := by
+  rw [Finset.sum_range fun i ↦ negMulLog (hρ.descEigenvalue i),
+    vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀]
+  simp [Entropy.probabilityEntropy, IsHermitian.descEigenvalue]
+
 /-- **Entropy-adaptive Ky Fan norm.** For a density operator, some
 positive rank pays only one copy of its entropy in the power-law scale. -/
 theorem exists_kyFanNorm_log_le {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -90,12 +99,7 @@ theorem exists_kyFanNorm_log_le {ι : Type*} [Fintype ι] [DecidableEq ι]
         β * vonNeumannEntropy ρ hρ.isHermitian + (1 - β) + β * log β := by
   have hs : ∑ i ∈ range (Fintype.card ι), hρ.isHermitian.descEigenvalue i = 1 := by
     rw [← IsHermitian.kyFanNorm, IsHermitian.kyFanNorm_card_eq_trace_re, htr, Complex.one_re]
-  have he : ∑ i ∈ range (Fintype.card ι), negMulLog (hρ.isHermitian.descEigenvalue i) =
-      vonNeumannEntropy ρ hρ.isHermitian := by
-    rw [Finset.sum_range fun i ↦ negMulLog (hρ.isHermitian.descEigenvalue i),
-      vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀]
-    simp [Entropy.probabilityEntropy, IsHermitian.descEigenvalue]
-  rw [← he]
+  rw [← hρ.isHermitian.sum_negMulLog_descEigenvalue]
   exact Entropy.exists_prefix_log_le _ hρ.descEigenvalue_nonneg hρ.descEigenvalue_antitone
     hs hβ
 
