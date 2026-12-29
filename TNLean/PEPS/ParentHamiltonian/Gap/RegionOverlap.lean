@@ -1,0 +1,326 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryContraction
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentGapCriterion
+import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
+import QICLean.ManyBody.Hamiltonian.KernelGap
+
+/-!
+# Regional ground projections from the middle boundary
+
+We identify the two ground spaces after blocking three disjoint regions and
+carrying all spectator spins along. A relative factorization on the middle
+boundary bounds the product of the ground projections minus the projection
+onto the intersection. The estimate applies to arbitrary overlapping regions.
+-/
+
+@[expose] public section
+
+namespace TNLean.PEPS.Overlap
+
+open Matrix
+open scoped ComplexOrder
+
+variable {V : Type*} [Fintype V] [LinearOrder V]
+  {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
+
+/-- The open ground space of a region, extended by the identity on all other sites. -/
+noncomputable def ground (A : Tensor Γ d) (D : Finset V) :
+    Submodule ℂ (EuclideanSpace ℂ (V → Fin d)) :=
+  (toEuclideanLin (ManyBody.place (X := fun _ ↦ Fin d) D
+    (canonicalRegionParentInteraction A D))).ker
+
+/-- The complement is recorded by any label which distinguishes exactly the exterior
+physical configurations. Coefficients at each such label are arbitrary boundary vectors. -/
+private lemma mem_ground_iff {I J : Type*} [Fintype I] (A : Tensor Γ d) (D : Finset V)
+    (e : RegionBoundaryConfig A D ≃ I) (f : (V → Fin d) → J)
+    (hf : ∀ σ τ, f σ = f τ ↔ ∀ v ∉ D, σ v = τ v)
+    (x : EuclideanSpace ℂ (V → Fin d)) :
+    x ∈ ground A D ↔ ∃ w : J → I → ℂ, ∀ σ,
+      x σ = ∑ i, w (f σ) i * openRegionWeight A D (e.symm i) (fun v ↦ σ v.val) := by
+  classical
+  rw [ground, ← ManyBody.groundSpace_zero, ManyBody.mem_groundSpace_iff_mulVec,
+    Complex.ofReal_zero, zero_smul,
+    place_mulVec_eq_zero_iff A _ (isRegionParentInteraction_canonical A D)]
+  constructor
+  · intro hx
+    have h (j : J) : ∃ w : I → ℂ, ∀ σ, f σ = j →
+        x σ = ∑ i, w i * openRegionWeight A D (e.symm i) (fun v ↦ σ v.val) := by
+      by_cases hj : ∃ σ, f σ = j
+      · obtain ⟨τ, rfl⟩ := hj
+        obtain ⟨z, hz⟩ := hx (fun v ↦ τ v.val)
+        refine ⟨z ∘ e.symm, fun σ hs ↦ ?_⟩
+        have hs' : assembleRegionσ D (fun v ↦ σ v.val) (fun v ↦ τ v.val) = σ := by
+          funext v
+          by_cases hv : v ∈ D
+          · simp [assembleRegionσ, hv]
+          · simp [assembleRegionσ, hv, (hf σ τ).mp hs v hv]
+        have h1 := congrFun hz (fun v ↦ σ v.val)
+        rw [openRegionMap_apply, ← Equiv.sum_comp e.symm] at h1
+        simpa only [Function.comp_apply, hs'] using h1.symm
+      · exact ⟨0, fun σ hs ↦ (hj ⟨σ, hs⟩).elim⟩
+    choose w hw using h
+    exact ⟨w, fun σ ↦ hw (f σ) σ rfl⟩
+  · rintro ⟨w, hw⟩ τ
+    cases isEmpty_or_nonempty (RegionPhysicalConfig (d := d) D) with
+    | inl h => exact ⟨0, Subsingleton.elim _ _⟩
+    | inr h =>
+      obtain ⟨σ₀⟩ := h
+      refine ⟨w (f (assembleRegionσ D σ₀ τ)) ∘ e, ?_⟩
+      funext σ
+      have he : f (assembleRegionσ D σ τ) = f (assembleRegionσ D σ₀ τ) :=
+        (hf _ _).mpr fun v hv ↦ by simp [assembleRegionσ, hv]
+      rw [openRegionMap_apply, ← Equiv.sum_comp e.symm]
+      simpa only [he, Function.comp_apply, e.apply_symm_apply, assembleRegionσ_mem] using
+        (hw (assembleRegionσ D σ τ)).symm
+
+
+private lemma pullback_defect {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [FiniteDimensional ℂ H] [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    [FiniteDimensional ℂ K] (U W : Submodule ℂ H) (e : H ≃ₗᵢ[ℂ] K) {ε : ℝ} (hε : 0 ≤ ε)
+    (h : let f := e.toLinearEquiv.toLinearMap
+         ‖(U.map f).starProjection ∘L (W.map f).starProjection -
+          (U.map f ⊓ W.map f).starProjection‖ ≤ ε) :
+    ‖U.starProjection ∘L W.starProjection - (U ⊓ W).starProjection‖ ≤ ε := by
+  let f := e.toLinearIsometry
+  apply ContinuousLinearMap.opNorm_le_bound _ hε
+  intro x
+  change ‖U.starProjection (W.starProjection x) - (U ⊓ W).starProjection x‖ ≤ ε * ‖x‖
+  rw [← f.norm_map x, ← f.norm_map, map_sub, f.map_starProjection,
+    f.map_starProjection, f.map_starProjection]
+  simp only [Submodule.map_inf _ f.injective]
+  exact ContinuousLinearMap.le_of_opNorm_le _ h (f x)
+
+/-- The canonical term is the projection away from the open ground space. -/
+theorem ground_orthogonal_projection (A : Tensor Γ d) (D : Finset V)
+    (x : EuclideanSpace ℂ (V → Fin d)) :
+    (ground A D)ᗮ.starProjection x =
+      toEuclideanLin (ManyBody.place (X := fun _ ↦ Fin d) D
+        (canonicalRegionParentInteraction A D)) x := by
+  have h := place_canonical_isSymmetricProjection A D
+  apply Submodule.eq_starProjection_of_mem_orthogonal
+  · rw [Submodule.mem_orthogonal]
+    intro y hy
+    rw [← h.isSymmetric, show toEuclideanLin _ y = 0 from hy, inner_zero_left]
+  · rw [Submodule.orthogonal_orthogonal, ground, LinearMap.mem_ker, map_sub]
+    exact sub_eq_zero.mpr (LinearMap.congr_fun h.isIdempotentElem.eq x).symm
+
+namespace Triplet
+
+variable (g : Triplet V)
+
+/-- Sites outside the triplet. -/
+def outside : Finset V := Finset.univ \ (g.X ∪ g.Y ∪ g.Z)
+
+private abbrev Phys (d : ℕ) (D : Finset V) := RegionPhysicalConfig (d := d) D
+
+private def part (D : Finset V) (σ : V → Fin d) : Phys d D := fun v ↦ σ v.val
+
+private def coords (d : ℕ) :
+    (V → Fin d) ≃ ((Phys d g.X × Phys d g.outside) × Phys d g.Z) × Phys d g.Y where
+  toFun σ := (((part g.X σ, part g.outside σ), part g.Z σ), part g.Y σ)
+  invFun t v :=
+    if hx : v ∈ g.X then t.1.1.1 ⟨v, hx⟩
+    else if hy : v ∈ g.Y then t.2 ⟨v, hy⟩
+    else if hz : v ∈ g.Z then t.1.2 ⟨v, hz⟩
+    else t.1.1.2 ⟨v, by simp [outside, hx, hy, hz]⟩
+  left_inv σ := by
+    funext v
+    simp [part]
+  right_inv t := by
+    ext ⟨v, hv⟩
+    · simp [part, hv]
+    · simp only [outside, Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_union,
+        not_or] at hv
+      simp [part, hv.1.1, hv.1.2, hv.2]
+    · simp [part, Finset.disjoint_left.mp g.xz.symm hv, Finset.disjoint_left.mp g.yz.symm hv, hv]
+    · simp [part, Finset.disjoint_left.mp g.xy.symm hv, hv]
+
+private lemma parts (p : Phys d g.X × Phys d g.outside) (q : Phys d g.Z) (s : Phys d g.Y) :
+    ∃ σ : V → Fin d, (part g.X σ, part g.outside σ) = p ∧ part g.Z σ = q ∧ part g.Y σ = s := by
+  obtain ⟨σ, h⟩ := (g.coords d).surjective ((p, q), s)
+  exact ⟨σ, congrArg (fun t ↦ t.1.1) h, congrArg (fun t ↦ t.1.2) h, congrArg Prod.snd h⟩
+
+private noncomputable def physical (d : ℕ) :
+    EuclideanSpace ℂ (V → Fin d) ≃ₗᵢ[ℂ]
+      PiLp 2 (fun _ : (Phys d g.X × Phys d g.outside) × Phys d g.Z ↦
+        EuclideanSpace ℂ (Phys d g.Y)) :=
+  (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
+    ((g.coords d).trans (Equiv.sigmaEquivProd _ _).symm)).trans
+    (LinearIsometryEquiv.piLpCurry ℂ 2 fun _ _ ↦ ℂ)
+
+private lemma physical_symm (x : PiLp 2 (fun _ : (Phys d g.X × Phys d g.outside) ×
+    Phys d g.Z ↦ EuclideanSpace ℂ (Phys d g.Y))) (σ : V → Fin d) :
+    (g.physical d).toLinearEquiv.symm x σ =
+      x ((part g.X σ, part g.outside σ), part g.Z σ) (part g.Y σ) := by
+  change (g.physical d).symm x σ = _
+  simp [physical, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft', coords]
+  rfl
+
+variable (A : Tensor Γ d)
+
+private noncomputable def leftExtended (i : g.U A × Phys d g.outside)
+    (p : Phys d g.X × Phys d g.outside) (l : g.L A) : ℂ :=
+  if i.2 = p.2 then g.leftTensor A i.1 p.1 l else 0
+
+private lemma left_ext (σ τ : V → Fin d) :
+    (part g.outside σ, part g.Z σ) = (part g.outside τ, part g.Z τ) ↔
+      ∀ v ∉ g.X ∪ g.Y, σ v = τ v := by
+  have h₁ := Finset.disjoint_left.mp g.xz
+  have h₂ := Finset.disjoint_left.mp g.yz
+  simp only [part, Prod.mk.injEq, funext_iff, Subtype.forall, outside, Finset.mem_sdiff,
+    Finset.mem_univ, Finset.mem_union]
+  grind
+
+private lemma right_ext (σ τ : V → Fin d) :
+    (part g.X σ, part g.outside σ) = (part g.X τ, part g.outside τ) ↔
+      ∀ v ∉ g.Y ∪ g.Z, σ v = τ v := by
+  have h₁ := Finset.disjoint_left.mp g.xy
+  have h₂ := Finset.disjoint_left.mp g.xz
+  simp only [part, Prod.mk.injEq, funext_iff, Subtype.forall, outside, Finset.mem_sdiff,
+    Finset.mem_univ, Finset.mem_union]
+  grind
+
+
+private lemma left_map :
+    (ground A (g.X ∪ g.Y)).map (g.physical d).toLinearEquiv.toLinearMap =
+      (left (γ := Phys d g.Z) (g.leftExtended A)).map (contract (block (g.middleTensor A))) := by
+  classical
+  ext x
+  rw [Submodule.mem_map_equiv, mem_ground_iff A _ (g.leftBoundary A)
+    (fun σ ↦ (part g.outside σ, part g.Z σ)) g.left_ext, mem_left_contract_iff]
+  simp only [physical_symm, Fintype.sum_prod_type, leftBoundary_weight]
+  constructor
+  · rintro ⟨w, hw⟩
+    refine ⟨fun i e r q ↦ w (i.2, q) (i.1, e, r), fun p q s ↦ ?_⟩
+    obtain ⟨σ, rfl, rfl, rfl⟩ := g.parts p q s
+    simpa [leftExtended, ite_mul, mul_ite, Finset.sum_ite_irrel] using! hw σ
+  · rintro ⟨w, hw⟩
+    refine ⟨fun o i ↦ w (i.1, o.1) i.2.1 i.2.2 o.2, fun σ ↦ ?_⟩
+    simpa [leftExtended, ite_mul, mul_ite, Finset.sum_ite_irrel] using!
+      hw (part g.X σ, part g.outside σ) (part g.Z σ) (part g.Y σ)
+
+private lemma right_map :
+    (ground A (g.Y ∪ g.Z)).map (g.physical d).toLinearEquiv.toLinearMap =
+      (right (α := Phys d g.X × Phys d g.outside) (g.rightTensor A)).map
+        (contract (block (g.middleTensor A))) := by
+  ext x
+  rw [Submodule.mem_map_equiv, mem_ground_iff A _ (g.rightBoundary A)
+    (fun σ ↦ (part g.X σ, part g.outside σ)) g.right_ext, mem_right_contract_iff]
+  simp only [physical_symm, Fintype.sum_prod_type, rightBoundary_weight]
+  constructor
+  · rintro ⟨w, hw⟩
+    refine ⟨fun j p l e ↦ w p (j, l, e), fun p q s ↦ ?_⟩
+    obtain ⟨σ, rfl, rfl, rfl⟩ := g.parts p q s
+    exact hw σ
+  · rintro ⟨w, hw⟩
+    exact ⟨fun p j ↦ w j.1 p j.2.1 j.2.2,
+      fun σ ↦ hw (part g.X σ, part g.outside σ) (part g.Z σ) (part g.Y σ)⟩
+
+
+private lemma both_ext (σ τ : V → Fin d) :
+    part g.outside σ = part g.outside τ ↔ ∀ v ∉ g.X ∪ g.Y ∪ g.Z, σ v = τ v := by
+  simp only [part, funext_iff, Subtype.forall, outside, Finset.mem_sdiff, Finset.mem_univ, true_and]
+
+private lemma both_map (h : g.Separates Γ) :
+    (ground A (g.X ∪ g.Y ∪ g.Z)).map (g.physical d).toLinearEquiv.toLinearMap =
+      (both (g.leftExtended A) (g.rightTensor A)).map (contract (block (g.middleTensor A))) := by
+  classical
+  ext x
+  rw [Submodule.mem_map_equiv, mem_ground_iff A _ (g.fullBoundary A h)
+    (part g.outside) g.both_ext, mem_both_contract_iff]
+  simp only [physical_symm, Fintype.sum_prod_type, fullBoundary_weight]
+  constructor
+  · rintro ⟨w, hw⟩
+    refine ⟨fun t e ↦ w t.1.2 (t.1.1, t.2, e), fun p q s ↦ ?_⟩
+    obtain ⟨σ, rfl, rfl, rfl⟩ := g.parts p q s
+    simpa [leftExtended, ite_mul, mul_ite, Finset.sum_ite_irrel] using! hw σ
+  · rintro ⟨w, hw⟩
+    refine ⟨fun o i ↦ w ((i.1, o), i.2.1) i.2.2, fun σ ↦ ?_⟩
+    simpa [leftExtended, ite_mul, mul_ite, Finset.sum_ite_irrel] using!
+      hw (part g.X σ, part g.outside σ) (part g.Z σ) (part g.Y σ)
+
+/-- A relative approximation of the Gram form on the boundary of `g.Y`.
+Only the tensor of the middle region appears. -/
+def HasFactorization (ε : ℝ) : Prop :=
+  ∃ (S : (g.L A → g.E A → ℂ) →ₗ[ℂ] (g.L A → g.E A → ℂ))
+    (T : (g.E A → g.R A → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (g.E A × g.R A)),
+    IsFactorization (block (g.middleTensor A)) S T ε
+
+/-- For arbitrary regions, the two projections differ from the projection onto the
+intersection by at most the one-boundary error. No condition on the exterior tensors,
+the presence of direct bonds from `X` to `Z`, or injectivity is required. -/
+theorem defect {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) (hf : g.HasFactorization A ε) :
+    let U := ground A (g.X ∪ g.Y)
+    let W := ground A (g.Y ∪ g.Z)
+    ‖U.starProjection ∘L W.starProjection - (U ⊓ W).starProjection‖ ≤ ε := by
+  obtain ⟨S, T, h⟩ := hf
+  have ⟨hi, hp⟩ := h.overlap hε hε1 (g.leftExtended A) (g.rightTensor A)
+  apply pullback_defect _ _ (g.physical d) hε
+  dsimp only
+  simp only [g.left_map A, g.right_map A, ← hi]
+  exact hp
+
+/-- **Single-boundary martingale estimate.** When `Y` separates `X` and `Z`, the
+open space on the entire union is exactly the intersection, even if the tensors
+are singular. The error in the product of the two physical ground projections is
+bounded by the relative error on the boundary of `Y` alone. -/
+theorem martingale (h : g.Separates Γ) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (hf : g.HasFactorization A ε) :
+    let U := ground A (g.X ∪ g.Y)
+    let W := ground A (g.Y ∪ g.Z)
+    let B := ground A (g.X ∪ g.Y ∪ g.Z)
+    B = U ⊓ W ∧ ‖U.starProjection ∘L W.starProjection - B.starProjection‖ ≤ ε := by
+  dsimp only
+  have he : ground A (g.X ∪ g.Y ∪ g.Z) = ground A (g.X ∪ g.Y) ⊓ ground A (g.Y ∪ g.Z) := by
+    obtain ⟨S, T, hst⟩ := hf
+    apply Submodule.map_injective_of_injective
+      (f := (g.physical d).toLinearEquiv.toLinearMap) (g.physical d).injective
+    rw [g.both_map A h, Submodule.map_inf _ (g.physical d).injective, g.left_map A,
+      g.right_map A]
+    exact (hst.overlap hε hε1 (g.leftExtended A) (g.rightTensor A)).1
+  refine ⟨he, ?_⟩
+  rw [he]
+  exact g.defect A hε hε1 hf
+
+end Triplet
+
+/-- Bound the angle of any two canonical ground spaces by the factorization
+error of their intersection alone. -/
+theorem friedrichs (A : Tensor Γ d) (D F : Finset V) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (hf : (Triplet.ofPair D F).HasFactorization A ε) :
+    (ground A D).IsFriedrichsBound (ground A F) ε := by
+  apply Submodule.isFriedrichsBound_of_norm_starProjection_comp_sub_inf_starProjection_le
+  have he := (Triplet.ofPair D F).defect A hε hε1 hf
+  have hr : D ∩ F ∪ F \ D = F := by
+    rw [Finset.union_comm, Finset.inter_comm, Finset.sdiff_union_inter]
+  simpa only [Triplet.ofPair, Finset.sdiff_union_inter, hr] using he
+
+open Classical in
+/-- A finite-overlap gap certificate for the canonical regional PEPS parent, using
+only a relative factorization on each pair's common boundary. It does not require
+injectivity or identification of the common kernel of the entire Hamiltonian. -/
+theorem regional_gap {ι : Type*} [Fintype ι] (A : Tensor Γ d) (D : ι → Finset V)
+    {ε : ℝ} {m : ℕ} (hε : 0 ≤ ε) (hm : 0 < m) (hmε : (m : ℝ) * ε < 1)
+    (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j ↦ ¬ Disjoint (D i) (D j))).card ≤ m)
+    (hf : ∀ i j, j ∈ Finset.univ.erase i → ¬ Disjoint (D i) (D j) →
+      (Triplet.ofPair (D i) (D j)).HasFactorization A ε) :
+    let H := toEuclideanLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) D
+      (fun i ↦ canonicalRegionParentInteraction A (D i))).hamiltonian
+    ∀ μ : ℂ, Module.End.HasEigenvalue H μ → μ = 0 ∨ ((1 - (m : ℝ) * ε : ℝ) : ℂ) ≤ μ := by
+  classical
+  apply forall_hasEigenvalue_hamiltonian_ofPlace_of_overlap_anticommutator A D hε hm hmε hCard
+  intro P i j hij hD x
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hε1 : ε < 1 := (le_mul_of_one_le_left hε hm').trans_lt hmε
+  have h := friedrichs A (D i) (D j) hε hε1 (hf i j hij hD)
+  simpa only [ground_orthogonal_projection] using!
+    Submodule.re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
+      _ _ hε h x
+
+end TNLean.PEPS.Overlap

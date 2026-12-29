@@ -99,3 +99,103 @@ The projector expansion is that of
     Every cross term in the projector expansion is nonnegative.
     Thus $H^2\ge H$, and the preceding spectral argument applies.
 \end{proof}
+
+\subsection{The boundary of the overlap}%
+\label{sec:peps_one_boundary}
+
+\begin{lemma}[Joining two open tensors]%
+    \label{lem:peps_open_region_union}
+    \lean{TNLean.PEPS.OpenRegion.Labels, TNLean.PEPS.OpenRegion.bridge,
+        TNLean.PEPS.OpenRegion.exterior, TNLean.PEPS.OpenRegion.Split,
+        TNLean.PEPS.OpenRegion.Split.equiv, TNLean.PEPS.OpenRegion.openRegionWeight_union}
+    \leanok
+    \uses{def:peps_open_region_contraction}
+    Let $R,S$ be disjoint. Write $x,y$ for their respective exterior bond labels
+    and $b$ for the bonds between them. For physical labels $p,q$,
+    \[
+       T_{R\cup S}(x,y;p,q)=\sum_b T_R(x,b;p)T_S(b,y;q).
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    Partition the internal bonds of the union into the bonds internal to $R$,
+    those internal to $S$, and the bonds between them. The first two sums
+    give the two open tensors.
+\end{proof}
+
+\begin{definition}[A factorization on the middle boundary]%
+    \label{def:peps_one_boundary}
+    \lean{TNLean.PEPS.Overlap.Triplet, TNLean.PEPS.Overlap.Triplet.ofPair,
+        TNLean.PEPS.Overlap.Triplet.Separates, TNLean.PEPS.Overlap.Triplet.middleBoundary,
+        TNLean.PEPS.Overlap.Triplet.middleTensor, TNLean.PEPS.Overlap.block,
+        TNLean.PEPS.Overlap.onLeft, TNLean.PEPS.Overlap.IsFactorization,
+        TNLean.PEPS.Overlap.Triplet.HasFactorization}
+    \leanok
+    \uses{def:peps_open_region_contraction}
+    Let $X,Y,Z$ be pairwise disjoint regions and write $XY=X\cup Y$.
+    Split the virtual boundary of $Y$ into the bonds $L$ to $X$, the bonds $R$ to $Z$,
+    and the remaining bonds $E$. Write $M$ for the open map of $Y$ on $L\otimes E\otimes R$.
+    We ask for maps $S$ on $L\otimes E$ and $T$ on $E\otimes R$ such that for all $u,v$,
+    \[
+       \big|\langle Mu,Mv\rangle-\langle TSu,Tv\rangle\big|
+        \le \varepsilon\|Mu\|\|Mv\|.
+    \]
+    Identity factors on the remaining legs are implicit.
+\end{definition}
+
+\begin{theorem}[Ground projections from one boundary]%
+    \label{thm:peps_one_boundary}
+    \lean{TNLean.PEPS.overlap_of_corrections,
+        TNLean.PEPS.Overlap.IsFactorization.overlap, TNLean.PEPS.Overlap.ground,
+        TNLean.PEPS.Overlap.Triplet.defect, TNLean.PEPS.Overlap.Triplet.martingale}
+    \leanok
+    \uses{def:peps_one_boundary,def:peps_region_ground_space}
+    Let $P_D$ project onto the open space of $D$ tensored with the full space
+    outside $D$. Under Definition~\ref{def:peps_one_boundary} with
+    $0\le\varepsilon<1$, put $U=\operatorname{ran}P_{XY}$,
+    $V=\operatorname{ran}P_{YZ}$. Then
+    \[
+       \|P_{XY}P_{YZ}-P_{U\cap V}\|\le\varepsilon.
+    \]
+    If no bond joins $X$ and $Z$, then $P_{U\cap V}=P_{XYZ}$.
+    The open maps may have kernels. Compare the four-boundary criterion
+    of \cite[Definition~9 and Theorem~10]{Kastoryano2019Boundary}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_open_region_union}
+    By Lemma~\ref{lem:peps_open_region_union}, $U$ and $V$ are the images under
+    $M$ of the spaces imposing the left and right tensors, respectively.
+    Let $W$ be the image imposing both. It lies in $U\cap V$ and equals
+    the open space on $XYZ$ with spectators when there is no direct bond.
+
+    For $x\in U$, project each free right coefficient of a lift of $x$
+    onto the right tensor space in the form $T^*T$, by projecting after $T$.
+    The result maps to $z\in W$. Since $S$ preserves the right constraint,
+    the factorized form vanishes between any lift from $V$ and this residual.
+    Summing over the physical spectators by Cauchy--Schwarz gives
+    $\|P_V(x-z)\|\le\varepsilon\|x-z\|$.
+    Taking $x$ in $U\cap V$ gives $x=z$. For $x\perp W$ the squared inequality reads
+    $\|P_V x\|^2+\|z\|^2\le\varepsilon^2(\|x\|^2+\|z\|^2)$,
+    proving the estimate.
+\end{proof}
+
+\begin{corollary}[A regional gap from the common boundaries]%
+    \label{cor:peps_one_boundary_gap}
+    \lean{TNLean.PEPS.Overlap.ground_orthogonal_projection,
+        TNLean.PEPS.Overlap.friedrichs, TNLean.PEPS.Overlap.regional_gap}
+    \leanok
+    \uses{def:peps_one_boundary,def:peps_region_parent_hamiltonian}
+    Suppose each $D_i$ meets at most $m\ge1$ other regions.
+    For every distinct overlapping pair use
+    $X=D_i\setminus D_j$, $Y=D_i\cap D_j$, $Z=D_j\setminus D_i$.
+    If the factorization holds with $0\le\varepsilon<1/m$, each nonzero
+    eigenvalue of $\sum_i(I-P_{D_i})$ is at least $1-m\varepsilon$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary,thm:peps_finite_overlap_gap}
+    Theorem~\ref{thm:peps_one_boundary} bounds the cosine of the Friedrichs
+    angle by $\varepsilon$. The two-projection inequality for the orthogonal
+    complements gives the hypothesis of Lemma~\ref{thm:peps_finite_overlap_gap}.
+\end{proof}
