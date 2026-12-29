@@ -341,7 +341,12 @@ The projector expansion is that of
 
 \begin{corollary}[Two directions suffice for a bulk gap]%
     \label{cor:peps_strip_gap}
-    \lean{TNLean.PEPS.Overlap.isGapped_of_penalty_le, TNLean.PEPS.Overlap.StripCover.patch,
+    \lean{TNLean.PEPS.Overlap.ground_antitone, TNLean.PEPS.Overlap.open_gap_of_penalty_le,
+        TNLean.PEPS.Overlap.isGapped_of_penalty_le, TNLean.PEPS.Overlap.StripCover.patch,
+        TNLean.PEPS.Overlap.StripCover.patch_comparison,
+        TNLean.PEPS.Overlap.StripCover.open_patch_gap,
+        TNLean.PEPS.Overlap.StripCover.bulk_comparison,
+        TNLean.PEPS.Overlap.StripCover.open_bulk_gap,
         TNLean.PEPS.Overlap.StripCover.patch_gap, TNLean.PEPS.Overlap.StripCover.bulk_gap,
         TNLean.PEPS.Overlap.Square.layer, TNLean.PEPS.Overlap.Square.overlap_iff,
         TNLean.PEPS.Overlap.Square.vertical, TNLean.PEPS.Overlap.Square.horizontal,
@@ -359,6 +364,12 @@ The projector expansion is that of
     with $H_T\ge\gamma Q_T$ for each patch and $\gamma>0$, has the same
     kernel and gap at least $\gamma(1-2\eta)(1-2\varepsilon)/4$.
 
+    The same estimates hold in a subregion $D$ with nonzero open space
+    $\ker Q_D$, which may be degenerate. For the second estimate require
+    each term to annihilate the open space on its own support. The ground
+    space of either parent on $D$ equals $\ker Q_D$, with identity on
+    physical spectators.
+
     On an open square lattice take layers of width $w\ge1$ in both directions,
     adding each remainder to the last layer. Each common layer has width
     exactly $w$ and each patch fits into a $3w$ by $3w$ box.
@@ -369,6 +380,9 @@ The projector expansion is that of
     Sum the second comparisons over the first strips and then apply the
     first comparison. This bounds the Hamiltonian below by the stated
     multiple of the full-region penalty, whose kernel is the PEPS line.
+    For a subregion the same argument gives the lower bound by $Q_D$.
+    Slicing an open tensor exhibits $\ker Q_D\subseteq\ker Q_T$ for any
+    $T\subseteq D$, so all terms in $D$ annihilate $\ker Q_D$.
     For the lattice, label a coordinate $x$ on a side of length $a$ by
     $\min(\lfloor x/w\rfloor,\max(\lfloor a/w\rfloor-2,0)+1)$.
     Neighboring coordinates have labels differing by at most one.

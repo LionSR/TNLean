@@ -224,6 +224,13 @@ $$
 
 On the full graph, if the PEPS is nonzero and the interaction annihilates
 it, these are genuine spectral gaps with a unique ground state.
+For a proper region $D$ with nonzero open space, the same estimates
+apply with its full, possibly degenerate, open space as the ground
+space. For the second estimate each term must annihilate the open
+space of its own support. This follows for regional parents by nesting.
+Physical spins outside $D$ are spectators. In particular one can embed
+an open box in a larger graph to keep its dangling bonds free.
+
 On an open square lattice, take layers of width $w$, folding a remainder
 into the last layer. A short side gives one strip. Tested overlaps have
 width exactly $w$ and every patch fits inside a $3w$ by $3w$ box.
@@ -243,7 +250,7 @@ last column are under `TNLean.PEPS.Overlap`.
 | Physical projectors | [RegionOverlap](../../TNLean/PEPS/ParentHamiltonian/Gap/RegionOverlap.lean) | `Triplet.defect`, `Triplet.martingale`, `regional_gap` |
 | Relative products | [BoundaryGram](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryGram.lean) | `Boundary.relative_product_of_cuts`, `Boundary.factorization` |
 | Finite-range estimates | [BoundaryLocality](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryLocality.lean) | `Boundary.factorization_of_levels`, `Triplet.factorization_of_local_boundary` |
-| Gap and geometry | [StripGap](../../TNLean/PEPS/ParentHamiltonian/Gap/StripGap.lean) | `StripCover.comparison`, `StripCover.patch_gap`, `StripCover.bulk_gap`, `Square.gap` |
+| Gap and geometry | [StripGap](../../TNLean/PEPS/ParentHamiltonian/Gap/StripGap.lean) | `StripCover.comparison`, `StripCover.open_patch_gap`, `StripCover.open_bulk_gap`, `StripCover.patch_gap`, `StripCover.bulk_gap`, `Square.gap` |
 
 Run [the NumPy checks](check-peps-one-boundary.py) with
 

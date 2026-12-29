@@ -11,6 +11,7 @@ public import QICLean.ManyBody.Sites.Lattice.Square
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.WeightedPositiveKernel
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
 
 /-!
 # The gap from strip overlaps
@@ -299,6 +300,39 @@ theorem extend (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositive)
 
 end StripCover
 
+/-- Open ground spaces decrease when the region is enlarged, with all
+operators acting on the original graph. -/
+theorem ground_antitone : Antitone (ground A) := by
+  intro D F hDF x hx
+  rw [ground, ← groundSpace_zero, mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul,
+    place_mulVec_eq_zero_iff A _ (isRegionParentInteraction_canonical A F)] at hx
+  rw [ground, ← groundSpace_zero, mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul,
+    place_mulVec_eq_zero_iff A _ (isRegionParentInteraction_canonical A D)]
+  intro τ
+  change regionSliceMap D τ x.ofLp ∈ regionGroundSpace A D
+  rw [regionSliceMap_eq_subregionSliceMap_comp hDF τ]
+  exact regionGroundSpace_nested A hDF τ (hx (regionComplementConfigOfSubset hDF τ))
+
+/-- A lower bound by the open-region penalty identifies the whole ground
+space, including any degeneracy due to free virtual boundary bonds. -/
+theorem open_gap_of_penalty_le {D : Finset V} {H : Matrix (V → Fin d) (V → Fin d) ℂ}
+    {γ : ℝ} (hne : ground A D ≠ ⊥) (hle : ground A D ≤ groundSpace H 0)
+    (hγ : 0 < γ) (h : (γ : ℂ) • penalty A D ≤ toEuclideanLin H) :
+    groundSpace H 0 = ground A D ∧ IsGapped H 0 γ := by
+  have hp : (toEuclideanLin H).IsPositive := by
+    have hq := (penalty_positive A D).smul_of_nonneg (Complex.zero_le_real.mpr hγ.le)
+    simpa using (LinearMap.le_def.mp h).add hq
+  have hq : (ground A D)ᗮ.starProjection.toLinearMap = penalty A D :=
+    LinearMap.ext (ground_orthogonal_projection A _)
+  have hle' := hle
+  rw [groundSpace_zero] at hle'
+  rw [← hq] at h
+  have hb := (hp.smul_starProjection_orthogonal_le_iff hle').mp h
+  have hgap := (isGapped_zero_and_groundSpace_eq_iff_re_inner
+    (Matrix.isPositive_toEuclideanLin_iff.mp hp) hle hγ).mpr
+    ⟨hne, fun x hx ↦ (hb x hx).trans_eq (inner_re_symm (𝕜 := ℂ) _ _)⟩
+  exact ⟨hgap.2, hgap.1⟩
+
 /-- Comparing to the full-region penalty controls both the gap and the
 entire kernel, provided that the closed PEPS is nonzero and has zero energy. -/
 theorem isGapped_of_penalty_le {H : Matrix (V → Fin d) (V → Fin d) ℂ} {γ : ℝ}
@@ -321,31 +355,94 @@ theorem isGapped_of_penalty_le {H : Matrix (V → Fin d) (V → Fin d) ℂ} {γ 
     intro hz
     rw [hz, Submodule.mem_bot] at hx
     exact hA (congrArg WithLp.ofLp hx)
-  have hp : (toEuclideanLin H).IsPositive := by
-    have hq := (penalty_positive A Finset.univ).smul_of_nonneg (Complex.zero_le_real.mpr hγ.le)
-    simpa using (LinearMap.le_def.mp h).add hq
-  have hq : (ground A Finset.univ)ᗮ.starProjection.toLinearMap = penalty A Finset.univ :=
-    LinearMap.ext (ground_orthogonal_projection A _)
-  have hle' := hle
-  rw [groundSpace_zero] at hle'
-  rw [← hq] at h
-  have hb := (hp.smul_starProjection_orthogonal_le_iff hle').mp h
-  have hgap := (isGapped_zero_and_groundSpace_eq_iff_re_inner
-    (Matrix.isPositive_toEuclideanLin_iff.mp hp) hle hγ).mpr
-    ⟨hne, fun x hx ↦ (hb x hx).trans_eq (inner_re_symm (𝕜 := ℂ) _ _)⟩
-  refine ⟨?_, hgap.1⟩
+  obtain ⟨he, hg⟩ := open_gap_of_penalty_le A hne hle hγ h
+  refine ⟨?_, hg⟩
   ext x
   exact (hv (WithLp.toLp 2 x)).symm.trans
     ((show WithLp.toLp 2 x ∈ groundSpace H 0 ↔ WithLp.toLp 2 x ∈ ground A Finset.univ
-      by rw [hgap.2]).trans (hu _))
+      by rw [he]).trans (hu _))
 
 namespace StripCover
 
-variable {n m : ℕ} (c : StripCover Γ Finset.univ n)
+variable {D : Finset V} {n m : ℕ} (c : StripCover Γ D n)
     (b : ∀ i : Fin (n + 1), StripCover Γ (c.strip i) m)
 
 /-- The doubly overlapping patches of a two-stage cover. -/
 def patch (t : Fin (n + 1) × Fin (m + 1)) : Finset V := (b t.1).strip t.2
+
+/-- The canonical patch parent dominates the penalty of the whole open
+region. The estimate has no dependence on the rank of its boundary map. -/
+theorem patch_comparison {ε η : ℝ}
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η) :
+    (((1 - 2 * η) * (1 - 2 * ε) : ℝ) : ℂ) • penalty A D ≤
+      ∑ t, penalty A (c.patch b t) := by
+  have h := scale_le (sub_pos.mpr hη2).le (c.comparison A hε hε2 hf)
+  rw [Finset.smul_sum] at h
+  have he := h.trans (sum_le fun i ↦ (b i).comparison A hη hη2 (hb i))
+  rw [smul_smul, ← Complex.ofReal_mul] at he
+  simpa only [Fintype.sum_prod_type] using! he
+
+/-- **Open patch gap with free boundary conditions.** The exact ground
+space can be degenerate. No injectivity of the full region is assumed. -/
+theorem open_patch_gap (hne : ground A D ≠ ⊥) {ε η : ℝ}
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η) :
+    let R := c.patch b
+    let H := (Interaction.ofPlace (X := fun _ ↦ Fin d) R
+      (fun t ↦ canonicalRegionParentInteraction A (R t))).hamiltonian
+    groundSpace H 0 = ground A D ∧ IsGapped H 0 ((1 - 2 * η) * (1 - 2 * ε)) := by
+  apply open_gap_of_penalty_le A hne _ (mul_pos (sub_pos.mpr hη2) (sub_pos.mpr hε2))
+  · simpa only [Interaction.hamiltonian_ofPlace, map_sum] using!
+      c.patch_comparison A b hε hε2 hf hη hη2 hb
+  · rw [groundSpace_zero, Interaction.hamiltonian_ofPlace, map_sum]
+    change ground A D ≤ (∑ t, penalty A (c.patch b t)).ker
+    rw [WeightedPositiveKernel.ker_sum_eq_iInf (fun t ↦ penalty_positive A (c.patch b t))]
+    exact le_iInf fun t ↦ ground_antitone A
+      (((b t.1).strip_subset t.2).trans (c.strip_subset t.1))
+
+/-- Compare an arbitrary local parent to the open-region penalty by testing
+only its restrictions to the bounded patches. -/
+theorem bulk_comparison (hs : ∀ i, (S i).Nonempty) (hp : ∀ i, (P i).IsPositive)
+    {ε η γ : ℝ}
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η)
+    (hγ : 0 < γ) (hpatch : ∀ i, ∀ j : Fin (m + 1),
+      (γ : ℂ) • penalty A ((b i).strip j) ≤ localSum S P ((b i).strip j)) :
+    ((γ * (1 - 2 * η) * (1 - 2 * ε) / 4 : ℝ) : ℂ) • penalty A D ≤ localSum S P D := by
+  have h := c.extend A S P hs hp hε hε2 hf
+    (div_pos (mul_pos hγ (sub_pos.mpr hη2)) (by norm_num : (0 : ℝ) < 2)).le
+    (fun i ↦ (b i).extend A S P hs hp hη hη2 (hb i) hγ.le (hpatch i))
+  rw [show γ * (1 - 2 * η) * (1 - 2 * ε) / 4 =
+    γ * (1 - 2 * η) / 2 * (1 - 2 * ε) / 2 by ring]
+  exact h
+
+/-- **Open bulk gap for the original interaction.** Each term kills the
+open space of its support. Only terms contained in `D` are included. -/
+theorem open_bulk_gap (H : Interaction (fun _ : V ↦ Fin d) S) (hs : ∀ i, (S i).Nonempty)
+    (hp : ∀ i, (H.term i).PosSemidef) (hne : ground A D ≠ ⊥)
+    (hk : ∀ i, ground A (S i) ≤ groundSpace (H.term i) 0) {ε η γ : ℝ}
+    (hε : 0 ≤ ε) (hε2 : 2 * ε < 1) (hf : c.HasFactorizations A ε)
+    (hη : 0 ≤ η) (hη2 : 2 * η < 1) (hb : ∀ i, (b i).HasFactorizations A η)
+    (hγ : 0 < γ) (hpatch : ∀ i, ∀ j : Fin (m + 1),
+      (γ : ℂ) • penalty A ((b i).strip j) ≤
+        localSum S (fun a ↦ toEuclideanLin (H.term a)) ((b i).strip j)) :
+    let H' := ∑ i with S i ⊆ D, H.term i
+    groundSpace H' 0 = ground A D ∧ IsGapped H' 0 (γ * (1 - 2 * η) * (1 - 2 * ε) / 4) := by
+  apply open_gap_of_penalty_le A hne _
+    (div_pos (mul_pos (mul_pos hγ (sub_pos.mpr hη2)) (sub_pos.mpr hε2)) (by norm_num))
+  · rw [map_sum]
+    exact c.bulk_comparison A S _ b hs (fun i ↦ Matrix.isPositive_toEuclideanLin_iff.mpr (hp i))
+      hε hε2 hf hη hη2 hb hγ hpatch
+  · rw [groundSpace_zero, map_sum]
+    intro x hx
+    rw [LinearMap.mem_ker, LinearMap.sum_apply]
+    refine Finset.sum_eq_zero fun i hi ↦ ?_
+    have hi' := hk i (ground_antitone A (Finset.mem_filter.mp hi).2 hx)
+    rwa [groundSpace_zero, LinearMap.mem_ker] at hi'
+
+variable (c : StripCover Γ Finset.univ n)
+    (b : ∀ i : Fin (n + 1), StripCover Γ (c.strip i) m)
 
 /-- **A two-stage bulk gap bound.** Cover the system by strips and each strip
 by patches in any other direction. The full parent uses only the patch terms.
@@ -363,11 +460,8 @@ theorem patch_gap (hA : stateCoeff A ≠ 0) {ε η : ℝ}
   · rw [ker_hamiltonian_ofPlace A D _ (fun i ↦ isRegionParentInteraction_canonical A (D i))]
     exact stateCoeff_mem_regionParentGroundSpace A D
   · exact mul_pos (sub_pos.mpr hη2) (sub_pos.mpr hε2)
-  · have h := scale_le (sub_pos.mpr hη2).le (c.comparison A hε hε2 hf)
-    rw [Finset.smul_sum] at h
-    have he := h.trans (sum_le fun i ↦ (b i).comparison A hη hη2 (hb i))
-    rw [smul_smul, ← Complex.ofReal_mul] at he
-    simpa only [Interaction.hamiltonian_ofPlace, map_sum, Fintype.sum_prod_type] using! he
+  · simpa only [Interaction.hamiltonian_ofPlace, map_sum] using!
+      c.patch_comparison A b hε hε2 hf hη hη2 hb
 
 /-- **A gap for the original interaction from bounded patches.** Suppose its
 terms supported in each patch dominate the regional penalty there times `γ`.
@@ -387,11 +481,7 @@ theorem bulk_gap (H : Interaction (fun _ : V ↦ Fin d) S) (hs : ∀ i, (S i).No
     (div_pos (mul_pos (mul_pos hγ (sub_pos.mpr hη2)) (sub_pos.mpr hε2)) (by norm_num))
   let T := fun i ↦ toEuclideanLin (H.term i)
   have ht (i) : (T i).IsPositive := Matrix.isPositive_toEuclideanLin_iff.mpr (hp i)
-  have h := c.extend A S T hs ht hε hε2 hf
-    (div_pos (mul_pos hγ (sub_pos.mpr hη2)) (by norm_num : (0 : ℝ) < 2)).le
-    (fun i ↦ (b i).extend A S T hs ht hη hη2 (hb i) hγ.le (hpatch i))
-  rw [show γ * (1 - 2 * η) * (1 - 2 * ε) / 4 =
-    γ * (1 - 2 * η) / 2 * (1 - 2 * ε) / 2 by ring]
+  have h := c.bulk_comparison A S T b hs ht hε hε2 hf hη hη2 hb hγ hpatch
   simpa [LocalInteraction.hamiltonian, localSum, T] using h
 
 end StripCover
