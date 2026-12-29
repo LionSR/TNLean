@@ -8,7 +8,8 @@ one excitation,
      & = \ket{10\cdots0} + \ket{010\cdots0} + \cdots + \ket{0\cdots01}.
 \end{align*}
 A matrix product with boundary vectors gives it with bond dimension two for every
-$N$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}; closed by a trace, its bond dimension grows with $N$.
+$N$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}. With one tensor closed by a trace, the minimum
+bond dimension is asymptotic to $\sqrt N$ by Theorem~\ref{thm:periodic_w_asymptotic}.
 
 \begin{tntensors}
     \tndeclare{A,B}{mps, gray}
@@ -502,6 +503,7 @@ the same tensor is not the W state.
     and for prime lengths, with smaller constants (Lemmas~\ref{thm:w_state_no_small_divisor_bound}
     and~\ref{thm:w_state_prime_bound}), and for every length, with $N<36D^3$
     (Theorem~\ref{thm:w_state_polynomial_all_lengths_bound}, \cite{gap:rmp_w_state_ti_bound}).
+    Lemma~\ref{lem:periodic_cutoff} gives the stronger $N\le D^2$ using mixed matrix powers.
 \end{remark}
 
 %% ===================================================================

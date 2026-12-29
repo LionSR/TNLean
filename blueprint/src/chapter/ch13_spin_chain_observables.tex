@@ -1749,6 +1749,30 @@ $\mathcal A^X$ for the norm completion of their union.
     $2\operatorname{Im}\langle\psi,KH\psi\rangle$, which vanishes since $KH$ is self-adjoint.
 \end{proof}
 
+\begin{lemma}[A local test for a tangent direction]
+    \label{lem:mps_local_tangent}
+    \lean{MPSTensor.eq_zero_of_trace_mul_evalWord, MPSTensor.exists_local_tangent_witness}
+    \leanok
+    \uses{def:eval_word,def:l_blk_injective}
+    Let $A$ be $L$-block injective, $L\ge1$, with positive bond dimension.
+    Traces against the length-$L$ products distinguish all matrices. Let $\delta(w)$
+    be the derivative of $A^w$ in direction $B$. Unless $B=eA+[K,A]$ for some scalar
+    $e$ and matrix $K$, there are coefficients on words of length $2L$ such that
+    \begin{align*}
+        \sum_w x_w A^w&=0,\\
+        \sum_w x_w\delta(w)&\ne0.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:eval_word_append}
+    Otherwise $\delta$ factors through $A^w$ at $2L$. Lifting matrices to length $L$
+    induces $\Delta$ with
+    $\Delta(X)Y+X\Delta(Y)=\Delta(XY)+XY\Delta(\Id)$.
+    Thus $\Delta(\Id)$ is central and $\Delta-\Delta(\Id)\mathrm{id}$ is inner.
+    Subtract this commutator. Differentiating $iqj$ at $|q|=2L-1$ from either end
+    gives $B^iA^qA^j=A^iA^qB^j$, forcing proportionality.
+\end{proof}
+
 \begin{theorem}[Dimension of the tangent space of the matrix product states]
     \label{thm:mps_tangent_space_dimension}
     \lean{MPSTensor.wordDerivative, MPSTensor.wordDerivative_append, MPSTensor.tangentMap,
@@ -1773,22 +1797,11 @@ $\mathcal A^X$ for the norm completion of their union.
     dimension $(d-1)D^2$ \cite[Section~III]{Cirac2021Matrix}, \cite{gap:cpgsv21_tangent_space_dimension}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:eval_word_append}
-    Let $\delta(w)$ be the derivative of $A^w$ in the direction $B$, with $\operatorname{tr}\delta(w)=0$ for
-    $|w|=N$. If $\sum_uc_uA^u=0$ over words of length $L$, then
-    $\operatorname{tr}\bigl(\sum_uc_u\delta(u)A^v\bigr)=0$ for $|v|=N-L$, so $\sum_uc_u\delta(u)=0$. Hence
-    $\delta(u)=\Delta(A^u)$ with $\Delta$ linear. Likewise, by the remaining $N-2L\ge L$ sites,
-    $\Delta(X)Y+X\Delta(Y)$ depends only on $XY$, so
-    \begin{align*}
-        \Delta(X)Y+X\Delta(Y) & =\Delta(XY)+XY\Delta(1).
-    \end{align*}
-    With $X=1$, $\Delta(1)=c$ is central and $\Delta-c$ is a derivation, so $\Delta(X)=cX+KX-XK$.
-
-    Replace $B$ by $B-[K,A]$. Then $\delta(u)$ is $cA^u$ for $|u|=L$ and $2cA^u$ for $|u|=2L$. Computing $\delta(iqj)$ for
-    $|q|=2L-1$ in two ways gives $B^iA^qA^j=A^iA^qB^j$, so $B^iA^j=A^iB^j$ and $B=eA$. Then
-    $0=\mathrm d_A(B)=eN\psi_N(A)$ and $e=0$.
-
-    As $[K,A]=0$ only for scalars $K$, the dimension is $dD^2-(D^2-1)=(d-1)D^2+1$.
+    \uses{lem:mps_local_tangent,lem:eval_word_append}
+    For $\mathrm d_A(B)=0$, the test from Lemma~\ref{lem:mps_local_tangent} would give a nonzero
+    derivative matrix orthogonal under trace to every product of length $N-2L\ge L$.
+    Thus $B=eA+[K,A]$. Commutators telescope and $eN\psi_N(A)=0$ forces $e=0$.
+    Only scalar matrices commute with $A$, giving dimension $dD^2-(D^2-1)$.
 \end{proof}
 
 \begin{theorem}[Variational evolution of matrix product states]
