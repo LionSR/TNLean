@@ -1,0 +1,100 @@
+\section{Box tests for higher-dimensional gaps}%
+\label{sec:peps_box_weights}
+
+One approach to the gap of a nearest-neighbour parent on a torus compares
+the square of the Hamiltonian to squares of weighted sums on translated open
+boxes. See \cite{Knabe1988Energy,Lemm2022Quantitatively}. In the coefficient
+comparison of \cite[Section~II]{Tan2026Sharp}, can arbitrary dependence of
+the weights on the coordinates remove the dimension cost? The following
+lower bound concerns the comparison itself. It imposes no lower bound on
+the size of patches required by other methods.
+
+\begin{definition}[Incident coefficients on the box]%
+    \label{def:peps_box_coefficients}
+    \lean{TNLean.PEPS.BoxWeights.Box, TNLean.PEPS.BoxWeights.shift,
+        TNLean.PEPS.BoxWeights.Weights, TNLean.PEPS.BoxWeights.Weights.self,
+        TNLean.PEPS.BoxWeights.Weights.along, TNLean.PEPS.BoxWeights.Weights.corner,
+        TNLean.PEPS.BoxWeights.Weights.meanCoefficient,
+        TNLean.PEPS.BoxWeights.Weights.Budget}
+    \leanok
+    Let $Q=\{0,\ldots,\ell\}^D$ with $n=\ell+1$.
+    Write $w_i(x)$ for the weight of the bond entering $x$ in direction $i$,
+    setting $w_i(x)=0$ if $x_i=0$. Use cyclic shifts $T_i$ to evaluate the
+    zero-padded sums. With the counting inner product set
+    \[
+      Q_i=\|w_i\|^2,\qquad A_i=\langle w_i,T_iw_i\rangle,\qquad
+      C_{ij}=\langle w_i,w_j\rangle,\qquad
+      M_i=\frac{(\sum_x w_i(x))^2}{\ell n^{D-1}}.
+    \]
+    A difference budget $B$ means that $Q_i-A_i\le B$ and
+    $Q_i+Q_j-2C_{ij}\le 2B$ for all $i,j$.
+\end{definition}
+
+\begin{lemma}[Summing to a nearest face]%
+    \label{lem:peps_box_mass}
+    \lean{TNLean.PEPS.BoxWeights.depth, TNLean.PEPS.BoxWeights.moment,
+        TNLean.PEPS.BoxWeights.Weights.gradient,
+        TNLean.PEPS.BoxWeights.Weights.mass_le,
+        TNLean.PEPS.BoxWeights.Weights.Budget.mass_sq_le,
+        TNLean.PEPS.BoxWeights.moment_le}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    For each orientation $i$,
+    \[
+       \sum_x |w_i(x)|\le\sqrt{2DB}\big(\sqrt{M}+\sqrt{n^D}\big),
+       \qquad
+       M=\sum_{k=0}^{n-1}(2k+1)(n-2k-1)_+^D
+       \le\frac{(n+3)^{D+2}}{2(D+1)(D+2)} .
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:peps_box_coefficients}
+    At each $x$ choose a coordinate $j(x)$ minimizing
+    $r(x)=\min_j\min(x_j,n-x_j)$. Replacing $w_i(x)$ by $w_{j(x)}(x)$
+    costs at most $\sqrt{2DBn^D}$ in the sum, by Cauchy--Schwarz.
+    Telescope $w_{j(x)}$ along that coordinate to the nearer zero face.
+    The sum of squared differences on all coordinate steps is
+    $2\sum_j(Q_j-A_j)\le2DB$. The sum over steps of squared multiplicities
+    is the sum over ordered pairs of segments of their intersection lengths.
+    Among the segments meeting a given one there is at most one of each
+    length. Charging a pair to its longer member, a segment of length $r$
+    pays at most $r+2\sum_{s<r}s=r^2$. Cauchy--Schwarz gives the first
+    term of the bound. Exactly $(n-2k-1)_+^D$ sites have $r(x)>k$, hence
+    $\sum_x r(x)^2=M$. Apply
+    $(a+2)^{s+1}-a^{s+1}\ge 2(s+1)a^s$ twice and telescope.
+\end{proof}
+
+\begin{theorem}[Dimension obstruction for joint bond weights]%
+    \label{thm:peps_box_lower_bound}
+    \lean{TNLean.PEPS.BoxWeights.Weights.Budget.scaled,
+        TNLean.PEPS.BoxWeights.Weights.budget_of_incident,
+        TNLean.PEPS.BoxWeights.Weights.threshold_lower_bound,
+        TNLean.PEPS.BoxWeights.Weights.scaled_family}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Suppose $D\ge2$ and $\ell+1\ge6(D+2)$. Then
+    \[
+       (D+1)(D+2)M_i\le D(\ell+6(D+2))^2B.
+    \]
+    This also holds after summing $Q_i,A_i,C_{ij},M_i$ over any family of
+    real arrays before imposing the budget. In particular if
+    $Q_i\le K_0$, $A_i\ge K_1$, $C_{ij}\ge K_3$ for $i\ne j$ and $K_1\le K_3$,
+    the threshold of \cite[Eq.~(3)]{Tan2026Sharp} satisfies, for $M_i>0$,
+    \[
+       \frac{K_0+K_3-2K_1}{M_i}\ge
+       \frac{(D+1)(D+2)}{D(\ell+6(D+2))^2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_mass}
+    Use $(n+3)^r n\le n^r(n+6r)$ when $6r\le n$, by induction on $r$.
+    Taking $r=D+2$ in Lemma~\ref{lem:peps_box_mass} gives
+    $2(D+1)(D+2)(\sqrt M+\sqrt{n^D})^2\le(n+5r)^2 n^D$.
+    Now $n(n+5r)^2\le\ell(\ell+6r)^2$.
+    For several arrays, fix $i$ and project the family onto its vector
+    of sums $\big(\sum_x w_i^a(x)\big)_a$. Normalizing this vector when
+    nonzero preserves $M_i$ and cannot increase either squared difference
+    energy. Finally, $B=K_0-K_1$ is admissible and at most $K_0+K_3-2K_1$.
+\end{proof}
