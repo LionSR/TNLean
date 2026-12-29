@@ -129,4 +129,36 @@ theorem PeriodicCyclicSpanData.bond_le_finrank_cyclicBoundarySpace
     (le_trans ?_ (sum_mul_finrank_projRange_le_dualCyclic C.proj C.ortho R))
   exact Finset.sum_le_sum fun _ _ ↦ Nat.le_mul_of_pos_right _ (finrank_projRange_pos (C.ne_zero _))
 
+/-- Choosing coordinates on the range of an idempotent gives a rectangular
+factorization with the identity in the reverse order. -/
+theorem exists_factorization_of_finrank_projRange {D r : ℕ}
+    {P : Matrix (Fin D) (Fin D) ℂ} (hP : P * P = P) (hr : Module.finrank ℂ (projRange P) = r) :
+    ∃ (L : Matrix (Fin D) (Fin r) ℂ) (R : Matrix (Fin r) (Fin D) ℂ), L * R = P ∧ R * L = 1 := by
+  subst r
+  let V := projRange P
+  let e := (Module.finBasis ℂ V).equivFun
+  let l := V.subtype ∘ₗ e.symm.toLinearMap
+  let p := e.toLinearMap ∘ₗ (P.mulVecLin).rangeRestrict
+  let L := LinearMap.toMatrix' l
+  let R := LinearMap.toMatrix' p
+  have hRL : R * L = 1 := by
+    have hfix (x : V) : (P.mulVecLin).rangeRestrict x.val = x := by
+      apply Subtype.ext
+      obtain ⟨v, hv⟩ := x.property
+      change P.mulVecLin v = x.val at hv
+      change P.mulVecLin x.val = x.val
+      rw [← hv, ← LinearMap.comp_apply, ← Matrix.mulVecLin_mul, hP]
+    have he : p ∘ₗ l = LinearMap.id := by
+      refine LinearMap.ext fun x ↦ ?_
+      exact (congrArg e (hfix (e.symm x))).trans (e.apply_symm_apply x)
+    rw [show R = LinearMap.toMatrix' p from rfl, show L = LinearMap.toMatrix' l from rfl,
+      ← LinearMap.toMatrix'_comp, he, LinearMap.toMatrix'_id]
+  have hLR : L * R = P := by
+    have he : l ∘ₗ p = P.mulVecLin := by
+      refine LinearMap.ext fun x ↦ ?_
+      exact congrArg Subtype.val (e.symm_apply_apply (P.mulVecLin.rangeRestrict x))
+    rw [show R = LinearMap.toMatrix' p from rfl, show L = LinearMap.toMatrix' l from rfl,
+      ← LinearMap.toMatrix'_comp, he, Matrix.toMatrix'_mulVecLin]
+  exact ⟨L, R, hLR, hRL⟩
+
 end MPSTensor
