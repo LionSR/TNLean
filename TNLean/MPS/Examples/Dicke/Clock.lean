@@ -74,6 +74,13 @@ def tensor : MPSTensor 2 D :=
   fun a ↦ if a = 0 then fun i j ↦ if c.next i = j then 1 else 0
     else Matrix.single c.mark c.start 1
 
+/-- The clock is a pair of zero-one matrices, without cancellation or phases. -/
+theorem tensor_eq_zero_or_one (a : Fin 2) (i j : Fin D) :
+    c.tensor a i j = 0 ∨ c.tensor a i j = 1 := by
+  match a with
+  | 0 => by_cases h : c.next i = j <;> simp [tensor, h]
+  | 1 => by_cases h : c.mark = i ∧ c.start = j <;> simp [tensor, h]
+
 private lemma next_bound (i : Fin D) :
     (c.next i).val ≤ i.val + 1 ∧ (c.next i).val ≡ i.val + 1 [MOD c.period] := by
   unfold next
