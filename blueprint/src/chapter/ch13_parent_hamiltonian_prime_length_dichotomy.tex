@@ -1,16 +1,104 @@
-\section{A quantitative prime-length bond-dimension dichotomy}
+\section{A quadratic bond-dimension dichotomy on all rings}
 
-Fix one positive local interaction. A sufficiently small matrix product
-representation at one prime length determines a single tensor generating all
-sufficiently long ground spaces. Otherwise every prime-length representation
-obeys an explicit fifth-degree obstruction. This is the quantified asymptotic
-form of \cite[Theorem~5]{Sanz2010Quantum}; the finite-prefix boundary is
-recorded in \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
+For a fixed positive interaction with a unique zero-energy line on each
+permitted ring, one sufficiently small representation determines an eventual
+normal tensor. Otherwise the bond dimension grows at least as the square root
+of the length, also on composite rings. This strengthens the eventual assertion
+of \cite[Theorem~5]{Sanz2010Quantum}. Throughout, $M,N>0$,
+$Q(D)=\max\{1,D^2+2D-3\}$ and $H_N$ is the sum of the translates of the
+same $L$-site term $h$.
 
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
     \tndeclare{B,B_j}{mps, blue, bond[blue]}
 \end{tntensors}
+
+\begin{lemma}[Active blocks on one ring]
+    \label{lem:active_periodic_blocks}
+    \lean{MPSTensor.exists_subfamily_of_mpv_eq_sum, MPSTensor.exists_active_periodic_blocks}
+    \leanok
+    \uses{def:periodic_tensor,def:blocks_not_gauge_phase_equiv}
+    Any bond-$D$ tensor admits, at each $N>0$, a decomposition
+    $V^{(N)}(A)=\sum_j c_jV^{(N)}(B_j)$ into pairwise inequivalent periodic
+    blocks of periods $m_j\mid N$, with $c_j\ne0$ and $\sum_j D_j\le D$.
+    More generally, in a given decomposition one may combine gauge-phase
+    classes, omitting zero coefficients and any prescribed blocks whose
+    length-$N$ vector vanishes, without increasing the total bond dimension.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:periodic_positive_decomposition,def:mpv_phase_class_data,thm:mpv_decomposition}
+    Start with the periodic decomposition. In each class sum the coefficients
+    multiplied by the corresponding phases to the power $N$.
+    Distinct classes have distinct representatives. A period not dividing
+    $N$ gives zero trace.
+\end{proof}
+
+\begin{theorem}[Matching from a single local vector]
+    \label{thm:one_vector_block_matching}
+    \lean{MPSTensor.exists_equiv_of_normal_groundSpace_sum_eq,
+        MPSTensor.exists_equiv_of_periodic_groundSpace_sum_eq}
+    \leanok
+    \uses{thm:gauge_phase_representatives_exact_support,
+        lem:product_span_block_image_direct_sum,thm:normal_blocks_simultaneous_span,
+        lem:periodic_block_separation}
+    Let $(A_i)_i$ and $(B_j)_j$ be two families of tensors of combined
+    bond dimension at most $K$, each family pairwise gauge-phase inequivalent.
+    Suppose a single length-$N$ vector has two decompositions
+    \begin{align*}
+        \sum_i x_i &= \sum_j y_j,&
+        0\ne x_i &\in\mathcal G_N(A_i),&
+        0\ne y_j &\in\mathcal G_N(B_j).
+    \end{align*}
+    If the tensors are normal of positive dimensions and $N\ge Q(K)$,
+    there is a bijection $\pi$ with $x_i=y_{\pi(i)}$ and $A_i$ gauge-phase
+    equivalent to $B_{\pi(i)}$. For periodic tensors the same conclusion
+    holds at $N\ge5K^2$, without any divisibility assumption on $N$.
+\end{theorem}
+\begin{proof}\leanok
+    Select one representative per class in the union of both families.
+    Their total dimension is at most $K$. By simultaneous separation
+    their local spaces are independent. Within each family the class map
+    is injective. Assign zero to any missing class. The difference of the
+    two decompositions now sums to zero in a direct sum, giving equality
+    at each class. Nonvanishing identifies the two sets of classes.
+\end{proof}
+
+\begin{theorem}[Exact minimum on one ring]
+    \label{thm:one_ring_periodic_optimality}
+    \lean{MPSTensor.IsPeriodic.mpv_ne_zero_iff_dvd,
+        MPSTensor.exists_equiv_of_periodic_mpv_sum_eq,
+        MPSTensor.sum_dim_le_of_mpv_eq_periodic_sum,
+        MPSTensor.exists_mpv_eq_sum_of_sum_le,
+        MPSTensor.exists_mpv_eq_periodic_sum_iff,
+        MPSTensor.exists_optimal_active_periodic_blocks}
+    \leanok
+    \uses{thm:one_vector_block_matching,lem:active_periodic_blocks,
+        lem:periodic_cyclic_word_span,thm:mpv_ne_zero_blk_injective,
+        thm:pgvwc07_normalized_periodic_state_vector_decomposition}
+    A period-$m$ tensor of bond dimension at most $K$ has nonzero
+    length-$N$ trace state precisely when $m\mid N$, for $N\ge5K^2$.
+    For an active decomposition with total dimension $D=\sum_j D_j$,
+    any other active decomposition of total dimension $E$ agrees
+    class by class, including the weighted vectors, if $N\ge5(D+E)^2$.
+    Any tensor of dimension $E$ giving this same vector satisfies
+    $D\le E$ under this length bound.
+    In particular, at $N\ge5(2D-1)^2$ with $D>0$ the minimum bond
+    dimension is exactly $D$. Starting with an arbitrary bond-$K$
+    tensor, removing cancellations therefore gives a minimum representation
+    as soon as $N\ge5(2K-1)^2$. The zero vector has minimum dimension zero.
+\end{theorem}
+\begin{proof}\leanok
+    At a multiple of the period, the cyclic space contains the identity.
+    At the stated length the words span it, so some word has nonzero
+    trace. At other lengths the trace vanishes by cyclicity of the sectors.
+    Apply Theorem~\ref{thm:one_vector_block_matching} to the weighted trace
+    vectors. For an arbitrary competing tensor use
+    Lemma~\ref{lem:active_periodic_blocks} first. Matching preserves
+    dimensions, and a smaller competitor has $D+E\le2D-1$.
+    Conversely every weighted sum has a realization at dimension $D$
+    by taking an $N$th root of each weight and forming a direct sum.
+    Zero padding gives any larger dimension.
+\end{proof}
 
 \begin{lemma}[Normal blocks at lengths without small divisors]
     \label{lem:normal_blocks_no_small_divisor}
@@ -19,7 +107,7 @@ recorded in \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
     \uses{def:irreducible_tensor,def:l_blk_injective,def:blocks_not_gauge_phase_equiv}
     Let $A$ have physical dimension $d$, bond dimension $D$, and chain length
     $N\ge2$. Suppose no integer $m$ with $2\le m\le D$ divides $N$. There
-    exist $b\le D$ blocks $B_j$ of positive bond dimensions $D_j\le D$ and
+    exist $b\le D$ blocks $B_j$ of positive bond dimensions with $\sum_jD_j\le D$ and
     coefficients $c_j\ne0$ such that
     \begin{tnmath}
         \begin{equation}
@@ -28,82 +116,130 @@ recorded in \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
         \end{equation}
     \end{tnmath}
     Every $B_j$ is unital, is irreducible, has a positive definite dual fixed
-    point, and is injective at the common length $q(D)=(D^2+1)^2$.
+    point, and is injective at the common length $Q(D)$.
     Distinct retained blocks are inequivalent under a gauge and a phase.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:pgvwc07_positive_length_witness,lem:pgvwc07_block_irreducible,lem:periodic_scale_of_irreducible,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,lem:period_one_injectivity_length,lem:gauge_invariance_block_injective,thm:normality_rescaling_invariance,def:mpv_phase_class_data,thm:mpv_decomposition}
-    Lemma~\ref{thm:pgvwc07_positive_length_witness} reduces $A$ to unital canonical blocks $A^k$ with weights $\mu_k$ and
-    $\sum_k\dim A^k\le D$, irreducible by Lemma~\ref{lem:pgvwc07_block_irreducible} and, up to a gauge and a scalar, periodic of a
-    period $m_k\le D$ by Lemmas~\ref{lem:periodic_scale_of_irreducible} and~\ref{thm:periodic_period_le_bondDim}. If $m_k\ne1$, then
-    $m_k\nmid N$ and $V^{(N)}(A^k)=0$ by Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}. If $m_k=1$, $A^k$
-    is injective at $q(D)$ by Lemmas~\ref{lem:period_one_injectivity_length}, \ref{lem:gauge_invariance_block_injective}
-    and~\ref{thm:normality_rescaling_invariance}.
-
-    With $V^{(N)}(A^{(j,s)})=\xi_{j,s}^NV^{(N)}(A^{(j,0)})$ in the phase classes of Definition~\ref{def:mpv_phase_class_data} and
-    $\gamma_j=\sum_s\mu_{j,s}^N\xi_{j,s}^N$, Theorem~\ref{thm:mpv_decomposition} gives
-    \begin{align}
-        V^{(N)}(A) & =\sum_k\mu_k^NV^{(N)}(A^k)
-        =\sum_j\gamma_jV^{(N)}(A^{(j,0)}).
-    \end{align}
-    The $B_j$ are the $A^{(j,0)}$ of period one with $c_j=\gamma_j\ne0$.
+    \uses{thm:pgvwc07_positive_length_witness,lem:pgvwc07_block_irreducible,lem:periodic_scale_of_irreducible,thm:periodic_period_le_bondDim,lem:period_one_injectivity_length,lem:active_periodic_blocks}
+    Use the unital canonical decomposition and combine phase classes.
+    Only period one can divide $N$ among the possible periods $m\le D$.
+    Lemma~\ref{lem:period_one_injectivity_length} gives $Q(D)$ after normalization.
 \end{proof}
 
-\begin{lemma}[One small prime-length representation gives a fixed eventual tensor]
-    \label{lem:prime_small_representation_fixed_tensor}
-    \lean{MPSTensor.exists_normal_eventual_ground_data_of_prime_length_bound}
+\begin{lemma}[Local annihilation and sector degeneracy]
+    \label{lem:periodic_sector_degeneracy}
+    \lean{MPSTensor.map_groundSpace_le_ker_of_periodic_sum,
+        MPSTensor.groundSpaceMap_window_mem_groundSpace_of_intertwining,
+        MPSTensor.PeriodicCyclicSpanData.groundSpaceMap_proj_mem_chainGroundSpace,
+        MPSTensor.linearIndependent_periodic_sector_vectors,
+        MPSTensor.sum_period_le_finrank_ker_of_local_inclusions}
     \leanok
-    \uses{lem:normal_blocks_no_small_divisor,lem:finite_volume_local_kernel_inclusion,lem:local_mps_kernel_all_volumes}
-    Let $h\ge0$ act on $L$ sites, and assume $\dim\ker H_M=1$ for every
-    $M\ge L$. Suppose $N$ is prime, $V^{(N)}(A)\ne0$ is annihilated by
-    $H_N$, and
-    \begin{align}
-        N & \ge L+\max\{q(D),3(D-1)(q(D)+1)\},
-          & q(D)                               & =(D^2+1)^2.
-        \label{eq:prime_small_representation_threshold}
-    \end{align}
-    There exist $0<D_0\le D$, one tensor $B$ of bond dimension $D_0$, and
-    $M_0$ such that, for every $M\ge M_0$,
-    \begin{align}
-        V^{(M)}(B) & \ne0,
-                   & \ker H_M & =\C V^{(M)}(B).
-        \label{eq:prime_small_representation_fixed_tensor}
-    \end{align}
+    \uses{lem:active_periodic_blocks,def:periodic-fixed-interaction}
+    For the blocks of Lemma~\ref{lem:active_periodic_blocks}, if $h\ge0$,
+    $N\ge L+5D^2$ and $H_NV^{(N)}(A)=0$, then
+    $G_L(B_j)\subseteq\ker h$ for every $j$.
+
+    Conversely, these local inclusions for an arbitrary linear $h$ imply,
+    when $N\ge\max\{L,5D^2\}$, that the sector vectors
+    $\Gamma_N^{B_j}(Q_{j,u})$ are linearly independent elements of $\ker H_N$.
+    In particular $\dim\ker H_N\ge\sum_j m_j$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:normal_blocks_no_small_divisor,lem:finite_volume_local_kernel_inclusion,lem:local_mps_kernel_all_volumes}
-    As $N>D$ is prime, Lemma~\ref{lem:normal_blocks_no_small_divisor} applies, with some block $B_j$ since
-    $V^{(N)}(A)\ne0$. Simultaneous complementary spanning and
-    Lemma~\ref{lem:finite_volume_local_kernel_inclusion} give $G_L(B_j)\subseteq\ker h$. Its periodic vector
-    is nonzero for $M\ge q(D)+1$; take $M_0=\max\{L,q(D)+1\}$.
+    \uses{lem:periodic_block_separation,lem:cyclic_sector_dimension,lem:finite_volume_local_kernel_inclusion,lem:local_mps_kernel_all_volumes}
+    Since $m_j\mid N$, complementary words realize every opposite-degree
+    boundary in one block alone. Apply Lemma~\ref{lem:finite_volume_local_kernel_inclusion}.
+
+    For a window starting at $i$, the relation $GX^w=X^wG'$ for $|w|=i$
+    places the section of $\Gamma_N^X(G)$ in $G_L(X)$ by trace cyclicity.
+    This holds for each sector projection by the cyclic shift relation.
+    Testing a linear dependence against the tuple supported at $j$ with
+    value $Q_{j,u}$ isolates its coefficient times $\tr Q_{j,u}>0$.
 \end{proof}
 
-\begin{theorem}[Fixed eventual tensor or a prime-length fifth-degree obstruction]
+\begin{lemma}[A single ring with a unique ground line]
+    \label{lem:single_ring_period_one}
+    \lean{MPSTensor.exists_period_one_local_kernel_of_length_bound}
+    \leanok
+    \uses{def:periodic-fixed-interaction}
+    Let $h\ge0$, $N\ge L+5D^2$, $\dim\ker H_N=1$, and
+    $0\ne V^{(N)}(A)\in\ker H_N$. There is a period-one tensor $B$ of
+    dimension $0<D_0\le D$ with $G_L(B)\subseteq\ker h$ and
+    $V^{(N)}(A)=cV^{(N)}(B)$ for some $c\ne0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:active_periodic_blocks,lem:periodic_sector_degeneracy}
+    The decomposition is nonempty and $\sum_j m_j\le1$, hence exactly
+    one block of period one remains.
+\end{proof}
+
+\begin{lemma}[Propagation of a normal tensor]
+    \label{lem:normal_ground_family}
+    \lean{MPSTensor.normal_ground_family_of_local_kernel, MPSTensor.normal_ground_family_of_length_bound}
+    \leanok
+    \uses{def:normal,def:periodic-fixed-interaction}
+    Assume $\dim\ker H_M=1$ for every $M\ge L$.
+    For a normal tensor $B$ of dimension $D_0>0$ with $G_L(B)\subseteq\ker h$,
+    every $M\ge\max\{L,Q(D_0)\}$ satisfies
+    \begin{align}
+        V^{(M)}(B)&\ne0, & \ker H_M &=\C V^{(M)}(B).
+        \label{eq:prime_small_representation_fixed_tensor}
+    \end{align}
+    For $h\ge0$ it suffices that $H_NV^{(N)}(B)=0$ on one ring of length
+    $N\ge L+D_0^2+2D_0-3$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_mps_kernel_all_volumes,lem:finite_volume_local_kernel_inclusion,thm:mpv_ne_zero_blk_injective,cor:shitov_quadratic_block_injectivity}
+    Shitov's bound gives full complementary span in the second case.
+    Local annihilation extends to every ring. Once the words span, some
+    word has nonzero trace.
+\end{proof}
+
+\begin{lemma}[Sharper bound at lengths without small divisors]
+    \label{lem:prime_small_representation_fixed_tensor}
+    \lean{MPSTensor.exists_normal_local_kernel_of_no_small_divisor,
+        MPSTensor.exists_normal_eventual_ground_data_of_prime_length_bound}
+    \leanok
+    \uses{lem:normal_blocks_no_small_divisor,def:periodic-fixed-interaction}
+    Let $h\ge0$ and $0\ne V^{(N)}(A)\in\ker H_N$. Suppose $N\ge2$,
+    no integer in $[2,D]$ divides $N$, and
+    \begin{align}
+        N &\ge L+Q(D).
+        \label{eq:prime_small_representation_threshold}
+    \end{align}
+    Some normal $B$ of dimension $0<D_0\le D$ satisfies $G_L(B)\subseteq\ker h$.
+    For prime $N$ the divisor condition is automatic. With unique zero-energy
+    lines for all $M\ge L$, (\ref{eq:prime_small_representation_fixed_tensor})
+    then holds for every $M\ge\max\{L,Q(D_0)\}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:normal_blocks_no_small_divisor,thm:normal_blocks_simultaneous_span,lem:finite_volume_local_kernel_inclusion,lem:normal_ground_family}
+    The total dimension bound gives simultaneous span on the complement.
+    Each retained block satisfies the local constraint, and at least one remains.
+    For prime $N$, the length bound ensures $D<N$.
+\end{proof}
+
+\begin{theorem}[Fixed eventual tensor or a quadratic obstruction on every ring]
     \label{thm:eventual_mps_prime_length_dichotomy}
-    \lean{MPSTensor.eventually_fixed_mps_or_prime_length_bound}
+    \lean{MPSTensor.eventually_fixed_mps_or_quadratic_length_bound}
     \leanok
     \discussion{10280}
-    \uses{lem:prime_small_representation_fixed_tensor}
-    Let $h\ge0$ be one fixed $L$-site interaction, and assume
-    $\dim\ker H_M=1$ for every $M\ge L$. Then either one fixed tensor $B$
-    generates the nonzero ground-state line at every sufficiently large
-    volume, or every prime $N$ and every bond-$D$ tensor $A$ with
-    $0\ne V^{(N)}(A)\in\ker H_N$ satisfy
+    \uses{def:periodic-fixed-interaction,def:normal}
+    Let $h\ge0$ and assume $\dim\ker H_M=1$ at every $M\ge L$.
+    Either some normal tensor $B$ of dimension $D_0$ satisfies
+    $G_L(B)\subseteq\ker h$ and generates the nonzero ground line for
+    every $M\ge\max\{L,Q(D_0)\}$, or every bond-$D$ representation
+    $0\ne V^{(N)}(A)\in\ker H_N$ satisfies
     \begin{align}
-        N<L+\max\{(D^2+1)^2,3(D-1)((D^2+1)^2+1)\}.
+        N&<L+5D^2, & N\text{ prime}&\ \Longrightarrow\ N<L+Q(D).
         \label{eq:eventual_mps_prime_length_dichotomy}
     \end{align}
-    \textbf{Scope restriction (eventual uniform branch):}
-    the theorem supplies the same tensor at all sufficiently large volumes;
-    the finite-prefix representation argument for a literal all-volume
-    formulation is separate; see
+    Short rings in the first alternative require separate consideration
     \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:prime_small_representation_fixed_tensor}
-    If the eventual fixed-tensor alternative fails, the contrapositive of
-    Lemma~\ref{lem:prime_small_representation_fixed_tensor} gives the displayed
-    strict inequality for every prime-length nonzero ground-state representation.
+    \uses{lem:single_ring_period_one,lem:normal_ground_family,lem:prime_small_representation_fixed_tensor,lem:period_one_injectivity_length}
+    A violation of either bound supplies a normal tensor satisfying the
+    local constraint. Apply Lemma~\ref{lem:normal_ground_family}.
 \end{proof}
 
 \input{chapter/ch13_parent_hamiltonian_finite_prefix}

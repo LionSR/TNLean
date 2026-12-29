@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.Algebra.FiniteSpectrum
 import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
 import Mathlib.Analysis.CStarAlgebra.Classes
 
@@ -35,16 +36,6 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Two finite families with the same multiset of values differ by a bijection of the indices. -/
-private lemma exists_equiv_of_map_univ_eq {ι κ γ : Type*} [Fintype ι] [Fintype κ] {f : ι → γ}
-    {g : κ → γ} (h : Finset.univ.val.map f = Finset.univ.val.map g) :
-    ∃ e : ι ≃ κ, ∀ i, g (e i) = f i := by
-  classical
-  have hfiber (c : γ) : Nonempty ({i // f i = c} ≃ {j // g j = c}) := by
-    rw [← Fintype.card_eq, Fintype.card_subtype, Fintype.card_subtype]
-    simpa [Multiset.count_map, Finset.card_def, eq_comm] using congr_arg (Multiset.count c) h
-  exact ⟨Equiv.ofFiberEquiv fun c => (hfiber c).some, Equiv.ofFiberEquiv_map _⟩
-
 variable {α : Type*} {P Q : SectorDecomposition α}
 
 /-- **Copies and weights of a matched sector** (arXiv:1606.00608, Appendix MPV, lines 1155--1163
@@ -61,7 +52,7 @@ theorem matched_sector_weight_equiv (j : Fin P.basisCount) (k : Fin Q.basisCount
     (fun q => ζ * Q.weight k q) (P.weight_ne_zero j) hQ (M := N₀ + 1) fun N hN => by
       simpa [SectorDecomposition.coeff, SectorWeightData.coeff, mul_pow, Finset.mul_sum] using
         hCoeff N hN
-  obtain ⟨τ, hτ⟩ := exists_equiv_of_map_univ_eq
+  obtain ⟨τ, hτ⟩ := Fintype.exists_equiv_of_map_univ_eq
     (Matrix.sum_pow_eq_implies_card_eq_and_multiset_eq_of_le_max_card _ _ _ _
       (P.weight_ne_zero j) hQ fun N _ _ => hPow N).2.symm
   exact ⟨τ, fun q => by rw [hτ, inv_mul_cancel_left₀ hζ]⟩

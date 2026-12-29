@@ -97,7 +97,7 @@ private lemma product_sum {dim p : Fin b → ℕ} [∀ j, NeZero (p j)]
 the ring, either there are at most \(D\) product terms or some physical cut has
 rank at least \(4^q\). The tensor need not be in canonical form. -/
 theorem hasTensorRankLE_or_exists_cutRank_ge (T : MPSTensor d D)
-    (hN : 0 < N) (hn : 2 * q * (6 * D ^ 2 + D) + 6 * D ^ 2 ≤ N) :
+    (hN : 0 < N) (hn : 2 * q * (5 * D ^ 2 + D) + 5 * D ^ 2 ≤ N) :
     HasTensorRankLE (mpv T (N := N)) D ∨
       ∃ S : Finset (Fin N), 4 ^ q ≤ cutRank S (mpv T (N := N)) := by
   classical
@@ -161,7 +161,7 @@ rank at least \(D\), this bound on the number of product terms is attained. -/
 theorem IsBondMinimalAt.hasTensorRankLE_of_all_cuts {T : MPSTensor d D}
     (hT : IsBondMinimalAt T N) (hN : 0 < N) (hDK : D ≤ K)
     (hcuts : ∀ S : Finset (Fin N), cutRank S (mpv T (N := N)) ≤ K)
-    (hn : 6 * D ^ 2 + 6 * D * K ≤ N) : HasTensorRankLE (mpv T (N := N)) D := by
+    (hn : 5 * D ^ 2 + 6 * D * K ≤ N) : HasTensorRankLE (mpv T (N := N)) D := by
   classical
   obtain ⟨b, dim, p, B, c, hp, hdvd, hc, hne, hD, he⟩ := hT.exists_active_periodic_blocks hN
   let : ∀ j, NeZero (p j) := fun j ↦ ⟨(hp j).period_pos.ne'⟩
@@ -173,14 +173,14 @@ theorem IsBondMinimalAt.hasTensorRankLE_of_all_cuts {T : MPSTensor d D}
   have hpos : 0 < r := finrank_projRange_pos ((C j).ne_zero u)
   by_contra hne1
   have hr : 2 ≤ r := by change r ≠ 1 at hne1; omega
-  have hbound (k : ℕ) (hl : 6 * D ^ 2 ≤ k) (hr : k + 6 * D ^ 2 ≤ N) :
+  have hbound (k : ℕ) (hl : 5 * D ^ 2 ≤ k) (hr : k + 5 * D ^ 2 ≤ N) :
       ∑ i, finrank ℂ (cyclicBoundarySpace (C i).Q k) ≤ K := by
     rw [← cutRank_eq_sum_finrank_cyclicBoundarySpace hp C hne hD.le hdvd hc (by omega)
       hl (by omega)]
     exact hcuts _
   -- The excess dimension of this sector makes even the shortest saturated cut strict.
   have hlt : D < K := by
-    have hmid := hbound (6 * D ^ 2) le_rfl (by nlinarith)
+    have hmid := hbound (5 * D ^ 2) le_rfl (by nlinarith)
     refine lt_of_lt_of_le ?_ hmid
     exact lt_of_eq_of_lt hD.symm (Finset.sum_lt_sum
       (fun i _ ↦ (C i).bond_le_finrank_cyclicBoundarySpace _)
@@ -189,13 +189,13 @@ theorem IsBondMinimalAt.hasTensorRankLE_of_all_cuts {T : MPSTensor d D}
   have hm : p j ≤ D := (hex j).1.trans
     ((Finset.single_le_sum (f := dim) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hD.le)
   have hrK : r ^ 2 ≤ K := by
-    let k := p j * (6 * D ^ 2 / p j + 1)
-    have hk : 6 * D ^ 2 < k := Nat.lt_mul_div_succ _ (hp j).period_pos
-    have hk' : k ≤ 6 * D ^ 2 + D := by
+    let k := p j * (5 * D ^ 2 / p j + 1)
+    have hk : 5 * D ^ 2 < k := Nat.lt_mul_div_succ _ (hp j).period_pos
+    have hk' : k ≤ 5 * D ^ 2 + D := by
       dsimp only [k]
       rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm (p j)]
       exact Nat.add_le_add (Nat.div_mul_le_self _ _) hm
-    have hl : k + 6 * D ^ 2 ≤ N := by nlinarith [Nat.mul_le_mul_left D hlt]
+    have hl : k + 5 * D ^ 2 ≤ N := by nlinarith [Nat.mul_le_mul_left D hlt]
     refine le_trans ?_ (hbound k hk.le hl)
     refine le_trans ?_ (Finset.single_le_sum (f := fun i ↦
       finrank ℂ (cyclicBoundarySpace (C i).Q k)) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j))
@@ -208,7 +208,7 @@ theorem IsBondMinimalAt.hasTensorRankLE_of_all_cuts {T : MPSTensor d D}
   -- Isolate the sector only once, then pay the short single-sector cost per pair.
   obtain ⟨q, hq, hlen⟩ := exists_short_pairs hr hrK
   let l := r ^ 2 + 2 * r - 3
-  have hfit : 2 * q * (l * p j) + 6 * D ^ 2 ≤ N := by
+  have hfit : 2 * q * (l * p j) + 5 * D ^ 2 ≤ N := by
     have hbudget := Nat.mul_le_mul hlen hm
     rw [← Nat.mul_assoc]
     exact (Nat.add_le_add_right hbudget _).trans (by nlinarith)
@@ -221,7 +221,7 @@ rank and the ordinary tensor rank coincide. -/
 theorem IsBondMinimalAt.ranks_eq_of_all_cuts {T : MPSTensor d D}
     (hT : IsBondMinimalAt T N) (hN : 0 < N) (hDK : D ≤ K)
     (hcuts : ∀ S : Finset (Fin N), cutRank S (mpv T (N := N)) ≤ K)
-    (hn : 6 * D ^ 2 + 6 * D * K ≤ N) :
+    (hn : 5 * D ^ 2 + 6 * D * K ≤ N) :
     cutRank (interval N 0 (N / 2)) (mpv T (N := N)) = D ∧
       ∀ r, HasTensorRankLE (mpv T (N := N)) r ↔ D ≤ r := by
   have h := hT.hasTensorRankLE_of_all_cuts hN hDK hcuts hn
@@ -264,7 +264,7 @@ theorem length_lt_twelve_mul_sq_of_not_tensorRankLE (T : MPSTensor d D)
     rcases hA.le_cutRank_or_length_lt hN with h | h
     · exact h.trans (hcuts _)
     · exact False.elim (h.not_ge ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hE 2)).trans hl))
-  have hfit : 6 * E ^ 2 + 6 * E * K ≤ N := by nlinarith [Nat.pow_le_pow_left hEK 2]
+  have hfit : 5 * E ^ 2 + 6 * E * K ≤ N := by nlinarith [Nat.pow_le_pow_left hEK 2]
   obtain ⟨I, inst, c, v, hcard, hh⟩ := hA.hasTensorRankLE_of_all_cuts hN hEK hcuts hfit
   exact hrank ⟨I, inst, c, v, hcard.trans hEK, hh⟩
 

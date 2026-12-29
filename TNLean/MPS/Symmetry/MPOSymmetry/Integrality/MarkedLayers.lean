@@ -48,7 +48,7 @@ theorem fullTable_apply (x y : Fin n → Fin d × Fin d) :
   rw [fullTable, mpv_eq_mpo, mpv_eq_mpo]
 
 private theorem factors [NeZero D] [NeZero E]
-    (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B) (hn : 2 ≤ n)
+    (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B) (hn : 1 ≤ n)
     (h : fullTable A B n = fullTable A' B' n) :
     ∃ c : ℂ, c ≠ 0 ∧
       (∀ x : Fin n → Fin d × Fin d, mpv A' x = c * mpv A x) ∧
@@ -106,7 +106,7 @@ theorem gauges_of_full_tables [NeZero D] [NeZero E]
     (hA' : Kraus.IsInjective A') (hB' : Kraus.IsInjective B')
     (hp : fullTable A B 2 = fullTable A' B' 2) (ht : fullTable A B 3 = fullTable A' B' 3) :
     ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (c • A) A' ∧ IsGaugeRelated (c⁻¹ • B) B' := by
-  obtain ⟨x, hx, hx₁, hx₂⟩ := factors hA hB le_rfl hp
+  obtain ⟨x, hx, hx₁, hx₂⟩ := factors hA hB (by decide : 1 ≤ 2) hp
   obtain ⟨y, hy, hy₁, hy₂⟩ := factors hA hB (by decide) ht
   refine ⟨y / x, div_ne_zero hy hx, layer_gauge hA hA' hx hy hx₁ hy₁, ?_⟩
   simpa [div_eq_mul_inv, mul_comm] using

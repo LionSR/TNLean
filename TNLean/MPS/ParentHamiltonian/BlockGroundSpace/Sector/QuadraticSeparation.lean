@@ -18,7 +18,7 @@ kills a competing block and acts nontrivially on the designated one. Its length
 depends on the competitor alone. Insert a short connecting word before each such
 combination to keep the desired boundary matrix nonzero. This gives a bound by
 the sum of the individual span lengths plus at most the designated dimension
-per competitor. In particular the single-block threshold \(6D^2\) works also
+per competitor. In particular the single-block threshold \(5D^2\) works also
 for a direct sum of total dimension \(D\), with arbitrary periods.
 -/
 
@@ -241,10 +241,10 @@ theorem periodic_multiblock_simultaneous_span_of_lengths
   rw [hj, zero_mul, Matrix.trace_zero]
 
 private lemma budget {a b c d e : ℕ} (h : a + b ≤ d) (hc : c ≤ b * a) (he : e ≤ b ^ 2) :
-    6 * a ^ 2 + (6 * e + c) ≤ 6 * d ^ 2 := by
+    5 * a ^ 2 + (5 * e + c) ≤ 5 * d ^ 2 := by
   nlinarith [Nat.pow_le_pow_left h 2]
 
-/-- **Quadratic simultaneous separation.** The same length \(6D^2\) as for one block
+/-- **Quadratic simultaneous separation.** The same length \(5D^2\) as for one block
 works for any number of inequivalent periodic blocks with total dimension at most \(D\).
 No divisibility or common-period condition on the length is needed. -/
 theorem periodic_multiblock_simultaneous_span_quadratic

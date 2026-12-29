@@ -20,18 +20,17 @@
 
 \begin{lemma}[Injectivity length of a period-one tensor]
     \label{lem:period_one_injectivity_length}
-    \lean{MPSTensor.IsPeriodic.isNBlkInjective_of_period_one}
+    \lean{MPSTensor.IsPeriodic.isNormal_of_period_one,
+        MPSTensor.IsPeriodic.isNBlkInjective_of_period_one}
     \leanok
     \uses{def:periodic_tensor,def:l_blk_injective}
-    A tensor of period one whose bond dimension is at most $D$ is injective
-    after $(D^2+1)^2$ blocked sites.
+    A period-one tensor of bond dimension at most $D$ is normal and injective
+    at length $Q(D)=\max\{1,D^2+2D-3\}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:wielandt_general}
-    Let $n\le D$ be the bond dimension and $r$ the dimension of the span of the matrices. This
-    trace-preserving, irreducible, primitive tensor is injective at every length from
-    $(n^2-r+1)n^2\le(D^2+1)D^2\le(D^2+1)^2$ on by Theorem~\ref{thm:wielandt_general}.
+    \uses{cor:shitov_quadratic_block_injectivity,thm:normality_equivalent_forms}
+    Its transfer map is primitive. Apply the normality criterion and Shitov's bound.
 \end{proof}
 
 \begin{lemma}[Primitive sectors after blocking]
@@ -74,7 +73,7 @@
         \qquad
         V^{(M)}(A^{[p]})=\sum_j c_jV^{(M)}(B_j).
     \]
-    Every $B_j$ is injective after $(D^2+1)^2$ blocked sites. The equality
+    Every $B_j$ is injective after $Q(D)$ blocked sites. The equality
     is asserted at the specified length $M$.
 \end{lemma}
 \begin{proof}\leanok

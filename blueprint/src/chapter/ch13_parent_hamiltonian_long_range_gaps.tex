@@ -1048,9 +1048,9 @@ tensors.
         MPTensor.CanonicalFormData.%
         exists_parentRingInteraction_gap_of_wordTupleSpanTop,
         MPTensor.IsCanonicalForm.%
-        exists_parentChainInteraction_gap_of_three_bondDim_pow_five_le,
+        exists_parentChainInteraction_gap_of_blockInjectivityBound_lt,
         MPTensor.IsCanonicalForm.%
-        exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le}
+        exists_parentRingInteraction_gap_of_blockInjectivityBound_lt}
     \leanok
     \uses{def:cpsv_canonical_form,def:open_parent_hamiltonian_es,def:parent_hamiltonian,def:blockwise_product_word_span}
     Let $A$ be a canonical tensor, and
@@ -1062,14 +1062,14 @@ tensors.
     $\delta>0$ such that every nonzero eigenvalue of
     $H^{\mathrm{open}}_{N,R}(A)$ with $N\geq R$, and every nonzero eigenvalue of
     $H_{N,R}^{\mathrm{ES}}(A)$ with $N\geq1$, is at least $\delta$.
-    If the bond dimension $D$ is positive, the two gaps exist at every
-    $R\geq3D^5$.
+    For bond dimension $D$ the two gaps exist at every
+    $R>Q(D)=\max\{1,D^2+2D-3\}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ph_canonical_representative_local_spaces,thm:ph_tp_block_open_ground_space,thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:normal_block_sum_parent_gap,thm:canonical_bounded_range_ground_space}
     By Lemma~\ref{thm:ph_canonical_representative_local_spaces} $A$ and $\bigoplus_jB^j$ have the same local ground spaces, hence the same
     parent interactions, so the assertions are those for $\bigoplus_jB^j$. Lemma~\ref{thm:canonical_bounded_range_ground_space} gives $S>0$
-    with $S+1\leq3D^5$.
+    with $S=Q(D)$.
 \end{proof}
 
 \begin{definition}[Open sums of a local interaction]
@@ -1413,7 +1413,8 @@ tensors.
 
 \begin{lemma}[Uniform gap for a fixed positive parent interaction]
     \label{thm:positive-parent-interaction-uniform-gap}
-    \lean{MPSTensor.IsParentInteraction.exists_uniform_gap_of_canonical_gap}
+    \lean{MPSTensor.IsParentInteraction.exists_uniform_gap_of_canonical_gap,
+        MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_blockInjectivityBound_lt}
     \leanok
     Let $A$ be a matrix product tensor and let $R$ be an interaction range.
     Suppose that there is $\gamma>0$ such that, for every chain length
@@ -1425,9 +1426,10 @@ tensors.
     chain length $N\geq1$, every nonzero eigenvalue of $H_N(h)$ is at least
     $\delta$.
     For $N<R$ both periodic Hamiltonians are zero.
+    For a canonical tensor of bond dimension $D$, $R>Q(D)$ suffices.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:positive-parent-interaction-periodic-comparison}
+    \uses{thm:positive-parent-interaction-periodic-comparison,thm:canonical_open_gap_all_lengths}
     As in the projector reduction of \cite[Section~IV.C]{Cirac2021Matrix},
     Lemma~\ref{thm:positive-parent-interaction-periodic-comparison} gives equal kernels and the gap
     $\delta=\kappa\gamma$, with $\kappa$ independent of $N$.
@@ -1816,6 +1818,10 @@ and the finite-range comparison.
     Lemmas~\ref{thm:short_range_parent_gap_counterexample}
     and~\ref{lem:short_range_heisenberg_open_gapless} exclude them for $R=2$.
 \end{proof}
+
+\input{chapter/ch13_parent_hamiltonian_swap_gap}
+
+\subsection{Boundary compression and spectral comparison}
 
 \begin{lemma}[Compression through an injective boundary map]
     \label{thm:injective_boundary_compression_norm}

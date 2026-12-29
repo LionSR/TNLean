@@ -27,10 +27,10 @@ trace contraction is `2` on the vacuum and `0` on every configuration with an ex
 in particular on every single-excitation configuration. No periodic tensor of bond
 dimension `1` gives `W_N` for any `N ≥ 2`. A periodic tensor of bond dimension `D` that
 gives `W_1, …, W_D` gives `W_N` for no `N > D`; consequently no single periodic tensor
-gives `W_N` for all `N ≥ 1`, and among `W_1, …, W_{D+1}` one fails. The single-length
-asymptotic bound `D^3 log D = Ω(N)` is proved unconditionally at the sharper cubic rate
-`N < 36 * D ^ 3` (`D = Ω(N^{1/3})`) in `TNLean/MPS/Examples/PVBS/WStatePolynomialBound.lean`,
-resolving `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+gives `W_N` for all `N ≥ 1`, and among `W_1, …, W_{D+1}` one fails.
+The single-length lower bound is sharpened to `N ≤ D²` in
+`WStateQuadraticBound`, with a matching order of growth in `WStateConstruction`.
+See `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Main definitions
 

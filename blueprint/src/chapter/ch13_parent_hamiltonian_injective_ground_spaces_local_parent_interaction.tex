@@ -2629,3 +2629,45 @@ Given a state $\psi$ on $L+1$ sites, we define two restriction maps.
                 "$XA^i$" : brace, below \on (4,1)..(5,1) }. \]
     \end{tnmath}
 \end{proof}
+
+\begin{definition}[Parent of a single vector]
+    \label{def:schmidt_parent}
+    \lean{ManyBody.parentPenalty, ManyBody.Interaction.schmidtParent}
+    \leanok
+    \uses{def:parent_interaction}
+    For any finite system, write $C_D(\psi)$ for the coefficient matrix of
+    a vector $\psi$ across $D$ and its complement. Its column space
+    $S_D(\psi)$ is the support of the reduced state. The penalty of a
+    subspace $W$ is the orthogonal projector onto $W^\perp$.
+    On regions $(D_i)_i$, the Schmidt parent of $\psi$ places the
+    penalty of $S_{D_i}(\psi)$ on $D_i$.
+\end{definition}
+
+\begin{theorem}[Minimal common kernel on prescribed regions]
+    \label{thm:schmidt_parent_kernel}
+    \lean{ManyBody.isStarProjection_parentPenalty, ManyBody.ker_parentPenalty,
+        ManyBody.place_mulVec_eq_zero_iff_forall_col, ManyBody.place_mulVec_eq_zero_iff_span_col_le_ker,
+        ManyBody.mulVec_eq_zero_of_span_cutMatrix_col_le,
+        ManyBody.Interaction.isStarProjection_schmidtParent_term,
+        ManyBody.Interaction.mem_zeroSpace_schmidtParent_iff,
+        ManyBody.Interaction.mem_zeroSpace_schmidtParent,
+        ManyBody.Interaction.zeroSpace_schmidtParent_le}
+    \leanok
+    \uses{def:schmidt_parent}
+    The penalty is a projector with kernel $W$. A matrix $K$ acting on $D$
+    annihilates $\psi$ precisely when it annihilates each column of
+    $C_D(\psi)$, equivalently $S_D(\psi)\subseteq\ker K$.
+    The Schmidt parent consists of orthogonal projectors with common kernel
+    \begin{align*}
+        \{\phi:S_{D_i}(\phi)\subseteq S_{D_i}(\psi)\ \text{for every } i\}.
+    \end{align*}
+    It contains $\psi$ and is contained in the common kernel of any other
+    family on these regions annihilating $\psi$ term by term.
+\end{theorem}
+\begin{proof}\leanok
+    Orthogonal projection onto $W^\perp$ has kernel $(W^\perp)^\perp=W$.
+    Under the cut identification the matrix of the resulting vector is
+    $KC_D(\psi)$. Its vanishing is equivalent to the column condition.
+    Apply this to each penalty. Placing a projector tensors it with an
+    identity and preserves the projector identities.
+\end{proof}

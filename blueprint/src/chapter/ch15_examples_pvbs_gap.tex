@@ -3,10 +3,13 @@
 
 For one species with parameter $q=\mu e^{\mathrm{i}\theta}$, the periodic
 model of \cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}
-has the one-particle dispersion $1-2\mu\cos(k+\theta)/(1+\mu^2)$. Its minimum over $k$ bounds the
-gap of every finite
-ring from below; it is attained on finite rings at phase
-resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
+has the one-particle dispersion $1-2\mu\cos(k+\theta)/(1+\mu^2)$. Its minimum over $k$ bounds the gap of every finite ring from below.
+For $\mu\ne1$ equality holds at phase resonance. For $\mu=1$ a
+zero-energy mode joins the ground space at resonance. The full
+periodic spectrum in Section~\ref{sec:pvbs_ring_full} identifies
+the first positive energy in both cases and yields the arithmetic
+scaling results of Section~\ref{sec:pvbs_ring_arithmetic}.
+See also~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{tntensors}
     \tndeclare{A,M}{mps, gray}
@@ -253,6 +256,8 @@ resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
     Lemma~\ref{lem:pvbs_complex_one_particle_fourier}, and $1-\cos(2\pi/N)\to0$.
 \end{proof}
 
+\input{chapter/ch15_examples_fermion}
+
 \subsection{Open-Chain One-Particle Exact Spectrum}
 \label{sec:pvbs_open_one_particle_spectrum}
 
@@ -296,6 +301,45 @@ $\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
     \end{align}
 \end{definition}
 
+\begin{definition}[Oriented bond]
+    \label{def:pvbs_spin_bond}
+    \lean{MPSTensor.pvbsBondRow, MPSTensor.pvbsSpinBond}
+    \leanok
+    \uses{def:fermion_quadratic}
+    For sites $a,b$ and $r=|q|$ put
+    \begin{align*}
+       w_{ab}&=(e_b^{\mathsf T}-q e_a^{\mathsf T})/\sqrt{1+r^2},\\
+       h_{ab}&=(r^2 s_a^\dagger s_a+s_b^\dagger s_b
+         -q s_b^\dagger s_a-\bar q s_a^\dagger s_b)/(1+r^2).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Quadratic representation on all particle sectors]
+    \label{thm:pvbs_open_quadratic}
+    \lean{MPSTensor.pvbsSpinBond_mulVec, MPSTensor.pvbsBondRow_square,
+        MPSTensor.pvbsBondRow_square_of_covBy,
+        MPSTensor.pvbsOpenOneParticleFactor_row,
+        MPSTensor.hamiltonian_parentChainInteraction_pvbs_eq_quadratic}
+    \leanok
+    \uses{def:pvbs_spin_bond,def:pvbs_open_one_particle_operators,
+        def:pvbs_tensor,def:open_parent_hamiltonian_es}
+    For distinct sites the spin bond has the action of
+    (\ref{eq:pvbs_complex_ring_term}) with the corresponding endpoints.
+    The square $D(w_{ab})^\dagger D(w_{ab})$ has the same expression as
+    $h_{ab}$ with $c$ replacing $s$ in the two hopping terms.
+    On consecutive sites this equals $h_{ab}$. The rows of $B_q$
+    are $w_{i,i+1}$, so for any $N\ge2$ and $q\in\mathbb C$,
+    \begin{align*}
+        H^{\mathrm{open}}_{q,N}&=F(B_q^\dagger B_q).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_local_projector,lem:fermion_hopping,lem:fermion_modes}
+    The four bit pairs give the local projector by direct multiplication.
+    Expand the square of $(c_b-qc_a)/\sqrt{1+r^2}$ and cancel the
+    strings on consecutive sites. Summing squares gives the Gram form.
+\end{proof}
+
 \begin{lemma}[Open-chain one-particle factorization and gauge equivalence]
     \label{lem:pvbs_open_one_particle_factorization}
     \lean{MPSTensor.pvbsPhaseGauge_mem_unitaryGroup,
@@ -326,9 +370,9 @@ $\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:pvbs_local_projector}
-    On one-particle states the bond term (\ref{eq:pvbs_complex_ring_term}) at $i$ has the entries
-    $(B_q^\dagger)_{j,i}(B_q)_{i,k}$, which gives (\ref{eq:pvbs_open_one_particle_factorization}). The
+    \uses{thm:pvbs_open_quadratic,lem:fermion_modes}
+    Restrict the quadratic representation to one particle to get
+    (\ref{eq:pvbs_open_one_particle_factorization}). The
     nonzero entries of $B_qB_q^\dagger$ are $1$ for $i=k$, $-\bar q/(1+\mu^2)$ for $k=i+1$ and
     $-q/(1+\mu^2)$ for $i=k+1$; the diagonal unitary $U_\theta$ cancels the phases. As
     $\sin 0=\sin(\pi(m+1))=0$, the sine addition formulas give at every row
@@ -341,7 +385,10 @@ $\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{theorem}[Complete open-chain one-particle spectrum and exact gap]
     \label{thm:pvbs_open_one_particle_spectrum}
-    \lean{MPSTensor.hasEigenvalue_pvbsOpenOneParticleFactor_mul_conjTranspose_iff,
+    \lean{MPSTensor.linearIndependent_pvbsDirichletSine, MPSTensor.pvbsOpenDispersion_pos,
+        MPSTensor.charpoly_pvbsOpenOneParticleFactor_mul_conjTranspose,
+        MPSTensor.charpoly_pvbsOpenOneParticle,
+        MPSTensor.hasEigenvalue_pvbsOpenOneParticleFactor_mul_conjTranspose_iff,
         MPSTensor.hasEigenvalue_pvbsOpenOneParticle_iff,
         MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_openMode,
         MPSTensor.isGapped_pvbsOpenOneParticle_exact,
@@ -352,7 +399,13 @@ $\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
     \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es,def:pvbs_open_one_particle_operators}
     For every complex parameter $q\in\mathbb C$ and every chain length $N\ge2$:
     \begin{enumerate}
-        \item The spectrum of $B_qB_q^\dagger$ is
+        \item The sine vectors form a basis. All Dirichlet energies
+              $\varepsilon_m=\varepsilon_N^{\mathrm{open}}(|q|;m)$ are positive and
+              \begin{align*}
+                  \chi_{B_q B_q^\dagger}(X)&=\prod_{m=0}^{N-2}(X-\varepsilon_m), &
+                  \chi_{B_q^\dagger B_q}(X)&=X\chi_{B_q B_q^\dagger}(X).
+              \end{align*}
+              The spectrum of $B_qB_q^\dagger$ is
               $\{\varepsilon_N^{\mathrm{open}}(|q|;m):0\le m<N-1\}$,
               independent of $\arg q$.
         \item The spectrum of $B_q^\dagger B_q$ is
@@ -381,28 +434,78 @@ $\arg q$~\cite{gap:bn12_pvbs_periodic_gap}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:pvbs_open_one_particle_factorization}
-    The $s^{(m)}$, nonzero as $s^{(m)}_0=\sin(\pi(m+1)/N)>0$, are eigenvectors of the Hermitian matrix
-    $T_{\mathrm{Dir}}(1)$ for distinct eigenvalues. So by (\ref{eq:pvbs_open_gauge_equiv}) the $u_m=U_{\arg q}s^{(m)}$ are
-    an orthogonal eigenbasis of $B_qB_q^\dagger$ with eigenvalues $\varepsilon_N^{\mathrm{open}}(|q|;m)>0$. For
-    $v_m=B_q^\dagger u_m$,
-    \begin{align*}
-        (B_q^\dagger B_q)v_m               & =\varepsilon_N^{\mathrm{open}}(|q|;m)v_m, \\
-        \langle v_{m_1},v_{m_2}\rangle & =\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle,
-    \end{align*}
-    so the $v_m$ and $g_j=q^j$, for which $B_qg=0$, are an orthogonal eigenbasis of $B_q^\dagger B_q$, and
-    (\ref{eq:pvbs_open_one_particle_factorization}) gives (\ref{eq:pvbs_open_mode_eigen}). The least positive
-    eigenvalue, at $m=0$, is (\ref{eq:pvbs_open_one_particle_gap}) and bounds any gap of
-    $H^{\mathrm{open}}_{q,N}$. For~(4), $\cos(\pi/N)<1$ tends to $1$, and $c(|q|)=1-2|q|/(1+|q|^2)$.
+    \uses{lem:pvbs_open_one_particle_factorization,lem:fermion_labels}
+    Each wave $s^{(m)}$ has positive first entry. The waves are
+    independent since they have distinct eigenvalues for
+    $T_{\mathrm{Dir}}(1)$. This gives the first characteristic
+    polynomial for every $q$, even at $q=0$. Interchanging the two
+    rectangular factors gives the extra factor $X$ in the second
+    polynomial. Since $2|q|/(1+|q|^2)\le1$ and each angle lies strictly
+    between $0$ and $\pi$, all Dirichlet energies are positive.
+    Thus $B_q^\dagger U_{\arg q}s^{(m)}$ is nonzero and is an eigenvector
+    of $B_q^\dagger B_q$. The least positive energy occurs at $m=0$.
+    Finally $\cos(\pi/N)<1$ tends to $1$.
 \end{proof}
 
-\subsection{Uniform Multi-Particle Open-Chain Spectral Gap}
+\subsection{Full Open-Chain Spectrum and Critical Scaling}
 \label{sec:pvbs_open_chain_gap}
 
-With any number of particles, the open chain of one
-species~\cite[Section~II]{BachmannNachtergaele2012PVBS} has a
-uniform gap if and only if $|q|\ne1$~\cite{gap:bn12_pvbs_periodic_gap}. This is the case $n=1$ of
-Theorem~\ref{thm:pvbs_multi_open_uniform_gap}.
+For the one-species interaction of
+\cite[Section~II]{BachmannNachtergaele2012PVBS}, the boundary mode
+determines a twofold degeneracy throughout the spectrum. This also
+determines the limiting gap on open chains~\cite{gap:bn12_pvbs_periodic_gap}.
+
+\begin{theorem}[Exact many-body energies and gap]
+    \label{thm:pvbs_open_full}
+    \lean{MPSTensor.charpoly_hamiltonian_parentChainInteraction_pvbs,
+        MPSTensor.pvbsOpenGap, MPSTensor.pvbsOpenGap_pos,
+        MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_iff,
+        MPSTensor.pvbsOpenGap_eq_bulk_add,
+        MPSTensor.eventually_isGapped_hamiltonian_parentChainInteraction_pvbs_iff,
+        MPSTensor.forall_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es,def:pvbs_open_one_particle_operators}
+    Write $r=|q|$, $v=2r/(1+r^2)$, $c(r)=(r-1)^2/(1+r^2)$.
+    For every $N\ge2$, with $\varepsilon_m$ as above,
+    \begin{align*}
+       \chi_{H^{\mathrm{open}}_{q,N}}(X)
+         &=\left(\prod_{S\subseteq\{0,\ldots,N-2\}}
+                    \left(X-\sum_{m\in S}\varepsilon_m\right)\right)^2,\\
+       \Delta_N^{\mathrm{open}}(q)&=1-v\cos(\pi/N)
+           =c(r)+v(1-\cos(\pi/N))>0 .
+    \end{align*}
+    A gap bound $\gamma$ above zero holds exactly when
+    $\gamma\le\Delta_N^{\mathrm{open}}(q)$. It holds at all lengths
+    $N\ge2$, or equivalently at all sufficiently large lengths,
+    exactly when $\gamma\le c(r)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_open_one_particle_spectrum,thm:pvbs_open_quadratic,
+        thm:fermion_occupation,thm:fermion_gap}
+    Occupying the zero mode does not change any energy. All remaining
+    modes are positive, so the first standing wave realizes the gap.
+    The kinetic term is nonnegative and tends to zero.
+\end{proof}
+
+\begin{theorem}[Critical window]
+    \label{thm:pvbs_open_critical_window}
+    \lean{MPSTensor.pvbsOpenGap_error, MPSTensor.tendsto_sq_mul_pvbsOpenGap}
+    \leanok
+    \uses{thm:pvbs_open_full}
+    Uniformly in $q\in\mathbb C$,
+    \begin{align*}
+        0&\le v\pi^2/2-N^2(\Delta_N^{\mathrm{open}}(q)-c(r))
+             \le \pi^4/(24N^2).
+    \end{align*}
+    If $N(|q_N|-1)\to a$ then
+    $N^2\Delta_N^{\mathrm{open}}(q_N)\to(a^2+\pi^2)/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cosine_scaled_error}
+    Apply the cosine estimate with $x=\pi$ and $0\le v\le1$.
+    In the stated window $r_N\to1$, so $v_N\to1$ and
+    $N^2c(r_N)\to a^2/2$.
+\end{proof}
 
 \begin{lemma}[Open-chain local terms and exact gap at $q=0$]
     \label{lem:pvbs_open_zero_gap}
@@ -432,11 +535,10 @@ Theorem~\ref{thm:pvbs_multi_open_uniform_gap}.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:pvbs_local_projector,thm:pvbs_open_parent,thm:pvbs_open_one_particle_spectrum}
-    The open bond terms are the periodic ones (\ref{eq:pvbs_complex_ring_term}) with $i<N-1$. At $q=0$
-    the Hamiltonian is diagonal with integer entries $\sum_{i=0}^{N-2}\sigma_{i+1}\ge0$ and a nonzero
-    kernel (Lemma~\ref{thm:pvbs_open_parent}), so its gap is at least $1$, and at most $1$ by
-    Theorem~\ref{thm:pvbs_open_one_particle_spectrum}.
+    \uses{lem:pvbs_local_projector,thm:pvbs_open_full}
+    Retain the nonwrapping bonds of (\ref{eq:pvbs_complex_ring_term}).
+    At $q=0$ each counts the particle at its right endpoint.
+    The exact formula gives $\Delta_N^{\mathrm{open}}(0)=1$.
 \end{proof}
 
 \begin{lemma}[Spatial reversal duality on the open chain]
@@ -484,10 +586,12 @@ Theorem~\ref{thm:pvbs_multi_open_uniform_gap}.
 
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_open_uniform_gap}
-    This is Theorem~\ref{thm:pvbs_multi_open_uniform_gap} for $n=1$ and $\eta=1$, since then
-    $h_{(q),\eta}=h_q$ by Lemma~\ref{lem:pvbs_multi_local_and_conservation}.
+    \uses{thm:pvbs_open_full}
+    The best lower bound valid for all $N\ge2$ is $c(|q|)$, which
+    is positive precisely when $|q|\ne1$.
 \end{proof}
+
+\input{chapter/ch15_examples_pvbs_ring}
 
 \subsection{Multi-Species PVBS Model, Ground Space, and Periodic Obstructions}
 \label{sec:pvbs_multi_species}

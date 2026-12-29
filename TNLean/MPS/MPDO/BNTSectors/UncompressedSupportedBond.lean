@@ -763,7 +763,7 @@ theorem exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal
     exact S.mpo_eq_sum_coeff_basis M hM (by omega) u v
   have hSectorNe : ∀ s, mpo (K s) N ≠ 0 := fun s hzero ↦ by
     have : NeZero (S.basisDim s) := ⟨(hTrace s).bondDim_ne_zero⟩
-    exact MPSTensor.mpv_ne_zero_of_isNBlkInjective
+    exact MPSTensor.mpv_ne_zero_of_isNBlkInjective (N := N)
       (Kraus.isNBlkInjective_one_of_isInjective (hInjective s)) Nat.one_pos (by omega)
       (funext fun ρ ↦ by rw [MPOTensor.mpv_eq_mpo, hzero]; rfl)
   obtain ⟨coefficient, hCoefficient, hCoefficientEq⟩ :=

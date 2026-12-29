@@ -14,6 +14,8 @@ import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 /-!
 # Uniform open-chain gaps along the isometric deformation
 
+We write \(Q(D)=\max(1,D^2+2D-3)\) for the simultaneous injectivity bound.
+
 The affine positive physical path preserves simultaneous one-site spanning.
 Compactness gives a canonical two-site gap uniform in the path parameter and
 all open-chain lengths at least two. The inverse-conjugated positive
@@ -132,13 +134,13 @@ theorem exists_uniform_isometricDeformation_open_interaction_gap
 /-- Pairwise inequivalent normal blocks have a finite initial
 blocking after which their constructed isometric path has one canonical
 open-chain gap uniform in its parameter and every blocked length at least two.
-The blocking satisfies \(L+1\leq3\max(\sum_jD_j,1)^5\).
+The blocking satisfies \(L\leq Q(\sum_jD_j)\).
 Source: arXiv:1010.3732, lines 575--625 and Appendix A; arXiv:1606.00608,
-lines 317--345, for the simultaneous blocking bound. -/
+lines 317--345, for the original blocking bound. -/
 theorem exists_blocked_isometricDeformation_open_parent_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
-    ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
+    ∃ L : ℕ, 0 < L ∧ L ≤ blockInjectivityBound (∑ j, dim j) ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
         HasGapAboveKernel
           (parentChainInteraction (toTensorFromBlocks (fun _ => 1)
@@ -151,13 +153,13 @@ theorem exists_blocked_isometricDeformation_open_parent_gap_of_isNormal
 /-- Pairwise inequivalent normal blocks have a finite initial
 blocking after which the source's positive isometric-deformation interaction
 has one open-chain gap uniform in its parameter and every blocked length at
-least two. The blocking satisfies \(L+1\leq3\max(\sum_jD_j,1)^5\).
+least two. The blocking satisfies \(L\leq Q(\sum_jD_j)\).
 Source: arXiv:1010.3732, lines 575--625 and Appendix A; arXiv:1606.00608,
-lines 317--345, for the simultaneous blocking bound. -/
+lines 317--345, for the original blocking bound. -/
 theorem exists_blocked_isometricDeformation_open_interaction_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
-    ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
+    ∃ L : ℕ, 0 < L ∧ L ≤ blockInjectivityBound (∑ j, dim j) ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
         HasGapAboveKernel
           (ManyBody.Interaction.chainTranslates 2 N

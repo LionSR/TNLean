@@ -97,7 +97,7 @@ theorem exists_isFusionCharacter_of_isMPOSymmetric {O : ∀ a, MPOTensor d (χ a
   obtain ⟨ℓ, hℓ, hinj⟩ := hA
   have hL : 0 < ℓ + 1 := Nat.succ_pos ℓ
   have hv0 : (fun σ : Fin (ℓ + 1) → Fin d => mpv A σ) ≠ 0 :=
-    mpv_ne_zero_of_isNBlkInjective hinj hℓ le_rfl
+    mpv_ne_zero_of_isNBlkInjective hinj hℓ (Nat.le_succ _)
   have hprod : (mpo (O a) (ℓ + 1) * mpo (O b) (ℓ + 1)) *ᵥ
       (fun σ : Fin (ℓ + 1) → Fin d => mpv A σ) =
         (c a * c b) • fun σ : Fin (ℓ + 1) → Fin d => mpv A σ := by

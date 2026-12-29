@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Definitions
@@ -13,7 +14,6 @@ public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
@@ -23,6 +23,8 @@ import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Compact uniform gaps for several simultaneously injective blocks
+
+We write \(Q(D)=\max(1,D^2+2D-3)\) for the simultaneous injectivity bound.
 
 At a fixed simultaneous injectivity length, the open chains of a compact
 parameter set have a common positive gap. One finite-range Knabe window then
@@ -44,7 +46,7 @@ arXiv:1010.3732, Appendix A, lines 2475--2580, treats a path of normal forms
 with several blocks through Nachtergaele's estimate. The results here assume
 one simultaneous spanning length \(S>0\) for the whole family and range
 \(R\geq S+1\), or pairwise inequivalent normal blocks and range
-\(R\geq3\max(\sum_jD_j,1)^5\). The source path satisfies the first
+\(R\geqQ(\sum_jD_j)+1\). The source path satisfies the first
 hypothesis with \(S=1\) after its initial blocking, which is proved in
 `IsometricDeformation`; documented in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
@@ -123,7 +125,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
 omit [∀ j, NeZero (dim j)] in
 /-- A compact continuous family of pairwise inequivalent normal blocks has a
 positive periodic gap uniform in the parameter and every ring containing
-an interaction of range at least \(3\max(\sum_jD_j,1)^5\).
+an interaction of range at least \(Q(\sum_jD_j)+1\).
 A common simultaneous injectivity length is derived from the dimensions.
 Source: arXiv:1010.3732, Appendix A, and arXiv:1606.00608, lines 317--345. -/
 theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_isNormalTensor
@@ -132,7 +134,7 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
     (hNormal : ∀ x j, IsNormalTensor (A x j))
     (hDistinct : ∀ x, BlocksNotGaugePhaseEquiv (A x)) {R : ℕ}
-    (hR : 3 * (max (∑ j, dim j) 1) ^ 5 ≤ R) {K : Set X} (hK : IsCompact K) :
+    (hR : blockInjectivityBound (∑ j, dim j) < R) {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
@@ -142,18 +144,10 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
     exact ⟨1, one_pos, fun x => isEmptyElim x⟩
   let : ∀ j, NeZero (dim j) :=
     fun j => ⟨(hNormal (Classical.choice hX) j).bondDim_ne_zero⟩
-  let cap := max (∑ j, dim j) 1
-  have hCap : 0 < cap := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  let S := 3 * cap ^ 5 - 1
-  have hPow : 0 < cap ^ 5 := Nat.pow_pos hCap
-  have hS : 0 < S := by dsimp only [S]; omega
-  have hRcap : 3 * cap ^ 5 ≤ R := hR
-  have hSpan (x : X) : WordTupleSpanTop (A x) S := by
-    obtain ⟨L, hL, hBound, hSpanL⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five (A x)
-      (fun j ↦ (hNormal x j).isNormal) (fun j ↦ NeZero.pos _) (hDistinct x) hCap (le_max_left _ _)
-    exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
-    μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK
+    μ A hμ hA (blockInjectivityBound_pos _)
+    (fun x ↦ wordTupleSpanTop_of_isNormal_of_sum_le (A x) (fun j ↦ (hNormal x j).isNormal)
+      (fun j ↦ NeZero.pos _) (hDistinct x) le_rfl le_rfl) hR hK
 
 /-- A compact continuous family of one-site injective tensors has one positive gap valid on every
 ring of at least two sites: the Hamiltonian of the two-site parent interaction is gapped above its

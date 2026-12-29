@@ -1,0 +1,217 @@
+\subsection{PVBS Energies and Gaps at Fixed Particle Number}
+\label{sec:pvbs_fixed_number}
+
+The lowest energy in a given number sector and the excitation gap
+\emph{within} that sector have different size dependences. We compute
+both for the one-species ring. Write $h=\pi/N$, $a=|\arg(q^N)|$,
+$r=|q|$ and $v=2r/(1+r^2)$. We assume $N\ge2$.
+
+\begin{lemma}[Ordering a twisted cosine grid]
+    \label{lem:pvbs_ordered_grid}
+    \lean{Real.cosGridAngle,Real.cosGridAngle_mem,
+        Real.cosGridAngle_mem_zero_pi,Real.exists_equiv_cos_grid,
+        Real.monotone_cosGridAngle,Real.sum_cosGridAngle}
+    \leanok
+    If $N\theta$ equals $\pm b$ modulo $2\pi$ with $0\le b\le\pi$,
+    the list $\cos(2jh+\theta)$ is a permutation of $\cos T_j(b)$,
+    where
+    \begin{align*}
+       T_j(b)&=jh+
+          \begin{cases}
+             b/N & j\ \text{even},\\
+             h-b/N & j\ \text{odd}.
+          \end{cases}
+    \end{align*}
+    These angles are nondecreasing in $j$ and satisfy
+    $jh\le T_j(b)\le(j+1)h\le\pi$ for $0\le j<N$. With
+    $b_k=\pi-b$ for $k$ even and $b_k=b$ for $k$ odd,
+    \[
+       \sum_{j<k}\cos T_j(b)=\frac{\sin(kh)\cos(b_k/N)}{\sin h}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ring_pair}
+    Take the signed grid indices $0,-1,1,-2,2,\ldots$, with the
+    total integer shift and sign from $N\theta$ applied to all of
+    them. The first $N$ are distinct modulo $N$ since their range
+    has width $N-1$. Evenness and periodicity of the cosine give
+    the claimed angles. The intervals imply the ordering. Subtracting
+    the displayed expression for $k$ from the one for $k+1$ yields
+    $\cos T_k(b)$ by the angle addition formulas.
+\end{proof}
+
+\begin{lemma}[Interlacing with the open chain]
+    \label{lem:pvbs_ordered_modes}
+    \lean{MPSTensor.pvbsRingResidual,MPSTensor.pvbsRingResidual_mem,
+        MPSTensor.pvbsOrderedDispersion,MPSTensor.pvbsOrderedDispersion_nonneg,
+        MPSTensor.exists_equiv_pvbsOrderedDispersion,MPSTensor.monotone_pvbsOrderedDispersion,
+        MPSTensor.pvbsOrderedDispersion_interlace,MPSTensor.charpoly_pvbsRingFactor_ordered}
+    \leanok
+    \uses{def:pvbs_ring_twist,lem:pvbs_ordered_grid}
+    Put $b_{-1}=a$, $b_{+1}=\pi-a$, both in $[0,\pi]$.
+    The energies of $B_p^\dagger B_p$ are a permutation of the
+    nondecreasing nonnegative list $D_{p,j}=1-v\cos T_j(b_p)$.
+    Its characteristic polynomial is $\prod_j(X-D_{p,j})$.
+    In each band the open modes interlace the periodic ones,
+    \[
+       D_{p,j}\le 1-v\cos((j+1)h)\le D_{p,j+1}\quad(0\le j<N-1).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ring_modes,lem:pvbs_ordered_grid}
+    A half-step adds $\pi$ to the total angle modulo $2\pi$,
+    changing its unsigned principal value from $a$ to $\pi-a$.
+    Apply the ordered grid formula and monotonicity of $1-v\cos t$
+    on $[0,\pi]$.
+\end{proof}
+
+\begin{theorem}[Exact energy at any filling]
+    \label{thm:pvbs_number_ground}
+    \lean{MPSTensor.charpoly_numberSector_parentRingInteraction_pvbs,
+        MPSTensor.pvbsRingSectorEnergy,MPSTensor.pvbsRingSectorEnergy_eq_sum,
+        MPSTensor.isLeast_numberSector_parentRingInteraction_pvbs}
+    \leanok
+    \uses{lem:pvbs_ordered_modes}
+    For $0\le k\le N$, $p=(-1)^k$, the weight-$k$ spin block
+    $H_{N,k}$ has characteristic polynomial and minimum
+    \begin{align*}
+       \chi_{H_{N,k}}(X)&=\prod_{|S|=k}\left(X-\sum_{j\in S}D_{p,j}\right),\\
+       E_{N,k}&=\sum_{j<k}D_{p,j}
+          = k-v\,\frac{\sin(kh)\cos(a/N)}{\sin h}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fermion_number_sector,lem:pvbs_ring_modes,
+        lem:pvbs_ordered_modes,lem:pvbs_ordered_grid}
+    Restrict the occupation labels to particle number $k$. At even $k$
+    the parity twist sends $a$ to $\pi-a$, and the endpoint correction
+    of the ordered sum sends $\pi-a$ back to $a$. At odd $k$ neither
+    change occurs. Fill the first $k$ modes.
+\end{proof}
+
+\begin{lemma}[Centred momentum sums]
+    \label{lem:pvbs_filled_momenta}
+    \lean{Real.filledMomentum,Real.filledKinetic,Real.filledKinetic_nonneg,
+        Real.sum_cos_filledMomentum,Real.sum_sq_filledMomentum,Real.abs_filledMomentum_le,
+        Real.filledKinetic_error,Real.filledKinetic_lower,Real.cos_div_scaled_sin_error}
+    \leanok
+    For $|x|\le\pi$ put $t_j=x+(2j+1-k)\pi$ for $0\le j<k\le N$.
+    Then $|t_j|\le k\pi$ and
+    \begin{align*}
+       \sum_{j<k}\cos(t_j/N)&=\frac{\sin(kh)\cos(x/N)}{\sin h},\\
+       K(x,k)=\frac12\sum_{j<k}t_j^2
+         &=\frac{k}{2}\left(x^2+\frac{\pi^2(k^2-1)}{3}\right)\ge0 .
+    \end{align*}
+    For $L=N^2\sum_{j<k}(1-\cos(t_j/N))$ one has
+    \begin{align*}
+       \frac4{\pi^2}K(x,k)&\le L\le K(x,k),&
+       K(x,k)-L&\le\frac{(kh)^2}{12}K(x,k).
+    \end{align*}
+    Moreover
+    $\left|\cos(x/N)/(N\sin h)-1/\pi\right|\le h^2/4$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:cosine_scaled_error}
+    Sum the centred differences $G(t_j+\pi)-G(t_j-\pi)$ for
+    $G(y)=\sin(y/N)/(2\sin h)$ and
+    $G(y)=(y^3-\pi^2y)/(12\pi)$, respectively.
+    Apply $1-\cos u\ge 2u^2/\pi^2$ on $[-\pi,\pi]$ and the scaled
+    cosine remainder to each summand. Bound $t_j^4$ by $(k\pi)^2t_j^2$.
+    For the last comparison, $N\sin h\ge2$ and
+    $\pi(1-h^2/6)\le N\sin h\le\pi$, while
+    $1-h^2/2\le\cos(x/N)\le1$.
+\end{proof}
+
+\begin{theorem}[Three energy scales]
+    \label{thm:pvbs_number_scaling}
+    \lean{MPSTensor.pvbsRingKinetic,MPSTensor.pvbsRingKinetic_eq_sum,
+        MPSTensor.pvbsRingKinetic_bounds,MPSTensor.pvbsRingKinetic_error,
+        MPSTensor.pvbsRingKinetic_cubic_error,
+        MPSTensor.tendsto_sq_mul_pvbsRingSectorEnergy,
+        MPSTensor.tendsto_pvbsRingKinetic_dilute,
+        MPSTensor.tendsto_pvbsRingSectorEnergy_dilute,
+        MPSTensor.pvbsRingSectorEnergy_density_error,
+        MPSTensor.tendsto_pvbsRingSectorEnergy_density}
+    \leanok
+    \uses{thm:pvbs_number_ground,lem:pvbs_filled_momenta}
+    Put $A_{N,k}=E_{N,k}-k(1-v)$. With $x=\arg(q^N)$,
+    $N^2A_{N,k}=vL$, so the preceding two-sided and relative
+    bounds hold with $K,L$ multiplied by $v$. More explicitly,
+    for $1\le k\le N$ and $\rho=k/N$,
+    \begin{align*}
+       \left|\frac{N^2 A_{N,k}}{k^3}-\frac{v\pi^2}{6}\right|
+         &\le v\left(\frac{\pi^2}{3k^2}
+                     +\frac{\pi^4}{24}\rho^2\right),\\
+       \left|\frac{E_{N,k}}{N}-\rho+v\frac{\sin(\pi\rho)}{\pi}\right|
+         &\le \frac{\pi^2}{4N^2}.
+    \end{align*}
+    The parameters may depend on $N$.
+    \begin{enumerate}
+       \item For fixed $k$, if $N(r-1)\to c$ and $a\to a_0$, then
+         $N^2E_{N,k}\to kc^2/2+K(a_0,k)$.
+       \item If $k\to\infty$, $\rho\to0$ and $r\to r_0$, then
+         $N^2 A_{N,k}/k^3\to v_0\pi^2/6$ with $v_0=2r_0/(1+r_0^2)$.
+         If $N(r-1)/k\to c$ then
+         $N^2E_{N,k}/k^3\to c^2/2+\pi^2/6$.
+       \item If $\rho\to\rho_0$ and $r\to r_0$, then
+         $E_{N,k}/N\to \rho_0-v_0\sin(\pi\rho_0)/\pi$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_filled_momenta,thm:pvbs_number_ground}
+    Subtract the bulk term in the exact formula and use the centred
+    cosine sum. Since $x^2\le\pi^2$,
+    $|K(x,k)-\pi^2 k^3/6|\le k\pi^2/3$ and
+    $K(x,k)\le k^3\pi^2/2$. Combine these with the relative bound.
+    The density estimate uses $|v\sin(\pi\rho)|\le1$ and the last
+    inequality of the preceding lemma. In the critical windows use
+    $1-v=(r-1)^2/(1+r^2)$ and $r\to1$. The stated limits follow
+    from the respective errors.
+\end{proof}
+
+\begin{theorem}[Excitations at fixed number]
+    \label{thm:pvbs_number_gap}
+    \lean{MPSTensor.pvbsRingSpacing,MPSTensor.pvbsRingSpacing_pos,
+        MPSTensor.pvbsOrderedDispersion_sub,MPSTensor.pvbsRingSpacing_eq_cut,
+        MPSTensor.isGapped_numberSector_parentRingInteraction_pvbs_iff,
+        MPSTensor.pvbsRingDetuning,MPSTensor.pvbsRingDetuning_mem,MPSTensor.pvbsRingSectorGap,
+        MPSTensor.isGapped_numberSector_parentRingInteraction_pvbs_iff_le,
+        MPSTensor.pvbsRingSectorGap_bounds,MPSTensor.tendsto_mul_pvbsRingSectorGap,
+        MPSTensor.tendsto_mul_pvbsRingSectorGap_half,MPSTensor.tendsto_pvbsRingSectorGap_dilute}
+    \leanok
+    \uses{thm:pvbs_number_ground}
+    Write $S_j(b)=2v\sin(jh)\sin(b/N)$.
+    For $q\ne0$, $0<k<N$, the exact gap $\delta_{N,k}$ above
+    $E_{N,k}$ is the minimum of the following tests.
+    \begin{itemize}
+       \item For $a<\pi$ the only test is $S_k(\pi-a)$.
+       \item For $a=\pi$ test $S_{k-1}(\pi)$ if $k\ge2$ and
+         $S_{k+1}(\pi)$ if $k+1<N$.
+    \end{itemize}
+    An empty list imposes no upper bound on a gap parameter, as
+    also happens for $q=0$, $k=0$ or $k=N$. For $N\ge3$ with
+    $q\ne0$ and $0<k<N$ one has $0<\delta_{N,k}\le2\pi/N$.
+    If $b=\pi-a$ for $a<\pi$ and $b=\pi$ otherwise, then
+    $0<b\le\pi$. When $r\to r_0$, $b\to b_0$ and $k/N\to\rho_0$,
+    \[
+       N\delta_{N,k}\longrightarrow 2v_0 b_0\sin(\pi\rho_0).
+    \]
+    Unit hopping and $k=\lfloor N/2\rfloor$ attain $2\pi$ in the
+    limit. For $k/N\to0$ and eventually $a<\pi$,
+    $N^2\delta_{N,k}/k\to2v_0 b_0\pi$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ordered_modes,thm:fermion_number_gap}
+    The adjacent difference $D_{p,j}-D_{p,j-1}$ is
+    $S_j(b_p)$ for even $j$ and $S_j(\pi-b_p)$ otherwise.
+    This follows by subtracting the cosines at angles symmetric
+    about $jh$. At $j=k$ the argument is $\pi-a$ in both parity
+    sectors. Its vanishing at a half-turn leaves the strictly
+    positive neighbouring spacings whenever present.
+    The particle-hole test proves the formula. The selected index
+    differs from $k$ by at most one, and $N\sin(b/N)\le b\le\pi$.
+    The limits follow from continuity of $\sin t/t$ at zero, using
+    the index $k$ itself in the dilute noncrossing case.
+\end{proof}
+
+\input{chapter/ch15_examples_pvbs_field}

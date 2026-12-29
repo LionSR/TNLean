@@ -1,0 +1,217 @@
+\section{A bound from local commutators}
+
+\begin{definition}[Hilbert--Schmidt norm and influence]
+    \label{def:local_influence}
+    \lean{Matrix.hsNorm, ManyBody.influence}
+    \leanok
+    Write $\|A\|_2^2=\operatorname{Tr}(A^*A)$ and let $E_S$ be
+    normalized partial trace outside $S$ tensored with the identity
+    there. The influence of $T$ on $A$ is
+    $D_T(A)=\|A-E_{T^c}A\|_2$. Use $D_v$ for $D_{\{v\}}$.
+    An unsubscripted norm is the operator norm.
+\end{definition}
+
+\begin{lemma}[Two matrix norms]
+    \label{lem:local_hs}
+    \lean{Matrix.continuous_hsNorm_sq, Matrix.hsNorm_commutator_le, Matrix.hsNorm_conjTranspose,
+        Matrix.hsNorm_eq_zero_iff, Matrix.hsNorm_mul_le, Matrix.hsNorm_mul_le',
+        Matrix.hsNorm_mul_unitary, Matrix.hsNorm_nonneg, Matrix.hsNorm_parallelogram,
+        Matrix.hsNorm_real_smul, Matrix.hsNorm_sq, Matrix.hsNorm_sq_eq_sum,
+        Matrix.hsNorm_sq_eq_trace, Matrix.hsNorm_sq_sub, Matrix.hsNorm_sub_le,
+        Matrix.hsNorm_sum_le, Matrix.hsNorm_unitary_mul, Matrix.hsNorm_zero,
+        Matrix.hsNorm_conjStarAlgAut, Matrix.norm_commutator_unitary_le}
+    \leanok
+    \uses{def:local_influence}
+    The Hilbert--Schmidt norm is unitarily invariant, continuous
+    and satisfies the parallelogram identity. It is unchanged by
+    adjoints and satisfies
+    \begin{align*}
+        \|AB\|_2,\ \|BA\|_2 &\le \|A\|\,\|B\|_2, &
+        \|[A,B]\|_2&\le 2\|A\|\,\|B\|_2.
+    \end{align*}
+    For any unitary $U$ one has $\|[A,U]\|\le2\|A-cI\|$.
+\end{lemma}
+\begin{proof}\leanok
+    Use the Euclidean norm of the array of entries for the triangle
+    inequality and the real trace pairing for the parallelogram
+    identity. Cyclicity gives unitary invariance. Take traces in
+    $B^*A^*AB\le\|A\|^2 B^*B$ and use adjoints for right
+    multiplication. Scalars commute with $U$.
+\end{proof}
+
+\begin{lemma}[Averaging without an integral]
+    \label{lem:local_twirl}
+    \lean{ManyBody.mem_supportedOperators_of_commute_unitary,
+        ManyBody.trace_sub_regionExpectation_mul,
+        ManyBody.two_mul_hsNorm_sq_sub_regionExpectation_le,
+        Matrix.exists_commuting_of_le_trace_orbit}
+    \leanok
+    \uses{def:local_influence}
+    If $\operatorname{Re}\operatorname{Tr}(Z^*UAU^*)\ge c$ for
+    every unitary in a unital matrix $*$-subalgebra, there exists
+    $B$ commuting with them all with
+    $\operatorname{Re}\operatorname{Tr}(Z^*B)\ge c$.
+    Consequently, if $\|[A,U]\|_2^2\le r$ for every unitary
+    supported in $T$, then $2D_T(A)^2\le r$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_hs}
+    Minimize $\|B\|_2^2$ subject to $\|B\|\le\|A\|$ and the same
+    family of trace inequalities as for $A$. This compact convex set
+    contains $A$. The parallelogram identity gives uniqueness and
+    invariance under all the conjugations in question. Evaluate
+    at the identity.
+    Now put $Z=A-E_{T^c}A$. Then $\|Z-UZU^*\|_2^2\le r$, so
+    $\operatorname{Re}\operatorname{Tr}(Z^*UZU^*)\ge\|Z\|_2^2-r/2$.
+    The commuting matrix obtained for $Z$ lies in the algebra on
+    $T^c$, since it commutes with every unitary on each site in $T$.
+    All such matrices are orthogonal to $Z$ by the partial trace
+    identity. Thus the lower bound is nonpositive.
+\end{proof}
+
+\begin{lemma}[Submodularity]
+    \label{lem:local_submod}
+    \lean{ManyBody.commute_of_forall_influence_eq_zero, ManyBody.hsNorm_commutator_le_influence,
+        ManyBody.hsNorm_regionExpectation_le, ManyBody.hsNorm_sq_sub_eq_add_regionExpectation,
+        ManyBody.influence_nonneg, ManyBody.influence_sq_le_sum,
+        ManyBody.influence_sq_submodular, ManyBody.regionExpectation_inter,
+        ManyBody.regionExpectation_of_subset}
+    \leanok
+    \uses{def:local_influence}
+    For every $P$ the nonnegative numbers $D_T=D_T(P)$ satisfy
+    \begin{align*}
+      D_{S\cup T}^2+D_{S\cap T}^2&\le D_S^2+D_T^2, &
+      D_T^2&\le\sum_{v\in T}D_v^2.
+    \end{align*}
+    Vanishing of all $D_v$ implies that $P$ commutes with every
+    matrix. For $B$ supported in $T$ one has
+    $\|[P,B]\|_2\le 2\|B\|D_T$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_twirl,lem:local_hs}
+    The maps $E_S$ are orthogonal projections onto the respective
+    algebras. Tracing out two complements gives $E_S E_T=E_{S\cap T}$.
+    For $F=E_{S^c}$ and $G=E_{T^c}$ the difference of the right
+    and left sides of the first inequality is
+    $\|(I-F)(I-G)P\|_2^2$ by Pythagoras. Iterate with singletons.
+    Since $E_{T^c}P$ commutes with $B$, use
+    Lemma~\ref{lem:local_hs} on $P-E_{T^c}P$.
+    Take $T=V$ for the vanishing assertion.
+\end{proof}
+
+\begin{lemma}[Separating the two sides]
+    \label{lem:local_cross}
+    \lean{Matrix.IsHermitian.SpectralCut.exists_commutator_bound}
+    \leanok
+    \uses{def:local_cut,def:local_influence}
+    At a spectral cut of width $\delta$ there is a noncentral $P$
+    such that $\delta\|[P,A]\|_2\le\|[P,[H,A]]\|_2$ for all $A$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_hs}
+    In an eigenbasis take $P$ to be the indicator of the lower
+    levels. A matrix unit crossing the cut witnesses noncentrality.
+    Entries of $[P,A]$ connecting opposite sides are multiplied
+    by energy differences of absolute value at least $\delta$.
+    The remaining entries vanish. Sum the squares.
+\end{proof}
+
+\begin{theorem}[Gap bound for arbitrary supports]
+    \label{thm:local_influence}
+    \lean{ManyBody.Interaction.hsNorm_double_commutator_le,
+        ManyBody.Interaction.exists_influence_of_spectralCut,
+        ManyBody.Interaction.exists_gap_mul_profile_le,
+        ManyBody.Interaction.exists_gap_le_sum_sqrt_card,
+        ManyBody.Interaction.exists_gap_le_of_nonneg_of_le_one}
+    \leanok
+    \uses{def:local_cut,def:local_influence}
+    Suppose $H=\sum_i h_i$ is Hermitian and
+    $2\|h_i-c_iI\|\le w_i$ with $h_i$ supported in $T_i$.
+    For every cut of width $\delta>0$ and every profile $f_v>0$
+    some site $v$ satisfies
+    \begin{align*}
+       \delta f_v&\le\sqrt{2}\sum_{i:v\in T_i}w_i
+                    \Big(\sum_{u\in T_i} f_u^2\Big)^{1/2}.
+    \end{align*}
+    In particular $\delta\le\max_v\sum_{i:v\in T_i}w_i\sqrt{2|T_i|}$.
+    Positive contractions allow $w_i=1$ throughout.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:local_cross,lem:local_hs,lem:local_width,lem:local_twirl,lem:local_submod}
+    Apply Lemma~\ref{lem:local_cross} to unitaries on $v$.
+    Only incident terms contribute. Each $[h_i,U]$ is supported
+    in $T_i$ and has norm at most $w_i$, giving
+    \begin{align*}
+       \delta\|[P,U]\|_2&\le2\sum_{i:v\in T_i} w_i D_{T_i}(P),\\
+       \delta D_v(P)&\le\sqrt2\sum_{i:v\in T_i} w_i D_{T_i}(P).
+    \end{align*}
+    The second line uses Lemma~\ref{lem:local_twirl}.
+    Maximize $D_v(P)/f_v$. Its maximum is positive by
+    noncentrality. Apply Lemma~\ref{lem:local_submod} to bound the
+    regional influences, then cancel the maximum. Use the constant
+    profile and centre each positive contraction at $1/2$.
+\end{proof}
+
+\begin{definition}[Regional response]
+    \label{def:local_response}
+    \lean{ManyBody.localResponse}
+    \leanok
+    \uses{def:local_influence}
+    For fixed $P$ let $M_S$ be the supremum of $\|[P,A]\|_2$ over
+    matrices supported in $S$ with $\|A\|\le1$.
+\end{definition}
+
+\begin{lemma}[Response recursion]
+    \label{lem:local_response}
+    \lean{ManyBody.Interaction.exists_localResponse_recursion,
+        ManyBody.hsNorm_commutator_le_localResponse,
+        ManyBody.hsNorm_commutator_le_mul_localResponse, ManyBody.localResponse_bounds,
+        ManyBody.localResponse_le, ManyBody.localResponse_le_sqrt_mul,
+        ManyBody.localResponse_mono, ManyBody.localResponse_nonneg,
+        ManyBody.localResponse_sq_le_sum}
+    \leanok
+    \uses{def:local_response,thm:local_influence}
+    The responses are nonnegative and monotone under inclusion.
+    One has $\sqrt{2}D_S\le M_S\le2D_S$ and
+    $M_S^2\le2\sum_{v\in S} M_{\{v\}}^2$.
+    Under the hypotheses of Theorem~\ref{thm:local_influence},
+    some $P$ with a positive single-site response satisfies
+    \begin{align*}
+       \delta M_S&\le\sum_{i:S\cap T_i\ne\varnothing}w_i M_{S\cup T_i}
+    \end{align*}
+    simultaneously for all $S$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_twirl,lem:local_submod,lem:local_cross}
+    Compare the supremum with the unitary tests in
+    Lemma~\ref{lem:local_twirl} and use Lemma~\ref{lem:local_submod}
+    for both upper bounds. In Lemma~\ref{lem:local_cross} take a
+    contraction $A$ on $S$. Each nonvanishing $[h_i,A]$ is supported
+    on $S\cup T_i$ and has norm at most $w_i$. Rescale inside the
+    supremum, treating zero separately.
+\end{proof}
+
+\begin{corollary}[Two steps through overlapping terms]
+    \label{cor:local_overlap}
+    \lean{ManyBody.Interaction.gap_mul_sub_one_le_of_degree,
+        ManyBody.Interaction.gap_mul_sub_one_le_of_overlap, ManyBody.card_overlaps_le}
+    \leanok
+    \uses{thm:local_influence}
+    For unit widths suppose at most $d$ terms touch a site,
+    at most $b$ other terms meet any term, and two distinct
+    overlapping terms cover at most $\ell$ sites. Then
+    \begin{align*}
+       \delta(\delta-1)&\le d b\sqrt{2\ell}.
+    \end{align*}
+    For support sizes at most $k\ge1$ and $d\ge1$, one can take
+    $b=k(d-1)$ and $\ell=2k-1$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:local_response}
+    Assume $\delta>1$. Start at a singleton of largest response
+    $M>0$. Apply the recursion there and then to each incident
+    support, moving its own contribution to the left. The remaining
+    responses are at most $\sqrt{2\ell}\,M$. Cancel $M$.
+    Count the other terms through each site of the support and
+    use that a nonempty intersection saves at least one site.
+\end{proof}

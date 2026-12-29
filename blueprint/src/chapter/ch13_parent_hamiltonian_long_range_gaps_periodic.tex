@@ -284,14 +284,17 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Inequivalent representatives with the same MPS spaces]
     \label{thm:gauge_phase_representatives_exact_support}
-    \lean{MPSTensor.exists_gaugePhase_representatives}
+    \lean{MPSTensor.exists_gaugePhase_index, MPSTensor.groundSpace_eq_of_gaugePhaseEquiv_cast,
+        MPSTensor.exists_gaugePhase_representatives}
     \leanok
     Let $(A_j)_{j=0}^{r-1}$ be a finite, possibly empty, family of MPS tensors
     and let $\mu_j\neq0$. There is an injective selection of indices
     $s:\{0,\ldots,g-1\}\to\{0,\ldots,r-1\}$ such that distinct tensors
     $A_{s(k)}$ are not gauge-phase equivalent after any equality of their bond
     dimensions, every $A_j$ is gauge-phase equivalent to one $A_{s(k)}$ of the
-    same bond dimension, and for every $N\geq0$
+    same bond dimension. Sending $j$ to its class $k$ gives a left inverse
+    to $s$. Equivalent tensors have identical local spaces at every length.
+    In particular, for every $N\geq0$
     \begin{align}
         \mathcal G_{\bigoplus_j\mu_jA_j}(N)
         =\mathcal G_{\bigoplus_k A_{s(k)}}(N).
@@ -1369,7 +1372,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_cyclic_word_span,thm:cyclic_boundary_intersection}
-    By Lemma~\ref{lem:periodic_cyclic_word_span} the words of length $n\ge n_0=6D^2$ span the matrices of word
+    By Lemma~\ref{lem:periodic_cyclic_word_span} the words of length $n\ge n_0=5D^2$ span the matrices of word
     degree $n$. Apply Lemma~\ref{thm:cyclic_boundary_intersection}.
 \end{proof}
 

@@ -87,6 +87,17 @@ private lemma shitovBound_mono {D K : ℕ} (hDK : D ≤ K) :
   Nat.sub_le_sub_right
     (Nat.add_le_add (Nat.pow_le_pow_left hDK 2) (Nat.mul_le_mul_left 2 hDK)) 3
 
+/-- The positive Shitov length for total bond dimension `D`. It also suffices
+for simultaneous injectivity of a family of inequivalent normal blocks. -/
+def blockInjectivityBound (D : ℕ) : ℕ := max 1 (D ^ 2 + 2 * D - 3)
+
+theorem blockInjectivityBound_pos (D : ℕ) : 0 < blockInjectivityBound D :=
+  lt_max_of_lt_left Nat.one_pos
+
+theorem blockInjectivityBound_mono : Monotone blockInjectivityBound := by
+  intro a b hab
+  exact max_le_max_left _ (shitovBound_mono hab)
+
 /-! ## Block injectivity and blocked-tensor injectivity -/
 
 /-- Monotonicity of Shitov's quadratic bound in the bond dimension: a normal tensor of bond

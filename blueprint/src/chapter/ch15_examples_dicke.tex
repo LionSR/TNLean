@@ -1,0 +1,303 @@
+\subsection{Dicke spectra and locality of frustration-free interactions}
+
+\begin{definition}[Dicke vectors on a finite set]
+    \label{def:dicke_finite}
+    \lean{MPSTensor.Dicke.weight, MPSTensor.Dicke.amplitude, MPSTensor.Dicke.state,
+        MPSTensor.Dicke.normalizedState, MPSTensor.Dicke.sectors,
+        MPSTensor.Dicke.sectorColumns}
+    \leanok
+    \uses{def:weight_indicator}
+    Let $V$ be a set of $N$ sites with two levels per site.
+    Write $w(\sigma)$ for the number of occupied sites and $D_{V,k}$ for
+    the vector of amplitudes $\mathbf 1_{\{w(\sigma)=k\}}$. Its normalized
+    version is $\binom Nk^{-1/2}D_{V,k}$ when $0\le k\le N$ and zero otherwise.
+    A matrix of sector columns has columns $D_{V,a}$ indexed by specified
+    weights $a$. For a cut into $R$ and $S$ sites the feasible local weights are
+    \begin{align*}
+        I_{R,S}(k)&=[\max(0,k-S),\min(R,k)]\cap\mathbb Z.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Counting and orthogonality]
+    \label{lem:dicke_count}
+    \lean{MPSTensor.Dicke.amplitude_fin, MPSTensor.Dicke.weight_eq_sum,
+        MPSTensor.Dicke.weight_le_card, MPSTensor.Dicke.card_weight,
+        MPSTensor.Dicke.exists_weight_eq, MPSTensor.Dicke.norm_state_sq,
+        MPSTensor.Dicke.norm_normalizedState, MPSTensor.Dicke.linearIndependent_amplitude,
+        MPSTensor.Dicke.finrank_span_amplitude, MPSTensor.Dicke.gram_sectorColumns,
+        MPSTensor.Dicke.amplitude_mem_span_iff, MPSTensor.Dicke.mem_span_amplitude_iff}
+    \leanok
+    \uses{def:dicke_finite}
+    The weight is the sum of occupations, at most $N$, agreeing with
+    the word count under consecutive numbering.
+    Distinct sector columns have diagonal Gram matrix with entries $\binom Na$.
+    Every $0\le a\le N$ occurs, and the corresponding normalized vector has norm one.
+    For a set $J$ of attainable weights these columns are independent,
+    span a space of dimension $|J|$, and contain $D_{V,a}$ for attainable
+    $a$ precisely when $a\in J$. Their span consists of the functions of
+    the weight supported on $J$.
+\end{lemma}
+\begin{proof}\leanok
+    An occupied set of cardinality $a$ specifies a configuration bijectively.
+    The supports of different columns are disjoint. Evaluate a linear relation
+    on each support separately. A function of the weight is the sum of its
+    values times the corresponding indicators.
+\end{proof}
+
+\begin{theorem}[Full Schmidt spectrum across an arbitrary cut]
+    \label{thm:dicke_spectrum}
+    \lean{MPSTensor.Dicke.mem_sectors, MPSTensor.Dicke.card_sectors,
+        MPSTensor.Dicke.weight_cutEquiv_symm, MPSTensor.Dicke.cutMatrix_amplitude,
+        MPSTensor.Dicke.cutMatrix_col_eq, MPSTensor.Dicke.span_cutMatrix_col,
+        MPSTensor.Dicke.cutRank_eq_card_sectors, MPSTensor.Dicke.cutRank_eq_min,
+        MPSTensor.Dicke.cutMatrix_eq_sectorColumns_mul,
+        MPSTensor.Dicke.charpoly_regionState_normalizedState}
+    \leanok
+    \uses{def:dicke_finite,lem:dicke_count,def:schmidt_parent}
+    For $U\subseteq V$ with $|U|=R$ and $|V\setminus U|=S$, the local
+    support of $D_{V,k}$ is spanned by $D_{U,a}$ for $a\in I=I_{R,S}(k)$.
+    If $0\le k\le N$, its Schmidt rank is $|I|=1+\min(R,S,k,N-k)$,
+    and the reduced density matrix of the normalized vector has characteristic polynomial
+    \begin{align*}
+       x^{2^R-|I|}\prod_{a\in I}
+          \left(x-\frac{\binom Ra\binom S{k-a}}{\binom Nk}\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    The two weights add. The column at $\tau$ is zero unless
+    $a=k-w(\tau)$ is feasible, in which case it equals $D_{U,a}$.
+    Every feasible column occurs. Thus $C_U(D_{V,k})=AB^\dagger$,
+    where $A$ has columns $D_{U,a}$ and $B$ has columns
+    $D_{V\setminus U,k-a}$. Counting the integers with $0\le a\le R$
+    and $0\le k-a\le S$ gives the stated rank.
+    For the characteristic polynomial of $AB^\dagger BA^\dagger$,
+    move $A$ to the right using the rectangular determinant identity,
+    gaining the factor $x^{2^R-|I|}$. Both remaining Gram matrices
+    are diagonal. Divide their products by the squared norm.
+\end{proof}
+
+\begin{definition}[Forced weights and connected supports]
+    \label{def:dicke_forced}
+    \lean{MPSTensor.Dicke.forcedWeights, MPSTensor.Dicke.Connects}
+    \leanok
+    \uses{def:dicke_finite}
+    For $0\le k\le N$ put
+    \begin{align*}
+        F_{N,k}(L)&=\{k\}
+          \cup\{j:0\le j<k,\ L\le N-k\}
+          \cup\{j:k<j\le N,\ L\le k\}.
+    \end{align*}
+    A family of supports connects the sites if any pair can be joined
+    by steps between sites in a common support.
+\end{definition}
+
+\begin{theorem}[Forced degeneracy for arbitrary supports]
+    \label{thm:dicke_forced}
+    \lean{MPSTensor.Dicke.sectors_subset_iff_mem_forcedWeights,
+        MPSTensor.Dicke.forcedWeights_antitone, MPSTensor.Dicke.card_forcedWeights,
+        MPSTensor.Dicke.span_cutMatrix_col_le_iff,
+        MPSTensor.Dicke.state_mem_zeroSpace_schmidtParent_iff,
+        MPSTensor.Dicke.state_mem_zeroSpace_of_mem_forcedWeights,
+        MPSTensor.Dicke.card_forcedWeights_le_finrank_zeroSpace,
+        MPSTensor.Dicke.exists_large_support_of_finrank_zeroSpace_eq_one,
+        MPSTensor.Dicke.exists_large_support_of_unique_zero_energy}
+    \leanok
+    \uses{def:dicke_forced,thm:dicke_spectrum,thm:schmidt_parent_kernel}
+    For $0\le j,k\le N$, on a region of size $R$ the support at weight $j$
+    lies in the support at weight $k$ precisely when $j\in F_{N,k}(R)$.
+    The Schmidt parent accepts $D_{V,j}$ precisely when this holds on
+    every region. If terms on at most $L$ sites each annihilate $D_{V,k}$,
+    their common kernel has dimension at least
+    \begin{align*}
+        |F_{N,k}(L)| &= 1+k\mathbf 1_{\{L\le N-k\}}+(N-k)\mathbf 1_{\{L\le k\}}.
+    \end{align*}
+    In particular for $0<k<N$ a sum of positive terms with unique
+    zero-energy state $D_{V,k}$ requires some term on more than
+    $\max(k,N-k)$ sites.
+\end{theorem}
+\begin{proof}\leanok
+    Inclusion is equivalent to $I_{R,N-R}(j)\subseteq I_{R,N-R}(k)$.
+    Compare both endpoints. The forced set decreases as $R$ increases,
+    so every weight in $F_{N,k}(L)$ survives all constraints.
+    The corresponding vectors are independent. For a sum of positive
+    terms every zero-energy vector lies in each kernel separately.
+\end{proof}
+
+\begin{theorem}[Exact Dicke parent and optimal support size]
+    \label{thm:dicke_parent_exact}
+    \lean{MPSTensor.Dicke.weight_comp_equiv, MPSTensor.Dicke.exists_perm_of_weight_eq,
+        MPSTensor.Dicke.mem_parent_iff, MPSTensor.Dicke.factorsThrough_weight_of_mem_parent,
+        MPSTensor.Dicke.zeroSpace_schmidtParent_eq,
+        MPSTensor.Dicke.finrank_zeroSpace_schmidtParent,
+        MPSTensor.Dicke.finrank_zeroSpace_schmidtParent_eq_one_iff,
+        MPSTensor.Dicke.exists_two_projector_parent_iff}
+    \leanok
+    \uses{thm:dicke_forced,lem:dicke_count,thm:schmidt_parent_kernel}
+    For a connected family with largest support size $L$, the common
+    kernel of the Schmidt parent is exactly
+    $\spn\{D_{V,j}:j\in F_{N,k}(L)\}$. For $0<k<N$ it is a line if and
+    only if $L>\max(k,N-k)$. Two projectors of support size at most
+    $L$ with this unique zero-energy state exist precisely in this range.
+\end{theorem}
+\begin{proof}\leanok
+    In any allowed vector each column on a support depends only on
+    its local weight. Swapping two sites there therefore preserves the
+    vector. Swaps along paths generate all permutations, and configurations
+    have equal weight precisely when they differ by a permutation.
+    Hence the vector depends only on global weight. If the coefficient
+    at weight $j$ is nonzero, every split of that weight at the largest
+    support occurs with nonzero coefficient. This gives
+    $I_{L,N-L}(j)\subseteq I_{L,N-L}(k)$ and proves equality of the
+    spaces by Theorem~\ref{thm:dicke_forced}.
+    Finally choose $R=1+\max(k,N-k)$ sites and take their complement
+    together with one shared site. The two regions connect the system
+    and the second has size $N-R+1\le R$.
+\end{proof}
+
+\subsection{A variational gap bound independent of the filling}
+
+The preceding support obstruction uses frustration freeness.
+The following estimate uses the eigenvector equation for the sum
+of the local terms. We write $\Delta$ for a lower bound on the gap
+above the full ground space.
+
+\begin{lemma}[Graph variational principle]
+    \label{lem:graph_variational}
+    \lean{ManyBody.IsGapped.graph_variational_bound}
+    \leanok
+    Let $H=H^*$ have ground energy $E$ and set $K=H-EI$.
+    Suppose $\sum_i v_i\in\ker K$, every $u\in\ker K$ pairs equally
+    with all $v_i$, and for $i\ne j$ one has
+    \begin{align*}
+        \langle v_i,v_j\rangle&=\|v_i\|^2-a,
+        &-\operatorname{Re}\langle v_i,Kv_j\rangle&\le aJ_{ij}
+    \end{align*}
+    with $a>0$. Then for every complex profile with $\sum_i z_i=0$,
+    \begin{align*}
+        2\Delta\sum_i |z_i|^2&\le \sum_{i,j}J_{ij}|z_i-z_j|^2 .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    For real mean-zero coefficients $w_i$, the vector $x=\sum_i w_iv_i$
+    is orthogonal to $\ker K$, and $\|x\|^2=a\sum_i w_i^2$.
+    The real matrix $B_{ij}=\operatorname{Re}\langle v_i,Kv_j\rangle$
+    has zero row and column sums. Expanding the squares gives
+    \begin{align*}
+       2\Delta a\sum_i w_i^2\le 2\langle x,Kx\rangle
+          =-\sum_{i,j} B_{ij}(w_i-w_j)^2 .
+    \end{align*}
+    Apply the entry bounds, cancel $a$ and add the inequalities for
+    the real and imaginary parts of the profile.
+\end{proof}
+
+\begin{definition}[Pinned configurations and occupation vectors]
+    \label{def:dicke_pinned}
+    \lean{MPSTensor.Dicke.pinPair, MPSTensor.Dicke.occupiedAt,
+        MPSTensor.Dicke.pairCount, MPSTensor.Dicke.pairFactor}
+    \leanok
+    \uses{def:dicke_finite}
+    Let $v_i$ be the restriction of $D=D_{V,k}$ to configurations
+    occupied at $i$, with zero elsewhere. For two fixed sites $i,j$,
+    denote by $p_{bc}$ the analogous vector with bits $b,c$ at $i,j$.
+    For $0<k<N$ set
+    \begin{align*}
+        a&=\binom{N-2}{k-1}, &
+        \gamma(r)&=1+\mathbf 1_{\{2\le k\le N-2,\ r\ge4\}}.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Occupation fluctuations]
+    \label{lem:dicke_fluctuations}
+    \lean{MPSTensor.Dicke.sum_occupiedAt, MPSTensor.Dicke.inner_occupiedAt_eq,
+        MPSTensor.Dicke.occupiedAt_left, MPSTensor.Dicke.occupiedAt_right,
+        MPSTensor.Dicke.state_eq_sum_pinPair, MPSTensor.Dicke.inner_pinPair_eq_zero,
+        MPSTensor.Dicke.norm_pinPair_sq, MPSTensor.Dicke.pairCount_pos,
+        MPSTensor.Dicke.norm_pinPair_mul_eq, MPSTensor.Dicke.norm_pinPair_mul_le,
+        MPSTensor.Dicke.inner_occupiedAt_of_ne,
+        MPSTensor.Dicke.factorsThrough_weight_of_mem_span_state}
+    \leanok
+    \uses{def:dicke_pinned,lem:dicke_count,thm:dicke_parent_exact}
+    The sum $\sum_i v_i$ is $kD$. Every permutation-invariant
+    vector, in particular every multiple of $D$, pairs equally with
+    the $v_i$. For distinct $i,j$ the four pinned vectors are mutually
+    orthogonal, sum to $D$ and have
+    $\|p_{bc}\|^2=\binom{N-2}{k-b-c}$, with out-of-range entries zero.
+    Moreover $v_i=p_{10}+p_{11}$ and $v_j=p_{01}+p_{11}$. Hence
+    \begin{align*}
+       \|v_i\|^2-\langle v_i,v_j\rangle
+          &=\|p_{10}\|\,\|p_{01}\|=a>0, &
+       \|p_{00}\|\,\|p_{11}\|&\le a.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Count configurations on the remaining $N-2$ sites and reindex the
+    inner products by the transposition of $i,j$.
+    The last inequality is log-concavity of a row of Pascal's triangle,
+    obtained by comparing the consecutive ratios $(n-b)/(b+1)$.
+\end{proof}
+
+\begin{theorem}[Dicke gap on a family of supports]
+    \label{thm:dicke_gap_cliques}
+    \lean{MPSTensor.Dicke.inner_occupiedAt_sub, MPSTensor.Dicke.gap_le_cliques,
+        MPSTensor.Dicke.gap_le_cliques_of_unique}
+    \leanok
+    \uses{lem:graph_variational,lem:dicke_fluctuations}
+    Let $H=\sum_t h_t$ be Hermitian with $h_t$ supported on $T_t$.
+    Suppose the ground space contains $D_{V,k}$ with $0<k<N$
+    and each ground vector is invariant under all permutations.
+    For arbitrary $c_t\in\mathbb C$ write $J_t=\|h_t-c_tI\|$.
+    Every complex mean-zero profile satisfies
+    \begin{align*}
+      2\Delta\sum_i |z_i|^2
+         &\le \sum_t \gamma(|T_t|) J_t
+                \sum_{i,j\in T_t}|z_i-z_j|^2 .
+    \end{align*}
+    This holds in particular for a unique Dicke ground state.
+\end{theorem}
+\begin{proof}\leanok
+    Subtract $\operatorname{Re}\langle D,Kp_{11}\rangle=0$ from
+    $\operatorname{Re}\langle v_i,Kv_j\rangle$. Hermiticity and orthogonality
+    give
+    \begin{align*}
+        \operatorname{Re}\langle v_i,Kv_j\rangle
+        &=\operatorname{Re}\langle p_{10},Hp_{01}\rangle
+          -\operatorname{Re}\langle p_{00},Hp_{11}\rangle .
+    \end{align*}
+    In either term the two configurations differ at both $i$ and $j$,
+    so only supports containing both sites contribute. Scalar shifts
+    do not change these matrix elements. The second transition also
+    requires two compensating flips elsewhere in the same support,
+    hence two particles, two holes, and at least four sites.
+    Each matrix element has modulus at most $aJ_t$ by Cauchy--Schwarz
+    and Lemma~\ref{lem:dicke_fluctuations}. Apply
+    Lemma~\ref{lem:graph_variational} and sum by supports.
+\end{proof}
+
+\begin{theorem}[Inverse-square gap bound on a ring]
+    \label{thm:dicke_ring_gap}
+    \lean{MPSTensor.Dicke.gap_ring_le_fourier, MPSTensor.Dicke.gap_ring_le_of_norm_sum,
+        MPSTensor.Dicke.gap_mul_sq_le, MPSTensor.Dicke.gap_mul_sq_le_of_unique,
+        MPSTensor.Dicke.exists_length_bound_of_unique}
+    \leanok
+    \uses{thm:dicke_gap_cliques,lem:cycle_dirichlet}
+    Under the hypotheses of Theorem~\ref{thm:dicke_gap_cliques},
+    if $T_t$ fits a cyclic interval of length $L_t$ then
+    \begin{align*}
+        6N\Delta&\le g_N\sum_t\gamma(|T_t|)J_tL_t^2(L_t^2-1).
+    \end{align*}
+    For a common range $L$ and $\sum_t J_t\le JN$ it follows that
+    \begin{align*}
+        \Delta&\le \frac{\gamma(L)J L^2(L^2-1)}{6}g_N
+           \le \frac{\pi^2\gamma(L)J L^2(L^2-1)}{3N^2}.
+    \end{align*}
+    In particular a unique Dicke ground state with any fixed positive
+    gap requires bounded length at fixed $J,L$, uniformly in the
+    nontrivial filling and the number of terms.
+\end{theorem}
+\begin{proof}\leanok
+    Substitute the phases of Lemma~\ref{lem:cycle_dirichlet} in
+    Theorem~\ref{thm:dicke_gap_cliques}. Their squared norm is $N$.
+    Use $\gamma(|T_t|)\le\gamma(L)\le2$ for a common range.
+\end{proof}
+
+\input{chapter/ch15_examples_dicke_range}

@@ -57,26 +57,12 @@ namespace MPSTensor
 variable {α : Type*} {D DA : ℕ}
 
 /-- Project result: an injective tensor of positive bond dimension has a nonzero periodic
-vector at every positive length. At length one the traces of the letters cannot all vanish,
-because the letters span the full matrix algebra; from length two on this is
-`MPSTensor.mpv_ne_zero_of_isNBlkInjective`. -/
+vector at every positive length. -/
 theorem exists_mpv_ne_zero_of_isInjective [Finite α] [NeZero D] {B : MPTensor α (Fin D)}
     (hB : Kraus.IsInjective B) {N : ℕ} (hN : 0 < N) :
-    ∃ σ : Fin N → α, mpv B σ ≠ 0 := by
-  have : Fintype α := Fintype.ofFinite α
-  rcases Nat.lt_or_ge N 2 with hN2 | hN2
-  · obtain rfl : N = 1 := by omega
-    by_contra hall
-    push Not at hall
-    refine Kraus.not_isInjective_of_linearMap (Matrix.traceLinearMap (Fin D) ℂ ℂ)
-      (fun i ↦ ?_) 1 ?_ hB
-    · simpa [mpv, coeff] using hall (fun _ ↦ i)
-    · simp [NeZero.ne D]
-  · have hne := mpv_ne_zero_of_isNBlkInjective (Kraus.isNBlkInjective_one_of_isInjective hB)
-      one_pos (N := N) hN2
-    by_contra hall
-    push Not at hall
-    exact hne (funext hall)
+    ∃ σ : Fin N → α, mpv B σ ≠ 0 :=
+  Function.ne_iff.mp (mpv_ne_zero_of_isNBlkInjective
+    (Kraus.isNBlkInjective_one_of_isInjective hB) one_pos hN)
 
 /-- Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 571–574 (footnote to
 `eq:UpsiA-eq-psiB`). **Unimodular proportionality constants are powers**: if

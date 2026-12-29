@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
@@ -13,7 +14,6 @@ public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
 import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
@@ -131,38 +131,39 @@ theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordT
 
 /-- **Block-injective tensors.** For tensors injective at length `L₀`, no two of them related by a
 gauge and a scalar, the parent Hamiltonians of the block sum have a uniform gap on rings at every
-range `R > max(L₀, 3(r-1)(L₀+1))`.
+range `R > max(L₀, (r-1)(3L₀+1))`.
 
-The range is that of quant-ph/0608197, Theorem 12 (`2blocks.2`), lines 1424--1458; the maximum also
-covers a single block. The gap is that of arXiv:2011.12127, Section IV.C, lines 2183--2187. -/
+The range sharpens that of quant-ph/0608197, Theorem 12 (`2blocks.2`), lines 1424--1458.
+The maximum covers a single block. The gap is that of arXiv:2011.12127,
+Section IV.C, lines 2183--2187. -/
 theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNBlkInjective
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hDistinct : BlocksNotGaugePhaseEquiv A)
     {L₀ R : ℕ} (hL₀ : 0 < L₀) (hBlk : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
-    (hR : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ R) :
+    (hR : max L₀ ((r - 1) * (3 * L₀ + 1)) + 1 ≤ R) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
       (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian γ :=
   exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop μ A hμ
     (lt_max_of_lt_left hL₀)
-    (wordTupleSpanTop_of_ge_of_isNBlkInjective A hL₀ hBlk hDistinct le_rfl) hR
+    (wordTupleSpanTop_of_common_injective_length A hL₀ hBlk hDistinct le_rfl) hR
 
-/-- **Normal tensors.** For normal tensors of total bond dimension at most `K ≥ 1`, no two of them
+/-- **Normal tensors.** For normal tensors of total bond dimension at most `K`, no two of them
 related by a gauge and a scalar, the parent Hamiltonians of the block sum have a uniform gap on
-rings at every range `R ≥ 3K⁵`.
+rings at every range `R > max 1 (K² + 2K - 3)`.
 
-Source: arXiv:2011.12127, Section IV.C, lines 2183--2187, with the injectivity length of
+Source: arXiv:2011.12127, Section IV.C, lines 2183--2187, with a shorter injectivity length than in
 arXiv:1606.00608, lines 317--345. -/
 theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNormal
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
-    (hDistinct : BlocksNotGaugePhaseEquiv A) {K R : ℕ} (hK : 0 < K) (hdim : ∑ j, dim j ≤ K)
-    (hR : 3 * K ^ 5 ≤ R) :
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {K R : ℕ} (hdim : ∑ j, dim j ≤ K)
+    (hR : blockInjectivityBound K < R) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
       (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian γ := by
-  obtain ⟨S, hS, hSK, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five A hNormal
-    (fun j ↦ NeZero.pos _) hDistinct hK hdim
   exact exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
-    μ A hμ hS hSpan (hSK.trans hR)
+    μ A hμ (blockInjectivityBound_pos K)
+    (wordTupleSpanTop_of_isNormal_of_sum_le A hNormal (fun j ↦ NeZero.pos _) hDistinct hdim le_rfl)
+    hR
 
 /-- **One tensor.** If the words of length `S ≥ 1` span the full matrix algebra, the parent
 Hamiltonians with range `R ≥ S + 1` have a positive gap uniform over all open chains of length

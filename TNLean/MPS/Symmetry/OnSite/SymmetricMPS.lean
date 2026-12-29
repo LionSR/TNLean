@@ -96,7 +96,7 @@ theorem IsOnSiteSymmetricUpToPhase.exists_isOnSiteSymmetricUpToCharacter
     ∃ φ : G →* ℂ, IsOnSiteSymmetricUpToCharacter A U φ := by
   obtain ⟨L, hL, hinj⟩ := id hA
   have hne (g : G) : ∃ N, 0 < N ∧ ∃ σ : Fin N → Fin d, mpv (twistedTensor A U g) σ ≠ 0 := by
-    refine ⟨L + 1, L.succ_pos, not_forall_not.1 fun h0 ↦ ?_⟩
+    refine ⟨L, hL, not_forall_not.1 fun h0 ↦ ?_⟩
     refine mpv_ne_zero_of_isNBlkInjective hinj hL le_rfl (funext fun σ ↦ ?_)
     rw [← twistedTensor_one A U, ← inv_mul_cancel g, twistedTensor_mul, mpv_twistedTensor]
     exact Finset.sum_eq_zero fun τ _ ↦ by rw [not_not.1 (h0 τ), mul_zero]

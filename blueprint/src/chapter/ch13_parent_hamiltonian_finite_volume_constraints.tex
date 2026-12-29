@@ -10,7 +10,8 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 
 \begin{lemma}[Local annihilation of every virtual boundary]
     \label{lem:local_weighted_boundary_annihilation}
-    \lean{MPSTensor.weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero}
+    \lean{MPSTensor.weighted_boundary_eq_zero_of_mem_span_wordTuple,
+        MPSTensor.weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero}
     \leanok
     \uses{lem:cyclic_mpv_active_boundary}
     Let the complementary tuples of words in $A_1,\ldots,A_b$ span the
@@ -21,7 +22,9 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
         c_jh\Gamma_L^{A_j}(X) & =0.
         \label{eq:local_weighted_boundary_annihilation}
     \end{align}
-    The operator $h$ may be any linear operator, and the coefficients may vanish.
+    For this particular $j,X$, it suffices that the tuple supported at $j$
+    with value $X$ lies in the complementary span. The operator $h$ may be
+    arbitrary and the coefficients may vanish.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction}
@@ -30,7 +33,7 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
         \[ T(X) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
     \end{tnmath}
     By (\ref{eq:cyclic_mpv_active_boundary}) and (\ref{eq:cyclic_active_local_interaction}) $T(A_1^\tau,\ldots,A_b^\tau)=0$ for every
-    $|\tau|=N-L$. These tuples span, so $T=0$. For $X$ in block $j$ alone this is
+    $|\tau|=N-L$. Thus $T$ vanishes on their span. For $X$ in block $j$ alone this is
     \begin{tnmath}
         \[ T(0,\ldots,X,\ldots,0) = c_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X } = 0 \]
     \end{tnmath}
@@ -38,7 +41,8 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 
 \begin{lemma}[The entire active MPS space is in the interaction kernel]
     \label{lem:finite_volume_local_kernel_inclusion}
-    \lean{MPSTensor.boundary_eq_zero_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero,
+    \lean{MPSTensor.boundary_eq_zero_of_mem_span_wordTuple,
+        MPSTensor.boundary_eq_zero_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero,
         MPSTensor.map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero}
     \leanok
     \uses{lem:local_weighted_boundary_annihilation,def:periodic-fixed-interaction}
@@ -50,6 +54,8 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
         h\Gamma_L^{A_j}(X) & =0, & G_L(A_j) & \subseteq\ker h.
         \label{eq:finite_volume_local_kernel_inclusion}
     \end{align}
+    For the first equality alone it suffices to span the tuple supported at
+    $j$ with value $X$ and to have $c_j\ne0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:local_weighted_boundary_annihilation}
@@ -62,16 +68,20 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 
 \begin{lemma}[A fixed local kernel annihilates every permitted periodic volume]
     \label{lem:local_mps_kernel_all_volumes}
-    \lean{MPSTensor.toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundSpace_le_ker,
+    \lean{MPSTensor.toEuclideanLin_translationInvariant_term_eq_zero_of_mem_chainGroundSpace,
+        MPSTensor.toEuclideanLin_hamiltonian_translationInvariant_eq_zero_of_mem_chainGroundSpace,
+        MPSTensor.toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundSpace_le_ker,
         MPSTensor.toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker}
     \leanok
     \uses{lem:cyclic_mpv_active_boundary,def:periodic-fixed-interaction}
     Let $h$ be linear on $L$ sites and suppose $G_L(A)\subseteq\ker h$.
     For every $M\ge L$, every cyclic translate of $h$ annihilates the
+    vectors whose cyclic windows all lie in $G_L(A)$, in particular the
     periodic vector $V^{(M)}(A)$. Consequently $H_MV^{(M)}(A)=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction}
+    The operator $h$ kills each local section by hypothesis.
     The fiber of $V^{(M)}(A)$ at $i$ over a configuration $\tau$ is $\Gamma_L^A(A^\tau)\in G_L(A)\subseteq\ker h$
     (\ref{eq:cyclic_mpv_active_boundary}), and $h_i$ acts on it as $h$ (\ref{eq:cyclic_active_local_interaction}):
     \begin{tnmath}

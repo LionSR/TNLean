@@ -140,10 +140,10 @@ theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZer
     (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
     (j : Fin b) (u : ZMod (m j)) (hdvd : m j ∣ n)
     {c : Fin b → ℂ} (hc : c j ≠ 0)
-    (hdiv : m j ∣ L) (hL : 6 * D ^ 2 ≤ L ∨
+    (hdiv : m j ∣ L) (hL : 5 * D ^ 2 ≤ L ∨
       ∃ k, L = k * m j ∧ finrank ℂ (projRange ((C j).Q u)) ^ 2 +
         2 * finrank ℂ (projRange ((C j).Q u)) - 3 ≤ k)
-    (hfit : 2 * q * L + 6 * D ^ 2 ≤ n) :
+    (hfit : 2 * q * L + 5 * D ^ 2 ≤ n) :
     ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
       cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
   classical
@@ -154,7 +154,7 @@ theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZer
   have hT (i k a l : Fin r) : T i k * T a l = if k = a then T i l else 0 := by
     simp only [T, ← Pi.single_mul, hmul]
     split <;> simp
-  have hspan (L : ℕ) (hl : 6 * D ^ 2 ≤ L) (hpL : m j ∣ L) (i k : Fin r) :
+  have hspan (L : ℕ) (hl : 5 * D ^ 2 ≤ L) (hpL : m j ∣ L) (i k : Fin r) :
       T i k ∈ Submodule.span ℂ (Set.range (wordTuple B L)) := by
     refine periodic_multiblock_simultaneous_span_quadratic hp C hne hD hl _ fun t ↦ ?_
     by_cases ht : t = j
@@ -211,10 +211,10 @@ theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
     (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
     (j : Fin b) (u : ZMod (m j)) (hdvd : m j ∣ n)
     {c : Fin b → ℂ} (hc : c j ≠ 0)
-    (hn : 2 * q * (6 * D ^ 2 + D) + 6 * D ^ 2 ≤ n) :
+    (hn : 2 * q * (5 * D ^ 2 + D) + 5 * D ^ 2 ≤ n) :
     ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
       cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
-  let K := 6 * D ^ 2
+  let K := 5 * D ^ 2
   let L := m j * (K / m j + 1)
   have hj : dim j ≤ D := (Finset.single_le_sum (f := dim)
     (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hD

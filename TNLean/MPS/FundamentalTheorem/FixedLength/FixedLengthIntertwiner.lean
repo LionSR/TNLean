@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Words.Basic
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Module.BipartiteSumUniqueness
 import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
@@ -76,15 +76,6 @@ namespace MPSTensor
 variable {d D : ℕ}
 
 /-! ## Condition C1 at longer lengths -/
-
-/-- A nonzero state of positive length has a nonzero letter.
-Source: the nonzero state represented in PGVWC07, lines 1139--1169. -/
-theorem exists_apply_ne_zero_of_mpv_ne_zero {N : ℕ} (A : MPSTensor d D) (hN : 0 < N)
-    (hnonzero : ∃ σ : Fin N → Fin d, mpv A σ ≠ 0) : ∃ i, A i ≠ 0 := by
-  by_contra! hzero
-  obtain ⟨σ, hσ⟩ := hnonzero
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
-  exact hσ (by simp [mpv, coeff, List.ofFn_succ, hzero])
 
 /-- **Condition C1 at a length `L` gives condition C1 at every longer length**, as soon as some
 letter is nonzero. For `0 < L` the letters may be arbitrary, because a word of length `L + 1` is a

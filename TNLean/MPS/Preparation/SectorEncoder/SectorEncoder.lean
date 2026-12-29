@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 public import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
@@ -330,17 +331,18 @@ section
 
 namespace MPSTensor
 
-/-- At interaction ranges at least `3 D^5`, the canonical encoder of the retained
+/-- At interaction ranges above `max 1 (D² + 2D - 3)`, the canonical encoder of the retained
 representatives has exactly the parent kernel. Its raw columns are the actual periodic
 representatives in the supplied data, and the encoder is their fixed polar factor. No separate
 gauge substitution or sector matching is used. -/
 theorem _root_.MPTensor.CanonicalFormData.range_sectorEncoder_eq_ker_parentHamiltonian
-    {d D : ℕ} [NeZero D] {A : MPSTensor d D}
-    (data : CanonicalFormData A) {L N : ℕ} [NeZero N] (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
+    {d D : ℕ} {A : MPSTensor d D}
+    (data : CanonicalFormData A) {L N : ℕ} [NeZero N]
+    (hL : blockInjectivityBound D < L) (hLN : L ≤ N) :
     LinearMap.range
       (sectorEncoder (fun j => data.blocks (data.representativeIndex j)) N).mulVecLin =
       LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) := by
-  rw [data.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le hL hLN, range_sectorEncoder]
+  rw [data.ker_parentHamiltonian_eq_of_blockInjectivityBound_lt hL hLN, range_sectorEncoder]
   rfl
 
 end MPSTensor

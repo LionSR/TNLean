@@ -14,7 +14,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.ActiveBlocks
 # A finite-size gap for the homogeneous periodic bond
 
 Let a ring of length \(N\) have minimum exact periodic bond \(D\). At a cut with
-both sides of length at least \(6D^2\), the physical Schmidt rank is at least
+both sides of length at least \(5D^2\), the physical Schmidt rank is at least
 \(D\). In particular either the middle cut already has rank at least \(D\) or
 \(N < 12D^2\). The comparison with an open chain allows fully site-dependent
 letters and rectangular internal bonds. The periodic tensor can depend on \(N\).
@@ -41,7 +41,7 @@ theorem cutRank_eq_sum_finrank_cyclicBoundarySpace
     (C : ∀ j, PeriodicCyclicSpanData (A j) (period j) (periodicWordSpanBound (dim j)))
     (hDistinct : BlocksNotGaugePhaseEquiv A) (hD : ∑ j, dim j ≤ D)
     (hdvd : ∀ j, period j ∣ N) {c : Fin b → ℂ} (hc : ∀ j, c j ≠ 0)
-    (hk : k ≤ N) (hl : 6 * D ^ 2 ≤ k) (hr : 6 * D ^ 2 ≤ N - k) :
+    (hk : k ≤ N) (hl : 5 * D ^ 2 ≤ k) (hr : 5 * D ^ 2 ≤ N - k) :
     cutRank (interval N 0 k) (fun σ : Fin N → Fin d ↦ ∑ j, c j * mpv (A j) σ) =
       ∑ j, Module.finrank ℂ (cyclicBoundarySpace (C j).Q k) := by
   let f := fun w : List (Fin d) ↦ ∑ j, c j * (Kraus.evalWord (A j) w).trace
@@ -59,7 +59,7 @@ theorem cutRank_eq_sum_finrank_cyclicBoundarySpace
 /-- Both sides of a sufficiently long cut have Schmidt rank at least the minimum
 periodic bond. This holds on the given ring, with no compatibility across lengths. -/
 theorem IsBondMinimalAt.le_cutRank {T : MPSTensor d D} (hT : IsBondMinimalAt T N)
-    (hN : 0 < N) (hl : 6 * D ^ 2 ≤ k) (hr : k + 6 * D ^ 2 ≤ N) :
+    (hN : 0 < N) (hl : 5 * D ^ 2 ≤ k) (hr : k + 5 * D ^ 2 ≤ N) :
     D ≤ cutRank (interval N 0 k) (mpv T (N := N)) := by
   obtain ⟨b, dim, m, B, c, hp, hdvd, hc, hne, hsum, hB⟩ := hT.exists_active_periodic_blocks hN
   let : ∀ i, NeZero (m i) := fun i ↦ ⟨(hp i).period_pos.ne'⟩

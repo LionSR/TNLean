@@ -1,0 +1,318 @@
+\subsection{Cubic dependence on the interaction range}
+\label{sec:dicke_variance}
+
+The following project estimates improve the range dependence of
+Theorem~\ref{thm:dicke_ring_gap}. Each local contribution is controlled
+by moments of a sample drawn without replacement. Throughout this
+subsection sums over a layer are unnormalized.
+
+\begin{definition}[Variance coefficient]
+    \label{def:subset_variance}
+    \lean{Nat.subsetVarianceCoeff}
+    \leanok
+    Given $n,k\ge0$, put $C_j=\binom{\max(n-j,0)}{k}$ and
+    $a_{n,k}=C_1-C_2$. For $n\ge2$ and $k>0$ this is
+    $\binom{n-2}{k-1}$.
+\end{definition}
+
+\begin{lemma}[Finite population moments]
+    \label{lem:subset_moments}
+    \lean{Finset.sum_powersetCard_norm_pow_four_of_sum_eq_zero,
+        Finset.sum_powersetCard_norm_sq_of_sum_eq_zero,
+        Finset.sum_powersetCard_pow_four_of_sum_eq_zero,
+        Finset.sum_powersetCard_sq_of_sum_eq_zero, Nat.subsetVarianceCoeff_eq_choose,
+        Nat.subsetVarianceCoeff_nonneg}
+    \leanok
+    \uses{def:subset_variance}
+    Let $\sum_{i\in D} z_i=0$, $n=|D|$, $z_i\in\mathbb C$. Put
+    $X_A=\sum_{i\in A}z_i$, $S_r=\sum_{i\in D}|z_i|^r$ and
+    $b=C_2-2C_3+C_4$. For $z=x+\mathrm i y$ set
+    $Q=(\sum x_i^2)(\sum y_i^2)-(\sum x_i y_i)^2$. Then
+    $a=a_{n,k}\ge0$ and
+    \begin{align*}
+       \sum_{\substack{A\subseteq D\\ |A|=k}} |X_A|^2&=a S_2,\\
+       \sum_{\substack{A\subseteq D\\ |A|=k}} |X_A|^4
+           &=(a-6b)S_4+b(3S_2^2-4Q).
+    \end{align*}
+    For real profiles $Q=0$.
+\end{lemma}
+\begin{proof}\leanok
+    Use Pascal's identity for $a$. For real entries compute
+    $M_r=\sum_{|A|=k} X_{D\setminus A}^r$ by singling out the
+    index used by the first factor. It lies outside the deleted set,
+    so
+    \begin{align*}
+       M_{r+1}
+       &=\sum_{i\in D}z_i\!
+         \sum_{\substack{A\subseteq D\setminus\{i\}\\ |A|=k}}
+           (z_i+X_{D\setminus(\{i\}\cup A)})^r .
+    \end{align*}
+    Write $P_r=\sum_{i\in D}z_i^r$. Starting with $M_0=C_0$
+    this gives, before imposing centering,
+    \begin{align*}
+       M_1&=C_1P_1,& M_2&=aP_2+C_2P_1^2,\\
+       M_3&=(C_1-3C_2+2C_3)P_3
+          +3(C_2-C_3)P_1P_2+C_3P_1^3 .
+    \end{align*}
+    Substitute once more and set $P_1=0$. Even powers agree on
+    complementary samples. For the complex case add the real
+    second moments and use
+    $6|x+\mathrm i y|^4=4x^4+4y^4+(x+y)^4+(x-y)^4$.
+\end{proof}
+
+\begin{theorem}[Kurtosis under sampling without replacement]
+    \label{thm:subset_kurtosis}
+    \lean{Finset.sum_powersetCard_norm_pow_four_le}
+    \leanok
+    \uses{lem:subset_moments}
+    For a centered finite population and $R\ge\max(nS_4,3S_2^2)$,
+    \begin{align*}
+        \binom{n}{k}\!\sum_{\substack{A\subseteq D\\ |A|=k}}
+                 |X_A|^4 &\le a_{n,k}^2 R .
+    \end{align*}
+    Thus the standardized fourth moment is at most the larger
+    of three and the population's standardized fourth moment
+    whenever the variance is nonzero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:subset_moments}
+    The cases $k=0,n$ are immediate. For $k=1,n-1$ use $nS_4\le R$
+    and complementation. Empty layers contribute zero.
+    In the interior $2\le k\le n-2$, put $A=\binom{n}{k}$.
+    Pascal's identity gives $b=\binom{n-4}{k-2}$ and
+    \begin{align*}
+        n(n-1)a&=k(n-k)A,\\
+        (n-2)(n-3)b&=(k-1)(n-k-1)a .
+    \end{align*}
+    Consequently $(n-1)(na^2-Aa)=A(n-2)(n-3)b$.
+    Since $3(k-1)(n-k-1)\le(n-1)(n-3)$ we have
+    $3(n-2)b\le(n-1)a$. Hence
+    \begin{align*}
+        A(a+(n-6)b)&\le na^2,&
+        A(a+3(n-2)b)&\le3na^2 .
+    \end{align*}
+    In Lemma~\ref{lem:subset_moments}, use $Q\ge0$.
+    If $a\ge6b$, substitute $nS_4\le R$ and $3S_2^2\le R$ and
+    apply the first inequality. Otherwise use $nS_4\ge S_2^2$
+    and the second inequality.
+\end{proof}
+
+\begin{lemma}[Enlarging the population]
+    \label{lem:subset_lift}
+    \lean{Finset.IsLocalOn.sum_powersetCard_le}
+    \leanok
+    \uses{def:subset_variance,def:dicke_cube}
+    Let $F$ depend only on the sites of $D$. If for all $k$
+    \begin{align*}
+        \sum_{\substack{A\subseteq D\\ |A|=k}} F(A)
+            &\le a_{|D|,k} C,\qquad C\ge0,
+    \end{align*}
+    then the same bounds hold with $D$ replaced by any larger
+    set and with the same $C$.
+\end{lemma}
+\begin{proof}\leanok
+    Add one site and partition by whether it is selected.
+    The coefficients satisfy $a_{n,k}+a_{n,k+1}\le a_{n+1,k+1}$
+    by Pascal's identity, with equality for $n\ge2$.
+\end{proof}
+
+\begin{lemma}[Diagonal fluctuations]
+    \label{lem:density_commutator}
+    \lean{EuclideanSpace.modulate, EuclideanSpace.norm_modulate_conj,
+        ManyBody.IsGapped.mul_norm_sq_le_dirichletKernel, Matrix.dirichletKernel,
+        Matrix.dirichletKernel_sub_const, Matrix.dirichletKernel_sub_smul_one,
+        Matrix.dirichletKernel_sum, Matrix.inner_dirichletKernel,
+        Matrix.re_inner_dirichletKernel_le, Matrix.re_inner_dirichletKernel_le_of_ker}
+    \leanok
+    For a complex profile $f$ on configurations and a matrix $H$ set
+    \begin{align*}
+        \mathcal D_f(H)_{ij}&=-\tfrac12|f_i-f_j|^2 H_{ij}.
+    \end{align*}
+    This is linear in $H$ and unchanged by scalar shifts of either
+    $H$ or $f$. Put $x=f\psi$, $y=\bar f\psi$, $w=|f|^2\psi$,
+    with pointwise multiplication. Then $\|x\|=\|y\|$ and
+    \begin{align*}
+       2\langle\psi,\mathcal D_f(H)\psi\rangle
+       &=\langle x,Hx\rangle+\langle y,Hy\rangle
+          -\langle\psi,Hw\rangle-\langle w,H\psi\rangle.
+    \end{align*}
+    The real part of the expectation is bounded above by
+    $\|H\|(\|x\|^2+\|\psi\|\|w\|)$. The second term drops when
+    $H$ is Hermitian and annihilates $\psi$. If $\psi$ is a ground
+    vector of a Hermitian $H$ with gap $\Delta$ and $x,y$ are
+    orthogonal to the ground space, the expectation is at least
+    $\Delta\|x\|^2$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand entrywise and apply Cauchy--Schwarz. For the lower
+    bound subtract the ground energy, so the last two terms vanish.
+    Apply the gap to each of the first two terms.
+\end{proof}
+
+\begin{definition}[Local costs]
+    \label{def:dicke_local_variance}
+    \lean{Finset.centeredSumSq, Finset.fourthMomentCost}
+    \leanok
+    For a site profile $z$ let $\mu_D$ be the mean on $D$
+    (zero for the empty set). Set
+    \begin{align*}
+        S_D&=\sum_{i\in D}|z_i-\mu_D|^2,&
+        R_D^2&=\max\left\{|D|\sum_{i\in D}|z_i-\mu_D|^4,3S_D^2\right\}
+    \end{align*}
+    with $R_D\ge0$.
+\end{definition}
+
+\begin{lemma}[Variance identities]
+    \label{lem:dicke_local_variance}
+    \lean{Finset.centeredSumSq_nonneg, Finset.fourthMomentCost_le, Finset.fourthMomentCost_sq,
+        Finset.sum_norm_sub_sq_eq, Finset.sum_sub_expect_eq_zero}
+    \leanok
+    \uses{def:dicke_local_variance}
+    The centered profile sums to zero and
+    \begin{align*}
+        \sum_{i,j\in D}|z_i-z_j|^2&=2|D| S_D .
+    \end{align*}
+    If $0\le S_D\le B$ and $|D||z_i-\mu_D|^2\le3B$ throughout
+    $D$ then $R_D\le\sqrt3 B$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand after centering. The cross term vanishes. Bound the
+    fourth powers by the maximum squared deviation times the sum
+    of squares.
+\end{proof}
+
+\begin{lemma}[Density fluctuations on a sector]
+    \label{lem:dicke_dirichlet}
+    \lean{MPSTensor.Dicke.markedLayer, MPSTensor.Dicke.markedLayer_univ,
+        MPSTensor.Dicke.norm_markedLayer_sq, MPSTensor.Dicke.sectorConfig_eq,
+        MPSTensor.Dicke.sum_sectorRow_local, MPSTensor.Dicke.densityProfile,
+        MPSTensor.Dicke.densityProfile_sectorConfig,
+        MPSTensor.Dicke.dirichletKernel_mem_supportedOperators,
+        MPSTensor.Dicke.gap_le_dirichletKernel, MPSTensor.Dicke.norm_modulate_densityProfile_sq,
+        MPSTensor.Dicke.re_inner_dirichletKernel_le,
+        MPSTensor.Dicke.sectorRow_dirichletKernel_eq,
+        MPSTensor.Dicke.re_inner_dirichletKernel_le_of_eigenvector}
+    \leanok
+    \uses{def:dicke_finite,def:dicke_local_variance,lem:density_commutator,
+        lem:dicke_rows}
+    For configurations marked on $A$ let $f_z(A)=\sum_{i\in A}z_i$
+    and write $\psi=D_{V,k}$, $0<k<N$, $a=a_{N,k}$. The equal
+    sum of states marked on $j$ sites of $D$ and nowhere else
+    has squared norm $\binom{|D|}{j}$. The layer sum of
+    Lemma~\ref{lem:dicke_rows} is the real part of the expectation
+    in this vector for an operator supported on $D$.
+
+    If $\sum_i z_i=0$, then $\|f_z\psi\|^2=a\sum_i|z_i|^2$.
+    Under the hypotheses of Theorem~\ref{thm:dicke_gap_cliques},
+    \begin{align*}
+        \Delta a\sum_i |z_i|^2
+        &\le\operatorname{Re}\langle\psi,\mathcal D_{f_z}(H)\psi\rangle .
+    \end{align*}
+    For an individual term $h$ supported on $D$, its transformed
+    operator is still supported on $D$, and its sector row sums
+    depend only on differences of $z$ within $D$. For any
+    $c\in\mathbb C$,
+    \begin{align*}
+        \operatorname{Re}\langle\psi,\mathcal D_{f_z}(h)\psi\rangle
+          &\le a\|h-cI\|(S_D+R_D).
+    \end{align*}
+    If $h$ is Hermitian and $h\psi=c\psi$, one may omit $R_D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dicke_rows,lem:density_commutator,lem:dicke_fluctuations,
+        lem:subset_moments,thm:subset_kurtosis,lem:subset_lift,lem:dicke_local_variance}
+    The moment identity gives the norm. The fluctuation and its
+    conjugate pair to zero with any symmetric ground state by
+    Lemma~\ref{lem:dicke_fluctuations}. Apply
+    Lemma~\ref{lem:density_commutator}.
+    Across a nonzero entry of $h$ the exterior occupations agree.
+    Their contributions cancel in $f_z(A)-f_z(B)$. On a layer
+    the two interior counts also agree, allowing any common shift
+    of $z$ there.
+
+    Use Lemma~\ref{lem:dicke_rows} with $h-cI$ transformed by the
+    centered profile. On layer $j$ of $D$ the squared norm of the
+    first fluctuation is $a_{|D|,j} S_D$, and the product of the
+    norms of the reference vector and the quadratic fluctuation is
+    at most $a_{|D|,j} R_D$ by Theorem~\ref{thm:subset_kurtosis}.
+    Apply Lemmas~\ref{lem:density_commutator} and
+    \ref{lem:subset_lift}. In the common eigenvector case use the
+    centered profile extended by zero off $D$ directly on the full
+    system. The quadratic fluctuation then makes no contribution.
+\end{proof}
+
+\begin{theorem}[Local variance bound]
+    \label{thm:dicke_local_variance}
+    \lean{MPSTensor.Dicke.gap_le_local_moments, MPSTensor.Dicke.gap_le_local_variance}
+    \leanok
+    \uses{def:dicke_local_variance,thm:dicke_gap_cliques}
+    Under the hypotheses of Theorem~\ref{thm:dicke_gap_cliques}
+    let $D_t\supseteq T_t$ be arbitrary. Then
+    \begin{align*}
+        \Delta\sum_i|z_i|^2&\le\sum_t J_t(S_{D_t}+R_{D_t}).
+    \end{align*}
+    If the terms are Hermitian with the Dicke state as a common
+    eigenvector at energies $c_t$, then
+    $\Delta\sum_i|z_i|^2\le\sum_t J_t S_{D_t}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dicke_dirichlet}
+    Sum the local bounds, use linearity and cancel $a_{N,k}>0$.
+\end{proof}
+
+\begin{lemma}[Centered Fourier profile]
+    \label{lem:cycle_variance}
+    \lean{ZMod.FitsCyclicInterval.exists_fourier_bounds, ZMod.intervalVariance,
+        ZMod.intervalVariance_mono, ZMod.intervalVariance_nonneg, ZMod.interval_fourier_bounds}
+    \leanok
+    \uses{lem:cycle_dirichlet,def:dicke_local_variance}
+    For the first Fourier character on the $N$-cycle, set
+    $V(L)=L(L^2-1)/6$. This is nonnegative and nondecreasing on
+    the natural numbers. On any interval $D$ of length $L\le N$,
+    \begin{align*}
+        S_D&\le g_N V(L),& R_D&\le\sqrt3\,g_N V(L).
+    \end{align*}
+    Any set contained in $L$ consecutive positions can be enlarged
+    to a set with these estimates, also when $L>N$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dicke_local_variance,lem:cycle_dirichlet}
+    Apply Lemma~\ref{lem:cycle_dirichlet} to the ordered pairs and
+    divide by $2L$ if $L>0$. For position $a$ in the interval,
+    \begin{align*}
+       L|z_a-\mu_D|&\le\sqrt{2g_N}\sum_{j=0}^{L-1}|a-j|
+         \le\sqrt{2g_N}\,L(L-1)/2.
+    \end{align*}
+    The sum of distances is largest at the endpoints, by induction.
+    Use Lemma~\ref{lem:dicke_local_variance}. For larger ranges
+    take the whole ring.
+\end{proof}
+
+\begin{theorem}[Cubic range bound]
+    \label{thm:dicke_cubic}
+    \lean{MPSTensor.Dicke.gap_mul_sq_le_cubic, MPSTensor.Dicke.gap_mul_sq_le_cubic_of_unique,
+        MPSTensor.Dicke.gap_ring_le_cubic, MPSTensor.Dicke.gap_ring_le_cubic_of_eigenvector,
+        MPSTensor.Dicke.gap_ring_le_cubic_of_norm_sum}
+    \leanok
+    \uses{thm:dicke_ring_gap,lem:cycle_variance}
+    Under the assumptions of Theorem~\ref{thm:dicke_ring_gap},
+    \begin{align*}
+        N\Delta&\le(1+\sqrt3) g_N\sum_t J_t V(L_t).
+    \end{align*}
+    The constant $1+\sqrt3$ can be replaced by one for Hermitian
+    terms with a common Dicke eigenvector, using their eigenvalues
+    as shifts. For general terms with $L_t\le L$ and
+    $\sum_t J_t\le JN$ this gives
+    \begin{align*}
+        3N^2\Delta&\le (1+\sqrt3)\pi^2 J L(L^2-1).
+    \end{align*}
+    In particular, a unique nontrivial Dicke ground state at
+    fixed positive gap and bounded strength per site requires
+    $L=\Omega(N^{2/3})$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dicke_local_variance,lem:cycle_variance,lem:cycle_dirichlet}
+    Apply Theorem~\ref{thm:dicke_local_variance} to the Fourier
+    profile and the enlarged supports of Lemma~\ref{lem:cycle_variance}.
+    Its squared norm is $N$ and $N^2g_N\le2\pi^2$.
+\end{proof}

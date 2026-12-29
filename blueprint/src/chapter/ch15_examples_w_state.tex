@@ -8,8 +8,10 @@ one excitation,
      & = \ket{10\cdots0} + \ket{010\cdots0} + \cdots + \ket{0\cdots01}.
 \end{align*}
 A matrix product with boundary vectors gives it with bond dimension two for every
-$N$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}. With one tensor closed by a trace, the minimum
-bond dimension is asymptotic to $\sqrt N$ by Theorem~\ref{thm:periodic_w_asymptotic}.
+$N$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}. With a single tensor
+closed by a trace, the least bond dimension is asymptotic to $\sqrt N$
+(Theorem~\ref{thm:w_state_asymptotic}). Requiring commuting matrices raises
+it to $N$ (Theorem~\ref{thm:dicke_commuting_rank}).
 
 \begin{tntensors}
     \tndeclare{A,B}{mps, gray}
@@ -205,14 +207,13 @@ the same tensor is not the W state.
 \begin{theorem}[Representations with diagonal matrices]%
     \label{thm:permutation_invariant_diagonal}
     \lean{MPSTensor.mpv_diagonal, MPSTensor.exists_mpv_diagonal_iff,
-        MPSTensor.exists_mpv_diagonal_two, MPSTensor.exists_isPeriodicWState_diagonal}
+        MPSTensor.exists_mpv_diagonal_two}
     \leanok
     \uses{def:mpv,def:w_state_periodic_rep}
     Let $N\geq1$. A vector $\psi$ of $N$ sites is of the form
     $\sum_\sigma\tr(D_{\sigma_1}\cdots D_{\sigma_N})\ket{\sigma}$ with diagonal matrices $D_i$ if and
     only if it is invariant under permutations of the sites. In particular, for any matrices $A_i$
-    there are diagonal matrices $D_i$ with $\tr(A_iA_j)=\tr(D_iD_j)$ for all $i,j$. For
-    $\ket{W_N}$ there are such matrices of size $N+1$
+    there are diagonal matrices $D_i$ with $\tr(A_iA_j)=\tr(D_iD_j)$ for all $i,j$
     \cite[Section~3 and Appendix~A]{PerezGarcia2007Matrix}.
 \end{theorem}
 
@@ -224,12 +225,7 @@ the same tensor is not the W state.
     \end{tnmath}
     These span the invariant vectors: if $\varphi=\sum_\sigma c_\sigma\sigma^*$ vanishes on them, the
     polynomial $\sum_\sigma c_\sigma\prod_jX_{\sigma_j}$ is zero, so the $c_\sigma$ with given
-    multiplicities add to zero. For $N=2$ the trace is cyclic. For $\ket{W_N}$ let $\omega$ be a primitive
-    root of unity of order $N+1$:
-    \begin{align}
-        \ket{W_N} & =\frac1{N+1}\sum_{n=0}^{N}\omega^{-n}\bigl(\ket0+\omega^n\ket1\bigr)^{\otimes N}.
-        \notag
-    \end{align}
+    multiplicities add to zero. For $N=2$ the trace is cyclic.
 \end{proof}
 
 \begin{lemma}[No fixed bond dimension represents every W state]%
@@ -310,6 +306,20 @@ the same tensor is not the W state.
     those at length $R'$ span.
 \end{proof}
 
+\begin{lemma}[Consecutive zeros of symmetric product amplitudes]
+    \label{lem:dicke_consecutive_moments}
+    \lean{MPSTensor.sum_pow_mul_pow_eq_zero_of_consecutive, MPSTensor.sub_lt_card_of_sum_pow_mul_pow}
+    \leanok
+    Let $f(m)=\sum_{i=1}^r c_i y_i^m x_i^{N-m}$ and $1\le k\le N$.
+    If $k+r\le N$ and $f(k+1)=\cdots=f(k+r)=0$, then $f(k)=0$.
+    In particular, if $f(k)\ne0$ but all higher weights vanish, $N-k<r$.
+\end{lemma}
+\begin{proof}\leanok
+    If $f(k)\ne0$, some $y_i\ne0$. Replace $f(m)$ by
+    $y_if(m)-x_if(m+1)$. This eliminates term $i$, lowers the degree by one
+    and preserves the nonzero value at $k$ up to a nonzero factor. Induct on $r$.
+\end{proof}
+
 \begin{lemma}[At most two product states]\label{thm:w_state_two_product_states}
     \lean{MPSTensor.not_sum_pow_mul_pow_eq}
     \leanok
@@ -337,9 +347,8 @@ the same tensor is not the W state.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $r=0$, $c=0$. For $r=1$, $m=1,2$ give $c\,y_0=0$, so $y_0=0$ and $c=0$. For $r=2$ both sequences
-    $m\mapsto a_ky_k^mx_k^{N-m}$ obey the recurrence with characteristic polynomial
-    $(x_0S-y_0)(x_1S-y_1)$, and $m=1,2,3$ give $c\,y_0y_1=0$, which leads back to $r=1$.
+    \uses{lem:dicke_consecutive_moments}
+    Apply Lemma~\ref{lem:dicke_consecutive_moments} with $k=1$ and $r\le2$.
 \end{proof}
 
 \begin{lemma}[Single-length bound under a canonical form with condition C1]%
@@ -494,16 +503,12 @@ the same tensor is not the W state.
 \begin{remark}[Growth of the translation-invariant bond dimension]%
     \label{rem:w_state_ti_bound}
     \uses{def:w_state_periodic_rep}
-    A translation-invariant representation of $\ket{W_N}$ with bond dimension $D$ requires
-    $D^3\log D=\Omega(N)$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}. Shitov's quadratic
-    quantum Wielandt bound~\cite{Shitov2026Growth}
-    (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) sharpens this to $D=\Omega(N^{1/3})$: for
-    primitive canonical forms (Lemma~\ref{thm:w_state_canonical_bound}), for lengths without a
-    divisor from $2$ to $D$
-    and for prime lengths, with smaller constants (Lemmas~\ref{thm:w_state_no_small_divisor_bound}
-    and~\ref{thm:w_state_prime_bound}), and for every length, with $N<36D^3$
-    (Theorem~\ref{thm:w_state_polynomial_all_lengths_bound}, \cite{gap:rmp_w_state_ti_bound}).
-    Lemma~\ref{lem:periodic_cutoff} gives the stronger $N\le D^2$ using mixed matrix powers.
+    The estimate $D^3\log D=\Omega(N)$ in
+    \cite[Appendix~A]{Cirac2021Matrix} follows from the quadratic inequality
+    $N\le D^2$ below. The cut arguments above give independent bounds for
+    canonical forms and for lengths with no small divisor. The trace argument
+    works for each length separately, including when the tensor depends on $N$.
+    Lemma~\ref{lem:periodic_cutoff} gives another proof using mixed powers.
 \end{remark}
 
 %% ===================================================================
@@ -563,7 +568,7 @@ the same tensor is not the W state.
     dimension $d\le D$. Then $m\le d$, and $A$ admits orthogonal
     cyclic-sector projections $Q_0,\ldots,Q_{m-1}$ satisfying
     $\sum_{u\in\Z/m\Z}Q_u=\Id$ and $Q_u A^i=A^i Q_{u+1}$ such that for every
-    length $L\ge L_{\mathrm{cyc}}(D):=6D^2$ the word span of $A$ at length
+    length $L\ge L_{\mathrm{cyc}}(D):=5D^2$ the word span of $A$ at length
     $L$ equals the cyclic-shift matrix subspace
     \begin{align}
         \mathcal C(Q,L)
@@ -578,95 +583,396 @@ the same tensor is not the W state.
     $\mathcal G_N(B)\le\mathcal G_N(A)$ for all $N\ge L+1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,thm:boundary_injectivity_adjoint_span,thm:cyclic_boundary_intersection}
+    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,lem:pgvwc07_block_tuple_span,thm:boundary_injectivity_adjoint_span,thm:cyclic_boundary_intersection}
     Blocking by $m$ splits $A$ into $m$ inequivalent primitive left-canonical blocks on the sectors, with
     $\sum_ud_u=d\le D$. The smallest, of dimension $s_*$ with $ms_*\le D$, has full word span at
     $k_*=s_*^2+2s_*-3$ and $L_0=k_*+1$ by Corollary~\ref{cor:shitov_quadratic_block_injectivity}, and the others at $L_0$ by
     Lemma~\ref{lem:periodic_smallest_sector_propagation}. As
-    $L_0+1\le 2s_*^2$, for $m=1$ this is the span at $L_0\le6D^2$, and for $m\ge2$ the blocks separate at $3m(m-1)(L_0+1)\le 6(ms_*)^2\le 6D^2$ sites. By
-    left-canonicality the same holds at all $L\ge 6D^2$, with sectors shifted by $L$.
+    $3L_0+1\le5s_*^2$, the $m$ sectors separate within
+    $m\max\{L_0,(m-1)(3L_0+1)\}\le5(ms_*)^2\le5D^2$ sites by
+    Lemma~\ref{lem:pgvwc07_block_tuple_span}. Left-canonicality shifts the sectors
+    to every longer length.
 
     If $X\in\mathcal C^*(Q,L)$ pairs to zero with all words, $\operatorname{tr}(XX^\dagger)=0$.
     Lemma~\ref{thm:cyclic_boundary_intersection} propagates ground-space inclusions.
 \end{proof}
 
-\begin{lemma}[Direct periodic multi-block cyclic separation without lcm blocking]
+\begin{lemma}[Dimension of the periodic local space]
+    \label{lem:cyclic_sector_dimension}
+    \lean{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic, MPSTensor.cyclicBoundarySpace_eq_cyclicMatrixSubspace_of_dvd,
+        MPSTensor.PeriodicCyclicSpanData.exists_boundary, MPSTensor.PeriodicCyclicSpanData.finrank_groundSpace}
+    \leanok
+    \uses{def:cyclic_boundary_degree,def:ground_space_parent,lem:periodic_cyclic_word_span}
+    Let $(Q_u)_{u\in\Z/m\Z}$ be mutually orthogonal projections of ranks $d_u$.
+    Then $\dim\mathcal C^*(Q,R)\ge\sum_u d_ud_{u+R}$, with equality when
+    $\sum_u Q_u=\Id$. If $m\mid R+S$, then $\mathcal C^*(Q,R)=\mathcal C(Q,S)$.
+    For a periodic tensor with this cyclic resolution, every vector in
+    $\mathcal G_R(A)$ has a boundary in $\mathcal C^*(Q,R)$. Once the word span
+    equals $\mathcal C(Q,R)$, this boundary is unique and
+    $\dim\mathcal G_R(A)=\sum_u d_ud_{u+R}$.
+\end{lemma}
+\begin{proof}\leanok
+    The idempotent $X\mapsto\sum_u Q_{u+R}XQ_u$ has trace $\sum_u d_ud_{u+R}$.
+    Its range lies in the opposite degree and exhausts it for a complete resolution.
+    This projection preserves the trace pairing with words of length $R$,
+    which separates boundaries by testing against their adjoints.
+\end{proof}
+
+\begin{lemma}[Simultaneous separation of periodic blocks]
     \label{lem:periodic_block_separation}
-    \lean{MPSTensor.periodicPairSeparationLength,
-        MPSTensor.periodicMultiBlockSpanLength,
-        MPSTensor.sectorGroundSpace,
-        MPSTensor.periodic_pairwise_span_of_not_gaugePhaseEquiv,
-        MPSTensor.periodic_multiblock_simultaneous_span}
+    \lean{MPSTensor.periodicPairSeparationLength, MPSTensor.periodicMultiBlockSpanLength,
+        MPSTensor.sectorGroundSpace, MPSTensor.periodic_pairwise_span_of_not_gaugePhaseEquiv,
+        MPSTensor.periodic_multiblock_simultaneous_span, MPSTensor.mem_span_wordTuple_of_isPeriodic_of_sum_le}
     \leanok
     \discussion{2947}
     \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
-    Let $B_1,\ldots,B_b$ ($b\le D$) be left-canonical periodic tensors of
-    periods $m_j\le d_j\le D$ that are pairwise not related by a gauge
-    transformation and a phase. Put $L_0=6D^2$,
-    $L_{\mathrm{pair}}(D)=3L_0+D+1=18D^2+D+1$, and
-    $L_{\mathrm{sep}}(D,b)=L_0+(b-1)L_{\mathrm{pair}}(D)$. Then for every
-    length $L\ge L_{\mathrm{sep}}(D,b)$, the word tuples
-    $(B_{1,w},\ldots,B_{b,w})$ over words $w$ of length $L$ span the full
-    direct sum of the cyclic-shift matrix subspaces of
-    Lemma~\ref{lem:periodic_cyclic_word_span}, where $Q^{(j)}$ denotes the
-    cyclic-sector projections of $B_j$:
-    \begin{align}
-        \operatorname{span}\bigl\{(B_{1,w},\ldots,B_{b,w}) : |w|=L\bigr\}
-         & = \bigoplus_{j=1}^b \mathcal C(Q^{(j)},L).
-        \notag
-    \end{align}
+    Let $B_1,\ldots,B_b$ be pairwise gauge-phase inequivalent periodic tensors
+    of dimensions $d_j$ and periods $m_j$. If the cyclic spans of $B_i,B_j$
+    stabilize at $q_i,q_j$, respectively, their word pairs span the product
+    of the cyclic spaces at $2q_i+q_j+T$ for every $T\ge m_i$.
+    For the whole family,
+    \begin{align*}
+        \spn\{(B_{1,w},\ldots,B_{b,w}):|w|=L\}
+        &=\bigoplus_{j=1}^b\mathcal C(Q^{(j)},L)
+    \end{align*}
+    holds for $L\ge\max\{5D^2,(b-1)(15D^2+D)\}$ if every $d_j\le D$.
+    If $\sum_jd_j\le D$, it holds for every $L\ge5D^2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay}
-    The cyclic word spans of a pair $B_j,B_k$ saturate at $L_0=6D^2$. If a nonzero
-    $(X,Y)\in\mathcal C^*(Q^{(j)},S)\times\mathcal C^*(Q^{(k)},S)$ annihilates all words of length
-    $S=3L_0+D+1$, splitting off $L_0$ sites on either side puts one sector ground space of $B_j$ into
-    $\mathcal G_{L_0+D+1}(B_k)$. Left-canonicality shifts the sector, and $\sum_iB_j^iC_i=\Id$ with
-    $C_i=r^{-1}\rho(B_j^i)^\dagger\rho^{-1}$, $\rho>0$ an eigenvector of the transfer map, lowers the length. The
-    $m_j\le D$ sectors give $\mathcal G_L(B_j)\le\mathcal G_L(B_k)$ for $L\in\{L_0+1,L_0+2\}$, and
-    Lemma~\ref{lem:periodic_cyclic_word_span} for all $L\ge L_0+1$, against
-    Lemma~\ref{thm:periodic_boundary_overlap_decay}.
-
-    So pairs separate at $S$, and products of separating words add at most $L_{\mathrm{pair}}(D)$ sites per block.
+    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay,lem:weighted_word_separation}
+    A nonzero trace relation, cut after $q_i$ sites at either end,
+    embeds one sector of $B_i$ into $\mathcal G_{q_j+T}(B_j)$.
+    At most $m_i-1$ shifts give all sectors at $q_j+1$.
+    Propagation contradicts overlap decay. For the family, order by
+    dimension and apply Lemma~\ref{lem:weighted_word_separation}, using
+    \begin{align*}
+        \sum_{j\in J}(10d_i^2+5d_j^2+d_i)
+        &\le 5\Bigl(d_i+\sum_{j\in J}d_j\Bigr)^2
+    \end{align*}
+    whenever $d_j\ge d_i$ on $J$.
 \end{proof}
 
-\begin{theorem}[Unconditional all-length cubic W-state bound]
+\begin{lemma}[Schmidt support from a complementary word span]
+    \label{lem:block_schmidt_support}
+    \lean{MPSPreparation.cutRank_eq_finrank_span_append, MPSTensor.weightedBlockBoundary,
+        MPSTensor.groundSpaceMap_mem_of_mem_span_wordTuple,
+        MPSTensor.span_append_sum_mpv_eq_map,
+        MPSTensor.span_append_sum_mpv_eq_iSup_of_mem_span_wordTuple}
+    \leanok
+    \uses{def:ground_space_parent}
+    For any state $\psi$ on $R+S$ sites, the Schmidt rank at the cut
+    after $R$ sites is the dimension of
+    $V_R(\psi)=\spn\{\sigma\mapsto\psi(\sigma\tau):|\tau|=S\}$.
+    Write $\psi=\sum_j c_j\psi_{R+S}(B_j)$ for a weighted sum of trace
+    states and $W_L=\spn\{(B_{j,w})_j:|w|=L\}$. Then
+    \begin{align*}
+        V_R(\psi)&=T_R(W_S),&
+        T_R((X_j)_j)&=\sum_j c_j\Gamma_R^{B_j}(X_j).
+    \end{align*}
+    If $c_j\ne0$ and the tuple supported at $j$ with entry $X$ belongs
+    to $W_S$, every subspace containing the columns contains
+    $\Gamma_R^{B_j}(X)$. If this realizes every local vector in every
+    block, then $V_R(\psi)=\sum_j\mathcal G_R(B_j)$.
+\end{lemma}
+\begin{proof}\leanok
+    Number the sites of the prefix and suffix consecutively. This
+    permutes the rows and columns of the cut matrix. The column indexed
+    by $\tau$ is $T_R((B_{j,\tau})_j)$ by multiplication of words.
+    Linearity gives the image formula. Applying $T_R$ to the stated
+    tuple and dividing by $c_j$ gives the final assertions.
+\end{proof}
+
+\begin{theorem}[Saturation of the Schmidt bound]
+    \label{thm:block_schmidt_saturation}
+    \lean{MPSTensor.cutRank_sum_mpv_le_min, MPSTensor.cutRank_sum_mpv_of_wordTupleSpanTop,
+        MPSTensor.cutRank_sum_mpv_eq_iff, MPSTensor.cutRank_mpv_eq_sq_iff}
+    \leanok
+    \uses{lem:block_schmidt_support,lem:product_span_block_image_direct_sum,
+        lem:direct_sum_two_block_dimension_step}
+    The Schmidt rank of the sum above is at most $\min\{\dim W_R,\dim W_S\}$.
+    If all $c_j\ne0$, its rank is $\sum_j d_j^2$ if and only if
+    $W_R=W_S=\bigoplus_j\MN{d_j}$. In particular a single tensor of
+    bond dimension $D$ attains rank $D^2$ precisely when it is injective
+    after blocking each arc.
+\end{theorem}
+\begin{proof}\leanok
+    The image formula bounds the dimension of the column space.
+    Cyclicity of the trace gives the corresponding bound for the rows.
+    Hence equality at $\sum_j d_j^2$ forces both word spaces to be full.
+    Conversely the full span at $S$ gives the sum of the local spaces,
+    and the full span at $R$ makes the sum direct with summands of
+    dimensions $d_j^2$.
+\end{proof}
+
+\begin{theorem}[Reduced-state ranks with arbitrary periods]
+    \label{thm:periodic_sector_schmidt_rank}
+    \lean{MPSTensor.single_mem_span_wordTuple_of_isPeriodic_of_sum_le,
+        MPSTensor.exists_boundary_mem_span_wordTuple_of_isPeriodic_of_sum_le,
+        MPSTensor.groundSpace_iSupIndep_of_isPeriodic_of_sum_le,
+        MPSTensor.span_append_sum_mpv_eq_iSup_of_isPeriodic_of_sum_le,
+        MPSTensor.cutRank_sum_mpv_of_isPeriodic_of_sum_le,
+        MPSTensor.rank_regionState_sum_mpvState_of_isPeriodic_of_sum_le}
+    \leanok
+    \uses{lem:periodic_block_separation,lem:cyclic_sector_dimension,
+        lem:product_span_block_image_direct_sum,lem:block_schmidt_support}
+    Suppose the periodic blocks $B_j$ are pairwise gauge-phase inequivalent
+    with $\sum_jd_j\le D$. At every length $L\ge 5D^2$ each block's word
+    span can be isolated, so the local spaces are independent. Suppose
+    $m_j\mid R+S$ and $c_j\ne0$ for all $j$. For $S\ge5D^2$ the reduced
+    state on $R$ sites has support $\sum_j\mathcal G_R(B_j)$.
+    If also $R\ge5D^2$, its rank and the Schmidt rank are
+    \begin{align*}
+        \sum_j\dim\mathcal G_R(B_j)
+        &=\sum_j\sum_{u\in\Z/m_j\Z}d_{j,u}d_{j,u+R},
+        & d_{j,u}&=\operatorname{rank} Q^{(j)}_u .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    Simultaneous separation gives all isolated words. The boundary
+    representing a local vector on $R$ sites has the opposite cyclic
+    degree, which is the degree of the complement since $m_j\mid R+S$.
+    Thus this boundary can be isolated at length $S$.
+    Lemma~\ref{lem:block_schmidt_support} gives the support.
+    For a second long arc the sum is direct and
+    Lemma~\ref{lem:cyclic_sector_dimension} computes each dimension.
+    A matrix and its product with its adjoint have the same rank.
+\end{proof}
+
+\subsection{A trace obstruction and a matching construction}
+
+\begin{lemma}[Length of a vacuum interval]
+    \label{lem:vacuum_interval}
+    \lean{MPTensor.lt_nilpIndex_add_mul_rank_of_trace_evalWord_eq_zero,
+        MPTensor.lt_sq_of_trace_evalWord_eq_zero}
+    \leanok
+    Let $X=A^a$, $U=A^iA^u$ for a word $u$, and $s$ be the least index
+    with $\ker X^s=\ker X^{s+1}$. Suppose $\tr(UX^m)\ne0$ and
+    $\tr(A^i A^w U X^{m-|w|-1})=0$ whenever $|w|<m$. Then
+    \begin{align*}
+        m &< s+D\operatorname{rank}(X^s)\le D^2.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Choose invertible $C$ with $X^{s+1}C=X^s$. Put $Y=UX^m$,
+    $q=D\operatorname{rank}(X^s)$ and $F(w)=A^wYC^{|w|+1}$.
+    If $m\ge s+q$, the first $q$ lengths lie in the proper hyperplane
+    $\tr(A^i F)=0$ of $\MN{D}X^s$. Their spans stabilize under $F\mapsto A^jFC$.
+    Repeating $iua^m$ gives $\tr(Y^{k+1}Z^k)=0$ for $k>0$, $Z=C^{1+|u|+m}$.
+
+    For large $n$, $Y^{n+1}Z^n$ belongs to the span of the terms with
+    $k\ge2n$. Cancelling $Z^n$ gives $Y^n(Y-R)=0$ with $\tr R=0$ and
+    $\operatorname{im}R\subseteq\operatorname{im}Y^n$. Thus $Y-R$ kills
+    $\operatorname{im}Y^n$ and is nilpotent, contradicting $\tr Y\ne0$.
+    Finally $s+\operatorname{rank}(X^s)\le D$.
+\end{proof}
+
+\begin{theorem}[Bond dimension of periodic W and Dicke states]
     \label{thm:w_state_polynomial_all_lengths_bound}
-    \lean{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic,
-        MPSTensor.lt_periodic_wState_poly_bound,
-        MPSTensor.lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator,
+    \lean{MPSTensor.trace_pow_mul_pow_of_mpv_eq_smul_weightIndicator,
+        MPSTensor.mpv_rev_of_mpv_eq_smul_weightIndicator, MPSTensor.sub_lt_sq_of_weight_le, MPSTensor.sub_lt_sq_of_mpv_eq_smul_weightIndicator,
+        MPSTensor.max_lt_sq_of_mpv_eq_smul_weightIndicator,
+        MPSTensor.lt_periodic_wState_poly_bound, MPSTensor.lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator,
         MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState}
     \leanok
     \discussion{2947}
-    \uses{lem:periodic_block_separation,lem:w_state_cut_rank,thm:w_state_two_product_states}
-    Let $N>0$, and let $A$ be any translation-invariant qubit tensor of bond
-    dimension $D$ whose periodic vector on $N$ sites is $c\ket{W_N}$ with
-    $c\ne0$. Then
-    \begin{align}
-        N & < 2\bigl(6D^2+(D-1)(18D^2+D+1)\bigr) \le 36D^3.
-        \notag
-    \end{align}
-    In particular $D=\Omega(N^{1/3})$ \cite{gap:rmp_w_state_ti_bound}.
+    \uses{def:w_state_periodic_rep,def:weight_indicator}
+    Suppose a periodic qubit vector has nonzero amplitude at $1^k0^{N-k}$,
+    $1\le k\le N$, and vanishes above weight $k$. Then $N-k<D^2$.
+    For a nonzero multiple of the Dicke state at $0<k<N$,
+    $\max\{k,N-k\}<D^2$. In particular, every nonzero multiple of
+    $\ket{W_N}$ requires $N\le D^2$, implying $N<36D^3$ for $N>0$
+    \cite{gap:rmp_w_state_ti_bound}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:periodic_positive_decomposition,def:mpv_phase_class_data,lem:periodic_block_separation,lem:w_state_cut_rank,thm:w_state_two_product_states}
-    Decompose $A$ into left-canonical periodic blocks, group them by phase
-    (Definition~\ref{def:mpv_phase_class_data}), and drop those with zero coefficient or period not
-    dividing $N$: $b\le D$ inequivalent $B_j$ with $m_j\mid N$, $m_j\le d_j\le D$ remain. If
-    $N\ge 2L_{\mathrm{sep}}(D,D)$, cut $N=R+R'$ with $R=L_{\mathrm{sep}}(D,b)\le R'$. By
-    Lemmas~\ref{lem:periodic_block_separation} and~\ref{lem:w_state_cut_rank},
-    \begin{align}
-        \sum_{j=1}^b \sum_{u\in\Z/m_j\Z}
-        \dim(\operatorname{im}Q^{(j)}_u)\,
-        \dim(\operatorname{im}Q^{(j)}_{u+R})
-         & \le \sum_{j=1}^b \dim\mathcal C^*(Q^{(j)},R) \le 2.
-        \notag
-    \end{align}
-    As $xy\ge x+y-1$ for integers $x,y\ge1$, the left side is at least
-    $\sum_{j=1}^b(2(d_j-m_j)+m_j)$. So $d_j=m_j$ and $\sum_{j=1}^bm_j\le2$.
-
-    All $m_j$ divide some $L\in\{1,2\}$ with $N=Lk$, $k\ge3$. On the sectors, of dimension one,
-    $(A^0)^L$ and $A^1(A^0)^{L-1}$ are scalars $x_{j,u}$, $y_{j,u}$, and
-    $(10^{L-1})^t(0^L)^{k-t}$ has the amplitude $\sum_{j,u}c_j\,y_{j,u}^tx_{j,u}^{k-t}$ with at most two
-    terms, which $t=1,2,3$ exclude by Lemma~\ref{thm:w_state_two_product_states}.
+    \uses{lem:vacuum_interval}
+    Take $U=(A^1)^k$ and $X=A^0$ in Lemma~\ref{lem:vacuum_interval}.
+    Interchange zero and one for the second Dicke inequality.
 \end{proof}
+
+\begin{lemma}[A path followed by a cycle]
+    \label{lem:w_state_path_cycle}
+    \lean{MPSTensor.PeriodicW.vacuumStep, MPSTensor.PeriodicW.vacuumSite,
+        MPSTensor.periodicWTensor, MPSTensor.isPeriodicWState_periodicWTensor_of_site,
+        MPSTensor.isPeriodicWState_periodicWTensor_of_modEq, MPSTensor.isPeriodicWState_periodicWTensor,
+        MPSTensor.isPeriodicWState_periodicWTensor_div}
+    \leanok
+    \uses{def:w_state_periodic_rep}
+    Let $p>1$, $\gcd(p,N)=1$, $N>0$ and $t\ge0$.
+    On $0,\ldots,p+t-1$, let $f$ increment the label, sending $p+t-1$ to $t$.
+    Write $b=f^{N-1}(0)$. The matrices $A^0_{xy}=\mathbf{1}_{y=f(x)}$ and
+    $A^1=\ketbra{b}{0}$ represent $\ket{W_N}$ if $N<(p+1)(b+1)$.
+    When $t<N$, one has $b\ge t$, and $b=p+t-1$ if $N\equiv t\pmod p$.
+    In particular $t=\lfloor N/(p+1)\rfloor$ always suffices.
+\end{lemma}
+\begin{proof}\leanok
+    In a closed walk with $k$ returns along $A^1$, counting increments
+    modulo $p$ gives $kN\equiv N\pmod p$. Each return costs at least $b+1$
+    steps, so $k\le p$ and hence $k=1$. Each such word has exactly one walk.
+    The label $b$ satisfies $b\equiv N-1\pmod p$ and
+    $\min(b,t)=\min(N-1,t)$.
+\end{proof}
+
+\begin{theorem}[Square-root growth at all lengths]
+    \label{thm:w_state_square_root}
+    \lean{MPSTensor.exists_isPeriodicWState_le_three_mul,
+        MPSTensor.periodicWBond_le_three_mul_ceil}
+    \leanok
+    \uses{def:w_state_periodic_rep}
+    For every $N>0$ the least periodic bond dimension $D_W(N)$ is attained and
+    \begin{align*}
+        \lceil\sqrt N\rceil &\le D_W(N)\le3\lceil\sqrt N\rceil.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_state_polynomial_all_lengths_bound,lem:w_state_path_cycle}
+    For $N\le s^2$, take a prime $p\in(s,2s]$. If $p\nmid N$, use $p$.
+    If $N=pq$, then $q<s$ and $p+q$ is coprime to $N$,
+    $p+q\le5s/2$ and $N/(p+q+1)\le s/2$. Apply
+    Lemma~\ref{lem:w_state_path_cycle} and minimize.
+\end{proof}
+
+\begin{lemma}[Short intervals containing a coprime integer]
+    \label{lem:w_state_coprime_intervals}
+    \lean{Nat.exists_coprime_Ioc_primeFactors, Nat.exists_coprime_pow_sub_le}
+    \leanok
+    Let $\omega(N)$ count the distinct prime factors of $N>0$.
+    For every integer $a\ge0$ some $g$ with $1\le g\le2\cdot4^{\omega(N)}$
+    satisfies $\gcd(a+g,N)=1$. For any fixed $r\ge1$ one may take
+    $g^r\le C_rN$ uniformly in $a,N$.
+\end{lemma}
+\begin{proof}\leanok
+    For a set $S$ of primes, let $F_S(x)$ count positive integers at most $x$
+    divisible by none of them. For $p\notin S$,
+    \begin{align*}
+        F_{S\cup\{p\}}(x)&=F_S(x)-F_S(\lfloor x/p\rfloor),\\
+        \left|F_S(x)-x\prod_{p\in S}(1-1/p)\right|&\le2^{|S|}-1.
+    \end{align*}
+    Induct on $|S|$. The density is at least $2^{-|S|}$.
+    For $b=4^r$, the primes below $b$ contribute at most $b^b$ to
+    $b^{\omega(N)}$, the rest at most $N$.
+\end{proof}
+
+\begin{lemma}[Choosing the reset at the last label]
+    \label{lem:w_state_last_label}
+    \lean{MPSTensor.periodicWBond_le_add_mod, MPSTensor.periodicWBond_le_of_offset,
+        MPSTensor.periodicWBond_sq_le}
+    \leanok
+    \uses{thm:w_state_square_root}
+    If $0<N\le p^2$, $p>1$ and $\gcd(p,N)=1$, then $D_W(N)\le p+(N\bmod p)$.
+    Given $N=s^2-\delta>0$ with $0\le\delta<a^2$ and $\gcd(s+a,N)=1$,
+    \begin{align*}
+        D_W(N)&\le s+a+a^2-\delta .
+    \end{align*}
+    In particular $D_W(s^2)\le s+2$ for $s\ge1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_state_path_cycle}
+    For $p<N$ take $t=N\bmod p$ in Lemma~\ref{lem:w_state_path_cycle},
+    otherwise $t=0$. Now $N=(s+a)(s-a)+a^2-\delta$.
+    Take $a=1$ for a square.
+\end{proof}
+
+\begin{theorem}[Sharp asymptotics for the W state]
+    \label{thm:w_state_asymptotic}
+    \lean{MPSTensor.periodicWBond_error_pow, MPSTensor.periodicWBond_isEquivalent_sqrt}
+    \leanok
+    \uses{thm:w_state_square_root}
+    The minimum periodic bond dimension satisfies $D_W(N)\sim\sqrt N$.
+    For each positive integer $r$ some $C_r$ satisfies
+    \begin{align*}
+        (D_W(N)-\lfloor\sqrt N\rfloor)^{4r}&\le C_r N^{r+1}
+    \end{align*}
+    at all $N>0$. Thus the error is $O_\varepsilon(N^{1/4+\varepsilon})$
+    for every $\varepsilon>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_state_coprime_intervals,lem:w_state_last_label,thm:w_state_polynomial_all_lengths_bound}
+    Put $s=\lceil\sqrt N\rceil$, $\delta=s^2-N$ and $b=\lfloor\sqrt\delta\rfloor$.
+    Choose $a=b+g$ with $s+a$ coprime to $N$ and $g^{8r}\le C_{8r}N$.
+    Since $(b+1)^4\le108N$, Lemma~\ref{lem:w_state_last_label} gives
+    \begin{align*}
+        D_W(N)-\lfloor\sqrt N\rfloor
+        &\le1+b+g+2bg+g^2\le4(b+1)g^2.
+    \end{align*}
+    Take $4r$th powers. Already $r=2$ and $D_W(N)\ge\sqrt N$ give the limit.
+\end{proof}
+
+\subsection{Commuting representations and excitation counters}
+
+\begin{lemma}[Diagonal replacement of commuting matrices]
+    \label{lem:commuting_diagonal_mpv}
+    \lean{MPSTensor.exists_diagonal_sameMPV_of_commute}
+    \leanok
+    \uses{def:mpv}
+    For pairwise commuting $A^i$ there are diagonal matrices of the same
+    dimension with identical traces of all words.
+\end{lemma}
+\begin{proof}\leanok
+    In an upper triangular decomposition, the irreducible diagonal blocks
+    still commute. By Burnside's theorem each letter on such a block is
+    scalar. Repeat its scalar according to the block dimension.
+\end{proof}
+
+\begin{theorem}[Exact commuting bond dimension of a Dicke state]
+    \label{thm:dicke_commuting_rank}
+    \lean{MPSTensor.exists_mpv_diagonal_weightIndicator,
+        MPSTensor.exists_isPeriodicWState_diagonal,
+        MPSTensor.exists_commuting_mpv_eq_smul_weightIndicator_iff,
+        MPSTensor.exists_commuting_isPeriodicWState_iff}
+    \leanok
+    \uses{def:weight_indicator,def:w_state_periodic_rep}
+    For $0<k<N$, a nonzero multiple of the weight-$k$ Dicke state has
+    a representation by commuting matrices of size $D$ exactly when
+    $D>\max\{k,N-k\}$. Diagonal matrices suffice. In particular the
+    minimum commuting size for $\ket{W_N}$ is $N$ for every $N>0$,
+    improving the size $N+1$ in \cite[Appendix~A]{PerezGarcia2007Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:commuting_diagonal_mpv,lem:dicke_consecutive_moments,thm:permutation_invariant_diagonal}
+    Apply Lemma~\ref{lem:dicke_consecutive_moments} to the diagonal replacement
+    in both orders of the letters. Conversely, for a primitive $D$th root $\omega$,
+    \begin{align*}
+        \sum_{|\sigma|_1=k}\ket{\sigma}
+        &=\frac1D\sum_{j=0}^{D-1}\omega^{-jk}(\ket0+\omega^j\ket1)^{\otimes N}.
+    \end{align*}
+    Only weight $k$ is congruent to $k$ modulo $D$. Take the one-site
+    vector directly when $N=1$.
+\end{proof}
+
+\begin{lemma}[A cyclic counter for excitations]
+    \label{lem:dicke_excitation_counter}
+    \lean{MPSTensor.Dicke.step, MPSTensor.Dicke.mark, MPSTensor.Dicke.cyclicCounter,
+        MPSTensor.excitationCounter, MPSTensor.mpv_excitationCounter,
+        MPSTensor.exists_mpv_eq_weightIndicator_mul,
+        MPSTensor.exists_mpv_eq_weightIndicator_of_isPeriodicWState}
+    \leanok
+    \uses{def:weight_indicator}
+    Let $r>0$. A tensor for the weight-$k$ indicator gives one of $r$ times
+    the bond dimension for $r$ times the weight-$rk$ indicator.
+    If $N>0$ one may remove the factor $r$.
+\end{lemma}
+\begin{proof}\leanok
+    On input $i$, increment a residue $u$ by $i$ modulo $r$, feeding the
+    carry to the original tensor. In a closed walk of weight $n$ there are
+    $n/r$ carries. Exactly the $r$ initial residues contribute at $n=rk$.
+    Scale the matrices by $r^{-1/N}$.
+\end{proof}
+
+\begin{corollary}[Unrestricted periodic Dicke states]
+    \label{cor:dicke_periodic_bond}
+    \lean{MPSTensor.periodicDickeBond, MPSTensor.periodicDickeBond_bounds}
+    \leanok
+    \uses{def:weight_indicator,thm:w_state_square_root}
+    For $0<k<N$, set $l=\min(k,N-k)$ and $m=\max(k,N-k)$.
+    The minimum periodic bond dimension $D_k(N)$ is attained and
+    \begin{align*}
+        \lfloor\sqrt m\rfloor+1 &\le D_k(N)\le\min\{m+1,lD_W(N)\}.
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:w_state_polynomial_all_lengths_bound,thm:dicke_commuting_rank,lem:dicke_excitation_counter}
+    Count particles or vacancies in the W construction, or use diagonal
+    matrices. Lemma~\ref{lem:vacuum_interval} gives the lower bound.
+\end{proof}
+
+\input{chapter/ch15_examples_dicke}

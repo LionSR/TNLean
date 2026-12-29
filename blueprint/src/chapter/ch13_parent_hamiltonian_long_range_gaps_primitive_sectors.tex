@@ -1406,6 +1406,7 @@
 \begin{theorem}[Normal tensors with the same state]
     \label{thm:same_state_gauge}
     \lean{MPSTensor.exists_unitGaugePhaseEquiv_of_quasiLocalExpectation_eq,
+        MPSTensor.exists_gaugePhaseEquiv_of_groundSpace_le,
         MPSTensor.exists_gaugePhaseEquiv_of_groundSpace_eq}
     \leanok
     Let $A$ and $B$ be normal tensors with $\sum_iA^{i\dagger}A^i=\Id$ and
@@ -1415,7 +1416,7 @@
         \[ \tn{ B } = \zeta\;\tn{ X & A & X^{-1} } \]
     \end{tnmath}
     with an invertible $X$ and $|\zeta|=1$. A relation of this kind with some $\zeta\ne0$ also holds for all
-    normal tensors with $\mathcal G_k(A)=\mathcal G_k(B)$ for one $k>L$, if $A$ is injective on
+    normal tensors with $\mathcal G_k(B)\subseteq\mathcal G_k(A)$ for one $k>L$, if $A$ is injective on
     $L\ge1$ sites.
 \end{theorem}
 \begin{proof}\leanok

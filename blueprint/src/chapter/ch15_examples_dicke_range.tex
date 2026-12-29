@@ -1,0 +1,372 @@
+\subsection{Rigidity of a single Dicke ground state}
+
+For a ring of $N$ spins and $0<k<N$, put $m=\min(k,N-k)$ and
+$M=\max(k,N-k)$. The least interval length needed to make the
+weight-$k$ Dicke state the unique ground state is $m+1$. Requiring
+frustration freeness raises this threshold to $M+1$.
+The necessity argument uses only the ground-state equation for the
+sum of the terms and a positivity inequality. In particular neither
+translation invariance nor particle-number conservation is required.
+
+\begin{definition}[Differences on the Boolean lattice]
+    \label{def:dicke_cube}
+    \lean{Finset.IsLocalOn, Finset.alternatingSum, Finset.mixedDifference}
+    \leanok
+    A real function $F$ on subsets of $V$ is local on $D$ if it depends
+    only on the intersection with $D$. Write $Ai=A\cup\{i\}$ and put
+    \begin{align*}
+        C_S F &= \sum_{A\subseteq S}(-1)^{|A|} F(A), &
+        \partial_{ij} F(A)&=F(Aij)+F(A)-F(Ai)-F(Aj).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Cancellation and interpolation]
+    \label{lem:dicke_cube}
+    \lean{Finset.alternatingSum_sum, Finset.alternatingSum_eq_zero_of_insert,
+        Finset.IsLocalOn.insert_eq, Finset.IsLocalOn.alternatingSum_eq_zero,
+        Finset.mixedDifference_sum, Finset.IsLocalOn.mixedDifference,
+        Finset.IsLocalOn.mixedDifference_eq_zero, Finset.eq_zero_below_layers,
+        Finset.alternatingSum_eq_of_affine_on_ssubsets}
+    \leanok
+    \uses{def:dicke_cube}
+    Both differences are linear. For $F$ local on $D$, inserting a
+    coordinate outside $D$ has no effect. Thus $C_S F=0$ unless
+    $S\subseteq D$, and $\partial_{ij} F$ is local on $D$ and vanishes
+    unless $i,j\in D$.
+
+    On the subsets of $D$, suppose $F$ vanishes at sizes $a,\ldots,r$
+    where $a+d\le\min(|D|,r)+1$. If
+    $C_S(B\mapsto F(A\cup B))=0$ whenever $A\subseteq D$ and
+    $S\subseteq D\setminus A$ has size $d$, then $F$ vanishes at
+    all sizes through $r$. Finally if $|S|\ge2$ and $F(A)=b+c|A|$
+    for every proper subset of $S$, then
+    \begin{align*}
+        C_S F&=(-1)^{|S|}(F(S)-b-c|S|).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Pair subsets that differ in one unused coordinate. For downward
+    induction on $|A|<a$, choose $d$ unused coordinates. Every term
+    except $F(A)$ vanishes by induction since $|A|+d\le r$.
+    The final identity follows by subtracting the affine function,
+    a sum of a constant and functions on single coordinates.
+\end{proof}
+
+\begin{definition}[Sparse supports]
+    \label{def:dicke_sparse}
+    \lean{Finset.SparseSupports}
+    \leanok
+    For $|V|=N$, call a family $(T_t)$ sparse at range $L$ if
+    $|T_t|\le L$ and the following condition holds. For each ordered
+    pair of distinct sites $i,j$ in some common support there is a
+    set $D$ containing all such supports with $|D|+L\le N$ and two
+    distinct points $x,y$ outside $D$ such that no support contains
+    both members of any of $(i,y),(x,j),(x,y)$.
+\end{definition}
+
+\begin{lemma}[Constancy on one layer forces affinity]
+    \label{lem:dicke_sparse_affine}
+    \lean{Finset.mixedDifference_eq_zero_of_no_support,
+        Finset.mixedDifference_eq_zero_of_exchange,
+        Finset.SparseSupports.mixedDifference_eq_zero,
+        Finset.exists_affine_of_mixedDifference_eq_zero,
+        Finset.SparseSupports.exists_affine}
+    \leanok
+    \uses{lem:dicke_cube,def:dicke_sparse}
+    Let $F=\sum_t f_t$ with $f_t$ local on $T_t$, and assume
+    $F(A)=E$ for all $|A|=k$, where $0<k<N$ and $k+L\le N$.
+    If the supports are sparse at range $L$, then for $i\ne j$
+    outside $A$ with $|A|+2\le k$ one has $\partial_{ij} F(A)=0$.
+    For some real $a$,
+    \begin{align*}
+        F(A)&=E+(|A|-k)a
+    \end{align*}
+    for $|A|\le k$, and for every $A$ if $L\le k$.
+\end{lemma}
+\begin{proof}\leanok
+    Only terms seeing both $i,j$ contribute to the difference.
+    Choose $D,x,y$ as in Definition~\ref{def:dicke_sparse}, and
+    first take $|A|=k-2$ avoiding $i,j,x,y$. Then
+    \begin{align*}
+        (\partial_{ij}-\partial_{iy}-\partial_{xj}+\partial_{xy})F(A)
+         &=F(Aij)-F(Aiy)-F(Axj)+F(Axy)=0.
+    \end{align*}
+    The last three differences vanish separately. A set
+    $B\subseteq D\setminus\{i,j\}$ with $k+|D|-N\le |B|\le k-2$
+    may be enlarged to such an $A$ outside $D\cup\{x,y\}$.
+    This leaves $\partial_{ij}F$ unchanged. On $D\setminus\{i,j\}$
+    each contributing term uses at most $L-2$ coordinates. When
+    $k+|D|>N$ apply Lemma~\ref{lem:dicke_cube} with $d=L-1$
+    to reach every smaller layer.
+
+    Vanishing mixed differences imply that each first increment
+    through layer $k$ equals its value at the empty set. Exchange
+    any two points on layer $k$ to see that all these values are
+    the same. For $|S|>k\ge L$ the sum $C_S F$ vanishes by locality.
+    The last assertion of Lemma~\ref{lem:dicke_cube} now extends
+    the affine formula by upward induction.
+\end{proof}
+
+\begin{lemma}[Short cyclic intervals]
+    \label{lem:dicke_interval_affine}
+    \lean{ZMod.FitsCyclicInterval.forward_or_reverse,
+        ZMod.FitsCyclicInterval.not_both, ZMod.FitsCyclicInterval.sparseSupports,
+        ZMod.FitsCyclicInterval.exists_affine}
+    \leanok
+    \uses{lem:dicke_sparse_affine}
+    If each $T_t$ fits a cyclic interval of length $L$, the family
+    is sparse when $3L\le N$. The affine conclusion of
+    Lemma~\ref{lem:dicke_sparse_affine} holds already for $2L<N$,
+    still assuming $k+L\le N$.
+\end{lemma}
+\begin{proof}\leanok
+    Any two sites in a common support have directed distance less
+    than $L$ in at least one direction. Write $j=i+d$ with $0<d<L$.
+    For $3L\le N$ use the union of the intervals through $i$,
+    and the points $i-L,i+L$.
+
+    For $2L<N$ prove vanishing of the mixed differences by descending
+    induction on the shorter distance $d$. Distances at least $L$
+    were settled above. Remove from the base set any $u$ outside
+    the short arc $[i,j]$. This leaves the difference unchanged
+    if no support sees all three points. Otherwise lift the three
+    sites to one interval of length $L$. The distance of $u$ to
+    the farther endpoint exceeds $d$ in both directions.
+    Commuting the three differences and applying the induction
+    hypothesis at the two bases with and without the nearer
+    endpoint shows that removal again has no effect.
+
+    Take $x=j-L$ and $y=i+L$. The cross distances from $i$ to $y$
+    and $x$ to $j$ are $L$. The two distances between $x,y$ are
+    $2L-d$ and $N-2L+d$, both larger than $d$. Pad the trimmed
+    base to size $k-2$ outside the arc and these two sites, using
+    $d+1\le L$ and $k+L\le N$. The four-term exchange above finishes
+    the induction, and the same first-increment argument applies.
+\end{proof}
+
+\begin{lemma}[Paired sites at half filling]
+    \label{lem:dicke_paired}
+    \lean{Finset.sum_eq_of_paired_layer, ZMod.FitsCyclicInterval.sum_eq_half}
+    \leanok
+    \uses{def:dicke_cube,lem:dicke_interval_affine}
+    Suppose $N=2k$, and the sites are paired with no support
+    containing both members of a pair. If $F=\sum_t f_t$
+    as above is constant $E$ on layer $k$, then
+    $\sum_{A\subseteq V} F(A)=2^N E$. In particular this holds for
+    supports fitting intervals of length $k$ on a ring.
+\end{lemma}
+\begin{proof}\leanok
+    Choose one representative of each pair. Start with independent
+    fair bits on all sites, retain the representative bits, and set
+    each partner to the opposite bit. The resulting set has size
+    $k$. On each support the observed bits are still independent
+    and fair. Indeed one can swap the observed nonrepresentatives
+    with their partners and complement the observed bits there,
+    a bijection of the cube. Sum the equal expectations of the
+    individual terms. On a ring use antipodal pairs.
+\end{proof}
+
+
+\begin{lemma}[Row sums on a fixed layer]
+    \label{lem:dicke_rows}
+    \lean{MPSTensor.Dicke.sectorConfig, MPSTensor.Dicke.sectorWeight,
+        MPSTensor.Dicke.weight_sectorConfig, MPSTensor.Dicke.sectorWeight_inj,
+        MPSTensor.Dicke.sectorRow, MPSTensor.Dicke.sectorRow_sum,
+        MPSTensor.Dicke.sectorRow_sub_smul_one, MPSTensor.Dicke.sectorRow_eq_local,
+        MPSTensor.Dicke.isLocalOn_sectorRow, MPSTensor.Dicke.abs_sum_sectorRow_le,
+        MPSTensor.Dicke.sum_sectorRow, MPSTensor.Dicke.sectorRow_of_mem_groundSpace,
+        MPSTensor.Dicke.inner_state_shift_of_sectorRow,
+        MPSTensor.Dicke.inner_state_eq_zero, MPSTensor.Dicke.state_ne_zero}
+    \leanok
+    \uses{def:dicke_cube,lem:dicke_count}
+    Mark either particles or holes. Write $\sigma_A$ for the configuration
+    marked exactly on $A$, and $w(j)$ for the particle count at $j$
+    marks, either $j$ or $N-j$. For an operator $h$ put
+    \begin{align*}
+        F_h(A)&=\operatorname{Re}\sum_{|B|=|A|} h_{\sigma_A,\sigma_B}.
+    \end{align*}
+    This is additive in $h$, and replacing $h$ by $h-cI$ subtracts
+    $\operatorname{Re} c$. If $h$ is supported on $T$, the function
+    $F_h$ is local on $T$ and
+    \begin{align*}
+        \left|\sum_{\substack{A\subseteq T\\ |A|=j}} F_h(A)\right|
+             &\le \binom{|T|}{j}\|h\|.
+    \end{align*}
+    On all sites, the sum over layer $j$ is the real part of the
+    quadratic form on $D_{V,w(j)}$. These vectors are nonzero and
+    pairwise orthogonal for $0\le j\le N$. If $D_{V,w(k)}$ has
+    eigenvalue $E\in\mathbb R$, then $F_h(A)=E$ on layer $k$.
+\end{lemma}
+\begin{proof}\leanok
+    A nonzero matrix entry requires $B\setminus T=A\setminus T$.
+    Removing those sites in both configurations leaves the same
+    entry, and the remaining column sets range over all subsets of
+    $T$ of size $|A\cap T|$. The local sum is therefore the real
+    part of the quadratic form on the sum of the corresponding
+    basis vectors with no marks outside $T$. The squared norm of
+    that sum is the displayed binomial coefficient. For the global
+    formulas use the disjoint nonempty layers and read the
+    eigenvector equation at $\sigma_A$.
+\end{proof}
+
+\begin{theorem}[Rigidity throughout the interior]
+    \label{thm:dicke_rigid}
+    \lean{MPSTensor.Dicke.exists_affine_sectorRow,
+        MPSTensor.Dicke.exists_affine_sectorRow_ring,
+        MPSTensor.Dicke.all_states_mem_groundSpace,
+        MPSTensor.Dicke.all_states_mem_groundSpace_of_pairing,
+        MPSTensor.Dicke.card_add_one_le_finrank_groundSpace,
+        MPSTensor.Dicke.all_states_mem_groundSpace_ring,
+        MPSTensor.Dicke.ring_card_add_one_le_finrank_groundSpace}
+    \leanok
+    \uses{lem:dicke_rows,lem:dicke_sparse_affine,lem:dicke_interval_affine,lem:dicke_paired}
+    Let $H=\sum_t h_t$ with supports $T_t$ satisfy $H\ge EI$ and
+    $HD_{V,k}=ED_{V,k}$, where $0<k<N$. If $L\le\min(k,N-k)$
+    and the supports are sparse at range $L$ or lie in cyclic
+    intervals of length $L$, then every $D_{V,j}$ has energy $E$.
+    Thus the ground space has dimension at least $N+1$. The same
+    conclusion holds for the paired supports at half filling.
+\end{theorem}
+\begin{proof}\leanok
+    Mark particles. In the sparse case or for $2L<N$, the row sums
+    are affine on every layer. The expectation of $H-EI$ on the
+    normalized weight-$j$ state is $(j-k)a$. Positivity at $j=0,N$
+    forces $a=0$. If $2L=N$, necessarily $k=L$ and antipodal pairs
+    apply. In the paired case the sum over all layers of the
+    unnormalized expectations is zero by Lemma~\ref{lem:dicke_paired}.
+    Each expectation is nonnegative, hence zero. In both cases
+    positivity places every vector in the kernel of $H-EI$.
+\end{proof}
+
+\begin{lemma}[The first layer beyond affinity]
+    \label{lem:dicke_next_layer}
+    \lean{Finset.sum_alternatingSum_powersetCard, Finset.abs_sum_alternatingSum_le,
+        Finset.abs_next_layer_of_affine}
+    \leanok
+    \uses{lem:dicke_cube}
+    Suppose $F=\sum_t f_t$ equals $E+(|A|-k)a$ on sets of size
+    at most $k>0$. Assume $f_t$ local on $T_t$ with the absolute
+    sum on each layer $j$ of $T_t$ bounded by $\binom{|T_t|}{j}J_t$.
+    For $p=k+1$ one has
+    \begin{align*}
+        \left|\sum_{|S|=p} F(S)-\binom Np(E+a)\right|
+          &\le 2^p\sum_t\binom{|T_t|}p J_t.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Lemma~\ref{lem:dicke_cube} identifies the left side with the
+    absolute sum of the differences $C_S F$ taken after summation.
+    Only $S\subseteq T_t$ contribute for term $t$. Writing $d=|T_t|$,
+    double counting gives
+    \begin{align*}
+      \sum_{\substack{S\subseteq T_t\\ |S|=p}}C_S f_t
+        &=\sum_{j=0}^p(-1)^j\binom{d-j}{p-j}
+               \sum_{\substack{A\subseteq T_t\\ |A|=j}} f_t(A).
+    \end{align*}
+    Use $\binom dj\binom{d-j}{p-j}=\binom dp\binom pj$ for $j\le d$
+    and sum the bound.
+\end{proof}
+
+\begin{theorem}[Gap bound in terms of the minority count]
+    \label{thm:dicke_layer_gap}
+    \lean{MPSTensor.Dicke.gap_choose_le_of_affine_sectorRow,
+        MPSTensor.Dicke.gap_choose_le, MPSTensor.Dicke.gap_ring_choose_le,
+        MPSTensor.Dicke.gap_mul_pow_min_le}
+    \leanok
+    \uses{lem:dicke_rows,lem:dicke_next_layer,lem:dicke_interval_affine,lem:dicke_sparse_affine}
+    Suppose $H$ is Hermitian with unique Dicke ground state at
+    weight $0<k<N$. For cyclic intervals with $2L<N$, put
+    $m=\min(k,N-k)$ and $J_t=\|h_t-c_tI\|$ for arbitrary complex
+    shifts. Then
+    \begin{align*}
+        \binom{N}{m+1}\Delta&\le
+           2^m\sum_t\binom{|T_t|}{m+1}J_t, &
+        \sum_t J_t\le JN&\ \Longrightarrow\
+           N^m\Delta\le JL(2L)^m .
+    \end{align*}
+    The binomial bound also holds for sparse supports with $m$
+    replaced by either mark count $s$ satisfying $s+L\le N$.
+\end{theorem}
+\begin{proof}\leanok
+    Mark the minority sites. The row sums are affine through layer
+    $m$, with slope $a$. The adjacent Dicke states are orthogonal
+    to the ground state. On layer $m-1$ the gap gives $-a\ge\Delta$.
+    On layer $m+1$ the average is at least $E+\Delta$, exceeding
+    the affine prediction by at least $2\Delta$. Apply
+    Lemma~\ref{lem:dicke_next_layer} after subtracting the scalar
+    shifts, which change only the intercept. Use
+    $\binom dp/\binom Np\le(d/N)^p$ for $d\le N$ and $p\le N$.
+\end{proof}
+
+\begin{lemma}[Selection by a positive perturbation]
+    \label{lem:ground_selection}
+    \lean{ManyBody.IsGapped.select_groundSpace}
+    \leanok
+    Let $A\le H$ be Hermitian, with $A$ gapped by $\gamma$ above
+    zero. Let $U\ne0$ be a subspace of the $E$-eigenspace of $H$.
+    Assume that $\ker A$ lies in the sum of $U$ and the eigenspaces
+    of $H$ at energies at least $E+\delta$, where $\delta>0$ and
+    $E+\delta\le\gamma$. Then $U$ is exactly the ground space of
+    $H$, with gap at least $\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    Any eigenvector below $E+\delta$ orthogonal to $U$ would be
+    orthogonal to $\ker A$. Its Rayleigh quotient for $H$ would
+    therefore be at least $\gamma$. This excludes both lower levels
+    and the orthogonal complement of $U$ in the $E$-eigenspace.
+\end{proof}
+
+\begin{theorem}[A uniform field selects one weight]
+    \label{thm:dicke_field}
+    \lean{MPSTensor.Dicke.uniformField, MPSTensor.Dicke.uniformField_nonneg,
+        MPSTensor.Dicke.uniformField_le_one, MPSTensor.Dicke.hamiltonian_uniformField,
+        MPSTensor.Dicke.chargeParticles, MPSTensor.Dicke.fieldCount,
+        MPSTensor.Dicke.fieldCount_self, MPSTensor.Dicke.fieldCount_lt_of_forced,
+        MPSTensor.Dicke.parentWithField, MPSTensor.Dicke.parentWithField_term_bounds,
+        MPSTensor.Dicke.state_mem_parentWithField, MPSTensor.Dicke.isGapped_parentWithField,
+        MPSTensor.Dicke.exists_isGapped_parentWithField,
+        MPSTensor.Dicke.isGapped_parentWithField_iff}
+    \leanok
+    \uses{lem:ground_selection,thm:dicke_parent_exact,lem:dicke_rows}
+    On a connected family with largest support of size $L>m$, let
+    $A$ be the Schmidt parent of $D_{V,k}$ and $\gamma$ a positive
+    gap above its kernel. Add a field charging $\varepsilon$ per
+    particle if $k>N-k$, and per hole otherwise. If
+    $0<\varepsilon\le\gamma/(M+1)$, the resulting Hamiltonian
+    has unique ground state $D_{V,k}$ of energy $\varepsilon M$
+    and gap at least $\varepsilon$. For $0<k<N$ and $L\le M$ the
+    gap equals $\varepsilon$. The terms are positive contractions
+    whenever $\varepsilon\le1$.
+\end{theorem}
+\begin{proof}\leanok
+    The field is a sum of single-site diagonal operators. It charges
+    $M$ sites on the desired weight and at least $M+1$ on every
+    other weight in the kernel described by
+    Theorem~\ref{thm:dicke_parent_exact}. Apply
+    Lemma~\ref{lem:ground_selection}. For $m<L\le M$ the adjacent
+    weight charged at $M+1$ is present, giving equality. A suitable
+    positive field always exists by finite dimensionality.
+\end{proof}
+
+\begin{theorem}[Exact interaction ranges on the ring]
+    \label{thm:dicke_range}
+    \lean{MPSTensor.Dicke.ringWindows, MPSTensor.Dicke.card_ringWindows,
+        MPSTensor.Dicke.connects_ringWindows, MPSTensor.Dicke.min_lt_range_of_unique,
+        MPSTensor.Dicke.exists_unique_ring_groundState_iff,
+        MPSTensor.Dicke.exists_unique_ring_parent_iff}
+    \leanok
+    \uses{thm:dicke_rigid,thm:dicke_field,thm:dicke_forced,thm:dicke_parent_exact}
+    For $0<k<N$, the least cyclic interval length for a unique
+    Dicke ground state is $m+1$, attained with positive contractions.
+    The least length for a one-dimensional common kernel is $M+1$,
+    attained with orthogonal projectors.
+\end{theorem}
+\begin{proof}\leanok
+    The lower bounds are Theorems~\ref{thm:dicke_rigid}
+    and~\ref{thm:dicke_forced}. All translates of a window of
+    length $2\le R\le N$ have size $R$ and connect consecutive
+    sites. Apply Theorem~\ref{thm:dicke_field} with $R=m+1$ and
+    Theorem~\ref{thm:dicke_parent_exact} with $R=M+1$.
+\end{proof}
+
+\input{chapter/ch15_examples_dicke_variance}

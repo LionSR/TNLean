@@ -1,0 +1,167 @@
+\section{Multiplicities and erasing sites}
+
+\begin{definition}[Counting levels and spectral cuts]
+    \label{def:local_cut}
+    \lean{Matrix.IsHermitian.countLE, Matrix.IsHermitian.SpectralCut}
+    \leanok
+    Let $V$ be a finite set, with site dimensions $d_v>0$ and space
+    $\mathcal H=\bigotimes_v\mathbb C^{d_v}$. For a Hermitian $H$ let
+    $N_H(t)=\#\{j:\lambda_j(H)\le t\}$, counting multiplicity.
+    A cut at $E$ of width $\delta>0$ has levels on both sides of $E$,
+    one side including $E$, and no level in $(E,E+\delta)$.
+    Write $G_H(E)=\ker(H-EI)$ and $g_H(E)=\dim G_H(E)$.
+    A ground gap at $E$ requires $g_H(E)>0$ and each level to equal
+    $E$ or be at least $E+\delta$. This allows a scalar Hamiltonian.
+\end{definition}
+
+\begin{lemma}[Ordered eigenvalues]
+    \label{lem:local_count}
+    \lean{ManyBody.IsGapped.spectralCut, ManyBody.isGapped_iff_no_other_levels,
+        Matrix.IsHermitian.countLE_eq_sum, Matrix.IsHermitian.countLE_mono,
+        Matrix.IsHermitian.countLE_add, Matrix.IsHermitian.countLE_antitone,
+        Matrix.IsHermitian.eigenvalues_le_add, ManyBody.finrank_groundSpace_eq_card,
+        ManyBody.finrank_groundSpace_le_countLE,
+        ManyBody.groundSpace_ne_bot_iff_exists_eigenvalue, ManyBody.IsGapped.countLE_eq,
+        ManyBody.IsGapped.countLE_le, Matrix.IsHermitian.SpectralCut.shift}
+    \leanok
+    \uses{def:local_cut}
+    The count increases weakly with the cutoff. If $H\le K+wI$ then
+    $\lambda_j(H)\le\lambda_j(K)+w$ in sorted order, so
+    $N_K(t)\le N_H(t+w)$. A scalar shift translates spectral cuts
+    by the same amount.
+    The number of occurrences of $E$ is $g_H(E)$. It is at most
+    $N_H(t)$ for $t\ge E$. A ground gap gives $N_H(t)\le g_H(E)$
+    for $t<E+\delta$, with equality when also $t\ge E$. If
+    $G_H(E)$ is proper this gives a cut. Equivalently, a ground gap
+    requires $G_H(E)\ne0$ and $G_H(t)=0$ for $t<E+\delta$, $t\ne E$.
+\end{lemma}
+\begin{proof}\leanok
+    Apply Weyl monotonicity and the spectral theorem, then sum the
+    indicators for the eigenvalues that pass the cutoff.
+\end{proof}
+
+\begin{lemma}[Width of an interaction term]
+    \label{lem:local_width}
+    \lean{ManyBody.Interaction.exists_nonneg_of_centered_norm, Matrix.norm_sub_midpoint_le}
+    \leanok
+    Let $H=\sum_i h_i$ be Hermitian, where $h_i$ is supported in
+    $T_i$. For arbitrary complex $c_i$ the widths
+    $w_i=2\|h_i-c_iI\|$ admit representatives
+    $0\le k_i\le w_i I$ on the same supports such that
+    $\sum_i k_i=H+sI$ for a real scalar $s$. Conversely
+    $aI\le h\le bI$, $a\le b$, gives
+    $2\|h-(a+b)I/2\|\le b-a$.
+\end{lemma}
+\begin{proof}\leanok
+    Take $k_i$ to be the Hermitian part of $h_i-c_iI$ plus
+    $w_i I/2$. The Hermitian part contracts the norm. For the
+    converse, bound the centred operator above and below in order.
+\end{proof}
+
+\begin{lemma}[Spectators]
+    \label{lem:local_spectators}
+    \lean{Matrix.charpoly_kronecker_one, ManyBody.charpoly_place,
+        ManyBody.exists_equiv_eigenvalues_place, ManyBody.finrank_groundSpace_place,
+        ManyBody.countLE_place, ManyBody.card_complConfig_dvd_countLE,
+        ManyBody.card_complConfig_le_countLE, ManyBody.IsGapped.le_energy_of_le_supported}
+    \leanok
+    \uses{def:local_cut}
+    Write $q_D=\prod_{v\notin D}d_v$. Placing $K$ on $D$ raises
+    its characteristic polynomial to the power $q_D$. All levels
+    repeat $q_D$ times, so every multiplicity and every count of
+    a Hermitian operator $A$ supported in $D$ is divisible by $q_D$.
+    If $H\le A$ and $N_A(t)>0$, then $N_H(t)\ge q_D$.
+    If $H$ has ground gap $\delta$ at $E$ with $g_H(E)<q_D$, all
+    eigenvalues of $A$ are at least $E+\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_count}
+    The characteristic matrix of $K\otimes I_q$ is
+    $(xI-K)\otimes I_q$. Take the determinant, match the roots
+    with multiplicity, then apply Lemma~\ref{lem:local_count}.
+\end{proof}
+
+\begin{lemma}[Clustering from supported approximations]
+    \label{lem:local_round}
+    \lean{ManyBody.countLE_roundUp_of_supported, ManyBody.countLE_roundUp_of_norm_le,
+        ManyBody.dvd_countLE_of_roundUp, ManyBody.IsGapped.dvd_finrank_of_roundUp,
+        ManyBody.IsGapped.le_two_mul_norm_sub_of_not_dvd}
+    \leanok
+    \uses{def:local_cut}
+    Suppose $A$ is Hermitian, supported in $D$, and
+    $A\le H+uI$, $H\le A+vI$, $u+v\le w$. Then
+    \begin{align}
+      q_D\left\lceil N_H(t)/q_D\right\rceil &\le N_H(t+w).
+      \label{eq:local_round}
+    \end{align}
+    For arbitrary $B$ supported in $D$, $w=2\|H-B\|$ suffices.
+    If $N_H(t+w)\le N_H(t)$ then $q_D\mid N_H(t)$.
+    In particular a ground gap $\delta>w$ forces $q_D\mid g_H(E)$.
+    If this divisibility fails, $\delta\le 2\|H-B\|$ for every $B$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_count,lem:local_spectators}
+    The multiple $N_A(t+u)$ lies between $N_H(t)$ and $N_H(t+w)$.
+    For the norm bound take the Hermitian part of $B$ and
+    $u=v=\|H-B\|$. At the ground level use $t=E$.
+\end{proof}
+
+\begin{definition}[Incident weight and replacement by scalars]
+    \label{def:local_replacement}
+    \lean{ManyBody.incidentWeight, ManyBody.SiteExtension.activeSites,
+        ManyBody.Interaction.replaceInactive, ManyBody.Interaction.replaceInactive_all,
+        ManyBody.Interaction.isHermitian_replaceInactive_term}
+    \leanok
+    Write $W_D(w)=\sum_{i:T_i\not\subseteq D}w_i$, the weight
+    incident to the omitted sites, with each term counted once.
+    For a set of active sites $D$, replace each term meeting an
+    inactive site by a real scalar $c_i I$ to form $H_D(c)$.
+    The all-active choice gives $H$ and Hermitian terms remain Hermitian.
+\end{definition}
+
+\begin{lemma}[Deleting interaction terms]
+    \label{lem:local_delete}
+    \lean{ManyBody.Interaction.replaceInactive_supported,
+        ManyBody.Interaction.hamiltonian_le_replaceInactive,
+        ManyBody.Interaction.replaceInactive_le_add, ManyBody.Interaction.add_le_replaceInactive,
+        ManyBody.Interaction.countLE_roundUp,
+        ManyBody.Interaction.dvd_finrank_of_incidentWeight_lt}
+    \leanok
+    \uses{def:local_replacement,def:local_cut}
+    If $\ell_i I\le h_i\le r_i I$, the replacement is supported
+    in $D$ and satisfies
+    \begin{align*}
+        H+W_D(c-r)I&\le H_D(c)\le H+W_D(c-\ell)I.
+    \end{align*}
+    For $c_i\ge r_i$ it dominates $H$. Thus \ref{eq:local_round}
+    holds for $w=W_D(r-\ell)$. In particular
+    $W_D(r-\ell)<\delta$ implies $q_D\mid g_H(E)$ for a ground gap.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_round}
+    Sum the order bounds over the replaced terms and apply
+    Lemma~\ref{lem:local_round} with $A=H_D(r)$.
+\end{proof}
+
+\begin{corollary}[Open chain clusters]
+    \label{cor:local_chain_clusters}
+    \lean{ManyBody.BondInteraction.countLE_roundUp,
+        ManyBody.BondInteraction.pow_dvd_finrank_ground_of_lt_gap,
+        ManyBody.BondInteraction.gap_le_multiplicity_add_one}
+    \leanok
+    \uses{def:local_cut}
+    Let the $L$ sites have common dimension $q$ and each open
+    nearest-neighbour bond satisfy $0\le h_i\le I$, as in
+    \cite[Assumption (DG)]{Arad2016RigorousRG}. For $m\le L$,
+    \begin{align*}
+        q^m\left\lceil N_H(t)/q^m\right\rceil &\le N_H(t+m).
+    \end{align*}
+    A ground gap $\delta>m$ forces $q^m\mid g_H(E)$. For a proper
+    ground space the gap is at most $1+\nu_q(g_H(E))$, where
+    $\nu_q(g)$ is the largest $m$ with $q^m\mid g$, including composite $q$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:local_delete}
+    The final $m$ sites meet at most $m$ bonds. For a proper ground
+    space $0<g_H(E)<q^L$, so $\nu_q(g_H(E))+1\le L$.
+\end{proof}

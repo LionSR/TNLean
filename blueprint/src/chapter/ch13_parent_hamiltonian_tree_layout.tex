@@ -1,0 +1,224 @@
+\section{A sharp bound for interval interactions}
+
+\begin{lemma}[Independent energies on disjoint regions]
+    \label{lem:local_add}
+    \lean{ManyBody.add_mem_spectrum_of_disjoint, ManyBody.exists_supported_level,
+        Matrix.IsHermitian.exists_add_of_mem_spectrum}
+    \leanok
+    For commuting Hermitian matrices $A,B$ every eigenvalue of
+    $A+B$ is a sum $a+b$ of eigenvalues of the two matrices.
+    On disjoint supports every such sum occurs.
+\end{lemma}
+\begin{proof}\leanok
+    Simultaneously diagonalize $A,B$ for the first assertion.
+    For the converse the indicator of the level $a$ gives a
+    supported projection $P$ with positive trace and $AP=aP$.
+    Construct $Q$ for $B,b$ in the same way. Multiplicativity
+    of normalized trace on disjoint supports gives $PQ\ne0$.
+    A nonzero column has energy $a+b$.
+\end{proof}
+
+\begin{definition}[A cutoff independent of one subsystem]
+    \label{def:local_insensitive}
+    \lean{Matrix.CutInsensitive, Matrix.cutInsensitive_iff, ManyBody.IsFreeCut}
+    \leanok
+    \uses{def:local_cut}
+    Say $I_E(A,B)$ holds if for every eigenvalue $b$ of $B$ either
+    $a+b\le E$ for every eigenvalue $a$ of $A$, or $a+b>E$ for
+    every such $a$. One may equivalently use all pairs of indices
+    in the two ordered spectra. Call $D$ free at $(H,E,w)$ if this
+    holds for all Hermitian $A,B$ on $D,D^c$ satisfying
+    \begin{align}
+       A+B &\le H\le A+B+wI.
+       \label{eq:local_window}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Transport of the cutoff]
+    \label{lem:local_transport}
+    \lean{Matrix.IsHermitian.SpectralCut.le_or_ge,
+        Matrix.IsHermitian.SpectralCut.le_of_continuous, ManyBody.cutInsensitive_transfer,
+        ManyBody.IsFreeCut.of_witness}
+    \leanok
+    \uses{def:local_insensitive}
+    If $H$ has a cut at $E$ of width $\delta>w$, it suffices to
+    check $I_E(A,B)$ for a single pair satisfying \ref{eq:local_window}
+    on $D,D^c$. In fact the status of each pair of ordered indices
+    is independent of the pair of Hamiltonians in that window.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_add,lem:local_count}
+    Every $K$ with $K\le H\le K+wI$ has each level at most $E$ or
+    at least $E+\delta-w$ by Lemma~\ref{lem:local_count}. Interpolate
+    linearly between two decoupled pairs. For each $i,j$ the sum
+    $\lambda_i(A_t)+\lambda_j(B_t)$ is a continuous spectral value of
+    $A_t+B_t$ by Weyl continuity and Lemma~\ref{lem:local_add}. Crossing
+    the cutoff would require attaining $E+(\delta-w)/2$.
+\end{proof}
+
+\begin{lemma}[Merging free regions]
+    \label{lem:local_merge}
+    \lean{Matrix.cutInsensitive_zero, Matrix.IsHermitian.SpectralCut.not_cutInsensitive_zero,
+        ManyBody.cutInsensitive_add, ManyBody.IsFreeCut.empty, ManyBody.IsFreeCut.not_univ,
+        ManyBody.IsFreeCut.merge}
+    \leanok
+    \uses{def:local_insensitive}
+    Suppose $0\le w<\delta$ at a cut of width $\delta$.
+    The empty region is free and $V$ is not. If disjoint regions
+    $D,S$ are free, $D\cup S\subseteq U$, and there are Hermitian
+    $A,B,C$ on $D,S,U^c$ with
+    $A+B+C\le H\le A+B+C+wI$, then $U$ is free.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_transport,lem:local_add}
+    The pairs $(0,H)$ and $(H,0)$ give the assertions at the two
+    ends. For the merge use $I_E(A,B+C)$ and $I_E(B,A+C)$.
+    If $a+b+c\le E$, then $a'+b+c\le E$ and hence
+    $a'+b'+c\le E$ for arbitrary levels $a',b'$.
+    Lemma~\ref{lem:local_add} gives $I_E(A+B,C)$. Apply
+    Lemma~\ref{lem:local_transport}, including any idle sites
+    in $U\setminus(D\cup S)$ with the first subsystem.
+\end{proof}
+
+\begin{definition}[Tree layout]
+    \label{def:local_tree}
+    \lean{ManyBody.nodeTerms, ManyBody.mem_nodeTerms, ManyBody.HasTreeLayout,
+        ManyBody.HasTreeLayout.extend}
+    \leanok
+    A region $U$ has a tree layout of load at most $b$ if it is
+    empty or is formed from disjoint child regions $D,S\subseteq U$
+    with such layouts and
+    \begin{align*}
+      \sum_{i\in J(D,S,U)}w_i&\le b,\\
+      J(D,S,U)&=\{i:T_i\not\subseteq D,\ T_i\not\subseteq S,\
+                                  T_i\cap U\ne\varnothing\}.
+    \end{align*}
+    This construction uses a finite tree. The sites outside both
+    children are assigned to the current node. Taking $S$ empty
+    gives a path step.
+\end{definition}
+
+\begin{theorem}[Every spectral gap is bounded by tree load]
+    \label{thm:local_tree}
+    \lean{ManyBody.Interaction.exists_decoupled_of_nodeTerms,
+        ManyBody.Interaction.isFreeCut_of_treeLayout,
+        ManyBody.Interaction.spectralCut_le_of_treeLayout,
+        ManyBody.Interaction.gap_le_of_treeLayout,
+        ManyBody.Interaction.spectralCut_le_of_centered_treeLayout}
+    \leanok
+    \uses{def:local_tree,def:local_cut}
+    Let $H=\sum_i h_i$ be Hermitian. Suppose $V$ admits a tree
+    layout of load at most $b\ge0$, where either
+    $0\le h_i\le w_iI$ or $2\|h_i-c_iI\|\le w_i$.
+    Every cut has width at most $b$, in particular every gap
+    above a proper ground space.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:local_width,lem:local_count,lem:local_merge}
+    Reduce to the positive case by Lemma~\ref{lem:local_width}.
+    Suppose $\delta>b$. Delete precisely $J(D,S,U)$.
+    Assign surviving terms first to $D$ if possible, then to $S$
+    if possible, and otherwise to $U^c$. This counts even empty
+    supports only once. The removed sum lies between $0$ and $bI$.
+    Lemma~\ref{lem:local_merge} makes every subtree free by induction,
+    contradicting the assertion for $V$.
+\end{proof}
+
+\begin{lemma}[Ordering by positions]
+    \label{lem:local_positions}
+    \lean{ManyBody.positionTerms, ManyBody.mem_positionTerms,
+        ManyBody.HasTreeLayout.of_positions, ManyBody.HasTreeLayout.of_intervals,
+        ManyBody.Interaction.spectralCut_le_of_intervals}
+    \leanok
+    \uses{def:local_tree,def:local_cut}
+    Assign each site a position $f(v)$ in a finite line. Let
+    $J_j$ contain those $i$ for which $T_i$ has sites at positions
+    $\le j$ and $\ge j$. For $w_i\ge0$, if $\sum_{i\in J_j}w_i\le b$
+    at every position, the system has a layout of load at most $b$.
+    For interval supports in natural order $J_j=\{i:j\in T_i\}$,
+    so the maximum incident width bounds every gap.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:local_tree}
+    Grow the prefix $f<j$ to $f\le j$ by a path step. Each term
+    charged at the step belongs to $J_j$. Order convexity gives
+    the interval assertion.
+\end{proof}
+
+\begin{definition}[Attainable width]
+    \label{def:local_attain}
+    \lean{ManyBody.AdmitsSpectralGap}
+    \leanok
+    \uses{def:local_cut}
+    Fix the spaces, supports $T_i$ and bounds $w_i\ge0$. A positive
+    width is attainable if some Hermitian sum with
+    $2\|h_i-c_iI\|\le w_i$ admits a cut of at least that width.
+\end{definition}
+
+\begin{corollary}[Exact optimum for intervals]
+    \label{cor:local_attain}
+    \lean{ManyBody.AdmitsSpectralGap.le, ManyBody.admitsSpectralGap_incident,
+        ManyBody.exists_gap_eq_incident, ManyBody.isGreatest_admitsSpectralGap_of_intervals,
+        ManyBody.isGreatest_admitsSpectralGap_of_treeLayout}
+    \leanok
+    \uses{def:local_attain,def:local_tree}
+    The incident weight $s_v=\sum_{i:v\in T_i}w_i$ is attainable
+    whenever $s_v>0$ and $d_v\ge2$. If a layout of load $s_v$
+    exists, this is the maximum. Thus for interval supports the
+    optimum is $\max_v s_v$ provided this is positive and attained
+    at a site of dimension at least two.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:local_width,thm:local_tree,lem:local_positions}
+    At site $v$ choose the projection $P=I-|x\rangle\langle x|$
+    for a basis vector $x$. Put $h_i=w_i P$ for incident terms
+    and zero elsewhere. These commuting terms give exactly the
+    energies $0,s_v$. Centre at $w_i/2$. For the upper bound
+    apply Theorem~\ref{thm:local_tree}.
+\end{proof}
+
+\begin{corollary}[Sharp open-chain ceiling]
+    \label{cor:local_bonds}
+    \lean{ManyBody.ordConnected_interval, ManyBody.BondInteraction.hasTreeLayout_two,
+        ManyBody.BondInteraction.spectralCut_le_two, ManyBody.BondInteraction.gap_le_two,
+        ManyBody.BondInteraction.gap_le_of_ground_multiplicity,
+        ManyBody.BondInteraction.isGreatest_admitsSpectralGap}
+    \leanok
+    \uses{def:local_attain}
+    One unit-width bond on each neighboring pair gives an upper
+    bound of two on every gap. This is optimal for all $L\ge3$
+    and common site dimensions $q\ge2$. For positive contractions
+    a proper ground space of dimension indivisible by $q$ forces
+    the stronger upper bound one.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:local_attain,cor:local_chain_clusters}
+    Every site belongs to at most two bonds and the second site
+    belongs to two for $L\ge3$. Use $m=1$ in
+    Corollary~\ref{cor:local_chain_clusters}.
+\end{proof}
+
+\begin{corollary}[Opening a ring]
+    \label{cor:local_ring}
+    \lean{ManyBody.HasTreeLayout.of_cyclic_positions, ManyBody.HasTreeLayout.ringWindows,
+        ManyBody.Interaction.spectralCut_le_ringWindows, ManyBody.exists_cut_le_average}
+    \leanok
+    \uses{def:local_tree,def:local_cut}
+    Cover $T_i$ by an arc of $r_i$ positions on a ring of length $N$.
+    If the sum of the nonnegative arc weights at any position is at
+    most $b$, there is a layout of load at most
+    \begin{align*}
+      b+\frac1N\sum_i w_i\max(r_i-1,0).
+    \end{align*}
+    For one unit-width window of length $k\ge1$ at every position
+    all spectral gaps are at most $\min(N,2k-1)$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:local_positions,thm:local_tree}
+    Each arc wraps across at most $\max(r_i-1,0)$ choices of
+    opening. Choose an opening with total wrapping weight at most
+    the average bound. Each unwrapped arc still contains the
+    interval hull of its support. For repeated windows each
+    position belongs to at most $k$ windows. A one-node tree
+    also bounds the load by $N$.
+\end{proof}

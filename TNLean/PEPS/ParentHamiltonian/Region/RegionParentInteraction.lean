@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.ParentHamiltonian.Interaction.SchmidtParent
 
 /-!
 # Regional parent interactions of finite PEPS
@@ -65,26 +66,14 @@ noncomputable def canonicalRegionParentInteraction (A : Tensor Γ d) (R : Finset
 Source: arXiv:2011.12127, lines 2003–2011. -/
 theorem canonicalRegionParentInteraction_posSemidef (A : Tensor Γ d) (R : Finset V) :
     (canonicalRegionParentInteraction A R).PosSemidef := by
-  classical
   exact Matrix.nonneg_iff_posSemidef.mp
-    ((regionGroundSpaceES A R)ᗮ.isStarProjection_starProjectionMatrix).nonneg
+    (ManyBody.isStarProjection_parentPenalty (regionGroundSpace A R)).nonneg
 
 /-- The kernel of the canonical regional projector is exactly the local
 PEPS ground space. Source: arXiv:2011.12127, lines 2003–2011. -/
 theorem ker_canonicalRegionParentInteraction (A : Tensor Γ d) (R : Finset V) :
     (Matrix.mulVecLin (canonicalRegionParentInteraction A R)).ker = regionGroundSpace A R := by
-  classical
-  ext ψ
-  have hact : WithLp.toLp 2 (canonicalRegionParentInteraction A R *ᵥ ψ) =
-      (regionGroundSpaceES A R)ᗮ.starProjection (WithLp.toLp 2 ψ) := by
-    change Matrix.toEuclideanLin (canonicalRegionParentInteraction A R)
-      (WithLp.toLp 2 ψ) = _
-    rw [canonicalRegionParentInteraction, Submodule.toEuclideanLin_starProjectionMatrix]
-    rfl
-  change canonicalRegionParentInteraction A R *ᵥ ψ = 0 ↔ _
-  rw [← WithLp.toLp_eq_zero (p := 2), hact,
-    Submodule.starProjection_apply_eq_zero_iff, Submodule.orthogonal_orthogonal]
-  simp [regionGroundSpaceES]
+  exact ManyBody.ker_parentPenalty (regionGroundSpace A R)
 
 /-- The canonical orthogonal projector is a parent interaction in the general
 positive-operator definition. Source: arXiv:2011.12127, lines 2003–2011. -/

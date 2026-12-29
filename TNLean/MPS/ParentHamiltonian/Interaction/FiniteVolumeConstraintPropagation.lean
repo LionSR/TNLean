@@ -7,7 +7,8 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
@@ -34,6 +35,32 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D r N L : ℕ} {dim : Fin r → ℕ}
 
+/-- A periodic Hamiltonian equation for a positive local term annihilates
+each boundary that can be isolated in the complementary word span. -/
+theorem boundary_eq_zero_of_mem_span_wordTuple
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
+    (hc : ∀ j, c j ≠ 0)
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) (hh : h.PosSemidef)
+    [NeZero N] (hLN : L ≤ N)
+    (hzero : Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian
+      (∑ j, c j • mpvState (A j) N) = 0)
+    (j : Fin r) (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hX : Pi.single j X ∈ Submodule.span ℂ (Set.range (wordTuple A (N - L)))) :
+      Matrix.toEuclideanLin h ((WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
+        (groundSpaceMap (A j) L X)) = 0 := by
+  have hpos (i : Fin N) :
+      ((ManyBody.Interaction.translationInvariant N h).term i).PosSemidef :=
+    Matrix.nonneg_iff_posSemidef.mp (ManyBody.Interaction.translationInvariant_term_nonneg
+      (Matrix.nonneg_iff_posSemidef.mpr hh) i)
+  rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero] at hzero
+  have hterm : Matrix.toEuclideanLin
+      ((ManyBody.Interaction.translationInvariant N h).term ⟨0, NeZero.pos N⟩)
+        (∑ j, c j • mpvState (A j) N) = 0 := by
+    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
+    exact (ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff hpos).mp hzero ⟨0, NeZero.pos N⟩
+  exact (smul_eq_zero.mp (weighted_boundary_eq_zero_of_mem_span_wordTuple A c h hLN _
+    hterm j X hX)).resolve_left (hc j)
+
 /-- One periodic Hamiltonian equation for the translates on the ring of a positive semidefinite
 local matrix implies annihilation of every boundary vector of every block, once its
 complementary word tuples span. Source: SPWC10, Theorem 5 proof, lines 869–880; PGVWC07,
@@ -48,21 +75,8 @@ theorem boundary_eq_zero_of_toEuclideanLin_hamiltonian_translationInvariant_eq_z
     ∀ j (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ),
       Matrix.toEuclideanLin h ((WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
         (groundSpaceMap (A j) L X)) = 0 := by
-  have hpos (i : Fin N) :
-      ((ManyBody.Interaction.translationInvariant N h).term i).PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (ManyBody.Interaction.translationInvariant_term_nonneg
-      (Matrix.nonneg_iff_posSemidef.mpr hh) i)
-  rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero] at hzero
-  have hterm : Matrix.toEuclideanLin
-      ((ManyBody.Interaction.translationInvariant N h).term ⟨0, NeZero.pos N⟩)
-        (∑ j, c j • mpvState (A j) N) = 0 := by
-    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
-    exact (ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff hpos).mp hzero ⟨0, NeZero.pos N⟩
-  have hboundaries :=
-    weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero
-      A c h hLN hSpan ⟨0, NeZero.pos N⟩ hterm
-  intro j X
-  exact (smul_eq_zero.mp (hboundaries j X)).resolve_left (hc j)
+  exact fun j X ↦ boundary_eq_zero_of_mem_span_wordTuple A c hc h hh hLN hzero j X
+    (hSpan.ge Submodule.mem_top)
 
 /-- The finite-ring hypothesis puts each entire local MPS space in the kernel of the arbitrary
 positive semidefinite local matrix. Source: SPWC10, Theorem 5 proof, lines 869–880. -/
@@ -86,6 +100,34 @@ theorem map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvarian
   rw [LinearMap.mem_ker, ← heq]
   exact hboundaries j X
 
+/-- Every state satisfying the local MPS constraints is killed by every translate
+of an operator annihilating that local space. No positivity is needed in this direction. -/
+theorem toEuclideanLin_translationInvariant_term_eq_zero_of_mem_chainGroundSpace
+    (A : MPTensor α (Fin D)) (h : Matrix (Fin L → α) (Fin L → α) ℂ)
+    (hker : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
+        (Matrix.toEuclideanLin h))
+    {M : ℕ} [NeZero M] (hLM : L ≤ M) {ψ : NSiteSpace α M} (hψ : ψ ∈ chainGroundSpace A L M)
+    (i : Fin M) :
+    Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant M h).term i)
+      (WithLp.toLp 2 ψ) = 0 := by
+  rw [chainGroundSpace, ite_eq_left hLM] at hψ
+  simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
+  rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hLM]
+  exact fun τ ↦ hker ⟨_, hψ i τ, rfl⟩
+
+/-- The entire periodic parent ground space is contained in the kernel of any
+interaction whose local kernel contains the local MPS space. -/
+theorem toEuclideanLin_hamiltonian_translationInvariant_eq_zero_of_mem_chainGroundSpace
+    (A : MPTensor α (Fin D)) (h : Matrix (Fin L → α) (Fin L → α) ℂ)
+    (hker : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
+        (Matrix.toEuclideanLin h))
+    {M : ℕ} [NeZero M] (hLM : L ≤ M) {ψ : NSiteSpace α M} (hψ : ψ ∈ chainGroundSpace A L M) :
+    Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M h).hamiltonian
+      (WithLp.toLp 2 ψ) = 0 := by
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
+  exact Finset.sum_eq_zero fun i _ ↦
+    toEuclideanLin_translationInvariant_term_eq_zero_of_mem_chainGroundSpace A h hker hLM hψ i
+
 /-- If a local matrix annihilates the active MPS space, each of its translates on the ring
 annihilates the actual periodic vector at every permitted volume. Source: SPWC10, Theorem 5
 proof, lines 877–880. -/
@@ -96,26 +138,8 @@ theorem toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundS
     {M : ℕ} [NeZero M] (hLM : L ≤ M) (i : Fin M) :
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant M h).term i)
       (mpvState A M) = 0 := by
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLM i
-  apply U.injective
-  rw [map_zero, cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply]
-  apply PiLp.ext
-  rintro ⟨σ, τ⟩
-  have hfiber : ContinuousLinearMap.rightFiber (U (mpvState A M)) τ =
-      (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
-        (groundSpaceMap A L (Kraus.evalWord A (List.ofFn τ))) := by
-    apply PiLp.ext
-    intro σ'
-    simpa only [ContinuousLinearMap.rightFiber, PiLp.toLp_apply,
-      WithLp.coe_symm_linearEquiv, U] using
-      cyclicActiveBlock_mpvState_apply A hLM i σ' τ
-  have hmem : ContinuousLinearMap.rightFiber (U (mpvState A M)) τ ∈ ((groundSpace A L).map
-      (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    rw [mem_map_groundSpace_iff, hfiber, LinearEquiv.apply_symm_apply]
-    exact ⟨Kraus.evalWord A (List.ofFn τ), rfl⟩
-  have hzero := hker hmem
-  rw [ContinuousLinearMap.rightFiberwiseMap_apply_apply]
-  exact congrArg (fun v : MPVSpace α L => v σ) hzero
+  exact toEuclideanLin_translationInvariant_term_eq_zero_of_mem_chainGroundSpace
+    A h hker hLM (mpv_mem_chainGroundSpace A L M hLM) i
 
 /-- The local-kernel inclusion implies zero energy of the Hamiltonian of the translates on every
 larger ring. Source: SPWC10, Theorem 5 proof, lines 877–880. -/

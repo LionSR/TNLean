@@ -8,25 +8,50 @@
     \tndeclare{\iota^\dagger}{matrix, taper-left}
 \end{tntensors}
 
-\begin{lemma}[Periodic representation of an exactly invariant finite vector]
+\begin{lemma}[Compression of a periodic representation]
+    \label{lem:periodic_compressed_bonds}
+    \lean{MPSTensor.mpv_submatrix_of_zero_rows,
+        OBCChainTensor.exists_site_independent_tensor_sum_bondDim,
+        MPSTensor.exists_mpv_eq_of_cyclic_invariant_sum_cutRank}
+    \leanok
+    \uses{thm:seqanc_cut_rank_attained,thm:pgvwc07_site_independent_matrices}
+    For $N>0$, deleting coordinates with zero rows in every letter preserves
+    the periodic vector. An exactly cyclically invariant open-chain vector
+    with incoming bond dimensions $r_0,\ldots,r_{N-1}$ therefore has a
+    translation-invariant periodic representation of size $\sum_{k=0}^{N-1}r_k$.
+    One may take $r_k$ to be the Schmidt rank across the first $k$ sites.
+\end{lemma}
+\begin{proof}\leanok
+    A closed walk visiting a deleted coordinate has zero weight.
+    Use the cyclic sum of translates of a minimal open chain
+    \cite[Theorem~3]{PerezGarcia2007Matrix}, removing the unused rows in each summand.
+\end{proof}
+
+\begin{lemma}[Periodic representation of a finite cyclic vector]
     \label{lem:periodic_finite_cyclic_representation}
-    \lean{MPSTensor.exists_mpv_eq_of_cyclic_invariant,
+    \lean{MPSTensor.cyclicBondBound, MPSTensor.cyclicBondBound_mono,
+        MPSTensor.cyclicBondBound_geometric, MPSTensor.cyclicBondBound_le_four_mul_pow_half,
+        MPSTensor.exists_mpv_eq_of_cyclic_invariant,
         MPSTensor.exists_mpvState_eq_of_cyclic_invariant,
         MPSTensor.mpvState_cyclic_invariant,
         MPSTensor.exists_mpvState_eq_iff_cyclic_invariant}
     \leanok
-    \uses{thm:seqanc_cut_rank_attained,thm:seqanc_cut_rank_bounds,thm:pgvwc07_site_independent_matrices}
-    Let $N>0$ and let $\psi\ne0$ be a finite vector satisfying
-    $\psi(\sigma\circ\tau_s)=\psi(\sigma)$ for every cyclic translation
-    $\tau_s$. There is a periodic trace-MPS representation of $\psi$
-    with matrix size $N d^{\lfloor N/2\rfloor}$. Conversely every
-    periodic trace-MPS vector has this exact cyclic invariance.
-    Thus a nonzero positive-length vector is representable precisely
-    when its cyclic momentum is zero.
+    \uses{thm:seqanc_cut_rank_bounds}
+    At $N>0$ a vector $\psi$ is a periodic trace vector exactly when
+    $\psi(\sigma\circ\tau_s)=\psi(\sigma)$ for every cyclic translation.
+    For $d\ge2$ a sufficient dimension, nondecreasing in $N$, is
+    \begin{align*}
+        B_d(N)&=\sum_{k=0}^{N-1} d^{\min(k,N-k)}
+          =\frac{d^{\lfloor N/2\rfloor+1}+d^{\lceil N/2\rceil}-d-1}{d-1}
+          \le4d^{\lfloor N/2\rfloor}.
+    \end{align*}
+    The sum also suffices for $d=0$. For $d=1$ take $B_1(N)=\min\{N,1\}$.
 \end{lemma}
 \begin{proof}\leanok
-    Average the open-boundary representation of bond dimension at most $d^{\lfloor N/2\rfloor}$ over cyclic blocks
-    \cite[Theorem~3]{PerezGarcia2007Matrix}; by invariance this gives $\psi$. The converse is cyclicity of the trace.
+    \uses{lem:periodic_compressed_bonds,lem:periodic_uniform_bond_padding}
+    Bound each cut rank by the smaller configuration space and pad with
+    zeros. The sum satisfies $B_d(N+2)=dB_d(N)+d+1$ for $d\ge2$.
+    A single amplitude has an $N$th root. The converse is trace cyclicity.
 \end{proof}
 
 \begin{lemma}[Unused periodic bond coordinates]
@@ -55,20 +80,21 @@
 
 \begin{lemma}[One common bond size on the exact cyclic ground sector]
     \label{lem:uniform_bond_cyclic_ground_sector}
-    \lean{MPSTensor.exists_fixed_bond_mpvState_of_cyclic_ground_vector}
+    \lean{MPSTensor.finitePrefixBond, MPSTensor.finitePrefixBond_le,
+        MPSTensor.exists_fixed_bond_mpvState_of_cyclic_ground_vector}
     \leanok
-    \uses{thm:eventual_mps_prime_length_dichotomy,lem:periodic_finite_cyclic_representation,lem:periodic_uniform_bond_padding}
-    Suppose the permitted ground spaces $\ker H_M$, $M\ge L$, are
-    one-dimensional, and a bond-$D$ tensor $B$ generates their nonzero
-    ground lines for every $M\ge M_0$. Then the single
-    matrix size $K=D+M_0d^{M_0}+1$ suffices to generate each permitted
-    positive-length ground line containing a nonzero exactly
-    cyclic-invariant vector, including every such line at $M<M_0$. The
-    representing tensor may depend on $M$.
+    \uses{lem:periodic_finite_cyclic_representation,lem:periodic_uniform_bond_padding}
+    Suppose $\ker H_M\subseteq\C V^{(M)}(B)$ at every positive $M\ge M_0$
+    for a bond-$D$ tensor $B$. Put $n=\max\{0,M_0-1\}$.
+    Every cyclically invariant vector in $\ker H_M$ at any positive length
+    has an exact periodic representation of the common size
+    $K=\max\{1,D,B_d(n)\}$. If $d>0$, then
+    $K\le\max\{1,D,4d^{\lfloor n/2\rfloor}\}$. The tensor may depend on the vector.
 \end{lemma}
 \begin{proof}\leanok
-    At long lengths extend $B$ by unused bond coordinates, at short lengths the preceding representation, of dimension
-    $M d^{\lfloor M/2\rfloor}\le M_0d^{M_0}<K$. The ground line is unique.
+    At long lengths absorb the scalar into $B$ by an $M$th root.
+    At short lengths use Lemma~\ref{lem:periodic_finite_cyclic_representation}.
+    Extend both representations by zero rows and columns.
 \end{proof}
 
 \begin{lemma}[Exact finite-prefix criterion for an all-volume family]
@@ -76,7 +102,8 @@
     \lean{MPSTensor.uniform_bond_family_iff_short_cyclic_ground}
     \leanok
     \uses{lem:uniform_bond_cyclic_ground_sector}
-    Under the preceding assumptions, the following are equivalent:
+    Suppose $\dim\ker H_M=1$ for $M\ge L$ and $B$ generates the
+    nonzero ground line at every positive $M\ge M_0$. The following are equivalent.
     \begin{enumerate}
         \item There is one positive matrix size $K$ such that, at
               every permitted positive volume $M$, some bond-$K$ tensor
@@ -140,20 +167,21 @@
     Lemma~\ref{lem:local_mps_kernel_all_volumes} gives $h_iV^{(M)}(B)=0$ for every translate, so $H_MV^{(M)}(B)=0$.
 \end{proof}
 
-\begin{lemma}[Product-state completion from one prime-length ground vector]
+\begin{lemma}[Product-state completion from any permitted ring]
     \label{lem:spwc_bond_one_prime_ground_family}
-    \lean{MPSTensor.exists_uniform_bondOne_ground_family_of_prime_length_bound}
+    \lean{MPSTensor.uniform_bondOne_ground_family_of_finite_ring}
     \leanok
-    \uses{lem:spwc_bond_one_finite_prefix_ground,lem:prime_small_representation_fixed_tensor}
-    Let $h$ be the one fixed positive interaction of range $L$, and
-    assume every permitted periodic Hamiltonian has a one-dimensional
-    zero-energy space. If one prime $N\geq L+4$ has a nonzero
-    bond-one MPS ground representation, then one bond-one tensor
-    generates all permitted positive-volume ground spaces.
+    \uses{def:periodic-fixed-interaction}
+    Suppose $h\ge0$ and each permitted ring has a one-dimensional
+    zero-energy space. If a bond-one tensor $A$ represents a nonzero
+    ground vector on one ring $N\ge L$, the same $A$ generates every
+    permitted positive-volume ground space.
 \end{lemma}
 \begin{proof}\leanok
-    The prime-length extraction keeps normality and the local kernel inclusion, with bond dimension one. Apply the preceding construction. At
-    $D=1$ the threshold is $\max\{q(1),3(1-1)(q(1)+1)\}=4$, as $q(1)=(1^2+1)^2=4$.
+    \uses{lem:normal_ground_family,lem:spwc_bond_one_all_volume_nonvanishing}
+    A nonzero product has a nonzero letter, so the tensor is normal.
+    At $D=1$ the complementary length in Lemma~\ref{lem:normal_ground_family}
+    is zero.
 \end{proof}
 
 \subsection{Fifth-root Weyl word ingredients}

@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -49,7 +49,7 @@ open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*}
 
 /-- The linear map sending a tuple of block matrices \(\Delta\) to the function
 \(\sigma\mapsto\sum_k\operatorname{tr}(\Delta_kA^k_\sigma)\) on words of length \(R\). -/
@@ -65,12 +65,45 @@ noncomputable def blockTracePairing {r : ℕ} {dim : Fin r → ℕ}
     funext σ
     simp [Matrix.trace_smul, Finset.mul_sum]
 
-omit [DecidableEq α] [Fintype α] in
+/-- Linear map from a complementary word tuple to the corresponding weighted
+local state. It is defined on arbitrary tuples of boundary matrices. -/
+noncomputable def weightedBlockBoundary {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ) (R : ℕ) :
+    ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) →ₗ[ℂ] NSiteSpace α R :=
+  LinearMap.lsum ℂ (fun j ↦ Matrix (Fin (dim j)) (Fin (dim j)) ℂ) ℂ
+    (fun j ↦ c j • groundSpaceMap (A j) R)
+
+/-- An isolated boundary in the complementary word span produces a local
+vector in any subspace containing the cut columns. Only the selected block's
+coefficient needs to be nonzero. This also works for periodic blocks. -/
+theorem groundSpaceMap_mem_of_mem_span_wordTuple {r : ℕ} {dim : Fin r → ℕ}
+    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (c : Fin r → ℂ)
+    {R S : ℕ} (V : Submodule ℂ (NSiteSpace α R))
+    (hV : ∀ τ : Fin S → α,
+      (fun σ : Fin R → α ↦ ∑ k, c k *
+        Matrix.trace (Kraus.evalWord (A k) (List.ofFn σ) *
+          Kraus.evalWord (A k) (List.ofFn τ))) ∈ V)
+    (j : Fin r) (hc : c j ≠ 0) (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hX : Pi.single j X ∈ Submodule.span ℂ (Set.range (wordTuple A S))) :
+    groundSpaceMap (A j) R X ∈ V := by
+  let T := weightedBlockBoundary A c R
+  have hle : Submodule.span ℂ (Set.range (wordTuple A S)) ≤ V.comap T := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨τ, rfl⟩
+    rw [SetLike.mem_coe, Submodule.mem_comap]
+    convert hV τ using 1
+    funext σ
+    simp [T, weightedBlockBoundary, LinearMap.lsum_apply, wordTuple]
+  have h := Submodule.mem_comap.mp (hle hX)
+  dsimp only [T, weightedBlockBoundary] at h
+  rw [LinearMap.lsum_piSingle, LinearMap.smul_apply] at h
+  exact (V.smul_mem_iff hc).mp h
+
 /-- The long side of a cut suffices to express every block trace pairing as a
 linear combination of rows of the cut matrix. This is the spanning step in the
 W-state argument of arXiv:quant-ph/0608197, lines 2193--2204; it does not require
 simultaneous injectivity on the short side. -/
-theorem blockTracePairing_range_le_of_forall_mem [Finite α] {r : ℕ} {dim : Fin r → ℕ}
+theorem blockTracePairing_range_le_of_forall_mem {r : ℕ} {dim : Fin r → ℕ}
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) (c : Fin r → ℂ) (hc : ∀ k, c k ≠ 0)
     {R R' : ℕ} (hR' : WordTupleSpanTop A R')
     (V : Submodule ℂ ((Fin R → α) → ℂ))
@@ -79,35 +112,17 @@ theorem blockTracePairing_range_le_of_forall_mem [Finite α] {r : ℕ} {dim : Fi
         Matrix.trace (Kraus.evalWord (A k) (List.ofFn σ) *
           Kraus.evalWord (A k) (List.ofFn τ))) ∈ V) :
     LinearMap.range (blockTracePairing A R) ≤ V := by
-  have : Fintype α := Fintype.ofFinite α
-  classical
-  set Ψ := blockTracePairing A R
-  -- The scaled word tuples of length `R'` still span.
-  set T : (Fin R' → α) → ((k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ) :=
-    fun τ k => c k • Kraus.evalWord (A k) (List.ofFn τ)
-  have hT : Submodule.span ℂ (Set.range T) = ⊤ := by
-    refine eq_top_iff.mpr fun M _ => ?_
-    have hM : (fun k => (c k)⁻¹ • M k) ∈
-        Submodule.span ℂ (Set.range (wordTuple A R')) := by
-      rw [hR']; exact Submodule.mem_top
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hM
-    refine (Submodule.mem_span_range_iff_exists_fun ℂ).mpr ⟨a, funext fun k => ?_⟩
-    have hk := congrFun ha k
-    simp only [Finset.sum_apply, Pi.smul_apply, wordTuple] at hk
-    simp only [Finset.sum_apply, Pi.smul_apply, T]
-    simp_rw [smul_comm (a _) (c k)]
-    rw [← Finset.smul_sum, hk, smul_smul, mul_inv_cancel₀ (hc k), one_smul]
-  rw [LinearMap.range_eq_map, ← hT, Submodule.map_span, Submodule.span_le]
-  rintro _ ⟨_, ⟨τ, rfl⟩, rfl⟩
-  refine SetLike.mem_coe.mpr ?_
-  convert hV τ using 1
-  funext σ
-  simp only [Ψ, blockTracePairing, LinearMap.coe_mk, AddHom.coe_mk, T, Matrix.smul_mul,
-    Matrix.trace_smul, smul_eq_mul]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Matrix.trace_mul_comm]
+  rintro _ ⟨X, rfl⟩
+  have h : blockTracePairing A R X = ∑ j, groundSpaceMap (A j) R (X j) := by
+    funext σ
+    rw [Finset.sum_apply]
+    change ∑ j, Matrix.trace (X j * Kraus.evalWord (A j) (List.ofFn σ)) = _
+    simp_rw [groundSpaceMap_apply]
+    exact Finset.sum_congr rfl fun j _ ↦ Matrix.trace_mul_comm _ _
+  rw [h]
+  exact V.sum_mem fun j _ ↦ groundSpaceMap_mem_of_mem_span_wordTuple A c V hV j (hc j)
+    (X j) (by rw [hR']; exact Submodule.mem_top)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Source: arXiv:quant-ph/0608197, proof of the W-state corollary, lines 2193–2222 (the
 claim that the vectors \(|\Phi_{\alpha,\beta}\rangle\) and \(|\Psi_{\alpha,\beta}\rangle\),
 \((\alpha,\beta)\in S\), are linearly independent, so that the reduced state of the first
@@ -146,7 +161,6 @@ theorem sum_sq_dim_le_finrank_of_forall_mem [Finite α] {r : ℕ} {dim : Fin r �
     _ = Module.finrank ℂ (LinearMap.range Ψ) := (LinearMap.finrank_range_of_inj hinj).symm
     _ ≤ Module.finrank ℂ V := Submodule.finrank_mono hrange
 
-omit [DecidableEq α] [Fintype α] in
 /-- A single block gives a cut-rank lower bound when only that block is injective
 on the short side and all blocks span simultaneously on the long side.
 
@@ -163,33 +177,10 @@ theorem sq_dim_le_finrank_of_forall_mem [Finite α] {r : ℕ} {dim : Fin r → �
         Matrix.trace (Kraus.evalWord (A k) (List.ofFn σ) *
           Kraus.evalWord (A k) (List.ofFn τ))) ∈ V) :
     dim j ^ 2 ≤ Module.finrank ℂ V := by
-  have : Fintype α := Fintype.ofFinite α
-  classical
-  let Ψ := (blockTracePairing A R).comp
-    (LinearMap.single ℂ (fun k ↦ Matrix (Fin (dim k)) (Fin (dim k)) ℂ) j)
-  have hΨ (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ) (σ : Fin R → α) :
-      Ψ X σ = Matrix.trace (X * Kraus.evalWord (A j) (List.ofFn σ)) := by
-    change ∑ k, Matrix.trace (Pi.single j X k * Kraus.evalWord (A k) (List.ofFn σ)) = _
-    rw [Finset.sum_eq_single j]
-    all_goals simp_all
-  have hinj : Function.Injective Ψ := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro X hX
-    have hφ : Matrix.traceBilinForm (Fin (dim j)) X = 0 := by
-      apply LinearMap.ext_on_range
-        (v := fun σ : Fin R → α ↦ Kraus.evalWord (A j) (List.ofFn σ))
-        (hv := hR.span_eq_top)
-      intro σ
-      simpa [hΨ] using congrFun hX σ
-    exact (Matrix.ext_iff_trace_mul_right (A := X) (B := 0)).2 fun Y ↦ by
-      simpa using congrArg (· Y) hφ
-  have hrange : LinearMap.range Ψ ≤ V :=
-    (LinearMap.range_comp_le_range _ _).trans
-      (blockTracePairing_range_le_of_forall_mem A c hc hR' V hV)
-  calc dim j ^ 2
-      = Module.finrank ℂ (Matrix (Fin (dim j)) (Fin (dim j)) ℂ) := by
-        simp [Module.finrank_matrix, sq]
-    _ = Module.finrank ℂ (LinearMap.range Ψ) := (LinearMap.finrank_range_of_inj hinj).symm
-    _ ≤ Module.finrank ℂ V := Submodule.finrank_mono hrange
+  rw [← groundSpace_finrank_eq_of_isNBlkInjective hR]
+  apply Submodule.finrank_mono
+  rintro _ ⟨X, rfl⟩
+  exact groundSpaceMap_mem_of_mem_span_wordTuple A c V hV j (hc j) X
+    (by rw [hR']; exact Submodule.mem_top)
 
 end MPSTensor

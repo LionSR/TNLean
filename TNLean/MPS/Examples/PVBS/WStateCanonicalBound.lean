@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Examples.PVBS.DickeMoments
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
@@ -113,11 +113,6 @@ section WStateCanonicalBound
 
 /-! ### The W amplitude across a cut -/
 
-/-- The indicator of the configurations of `N` sites with exactly `m` excitations; the W
-amplitude is `weightIndicator N 1`. -/
-def weightIndicator (N m : ℕ) : Cfg 2 N → ℂ :=
-  fun σ => if (List.ofFn σ).count 1 = m then 1 else 0
-
 /-- Source: arXiv:quant-ph/0608197, line 2208 (the decomposition behind "in the case of
 `|W_N⟩` this rank is 2"). Cutting `N = R + R'` sites, the W amplitude of `σ τ` is
 `u₁(σ)u₀(τ) + u₀(σ)u₁(τ)`, where `u_m` indicates `m` excitations. -/
@@ -171,35 +166,15 @@ theorem not_sum_pow_mul_pow_eq {ι : Type*} [Fintype ι] (hι : Fintype.card ι 
     (hN : 2 ≤ N) (hN₃ : Fintype.card ι = 2 → 3 ≤ N) (a x y : ι → ℂ) {c : ℂ} (hc : c ≠ 0)
     (h : ∀ m, 1 ≤ m → m ≤ 3 → m ≤ N →
       ∑ k, a k * (y k ^ m * x k ^ (N - m)) = if m = 1 then c else 0) : False := by
-  -- One product state: `c y = 0`, hence `c = 0`.
-  have hone {n : ℕ} {a x y : ℂ} (h1 : a * (y * x ^ (n + 1)) = c)
-      (h2 : a * (y ^ 2 * x ^ n) = 0) : False := by
-    have hy : c * y = 0 := by linear_combination (-y) * h1 + x * h2
-    simp only [mul_eq_zero, hc, false_or] at hy
-    exact hc (by simpa [hy] using h1.symm)
-  have h1 := h 1 le_rfl (by norm_num) (by omega)
-  have h2 := h 2 (by norm_num) (by norm_num) hN
-  obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
-  obtain h0 | hr | hr : Fintype.card ι = 0 ∨ Fintype.card ι = 1 ∨ Fintype.card ι = 2 := by omega
-  · have := Fintype.card_eq_zero_iff.mp h0
-    exact hc (by simpa using h1.symm)
-  · obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hr
-    rw [hk, Finset.sum_singleton] at h1 h2
-    exact hone (by simpa using h1) (by simpa using h2)
-  · obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := hN₃ hr; omega⟩
-    have h3 := h 3 (by norm_num) le_rfl (by omega)
-    classical
-    obtain ⟨k, l, hkl, hu⟩ := Finset.card_eq_two.mp hr
-    rw [hu, Finset.sum_pair hkl] at h1 h2 h3
-    simp only [↓reduceIte, OfNat.ofNat_ne_one, pow_one, show n + 1 + 2 - 1 = n + 2 by omega,
-      show n + 1 + 2 - 2 = n + 1 by omega, show n + 1 + 2 - 3 = n by omega] at h1 h2 h3
-    -- The two geometric sequences are annihilated by `(x k S - y k)(x l S - y l)`.
-    have hyy : c * (y k * y l) = 0 := by
-      linear_combination -(y k * y l) * h1 + (x k * y l + x l * y k) * h2 - (x k * x l) * h3
-    simp only [mul_eq_zero, hc, false_or] at hyy
-    rcases hyy with hy | hy
-    · exact hone (n := n + 1) (by simpa [hy] using h1) (by simpa [hy] using h2)
-    · exact hone (n := n + 1) (by simpa [hy] using h1) (by simpa [hy] using h2)
+  have hsize : 1 + (Finset.univ : Finset ι).card ≤ N := by
+    rw [Finset.card_univ]
+    omega
+  have hz := sum_pow_mul_pow_eq_zero_of_consecutive Finset.univ a x y Nat.one_pos hsize
+    (fun m hm hm' ↦ by
+      rw [Finset.card_univ] at hm'
+      rw [h m hm.le (by omega) (by omega), ite_eq_right hm.ne'])
+  rw [h 1 le_rfl (by omega) (by omega), ite_eq_left rfl] at hz
+  exact hc hz
 
 /-- On a one-dimensional index type, the trace of `M^p M'^q` is the product of the powers of
 the single entries. -/
@@ -593,15 +568,14 @@ theorem lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor {D : ℕ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
       (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
-  obtain ⟨r, dim, B, γ, hdim, hdimD, hrD, -, -, -, hC1, hDistinct, hγ, hdecomp⟩ :=
+  obtain ⟨r, dim, B, γ, hdim, -, hrD, -, -, -, -, hC1, hDistinct, hγ, hdecomp⟩ :=
     exists_normal_blocks_of_no_small_divisor A hN hdiv
-  have hC1' : ∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3)) := fun j =>
-    isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
-      ⟨(D ^ 2 + 1) ^ 2, by positivity, hC1 j⟩ (hdimD j) (le_max_right 1 _)
   have hW' : ∀ σ : Cfg 2 N, ∑ j, γ j * mpv (B j) σ = c * wIndicator N σ := by
     intro σ
     rw [← hdecomp, hW]
-  refine (lt_of_sum_mpv_eq_smul_wIndicator B hdim (by omega) hC1' hDistinct γ hγ hc hW').trans_le ?_
+  refine (lt_of_sum_mpv_eq_smul_wIndicator B hdim (blockInjectivityBound_pos D) hC1
+    hDistinct γ hγ hc hW').trans_le ?_
+  unfold blockInjectivityBound
   gcongr
 
 /-- At prime chain length, every translation-invariant periodic representation of a nonzero

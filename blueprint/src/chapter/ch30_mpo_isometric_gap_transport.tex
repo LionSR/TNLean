@@ -18,7 +18,7 @@ an isometric inclusion, the unused physical space must have positive
 energy. Let $E:\C^d\to\C^m$ satisfy $E^\dagger E=I$, put
 $Q=EE^\dagger$, $T=E\otimes E$, and $W_N=E^{\otimes N}$.
 For a positive two-site interaction $h$, use the extension of
-Definition~\ref{def:spt_isometric_interaction_extension}:
+Definition~\ref{def:spt_isometric_interaction_extension}.
 \begin{align}
     h' & =ThT^\dagger+B, & B & =I-Q\otimes Q.
     \label{eq:mpo_isometry_extension}
@@ -56,6 +56,8 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
 \begin{lemma}[Energy outside the included chain]
     \label{thm:mpo_isometry_inactive_bound}
     \lean{MPSTensor.isometricInteractionExtension_zero_ker_eq_range,
+        MPSTensor.isometricInteractionExtension_eq_extendBy,
+        MPSTensor.isometricInteractionExtension_zero_eigenvalue_gap,
         MPSTensor.isometricInteractionExtension_posSemidef,
         MPSTensor.isometricInteractionExtension_inactive_energy_lower_bound}
     \leanok
@@ -64,17 +66,21 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
     \begin{align}
         \ker P_N & =\operatorname{ran}W_N,
         \label{eq:mpo_isometry_penalty_kernel}                 \\
-        \|y\|^2  & \leq\operatorname{Re}\langle H'_Ny,y\rangle
+        2\|y\|^2 & \leq\operatorname{Re}\langle H'_Ny,y\rangle
         \quad (y\perp\operatorname{ran}W_N).
         \label{eq:mpo_isometry_inactive_energy}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_isometry_support_commute,thm:spt_isometric_interaction_ground_space,thm:spt_sector_bond_gap,thm:spt_isometric_parent_interaction,thm:spt_periodic_hamiltonian_order}
-    The interaction $B$, the isometric extension of zero, is a projection. The kernel relation for commuting
-    projections, applied to zero and $B$, gives (\ref{eq:mpo_isometry_penalty_kernel}), and their spectral
-    bound $\operatorname{spec}P_N\subseteq\{0\}\cup[1,\infty)$ gives $\langle P_Ny,y\rangle\geq\|y\|^2$ on
-    $(\ker P_N)^\perp$. As $h\geq0$, $0\leq B\leq h'$ and $P_N\leq H'_N$.
+    \uses{thm:mpo_isometry_support_commute,thm:spt_isometric_interaction_ground_space,cor:local_periodic,thm:spt_isometric_parent_interaction,thm:spt_periodic_hamiltonian_order}
+    The interaction $B$ is the isometric extension of zero. The kernel
+    formula for commuting projections gives
+    (\ref{eq:mpo_isometry_penalty_kernel}). For $d>0$, apply
+    Corollary~\ref{cor:local_periodic} to zero with $k=2$, $c=1$.
+    If $d=0$, then $P_N=NI$ directly. Thus every nonzero level of
+    $P_N$ is at least two. On $(\ker P_N)^\perp$ this gives
+    $\langle P_Ny,y\rangle\geq2\|y\|^2$. As $h\geq0$ one has
+    $0\leq B\leq h'$ and $P_N\leq H'_N$.
 \end{proof}
 
 \subsection{Periodic ground spaces and gap bounds}
@@ -101,26 +107,30 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
 
 \begin{lemma}[Gap preservation with a unit unused-space penalty]
     \label{thm:mpo_isometry_positive_gap}
-    \lean{MPSTensor.isometricInteractionExtension_eigenvalue_gap}
+    \lean{MPSTensor.isometricInteractionExtension_eigenvalue_gap,
+        MPSTensor.isGapped_isometricInteractionExtension_iff}
     \leanok
     \uses{def:spt_isometric_interaction_extension}
     Suppose $E^\dagger E=I$, $h\geq0$, and $N\geq2$, and let $\delta$ be
     a real number. If every eigenvalue of $H_N$ is $0$ or at least
     $\delta$, then every eigenvalue of $H'_N$ is $0$ or at least
-    $\min\{\delta,1\}$.
+    $\min\{\delta,2\}$. If $d>0$ and $\delta>0$, the enlarged
+    Hamiltonian has ground gap $\delta$ at zero exactly when the
+    original one does and either $d=m$ or $\delta\leq 2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_isometric_interaction_zero_modes, thm:spt_periodic_hamiltonian_order,
-        thm:mpo_isometry_inactive_bound}
+        thm:mpo_isometry_inactive_bound,cor:local_periodic}
     For a positive matrix the eigenvalue condition is
     $\delta\|x\|^2\leq\operatorname{Re}\langle H_Nx,x\rangle$ on $(\ker H_N)^\perp$. By $H'_NW_N=W_NH_N$ and
     (\ref{eq:mpo_isometry_inactive_energy}),
-    Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint} with $U=W_N$ and $c=1$ gives it for
-    $H'_N$ with $\min\{\delta,1\}$.
+    Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint} with $U=W_N$ and $c=2$ gives it for
+    $H'_N$ with $\min\{\delta,2\}$. The equivalence follows from
+    Corollary~\ref{cor:local_periodic}.
 \end{proof}
 
 A bound $\delta>0$ uniform in $N\geq2$ thus remains uniform after physical
-inclusion, with constant $\min\{\delta,1\}$. For canonical two-site parent
+inclusion, with constant $\min\{\delta,2\}$. For canonical two-site parent
 interactions, Lemma~\ref{thm:spt_isometric_parent_interaction} identifies $h'$
 with the parent interaction of the physically included tensor.
 

@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
 public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.Algebra.CycleDirichlet
+import QICLean.Spectral.Gap.EigenvalueGap
 public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
@@ -282,16 +284,11 @@ theorem shortRangeHeisenbergMagnon_mem_orthogonal_ker {N : ℕ} (hN : 2 ≤ N) :
       (LinearMap.ker (Matrix.toEuclideanLin
         (parentRingInteraction shortRangeHeisenbergTensor 2 N).hamiltonian))ᗮ := by
   have : NeZero N := ⟨by omega⟩
-  rw [Submodule.mem_orthogonal]
-  intro w hw
-  have h := (Matrix.isPositive_toEuclideanLin_iff.mpr
-    (posSemidef_hamiltonian_parentRingInteraction shortRangeHeisenbergTensor 2 N)).isSymmetric w
-    (shortRangeHeisenbergMagnon N)
-  rw [LinearMap.mem_ker.mp hw, inner_zero_left,
-    toEuclideanLin_hamiltonian_parentRingInteraction_shortRangeHeisenbergMagnon hN,
-    inner_smul_right] at h
-  exact (mul_eq_zero.mp h.symm).resolve_left
-    (Complex.ofReal_ne_zero.mpr (ZMod.cycleFourierGap_pos hN).ne')
+  exact (Matrix.isPositive_toEuclideanLin_iff.mpr
+    (posSemidef_hamiltonian_parentRingInteraction shortRangeHeisenbergTensor 2 N)).isSymmetric
+    |>.mem_orthogonal_ker_of_apply_eq_smul
+      (Complex.ofReal_ne_zero.mpr (ZMod.cycleFourierGap_pos hN).ne')
+      (toEuclideanLin_hamiltonian_parentRingInteraction_shortRangeHeisenbergMagnon hN)
 
 /-- The range-two periodic parent Hamiltonian of `shortRangeHeisenbergTensor` has no
 eventual uniform positive lower norm bound on the orthogonal complement of its kernel. -/
@@ -418,15 +415,17 @@ open-path Laplacian. -/
 noncomputable def openCosineGap (N : ℕ) : ℝ :=
   1 - Real.cos (Real.pi / N)
 
+/-- Reflection doubles the length and preserves the first nonconstant
+eigenvalue of the open path. -/
+theorem openCosineGap_eq_cycleFourierGap (N : ℕ) :
+    openCosineGap N = ZMod.cycleFourierGap (N + N) := by
+  rw [openCosineGap, ZMod.cycleFourierGap, Nat.cast_add, ← two_mul,
+    mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)]
+
 /-- The open-chain Neumann eigenvalue `1 - cos (π / N)` is strictly positive for `N ≥ 2`. -/
 theorem openCosineGap_pos {N : ℕ} (hN : 2 ≤ N) : 0 < openCosineGap N := by
-  have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hNpos : (0 : ℝ) < N := lt_of_lt_of_le zero_lt_two hN'
-  have hθle : Real.pi / N ≤ Real.pi :=
-    div_le_self Real.pi_pos.le (by linarith only [hN'])
-  have hθpos : 0 < Real.pi / N := div_pos Real.pi_pos hNpos
-  simpa only [openCosineGap, Real.cos_zero] using
-    sub_pos.mpr (Real.cos_lt_cos_of_nonneg_of_le_pi (x := 0) le_rfl hθle hθpos)
+  rw [openCosineGap_eq_cycleFourierGap]
+  exact ZMod.cycleFourierGap_pos (by omega)
 
 /-- The open-chain Neumann eigenvalue `1 - cos (π / N)` tends to zero as `N → ∞`. -/
 theorem tendsto_openCosineGap_zero :
@@ -562,16 +561,11 @@ theorem shortRangeHeisenbergOpenMagnon_mem_orthogonal_ker {N : ℕ} (hN : 2 ≤ 
     shortRangeHeisenbergOpenMagnon N ∈
       (LinearMap.ker (Matrix.toEuclideanLin
         (parentChainInteraction shortRangeHeisenbergTensor 2 N).hamiltonian))ᗮ := by
-  rw [Submodule.mem_orthogonal]
-  intro w hw
-  have h := (Matrix.isPositive_toEuclideanLin_iff.mpr
-    (posSemidef_hamiltonian_parentChainInteraction shortRangeHeisenbergTensor 2 N)).isSymmetric w
-    (shortRangeHeisenbergOpenMagnon N)
-  rw [LinearMap.mem_ker.mp hw, inner_zero_left,
-    toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergOpenMagnon hN,
-    inner_smul_right] at h
-  exact (mul_eq_zero.mp h.symm).resolve_left
-    (Complex.ofReal_ne_zero.mpr (openCosineGap_pos hN).ne')
+  exact (Matrix.isPositive_toEuclideanLin_iff.mpr
+    (posSemidef_hamiltonian_parentChainInteraction shortRangeHeisenbergTensor 2 N)).isSymmetric
+    |>.mem_orthogonal_ker_of_apply_eq_smul
+      (Complex.ofReal_ne_zero.mpr (openCosineGap_pos hN).ne')
+      (toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergOpenMagnon hN)
 
 /-- The range-two open-chain parent Hamiltonian of `shortRangeHeisenbergTensor` has no
 positive spectral gap uniform over all sufficiently long chains. -/

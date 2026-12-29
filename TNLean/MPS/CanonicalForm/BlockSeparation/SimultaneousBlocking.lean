@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -19,13 +19,14 @@ import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 A basis of normal tensors is stable under blocking, and the tuples of its words of one common
 positive length span the full product of the matrix algebras. For a tensor in canonical form with
-bond dimension `D` this length can be chosen at most `3 * D ^ 5`, which is Proposition
-`propblockinj` of arXiv:1606.00608.
+bond dimension `D` every length at least `max 1 (D² + 2D - 3)` works. This sharpens
+Proposition `propblockinj` of arXiv:1606.00608.
 
 ## Main statements
 
 * `MPSTensor.IsBasisOfNormalTensors.block`: stability under blocking.
 * `MPSTensor.IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop`: the common length.
+* `MPTensor.IsCanonicalForm.exists_bnt_biCF_of_blockInjectivityBound_le` for all large blocks.
 * `MPTensor.IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five`: Proposition
   `propblockinj`.
 
@@ -103,28 +104,31 @@ theorem _root_.MPTensor.CanonicalFormData.sum_representative_dim_le
     ∑ j : Fin data.phaseClasses.g,
       data.dim (data.representativeIndex j) ≤ D := by
   classical
-  let firstCopyIndex : Fin data.phaseClasses.g → Fin data.r := fun j =>
-    data.classCopyEquiv ⟨j, ⟨0, data.phaseClasses.copies_pos j⟩⟩
-  have hFirstCopyIndex : ∀ j, firstCopyIndex j = data.representativeIndex j := by
-    intro j
-    exact mpvPhaseClassData_enum_zero_eq_repr data.blocks j
-  have hInjective : Function.Injective firstCopyIndex := by
-    intro j k hjk
-    have hSigma := data.classCopyEquiv.injective hjk
-    exact congrArg Sigma.fst hSigma
-  calc
-    (∑ j : Fin data.phaseClasses.g,
-        data.dim (data.representativeIndex j)) =
-        ∑ j : Fin data.phaseClasses.g, data.dim (firstCopyIndex j) := by
-          apply Finset.sum_congr rfl
-          intro j _
-          rw [hFirstCopyIndex j]
-    _ = ∑ k ∈ Finset.image firstCopyIndex Finset.univ, data.dim k :=
-      (Finset.sum_image hInjective.injOn).symm
-    _ ≤ ∑ k ∈ Finset.univ, data.dim k :=
-      Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-    _ = ∑ k : Fin data.r, data.dim k := rfl
-    _ ≤ D := data.total_dim_le
+  have hinj : Function.Injective data.representativeIndex :=
+    mpvPhaseClassData_repr_injective data.blocks
+  rw [← Finset.sum_image hinj.injOn]
+  exact (Finset.sum_le_sum_of_subset (Finset.subset_univ _)).trans data.total_dim_le
+
+/-- Distinct representatives span the whole product algebra from the positive
+Shitov bound in the ambient dimension onwards. -/
+theorem _root_.MPTensor.CanonicalFormData.wordTupleSpanTop_of_blockInjectivityBound_le
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {n : ℕ}
+    (hn : blockInjectivityBound D ≤ n) :
+    WordTupleSpanTop (fun j ↦ data.blocks (data.representativeIndex j)) n := by
+  have hBNT := data.isBasisOfNormalTensors_representatives
+  exact wordTupleSpanTop_of_isNormal_of_sum_le _ (fun j ↦ (hBNT.blocks_normal j).isNormal)
+    hBNT.blocks_dim_pos hBNT.blocks_not_gaugePhaseEquiv data.sum_representative_dim_le hn
+
+/-- One basis of normal tensors is block-injective for every blocking length above
+the quadratic threshold. This strengthens arXiv:1606.00608, lines 317--345. -/
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_biCF_of_blockInjectivityBound_le
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
+    ∃ g : ℕ, ∃ dim : Fin g → ℕ, ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)),
+      IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
+      ∀ L ≥ blockInjectivityBound D, WordTupleSpanTop (fun j ↦ Kraus.block (B j) L) 1 := by
+  obtain ⟨data⟩ := hA
+  exact ⟨_, _, _, data.isBasisOfNormalTensors_representatives, fun _ hL ↦
+    wordTupleSpanTop_block_one _ (data.wordTupleSpanTop_of_blockInjectivityBound_le hL)⟩
 
 /-- **CPSV16 Proposition `propblockinj`.** A tensor in literal CPSV canonical form has a
 basis of normal tensors that becomes simultaneously block-injective after blocking a
@@ -140,12 +144,9 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_
         IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
         ∃ L : ℕ, 0 < L ∧ L ≤ 3 * D ^ 5 ∧
           WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
-  obtain ⟨data⟩ := hA
-  have hBNT := data.isBasisOfNormalTensors_representatives
-  obtain ⟨L, hL, hLbound, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five
-    (fun j ↦ data.blocks (data.representativeIndex j)) (fun j ↦ (hBNT.blocks_normal j).isNormal)
-    hBNT.blocks_dim_pos hBNT.blocks_not_gaugePhaseEquiv (NeZero.pos D)
-    data.sum_representative_dim_le
-  exact ⟨data.phaseClasses.g, _, _, hBNT, L, hL, by omega, wordTupleSpanTop_block_one _ hSpan⟩
+  obtain ⟨g, dim, B, hBNT, hSpan⟩ := hA.exists_bnt_biCF_of_blockInjectivityBound_le
+  exact ⟨g, dim, B, hBNT, _, blockInjectivityBound_pos D,
+    Nat.le_of_succ_le (blockInjectivityBound_succ_le_three_mul_pow_five (NeZero.pos D)),
+    hSpan _ le_rfl⟩
 
 end MPSTensor

@@ -183,7 +183,7 @@ theorem IsMixedSymmetricState.exists_gauge [NeZero D] {A : MPSTensor d D}
   have hne : ∃ N, 0 < N ∧ ∃ s : Fin N → Fin d,
       mpv (mixedTensorAction A (U g) (t g) (r g)) s ≠ 0 := by
     obtain ⟨L, hL, hinj⟩ := id hA
-    refine ⟨L + 1, L.succ_pos, not_forall_not.1 fun h0 ↦ ?_⟩
+    refine ⟨L, hL, not_forall_not.1 fun h0 ↦ ?_⟩
     refine mpv_ne_zero_of_isNBlkInjective hinj hL le_rfl (funext fun s ↦ ?_)
     have h1 : A = mixedTensorAction (mixedTensorAction A (U g) (t g) (r g)) (U g⁻¹) (t g⁻¹)
         (r g⁻¹) := by
@@ -332,7 +332,7 @@ theorem parityUnitaryClass_eq_of_mpv_eq_smul [NeZero D] {A A' : MPSTensor d D}
   have hD : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   have hne : ∃ N, 0 < N ∧ ∃ s : Fin N → Fin d, mpv A' s ≠ 0 := by
     obtain ⟨L, hL, hinj⟩ := hA'
-    refine ⟨L + 1, L.succ_pos, not_forall_not.1 fun h0 ↦ ?_⟩
+    refine ⟨L, hL, not_forall_not.1 fun h0 ↦ ?_⟩
     exact mpv_ne_zero_of_isNBlkInjective hinj hL le_rfl (funext fun s ↦ not_not.1 (h0 s))
   obtain ⟨c, hc, Z, hZ⟩ := exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal hA hsame hne
   obtain ⟨hcc, W, hW, hWA⟩ := hσ.exists_unitary_gauge hA hσ' (c := c) (X := Z⁻¹) fun i => by

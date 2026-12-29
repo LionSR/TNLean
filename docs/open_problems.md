@@ -108,18 +108,22 @@ about the vanishing of minors, which an algebraic certificate can decide.
 
 ### The W state
 
-The source conjectures (quant-ph/0608197, lines 655–657) that a
-translation-invariant matrix product representation of the $N$-site W state
-needs matrices whose size grows with $N$. For an exact homogeneous periodic
-representation the library proves $N\le D^2$ and that the least bond
-$D_W(N)$ satisfies $D_W(N)/\sqrt N\to1$
-(`MPSTensor.le_sq_of_isPeriodicWState` and
-`MPSTensor.tendsto_periodicWBond_div_sqrt`). The tensor may depend on $N$.
-See [the proofs and clock construction](new-results/periodic-bond/README.md).
+For the periodic translation-invariant W state of quant-ph/0608197, lines
+655–657, the least bond dimension satisfies
+$D_W(N)=\sqrt N+O_\varepsilon(N^{1/4+\varepsilon})$ for every $\varepsilon>0$.
+The leading constant is one. The proof uses the trace obstruction in
+[WStateQuadraticBound](../TNLean/MPS/Examples/PVBS/WStateQuadraticBound.lean) and
+a zero-one construction in [WStateAsymptotics](../TNLean/MPS/Examples/Dicke/WStateAsymptotics.lean).
+See also the [mixed-powers proof and clock construction](new-results/periodic-bond/README.md).
+With commuting matrices the minimum is exactly $N$
+(`MPSTensor.exists_commuting_isPeriodicWState_iff`).
 
-The exact value of $D_W(N)$ as a function of $N$ remains open here. For a
-fixed $N$ and $D$, the absence of a representation is the infeasibility of
-a polynomial system.
+The exact unrestricted minimum for general $N$ remains open. Is the excess
+above $\lceil\sqrt N\rceil$ bounded? On perfect squares it is at most two.
+For Dicke states of weight $0<k<N$, the bounds in
+[DickeConstruction](../TNLean/MPS/Examples/Dicke/DickeConstruction.lean)
+determine the growth order for fixed $k$ or fixed $N-k$. What is the
+optimal scaling at fixed positive filling fraction?
 
 ### The bulk–boundary conjecture
 

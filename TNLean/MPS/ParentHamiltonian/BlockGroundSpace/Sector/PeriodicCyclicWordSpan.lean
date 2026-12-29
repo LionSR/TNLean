@@ -24,7 +24,7 @@ combining cyclic primitive-sector resolution, Shitov's quadratic quantum Wieland
 on the smallest cyclic sector \(j_*\) (of dimension \(s_* \le D / m\), giving block
 injectivity at \(k_* = s_*^2 + 2 s_* - 3\)), smallest-sector propagation to every cyclic
 sector at blocked length \(k_* + 1\), and three-block selector spanning gives an explicit
-quadratic threshold \(L_{\mathrm{cyc}}(D) = 6 D^2\) such that for every \(L \ge 6 D^2\),
+quadratic threshold \(L_{\mathrm{cyc}}(D) = 5 D^2\) such that for every \(L \ge 5 D^2\),
 the length-\(L\) word span of \(A\) equals the cyclic-shift subspace \(\mathcal{C}(Q, L)\)
 for a family of nonzero mutually orthogonal cyclic projections \(Q_u\)
 (\(u \in \mathbb{Z}/m\mathbb{Z}\)) satisfying \(Q_u A^i = A^i Q_{u+1}\).
@@ -56,9 +56,9 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Explicit quadratic single-block cyclic word-span threshold \(6 D^2\) for periodic blocks
+/-- Explicit quadratic single-block cyclic word-span threshold \(5 D^2\) for periodic blocks
 of bond dimension at most \(D\). -/
-def periodicWordSpanBound (D : ℕ) : ℕ := 6 * D ^ 2
+def periodicWordSpanBound (D : ℕ) : ℕ := 5 * D ^ 2
 
 /-- Bundle of cyclic orthogonal projections attached to a periodic block \(A\) of period \(m\),
 satisfying \(Q_u A^i = A^i Q_{u+1}\) and spanning \(\mathcal{C}(Q, L)\) for all
@@ -275,7 +275,7 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
 for every periodic block \(A\) of period \(m\) and bond dimension \(D_j \le D\), the period
 satisfies \(m \le D_j\), and there exist nonzero mutually orthogonal cyclic projections
 \(Q_u\) (\(u \in \mathbb{Z}/m\mathbb{Z}\)) such that the length-\(L\) word span equals
-\(\mathcal{C}(Q, L)\) for every \(L \ge 6 D^2\). -/
+\(\mathcal{C}(Q, L)\) for every \(L \ge 5 D^2\). -/
 theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j m : ℕ}
     (A : MPTensor α (Fin D_j)) (hA : IsPeriodic m A) (hD_le : D_j ≤ D) :
     let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
@@ -342,29 +342,22 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
           (P := fun u ↦ P (e u)) (V := fun u ↦ V (e u)) (fun u ↦ hProj (e u))
           (fun _ _ ↦ hP_ortho) hP_shift (fun u ↦ hIso (e u)) (fun u ↦ hV (e u))
           (fun u ↦ hInt (e u)) huv hBlk_star
-    have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
+    have hpair : 3 * L₀ + 1 ≤ 5 * sStar ^ 2 := by
       dsimp only [L₀, kStar]
-      rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
-      · rw [← hs1]; decide
-      · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith only [hs2]
-        have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith only []
-        omega
-    refine ⟨max L₀ (3 * (m - 1) * (L₀ + 1)), ?_,
-      wordTupleSpanTop_of_ge_of_isNBlkInjective B hL₀_pos hBlk0 hSep le_rfl⟩
-    have hSq : m * m * (2 * sStar ^ 2) ≤ 2 * D ^ 2 :=
-      (by ring : m * m * (2 * sStar ^ 2) = 2 * (m * sStar) ^ 2).trans_le
-        (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hm_sStar_le 2))
-    dsimp only [periodicWordSpanBound]
-    rw [← Nat.mul_max_mul_right, max_le_iff]
-    constructor
-    · calc L₀ * m ≤ 2 * sStar ^ 2 * (m * m) :=
-            Nat.mul_le_mul (by omega) (Nat.le_mul_of_pos_left m hm_pos)
-        _ ≤ 6 * D ^ 2 := by rw [Nat.mul_comm]; omega
-    · calc 3 * (m - 1) * (L₀ + 1) * m = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
-        _ ≤ 3 * (m * m * (2 * sStar ^ 2)) :=
-            Nat.mul_le_mul_left 3 (Nat.mul_le_mul
-              (Nat.mul_le_mul_left m (Nat.sub_le m 1)) hL₀_succ_le)
-        _ ≤ 6 * D ^ 2 := by omega
+      have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith
+      have : 6 * sStar ≤ 2 * sStar ^ 2 + 5 := by
+        zify
+        nlinarith [sq_nonneg (2 * (sStar : ℤ) - 3)]
+      omega
+    refine ⟨max L₀ ((m - 1) * (3 * L₀ + 1)), ?_,
+      wordTupleSpanTop_of_common_injective_length B hL₀_pos hBlk0 hSep le_rfl⟩
+    calc
+      _ ≤ (m * (5 * sStar ^ 2)) * m := by
+        apply Nat.mul_le_mul_right
+        exact max_le ((show L₀ ≤ 5 * sStar ^ 2 by omega).trans (Nat.le_mul_of_pos_left _ hm_pos))
+          (Nat.mul_le_mul (Nat.sub_le _ _) hpair)
+      _ = 5 * (m * sStar) ^ 2 := by ring
+      _ ≤ periodicWordSpanBound D := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hm_sStar_le _)
   obtain ⟨q, hqm_le, hq_span⟩ := hSpanB
   have hqm_span : Kraus.wordSpan A (q * m) = cyclicMatrixSubspace Q (q * m) :=
     wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span A Q B V hIso

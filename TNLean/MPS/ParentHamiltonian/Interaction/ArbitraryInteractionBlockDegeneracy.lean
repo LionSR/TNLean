@@ -152,17 +152,17 @@ theorem linearIndependent_mpvState_of_wordTupleSpanTop
   simpa only [Matrix.smul_apply, Matrix.one_apply_eq,
     smul_eq_mul, mul_one, Matrix.zero_apply] using hj
 
-/-- Complementary word spanning turns local annihilation of a weighted block sum by a term of the
-translates of a local matrix on the ring into annihilation of every virtual boundary in each
-weighted block. Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422; SPWC10,
-arXiv:0909.5347, Theorem 5 proof, lines 869–880. -/
-theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero
+/-- A local term that kills a weighted sum kills every boundary vector that
+can be isolated by words on the complement. This applies also to proper cyclic
+word spaces. -/
+theorem weighted_boundary_eq_zero_of_mem_span_wordTuple
     [NeZero N] (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ)
-    (hLN : L ≤ N) (hSpan : WordTupleSpanTop A (N - L)) (i : Fin N)
+    (hLN : L ≤ N) (i : Fin N)
     (hzero : Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
-      (∑ j, c j • mpvState (A j) N) = 0) :
-    ∀ j (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ),
+      (∑ j, c j • mpvState (A j) N) = 0)
+    (j : Fin r) (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hX : Pi.single j X ∈ Submodule.span ℂ (Set.range (wordTuple A (N - L)))) :
       c j • Matrix.toEuclideanLin h ((WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
         (groundSpaceMap (A j) L X)) = 0 := by
   classical
@@ -172,9 +172,10 @@ theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq
       MPVSpace α L :=
     LinearMap.lsum ℂ (fun j => Matrix (Fin (dim j)) (Fin (dim j)) ℂ) ℂ
       (fun j => c j • (Matrix.toEuclideanLin h).comp (e.toLinearMap.comp (groundSpaceMap (A j) L)))
-  have hT : T = 0 := by
-    apply LinearMap.ext_on_range (v := wordTuple A (N - L)) (hv := hSpan)
-    intro τ
+  have hT : Submodule.span ℂ (Set.range (wordTuple A (N - L))) ≤ LinearMap.ker T := by
+    rw [Submodule.span_le]
+    rintro _ ⟨τ, rfl⟩
+    rw [SetLike.mem_coe, LinearMap.mem_ker]
     have hfiber : ContinuousLinearMap.rightFiber
         (U (∑ j, c j • mpvState (A j) N)) τ =
         ∑ j, c j • e (groundSpaceMap (A j) L (Kraus.evalWord (A j) (List.ofFn τ))) := by
@@ -201,14 +202,29 @@ theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq
       wordTuple, LinearMap.sum_apply, LinearMap.proj_apply, LinearMap.zero_apply,
       map_sum, map_smul, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_toLinearMap]
       using hτ
-  intro j X
   have hsingle := LinearMap.lsum_piSingle ℂ
     (fun j => Matrix (Fin (dim j)) (Fin (dim j)) ℂ) ℂ
     (fun j => c j • (Matrix.toEuclideanLin h).comp (e.toLinearMap.comp (groundSpaceMap (A j) L)))
     j X
-  have heq := LinearMap.congr_fun hT (Pi.single j X)
+  have heq := LinearMap.mem_ker.mp (hT hX)
   simpa only [T, hsingle, LinearMap.zero_apply, LinearMap.smul_apply,
     LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using heq
+
+/-- Complementary word spanning turns local annihilation of a weighted block sum by a term of the
+translates of a local matrix on the ring into annihilation of every virtual boundary in each
+weighted block. Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422; SPWC10,
+arXiv:0909.5347, Theorem 5 proof, lines 869–880. -/
+theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero
+    [NeZero N] (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ)
+    (hLN : L ≤ N) (hSpan : WordTupleSpanTop A (N - L)) (i : Fin N)
+    (hzero : Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i)
+      (∑ j, c j • mpvState (A j) N) = 0) :
+    ∀ j (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ),
+      c j • Matrix.toEuclideanLin h ((WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
+        (groundSpaceMap (A j) L X)) = 0 := by
+  exact fun j X ↦ weighted_boundary_eq_zero_of_mem_span_wordTuple A c h hLN i hzero j X
+    (hSpan.ge Submodule.mem_top)
 
 /-- A term of the translates of a local matrix on the ring killing a weighted sum of periodic
 blocks kills each weighted summand, provided complementary words span the block matrix algebra.
