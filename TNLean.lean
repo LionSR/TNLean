@@ -3005,10 +3005,16 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.Leading
 public import TNLean.MPS.Transfer.Primitivity.Growth.LieGeneration
 public import TNLean.MPS.Transfer.Primitivity.Growth.LieIdeal
 public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Binary
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Constant
 public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Evaluation
 public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Injection
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Layers
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Positions
 public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Product
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Ranges
 public import TNLean.MPS.Transfer.Primitivity.Growth.Long.SquareZero
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Trajectory
+public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Words
 public import TNLean.MPS.Transfer.Primitivity.Growth.MaxRank
 public import TNLean.MPS.Transfer.Primitivity.Growth.Normalizer
 public import TNLean.MPS.Transfer.Primitivity.Growth.NullityOne

@@ -57,24 +57,22 @@ theorem determined (hp : ∀ Z ∈ S, ∃ a b : F, Z = a • B.val + b • X)
 
 /-- A determined orbit is incompatible with a full power. -/
 theorem no_orbit (hd : 2 ≤ finrank F V) (he : S ^ N = ⊤) (hn : v ≠ 0)
-    (h : Determined S B v) (hs : ∀ u : V, Determined S B u → Determined S B (B.val u)) :
-    False := by
-  have hall (j : ℕ) : Determined S B ((B.val ^ j) v) ∧
-      ∀ Z ∈ S ^ j, ∃ a : F, Z v = a • (B.val ^ j) v := by
+    (h : ∀ j : ℕ, Determined S B ((B.val ^ j) v)) : False := by
+  have hall (j : ℕ) : ∀ Z ∈ S ^ j, ∃ a : F, Z v = a • (B.val ^ j) v := by
     induction j with
     | zero =>
       rw [pow_zero, pow_zero, one_apply_eq_self, Submodule.one_eq_span]
-      refine ⟨h, fun Z hz ↦ ?_⟩
+      intro Z hz
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hz
       exact ⟨a, rfl⟩
     | succ j ih =>
       rw [pow_succ', pow_succ', mul_apply_eq_comp]
-      refine ⟨hs _ ih.1, fun Z hz ↦ ?_⟩
+      intro Z hz
       refine Submodule.mul_induction_on hz
         (C := fun Z ↦ ∃ a : F, Z v = a • B.val ((B.val ^ j) v)) ?_ ?_
       · intro A ha C hc
-        obtain ⟨a, heq⟩ := ih.1 A ha
-        obtain ⟨b, hq⟩ := ih.2 C hc
+        obtain ⟨a, heq⟩ := h j A ha
+        obtain ⟨b, hq⟩ := ih C hc
         exact ⟨b * a, by rw [mul_apply_eq_comp, hq, map_smul, heq, smul_smul]⟩
       rintro _ _ ⟨a, ha⟩ ⟨b, hb⟩
       exact ⟨a + b, by rw [LinearMap.add_apply, ha, hb, add_smul]⟩
@@ -82,7 +80,7 @@ theorem no_orbit (hd : 2 ≤ finrank F V) (he : S ^ N = ⊤) (hn : v ≠ 0)
     apply top_unique
     intro w _
     obtain ⟨f, hf⟩ := Module.Projective.exists_dual_eq_one F hn
-    obtain ⟨a, ha⟩ := (hall N).2 (f.smulRight w) (he.symm ▸ Submodule.mem_top)
+    obtain ⟨a, ha⟩ := hall N (f.smulRight w) (he.symm ▸ Submodule.mem_top)
     rw [smulRight_apply, hf, one_smul] at ha
     exact Submodule.mem_span_singleton.mpr ⟨a, ha.symm⟩
   have hl := finrank_span_le_card (R := F) ({(B.val ^ N) v} : Set V)
@@ -147,6 +145,10 @@ theorem zero_scalar [IsAlgClosed F] (h : Separated S B D N) (hx : X ∈ S)
     rw [← mul_apply_eq_comp, Units.mul_inv_cancel_left, map_smul] at ha
     exact ha
   by_contra hc
-  exact no_orbit hd h.full hv.2 (determined hp ⟨μ, hh⟩) fun _ ↦ next hp hy hc he
+  apply no_orbit (B := B) hd h.full hv.2
+  intro j
+  induction j with
+  | zero => rw [pow_zero, one_apply_eq_self]; exact determined hp ⟨μ, hh⟩
+  | succ j ih => rw [pow_succ', mul_apply_eq_comp]; exact next hp hy hc he ih
 
 end MPSTensor.WordGrowth.Long
