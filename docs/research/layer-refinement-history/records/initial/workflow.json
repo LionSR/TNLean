@@ -1,0 +1,84 @@
+{
+  "pr": 11714,
+  "head": "141cd4031aa8bc6d9b6b286f2acc94969068e1f6",
+  "merge": "549379f4b00e18512c8a0f7c38b1a5f91403b373",
+  "tree": "c796c462135ac7e5f3013492175971ddb1cc43a4",
+  "runs": [
+    {
+      "id": 52698312602,
+      "name": "PR CI",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 23752,
+      "jobs_url": "https://api.github.com/repos/LionSR/TNLean/actions/runs/52698312602/jobs",
+      "logs_url": "https://api.github.com/repos/LionSR/TNLean/actions/runs/52698312602/logs",
+      "workflow_id": 314562975
+    }
+  ],
+  "jobs": [
+    {
+      "id": 163091317463,
+      "name": "Check sources and changed modules",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 52698312602,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check source policies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check the formulas with pictures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run ./.github/actions/setup-lean",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Check cited declarations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Build changed modules",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    }
+  ]
+}

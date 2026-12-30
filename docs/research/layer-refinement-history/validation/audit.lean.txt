@@ -1,0 +1,432 @@
+import TNLean.MPS.Examples.LayerRefinement.Canonical
+import TNLean.MPS.Examples.LayerRefinement.CharacterGauge
+import TNLean.MPS.Examples.LayerRefinement.Classification
+import TNLean.MPS.Examples.LayerRefinement.Complement
+import TNLean.MPS.Examples.LayerRefinement.Conjugacy
+import TNLean.MPS.Examples.LayerRefinement.Continuation
+import TNLean.MPS.Examples.LayerRefinement.Counting
+import TNLean.MPS.Examples.LayerRefinement.Criterion
+import TNLean.MPS.Examples.LayerRefinement.CycleTensor
+import TNLean.MPS.Examples.LayerRefinement.Entries
+import TNLean.MPS.Examples.LayerRefinement.Isometry
+import TNLean.MPS.Examples.LayerRefinement.Iteration
+import TNLean.MPS.Examples.LayerRefinement.Marked
+import TNLean.MPS.Examples.LayerRefinement.ProbeBasis
+import TNLean.MPS.Examples.LayerRefinement.Rank
+import TNLean.MPS.Examples.LayerRefinement.Repeated
+import TNLean.MPS.Examples.LayerRefinement.Rigidity
+import TNLean.MPS.Examples.LayerRefinement.Spectrum
+import TNLean.MPS.Examples.LayerRefinement.Stack
+import TNLean.MPS.Examples.LayerRefinement.StackFactors
+import TNLean.MPS.Examples.LayerRefinement.Symmetry
+import TNLean.MPS.Examples.LayerRefinement.Tensor
+import TNLean.MPS.FundamentalTheorem.Refinement.BalancedPair
+import TNLean.MPS.FundamentalTheorem.Refinement.BlockingSemisimple
+import TNLean.MPS.FundamentalTheorem.Refinement.BondCut
+import TNLean.MPS.FundamentalTheorem.Refinement.BondGap
+import TNLean.MPS.FundamentalTheorem.Refinement.BoundaryModes
+import TNLean.MPS.FundamentalTheorem.Refinement.ExactBlocking
+import TNLean.MPS.FundamentalTheorem.Refinement.GridCancellation
+import TNLean.MPS.FundamentalTheorem.Refinement.GridChannels
+import TNLean.MPS.FundamentalTheorem.Refinement.GridFactors
+import TNLean.MPS.FundamentalTheorem.Refinement.GridLengths
+import TNLean.MPS.FundamentalTheorem.Refinement.GridRefinement
+import TNLean.MPS.FundamentalTheorem.Refinement.GridRigidity
+import TNLean.MPS.FundamentalTheorem.Refinement.InvolutionMixture
+import TNLean.MPS.FundamentalTheorem.Refinement.KrausMetric
+import TNLean.MPS.FundamentalTheorem.Refinement.KrausNormalization
+import TNLean.MPS.FundamentalTheorem.Refinement.KrausPencil
+import TNLean.MPS.FundamentalTheorem.Refinement.KrausStabilizer
+import TNLean.MPS.FundamentalTheorem.Refinement.LayerCycles
+import TNLean.MPS.FundamentalTheorem.Refinement.LayerRings
+import TNLean.MPS.FundamentalTheorem.Refinement.LayerSchedule
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiplierPair
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiplierStep
+import TNLean.MPS.FundamentalTheorem.Refinement.PencilNormalizer
+import TNLean.MPS.FundamentalTheorem.Refinement.PencilOrbit
+import TNLean.MPS.FundamentalTheorem.Refinement.Prescribed
+import TNLean.MPS.FundamentalTheorem.Refinement.ProbeGrid
+import TNLean.MPS.FundamentalTheorem.Refinement.ProductTest
+import TNLean.MPS.FundamentalTheorem.Refinement.QuadraticPencil
+import TNLean.MPS.FundamentalTheorem.Refinement.QubitInvolutions
+import TNLean.MPS.FundamentalTheorem.Refinement.QubitPencil
+import TNLean.MPS.FundamentalTheorem.Refinement.RankTwoDivisibility
+import TNLean.MPS.FundamentalTheorem.Refinement.RankTwoObstruction
+import TNLean.MPS.FundamentalTheorem.Refinement.RankTwoPowers
+import TNLean.MPS.FundamentalTheorem.Refinement.RankTwoRefinement
+import TNLean.MPS.FundamentalTheorem.Refinement.SplitGauge
+import TNLean.MPS.FundamentalTheorem.Refinement.SplitIsometry
+import TNLean.MPS.Tensor.Physical.LayerProduct
+import Lean.Util.CollectAxioms
+open Lean
+set_option maxHeartbeats 5000000
+set_option maxRecDepth 6000
+set_option linter.unusedVariables false
+theorem batch0 : True := by
+  have _h0 := @MPSTensor.ReflectionShift.minimalTensor.{0}
+  have _h1 := @MPSTensor.ReflectionShift.block_minimalTensor.{0}
+  have _h2 := @MPSTensor.ReflectionShift.mapLM_minimalTensor.{0}
+  have _h3 := @MPSTensor.ReflectionShift.gaugedTensor.{0}
+  have _h4 := @MPSTensor.ReflectionShift.fine_dimension_le.{0}
+  have _h5 := @MPSTensor.ReflectionShift.exists_gaugedTensor.{0}
+  have _h6 := @MPSTensor.ReflectionShift.reorder_pow_apply.{0}
+  have _h7 := @MPSTensor.ReflectionShift.differences.{0}
+  have _h8 := @MPSTensor.ReflectionShift.characterEquiv.{0}
+  have _h9 := @MPSTensor.ReflectionShift.characterEquiv_apply.{0}
+  have _h10 := @MPSTensor.ReflectionShift.card_characters.{0}
+  have _h11 := @MPSTensor.ReflectionShift.gaugeMatrix.{0}
+  have _h12 := @MPSTensor.ReflectionShift.gaugeMatrix_unitary.{0}
+  have _h13 := @MPSTensor.ReflectionShift.gaugeMatrix_conjugate_apply.{0}
+  have _h14 := @MPSTensor.ReflectionShift.cycleTensor_gauge.{0}
+  have _h15 := @MPSTensor.ReflectionShift.cp_root_iff_cycleTensor.{0}
+  have _h16 := @MPSTensor.ReflectionShift.cycleTensor_unique.{0}
+  have _h17 := @MPSTensor.ReflectionShift.cycleTensor_complement.{0}
+  have _h18 := @MPSTensor.ReflectionShift.commute_iff_cycleTensor.{0}
+  have _h19 := @MPSTensor.ReflectionShift.cp_roots_conjugate.{0}
+  have _h20 := @MPSTensor.ReflectionShift.cp_root_extension_iff.{0}
+  have _h21 := @MPSTensor.ReflectionShift.card_cp_root_extensions.{0}
+  have _h22 := @MPSTensor.ReflectionShift.finite_cp_roots.{0}
+  have _h23 := @MPSTensor.ReflectionShift.card_cp_roots.{0}
+  have _h24 := @MPSTensor.ReflectionShift.positive_root_unital.{0}
+  have _h25 := @MPSTensor.ReflectionShift.positive_root_clocks.{0}
+  have _h26 := @MPSTensor.ReflectionShift.dvd_multiplicity_of_positive_root.{0}
+  have _h27 := @MPSTensor.ReflectionShift.isPRefinable_iff.{0}
+  have _h28 := @MPSTensor.ReflectionShift.isPDivisibleChannel_iff.{0}
+  have _h29 := @MPSTensor.ReflectionShift.positive_root_iff.{0}
+  have _h30 := @MPSTensor.ReflectionShift.isPRefinable_copies_iff
+  have _h31 := @MPSTensor.ReflectionShift.cycleTensor.{0}
+  have _h32 := @MPSTensor.ReflectionShift.character_pow_four.{0}
+  have _h33 := @MPSTensor.ReflectionShift.character_sub.{0}
+  have _h34 := @MPSTensor.ReflectionShift.entry_cycleTensor.{0}
+  have _h35 := @MPSTensor.ReflectionShift.partialEntry_sub.{0}
+  have _h36 := @MPSTensor.ReflectionShift.cycleTensor_transform.{0}
+  have _h37 := @MPSTensor.ReflectionShift.cycleTensor_one.{0}
+  have _h38 := @MPSTensor.ReflectionShift.isChannel_cycleTensor.{0}
+  have _h39 := @MPSTensor.ReflectionShift.cycleTensor_apply.{0}
+  have _h40 := @MPSTensor.ReflectionShift.entry.{0}
+  have _h41 := @MPSTensor.ReflectionShift.apply_eq_sum_entry.{0}
+  have _h42 := @MPSTensor.ReflectionShift.entry_mapLM.{0, 0}
+  have _h43 := @MPSTensor.ReflectionShift.ext_of_entry.{0}
+  have _h44 := @MPSTensor.ReflectionShift.localEntry
+  have _h45 := @MPSTensor.ReflectionShift.localEntry_stay
+  have _h46 := @MPSTensor.ReflectionShift.localEntry_shift
+  have _h47 := @MPSTensor.ReflectionShift.localEntry_stay_ne_zero
+  have _h48 := @MPSTensor.ReflectionShift.localEntry_diff
+  have _h49 := @MPSTensor.ReflectionShift.layerMatrix_single.{0}
+  have _h50 := @MPSTensor.ReflectionShift.entry_stack.{0}
+  have _h51 := @MPSTensor.ReflectionShift.partialEntry.{0}
+  have _h52 := @MPSTensor.ReflectionShift.partialEntry_stay_ne.{0}
+  have _h53 := @MPSTensor.ReflectionShift.entry_stack_shift_ne.{0}
+  have _h54 := @MPSTensor.ReflectionShift.letterPhase.{0}
+  have _h55 := @MPSTensor.ReflectionShift.letterPhase_pow_four.{0}
+  have _h56 := @MPSTensor.ReflectionShift.gaugeMatrix_stack.{0}
+  have _h57 := @MPSTensor.ReflectionShift.block_gaugedTensor.{0}
+  have _h58 := @MPSTensor.ReflectionShift.layerIsometry.{0}
+  have _h59 := @MPSTensor.ReflectionShift.layerIsometry_apply.{0}
+  exact True.intro
+run_cmd do
+  let some c := (← getEnv).checked.get.find? ``batch0 | throwError "no aggregate proof"
+  let some body := c.value? true | throwError "no proof body"
+  let lines ← IO.FS.lines "declarations.txt"
+  for n in lines.extract 0 60 do
+    unless body.getUsedConstants.contains n.toName do throwError "missing constant {n}"
+  let deps ← Lean.collectAxiomsCore ``batch0
+  unless deps.unresolved.isEmpty do throwError "unresolved dependencies {deps.unresolved}"
+  for ax in deps.axioms do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  IO.println s!"1-60 dependencies {deps.axioms}"
+theorem batch60 : True := by
+  have _h0 := @MPSTensor.ReflectionShift.layerIsometry_isometry.{0}
+  have _h1 := @MPSTensor.ReflectionShift.block_mixed_gaugedTensor.{0}
+  have _h2 := @MPSTensor.ReflectionShift.sameMPV₂Pos_mixed_gaugedTensor.{0}
+  have _h3 := @MPSTensor.ReflectionShift.refinement_pair_iff.{0}
+  have _h4 := @MPSTensor.ReflectionShift.isRefinementIsometry_iff.{0}
+  have _h5 := @MPSTensor.ReflectionShift.exists_refinementIsometry_iff.{0}
+  have _h6 := @MPSTensor.ReflectionShift.fine_family_iff.{0}
+  have _h7 := @MPSTensor.ReflectionShift.cycleTensor_pow_apply_layerMatrix.{0}
+  have _h8 := @MPSTensor.ReflectionShift.entry_cycleTensor_pow.{0}
+  have _h9 := @MPSTensor.ReflectionShift.cycleTensor_pow_eq_iff.{0}
+  have _h10 := @MPSTensor.ReflectionShift.marked.{0}
+  have _h11 := @MPSTensor.ReflectionShift.marked_apply.{0}
+  have _h12 := @MPSTensor.ReflectionShift.entry_marked.{0}
+  have _h13 := @MPSTensor.ReflectionShift.embed.{0}
+  have _h14 := @MPSTensor.ReflectionShift.embed_injective.{0}
+  have _h15 := @MPSTensor.ReflectionShift.zero_off_embed.{0}
+  have _h16 := @MPSTensor.ReflectionShift.activeTensor.{0}
+  have _h17 := @MPSTensor.ReflectionShift.onLayers.{0}
+  have _h18 := @MPSTensor.ReflectionShift.mapLM_activeTensor.{0}
+  have _h19 := @MPSTensor.ReflectionShift.bitTensor_split.{0}
+  have _h20 := @MPSTensor.ReflectionShift.onLayers_compl.{0}
+  have _h21 := @MPSTensor.ReflectionShift.isChannel_onLayers.{0}
+  have _h22 := @MPSTensor.ReflectionShift.onLayers_one.{0}
+  have _h23 := @MPSTensor.ReflectionShift.onLayers_Z.{0}
+  have _h24 := @MPSTensor.ReflectionShift.probe_basis
+  have _h25 := @MPSTensor.ReflectionShift.bitTensor.{0}
+  have _h26 := @MPSTensor.ReflectionShift.bitTensor_eq.{0}
+  have _h27 := @MPSTensor.ReflectionShift.bitTensor_grid.{0}
+  have _h28 := @MPSTensor.ReflectionShift.hasProductGrid_stack.{0}
+  have _h29 := @MPSTensor.ReflectionShift.encoded.{0, 0, 0}
+  have _h30 := @MPSTensor.ReflectionShift.exists_probe_cost.{0, 0, 0}
+  have _h31 := @MPSTensor.ReflectionShift.fitsBond_encoded_iff.{0, 0, 0}
+  have _h32 := @MPSTensor.ReflectionShift.choiRank_stack.{0}
+  have _h33 := @MPSTensor.ReflectionShift.linearIndependent_stack.{0}
+  have _h34 := @MPSTensor.ReflectionShift.choiRank_root.{0}
+  have _h35 := @MPSTensor.ReflectionShift.choiRank_root_pow.{0}
+  have _h36 := @MPSTensor.ReflectionShift.root_proper.{0}
+  have _h37 := @MPSTensor.ReflectionShift.proper_root_iff.{0}
+  have _h38 := @MPSTensor.ReflectionShift.refinement_extension_iff.{0}
+  have _h39 := @MPSTensor.ReflectionShift.isPRefinable_fine_iff.{0}
+  have _h40 := @MPSTensor.ReflectionShift.commuting_factor_form.{0}
+  have _h41 := @MPSTensor.ReflectionShift.weight.{0}
+  have _h42 := @MPSTensor.ReflectionShift.cycleTensor_clock.{0}
+  have _h43 := @MPSTensor.ReflectionShift.weight_unique.{0}
+  have _h44 := @MPSTensor.ReflectionShift.root_form.{0}
+  have _h45 := @MPSTensor.ReflectionShift.coordNorm_clockRate
+  have _h46 := @MPSTensor.ReflectionShift.clockRate_sq_im_pos
+  have _h47 := @MPSTensor.ReflectionShift.norm_clockRate_sq_ne
+  have _h48 := @MPSTensor.ReflectionShift.clockRate_injective
+  have _h49 := @MPSTensor.ReflectionShift.clockRate_sq_injective
+  have _h50 := @MPSTensor.ReflectionShift.IsSelectedMode
+  have _h51 := @MPSTensor.ReflectionShift.span_isSelectedMode
+  have _h52 := @MPSTensor.ReflectionShift.stack.{0}
+  have _h53 := @MPSTensor.ReflectionShift.coord.{0}
+  have _h54 := @MPSTensor.ReflectionShift.Z.{0}
+  have _h55 := @MPSTensor.ReflectionShift.Z_eq_layerMatrix.{0}
+  have _h56 := @MPSTensor.ReflectionShift.isChannel_stack.{0}
+  have _h57 := @MPSTensor.ReflectionShift.stack_one.{0}
+  have _h58 := @MPSTensor.ReflectionShift.stack_Z.{0}
+  have _h59 := @MPSTensor.ReflectionShift.mem_clock_span.{0}
+  exact True.intro
+run_cmd do
+  let some c := (← getEnv).checked.get.find? ``batch60 | throwError "no aggregate proof"
+  let some body := c.value? true | throwError "no proof body"
+  let lines ← IO.FS.lines "declarations.txt"
+  for n in lines.extract 60 120 do
+    unless body.getUsedConstants.contains n.toName do throwError "missing constant {n}"
+  let deps ← Lean.collectAxiomsCore ``batch60
+  unless deps.unresolved.isEmpty do throwError "unresolved dependencies {deps.unresolved}"
+  for ax in deps.axioms do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  IO.println s!"61-120 dependencies {deps.axioms}"
+theorem batch120 : True := by
+  have _h0 := @MPSTensor.ReflectionShift.isIrreducibleMap_stack.{0}
+  have _h1 := @MPSTensor.ReflectionShift.isPeriodic_stack.{0}
+  have _h2 := @MPSTensor.ReflectionShift.stack_factors_iff.{0}
+  have _h3 := @MPSTensor.ReflectionShift.unital_factors.{0}
+  have _h4 := @MPSTensor.ReflectionShift.commuting_factors.{0}
+  have _h5 := @MPSTensor.ReflectionShift.affine.{0}
+  have _h6 := @MPSTensor.ReflectionShift.affine_apply.{0}
+  have _h7 := @MPSTensor.ReflectionShift.reorder.{0}
+  have _h8 := @MPSTensor.ReflectionShift.reorder_apply.{0}
+  have _h9 := @MPSTensor.ReflectionShift.entry_stack_reorder.{0}
+  have _h10 := @MPSTensor.ReflectionShift.conjugate_single.{0}
+  have _h11 := @MPSTensor.ReflectionShift.unitary_symmetry.{0}
+  have _h12 := @MPSTensor.ReflectionShift.sign
+  have _h13 := @MPSTensor.ReflectionShift.tensor
+  have _h14 := @MPSTensor.ReflectionShift.clockRate
+  have _h15 := @MPSTensor.ReflectionShift.isTP_tensor
+  have _h16 := @MPSTensor.ReflectionShift.transfer_apply
+  have _h17 := @MPSTensor.ReflectionShift.transfer_one
+  have _h18 := @MPSTensor.ReflectionShift.transfer_clock
+  have _h19 := @MPSTensor.ReflectionShift.transfer_clock_conj
+  have _h20 := @MPSTensor.ReflectionShift.transfer_alternating
+  have _h21 := @MPSTensor.LayerCut.exists_balanced_pair
+  have _h22 := @MPSTensor.isSemisimpleModule_block.{0}
+  have _h23 := @MPSTensor.LayerCut.FitsBond.{0, 0, 0}
+  have _h24 := @MPSTensor.LayerCut.flatten.{0, 0, 0}
+  have _h25 := @MPSTensor.LayerCut.fitsBond_iff.{0, 0, 0}
+  have _h26 := @MPSTensor.LayerCut.FitsBond.mul.{0, 0, 0}
+  have _h27 := @MPSTensor.LayerCut.fitsBond_iff_sum_rank.{0, 0, 0}
+  have _h28 := @MPSTensor.LayerCut.registers.{0}
+  have _h29 := @MPSTensor.LayerCut.probe_restrict.{0}
+  have _h30 := @MPSTensor.LayerCut.Splits.rank_output_le_one.{0, 0, 0}
+  have _h31 := @MPSTensor.LayerCut.rank_output_pos.{0, 0, 0}
+  have _h32 := @MPSTensor.LayerCut.cost.{0, 0, 0}
+  have _h33 := @MPSTensor.LayerCut.cost_eq_of_splits.{0, 0, 0}
+  have _h34 := @MPSTensor.LayerCut.cost_gap.{0, 0, 0}
+  have _h35 := @MPSTensor.LayerCut.fitsBond_iff_cost.{0, 0, 0, 0}
+  have _h36 := @MPSTensor.Refinement.coordNorm
+  have _h37 := @MPSTensor.Refinement.coordNorm_nonneg
+  have _h38 := @MPSTensor.Refinement.coordNorm_mul_le
+  have _h39 := @MPSTensor.Refinement.coordNorm_sq
+  have _h40 := @MPSTensor.Refinement.sum_nonunit_of_prod.{0}
+  have _h41 := @MPSTensor.Refinement.clock
+  have _h42 := @MPSTensor.Refinement.coordNorm_clock
+  have _h43 := @MPSTensor.Refinement.clock_injective
+  have _h44 := @MPSTensor.Refinement.clock_add
+  have _h45 := @MPSTensor.Refinement.coordNorm_apply_le_one.{0}
+  have _h46 := @MPSTensor.Refinement.exists_perm_of_clock_modes.{0, 0}
+  have _h47 := @MPSTensor.Refinement.count_of_clock_modes.{0, 0}
+  have _h48 := @MPSTensor.exists_sameMPV₂Pos_block_eq.{0}
+  have _h49 := @MPSTensor.LayerCut.HasProductGrid.cancel_left.{0}
+  have _h50 := @MPSTensor.LayerCut.HasProductGrid.adjoint.{0}
+  have _h51 := @MPSTensor.LayerCut.HasProductGrid.cancel_right.{0}
+  have _h52 := @MPSTensor.LayerCut.HasProductGrid.channel_factors.{0}
+  have _h53 := @MPSTensor.LayerCut.HasProductGrid.rank_profile_iff.{0}
+  have _h54 := @MPSTensor.LayerCut.HasProductGrid.rank_two_chain.{0}
+  have _h55 := @MPSTensor.LayerCut.exists_split_encoding.{0, 0, 0}
+  have _h56 := @MPSTensor.LayerCut.gridTensor_factors_iff.{0}
+  have _h57 := @MPSTensor.LayerCut.HasProductGrid.factors.{0}
+  have _h58 := @MPSTensor.LayerCut.HasProductGrid.choiRank_mul.{0}
+  have _h59 := @MPSTensor.LayerCut.HasProductGrid.choiRank_product.{0}
+  exact True.intro
+run_cmd do
+  let some c := (← getEnv).checked.get.find? ``batch120 | throwError "no aggregate proof"
+  let some body := c.value? true | throwError "no proof body"
+  let lines ← IO.FS.lines "declarations.txt"
+  for n in lines.extract 120 180 do
+    unless body.getUsedConstants.contains n.toName do throwError "missing constant {n}"
+  let deps ← Lean.collectAxiomsCore ``batch120
+  unless deps.unresolved.isEmpty do throwError "unresolved dependencies {deps.unresolved}"
+  for ax in deps.axioms do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  IO.println s!"121-180 dependencies {deps.axioms}"
+theorem batch180 : True := by
+  have _h0 := @MPSTensor.LayerCut.HasProductGrid.length_le.{0}
+  have _h1 := @MPSTensor.LayerCut.HasProductGrid.choiRank_pow.{0}
+  have _h2 := @MPSTensor.LayerCut.HasProductGrid.choiRank_pow_initial.{0}
+  have _h3 := @MPSTensor.LayerCut.HasProductGrid.root_rank.{0}
+  have _h4 := @MPSTensor.LayerCut.HasProductGrid.root_proper.{0}
+  have _h5 := @MPSTensor.LayerCut.HasProductGrid.refinement_iff.{0}
+  have _h6 := @MPSTensor.LayerCut.HasProductGrid.isPRefinable_iff.{0}
+  have _h7 := @MPSTensor.LayerCut.gridTensor_left_unique.{0}
+  have _h8 := @MPSTensor.LayerCut.mixture
+  have _h9 := @MPSTensor.LayerCut.IsInvolutionMixture
+  have _h10 := @MPSTensor.LayerCut.isChannel_mixture
+  have _h11 := @MPSTensor.LayerCut.mixture_triple
+  have _h12 := @MPSTensor.LayerCut.mixture_pow_odd
+  have _h13 := @MPSTensor.LayerCut.IsInvolutionMixture.odd_root
+  have _h14 := @MPSTensor.LayerCut.eventually_posDef_metric.{0}
+  have _h15 := @MPSTensor.LayerCut.exists_isometric_step.{0}
+  have _h16 := @MPSTensor.LayerCut.exists_isTP_mul.{0}
+  have _h17 := @MPSTensor.LayerCut.isChannel_right_of_product
+  have _h18 := @MPSTensor.LayerCut.normalize_pair.{0, 0}
+  have _h19 := @MPSTensor.LayerCut.exists_left_translate.{0, 0, 0}
+  have _h20 := @MPSTensor.LayerCut.hasLeftMultiplier_of_prod.{0, 0, 0}
+  have _h21 := @MPSTensor.LayerCut.HasLeftMultiplier.{0}
+  have _h22 := @MPSTensor.LayerCut.span_eq_of_mapLM_eq.{0, 0}
+  have _h23 := @MPSTensor.LayerCut.hasLeftMultiplier_congr.{0, 0}
+  have _h24 := @MPSTensor.LayerCut.hasLeftMultiplier_iff.{0}
+  have _h25 := @MPSTensor.LayerCut.choiRank_mul_left.{0}
+  have _h26 := @MPSTensor.LayerCut.HasLeftMultiplier.mul_left.{0}
+  have _h27 := @MPSTensor.LayerCycles.labels.{0, 0}
+  have _h28 := @MPSTensor.LayerCycles.root.{0, 0}
+  have _h29 := @MPSTensor.LayerCycles.root_apply.{0, 0}
+  have _h30 := @MPSTensor.LayerCycles.block_root.{0, 0}
+  have _h31 := @MPSTensor.LayerCycles.transferMap_root.{0, 0}
+  have _h32 := @MPSTensor.isPRefinable_layerProduct.{0, 0}
+  have _h33 := @MPSTensor.isPRefinable_layerProduct_of_dvd_fibers.{0, 0}
+  have _h34 := @MPSTensor.LayerCycles.mpv_root.{0, 0}
+  have _h35 := @MPSTensor.LayerCycles.sameMPV₂Pos_root_of_equiv.{0, 0, 0, 0}
+  have _h36 := @MPSTensor.LayerCycles.Schedule.{0, 0}
+  have _h37 := @MPSTensor.LayerCycles.Schedule.ext.{0, 0}
+  have _h38 := @MPSTensor.LayerCycles.Schedule.card_marks.{0, 0}
+  have _h39 := @MPSTensor.LayerCycles.Schedule.slots.{0, 0}
+  have _h40 := @MPSTensor.LayerCycles.Schedule.slots_label.{0, 0}
+  have _h41 := @MPSTensor.LayerCycles.Schedule.slots_zero.{0, 0}
+  have _h42 := @MPSTensor.LayerCycles.Schedule.slots_next.{0, 0}
+  have _h43 := @MPSTensor.LayerCycles.Schedule.card_fiber.{0, 0}
+  have _h44 := @MPSTensor.LayerCycles.Schedule.exists_matching.{0, 0}
+  have _h45 := @MPSTensor.LayerCut.exists_square_scalar_pair
+  have _h46 := @MPSTensor.LayerCut.HasLeftMultiplier.step.{0}
+  have _h47 := @MPSTensor.LayerCut.HasLeftMultiplier.chain.{0}
+  have _h48 := @MPSTensor.LayerCut.exists_pencil_scale
+  have _h49 := @MPSTensor.LayerCut.no_commuting_matrix.{0}
+  have _h50 := @MPSTensor.LayerCut.pencil_orbit
+  have _h51 := @MPSTensor.IsRefinementIsometry
+  have _h52 := @MPSTensor.isPRefinable_iff_exists_isometry
+  have _h53 := @MPSTensor.refinement_coeff_iff
+  have _h54 := @MPSTensor.exact_refinement_of_isPeriodic
+  have _h55 := @MPSTensor.isRefinementIsometry_iff_block_eq
+  have _h56 := @MPSTensor.IsRefinementIsometry.of_sameMPV₂Pos
+  have _h57 := @MPSTensor.exists_refinementIsometry_iff_exists_cp_root
+  have _h58 := @MPSTensor.LayerCut.CoversGrid.{0, 0}
+  have _h59 := @MPSTensor.LayerCut.CoversGrid.restrict.{0, 0}
+  exact True.intro
+run_cmd do
+  let some c := (← getEnv).checked.get.find? ``batch180 | throwError "no aggregate proof"
+  let some body := c.value? true | throwError "no proof body"
+  let lines ← IO.FS.lines "declarations.txt"
+  for n in lines.extract 180 240 do
+    unless body.getUsedConstants.contains n.toName do throwError "missing constant {n}"
+  let deps ← Lean.collectAxiomsCore ``batch180
+  unless deps.unresolved.isEmpty do throwError "unresolved dependencies {deps.unresolved}"
+  for ax in deps.axioms do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  IO.println s!"181-240 dependencies {deps.axioms}"
+theorem batch240 : True := by
+  have _h0 := @MPSTensor.LayerCut.gridTensor.{0}
+  have _h1 := @MPSTensor.LayerCut.HasProductGrid.{0}
+  have _h2 := @MPSTensor.LayerCut.sum_gridTensor.{0}
+  have _h3 := @MPSTensor.LayerCut.gridTensor_split.{0}
+  have _h4 := @MPSTensor.LayerCut.linearIndependent_gridTensor.{0}
+  have _h5 := @MPSTensor.LayerCut.HasProductGrid.choiRank.{0}
+  have _h6 := @MPSTensor.LayerCut.fitsBond_gridTensor_iff.{0, 0, 0}
+  have _h7 := @MPSTensor.LayerCut.exists_splits_of_fitsBond.{0, 0, 0}
+  have _h8 := @MPSTensor.LayerCut.probe.{0}
+  have _h9 := @MPSTensor.LayerCut.output.{0, 0, 0}
+  have _h10 := @MPSTensor.LayerCut.Splits.{0, 0, 0}
+  have _h11 := @MPSTensor.LayerCut.exists_splits_of_grid.{0, 0, 0}
+  have _h12 := @MPSTensor.LayerCut.eq_zero_of_probe_sum.{0}
+  have _h13 := @MPSTensor.LayerCut.probe_ne_zero.{0}
+  have _h14 := @MPSTensor.LayerCut.sum_probe.{0}
+  have _h15 := @MPSTensor.LayerCut.probe_injective.{0}
+  have _h16 := @MPSTensor.LayerCut.scalar_of_probe_modes.{0}
+  have _h17 := @MPSTensor.LayerCut.le_entangled_card.{0, 0, 0}
+  have _h18 := @MPSTensor.LayerCut.isUnit_output_iff.{0}
+  have _h19 := @MPSTensor.LayerCut.isUnit_output_of_apply
+  have _h20 := @MPSTensor.LayerCut.hasLeftMultiplier_of_singular_output.{0}
+  have _h21 := @MPSTensor.LayerCut.hasLeftMultiplier_iff_quadratic.{0}
+  have _h22 := @MPSTensor.LayerCut.rank_two_normal_form.{0}
+  have _h23 := @MPSTensor.LayerCut.isInvolutionMixture_of_traceless.{0}
+  have _h24 := @MPSTensor.LayerCut.square_two
+  have _h25 := @MPSTensor.LayerCut.trace_zero_span.{0}
+  have _h26 := @MPSTensor.LayerCut.hasLeftMultiplier_qubit.{0}
+  have _h27 := @MPSTensor.LayerCut.exists_anticommuting_letters.{0}
+  have _h28 := @MPSTensor.LayerCut.choiRank_le_one_iff
+  have _h29 := @MPSTensor.LayerCut.rank_two_divisible_iff.{0}
+  have _h30 := @MPSTensor.LayerCut.rank_two_chain_of_cut
+  have _h31 := @MPSTensor.LayerCut.HasProductGrid.not_hasLeftMultiplier.{0, 0}
+  have _h32 := @MPSTensor.LayerCut.isUnit_output_of_irreducible.{0}
+  have _h33 := @MPSTensor.LayerCut.two_le_bond_of_rank_two.{0}
+  have _h34 := @MPSTensor.LayerCut.anticommute_word.{0}
+  have _h35 := @MPSTensor.LayerCut.trace_zero_of_anticommute
+  have _h36 := @MPSTensor.LayerCut.rank_two_grading.{0}
+  have _h37 := @MPSTensor.LayerCut.right_factor_of_rank_two.{0}
+  have _h38 := @MPSTensor.LayerCut.rank_two_initial_power.{0}
+  have _h39 := @MPSTensor.LayerCut.rank_two_root_pair
+  have _h40 := @MPSTensor.isPDivisibleChannel_rank_two_iff.{0}
+  have _h41 := @MPSTensor.isPRefinable_rank_two_iff
+  have _h42 := @MPSTensor.neg_one_peripheral_of_rank_two_root.{0}
+  have _h43 := @MPSTensor.not_isPRefinable_rank_two_primitive
+  have _h44 := @MPSTensor.LayerCut.Splits.exists_gauge.{0, 0, 0}
+  have _h45 := @MPSTensor.LayerCut.Splits.isometries.{0, 0, 0}
+  have _h46 := @MPSTensor.layerEquiv.{0}
+  have _h47 := @MPSTensor.layerMatrix.{0}
+  have _h48 := @MPSTensor.layerProduct.{0}
+  have _h49 := @MPSTensor.layerMatrix_apply.{0}
+  have _h50 := @MPSTensor.layerMatrix_one.{0}
+  have _h51 := @MPSTensor.layerMatrix_mul.{0}
+  have _h52 := @MPSTensor.isUnit_layerMatrix.{0}
+  have _h53 := @MPSTensor.layerMatrix_diagonal.{0}
+  have _h54 := @MPSTensor.layerMatrix_smul.{0}
+  have _h55 := @MPSTensor.eq_top_of_layerMatrix_mem.{0}
+  have _h56 := @MPSTensor.coeff_layerProduct.{0}
+  have _h57 := @MPSTensor.transferMap_layerProduct.{0}
+  have _h58 := @MPSTensor.isTP_layerProduct.{0}
+  exact True.intro
+run_cmd do
+  let some c := (← getEnv).checked.get.find? ``batch240 | throwError "no aggregate proof"
+  let some body := c.value? true | throwError "no proof body"
+  let lines ← IO.FS.lines "declarations.txt"
+  for n in lines.extract 240 299 do
+    unless body.getUsedConstants.contains n.toName do throwError "missing constant {n}"
+  let deps ← Lean.collectAxiomsCore ``batch240
+  unless deps.unresolved.isEmpty do throwError "unresolved dependencies {deps.unresolved}"
+  for ax in deps.axioms do
+    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  IO.println s!"241-299 dependencies {deps.axioms}"
+#print axioms MPSTensor.isPRefinable_rank_two_iff
+#print axioms MPSTensor.ReflectionShift.cp_root_iff_cycleTensor
+#print axioms MPSTensor.LayerCut.HasProductGrid.rank_profile_iff
+#print axioms MPSTensor.ReflectionShift.refinement_extension_iff
