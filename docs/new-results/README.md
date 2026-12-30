@@ -77,6 +77,23 @@ turns the existence of a uniform angle below one into linear equations
 on the middle tensor. Equivalently one invertible physical filter makes
 every pair exact. The [fixed-right criterion](peps-exact-gluing.md)
 gives a lossless semidefinite test at a specified error.
+[How fast must the boundary interaction decay?](peps-boundary-decay.md)
+proves a weighted support-growth estimate for long-range boundary
+interactions and exhibits an exponentially small long-range obstruction
+whose projection defect tends to one.
+
+## Box weights and open-boundary patch gaps
+
+[The dimension cost of a box test for parent Hamiltonians](peps-box-weights.md)
+proves a dimension-dependent lower bound
+$(D+1)(D+2)/(D(\ell+6(D+2))^2)$ for arbitrary jointly weighted box tests
+in dimension $D \ge 2$ via discrete Dirichlet torsion, determines the
+optimal continuum leading coefficient, and accompanies the Lean proofs
+with [exact rational checks](check-peps-box-weights.py).
+[Open-boundary patch gaps](peps-open-patches.md) constructs an
+open-boundary square-plaquette gap test with optimal leading coefficient
+and combines it with bounded-rectangle boundary tests to certify bulk
+parent Hamiltonian gaps above possibly degenerate ground spaces.
 
 ## Physical refinement in two dimensions
 
