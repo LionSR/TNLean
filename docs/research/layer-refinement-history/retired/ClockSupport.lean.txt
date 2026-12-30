@@ -1,0 +1,110 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.BoundaryModes
+public import QICLean.Kraus.Transfer
+import Mathlib.Basic.Complex.BigOperators
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
+
+/-!
+# A Kraus row on an exposed face of the clock square
+
+For a unital Kraus map the output of a diagonal clock, evaluated at one
+diagonal entry, is a convex combination of the four vertices. A point on
+an edge permits only its two incident vertices. A vertex permits just itself.
+
+## References
+
+* De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product
+  states: theory and applications*, arXiv:1708.00029, Section 4.1.
+-/
+
+@[expose] public section
+
+open Matrix Finset
+
+namespace MPSTensor.Refinement
+
+private def eval (r s : ℝ) (z : ℂ) := r * z.re + s * z.im
+
+private theorem face (z : ℂ) (hz : coordNorm z = 1) :
+    ∃ (r s : ℝ) (S : Finset (Fin 4)), eval r s z = 1 ∧
+      S.card ≤ 2 ^ (if ‖z ^ 2‖ = 1 then 0 else 1 : ℕ) ∧
+      ∀ j, eval r s (clock j) ≤ 1 ∧ (eval r s (clock j) = 1 → j ∈ S) := by
+  by_cases h : ‖z ^ 2‖ = 1
+  · rw [ite_eq_left h]
+    obtain ⟨d, rfl⟩ := exists_clock_of_unit hz h
+    refine ⟨(clock d).re, (clock d).im, {d}, ?_, by simp, fun j ↦ ?_⟩
+    · fin_cases d <;> norm_num [eval, clock]
+    · fin_cases d <;> fin_cases j <;> norm_num [eval, clock]
+  · rw [ite_eq_right h]
+    rcases le_total 0 z.re with hr | hr <;> rcases le_total 0 z.im with hs | hs
+    · refine ⟨1, 1, {0, 1}, ?_, by simp, fun j ↦ ?_⟩
+      · simpa [eval, coordNorm, abs_of_nonneg hr, abs_of_nonneg hs] using hz
+      · fin_cases j <;> norm_num [eval, clock]
+    · refine ⟨1, -1, {0, 3}, ?_, by simp, fun j ↦ ?_⟩
+      · simpa [eval, coordNorm, abs_of_nonneg hr, abs_of_nonpos hs] using hz
+      · fin_cases j <;> norm_num [eval, clock]
+    · refine ⟨-1, 1, {2, 1}, ?_, by simp, fun j ↦ ?_⟩
+      · simpa [eval, coordNorm, abs_of_nonpos hr, abs_of_nonneg hs] using hz
+      · fin_cases j <;> norm_num [eval, clock]
+    · refine ⟨-1, -1, {2, 3}, ?_, by simp, fun j ↦ ?_⟩
+      · simpa [eval, coordNorm, abs_of_nonpos hr, abs_of_nonpos hs] using hz
+      · fin_cases j <;> norm_num [eval, clock]
+
+variable {n κ : Type*} [Fintype n] [DecidableEq n] [Fintype κ]
+
+private theorem map_diagonal_apply (K : κ → Matrix n n ℂ) (u : n → ℂ) (x : n) :
+    Kraus.mapLM K (diagonal u) x x =
+      ∑ a : κ × n, (Complex.normSq (K a.1 x a.2) : ℂ) * u a.2 := by
+  rw [Kraus.transferMap_apply, Matrix.sum_apply, Fintype.sum_prod_type]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [Matrix.mul_apply]
+  refine sum_congr rfl fun y _ ↦ ?_
+  rw [mul_diagonal, conjTranspose_apply, Complex.star_def, ← Complex.mul_conj]
+  ring
+
+/-- At a vertex a single clock coordinate is determined by the output index.
+On an edge it has at most two possible values. -/
+theorem clock_support {K : κ → Matrix n n ℂ} (hK : Kraus.mapLM K 1 = 1)
+    (v : n → Fin 4) (x : n) {z : ℂ} (hz : coordNorm z = 1)
+    (he : Kraus.mapLM K (diagonal (clock ∘ v)) x x = z) :
+    ∃ S : Finset (Fin 4), S.card ≤ 2 ^ (if ‖z ^ 2‖ = 1 then 0 else 1 : ℕ) ∧
+      (∀ j, clock j = z → j ∈ S) ∧ ∀ i y, K i x y ≠ 0 → v y ∈ S := by
+  obtain ⟨r, s, S, h, hc, hf⟩ := face z hz
+  let w (a : κ × n) := Complex.normSq (K a.1 x a.2)
+  have hsum : ∑ a, w a = 1 := by
+    have hu := map_diagonal_apply K (fun _ ↦ 1) x
+    simpa [w, hK, Complex.re_sum] using congrArg Complex.re hu.symm
+  have hw (a : κ × n) (_ : a ∈ univ) : w a * eval r s (clock (v a.2)) ≤ w a :=
+    mul_le_of_le_one_right (Complex.normSq_nonneg _) (hf _).1
+  have hfull : ∑ a, w a * eval r s (clock (v a.2)) = ∑ a, w a := by
+    rw [hsum, ← h, ← he, map_diagonal_apply]
+    simp only [eval, Complex.re_sum, Complex.im_sum, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.mul_re, Complex.mul_im, zero_mul, add_zero,
+      sub_zero, Finset.mul_sum, ← sum_add_distrib, Function.comp_apply]
+    refine sum_congr rfl fun a _ ↦ ?_
+    unfold w
+    ring
+  refine ⟨S, hc, fun j hj ↦ (hf j).2 (by rw [hj, h]), fun i y hy ↦ (hf _).2 ?_⟩
+  have hwne : w (i, y) ≠ 0 := (Complex.normSq_pos.mpr hy).ne'
+  exact mul_left_cancel₀ hwne
+    (((sum_eq_sum_iff_of_le hw).mp hfull (i, y) (mem_univ _)).trans (mul_one _).symm)
+
+/-- A clock observed at a vertex fixes a coordinate for every Kraus operator. -/
+theorem clock_vertex {K : κ → Matrix n n ℂ} (hK : Kraus.mapLM K 1 = 1)
+    (v : n → Fin 4) (x : n) (j : Fin 4)
+    (he : Kraus.mapLM K (diagonal (clock ∘ v)) x x = clock j)
+    {l : κ} {y : n} (hy : K l x y ≠ 0) : v y = j := by
+  have hz := coordNorm_clock j
+  have hn : ‖clock j ^ 2‖ = 1 := by fin_cases j <;> simp [clock]
+  obtain ⟨S, hc, hj, hs⟩ := clock_support hK v x hz he
+  rw [ite_eq_left hn, pow_zero] at hc
+  exact Finset.card_le_one.mp hc _ (hs l y hy) _ (hj j rfl)
+
+end MPSTensor.Refinement

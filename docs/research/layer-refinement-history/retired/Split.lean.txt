@@ -1,0 +1,261 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.Examples.LayerRefinement.Entries
+public import TNLean.MPS.Examples.LayerRefinement.Criterion
+import TNLean.MPS.FundamentalTheorem.Refinement.ClockSupport
+import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+
+/-!
+# Complementary coordinates of a channel root and its remaining power
+
+For \(F^p=E\) put \(G=F^{p-1}\). After changing the intermediate basis by
+a permutation and a translation, each coordinate is fixed by one of the two
+maps. The intermediate configuration in a matrix element of \(FG\) is unique.
+
+## References
+
+* De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product
+  states: theory and applications*, arXiv:1708.00029, Section 4.1.
+-/
+
+@[expose] public section
+
+open Matrix Finset
+
+namespace MPSTensor.ReflectionShift
+
+open Refinement
+
+variable {ι : Type*} [Fintype ι]
+
+local notation "Cfg" => (ι → Fin 4)
+local notation "Bond" => Fin (4 ^ Fintype.card ι)
+local notation "Mat" => Matrix Bond Bond ℂ
+local notation "End" => Module.End ℂ Mat
+local notation "code" => layerEquiv ι 4
+
+private theorem entry_vertex {F : End} (hF : IsCPMap F) (h₁ : F 1 = 1) (i : ι)
+    (v : Cfg → Fin 4) (he : ∀ x, F (Z i) (code x) (code x) = clock (v x))
+    {x x' y y' : Cfg} (h : entry F x x' y y' ≠ 0) :
+    y i = v x ∧ y' i = v x' := by
+  obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF
+  have hk : F = Kraus.mapLM K := LinearMap.ext hK
+  rw [hk, entry_mapLM] at h
+  obtain ⟨l, _, hl⟩ := exists_ne_zero_of_sum_ne_zero h
+  have hdet (u w : Cfg) (hw : K l (code u) (code w) ≠ 0) : w i = v u := by
+    have := clock_vertex (hk ▸ h₁ : Kraus.mapLM K 1 = 1) (coord i) (code u) (v u)
+      (by rw [← hk]; exact he u) hw
+    simpa [coord] using this
+  exact ⟨hdet x y (left_ne_zero_of_mul hl), hdet x' y' (star_ne_zero.mp (right_ne_zero_of_mul hl))⟩
+
+/-- A reordering of the virtual coordinates followed by independent clock rotations. -/
+def affine (σ : Equiv.Perm ι) (d : Cfg) : Equiv.Perm Cfg where
+  toFun x i := x (σ i) + d i
+  invFun y i := y (σ.symm i) - d (σ.symm i)
+  left_inv x := by ext i; simp
+  right_inv x := by ext i; simp
+
+omit [Fintype ι] in
+theorem affine_apply (σ : Equiv.Perm ι) (d x : Cfg) (i : ι) :
+    affine σ d x i = x (σ i) + d i := rfl
+
+variable [DecidableEq ι] {t : ι → ℝ} {p : ℕ}
+
+/-- Reading \(F\) and \(G=F^{p-1}\) in the appropriate intermediate basis,
+\(F\) fixes the complement of \(A\) and \(G\) fixes \(A\). Each orbit visits
+\(A\) exactly once in \(p\) steps. -/
+private theorem complementary_coordinates (ht : ∀ i, t i ∈ Set.Ioo 0 1) (hp : 0 < p)
+    {F : End} (hF : IsCPMap F) (hpow : F ^ p = Kraus.mapLM (stack t)) :
+    ∃ (σ : Equiv.Perm ι) (A : Finset ι) (d : Cfg),
+      (∀ i, t (σ i) = t i) ∧ σ ^ p = 1 ∧
+      (∀ i, ∑ r ∈ range p, (if (σ ^ r) i ∈ A then 1 else 0 : ℕ) = 1) ∧
+      (∀ x x' y y', entry F x x' (affine σ d y) (affine σ d y') ≠ 0 →
+        ∀ i ∉ A, y i = x i ∧ y' i = x' i) ∧
+      (∀ x x' y y', entry (F ^ (p - 1)) (affine σ d x) (affine σ d x') y y' ≠ 0 →
+        ∀ i ∈ A, y i = x i ∧ y' i = x' i) := by
+  let G := F ^ (p - 1)
+  have h₁ := positive_root_unital ht hp hF.isPositiveMap hpow
+  have hG := hF.pow (p - 1)
+  have hG₁ : G 1 = 1 := by
+    rw [show G = F ^ (p - 1) from rfl, pow_apply_eq_iterate]
+    exact Function.iterate_fixed h₁ _
+  obtain ⟨σ, a, ha, he, htσ, hc, hw, _⟩ := positive_root_clocks ht hp hF.isPositiveMap hpow
+  let b (i : ι) := clockRate (t i) / a i
+  have hb (i : ι) : G (Z (σ i)) = b i • Z i := by
+    have ha₀ : a i ≠ 0 := fun h ↦ by simpa [h, coordNorm] using ha i
+    apply smul_right_injective _ ha₀
+    change a i • G (Z (σ i)) = a i • b i • Z i
+    rw [← map_smul, ← he, ← mul_apply_eq_comp, show G * F = Kraus.mapLM (stack t) by
+      rw [show G = F ^ (p - 1) from rfl, ← pow_succ, Nat.sub_add_cancel hp, hpow],
+      stack_Z ht, smul_smul, show a i * b i = clockRate (t i) from
+        mul_div_cancel₀ _ ha₀]
+  have hphase (i : ι) : ∃ d : Fin 4,
+      (‖a i ^ 2‖ = 1 → a i = clock d) ∧ (‖a i ^ 2‖ ≠ 1 → b i = clock (-d)) := by
+    by_cases hi : ‖a i ^ 2‖ = 1
+    · obtain ⟨d, hd⟩ := exists_clock_of_unit (ha i) hi
+      exact ⟨d, fun _ ↦ hd, fun h ↦ (h hi).elim⟩
+    have hu : coordNorm (b i) ≤ 1 := by
+      have h := coordNorm_apply_le_one hG.isPositiveMap hG₁ (coord (σ i)) (code 0)
+      change coordNorm (G (Z (σ i)) (code 0) (code 0)) ≤ 1 at h
+      rw [hb] at h
+      simpa [Z, coord, clock] using h
+    have hp' : coordNorm (a i * b i) = 1 := by
+      have ha₀ : a i ≠ 0 := fun h ↦ by simpa [h, coordNorm] using ha i
+      rw [show a i * b i = clockRate (t i) from mul_div_cancel₀ _ ha₀, coordNorm_clockRate (ht i)]
+    obtain ⟨d, hd⟩ := exists_clock_of_boundary_mul (ha i) hu hp' hi
+    exact ⟨-d, fun h ↦ (hi h).elim, fun _ ↦ by rw [neg_neg, hd]⟩
+  choose d hd using hphase
+  let A := univ.filter fun j ↦ ‖a (σ.symm j) ^ 2‖ ≠ 1
+  have hA (i : ι) : σ i ∈ A ↔ ‖a i ^ 2‖ ≠ 1 := by simp only [A, mem_filter, mem_univ,
+    true_and, Equiv.symm_apply_apply]
+  refine ⟨σ, A, d, htσ, hc, ?_, ?_, ?_⟩
+  · intro j
+    obtain ⟨i, rfl⟩ := σ.surjective j
+    have hcomm (r : ℕ) : (σ ^ r) (σ i) = σ ((σ ^ r) i) :=
+      DFunLike.congr_fun ((Commute.refl σ).pow_left r).eq i
+    simp only [hcomm, hA, ite_not, hw]
+  · intro x x' y y' hn j hj
+    obtain ⟨i, rfl⟩ := σ.surjective j
+    have h := (hd i).1 (not_ne_iff.mp (mt (hA i).mpr hj))
+    have hdiag (w : Cfg) :
+        F (Z i) (code w) (code w) = clock (w (σ i) + d i) := by
+      rw [he, h, clock_add]
+      simp [Z, coord, mul_comm]
+    simpa only [affine_apply, add_left_inj] using
+      entry_vertex hF h₁ i _ hdiag hn
+  · intro x x' y y' hn j hj
+    obtain ⟨i, rfl⟩ := σ.surjective j
+    have h := (hd i).2 ((hA i).mp hj)
+    have hdiag (w : Cfg) :
+        G (Z (σ i)) (code w) (code w) = clock (w i + -d i) := by
+      rw [hb, h, clock_add]
+      simp [Z, coord, mul_comm]
+    simpa only [affine_apply, add_neg_cancel_right] using
+      entry_vertex hG hG₁ (σ i) _ hdiag hn
+
+omit [DecidableEq ι] in
+/-- When one factor fixes the complement of \(A\) and the other fixes \(A\),
+only the prescribed intermediate configuration contributes to the product. -/
+theorem entry_factor {F G : End} (A : Finset ι) (U T : Equiv.Perm Cfg)
+    (hl : ∀ x x' y y', entry F (U x) (U x') (T y) (T y') ≠ 0 →
+      ∀ i ∉ A, y i = x i ∧ y' i = x' i)
+    (hr : ∀ x x' y y', entry G (T x) (T x') (U y) (U y') ≠ 0 →
+      ∀ i ∈ A, y i = x i ∧ y' i = x' i)
+    (x x' y y' z z' : Cfg)
+    (hu : ∀ i ∉ A, y i = x i ∧ y' i = x' i)
+    (hv : ∀ i ∈ A, z i = y i ∧ z' i = y' i) :
+    entry (F * G) (U x) (U x') (U z) (U z') =
+      entry F (U x) (U x') (T y) (T y') * entry G (T y) (T y') (U z) (U z') := by
+  classical
+  have h (w w' : Cfg) (hne : entry F (U x) (U x') w w' * entry G w w' (U z) (U z') ≠ 0) :
+      w = T y ∧ w' = T y' := by
+    obtain ⟨v, rfl⟩ := T.surjective w
+    obtain ⟨v', rfl⟩ := T.surjective w'
+    have he (i : ι) : v i = y i ∧ v' i = y' i := by
+      by_cases hi : i ∈ A
+      · have h₁ := hr _ _ _ _ (right_ne_zero_of_mul hne) i hi
+        exact ⟨h₁.1.symm.trans (hv i hi).1, h₁.2.symm.trans (hv i hi).2⟩
+      · have h₁ := hl _ _ _ _ (left_ne_zero_of_mul hne) i hi
+        exact ⟨h₁.1.trans (hu i hi).1.symm, h₁.2.trans (hu i hi).2.symm⟩
+    exact ⟨congrArg T (funext fun i ↦ (he i).1), congrArg T (funext fun i ↦ (he i).2)⟩
+  rw [entry_mul, sum_eq_single (T y)]
+  · exact sum_eq_single (T y') (fun w _ hw ↦ by_contra fun hn ↦ hw (h _ _ hn).2)
+      (fun hn ↦ (hn (mem_univ _)).elim)
+  · exact fun w _ hw ↦ sum_eq_zero fun w' _ ↦ by_contra fun hn ↦ hw (h _ _ hn).1
+  · simp
+
+omit [DecidableEq ι] in
+private theorem affine_zero (ht : ∀ i, t i ∈ Set.Ioo 0 1) (σ : Equiv.Perm ι) (d : Cfg)
+    (he : ∀ x x' : Cfg, entry (Kraus.mapLM (stack t)) x x' x x' =
+      entry (Kraus.mapLM (stack t)) (affine σ d x) (affine σ d x')
+        (affine σ d x) (affine σ d x')) : d = 0 := by
+  classical
+  funext i
+  by_contra hn
+  change d i ≠ 0 at hn
+  obtain ⟨u, hu, hd⟩ : ∃ u : Fin 4, sign u = 1 ∧ sign (u + d i) = sign (d i) := by
+    generalize d i = k at hn ⊢
+    fin_cases k
+    · exact (hn rfl).elim
+    · exact ⟨1, rfl, rfl⟩
+    · exact ⟨1, rfl, rfl⟩
+    · exact ⟨2, rfl, rfl⟩
+  let w : Cfg := Pi.single (σ i) u
+  have hs (j : ι) : sign (affine σ d w j) = sign (affine σ d 0 j) := by
+    by_cases hj : j = i
+    · subst j
+      simpa [affine_apply, w] using hd
+    · simp [affine_apply, w, hj]
+  have heq : entry (Kraus.mapLM (stack t)) 0 w 0 w = entry (Kraus.mapLM (stack t)) 0 0 0 0 := by
+    rw [he 0 w, he 0 0, entry_stack ht, entry_stack ht]
+    simp only [localEntry_stay, hs]
+  rw [entry_stack ht, entry_stack ht] at heq
+  let f (j : ι) := localEntry (t j) 0 0 0 0
+  let g (j : ι) := localEntry (t j) 0 (w j) 0 (w j)
+  have hm : ∏ j ∈ univ.erase (σ i), g j = ∏ j ∈ univ.erase (σ i), f j := by
+    refine prod_congr rfl fun j hj ↦ ?_
+    simp [f, g, w, Pi.single_apply, (mem_erase.mp hj).1]
+  have hg : g (σ i) = -f (σ i) := by
+    simp only [f, g, localEntry_stay, w, Pi.single_eq_same, hu, show sign 0 = -1 from rfl]
+    ring
+  change ∏ j, g j = ∏ j, f j at heq
+  rw [← mul_prod_erase _ g (mem_univ (σ i)), ← mul_prod_erase _ f (mem_univ (σ i)),
+    hm, hg, neg_mul, mul_prod_erase _ f (mem_univ (σ i))] at heq
+  have hne : ∏ j, f j ≠ 0 := prod_ne_zero_iff.mpr fun j _ ↦ localEntry_stay_ne_zero (ht j) _ _
+  exact hne (neg_eq_self.mp heq)
+
+/-- Relabelling layers acts on configurations by precomposition. -/
+def reorder (σ : Equiv.Perm ι) : Equiv.Perm Cfg :=
+  Equiv.arrowCongr σ.symm (Equiv.refl _)
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem reorder_apply (σ : Equiv.Perm ι) (x : Cfg) (i : ι) : reorder σ x i = x (σ i) := rfl
+
+omit [DecidableEq ι] in
+theorem entry_stack_reorder (ht : ∀ i, t i ∈ Set.Ioo 0 1)
+    {σ : Equiv.Perm ι} (hs : ∀ i, t (σ i) = t i) (x x' z z' : Cfg) :
+    entry (Kraus.mapLM (stack t)) (reorder σ x) (reorder σ x') (reorder σ z) (reorder σ z') =
+      entry (Kraus.mapLM (stack t)) x x' z z' := by
+  rw [entry_stack ht, entry_stack ht]
+  exact Fintype.prod_equiv σ _ _ fun i ↦ by simp only [reorder_apply, hs]
+
+/-- The signs of the reflection rule out every extra translation of the
+clock readings in a completely positive root. -/
+theorem root_split (ht : ∀ i, t i ∈ Set.Ioo 0 1) (hp : 0 < p)
+    {F : End} (hF : IsCPMap F) (hpow : F ^ p = Kraus.mapLM (stack t)) :
+    ∃ (σ : Equiv.Perm ι) (A : Finset ι),
+      (∀ i, t (σ i) = t i) ∧ σ ^ p = 1 ∧
+      (∀ i, ∑ r ∈ range p, (if (σ ^ r) i ∈ A then 1 else 0 : ℕ) = 1) ∧
+      (∀ x x' y y', entry F x x' (reorder σ y) (reorder σ y') ≠ 0 →
+        ∀ i ∉ A, y i = x i ∧ y' i = x' i) ∧
+      (∀ x x' y y', entry (F ^ (p - 1)) (reorder σ x) (reorder σ x') y y' ≠ 0 →
+        ∀ i ∈ A, y i = x i ∧ y' i = x' i) := by
+  obtain ⟨σ, A, d, htσ, hc, hw, hl, hr⟩ := complementary_coordinates ht hp hF hpow
+  let T := affine σ d
+  let G := F ^ (p - 1)
+  have hfg : F * G = Kraus.mapLM (stack t) := by
+    rw [show G = F ^ (p - 1) from rfl, ← pow_succ', Nat.sub_add_cancel hp, hpow]
+  have hgf : G * F = Kraus.mapLM (stack t) := by
+    rw [show G = F ^ (p - 1) from rfl, ← pow_succ, Nat.sub_add_cancel hp, hpow]
+  have hd : d = 0 := by
+    refine affine_zero ht σ d (fun x x' ↦ ?_)
+    have h := entry_factor (F := F) (G := G) A 1 T hl hr x x' x x' x x'
+      (fun _ _ ↦ ⟨rfl, rfl⟩) (fun _ _ ↦ ⟨rfl, rfl⟩)
+    have h' := entry_factor (F := G) (G := F) Aᶜ T 1 (by simpa using hr)
+      (by simpa using hl) x x' x x' x x' (fun _ _ ↦ ⟨rfl, rfl⟩) (fun _ _ ↦ ⟨rfl, rfl⟩)
+    rw [hfg] at h
+    rw [hgf, mul_comm] at h'
+    exact h.trans h'.symm
+  have he : affine σ d = reorder σ := by
+    ext x i
+    simp [affine_apply, reorder_apply, hd]
+  rw [he] at hl hr
+  exact ⟨σ, A, htσ, hc, hw, hl, hr⟩
+
+end MPSTensor.ReflectionShift

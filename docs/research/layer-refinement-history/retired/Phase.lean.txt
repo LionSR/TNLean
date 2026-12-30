@@ -1,0 +1,150 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.Examples.LayerRefinement.PartialTransfer
+public import Mathlib.Algebra.Group.AddChar
+import QICLean.Channel.KrausMap.KrausRank
+import Mathlib.Basic.Complex.BigOperators
+import Mathlib.Tactic.Ring
+
+/-!
+# Phases in a complementary factorization
+
+Two Gram matrices with entrywise product one have rank one, since the tensor
+products of the representing vectors all coincide. Simultaneous translation
+invariance makes a normalized rank-one Gram matrix a character of differences.
+
+## References
+
+* De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product
+  states: theory and applications*, arXiv:1708.00029, Section 4.1.
+-/
+
+@[expose] public section
+
+open Matrix Finset
+
+namespace MPSTensor.ReflectionShift
+
+open Refinement
+
+variable {ι : Type*} [Fintype ι]
+
+local notation "Cfg" => (ι → Fin 4)
+local notation "Bond" => Fin (4 ^ Fintype.card ι)
+local notation "Mat" => Matrix Bond Bond ℂ
+local notation "End" => Module.End ℂ Mat
+local notation "code" => layerEquiv ι 4
+
+private theorem gram_one {α β : Type*} [Fintype β] (v : α → β → ℂ)
+    (h : ∀ x y, ∑ i, v x i * star (v y i) = 1) (x y : α) (i : β) :
+    v x i = v y i := by
+  have he : ∑ j, Complex.normSq (v x j - v y j) = 0 := by
+    apply Complex.ofReal_injective
+    simp only [Complex.ofReal_sum, Complex.ofReal_zero, ← Complex.mul_conj, ← Complex.star_def,
+      star_sub, mul_sub, sub_mul, sum_sub_distrib, h, sub_self]
+  exact sub_eq_zero.mp (Complex.normSq_eq_zero.mp
+    ((sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Complex.normSq_nonneg _)).mp he i (mem_univ _)))
+
+private theorem gram_inverse {α β γ : Type*} [Fintype β] [Fintype γ]
+    {L R : α → α → ℂ} {f : α → β → ℂ} {g : α → γ → ℂ}
+    (hl : ∀ x y, L x y = ∑ i, f x i * star (f y i))
+    (hr : ∀ x y, R x y = ∑ j, g x j * star (g y j))
+    (h : ∀ x y, L x y * R x y = 1) (x y z : α) :
+    L x z * L y y = L x y * L y z := by
+  let v (x : α) (p : β × γ) := f x p.1 * g x p.2
+  have hv (u w : α) : ∑ p, v u p * star (v w p) = 1 := by
+    rw [Fintype.sum_prod_type, ← h u w, hl, hr, sum_mul_sum]
+    refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
+    simp only [v, star_mul]
+    ring
+  have hn : ∑ j, g x j * star (g x j) ≠ 0 := by
+    rw [← hr]
+    exact right_ne_zero_of_mul (show L x x * R x x ≠ 0 by rw [h]; exact one_ne_zero)
+  obtain ⟨j, _, hj⟩ := exists_ne_zero_of_sum_ne_zero hn
+  have he (w : α) : L x w * g x j = L y w * g y j := by
+    rw [hl, hl, sum_mul, sum_mul]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [mul_right_comm, mul_right_comm (f y i)]
+    exact congrArg (· * star (f w i)) (gram_one v hv x y (i, j))
+  apply mul_right_cancel₀ (left_ne_zero_of_mul hj)
+  rw [mul_right_comm, he, mul_right_comm (L x y), he]
+  ring
+
+variable [DecidableEq ι] {t : ι → ℝ}
+
+/-- Divide the amplitudes with unchanged coordinates by the corresponding
+entries of the partial transfer. -/
+noncomputable def phase (t : ι → ℝ) (A : Finset ι) (F : End) (U T : Equiv.Perm Cfg)
+    (x x' : Cfg) : ℂ :=
+  entry F (U x) (U x') (T x) (T x') / partialEntry t A x x' x x'
+
+private theorem phase_gram (ht : ∀ i, t i ∈ Set.Ioo 0 1) (A : Finset ι)
+    {F : End} (hF : IsCPMap F) (U T : Equiv.Perm Cfg) :
+    ∃ (r : ℕ) (f : Cfg → Fin r → ℂ), ∀ x x',
+      phase t A F U T x x' = ∑ i, f x i * star (f x' i) := by
+  obtain ⟨v, hv⟩ := partialEntry_stay_factor ht A
+  obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF
+  refine ⟨_, fun x i ↦ K i (code (U x)) (code (T x)) / v x, fun x x' ↦ ?_⟩
+  conv_lhs =>
+    rw [phase, hv, show F = Kraus.mapLM K from LinearMap.ext hK, entry_mapLM, sum_div]
+  simp only [star_div₀, div_mul_div_comm]
+
+omit [Fintype ι] in
+private theorem translation_invariant [Finite ι] {L : Cfg → Cfg → ℂ}
+    (h : ∀ (x y : Cfg) (i : ι), L (x + Pi.single i 1) (y + Pi.single i 1) = L x y)
+    (x y z : Cfg) : L (x + z) (y + z) = L x y := by
+  let := Fintype.ofFinite ι
+  have hk (i : ι) (k : ℕ) (u w : Cfg) :
+      L (u + k • Pi.single i 1) (w + k • Pi.single i 1) = L u w := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [succ_nsmul, ← add_assoc, ← add_assoc, h, ih]
+  have hz (i : ι) : (z i).val • (Pi.single i 1 : Cfg) = Pi.single i (z i) := by
+    funext j
+    by_cases hj : j = i
+    · subst j
+      simp only [Pi.smul_apply, Pi.single_eq_same]
+      exact (show ∀ k : Fin 4, k.val • (1 : Fin 4) = k by decide) _
+    · simp [hj]
+  have hs (s : Finset ι) :
+      L (x + ∑ i ∈ s, Pi.single i (z i)) (y + ∑ i ∈ s, Pi.single i (z i)) = L x y := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert i s hi ih =>
+      rw [sum_insert hi, add_comm (Pi.single _ _), ← add_assoc, ← add_assoc, ← hz, hk, ih]
+  have hu : ∑ i, Pi.single i (z i) = z := by
+    funext j
+    rw [Finset.sum_apply, sum_eq_single j]
+    · simp
+    · intro i _ hi
+      simp [Ne.symm hi]
+    · simp
+  simpa only [hu] using hs univ
+
+/-- The normalized phase of a pair of complementary factors is a character
+whenever it is invariant under simultaneous shifts of the two configurations. -/
+theorem phase_character (ht : ∀ i, t i ∈ Set.Ioo 0 1) (A : Finset ι)
+    {F G : End} (hF : IsCPMap F) (hG : IsCPMap G) (U T : Equiv.Perm Cfg)
+    (h : ∀ x y, phase t A F U T x y * phase t Aᶜ G T U x y = 1)
+    (h₁ : ∀ x, phase t A F U T x x = 1)
+    (hs : ∀ (x y : Cfg) (i : ι),
+      phase t A F U T (x + Pi.single i 1) (y + Pi.single i 1) = phase t A F U T x y) :
+    ∃ χ : AddChar Cfg ℂ, ∀ x y, phase t A F U T x y = χ (x - y) := by
+  obtain ⟨_, f, hf⟩ := phase_gram ht A hF U T
+  obtain ⟨_, g, hg⟩ := phase_gram ht Aᶜ hG T U
+  have hadd (x y : Cfg) : phase t A F U T (x + y) 0 =
+      phase t A F U T x 0 * phase t A F U T y 0 := by
+    have hh := gram_inverse hf hg h (x + y) y 0
+    rw [h₁, mul_one, show phase t A F U T (x + y) y = phase t A F U T x 0 by
+      simpa only [zero_add] using translation_invariant hs x 0 y] at hh
+    exact hh
+  refine ⟨⟨fun x ↦ phase t A F U T x 0, h₁ 0, hadd⟩, fun x y ↦ ?_⟩
+  simpa only [AddChar.coe_mk, sub_add_cancel, zero_add] using
+    translation_invariant hs (x - y) 0 y
+
+end MPSTensor.ReflectionShift
