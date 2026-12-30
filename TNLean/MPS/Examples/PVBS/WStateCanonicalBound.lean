@@ -7,9 +7,9 @@ module
 
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Examples.PVBS.DickeMoments
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
-import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
@@ -36,8 +36,8 @@ with nonzero coefficients, and for every nonzero multiple of `W_N`; with the thr
 `max(L₀, 3(b-1)(L₀+1))` described below. When the first matrix `A^j_0` of every block is
 invertible, the source's `L₀ = D²` (lines 2115–2118, through Wolf's Theorem 6.9(2)) turns this
 into `N < 2 max(D²+1, 3(D-1)(D²+2))`, the source's `D = Ω(N^{1/3})` for such blocks. For
-arbitrary primitive blocks, Shitov's quadratic quantum Wielandt bound
-(`TNLean.MPS.Transfer.Primitivity.ShitovBounds`, `L₀ = max 1 (D² + 2D - 3)`) gives
+arbitrary primitive blocks, the sharp word bound
+(`TNLean.MPS.Transfer.Primitivity.Growth.Blocking`, `L₀ = D(D-1)+1`) gives
 `N < 2 max(L₀, 3(D-1)(L₀+1))`, achieving `D = Ω(N^{1/3})` without Conjecture 2 or invertible
 letters (strictly sharper than the review's `D³ log D = Ω(N)`).
 Two project refinements retain the canonical-block hypotheses. Unequal cut lengths improve
@@ -84,7 +84,7 @@ needs both pieces to have at least `L₀` sites to apply condition C1. The bound
 * `PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isUnit` — with `A^j_0`
   invertible in every block, `N < 2 max(D²+1, 3(D-1)(D²+2))`.
 * `PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isPrimitive` — with primitive
-  blocks and Shitov's quadratic quantum Wielandt bound (`L₀ = max 1 (D² + 2D - 3)`),
+  blocks and the sharp word bound (`L₀ = D(D-1)+1`),
   `N < 2 max(L₀, 3(D-1)(L₀+1))`, i.e., `D = Ω(N^{1/3})`.
 * `MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor`,
   `MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_prime`: unconditional cubic (`D = Ω(N^{1/3})`)
@@ -112,11 +112,6 @@ namespace MPSTensor
 section WStateCanonicalBound
 
 /-! ### The W amplitude across a cut -/
-
-/-- The indicator of the configurations of `N` sites with exactly `m` excitations; the W
-amplitude is `weightIndicator N 1`. -/
-def weightIndicator (N m : ℕ) : Cfg 2 N → ℂ :=
-  fun σ => if (List.ofFn σ).count 1 = m then 1 else 0
 
 /-- Source: arXiv:quant-ph/0608197, line 2208 (the decomposition behind "in the case of
 `|W_N⟩` this rank is 2"). Cutting `N = R + R'` sites, the W amplitude of `σ τ` is
@@ -171,35 +166,15 @@ theorem not_sum_pow_mul_pow_eq {ι : Type*} [Fintype ι] (hι : Fintype.card ι 
     (hN : 2 ≤ N) (hN₃ : Fintype.card ι = 2 → 3 ≤ N) (a x y : ι → ℂ) {c : ℂ} (hc : c ≠ 0)
     (h : ∀ m, 1 ≤ m → m ≤ 3 → m ≤ N →
       ∑ k, a k * (y k ^ m * x k ^ (N - m)) = if m = 1 then c else 0) : False := by
-  -- One product state: `c y = 0`, hence `c = 0`.
-  have hone {n : ℕ} {a x y : ℂ} (h1 : a * (y * x ^ (n + 1)) = c)
-      (h2 : a * (y ^ 2 * x ^ n) = 0) : False := by
-    have hy : c * y = 0 := by linear_combination (-y) * h1 + x * h2
-    simp only [mul_eq_zero, hc, false_or] at hy
-    exact hc (by simpa [hy] using h1.symm)
-  have h1 := h 1 le_rfl (by norm_num) (by omega)
-  have h2 := h 2 (by norm_num) (by norm_num) hN
-  obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
-  obtain h0 | hr | hr : Fintype.card ι = 0 ∨ Fintype.card ι = 1 ∨ Fintype.card ι = 2 := by omega
-  · have := Fintype.card_eq_zero_iff.mp h0
-    exact hc (by simpa using h1.symm)
-  · obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hr
-    rw [hk, Finset.sum_singleton] at h1 h2
-    exact hone (by simpa using h1) (by simpa using h2)
-  · obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := hN₃ hr; omega⟩
-    have h3 := h 3 (by norm_num) le_rfl (by omega)
-    classical
-    obtain ⟨k, l, hkl, hu⟩ := Finset.card_eq_two.mp hr
-    rw [hu, Finset.sum_pair hkl] at h1 h2 h3
-    simp only [↓reduceIte, OfNat.ofNat_ne_one, pow_one, show n + 1 + 2 - 1 = n + 2 by omega,
-      show n + 1 + 2 - 2 = n + 1 by omega, show n + 1 + 2 - 3 = n by omega] at h1 h2 h3
-    -- The two geometric sequences are annihilated by `(x k S - y k)(x l S - y l)`.
-    have hyy : c * (y k * y l) = 0 := by
-      linear_combination -(y k * y l) * h1 + (x k * y l + x l * y k) * h2 - (x k * x l) * h3
-    simp only [mul_eq_zero, hc, false_or] at hyy
-    rcases hyy with hy | hy
-    · exact hone (n := n + 1) (by simpa [hy] using h1) (by simpa [hy] using h2)
-    · exact hone (n := n + 1) (by simpa [hy] using h1) (by simpa [hy] using h2)
+  have hsize : 1 + (Finset.univ : Finset ι).card ≤ N := by
+    rw [Finset.card_univ]
+    omega
+  have hz := sum_pow_mul_pow_eq_zero_of_consecutive Finset.univ a x y Nat.one_pos hsize
+    (fun m hm hm' ↦ by
+      rw [Finset.card_univ] at hm'
+      rw [h m hm.le (by omega) (by omega), ite_eq_right hm.ne'])
+  rw [h 1 le_rfl (by omega) (by omega), ite_eq_left rfl] at hz
+  exact hc hz
 
 /-- On a one-dimensional index type, the trace of `M^p M'^q` is the product of the powers of
 the single entries. -/
@@ -347,13 +322,13 @@ private theorem PGVWC07CanonicalFormData.r_le_and_dim_le {d D : ℕ} {A : MPSTen
 
 /-- Project result: an explicit cubic single-length bound in terms of the bond dimension,
 replacing the source's Conjecture 2 (`L₀ = O(D²)`, arXiv:quant-ph/0608197, lines 2109–2111) by
-Shitov's quadratic quantum Wielandt bound `L₀ = max 1 (D² + 2D - 3)`
-(Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6). Assume that `A` is a periodic
+the sharp word bound `L₀ = D(D-1)+1`.
+Assume that `A` is a periodic
 tensor of bond dimension `D` in the canonical form of PGVWC07 with pairwise distinct blocks
 (no two related by a gauge and a phase), and that the dual
 channel `X ↦ ∑_i A^{j†}_i X A^j_i` of every block is primitive, that is, has no peripheral
 eigenvalue other than `1`. If the periodic vector of `A` on `N` sites is `c W_N`, `c ≠ 0`, then
-`N < 2 max(L₀, 3(D-1)(L₀+1))` with `L₀ = max 1 (D² + 2D - 3)`, so `D = Ω(N^{1/3})`, strictly
+`N < 2 max(L₀, 3(D-1)(L₀+1))` with `L₀ = D(D-1)+1`, so `D = Ω(N^{1/3})`, strictly
 sharper than the review's `D³ log D = Ω(N)`. Irreducibility of the dual channel, which primitivity
 uses to yield normality, follows from the canonical form
 (`PGVWC07CanonicalFormData.isIrreducibleMap_mapLM_blocks_conjTranspose`).
@@ -365,11 +340,11 @@ theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isPrimitive {D 
     (hPrim : ∀ k, IsPrimitive (Kraus.mapLM fun i => (h.blocks k i)ᴴ))
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin 2) h.blocks)
     {N : ℕ} {c : ℂ} (hc : c ≠ 0) (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
-    N < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
-      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
+    N < 2 * max (blockInjectivityBound D)
+      (3 * (D - 1) * (blockInjectivityBound D + 1)) := by
   classical
   obtain ⟨hrD, hdimD⟩ := h.r_le_and_dim_le
-  have hC1 : ∀ k, Kraus.IsNBlkInjective (h.blocks k) (max 1 (D ^ 2 + 2 * D - 3)) := by
+  have hC1 : ∀ k, Kraus.IsNBlkInjective (h.blocks k) (blockInjectivityBound D) := by
     intro k
     have : NeZero (h.dim k) := ⟨(h.dim_pos k).ne'⟩
     have hTP : Kraus.IsTP fun i => (h.blocks k i)ᴴ := by
@@ -377,8 +352,9 @@ theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isPrimitive {D 
     have hIrr := h.isIrreducibleMap_mapLM_blocks_conjTranspose k
     have hNorm := Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive _ hTP hIrr (hPrim k)
     exact Kraus.isNBlkInjective_of_isNBlkInjective_conjTranspose
-      (isNBlkInjective_of_isNormal_of_bondDim_le_shitov _ hNorm (hdimD k) (le_max_right 1 _))
-  refine (h.lt_of_mpv_eq_smul_wIndicator (by omega) hC1 hDistinct hc hW).trans_le ?_
+      (isNBlkInjective_of_blockInjectivityBound_le _ hNorm (hdimD k) le_rfl)
+  refine (h.lt_of_mpv_eq_smul_wIndicator
+    (blockInjectivityBound_pos D) hC1 hDistinct hc hW).trans_le ?_
   gcongr
 
 /-- Project result: the source's `D = Ω(N^{1/3})` when the first matrix of every block is
@@ -551,8 +527,8 @@ The periodic decomposition in Pérez-García, Verstraete, Wolf, and Cirac
 (arXiv:quant-ph/0608197, Theorem 5) makes a period-\(m\) block vanish at length \(N\)
 whenever \(m\nmid N\). Nonzero cyclic sectors give \(m\le D\), so a length with no divisor
 between \(2\) and \(D\) receives contributions only from primitive blocks. Applying the
-canonical-block W-state argument and Shitov's quadratic quantum Wielandt bound gives
-\(N<2\max(L_D,3(D-1)(L_D+1))\) where \(L_D=\max(1,D^2+2D-3)\), hence \(D=\Omega(N^{1/3})\),
+canonical-block W-state argument and the sharp word bound gives
+\(N<2\max(L_D,3(D-1)(L_D+1))\) where \(L_D=D(D-1)+1\), hence \(D=\Omega(N^{1/3})\),
 strictly sharper than the review's \(D^3\log D=\Omega(N)\).
 
 This includes composite lengths whose prime factors exceed the bond dimension. The
@@ -584,47 +560,42 @@ the bond dimension divides the chain length.
 The canonical reduction of arXiv:quant-ph/0608197, Appendix "An open problem", removes a
 periodic block whenever its period does not divide the chain length (Theorem 5). The linear
 period bound therefore suffices for this divisor hypothesis. The surviving normal blocks
-satisfy injectivity after \(\max(1, D^2 + 2D - 3)\) sites by Shitov's quadratic quantum Wielandt
-bound (Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6). Grouping phase-equivalent
+satisfy injectivity after \(D(D-1)+1\) sites by the sharp quantum Wielandt
+bound. Grouping phase-equivalent
 blocks gives the hypotheses of the canonical W-state bound. -/
 theorem lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor {D : ℕ}
     (A : MPSTensor 2 D) {N : ℕ} (hN : 2 ≤ N)
     (hdiv : ∀ m : ℕ, 2 ≤ m → m ≤ D → ¬m ∣ N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
-    N < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
-      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
-  obtain ⟨r, dim, B, γ, hdim, hdimD, hrD, -, -, -, hC1, hDistinct, hγ, hdecomp⟩ :=
+    N < 2 * max (blockInjectivityBound D)
+      (3 * (D - 1) * (blockInjectivityBound D + 1)) := by
+  obtain ⟨r, dim, B, γ, hdim, -, hrD, -, -, -, -, hC1, hDistinct, hγ, hdecomp⟩ :=
     exists_normal_blocks_of_no_small_divisor A hN hdiv
-  have hC1' : ∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3)) := fun j =>
-    isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
-      ⟨(D ^ 2 + 1) ^ 2, by positivity, hC1 j⟩ (hdimD j) (le_max_right 1 _)
   have hW' : ∀ σ : Cfg 2 N, ∑ j, γ j * mpv (B j) σ = c * wIndicator N σ := by
     intro σ
     rw [← hdecomp, hW]
-  refine (lt_of_sum_mpv_eq_smul_wIndicator B hdim (by omega) hC1' hDistinct γ hγ hc hW').trans_le ?_
+  refine (lt_of_sum_mpv_eq_smul_wIndicator B hdim (blockInjectivityBound_pos D) hC1
+    hDistinct γ hγ hc hW').trans_le ?_
   gcongr
 
 /-- At prime chain length, every translation-invariant periodic representation of a nonzero
 multiple of the W state satisfies the cubic bond-dimension bound `D = Ω(N^{1/3})`.
 
 This is the prime-length reduction of arXiv:quant-ph/0608197, Appendix "An open problem",
-with Shitov's quadratic quantum Wielandt estimate in place of its Conjecture 2 (strictly
+with the sharp word length in place of its Conjecture 2 (strictly
 sharper than the review's `D³ log D = Ω(N)`). For \(N>D\), primality implies the hypothesis
 of `lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor`; for \(N\le D\), the numerical bound is
 immediate since \(2 \le N \le D\). -/
 theorem lt_of_mpv_eq_smul_wIndicator_of_prime {D : ℕ} (A : MPSTensor 2 D) {N : ℕ}
     (hN : N.Prime) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
-    N < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
-      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
+    N < 2 * max (blockInjectivityBound D)
+      (3 * (D - 1) * (blockInjectivityBound D + 1)) := by
   rcases le_or_gt N D with hND | hND
   · have hD2 : 2 ≤ D := hN.two_le.trans hND
-    have hsq : 2 * D ≤ D ^ 2 := by nlinarith only [hD2]
-    have hle1 : D ^ 2 + 2 * D - 3 ≤ max 1 (D ^ 2 + 2 * D - 3) := le_max_right _ _
-    have hle2 : max 1 (D ^ 2 + 2 * D - 3) ≤
-        max (max 1 (D ^ 2 + 2 * D - 3))
-          (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := le_max_left _ _
-    omega
+    have hlt : D < blockInjectivityBound D := by nlinarith [blockInjectivityBound_add D]
+    exact hND.trans_lt (hlt.trans_le ((le_max_left _ _).trans (Nat.le_mul_of_pos_left _
+      (by decide))))
   · exact lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor A hN.two_le
       (fun m hm2 hmD hdvd ↦ (hN.eq_one_or_self_of_dvd m hdvd).elim (by omega) (by omega)) hc hW
 

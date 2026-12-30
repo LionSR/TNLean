@@ -12,7 +12,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 /-!
 # A homogeneous periodic representation at the tensor rank
 
-For a cyclic state on \(N>4r^2\) sites with tensor rank \(r\), the unit
+For a cyclic state on \(N>2(r-1)^2\) sites with tensor rank \(r\), the unit
 translation permutes the terms of a shortest normalized decomposition.
 Take this permutation as the virtual transition at every site and weight
 it by the physical component of the corresponding product vector.
@@ -35,7 +35,7 @@ namespace ProductRank
 theorem Shortest.exists_mpv_eq [NeZero N] {I : Type} [Fintype I] {v : I → Factors N d}
     {c : I → ℂ} {l : Fin d → ℂ} (h : Shortest ψ c v) (hv : Normalized v l)
     (hti : ∀ s σ, ψ (OBCChainTensor.cyclicTranslateConfig s σ) = ψ σ)
-    (hN : 4 * Fintype.card I ^ 2 < N) :
+    (hN : 2 * (Fintype.card I - 1) ^ 2 < N) :
     ∃ T : MPSTensor d (Fintype.card I), ∀ σ, mpv T σ = ψ σ := by
   classical
   obtain ⟨e, he⟩ := h.exists_translation hv hti hN
@@ -72,14 +72,14 @@ theorem Shortest.exists_mpv_eq [NeZero N] {I : Type} [Fintype I] {v : I → Fact
 end ProductRank
 
 /-- A cyclic state admitting at most \(K\) product terms has an exact one-site
-periodic tensor of bond at most \(K\) whenever \(N>4K^2\). -/
+periodic tensor of bond at most \(K\) whenever \(N>2(K-1)^2\). -/
 theorem HasTensorRankLE.exists_mpv_eq (h : HasTensorRankLE ψ K)
     (hti : ∀ s σ, ψ (OBCChainTensor.cyclicTranslateConfig s σ) = ψ σ)
-    (hN : 4 * K ^ 2 < N) :
+    (hN : 2 * (K - 1) ^ 2 < N) :
     ∃ D ≤ K, ∃ T : MPSTensor d D, ∀ σ, mpv T σ = ψ σ := by
   have : NeZero N := ⟨by omega⟩
   obtain ⟨I, inst, c, v, l, hI, hv, hl⟩ := ProductRank.exists_shortest h
   exact ⟨Fintype.card I, hI, hv.exists_mpv_eq hl hti
-    (lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hI 2)) hN)⟩
+    (lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.sub_le_sub_right hI 1) 2)) hN)⟩
 
 end MPSTensor

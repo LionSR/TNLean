@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+public import TNLean.MPS.ParentHamiltonian.Gap.SiteExtension.Ring
 import QICLean.Spectral.Gap.IsometricGapTransfer
 import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
@@ -19,12 +20,15 @@ import QICLean.ManyBody.Hamiltonian.KernelGap
 For a positive two-site interaction \(h\) and a one-site isometry \(J\), the
 extension \(h'=(J\otimes J)h(J\otimes J)^\dagger+1-(JJ^\dagger)^{\otimes2}\)
 has exactly the isometric image of the original periodic ground space.
-A gap \(\delta\) transfers to the lower bound \(\min(\delta,1)\).
+A gap \(\delta\) transfers to the lower bound \(\min(\delta,2)\).
+This is exact if the physical dimension grows and the original
+ground energy is zero.
 No commutativity of the translates of \(h\) or \(h'\) is assumed.
 
 The auxiliary interaction obtained by setting \(h=0\) has commuting
 support penalties and kernel equal to the included whole-chain space.
-Its gap is at least one. Positivity of \(h\) gives the same lower bound on the
+Each inactive site affects two terms, so the gap is at least two.
+Positivity of \(h\) gives the same lower bound on the
 orthogonal complement for the actual extension; intertwining handles
 the included subspace.
 
@@ -94,8 +98,88 @@ theorem isometricInteractionExtension_posSemidef {d m : ℕ}
     (IsStarProjection.zero _)).nonneg.trans
       (isometricInteractionExtension_mono E (Matrix.nonneg_iff_posSemidef.mpr hA))
 
+/-- This extension is the general local extension with unit penalty. -/
+theorem isometricInteractionExtension_eq_extendBy {d m : ℕ}
+    (E : Matrix (Fin m) (Fin d) ℂ) (A : MPOTensor.ChainOperator d 2) :
+    isometricInteractionExtension E A =
+      (Matrix.piKronecker fun _ : Fin 2 ↦ E).extendBy 1 A := by
+  simp only [Matrix.extendBy, Complex.ofReal_one, one_smul, isometricInteractionExtension,
+    singleKrausMap_apply]
+
+/-- **Sharp physical gap transfer.** Enlarging the physical dimension
+of a positive two-site model with zero ground energy caps its gap at
+two. If the dimensions agree there is no cap. -/
+theorem isGapped_isometricInteractionExtension_iff {d m N : ℕ} [NeZero d]
+    (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1)
+    {A : MPOTensor.ChainOperator d 2} (hA : A.PosSemidef) (hN : 2 ≤ N)
+    {δ : ℝ} (hδ : 0 < δ) :
+    haveI : NeZero N := ⟨by omega⟩
+    IsGapped (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian
+      0 δ ↔ IsGapped (Interaction.translationInvariant N A).hamiltonian 0 δ ∧
+        (d < m → δ ≤ 2) := by
+  have : NeZero N := ⟨by omega⟩
+  rw [isometricInteractionExtension_eq_extendBy,
+    Interaction.isGapped_translationInvariant_extendBy_iff hE hA.nonneg hN (by decide) one_pos hδ]
+  simp
+
+private theorem physicalGap_scalar {α : Type*} [Fintype α] [DecidableEq α]
+    {N : ℕ} (hN : 2 ≤ N) (μ : ℂ)
+    (hμ : Module.End.HasEigenvalue
+      (Matrix.toEuclideanLin (N • (1 : Matrix α α ℂ))) μ) :
+    μ = 0 ∨ ((2 : ℝ) : ℂ) ≤ μ := by
+  obtain ⟨v, hv, hv0⟩ := hμ.exists_hasEigenvector
+  have he := Module.End.mem_eigenspace_iff.mp hv
+  rw [map_nsmul, LinearMap.smul_apply, ← Nat.cast_smul_eq_nsmul ℂ] at he
+  have he' : Matrix.toEuclideanLin (1 : Matrix α α ℂ) v = v := by simp
+  rw [he'] at he
+  have hm : (N : ℂ) = μ := smul_left_injective ℂ hv0 he
+  rw [← hm]
+  exact Or.inr (by exact_mod_cast hN)
+
+private theorem physicalGap_zero {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] :
+    IsGapped (0 : Matrix α α ℂ) 0 2 := by
+  apply (isGapped_iff_eigenvalues Matrix.isHermitian_zero).mpr
+  constructor
+  · simp [ManyBody.groundSpace_zero]
+  · intro j
+    left
+    rw [Matrix.isHermitian_zero.eigenvalues_eq_zero_iff.mpr rfl]
+    rfl
+
+/-- Each site belongs to two bonds, including on a two-site ring.
+Thus every nonzero energy of the unused-space penalties is at least two. -/
+theorem isometricInteractionExtension_zero_eigenvalue_gap {d m N : ℕ}
+    (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1) (hN : 2 ≤ N) :
+    haveI : NeZero N := ⟨by omega⟩
+    ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+        (Interaction.translationInvariant N (isometricInteractionExtension E 0)).hamiltonian) μ →
+      μ = 0 ∨ ((2 : ℝ) : ℂ) ≤ μ := by
+  have : NeZero N := ⟨by omega⟩
+  by_cases hd : d = 0
+  · subst d
+    have he : E = 0 := Subsingleton.elim _ _
+    have hT : (Matrix.piKronecker fun _ : Fin 2 ↦ E) = 0 :=
+      (Matrix.piKronecker_eq_zero_iff _).mpr ⟨0, he⟩
+    have hH : (Interaction.translationInvariant N
+        (isometricInteractionExtension E 0)).hamiltonian =
+        N • (1 : MPOTensor.ChainOperator m N) := by
+      simp only [Interaction.hamiltonian_translationInvariant_of_le _ hN,
+        isometricInteractionExtension, singleKrausMap_apply, hT, Matrix.zero_mul, sub_zero,
+        placeAlong_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    rw [hH]
+    exact physicalGap_scalar hN
+  have : NeZero d := ⟨hd⟩
+  have hzero : (Interaction.translationInvariant N
+      (0 : MPOTensor.ChainOperator d 2)).hamiltonian = 0 := by
+    simp only [Interaction.hamiltonian_translationInvariant_of_le _ hN, placeAlong_zero,
+      Finset.sum_const_zero]
+  have hg := (isGapped_isometricInteractionExtension_iff E hE
+    (Matrix.PosSemidef.zero (n := (Fin 2 → Fin d))) hN
+    (by norm_num : (0 : ℝ) < 2)).mpr ⟨by rw [hzero]; exact physicalGap_zero, fun _ ↦ le_rfl⟩
+  exact (isGapped_zero_iff.mp hg).2
+
 /-- Every vector perpendicular to the included chain has energy at least
-its squared norm under the extended Hamiltonian. Only local positivity is
+twice its squared norm under the extended Hamiltonian. Only local positivity is
 needed; the actual local terms may fail to commute. -/
 theorem isometricInteractionExtension_inactive_energy_lower_bound {d m N : ℕ}
     (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1)
@@ -103,7 +187,7 @@ theorem isometricInteractionExtension_inactive_energy_lower_bound {d m N : ℕ}
     (v : EuclideanSpace ℂ (Cfg m N))
     (hv : v ∈ (LinearMap.range
       (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)))ᗮ) :
-    haveI : NeZero N := ⟨by omega⟩; ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin
+    haveI : NeZero N := ⟨by omega⟩; 2 * ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian v,
         v⟫_ℂ).re := by
   have : NeZero N := ⟨by omega⟩
@@ -113,14 +197,12 @@ theorem isometricInteractionExtension_inactive_energy_lower_bound {d m N : ℕ}
     (IsStarProjection.zero _)
   have hP : P.PosSemidef := Interaction.posSemidef_hamiltonian fun _ ↦
       Matrix.LE.le.posSemidef (Interaction.translationInvariant_term_nonneg hProjection.nonneg _)
-  have hSpec := hamiltonian_translationInvariant_eigenvalue_gap_one_of_commuting_projection _
-    hProjection hN (isometricInteractionExtension_zero_translate_commute E hN)
+  have hSpec := isometricInteractionExtension_zero_eigenvalue_gap E hE hN
   have hvP : v ∈ (LinearMap.ker (Matrix.toEuclideanLin P))ᗮ := by
     rwa [isometricInteractionExtension_zero_ker_eq_range E hE hN]
-  have hGap := mul_norm_sq_le_re_inner_of_hasEigenvalue (Δ := 1) hP.isHermitian
-    (by simpa only [Complex.ofReal_one] using hSpec) hvP
-  have hEnergy : ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin P v, v⟫_ℂ).re := by
-    rwa [one_mul, ← RCLike.re_eq_complex_re, inner_re_symm, RCLike.re_eq_complex_re] at hGap
+  have hGap := mul_norm_sq_le_re_inner_of_hasEigenvalue hP.isHermitian hSpec hvP
+  have hEnergy : 2 * ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin P v, v⟫_ℂ).re := by
+    rwa [← RCLike.re_eq_complex_re, inner_re_symm, RCLike.re_eq_complex_re] at hGap
   have hOrder : P ≤ H := by
     simp only [P, H, Interaction.hamiltonian_translationInvariant_of_le _ hN]
     exact Finset.sum_le_sum fun _ _ ↦ placeAlong_le_placeAlong _
@@ -171,10 +253,9 @@ private theorem physicalChainLinearIsometry_inactive_bound {d m N : ℕ}
     {A : MPOTensor.ChainOperator d 2} (hA : A.PosSemidef) (hN : 2 ≤ N)
     (v : EuclideanSpace ℂ (Cfg m N))
     (hv : (physicalChainLinearIsometry E hE N).toLinearMap.adjoint v = 0) :
-    haveI : NeZero N := ⟨by omega⟩; (1 : ℝ) * ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin
+    haveI : NeZero N := ⟨by omega⟩; (2 : ℝ) * ‖v‖ ^ 2 ≤ (⟪Matrix.toEuclideanLin
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian v,
         v⟫_ℂ).re := by
-  rw [one_mul]
   apply isometricInteractionExtension_inactive_energy_lower_bound E hE hA hN v
   rw [Submodule.mem_orthogonal]
   rintro _ ⟨x, rfl⟩
@@ -195,7 +276,7 @@ theorem isometricInteractionExtension_ker_eq_map_of_posSemidef {d m N : ℕ}
   simpa only [physicalChainLinearIsometry_toLinearMap] using
     (physicalChainLinearIsometry E hE N).ker_eq_map_of_intertwines_of_inactive_bound
       (physicalChainLinearIsometry_intertwines E hE hA.isHermitian hN)
-      (by norm_num : (0 : ℝ) < 1)
+      (by norm_num : (0 : ℝ) < 2)
       (physicalChainLinearIsometry_inactive_bound E hE hA hN)
 
 /-- A one-dimensional periodic ground space is carried to the line of the
@@ -215,7 +296,7 @@ theorem isometricInteractionExtension_ker_eq_span_of_posSemidef {d m N : ℕ}
 
 /-- **Gap transfer through a physical inclusion.** If every eigenvalue of the original periodic
 Hamiltonian is `0` or at least `δ`, then every eigenvalue of the enlarged one is `0` or at least
-\(\min(\delta,1)\), without commutativity. This does not assert a zero mode when the original
+\(\min(\delta,2)\), without commutativity. This does not assert a zero mode when the original
 Hamiltonian has trivial kernel, and no sign of `δ` is assumed. -/
 theorem isometricInteractionExtension_eigenvalue_gap {d m N : ℕ}
     (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1)
@@ -226,7 +307,7 @@ theorem isometricInteractionExtension_eigenvalue_gap {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩;
     ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian) μ →
-      μ = 0 ∨ ((min δ 1 : ℝ) : ℂ) ≤ μ := by
+      μ = 0 ∨ ((min δ 2 : ℝ) : ℂ) ≤ μ := by
   have : NeZero N := ⟨by omega⟩
   have hPE : (Interaction.translationInvariant N
       (isometricInteractionExtension E A)).hamiltonian.PosSemidef :=

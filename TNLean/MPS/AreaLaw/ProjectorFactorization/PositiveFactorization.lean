@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Support
+import TNLean.MPS.AreaLaw.ProjectorFactorization.StationaryBoundary
 import QICLean.Analysis.Projection.HermitianFactorRepair
 import QICLean.Analysis.Projection.MatrixStarProjection
 import Mathlib.Algebra.Order.Star.Real
@@ -23,10 +24,11 @@ of norm at most one, supported on the `2l` sites around the cut, with
 one and the same support, at the cost `ε ↦ O(√ε)`. Here the cost is the explicit
 `(√2 + 4) √ε`, from QICLean's `Matrix.posSemidef_conjTranspose_mul_self_mul_mul_sub_le`.
 
-**Local fix (rate of the positive version):** the source states Lemma 1 with positive operators
-at the rate `C₁ e^{-l/ξ'}`. The positive version proved here has the rate `e^{-l/(2ξ')}`, with
-`C₁` replaced by `(√2 + 4) √C₁`. The decay length doubles; the form of the area law is
-unchanged. Documented in `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`.
+**Project strengthening (positive rate):** The square-root bound applies
+to arbitrary contractions. When the adjoint also fixes the ground projector
+up to `2ε`, the cost is at most `3ε`. The chain construction satisfies this
+additional estimate, giving the original rate even for a positive boundary
+factor. See `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`.
 
 ## Main definitions
 
@@ -35,6 +37,7 @@ unchanged. Documented in `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`
 ## Main results
 
 * `IsFactorizationAt.mono`: a factorization with error `ε` has every larger error.
+* `IsFactorizationAt.positive_of_adjoint`: the linear repair with adjoint control.
 * `IsFactorizationAt.conjTranspose_mul_self`: the positive repair at one cut and length.
 * `exists_posSemidef_factorization`: the positive version at a cut and length, at half the
   rate.
@@ -75,6 +78,27 @@ theorem IsFactorizationAt.mono {Ω : EuclideanSpace ℂ (Fin L → Fin q)} {c l 
     IsFactorizationAt Ω c l ε' OB OL OR :=
   ⟨hF.1, hF.2.1, hF.2.2.1, hF.2.2.2.1, hF.2.2.2.2.1, hF.2.2.2.2.2.1, hF.2.2.2.2.2.2.1,
     hF.2.2.2.2.2.2.2.trans h⟩
+
+/-- **Positivity with a linear error.** An adjoint estimate on the
+ground-state line preserves the decay rate when passing to the absolute
+square. Project strengthening of Hastings, arXiv:0705.2024v4,
+note added, lines 912–943, under this additional estimate. -/
+theorem IsFactorizationAt.positive_of_adjoint {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
+    {c l : ℕ} {ε δ : ℝ} {OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hF : IsFactorizationAt Ω c l ε OB OL OR)
+    (hδ : ‖OBᴴ * vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) -
+      vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤ δ) :
+    (OBᴴ * OB).PosSemidef ∧ IsFactorizationAt Ω c l (ε + δ) (OBᴴ * OB) OL OR := by
+  obtain ⟨hl, hr, hc, hu, hb, hsl, hsr, he⟩ := hF
+  refine ⟨posSemidef_conjTranspose_mul_self _, hl, hr, hc, ?_, ?_, hsl, hsr, ?_⟩
+  · refine (norm_mul_le _ _).trans ?_
+    rw [← star_eq_conjTranspose, norm_star]
+    exact (mul_le_of_le_one_right (norm_nonneg _) hu).trans hu
+  · exact (mul_mem (star_mem hb) hb : star OB * OB ∈
+      ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) (interval L (c - l) (c + l)))
+  · rw [mul_assoc (OBᴴ * OB)]
+    rw [mul_assoc OB] at he
+    exact (norm_conjTranspose_mul_self_factor_le hu _ _).trans (add_le_add he hδ)
 
 /-- `√(1 − (1 − ε)²) + 3ε + ε² ≤ (√2 + 4) √ε` for `0 ≤ ε ≤ 1`. -/
 theorem sqrt_one_sub_sq_add_le {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :

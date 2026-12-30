@@ -1,0 +1,148 @@
+\subsection{A uniform interaction without shifting the cut}
+\label{sec:w_uniform}
+
+The construction in Theorem~\ref{thm:w_stiffness_lower} optimizes
+the leading coefficient at small $L/N$. A simpler profile gives
+a stronger guarantee at intermediate ranges. It uses the exact
+sine at frequency $\pi/N$ by summing all allowed offsets together.
+These are project results. Throughout, $2\le L\le N$.
+
+\begin{definition}[Uniform interaction]
+    \label{def:w_uniform}
+    \lean{IntervalDispersion.uniformWeight, IntervalDispersion.uniformWeight_nonneg,
+        IntervalDispersion.uniformGap, IntervalDispersion.intensity,
+        IntervalDispersion.sineRatio}
+    \leanok
+    \uses{def:dicke_reward,def:w_stiffness}
+    Put $t=\pi/N$, and define
+    \begin{align*}
+      I_L(u)&=\sum_{i,j=0}^{L-1}\cos(u(i-j)),\\
+      w&=\frac{\sin^2(tL/2)}{L^2\sin^2(t/2)},&
+      U(N,L)&=L(1-w).
+    \end{align*}
+    Use the local reward $R=wP_0+P_1$. At distance $r$ from a
+    pin define the ratio for a move at window offset $i$ by
+    \begin{align*}
+      F_i(r)=\frac{1}{L\sin(tr)}\sum_{j=0}^{L-1}\sin(t(r-i+j)).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Fourier and moment estimates]
+    \label{lem:w_uniform_wave}
+    \lean{IntervalDispersion.cos_coord_le, IntervalDispersion.cos_coord_reflect,
+        IntervalDispersion.intensity_le, IntervalDispersion.intensity_mul,
+        IntervalDispersion.intensity_reflect, IntervalDispersion.uniformWeight_mul,
+        MPSTensor.exists_folded_momentum, MPSTensor.pvbsSiteWave_shift,
+        MPSTensor.WState.norm_windowWave_sq, MPSTensor.WState.norm_windowWave_sq_le,
+        MPSTensor.WState.numberSector_single_one_le_of_wave,
+        IntervalDispersion.intensity_loss_lower, IntervalDispersion.sum_fourth_coord_sub,
+        IntervalDispersion.uniformGap_lower, IntervalDispersion.uniformGap_lower_simple,
+        IntervalDispersion.uniformGap_pos, IntervalDispersion.uniformWeight_lt_one}
+    \leanok
+    \uses{def:w_uniform}
+    For every nonzero periodic mode, the total reward is bounded
+    by $Nw$. Moreover
+    \begin{align*}
+      U(N,L) &\ge t^2 L\frac{L^2-1}{12}
+           \left(1-\frac{(2L^2-3)t^2}{60}\right)>0.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_uniform_reward,lem:w_symbol,lem:w_stiffness}
+    Fold the periodic momentum to $2t\le u\le\pi$. Its squared
+    window sum is $I_L(u)$. Up to $u=\pi/L$ every cosine difference
+    decreases. For larger $u$, use
+    $I_L(u)\sin^2(u/2)=\sin^2(uL/2)$ to bound $I_L(u)$ by
+    $I_L(\pi/L)$. Thus $I_L(u)\le I_L(t)=L^2w$, giving the
+    reward comparison by Lemma~\ref{lem:w_uniform_reward}.
+    For the quantitative estimate,
+    \begin{align*}
+      \sum_{i,j=0}^{L-1}(i-j)^4
+        &=L^2(L^2-1)(2L^2-3)/30
+    \end{align*}
+    by expanding in centered coordinates. Apply
+    $1-\cos x\ge x^2/2-x^4/24$ termwise. The relative loss
+    is at most $(tL)^2/30\le\pi^2/30$.
+\end{proof}
+
+\begin{lemma}[Allowed offsets and the sine sum]
+    \label{lem:w_uniform_offsets}
+    \lean{ManyBody.ringWindow_between, MPSTensor.WState.pinnedOffset_window,
+        MPSTensor.WState.mem_singleOffsets, MPSTensor.WState.mem_singleOffsets_between,
+        MPSTensor.WState.pinnedOffset_of_mem_singleOffsets,
+        MPSTensor.WState.ringWindow_mem_singleOffsets, MPSTensor.WState.singleOffsets,
+        MPSTensor.WState.sum_sineRatio_singleOffsets,
+        MPSTensor.WState.windowIsolated_of_mem_singleOffsets, IntervalDispersion.sin_arc_le,
+        IntervalDispersion.sin_boundary, IntervalDispersion.sum_sine_block,
+        IntervalDispersion.sum_sineRatio_le}
+    \leanok
+    \uses{def:w_uniform,lem:w_isolated}
+    In a configuration with at least two particles, fix a particle
+    $x$ and pin another one as in Lemma~\ref{lem:w_pinned}.
+    Let $r$ be their clockwise distance and $S_x$ the set of
+    offsets of $x$ in windows containing no other particle. Then
+    \begin{align*}
+      \sum_{i\in S_x} F_i(r)\le (L+|S_x|)w/2.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    For $S_x$ nonempty it is an interval $p,\ldots,p+m-1$.
+    Every intermediate translate is covered by the two extremes.
+    Measuring the offsets relative to the exterior pin gives
+    $m\le r-p\le N-L$ and $0\le p\le L-m$.
+    Put $a=tL/2$, $b=tm/2$, $u=t(r-p)$, $v=tr$. Summing first
+    over destinations, then over offsets, gives
+    \begin{align*}
+      L\sin v\sin^2(t/2)\sum_{i\in S_x} F_i(r)
+         &=\sin a\sin b\sin(u+a-b).
+    \end{align*}
+    We need $2a\sin b\sin(u+a-b)\le(a+b)\sin a\sin v$.
+    First set $u=v=2b$. On expanding the sines, the assertion
+    follows from $(a-b)\sin(a+b)\le(a+b)\sin(a-b)$ by concavity.
+    For general $u\ge2b$ with $u+2a\le\pi$, the addition formula
+    gives
+    \begin{align*}
+      \sin(a+b)\sin u-\sin(u+a-b)\sin(2b)
+       &=\sin(a-b)\sin(u-2b)\ge0.
+    \end{align*}
+    This proves the bound for $v=u$. Reflection about $\pi/2$
+    gives the other endpoint $v=u+2(a-b)$, and the sine is no
+    smaller than its lesser endpoint value in between.
+\end{proof}
+
+\begin{theorem}[Cubic lower bound at every aspect ratio]
+    \label{thm:w_uniform}
+    \lean{MPSTensor.WState.numberSector_le_of_windowCosts, MPSTensor.WState.cutSine,
+        MPSTensor.WState.cutSine_pos, MPSTensor.WState.sineCost,
+        MPSTensor.WState.sineCost_singleDown, MPSTensor.WState.sum_cutSine,
+        MPSTensor.WState.sum_sineCost_nonneg, MPSTensor.WState.numberSector_uniform_le,
+        MPSTensor.WState.maximumGap_uniform_lower, MPSTensor.WState.realizesGap_uniform,
+        MPSTensor.WState.uniformGap_le_maximumGap, MPSTensor.WState.maximumGap_cubic_discrete,
+        MPSTensor.WState.maximumGap_cubic_long}
+    \leanok
+    \uses{def:w_uniform,def:dicke_maximum}
+    The translates of $I-R$ realize gap $U(N,L)$.
+    In particular,
+    \begin{align*}
+      G_W(N,L)&\ge\frac{7L(L^2-1)}{10N^2},\\
+      G_W(N,L)&\ge\frac{3L^3}{4N^2}\quad\text{if } 2N\le3L.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_uniform_wave,lem:w_uniform_offsets,lem:w_local_positive,lem:w_pinned,thm:w_long}
+    In sectors with at least two particles use the positive test
+    $\sin(tr)$ on singly occupied windows and one elsewhere.
+    On an allowed offset of an isolated particle charge $w-F_i(r)$.
+    On every other offset of that particle charge $w/2$.
+    Each particle's charges sum to a nonnegative amount by
+    Lemma~\ref{lem:w_uniform_offsets}. A window with more than
+    one particle can pay both possible charges with its unused $w$.
+    Thus the argument of Lemma~\ref{lem:w_pinned} applies using
+    the inequality version of the sum of diagonal bounds.
+    The vacuum attains $Nw$, and Lemma~\ref{lem:w_uniform_wave}
+    controls the remaining modes.
+    For $3L\le2N$, the fourth-moment estimate gives the first
+    bound since $(\pi^2/12)(23/27)>7/10$. For $3L\ge2N$ apply
+    Theorem~\ref{thm:w_long} and factor
+    $4N^2 A-3L^3=L(3L-2N)(2N-L)$.
+\end{proof}

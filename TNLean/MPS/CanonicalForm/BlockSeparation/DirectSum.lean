@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.MPS.Tensor.Gauge.WordTupleSeparation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 import TNLean.MPS.Tensor.Words.TracePairing
@@ -17,30 +19,26 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 /-!
 # Directness of the sum of local ground spaces
 
-Let `A_1, …, A_r` be tensors whose words of length `L₀` span the full matrix algebra, no two of
-them related by a gauge and a scalar. Then the tuples `(A_1^w, …, A_r^w)` of words of any length
-`n ≥ max(L₀, 3(r-1)(L₀+1))` span the full product algebra `⨁_k M_{D_k}(ℂ)`; equivalently, the sum
-of the spaces `𝒢_n^{A_k} = {tr(X A_k^w)}` is direct and each map `X ↦ tr(X A_k^w)` is injective.
+Suppose each tensor is injective at a positive length, and no two tensors are related
+by a gauge and a scalar. The tuples of words at every sufficiently large length span
+the product of the matrix algebras. Equivalently the local ground spaces form a direct
+sum, with injective boundary maps. For normal tensors of total dimension at most `K`,
+the single-block bound `K(K−1)+1` suffices for the whole family.
 
-This is Lemma `lem:direct-sum` of quant-ph/0608197. For two tensors, put `L = L₀ + 1` and suppose
-`tr(X A^w) + tr(Y B^w) = 0` for all words of length `3L`. If `X ≠ 0`, the products `A^u X A^v`
-span the matrix algebra, hence `𝒢_L^A ⊆ 𝒢_L^B`, and if also `Y ≠ 0` the two spaces are equal.
-Then the bond dimensions agree, and the parent Hamiltonians on every ring agree; their ground
-vectors are unique, so the matrix product vectors of `A` and `B` are proportional at all large
-lengths, and `A` and `B` are related by a gauge and a scalar. For more tensors, words separating
-the pairs are concatenated.
+We refine the proof of quant-ph/0608197, Lemma `lem:direct-sum`. Sandwich a middle
+word of length `M + 1` between two words of length `L`, where the first tensor is
+injective at `L` and the second at `M`. A trace relation with nonzero first coefficient
+would give inclusion of the first local space in the second. Uniqueness on long rings
+then gives gauge equivalence up to a scalar. In a relation involving more blocks, it
+suffices to separate a smallest active block from the others, at individual pair lengths.
 
 ## Main statements
 
-* `pairTraceSeparatingAt_of_isNBlkInjective`: the case of two tensors.
-* `wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt`: from pairs to families.
-* `wordTupleSpanTop_of_ge_of_isNBlkInjective`: the span of the tuples of words, for tensors that
-  are block injective at length `L₀`.
-* `WordTupleSpanTop.blocksNotGaugePhaseEquiv`: the converse, the span separates the tensors.
-* `exists_wordTupleSpanTop_succ_le_three_mul_pow_five`: for normal tensors of total bond dimension
-  at most `K` there is such a length below `3K⁵`.
-* `exists_positive_wordTupleSpanTop_of_isNormal`, `exists_forall_ge_wordTupleSpanTop_of_isNormal`:
-  the same without the bound, at one positive length and at all large lengths.
+* `pairTraceSeparatingAt_of_injective_lengths` for unequal injectivity lengths.
+* `wordTupleSpanTop_of_injective_lengths` for a family with arbitrary ordering.
+* `wordTupleSpanTop_of_common_injective_length` with threshold `max L₀ ((r-1)(3L₀+1))`.
+* `WordTupleSpanTop.blocksNotGaugePhaseEquiv` for the converse.
+* `wordTupleSpanTop_of_isNormal_of_sum_le` for the quadratic bound.
 
 No normalization of the tensors is assumed.
 
@@ -71,17 +69,17 @@ def PairTraceSeparatingAt (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D�
     (∀ w : Fin S → α, (X * Kraus.evalWord A (List.ofFn w)).trace +
       (Y * Kraus.evalWord B (List.ofFn w)).trace = 0) → X = 0 ∧ Y = 0
 
-/-- If `tr(X A^w) + tr(Y B^w) = 0` for all words of length `3L`, with `X ≠ 0` and `A` block
-injective at length `L`, then the local ground space of `A` on `L` sites is contained in that of
+/-- If `tr(X A^w) + tr(Y B^w) = 0` for all words of length `L + k + L`, with `X ≠ 0` and `A` block
+injective at length `L`, then the local ground space of `A` on `k` sites is contained in that of
 `B`.
 
 Source: quant-ph/0608197, proof of Lemma `lem:direct-sum`. -/
 private theorem groundSpace_le_of_trace_relation {A : MPTensor α (Fin D₁)}
-    {B : MPTensor α (Fin D₂)} {L : ℕ} (hA : Kraus.IsNBlkInjective A L)
+    {B : MPTensor α (Fin D₂)} {L k : ℕ} (hA : Kraus.IsNBlkInjective A L)
     {X : Matrix (Fin D₁) (Fin D₁) ℂ} {Y : Matrix (Fin D₂) (Fin D₂) ℂ} (hX : X ≠ 0)
-    (h : ∀ w : Fin (L + (L + L)) → α, (X * Kraus.evalWord A (List.ofFn w)).trace +
+    (h : ∀ w : Fin (L + (k + L)) → α, (X * Kraus.evalWord A (List.ofFn w)).trace +
       (Y * Kraus.evalWord B (List.ofFn w)).trace = 0) :
-    groundSpace A L ≤ groundSpace B L := by
+    groundSpace A k ≤ groundSpace B k := by
   rw [groundSpace, LinearMap.range_eq_map,
     ← span_range_evalWord_mul_nonzero_mul_evalWord_eq_top hA hX, Submodule.map_span,
     Submodule.span_le]
@@ -100,163 +98,168 @@ private theorem groundSpace_le_of_trace_relation {A : MPTensor α (Fin D₁)}
   rw [groundSpaceMap_apply, groundSpaceMap_apply, Matrix.mul_neg, Matrix.trace_neg]
   exact (eq_neg_of_add_eq_zero_left hw).symm
 
-/-- Let `A` be injective on `L` sites and `B` normal. If they have the same ground space on one
-interval of more than `L` sites, then they have the same bond dimension and are related by a gauge
-and a scalar: the ground state on every longer ring is unique, so the two matrix product vectors are
-proportional. -/
+/-- A single inclusion of local ground spaces suffices for gauge equivalence. Only
+the larger local space needs an injectivity length strictly below the window size. -/
+theorem exists_gaugePhaseEquiv_of_groundSpace_le [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L k : ℕ} (hL : 0 < L)
+    (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNormal B) (hLk : L < k)
+    (h : groundSpace B k ≤ groundSpace A k) :
+    ∃ hdim : D₁ = D₂,
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
+  refine exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul ⟨L, hL, hA⟩ hB
+    ((eventually_ge_atTop k).mono fun N hN ↦ ?_).frequently
+  have hle : chainGroundSpace B k N ≤ chainGroundSpace A k N := by
+    rw [chainGroundSpace, chainGroundSpace, ite_eq_left hN, ite_eq_left hN]
+    exact iInf_mono fun _ ↦ iInf_mono fun _ ↦ Submodule.comap_mono h
+  rw [chainGroundSpace_eq_mpvSubmodule_normal hA hL hLk hN] at hle
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hle (mpv_mem_chainGroundSpace B k N hN))
+  exact ⟨c, fun σ ↦ (congrFun hc σ).symm⟩
+
+/-- Equal local ground spaces on more than `L` sites determine the tensor up to
+gauge and a scalar when the first tensor is injective at `L` and the second normal. -/
 theorem exists_gaugePhaseEquiv_of_groundSpace_eq [Finite α] [NeZero D₁] [NeZero D₂]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L k : ℕ} (hL : 0 < L)
     (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNormal B) (hLk : L < k)
     (h : groundSpace A k = groundSpace B k) :
     ∃ hdim : D₁ = D₂,
-      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
-  refine exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul ⟨L, hL, hA⟩ hB
-    ((eventually_ge_atTop k).mono fun N hN ↦ ?_).frequently
-  have h1 : (mpv B : NSiteSpace α N) ∈ chainGroundSpace B k N := mpv_mem_chainGroundSpace _ _ _ hN
-  rw [← chainGroundSpace_eq_of_groundSpace_eq h,
-    chainGroundSpace_eq_mpvSubmodule_normal hA hL hLk hN] at h1
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h1
-  exact ⟨c, fun σ ↦ (congrFun hc σ).symm⟩
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B :=
+  exists_gaugePhaseEquiv_of_groundSpace_le hL hA hB hLk h.ge
 
-/-- **Two tensors.** Tensors that are block injective at length `L₀ > 0` and not related by a gauge
-and a scalar are separated by the pairs of words of length `3(L₀+1)`.
+private theorem pairTraceSeparatingAt_of_normal_left [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L M : ℕ}
+    (hn : Kraus.IsNormal A) (hM : 0 < M)
+    (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNBlkInjective B M)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
+    PairTraceSeparatingAt A B (L + (M + 1 + L)) := by
+  intro X Y h
+  have hX : X = 0 := by
+    by_contra hne
+    obtain ⟨hdim, hg⟩ := exists_gaugePhaseEquiv_of_groundSpace_le hM hB hn
+      (Nat.lt_succ_self M) (groundSpace_le_of_trace_relation hA hne h)
+    subst D₂
+    exact hNot rfl hg.symm
+  refine ⟨hX, (injective_iff_map_eq_zero _).mp (groundSpaceMap_injective_of_isNBlkInjective
+    (Kraus.isNBlkInjective_of_le hM hB (show M ≤ L + (M + 1 + L) by omega))) Y ?_⟩
+  funext w
+  rw [groundSpaceMap_apply, Matrix.trace_mul_comm, Pi.zero_apply]
+  simpa only [hX, zero_mul, Matrix.trace_zero, zero_add] using h w
 
-Source: quant-ph/0608197, Lemma `lem:direct-sum`, the case of two blocks. -/
+/-- **Separation at unequal lengths.** A trace relation at length `L + (M + 1 + L)`
+with nonzero first coefficient would put the first local space inside the second at
+length `M + 1`. This sharpens the two-block argument of quant-ph/0608197,
+Lemma `lem:direct-sum`. -/
+theorem pairTraceSeparatingAt_of_injective_lengths [Finite α] [NeZero D₁] [NeZero D₂]
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L M : ℕ}
+    (hL : 0 < L) (hM : 0 < M)
+    (hA : Kraus.IsNBlkInjective A L) (hB : Kraus.IsNBlkInjective B M)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
+    PairTraceSeparatingAt A B (L + (M + 1 + L)) :=
+  pairTraceSeparatingAt_of_normal_left ⟨_, hL, hA⟩ hM hA hB hNot
+
+/-- Separation at the common length of quant-ph/0608197, Lemma `lem:direct-sum`. -/
 theorem pairTraceSeparatingAt_of_isNBlkInjective [Finite α] [NeZero D₁] [NeZero D₂]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {L₀ : ℕ} (hL₀ : 0 < L₀)
     (hA : Kraus.IsNBlkInjective A L₀) (hB : Kraus.IsNBlkInjective B L₀)
     (hNot : ∀ hdim : D₁ = D₂,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
     PairTraceSeparatingAt A B (3 * (L₀ + 1)) := by
-  rw [show 3 * (L₀ + 1) = (L₀ + 1) + ((L₀ + 1) + (L₀ + 1)) by omega]
-  intro X Y h
-  have hZero : ∀ {D : ℕ} {C : MPTensor α (Fin D)} {Z : Matrix (Fin D) (Fin D) ℂ},
-      Kraus.IsNBlkInjective C L₀ → (∀ w : Fin (L₀ + 1 + (L₀ + 1 + (L₀ + 1))) → α,
-        (Z * Kraus.evalWord C (List.ofFn w)).trace = 0) → Z = 0 := fun hC hw ↦
-    (injective_iff_map_eq_zero _).1 (groundSpaceMap_injective_of_isNBlkInjective
-      (Kraus.isNBlkInjective_of_le hL₀ hC (by omega))) _
-      (funext fun w ↦ (Matrix.trace_mul_comm _ _).trans (hw w))
-  by_cases hX : X = 0
-  · subst hX
-    exact ⟨rfl, hZero hB fun w ↦ by
-      have hw := h w; rwa [Matrix.zero_mul, Matrix.trace_zero, zero_add] at hw⟩
-  by_cases hY : Y = 0
-  · subst hY
-    exact ⟨hZero hA fun w ↦ by
-      have hw := h w; rwa [Matrix.zero_mul, Matrix.trace_zero, add_zero] at hw, rfl⟩
-  exfalso
-  have hA' := Kraus.isNBlkInjective_of_le hL₀ hA (Nat.le_succ L₀)
-  have hB' := Kraus.isNBlkInjective_of_le hL₀ hB (Nat.le_succ L₀)
-  have hG : groundSpace A (L₀ + 1) = groundSpace B (L₀ + 1) :=
-    le_antisymm (groundSpace_le_of_trace_relation hA' hX h)
-      (groundSpace_le_of_trace_relation hB' hY fun w ↦ by rw [add_comm]; exact h w)
-  obtain ⟨hdim, hGPE⟩ := exists_gaugePhaseEquiv_of_groundSpace_eq hL₀ hA ⟨L₀, hL₀, hB⟩
-    (Nat.lt_succ_self L₀) hG
-  exact hNot hdim hGPE
+  rw [show 3 * (L₀ + 1) = (L₀ + 1) + (L₀ + 1 + (L₀ + 1)) by omega]
+  exact pairTraceSeparatingAt_of_injective_lengths (Nat.succ_pos _) hL₀
+    (Kraus.isNBlkInjective_of_le hL₀ hA (Nat.le_succ _)) hB hNot
 
 /-! ### From pairs to families -/
 
 variable {r : ℕ} {dim : Fin r → ℕ}
 
-/-- A family has the full span of word tuples as soon as every matrix in one block, extended by zero
-to the other blocks, is a combination of word tuples. -/
-private theorem wordTupleSpanTop_of_forall_exists_mem (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    {n : ℕ} (h : ∀ (k : Fin r) (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      ∃ M ∈ Submodule.span ℂ (Set.range (wordTuple A n)), M k = X ∧ ∀ j ≠ k, M j = 0) :
-    WordTupleSpanTop A n := by
-  refine eq_top_iff.2 fun M _ ↦ ?_
-  choose N hN hNk hNj using h
-  have hM : M = ∑ k, N k (M k) := funext fun j ↦ by
-    rw [Finset.sum_apply, Fintype.sum_eq_single j (fun k hk ↦ hNj k (M k) j hk.symm),
-      hNk]
-  exact hM ▸ Submodule.sum_mem _ fun k _ ↦ hN k (M k)
+private theorem PairTraceSeparatingAt.span_eq_top
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {S : ℕ}
+    (h : PairTraceSeparatingAt A B S) :
+    Submodule.span ℂ (Set.range fun σ : Fin S → α ↦
+      (Kraus.evalWord A (List.ofFn σ), Kraus.evalWord B (List.ofFn σ))) = ⊤ := by
+  let f (σ : Fin S → α) := (Kraus.evalWord A (List.ofFn σ), Kraus.evalWord B (List.ofFn σ))
+  change Submodule.span ℂ (Set.range f) = ⊤
+  refine Matrix.eq_top_of_prod_trace_separating fun Δ hΔ ↦ ?_
+  have hzero := h Δ.1 Δ.2 fun σ ↦ hΔ (f σ) (Submodule.subset_span (Set.mem_range_self σ))
+  exact Prod.ext hzero.1 hzero.2
 
-/-- **From pairs to families.** If every two of the `r ≥ 2` tensors are separated by the pairs of
-words of length `S`, then the tuples of words of length `(r-1)S` span the product algebra.
+private theorem card_le_pred_of_notMem (s : Finset (Fin r)) {i : Fin r} (hi : i ∉ s) :
+    s.card ≤ r - 1 := by
+  have h := Finset.card_le_univ (insert i s)
+  rw [Finset.card_insert_of_notMem hi, Fintype.card_fin] at h
+  omega
 
-Source: quant-ph/0608197, Lemma `lem:direct-sum`, the induction on the number of blocks. -/
+/-- If the words of length `S` separate each pair of `r ≥ 2` blocks, length `(r-1)S`
+suffices for the whole family. Source: quant-ph/0608197, Lemma `lem:direct-sum`. -/
 theorem wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt (hr : 2 ≤ r)
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) {S : ℕ}
     (hSep : ∀ k j : Fin r, j ≠ k → PairTraceSeparatingAt (A k) (A j) S) :
     WordTupleSpanTop A ((r - 1) * S) := by
-  classical
-  have hPair : ∀ (k j : Fin r), j ≠ k → ∀ X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ,
-      ∃ M ∈ Submodule.span ℂ (Set.range (wordTuple A S)), M k = X ∧ M j = 0 := fun k j hjk X ↦ by
-    let φ : ((i : Fin r) → Matrix (Fin (dim i)) (Fin (dim i)) ℂ) →ₗ[ℂ]
-        Matrix (Fin (dim k)) (Fin (dim k)) ℂ × Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
-      (LinearMap.proj k).prod (LinearMap.proj j)
-    have hTop : (Submodule.span ℂ (Set.range (wordTuple A S))).map φ = ⊤ := by
-      apply Matrix.eq_top_of_prod_trace_separating
-      rintro ⟨Y, Z⟩ hYZ
-      obtain ⟨rfl, rfl⟩ := hSep k j hjk Y Z fun w ↦
-        hYZ (φ (wordTuple A S w))
-          (Submodule.mem_map_of_mem (Submodule.subset_span (Set.mem_range_self w)))
-      rfl
-    have hX : (X, (0 : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) ∈
-        (Submodule.span ℂ (Set.range (wordTuple A S))).map φ := hTop ▸ Submodule.mem_top
-    obtain ⟨M, hM, hMX⟩ := hX
-    exact ⟨M, hM, congrArg Prod.fst hMX, congrArg Prod.snd hMX⟩
-  have hSelect : ∀ (k : Fin r) (T : Finset (Fin r)), k ∉ T → ∀ n, n = T.card * S →
-      ∃ M ∈ Submodule.span ℂ (Set.range (wordTuple A n)), M k = 1 ∧ ∀ j ∈ T, M j = 0 :=
-    fun k T ↦ by
-    induction T using Finset.induction_on with
-    | empty =>
-      rintro - n hn
-      obtain rfl : n = 0 := by simpa using hn
-      exact ⟨fun _ ↦ 1, Submodule.subset_span ⟨Fin.elim0, rfl⟩, rfl, by simp⟩
-    | insert j T hj ih =>
-      intro hk n hn
-      obtain rfl : n = T.card * S + S := by
-        rw [hn, Finset.card_insert_of_notMem hj, Nat.add_mul, Nat.one_mul]
-      obtain ⟨M, hM, hMk, hMT⟩ := ih (fun h ↦ hk (Finset.mem_insert_of_mem h)) _ rfl
-      obtain ⟨N, hN, hNk, hNj⟩ := hPair k j (fun h ↦ hk (h ▸ Finset.mem_insert_self j T)) 1
-      refine ⟨fun i ↦ M i * N i, pointwise_mul_mem_span_wordTuple_add A hM hN,
-        by simp [hMk, hNk], fun i hi ↦ ?_⟩
-      rcases Finset.mem_insert.1 hi with rfl | hi
-      · simp [hNj]
-      · simp [hMT i hi]
-  refine wordTupleSpanTop_of_forall_exists_mem A fun k X ↦ ?_
-  obtain ⟨j, hjk⟩ : ∃ j : Fin r, j ≠ k :=
-    have : Nontrivial (Fin r) := Fin.nontrivial_iff_two_le.2 hr
-    exists_ne k
-  let T := (Finset.univ.erase k).erase j
-  have hT : T.card + 1 = r - 1 := by
-    rw [Finset.card_erase_add_one (Finset.mem_erase.2 ⟨hjk, Finset.mem_univ j⟩),
-      Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ, Fintype.card_fin]
-  obtain ⟨M, hM, hMk, hMT⟩ := hSelect k T (fun h ↦
-    Finset.notMem_erase k _ (Finset.mem_of_mem_erase h)) _ rfl
-  obtain ⟨N, hN, hNk, hNj⟩ := hPair k j hjk X
-  refine ⟨fun i ↦ M i * N i, ?_, by simp [hMk, hNk], fun i hi ↦ ?_⟩
-  · rw [← hT, Nat.add_mul, Nat.one_mul]
-    exact pointwise_mul_mem_span_wordTuple_add A hM hN
-  · by_cases hij : i = j
-    · subst hij; simp [hNj]
-    · simp [hMT i (Finset.mem_erase.2 ⟨hij, Finset.mem_erase.2 ⟨hi, Finset.mem_univ i⟩⟩)]
+  apply eq_top_iff.mpr
+  intro X _
+  refine mem_span_wordTuple_of_pairwise A dim (fun _ _ ↦ S) ?_ ?_ X ?_
+  · intro i j hij _ Z _
+    exact (hSep i j hij.symm).span_eq_top.ge Submodule.mem_top
+  · intro i s hi _
+    rw [Finset.sum_const, smul_eq_mul]
+    exact Nat.mul_le_mul_right S (card_le_pred_of_notMem s hi)
+  · intro i
+    have : Nontrivial (Fin r) := Fin.nontrivial_iff_two_le.mpr hr
+    obtain ⟨j, hji⟩ := exists_ne i
+    have hinj : Kraus.IsNBlkInjective (A i) S := by
+      apply Matrix.eq_top_of_trace_separating
+      intro Z hZ
+      exact (hSep i j hji Z 0 fun σ ↦ by
+        rw [zero_mul, Matrix.trace_zero, add_zero]
+        exact hZ _ (Submodule.subset_span (Set.mem_range_self σ))).1
+    have hinj' : Kraus.IsNBlkInjective (A i) ((r - 1) * S) := by
+      rcases Nat.eq_zero_or_pos S with rfl | hS
+      · simpa using hinj
+      exact Kraus.isNBlkInjective_of_le hS hinj (Nat.le_mul_of_pos_left _ (by omega))
+    exact hinj'.ge Submodule.mem_top
 
-/-- **Directness of the sum of local ground spaces.** Let `r` tensors be block injective at length
-`L₀ > 0`, with no two of them related by a gauge and a scalar. Then the tuples of words of every
-length `n ≥ max(L₀, 3(r-1)(L₀+1))` span the product of the matrix algebras.
+/-- **Simultaneous injectivity with individual lengths.** For each block `i`, sum
+`2 Lᵢ + Lⱼ + 1` only over the other blocks `j` of at least its weight. Any ordering
+of the blocks may be used. -/
+theorem wordTupleSpanTop_of_injective_lengths [Finite α] [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (w L : Fin r → ℕ)
+    (hpos : ∀ k, 0 < L k) (hInj : ∀ k, Kraus.IsNBlkInjective (A k) (L k))
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {n : ℕ} (hL : ∀ i, L i ≤ n)
+    (hsum : ∀ i (s : Finset (Fin r)), i ∉ s → (∀ j ∈ s, w i ≤ w j) →
+      ∑ j ∈ s, (L i + (L j + 1 + L i)) ≤ n) : WordTupleSpanTop A n := by
+  apply eq_top_iff.mpr
+  intro X _
+  refine mem_span_wordTuple_of_pairwise A w (fun i j ↦ L i + (L j + 1 + L i)) ?_ hsum X ?_
+  · intro i j hij _ Z _
+    exact (pairTraceSeparatingAt_of_injective_lengths (hpos i) (hpos j) (hInj i) (hInj j)
+      (hDistinct i j hij)).span_eq_top.ge Submodule.mem_top
+  · intro i
+    exact (Kraus.isNBlkInjective_of_le (hpos i) (hInj i) (hL i)).ge Submodule.mem_top
 
-Source: quant-ph/0608197, Lemma `lem:direct-sum`. -/
+/-- **Directness of the sum of local ground spaces.** A common length `L₀ > 0`
+gives the threshold `max L₀ ((r-1)(3L₀+1))`, improving the bound
+`max L₀ (3(r-1)(L₀+1))` of quant-ph/0608197, Lemma `lem:direct-sum`. -/
+theorem wordTupleSpanTop_of_common_injective_length [Finite α] [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k))) {L₀ : ℕ} (hL₀ : 0 < L₀)
+    (hInj : ∀ k, Kraus.IsNBlkInjective (A k) L₀) (hDistinct : BlocksNotGaugePhaseEquiv A)
+    {n : ℕ} (hn : max L₀ ((r - 1) * (3 * L₀ + 1)) ≤ n) : WordTupleSpanTop A n := by
+  obtain ⟨hn₀, hn⟩ := max_le_iff.mp hn
+  apply wordTupleSpanTop_of_injective_lengths A dim (fun _ ↦ L₀) (fun _ ↦ hL₀)
+    hInj hDistinct (fun _ ↦ hn₀)
+  intro i s hi _
+  rw [Finset.sum_const, smul_eq_mul, show L₀ + (L₀ + 1 + L₀) = 3 * L₀ + 1 by omega]
+  exact (Nat.mul_le_mul_right _ (card_le_pred_of_notMem s hi)).trans hn
+
+/-- The direct-sum lemma with the length of quant-ph/0608197, Lemma `lem:direct-sum`. -/
 theorem wordTupleSpanTop_of_ge_of_isNBlkInjective [Finite α] [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) {L₀ : ℕ} (hL₀ : 0 < L₀)
     (hInj : ∀ k, Kraus.IsNBlkInjective (A k) L₀) (hDistinct : BlocksNotGaugePhaseEquiv A)
     {n : ℕ} (hn : max L₀ (3 * (r - 1) * (L₀ + 1)) ≤ n) : WordTupleSpanTop A n := by
-  obtain ⟨hn₀, hn⟩ := max_le_iff.1 hn
-  rcases Nat.lt_or_ge r 2 with hr | hr
-  · refine wordTupleSpanTop_of_forall_exists_mem A fun k X ↦ ?_
-    have hk := Kraus.isNBlkInjective_of_le hL₀ (hInj k) hn₀
-    have hTop : (Submodule.span ℂ (Set.range (wordTuple A n))).map
-        (LinearMap.proj (R := ℂ) (φ := fun k ↦ Matrix (Fin (dim k)) (Fin (dim k)) ℂ) k) = ⊤ := by
-      rw [Submodule.map_span, ← Set.range_comp]
-      exact hk
-    obtain ⟨M, hM, hMX⟩ := hTop.ge (Submodule.mem_top (x := X))
-    exact ⟨M, hM, hMX, fun j hj ↦ absurd (Fin.ext (by omega)) hj⟩
-  · refine wordTupleSpanTop_of_ge A (L := (r - 1) * (3 * (L₀ + 1)))
-      (Nat.mul_pos (by omega) (by omega))
-      (wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt hr A fun k j hjk ↦
-        pairTraceSeparatingAt_of_isNBlkInjective hL₀ (hInj k) (hInj j) (hDistinct k j hjk.symm))
-      (le_trans (le_of_eq (by ring)) hn)
+  refine wordTupleSpanTop_of_common_injective_length A hL₀ hInj hDistinct
+    (le_trans (max_le_max_left _ ?_) hn)
+  rw [mul_comm 3 (r - 1), mul_assoc]
+  exact Nat.mul_le_mul_left _ (by omega)
 
 /-- **Converse.** If the tuples of words of some length span the product of the matrix algebras, no
 two of the tensors are related by a gauge and a scalar: a combination of words that vanishes on one
@@ -293,38 +296,75 @@ theorem WordTupleSpanTop.blocksNotGaugePhaseEquiv
 
 /-! ### Normal tensors -/
 
-/-- **Bounded common length.** Normal tensors `A_1, …, A_r`, no two of them related by a gauge and
-a scalar, with `∑_k D_k ≤ K`, have a length `L ≥ 1` with `L + 1 ≤ 3K⁵` at which the tuples of words
-span the product of the matrix algebras. The length is `max(K⁴, 3(r-1)(K⁴+1))`: words of length `K⁴`
-of each tensor span its matrix algebra by the quantum Wielandt inequality.
+/-- The sum of separation lengths fits in the single-block threshold.
+Adding a block of dimension `d ≥ a` to a total of `a+b` releases the
+cross term `2(a+b)d ≥ 2a²`, paying for both ends of the sandwich. -/
+private lemma sum_pair_length_le {a : ℕ} (ha : 0 < a)
+    (s : Finset (Fin r)) (hs : ∀ j ∈ s, a ≤ dim j) :
+    ∑ j ∈ s, (wordSpanBound a + (blockInjectivityBound (dim j) + 1 +
+      wordSpanBound a)) ≤ blockInjectivityBound (a + ∑ j ∈ s, dim j) := by
+  have h₁ : wordSpanBound a + 1 ≤ a ^ 2 := by
+    by_cases h : a ≤ 1
+    · rw [show a = 1 by omega]; decide
+    have := blockInjectivityBound_add a
+    exact (Nat.succ_le_succ (wordSpanBound_le a)).trans (by omega)
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi ih =>
+    have hai := hs i (Finset.mem_insert_self i s)
+    have hs' : ∀ j ∈ s, a ≤ dim j := fun j hj ↦ hs j (Finset.mem_insert_of_mem hj)
+    rw [Finset.sum_insert hi, Finset.sum_insert hi]
+    refine (Nat.add_le_add_left (ih hs') _).trans ?_
+    generalize (∑ j ∈ s, dim j) = b
+    have h₂ := Nat.mul_le_mul (Nat.le_add_right a b) hai
+    nlinarith only [h₁, h₂, blockInjectivityBound_add (dim i), blockInjectivityBound_add (a + b),
+      blockInjectivityBound_add (a + (dim i + b))]
 
-Source: arXiv:1606.00608, Proposition `propblockinj`, lines 317--345; the additional site is needed
-for the range of the parent interaction. -/
+/-- **Quadratic simultaneous injectivity.** Inequivalent normal tensors of total bond
+dimension at most `K` span the product algebra at every length at least
+`K(K−1)+1`. This strengthens the quintic estimate of arXiv:1606.00608,
+Proposition `propblockinj`, lines 317–345, using the sharp word bound. -/
+theorem wordTupleSpanTop_of_isNormal_of_sum_le [Finite α]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hNormal : ∀ k, Kraus.IsNormal (A k))
+    (hdim : ∀ k, 0 < dim k) (hDistinct : BlocksNotGaugePhaseEquiv A) {K n : ℕ}
+    (hsum : ∑ k, dim k ≤ K) (hn : blockInjectivityBound K ≤ n) :
+    WordTupleSpanTop A n := by
+  have : ∀ k, NeZero (dim k) := fun k ↦ ⟨(hdim k).ne'⟩
+  apply eq_top_iff.mpr
+  intro X _
+  refine mem_span_wordTuple_of_pairwise A dim
+    (fun i j ↦ wordSpanBound (dim i) + (blockInjectivityBound (dim j) + 1 + wordSpanBound (dim i)))
+    ?_ ?_ X ?_
+  · intro i j hij _ Z _
+    exact (pairTraceSeparatingAt_of_normal_left (hNormal i) (blockInjectivityBound_pos _)
+      ((hNormal i).isNBlkInjective_of_wordSpanBound_le le_rfl)
+      (isNBlkInjective_blockInjectivityBound _ (hNormal j))
+      (hDistinct i j hij)).span_eq_top.ge Submodule.mem_top
+  · intro i s hi hs
+    refine (sum_pair_length_le (hdim i) s hs).trans ((blockInjectivityBound_mono ?_).trans hn)
+    rw [← Finset.sum_insert hi]
+    exact (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _).trans hsum
+  · intro i
+    have hd : dim i ≤ K := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
+      (Finset.mem_univ i)).trans hsum
+    exact (isNBlkInjective_of_blockInjectivityBound_le _ (hNormal i) hd hn).ge Submodule.mem_top
+
+/-- Comparison with the bound of arXiv:1606.00608, Proposition `propblockinj`. -/
+theorem blockInjectivityBound_succ_le_three_mul_pow_five {K : ℕ} (hK : 0 < K) :
+    blockInjectivityBound K + 1 ≤ 3 * K ^ 5 := by
+  have hsq := Nat.pow_le_pow_right hK (show 2 ≤ 5 by decide)
+  have hlin : K ≤ K ^ 5 := Nat.le_self_pow (by decide) _
+  have := blockInjectivityBound_add K
+  omega
+
+/-- The original quintic estimate in arXiv:1606.00608, Proposition `propblockinj`,
+lines 317–345, including the additional site for a parent interaction. -/
 theorem exists_wordTupleSpanTop_succ_le_three_mul_pow_five [Finite α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hNormal : ∀ k, Kraus.IsNormal (A k))
     (hdim : ∀ k, 0 < dim k) (hDistinct : BlocksNotGaugePhaseEquiv A) {K : ℕ} (hK : 0 < K)
     (hsum : ∑ k, dim k ≤ K) : ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * K ^ 5 ∧ WordTupleSpanTop A L := by
-  have : ∀ k, NeZero (dim k) := fun k ↦ ⟨(hdim k).ne'⟩
-  have hK4 : 0 < K ^ 4 := pow_pos hK 4
-  have hInj : ∀ k, Kraus.IsNBlkInjective (A k) (K ^ 4) := fun k ↦
-    Kraus.isNBlkInjective_of_le (pow_pos (hdim k) 4)
-      (isNBlkInjective_pow_four_of_isNormal (A k) (hNormal k))
-      (Nat.pow_le_pow_left ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-        (Finset.mem_univ k)).trans hsum) 4)
-  refine ⟨max (K ^ 4) (3 * (r - 1) * (K ^ 4 + 1)), lt_max_of_lt_left hK4, ?_,
-    wordTupleSpanTop_of_ge_of_isNBlkInjective A hK4 hInj hDistinct le_rfl⟩
-  have hr : r ≤ K := by
-    have h := Finset.card_nsmul_le_sum Finset.univ dim 1 fun k _ ↦ hdim k
-    simp only [Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at h
-    exact h.trans hsum
-  obtain ⟨m, rfl⟩ : ∃ m, K = m + 1 := ⟨K - 1, by omega⟩
-  have hm : m < (m + 1) ^ 4 := (Nat.lt_succ_self m).trans_le (Nat.le_self_pow (by omega) _)
-  have h5 : (m + 1) ^ 5 = m * (m + 1) ^ 4 + (m + 1) ^ 4 := by ring
-  have hle : (r - 1) * ((m + 1) ^ 4 + 1) ≤ m * ((m + 1) ^ 4 + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
-  rw [Nat.mul_assoc, h5]
-  rw [Nat.mul_add m] at hle
-  omega
+  exact ⟨_, blockInjectivityBound_pos K, blockInjectivityBound_succ_le_three_mul_pow_five hK,
+    wordTupleSpanTop_of_isNormal_of_sum_le A hNormal hdim hDistinct hsum le_rfl⟩
 
 /-- **Common length for normal tensors.** Normal tensors of positive bond dimension, no two of them
 related by a gauge and a scalar, have a common length `L ≥ 1` at which the tuples of words span the
@@ -338,9 +378,8 @@ theorem exists_positive_wordTupleSpanTop_of_isNormal [Finite α]
     {A : (k : Fin r) → MPTensor α (Fin (dim k))} (hNormal : ∀ k, Kraus.IsNormal (A k))
     (hdim : ∀ k, 0 < dim k) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop A L := by
-  obtain ⟨L, hL, -, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five A hNormal hdim
-    hDistinct (Nat.succ_pos _) (Nat.le_succ _)
-  exact ⟨L, hL, hSpan⟩
+  exact ⟨_, blockInjectivityBound_pos (∑ i, dim i),
+    wordTupleSpanTop_of_isNormal_of_sum_le A hNormal hdim hDistinct le_rfl le_rfl⟩
 
 /-- For normal tensors of positive bond dimension, no two of them related by a gauge and a scalar,
 the tuples of words of every sufficiently large length span the product of the matrix algebras.

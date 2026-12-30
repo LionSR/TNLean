@@ -1,0 +1,217 @@
+\section{Propagation through the interaction graph}
+\label{sec:chain_site_propagation}
+
+The sum of interaction strengths across a bond can overestimate the
+propagation speed when a long interaction contains few sites.
+Here we obtain a second bound in terms of the individual coupling strengths.
+These project estimates apply to the time evolution in
+\cite[lines 96--112]{Hastings2007AreaLaw}. As before put
+$\tau_t(A)=e^{itH}A e^{-itH}$, with Hermitian terms $h_X$.
+Let $\partial D$ denote the supports meeting both $D$ and $D^c$.
+
+\begin{lemma}[One block for the entire exterior]
+    \label{lem:chain_block_expectation}
+    \lean{ManyBody.norm_sub_regionExpectation_le_of_complement,
+        ManyBody.reindex_blockConfigEquiv_regionExpectation}
+    \leanok
+    For a grouping of sites $f:V\to W$, normalized partial trace onto
+    $D'\subset W$ agrees under reindexing with normalized partial trace onto
+    $f^{-1}(D')$. In particular if $B$ satisfies
+    $\|[B,U]\|\le\varepsilon$ for every unitary supported on $D^c$, then
+    $\|B-\mathbb E_D B\|\le\varepsilon$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:local_block}
+    The configurations on the selected blocks and on their complement
+    correspond separately to the two configurations on the original
+    sites. Reindex the trace sum and its normalizing cardinality by the
+    second bijection. Now group the sites into $D$ and $D^c$. The estimate
+    by the sum of single-site commutator bounds has just one summand in
+    these coordinates. Unitary reindexing preserves the operator norm.
+\end{proof}
+
+\begin{lemma}[Propagation by split terms]
+    \label{lem:chain_split_comparison}
+    \lean{ManyBody.ChainInteraction.heisenbergEvolution_inside_add_compl,
+        ManyBody.ChainInteraction.isHermitian_inside, ManyBody.norm_relative_heisenberg_sub_zero,
+        ManyBody.ChainInteraction.commutatorNorm_le_integral_split,
+        ManyBody.ChainInteraction.norm_sub_inside_le_integral,
+        ManyBody.ChainInteraction.commutatorNorm_le_of_split,
+        ManyBody.ChainInteraction.norm_commutator_le_of_split,
+        ManyBody.ChainInteraction.norm_commutator_le_of_split_weight}
+    \leanok
+    Fix $B$ supported on $Y$ and put
+    $C_D(t)=\sup_{\|U\|\le1,\,U\text{ supported on }D}
+        \|[\tau_{-t}(U),B]\|$.
+    For $D\cap Y=\varnothing$ and $t\ge0$,
+    \begin{align*}
+        \|\tau_t(B)-\tau_t^{D^c}(B)\|
+            &\le \sum_{X\in\partial D}\|h_X\|\int_0^t C_X(s)\,ds,\\
+        C_D(t)&\le \sum_{X\in\partial D}2\|h_X\|\int_0^t C_X(s)\,ds.
+    \end{align*}
+    Let $w_D$ be continuous on the time interval of interest, with
+    $w_D(t)\ge1$ if $D$ meets $Y$. Suppose the second inequality
+    holds with $w$ in place of $C$ and the sign reversed on sets
+    disjoint from $Y$. Then $C_D(t)\le 2\|B\|w_D(t)$.
+    In particular for $A$ supported on $S$ and either sign of time,
+    \begin{align}
+        \|[\tau_t(A),B]\|&\le 2\|A\|\|B\|w_S(|t|).
+        \label{eq:chain_comparison}
+    \end{align}
+    A time-independent nonnegative weight $w$ with $w_D\ge1$ on sets
+    meeting $Y$ and
+    $\sum_{X\in\partial D}\|h_X\|w_X\le b w_D$ elsewhere
+    gives the time-dependent weight $w_S(e^{2b|t|}-1)$ for $S$ disjoint
+    from $Y$, for $b\ge0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_duhamel_step}
+    Keep the exact integral in the truncation argument. The norm of the
+    difference is unchanged in the relative evolution. The two retained
+    Hamiltonians are Hermitian and the one on $D$ acts trivially on $B$.
+    Reverse time to exchange the two observables and use the truncation
+    error. This proves the integral inequalities.
+    Sum the positive parts of $C_D(t)-2\|B\|w_D(t)$ over all regions.
+    This sum is at most its own integral times the sum of the row weights,
+    so it vanishes by Gr\"onwall's inequality. Negating $H$ preserves the
+    comparison for the opposite sign of time. For the last assertion use
+    $w_D e^{2bt}$ on sets meeting $Y$ and $w_D(e^{2bt}-1)$ elsewhere,
+    integrating the larger expression on each right-hand side.
+\end{proof}
+
+\begin{theorem}[A matrix of site couplings]
+    \label{thm:chain_site_matrix}
+    \lean{ManyBody.ChainInteraction.couplingMatrix,
+        ManyBody.ChainInteraction.couplingMatrix_nonneg,
+        ManyBody.ChainInteraction.couplingMatrix_row, ManyBody.ChainInteraction.multiAt,
+        ManyBody.ChainInteraction.norm_commutator_le_of_site_evolution,
+        ManyBody.ChainInteraction.norm_commutator_le_of_site_weight,
+        ManyBody.ChainInteraction.sum_split_le_site_rows,
+        ManyBody.ChainInteraction.hittingMatrix,
+        ManyBody.ChainInteraction.norm_commutator_le_hitting_exp,
+        ManyBody.ChainInteraction.norm_commutator_le_matrix_exp,
+        ManyBody.ChainInteraction.norm_sub_regionExpectation_le_hitting_exp,
+        ManyBody.ChainInteraction.norm_sub_regionExpectation_le_of_site_weight}
+    \leanok
+    Define the nonnegative matrix
+    \begin{align*}
+        K_{ij}&=\sum_{\substack{i,j\in X\\|X|\ge2}}\|h_X\|.
+    \end{align*}
+    For $i=j$ the sum still omits all singletons.
+    Let $M$ be any entrywise nonnegative matrix satisfying
+    $M_{ij}\ge 2K_{ij}$ for $i\notin Y$. Then
+    \begin{align*}
+        \|[\tau_t(A),B]\|&\le 2\|A\|\|B\|
+           \sum_{i\in S}\sum_{j\in Y}(e^{|t|M})_{ij}.
+    \end{align*}
+    One can take $M$ equal to $2K$ with the rows in $Y$ set to zero.
+    Thus the matrix series counts weighted walks stopped on entry into
+    $Y$. For $Y=D^c$ the same walk bound with $\|B\|=1$ controls
+    $\|\tau_t(A)-\mathbb E_D\tau_t(A)\|$.
+
+    Alternatively let $v_i\ge0$ with $v_i\ge1$ on $Y$ and
+    $(Kv)_i\le b v_i$ off $Y$, for $b\ge0$.
+    For $S$ disjoint from $Y$ the walk sum in both bounds can be
+    replaced by $(e^{2b|t|}-1)\sum_{i\in S}v_i$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_split_comparison,lem:chain_block_expectation}
+    For a nonnegative vector $v$ use $w_D=\sum_{i\in D}v_i$. One has
+    \begin{align*}
+        \sum_{X\in\partial D}\|h_X\|\sum_{j\in X}v_j
+        &\le \sum_{i\in D}\sum_{\substack{X\ni i\\|X|\ge2}}
+            \|h_X\|\sum_{j\in X}v_j
+        =\sum_{i\in D}(Kv)_i .
+    \end{align*}
+    This proves the scalar version. The same estimate integrated in time
+    works for any continuous nonnegative $v(t)$ with $v_i\ge1$ on $Y$
+    and $v_i(t)\ge 2\int_0^t(Kv(s))_i\,ds$ elsewhere.
+    The vector $v(t)=e^{tM}\mathbf 1_Y$ has nonnegative entries by the
+    series and satisfies $v'=Mv$, so it meets these conditions. Apply
+    Lemma~\ref{lem:chain_block_expectation} for the second assertion.
+\end{proof}
+
+\begin{theorem}[Exponential moments and finite intervals]
+    \label{thm:chain_site_moment}
+    \lean{ManyBody.exp_le_siteDecay, ManyBody.one_le_siteDecay, ManyBody.siteDecay,
+        ManyBody.siteDecay_nonneg, ManyBody.siteDecay_step, ManyBody.sum_siteDecay_le_card,
+        ManyBody.sum_siteDecay_le_intervals, ManyBody.ChainInteraction.HasSiteMoment,
+        ManyBody.ChainInteraction.HasSiteMoment.norm_commutator_exp,
+        ManyBody.ChainInteraction.HasSiteMoment.norm_sub_regionExpectation_exp,
+        ManyBody.ChainInteraction.HasSiteMoment.norm_sub_regionExpectation_le,
+        ManyBody.ChainInteraction.HasSiteMoment.row_siteDecay,
+        ManyBody.ChainInteraction.sitePrefactor, ManyBody.ChainInteraction.sitePrefactor_le,
+        ManyBody.ChainInteraction.sum_siteDecay_le, ManyBody.ChainInteraction.HasSiteMoment.div,
+        ManyBody.ChainInteraction.HasSiteMoment.mono}
+    \leanok
+    For $\mu>0$ let $b\ge0$ bound $\sum_jK_{ij}e^{\mu|i-j|}$ at
+    every site $i$. For disjoint $S,Y$ separated by at least $d$ put
+    \begin{align*}
+        P_\mu(S)&=\min\left\{|S|,\frac{2r(S)}{1-e^{-\mu}}\right\}.
+    \end{align*}
+    Then
+    \begin{align*}
+        \|[\tau_t(A),B]\|
+        &\le2\|A\|\|B\|P_\mu(S)e^{-\mu d}(e^{2b|t|}-1).
+    \end{align*}
+    The same bound with $\|B\|=1$ and $d=\ell$ controls localization
+    onto the $\lfloor\ell\rfloor$-neighbourhood of $S$.
+    At $\mu=1/\rho$, $\rho>0$, this gives for $r(S)\le m$
+    \begin{align*}
+        \|\tau_t(A)-\mathbb E_{S^{(\lfloor\ell\rfloor)}}\tau_t(A)\|
+        &\le4(\rho+1)m\|A\|e^{2b|t|-\ell/\rho}.
+    \end{align*}
+    Increasing the bound preserves the moment condition. Changing energy
+    units by a positive factor scales the bound by the same factor.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_site_matrix,lem:chain_interval_number}
+    Set $v_i=\max_{y\in Y}e^{-\mu|i-y|}$, using zero if $Y$ is empty.
+    The triangle inequality gives $v_j\le e^{\mu|i-j|}v_i$, hence
+    $Kv\le b v$. Each $i\in S$ contributes at most $e^{-\mu d}$.
+    On an interval $[a,z)\subseteq S$ the contribution is at most
+    $e^{-\mu d}(e^{-\mu(i-a)}+e^{-\mu(z-1-i)})$, since every target lies
+    to the left or to the right. Sum both geometric series on an optimal
+    interval cover. Finally $(1-e^{-1/\rho})^{-1}\le1+\rho$.
+\end{proof}
+
+\begin{corollary}[Sparse and mixed interaction orders]
+    \label{cor:chain_order_moment}
+    \lean{ManyBody.ChainInteraction.HasOrderBound.moment,
+        ManyBody.ChainInteraction.hasSiteMoment_of_multiAt,
+        ManyBody.ChainInteraction.hasSiteMoment_of_order, ManyBody.momentProfile,
+        ManyBody.momentProfile_nonneg, ManyBody.orderMoment, ManyBody.orderMoment_fieldAndBody,
+        ManyBody.orderMoment_geometric_le, ManyBody.orderMoment_nonneg}
+    \leanok
+    \uses{thm:chain_site_moment,lem:chain_order_strength}
+    At $\mu\ge0$, a valid row bound is the maximum incident sum of
+    $(1+(|X|-1)e^{\mu R})\|h_X\|$ over non-singletons.
+    Hence $\|h_X\|\le f_{|X|}$ for $|X|\ge2$, with nonnegative $f$,
+    permits
+    \begin{align*}
+        b_f(\mu)&=\sum_{k=1}^R(k+1)\binom Rk(1+k e^{\mu R})f_{k+1}.
+    \end{align*}
+    At fixed order $m\ge2$ and term strength $J$ this is
+    $m\binom R{m-1}(1+(m-1)e^{\mu R})J$.
+    With $f_{k+1}\le J(u/R)^k$ for $k\ge1$, $J,u\ge0$,
+    \begin{align*}
+        b_f(\mu)&\le uJe^u\bigl(2+(2+u)e^{\mu R}\bigr).
+    \end{align*}
+    At $R\ge1$ take $\mu=1/R$. The velocity $2Rb_f(1/R)$ grows at
+    most quadratically in $R$ for pairs and linearly for the geometric
+    profile with fixed $J,u$. The fields are unrestricted in both cases.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_order_examples}
+    Separate the diagonal entry and bound every off-diagonal distance by
+    $R$. Group the terms by order. For the last bound write $E=e^{\mu R}$
+    and use $(k+1)(1+kE)\le k(2+E+Ek)$ for $k\ge1$. Apply
+    $k\binom Rk=R\binom{R-1}{k-1}$ and the endpoint and site sums for
+    range $R-1$, bounding $(1+u/R)^{R-1}$ by $e^u$.
+    At $R=0$ the sum vanishes.
+\end{proof}

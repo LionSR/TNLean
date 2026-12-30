@@ -5,33 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.Examples.PVBS.PVBS
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import QICLean.Spectral.Gap.IsometricConjugationGap
+public import TNLean.MPS.Examples.PVBS.PVBSOpenSpectrum
 import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
-# Uniform multi-particle open-chain spectral gap for the one-species PVBS model
+# Uniform gap and reversal of the open one-species PVBS model
 
-Proves that the canonical nearest-neighbour open-chain PVBS parent Hamiltonian
-`parentChainInteraction (pvbsTensor q) 2 N` has a uniform positive spectral gap across the full
-`2^N`-dimensional multi-particle Hilbert space for every complex parameter `q : ℂ` with `‖q‖ ≠ 1`
-and every chain length `N ≥ 2`:
-
-1. **`q = 0`:** the local terms collapse to `I ⊗ |1⟩⟨1|`, giving exact uniform gap `1`.
-2. **Spatial reversal duality (`q ≠ 0`):** site reversal conjugates `H^{open}_{q, N}` directly to
-   `H^{open}_{q⁻¹, N}`, preserving the full multi-particle spectrum.
-3. **Uniform gap and phase-diagram dichotomy:** specializing the general `n`-species open-chain
-   phase-diagram theorem (`PVBSMultiSpeciesOpenGap`) to `n = 1` via
-   `pvbsMultiLocalMatrix_one_eq_parentInteraction` establishes that a uniform positive open-chain
-   spectral gap exists across all `N ≥ 2` if and only if `‖q‖ ≠ 1`.
+Specializing the exact many-body spectrum gives the optimal gap at zero
+hopping and the uniform positive gap criterion. Reversing the order of
+sites conjugates the nonzero parameter to its reciprocal.
 
 ## References
 
@@ -46,24 +28,7 @@ open scoped Matrix BigOperators InnerProductSpace ComplexOrder ComplexConjugate
 
 namespace MPSTensor
 
-/-! ### Section 1: Open-chain local terms and exact gap at `q = 0` -/
-
-/-- Explicit occupation/hopping action of a single nearest-neighbour bond term of the canonical
-open-chain PVBS parent Hamiltonian at an arbitrary complex parameter `q : ℂ`.
-Source: Bachmann--Nachtergaele, arXiv:1112.4097, Section II, equations (4)–(7). -/
-theorem toEuclideanLin_parentChainInteraction_term_pvbs_apply (q : ℂ) {N : ℕ}
-    (hN : 2 ≤ N) (i : Fin (N + 1 - 2)) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
-    Matrix.toEuclideanLin ((parentChainInteraction (pvbsTensor q) 2 N).term i) v σ =
-      ((((‖q‖ ^ 2 : ℝ) : ℂ) * (σ ⟨i.val, by omega⟩).val + (σ ⟨i.val + 1, by omega⟩).val) * v σ -
-        (if σ ⟨i.val, by omega⟩ = σ ⟨i.val + 1, by omega⟩ then 0
-          else (if σ ⟨i.val, by omega⟩ = 0 then q else star q) *
-            v (σ ∘ Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩))) /
-        (1 + (‖q‖ ^ 2 : ℝ) : ℂ) := by
-  let : NeZero N := ⟨by omega⟩
-  rw [ManyBody.Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2),
-    toEuclideanLin_parentRingInteraction_term_pvbs_apply q hN,
-    show cyclicForwardSite (⟨i.val, by omega⟩ : Fin N) 1 = ⟨i.val + 1, by omega⟩ from
-      Fin.ext (by simp only [cyclicForwardSite]; exact Nat.mod_eq_of_lt (by omega))]
+/-! ### Exact gap at zero hopping -/
 
 /-- At `q = 0`, the open-chain PVBS parent Hamiltonian is the diagonal occupation operator
 counting particles on all sites after site `0`. -/
@@ -76,51 +41,12 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply {N : �
     toEuclideanLin_parentChainInteraction_term_pvbs_apply 0 hN]
   simp [← Finset.sum_mul]
 
-private theorem groundSpace_hamiltonian_parentChainInteraction_pvbs_ne_bot (q : ℂ) {N : ℕ}
-    (hN : 2 ≤ N) :
-    ManyBody.groundSpace (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian 0 ≠ ⊥ := by
-  rw [ManyBody.groundSpace_zero]; intro hbot
-  have h := finrank_ker_hamiltonian_parentChainInteraction_pvbs q hN
-  rw [hbot, finrank_bot] at h; omega
-
 /-- At `q = 0`, the open-chain PVBS parent Hamiltonian has uniform spectral gap `1` across
 all multi-particle sectors and every chain length `N ≥ 2`. -/
 theorem isGapped_hamiltonian_parentChainInteraction_pvbs_zero {N : ℕ} (hN : 2 ≤ N) :
     ManyBody.IsGapped (parentChainInteraction (pvbsTensor 0) 2 N).hamiltonian 0 1 := by
-  rw [ManyBody.isGapped_zero_iff_inner
-    (posSemidef_hamiltonian_parentChainInteraction (pvbsTensor 0) 2 N)]
-  refine ⟨groundSpace_hamiltonian_parentChainInteraction_pvbs_ne_bot 0 hN, fun v hv => ?_⟩
-  have hre : (⟪v, Matrix.toEuclideanLin
-      (parentChainInteraction (pvbsTensor 0) 2 N).hamiltonian v⟫_ℂ).re =
-      ∑ σ : Cfg 2 N, (∑ i : Fin (N + 1 - 2), ((σ ⟨i.val + 1, by omega⟩).val : ℝ)) * ‖v σ‖ ^ 2 := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply, Complex.re_sum]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    change ((Matrix.toEuclideanLin
-        (parentChainInteraction (pvbsTensor 0) 2 N).hamiltonian v σ) * conj (v σ)).re = _
-    rw [toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply hN, mul_assoc,
-      Complex.mul_conj]; simp [Complex.sq_norm]
-  rw [hre, one_mul, EuclideanSpace.norm_sq_eq]
-  refine Finset.sum_le_sum fun σ _ => ?_
-  by_cases htail : ∀ i : Fin (N + 1 - 2), σ ⟨i.val + 1, by omega⟩ = 0
-  · have hker : WithLp.toLp 2 (Pi.single σ (1 : ℂ)) ∈ LinearMap.ker (Matrix.toEuclideanLin
-        (parentChainInteraction (pvbsTensor 0) 2 N).hamiltonian) := by
-      rw [LinearMap.mem_ker]; ext τ
-      rw [toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply hN]
-      by_cases hτσ : τ = σ
-      · subst hτσ; simp [htail]
-      · simp [Pi.single_eq_of_ne hτσ]
-    have hvσ : v σ = 0 := by
-      have h := (Submodule.mem_orthogonal _ _).mp hv _ hker
-      simpa [PiLp.inner_apply, RCLike.inner_apply, Pi.single_apply] using h
-    simp [hvσ]
-  · push Not at htail; obtain ⟨i, hi⟩ := htail
-    have hpos : (1 : ℝ) ≤ (σ ⟨i.val + 1, by omega⟩).val := by
-      exact_mod_cast Nat.succ_le_of_lt (Nat.pos_of_ne_zero fun h => hi (Fin.ext h))
-    have hge : (1 : ℝ) ≤ ∑ j : Fin (N + 1 - 2), ((σ ⟨j.val + 1, by omega⟩).val : ℝ) :=
-      hpos.trans (Finset.single_le_sum
-        (f := fun j : Fin (N + 1 - 2) => ((σ ⟨j.val + 1, by omega⟩).val : ℝ))
-        (fun j _ => Nat.cast_nonneg _) (Finset.mem_univ i))
-    simpa using mul_le_mul_of_nonneg_right hge (sq_nonneg ‖v σ‖)
+  rw [isGapped_hamiltonian_parentChainInteraction_pvbs_iff 0 hN]
+  simp [pvbsOpenGap]
 
 /-- At `q = 0`, `1` is the exact open-chain spectral gap for every `N ≥ 2`. -/
 theorem hamiltonian_parentChainInteraction_pvbs_zero_gap_exact {N : ℕ} (hN : 2 ≤ N) :
@@ -130,7 +56,7 @@ theorem hamiltonian_parentChainInteraction_pvbs_zero_gap_exact {N : ℕ} (hN : 2
   ⟨isGapped_hamiltonian_parentChainInteraction_pvbs_zero hN, fun _ hgap => by
     simpa using hamiltonian_parentChainInteraction_pvbs_gap_le_open_oneParticle 0 hN hgap⟩
 
-/-! ### Section 2: Spatial reversal symmetry `q ↔ q⁻¹` for nonzero `q` -/
+/-! ### Spatial reversal symmetry `q ↔ q⁻¹` for nonzero `q` -/
 
 /-- Spatial site-reversal linear isometry on `EuclideanSpace ℂ (Cfg 2 N)`, sending
 `v ↦ (σ ↦ v (σ ∘ Fin.rev))`. -/
@@ -220,32 +146,26 @@ theorem isGapped_hamiltonian_parentChainInteraction_pvbs_inv_iff
     (q : ℂ) (hq : q ≠ 0) {N : ℕ} (hN : 2 ≤ N) (γ : ℝ) :
     ManyBody.IsGapped (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ ↔
       ManyBody.IsGapped (parentChainInteraction (pvbsTensor q⁻¹) 2 N).hamiltonian 0 γ := by
-  have hconj := pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction q hq hN
-  rw [ManyBody.isGapped_zero_iff, ManyBody.isGapped_zero_iff]
-  refine ⟨fun h => ⟨groundSpace_hamiltonian_parentChainInteraction_pvbs_ne_bot q⁻¹ hN,
-      fun μ hμ => h.right μ
-        (((pvbsSiteReverseEquiv N).hasEigenvalue_iff_of_conj _ _ hconj μ).mpr hμ)⟩,
-    fun h => ⟨groundSpace_hamiltonian_parentChainInteraction_pvbs_ne_bot q hN,
-      fun μ hμ => h.right μ
-        (((pvbsSiteReverseEquiv N).hasEigenvalue_iff_of_conj _ _ hconj μ).mp hμ)⟩⟩
+  rw [isGapped_hamiltonian_parentChainInteraction_pvbs_iff q hN,
+    isGapped_hamiltonian_parentChainInteraction_pvbs_iff q⁻¹ hN,
+    pvbsOpenGap, pvbsOpenGap, norm_inv]
+  have hn := (norm_pos_iff.mpr hq).ne'
+  rw [show 2 * ‖q‖⁻¹ / (1 + ‖q‖⁻¹ ^ 2) = 2 * ‖q‖ / (1 + ‖q‖ ^ 2) by
+    field_simp
+    ring]
 
-/-! ### Section 3: Uniform multi-particle open-chain gap and phase-diagram dichotomy -/
-
-private theorem pvbsMultiOpenInteraction_one_eq_parentChainInteraction (q : ℂ) (N : ℕ) :
-    pvbsMultiOpenInteraction (fun _ : Fin 1 => q) (fun _ _ : Fin 1 => (1 : ℂ)) N =
-      parentChainInteraction (pvbsTensor q) 2 N := by
-  simp only [pvbsMultiOpenInteraction, parentChainInteraction,
-    pvbsMultiLocalMatrix_one_eq_parentInteraction _ (isPVBSExchangePhase_one 1)]
-
-/-- Complete open-chain phase-diagram characterization for the one-species PVBS model: the
-nearest-neighbour open-chain parent Hamiltonian has a uniform positive multi-particle spectral gap
-across all `N ≥ 2` if and only if `‖q‖ ≠ 1`. Obtained by specializing `PVBSMultiSpeciesOpenGap`
-to `n = 1` via `pvbsMultiLocalMatrix_one_eq_parentInteraction`. -/
+/-- The uniform positive gap criterion on the entire open spin chain
+follows by testing positivity of the optimal uniform gap. -/
 theorem exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff (q : ℂ) :
     (∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N →
       ManyBody.IsGapped (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ) ↔
       ‖q‖ ≠ 1 := by
-  have h := exists_pos_isGapped_pvbsMultiOpen_iff (fun _ : Fin 1 => q) (isPVBSExchangePhase_one 1)
-  simpa [pvbsMultiOpenInteraction_one_eq_parentChainInteraction] using h
+  constructor
+  · rintro ⟨γ, hγ, h⟩ he
+    have hle := (forall_isGapped_hamiltonian_parentChainInteraction_pvbs_iff q).mp h
+    exact hγ.not_ge (by simpa [he] using hle)
+  intro h
+  exact ⟨_, div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr h)) (by positivity),
+    (forall_isGapped_hamiltonian_parentChainInteraction_pvbs_iff q).mpr le_rfl⟩
 
 end MPSTensor

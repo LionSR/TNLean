@@ -452,4 +452,39 @@ def finalCutPrefixEquiv (d N : ℕ) :
 
 end CutSiteCoordinates
 
+/-- In consecutive coordinates the Schmidt rank is the dimension of the space
+obtained by fixing the suffix in all possible ways. Both empty cuts are allowed. -/
+theorem cutRank_eq_finrank_span_append {α : Type*} {R S : ℕ}
+    (ψ : (Fin (R + S) → α) → ℂ) :
+    cutRank (interval (R + S) 0 R) ψ =
+      Module.finrank ℂ (Submodule.span ℂ (Set.range fun τ : Fin S → α ↦
+        fun σ : Fin R → α ↦ ψ (Fin.append σ τ))) := by
+  classical
+  let u := cutPrefixSiteEquiv (Nat.le_add_right R S)
+  let v := (finCongr (show S = R + S - R by omega)).trans
+    (cutSuffixSiteEquiv (Nat.le_add_right R S))
+  let e := Equiv.arrowCongr u (Equiv.refl α)
+  let f := Equiv.arrowCongr v (Equiv.refl α)
+  let M := cutMatrix (interval (R + S) 0 R) ψ
+  have hcol : (M.submatrix e f).col = fun τ σ ↦ ψ (Fin.append σ τ) := by
+    funext τ σ
+    rw [Matrix.col_apply, Matrix.submatrix_apply]
+    dsimp only [M]
+    rw [ManyBody.cutMatrix_apply]
+    apply congrArg ψ
+    apply (Equiv.symm_apply_eq _).mpr
+    apply Prod.ext
+    · funext s
+      exact (Fin.append_left σ τ (u.symm s)).symm
+    · funext s
+      have he : Fin.natAdd R (v.symm s) = s.val := by
+        apply Fin.ext
+        have := Nat.le_of_not_lt fun h ↦ s.property (mem_interval.mpr ⟨Nat.zero_le _, h⟩)
+        exact Nat.add_sub_of_le this
+      exact (Fin.append_right σ τ (v.symm s)).symm.trans
+        (congrArg (Fin.append σ τ) he)
+  rw [← hcol, Matrix.finrank_span_range_col, Matrix.rank_submatrix]
+  rfl
+
+
 end MPSPreparation

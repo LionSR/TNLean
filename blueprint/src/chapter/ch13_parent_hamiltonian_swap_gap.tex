@@ -1,0 +1,254 @@
+\subsection{The exact gap at the singlet interaction}
+
+The one-magnon eigenvalues above are minimal among \emph{all} positive
+eigenvalues. We prove this by the degree-two case of the comparison
+between the interchange process and the single-particle walk.
+
+\begin{definition}[Weighted edges and series reduction]
+    \label{def:swap_series}
+    \lean{ManyBody.Swap.Edge, ManyBody.Swap.edgeSum, ManyBody.Swap.SupportedOn,
+        ManyBody.Swap.HasPoincareBound, ManyBody.Swap.IsSeriesReducible}
+    \leanok
+    A weighted graph $G$ on a finite set $S$ is a list of triples $(a,b,p)$
+    with $a,b\in S$ and real weight $p$. Write $G[d]=\sum_{(a,b,p)}p\,d(a,b)$.
+    The scalar Poincar\'e bound $\delta$ means that for each complex $f$
+    there is $c\in\mathbb C$ with
+    \begin{align*}
+        \delta\sum_{i\in S}|f_i-c|^2&\le G[|f_a-f_b|^2].
+    \end{align*}
+    A graph reducible by series elimination can be built from a loop at
+    a single vertex using the following operations.
+    \begin{itemize}
+      \item Split an edge of weight $pq/(p+q)$ into two edges of weights
+      $p,q\ge0$, $p+q>0$, through a new vertex.
+      \item Replace the list by any other list on the same sites giving
+      the same sum for every symmetric cost vanishing on the diagonal.
+    \end{itemize}
+\end{definition}
+
+\begin{lemma}[Harmonic extension]
+    \label{lem:swap_harmonic}
+    \lean{ManyBody.Swap.edgeSum_cons, ManyBody.Swap.supportedOn_cons,
+        ManyBody.Swap.IsSeriesReducible.supportedOn,
+        ManyBody.Swap.HasPoincareBound.of_sum_eq_zero,
+        ManyBody.Swap.HasPoincareBound.series}
+    \leanok
+    \uses{def:swap_series}
+    Each step keeps the endpoints in the active set. A nonnegative
+    Poincar\'e bound for the split graph holds on the original graph.
+    For a mean-zero profile one can take $c=0$.
+\end{lemma}
+\begin{proof}\leanok
+    Adjoining a triple requires both endpoints in the active set and
+    adds its weighted cost. At the new vertex take
+    $z=(pf_a+qf_b)/(p+q)$. Then
+    \begin{align*}
+       p|f_a-z|^2+q|z-f_b|^2&=\frac{pq}{p+q}|f_a-f_b|^2.
+    \end{align*}
+    Drop the new site on the left of the extended inequality.
+    When $\sum_i f_i=0$, subtracting a constant adds $|S||c|^2$
+    to the squared norm.
+\end{proof}
+
+\begin{definition}[Swap Laplacian]
+    \label{def:swap_laplacian}
+    \lean{ManyBody.Swap.fixedSpace, ManyBody.Swap.laplacian}
+    \leanok
+    \uses{def:swap_series}
+    Let $\rho$ be a unitary representation of the permutations of the
+    sites, $T_{ij}=\rho((i\,j))$, and $U_S$ the space of vectors fixed
+    by $T_{ij}$ for all $i,j\in S$. Put
+    $K_G=\sum_{(a,b,p)}p(I-T_{ab})$.
+\end{definition}
+
+\begin{lemma}[Two-edge swap inequality]
+    \label{lem:swap_triangle}
+    \lean{ManyBody.Swap.inner_swap, ManyBody.Swap.norm_sub_swap_le,
+        ManyBody.Swap.series_le, ManyBody.Swap.laplacian_cons_apply,
+        ManyBody.Swap.isSymmetric_laplacian, ManyBody.Swap.laplacian_energy,
+        ManyBody.Swap.fixedSpace_le_ker}
+    \leanok
+    \uses{def:swap_laplacian}
+    The operator $K_G$ is self-adjoint, annihilates $U_S$, and satisfies
+    $2\langle x,K_Gx\rangle=G[d^2]$ for $d(a,b)=\|x-T_{ab}x\|$.
+    Moreover $d(a,b)\le d(a,v)+d(v,b)$, so
+    \begin{align*}
+      \frac{pq}{p+q}d(a,b)^2&\le p\,d(a,v)^2+q\,d(v,b)^2
+    \end{align*}
+    for $p,q$ as in Definition~\ref{def:swap_series}.
+\end{lemma}
+\begin{proof}\leanok
+    Each transposition is an involutive unitary, hence self-adjoint.
+    Expand each squared norm to obtain the quadratic form.
+    For three distinct sites write $A=T_{av}$, $B=T_{vb}$,
+    $C=T_{ab}=ABA=BAB$. Set
+    \begin{align*}
+        z&=B(x-Ax)+A(x-Bx), & u&=x-Cx-z .
+    \end{align*}
+    Direct expansion gives $Au=Bu=Cu=-u$. Consequently
+    $\langle x-Cx,u\rangle=2\langle x,u\rangle$ and
+    $\langle z,u\rangle=-4\langle x,u\rangle$, whence
+    $\|z\|^2=\|x-Cx\|^2+\|u\|^2/3$. Apply the triangle inequality
+    to $z$. Repeated sites are immediate. The weighted estimate follows
+    by expanding $(p\,d(a,v)-q\,d(v,b))^2\ge0$.
+\end{proof}
+
+\begin{theorem}[Scalar gap comparison for series elimination]
+    \label{thm:swap_comparison}
+    \lean{ManyBody.Swap.le_eigenvalue_or_orthogonal,
+        ManyBody.Swap.IsSeriesReducible.energy_ge,
+        ManyBody.Swap.IsSeriesReducible.re_inner_ge,
+        ManyBody.Swap.IsSeriesReducible.ker_laplacian}
+    \leanok
+    \uses{lem:swap_triangle,lem:swap_harmonic}
+    For every graph reducible by series elimination with scalar bound
+    $\delta\ge0$, in every finite-dimensional unitary representation,
+    \begin{align*}
+       \delta\|x\|^2&\le\langle x,K_Gx\rangle
+       \qquad(x\perp U_S).
+    \end{align*}
+    In particular $\ker K_G=U_S$ if $\delta>0$.
+\end{theorem}
+\begin{proof}\leanok
+    Induct on the construction of the graph. A single vertex has
+    $U_S^\perp=0$, and equality of all symmetric costs preserves
+    both quadratic forms. Suppose the last step splits an edge through
+    a new vertex $v$, and put $R=S\setminus\{v\}$.
+    It suffices to consider an eigenvector $x\perp U_S$ of eigenvalue $\mu$.
+
+    If $x\perp U_R$, use Lemma~\ref{lem:swap_harmonic} and the inductive
+    bound on $R$, then Lemma~\ref{lem:swap_triangle}. Otherwise pick
+    $u\in U_R$ with $\langle u,x\rangle\ne0$ and set $u_i=T_{vi}u$.
+    Every transposition within $S$ sends $u_i$ to $u_{(a\,b)i}$
+    since the residual permutation fixes $v$. Thus $\sum_i u_i\in U_S$
+    and $f_i=\langle u_i,x\rangle$ is mean zero with $f_v\ne0$.
+    Multiplying $\langle u_i,K_Gx\rangle=\mu f_i$ by $\overline{f_i}$
+    and summing over $i$ gives $\mu\sum_i|f_i|^2=G[|f_a-f_b|^2]$.
+    The scalar inequality gives $\mu\ge\delta$.
+\end{proof}
+
+\begin{lemma}[Fourier energy of a cyclic interval]
+    \label{lem:cycle_dirichlet}
+    \lean{ZMod.FitsCyclicInterval, ZMod.FitsCyclicInterval.card_le,
+        ZMod.FitsCyclicInterval.sum_norm_sub_sq_le, ZMod.cycleFourierGap_eq_sin_sq,
+        ZMod.cycleFourierGap_mul_sq_le, ZMod.le_cycleFourierGap_mul_sq,
+        ZMod.norm_stdAddChar, ZMod.norm_stdAddChar_sub_sq_le,
+        ZMod.norm_stdAddChar_sub_succ_sq, ZMod.sum_stdAddChar_eq_zero}
+    \leanok
+    Number $N\ge2$ sites cyclically. A support $T$ fits an interval of
+    length $L$ if it is contained in $L$ consecutive positions modulo $N$,
+    in particular $|T|\le L$. The phases $z_j=e^{2\pi \mathrm i j/N}$
+    have unit modulus and sum to zero. With
+    $g_N=1-\cos(2\pi/N)=2\sin^2(\pi/N)$ one has
+    \begin{align*}
+        8&\le N^2g_N\le2\pi^2, &
+        |z_j-z_{j+1}|^2&=2g_N, &
+        \sum_{i,j\in T}|z_i-z_j|^2&\le g_N L^2(L^2-1)/3.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Sum the nontrivial character and use the half-angle identity,
+    with $2x/\pi\le\sin x\le x$ on $[0,\pi/2]$.
+    By the triangle inequality along the interval,
+    $|z_{j+a}-z_{j+b}|^2\le2g_N(a-b)^2$.
+    Sum over all $0\le a,b<L$ and use
+    $\sum_{a,b}(a-b)^2=L^2(L^2-1)/6$.
+\end{proof}
+
+\begin{lemma}[Cosine dispersion at small momentum]
+    \label{lem:cosine_scaled_error}
+    \lean{Real.one_sub_cos_scaled_error, Real.tendsto_sq_mul_one_sub_cos_div,
+        ZMod.tendsto_sq_mul_cycleFourierGap, Real.tendsto_sq_mul_cosine_dispersion}
+    \leanok
+    \uses{lem:cycle_dirichlet}
+    For real $x$ and $n>0$,
+    \begin{align*}
+        0&\le \frac{x^2}{2}-n^2\bigl(1-\cos(x/n)\bigr)
+             \le \frac{x^4}{24n^2}.
+    \end{align*}
+    Thus $x_N\to a$ implies $N^2(1-\cos(x_N/N))\to a^2/2$.
+    In particular $N^2g_N\to2\pi^2$. If also $N(r_N-1)\to c$ then
+    \begin{align*}
+        N^2\left(1-\frac{2r_N}{1+r_N^2}\cos(x_N/N)\right)
+          &\longrightarrow \frac{c^2+a^2}{2}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Put $y=|x|/(2n)$. The lower bound follows from $|\sin y|\le y$.
+    For the upper bound use $\sin y\ge y-y^3/6$ and
+    $y^2-\sin^2 y=2y(y-\sin y)-(y-\sin y)^2$.
+    The error tends to zero for any bounded sequence of momenta.
+    For the last assertion, $r_N\to1$ and the numerator over the
+    denominator $1+r_N^2$ splits as $(r_N-1)^2+2r_N(1-\cos(x_N/N))$.
+\end{proof}
+
+\begin{lemma}[Sharp cycle and path inequalities]
+    \label{lem:cycle_poincare}
+    \lean{ZMod.cycleFourierGap_le_norm_one_sub_stdAddChar,
+        ZMod.cycle_poincare_of_sum_zero, ZMod.cycle_poincare,
+        Fin.cycle_poincare, Fin.path_poincare, MPSTensor.openCosineGap_eq_cycleFourierGap}
+    \leanok
+    \uses{lem:cycle_dirichlet}
+    The cycle with $N\ge2$ sites and unit edges has scalar bound
+    $2g_N$. Deleting the closing edge gives a path with scalar bound
+    $2g_{2N}=2(1-\cos(\pi/N))$.
+\end{lemma}
+\begin{proof}\leanok
+    Subtract the mean. In the discrete Fourier transform the squared
+    difference multiplier at frequency $k\ne0$ is
+    $4\sin^2(\pi k/N)\ge 4\sin^2(\pi/N)$, by reflection about $\pi/2$.
+    Apply Parseval's identity to the function and its first difference.
+    For the path concatenate the profile with its reversal. Both the
+    centered squared norm and the difference energy double.
+\end{proof}
+
+\begin{corollary}[Swap chains and identical spins]
+    \label{cor:swap_chain}
+    \lean{ManyBody.Swap.chain, ManyBody.Swap.isSeriesReducible_chain,
+        ManyBody.Swap.edgeSum_chain, ManyBody.Swap.laplacian_chain_apply,
+        ManyBody.Swap.laplacian_ring_apply, ManyBody.Swap.chain_re_inner_ge,
+        ManyBody.Swap.path_re_inner_ge, ManyBody.Swap.ring_re_inner_ge,
+        ManyBody.Swap.spin, ManyBody.Swap.spin_apply,
+        ManyBody.Swap.toEuclideanLin_sitePermOp, ManyBody.Swap.fixedSpace_spin_ne_bot,
+        ManyBody.Swap.isGapped_of_half_laplacian, ManyBody.Swap.isGapped_path,
+        ManyBody.Swap.isGapped_ring}
+    \leanok
+    \uses{thm:swap_comparison,lem:cycle_poincare}
+    A chain with positive internal edge weights and a nonnegative
+    closing weight satisfies the comparison theorem. The action on
+    identical spins is $(\rho(\pi)x)(\sigma)=x(\sigma\circ\pi)$.
+    Its invariant space contains the constant vectors. For the sum of
+    antisymmetric projections on all neighboring pairs, the ground
+    space is exactly the symmetric subspace. The gap is at least $g_N$
+    on the ring and $g_{2N}$ on the open chain.
+\end{corollary}
+\begin{proof}\leanok
+    List the edge from the last site to the first, followed by the
+    successive edges. Eliminate the first site, combining the closing
+    edge with the first internal edge. The new closing weight is again
+    nonnegative, and the process ends with one loop. Now use the
+    comparison and the normalization $H=K_G/2$.
+\end{proof}
+
+\begin{theorem}[Exact range-two gaps of the three-block example]
+    \label{thm:short_range_heisenberg_exact_gap}
+    \lean{MPSTensor.isGapped_and_groundSpace_shortRangeHeisenberg_open,
+        MPSTensor.isGapped_and_groundSpace_shortRangeHeisenberg_ring,
+        MPSTensor.isGapped_shortRangeHeisenberg_open_iff,
+        MPSTensor.isGapped_shortRangeHeisenberg_ring_iff}
+    \leanok
+    \uses{cor:swap_chain,thm:short_range_parent_gap_counterexample,lem:short_range_heisenberg_open_gapless}
+    For every $N\ge2$, the three-block parent at range two has full
+    symmetric ground space and exact gaps
+    \begin{align*}
+       \Delta_N^{\mathrm{per}} &= 1-\cos(2\pi/N),&
+       \Delta_N^{\mathrm{open}} &= 1-\cos(\pi/N).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    The singlet projection is the antisymmetric projection on two
+    qubits. Corollary~\ref{cor:swap_chain} gives both lower bounds and
+    the kernels. The eigenvectors in
+    (\ref{eq:ph_ring_magnon_eigenvalue}) and
+    (\ref{eq:ph_open_magnon_eigenvalue}) attain the bounds.
+\end{proof}

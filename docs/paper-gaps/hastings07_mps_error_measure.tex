@@ -61,17 +61,37 @@ holds.\footnote{\leanid{TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_
     in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/SchmidtTailMPS};
     \leanid{TNLean.MPS.AreaLaw.norm_sub_sequentialTruncation_sq_le} in
     \doclink{TNLean/MPS/Tensor/VaryingBond/SequentialTruncation}.}
-This is a vector-norm estimate, not the trace norm of a difference of
-density operators. It does not assert the same constant for a normalized
-approximant. If $\eta=\lVert\Phi-\Psi_0\rVert<1$, then
-$\lVert\Phi\rVert\ge1-\eta>0$, and the normalized vector
-$\widehat\Phi=\Phi/\lVert\Phi\rVert$ has the same bond bound and satisfies
-$\lVert\widehat\Phi-\Psi_0\rVert\le2\eta$ by the triangle and reverse
-triangle inequalities. Its squared error is consequently at most four times
-that of the unnormalized vector.
-
-The norm of the unnormalized error itself is of order
+The norm of the unnormalized error itself has upper bound of order
 $\sqrt N\,(k'/k_0)^{-1/(2\xi'\ln D)}$.
+
+\section{Normalized approximations and infidelity}
+
+For $\eta=\|\Phi-\Psi_0\|<1$ the normalized vector
+$\widehat\Phi=\Phi/\|\Phi\|$ has the same bond bound. The triangle
+inequality gives $\|\widehat\Phi-\Psi_0\|\le2\eta$. For infidelity
+one can use the squared distance from $\Psi_0$ to the line spanned
+by $\Phi$, giving
+$1-|\langle\widehat\Phi,\Psi_0\rangle|^2\le\eta^2$.
+When $\eta\ge1$ any unit product state attains this last bound for
+positive bond dimension. See
+\leanid{TNLean.MPS.AreaLaw.exists_normalized_of_isOpenMPS_approximation}.
+
+There is also a gain from choosing the cuts. For integers $a,b\ge0$,
+$q$ the local dimension and $q^a\le K$, take the lightest residue class
+modulo $2b+1$ among the cuts $a+1\le j<N-a$, with weights $\tau_j(K)$.
+At those cuts use rank $K$ and at the others the identity.
+Every cut within $a+b$ of an end has rank at most $q^{a+b}$.
+Every remaining cut lies within $b$ of a selected cut. Thus the output
+bond bound is $q^bK$ and the infidelity after normalization is at most
+\begin{align*}
+    \frac{1}{2b+1}\sum_{j=a+1}^{N-a-1}\tau_j(K).
+\end{align*}
+This holds without a gap assumption. See
+\leanid{TNLean.MPS.AreaLaw.exists_isOpenMPS_of_spaced_tails} in
+\doclink{TNLean/MPS/Tensor/OpenMPS/SparseTruncation}.
+For $b=\lfloor\xi'\rfloor$ the slower rank power law makes the cost of
+lowering the input rank bounded by a numerical constant, as explained in
+\path{hastings07_mps_entropy_stage.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

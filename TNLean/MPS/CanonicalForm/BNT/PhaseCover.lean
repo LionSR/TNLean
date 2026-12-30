@@ -263,4 +263,14 @@ Proposition 4.13 of arXiv:1606.00608, line 1898. -/
       (mpvPhaseClassData blocks).repr j :=
   rfl
 
+/-- The concrete phase-class representatives have distinct original indices.
+Use the zeroth copy of each class in the enumeration equivalence. -/
+theorem mpvPhaseClassData_repr_injective {r : ℕ} {dim : Fin r → ℕ}
+    (blocks : (k : Fin r) → MPTensor α (Fin (dim k))) :
+    Function.Injective (mpvPhaseClassData blocks).repr := by
+  let C := mpvPhaseClassData blocks
+  intro i j hij
+  have h : C.enumEquiv ⟨i, ⟨0, C.copies_pos i⟩⟩ = C.enumEquiv ⟨j, ⟨0, C.copies_pos j⟩⟩ := hij
+  exact congrArg Sigma.fst (C.enumEquiv.injective h)
+
 end MPSTensor

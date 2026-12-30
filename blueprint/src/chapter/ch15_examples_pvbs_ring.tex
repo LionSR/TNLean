@@ -1,0 +1,396 @@
+\subsection{Full Periodic Spectrum and Phase Dependence}
+\label{sec:pvbs_ring_full}
+
+We now determine the first \emph{positive} energy, including the
+lengths at which the ground space gains a dimension. Throughout
+$N\ge2$, $r=|q|$, $\theta=\arg q$, $v=2r/(1+r^2)$ and
+$g_N=1-v\cos(\pi/N)$ denotes the open-chain gap in this subsection.
+These finite-size statements are project results for the single
+species.
+
+\begin{definition}[Difference matrix with a boundary twist]
+    \label{def:pvbs_ring_twist}
+    \lean{MPSTensor.pvbsRingFactor,MPSTensor.pvbsSiteWave,
+        MPSTensor.pvbsParityDispersion}
+    \leanok
+    \uses{def:pvbs_spin_bond,def:pvbs_periodic_fourier_dispersion}
+    For $p=\pm1$, let $B_p$ have rows
+    \begin{align*}
+        (B_p u)_j&=\frac{u_{j+1}-q_j u_j}{\sqrt{1+r^2}},
+        &q_j&=\begin{cases}
+             q&j<N-1,\\ -p q&j=N-1
+        \end{cases}
+    \end{align*}
+    with cyclic indices. Write $w_m(j)=e^{-2\pi i m j/N}$ and set
+    \begin{align*}
+        d_{p,m}&=1-v\cos(2\pi m/N+\theta+\alpha_p),
+        &\alpha_{-1}&=0,\qquad\alpha_{+1}=\pi/N .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Boundary sign and twisted modes]
+    \label{lem:pvbs_ring_modes}
+    \lean{MPSTensor.pvbsBondRow_square_boundary,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_eq_quadratic,
+        MPSTensor.linearIndependent_pvbsSiteWave,
+        MPSTensor.charpoly_pvbsRingFactor_odd,
+        MPSTensor.charpoly_pvbsRingFactor_twist,
+        MPSTensor.pvbsPeriodicDispersion_nonneg,
+        MPSTensor.charpoly_pvbsRingFactor}
+    \leanok
+    \uses{def:pvbs_ring_twist,def:fermion_quadratic}
+    The last bond is the square of the annihilation operator for
+    the last row of $B_p$ on the $p$-parity sector. On this sector
+    $H_N=F(B_p^\dagger B_p)$. The waves $w_m$ form a basis for
+    $B_{-1}^\dagger B_{-1}$ with energies $d_{-1,m}$.
+    If $e^{iN\alpha}=-p$, the characteristic polynomial of
+    $B_p^\dagger B_p$ equals that of the untwisted matrix at
+    $qe^{i\alpha}$. Hence for both signs
+    \begin{align*}
+        \chi_{B_p^\dagger B_p}(X)&=\prod_{m=0}^{N-1}(X-d_{p,m}),
+        &d_{p,m}&\ge0 .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:fermion_hopping,lem:fermion_modes,lem:fermion_parity_basis,
+        thm:pvbs_open_quadratic,lem:pvbs_complex_one_particle_fourier}
+    The boundary hopping picks up $-p$ from the fermion string.
+    Absorb it into the row coefficient, leaving the diagonal entries
+    unchanged. The other bonds are the open ones. Sum the Gram squares.
+    The one-magnon restriction has odd parity, so its Fourier equation
+    is precisely the one for $B_{-1}^\dagger B_{-1}$. Independence follows
+    from the Vandermonde determinant at the distinct $N$th roots of unity.
+    For the twist, change the column phases by $e^{-ij\alpha}$ and
+    remove $e^{-i(j+1)\alpha}$ from each row, taking $j+1$ cyclically.
+    The last row works because $e^{iN\alpha}=-p$. Both changes are
+    unitary and the transformed matrix is the ordinary difference
+    matrix at $qe^{i\alpha}$. Take $\alpha=\alpha_p$.
+\end{proof}
+
+\begin{theorem}[Full periodic spectrum]
+    \label{thm:pvbs_ring_spectrum}
+    \lean{MPSTensor.charpoly_hamiltonian_parentRingInteraction_pvbs,
+        MPSTensor.hasEigenvalue_hamiltonian_parentRingInteraction_pvbs_iff,
+        MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_iff_modes}
+    \leanok
+    \uses{def:pvbs_ring_twist}
+    Including multiplicities the periodic energies are
+    \begin{align*}
+        E(S)&=\sum_{m\in S}d_{(-1)^{|S|},m},
+        &\chi_{H_N}(X)&=\prod_{S\subseteq\{0,\ldots,N-1\}}(X-E(S)).
+    \end{align*}
+    For a gap of at least $\gamma$ it is necessary and sufficient
+    that every positive singleton energy on the periodic grid and
+    every positive distinct pair energy on the shifted grid be at
+    least $\gamma$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ring_modes,thm:fermion_parity_spectrum}
+    Apply the two quadratic restrictions with $A_p=B_p^\dagger B_p$.
+\end{proof}
+
+\begin{lemma}[Sharp two-mode comparison]
+    \label{lem:pvbs_ring_pair}
+    \lean{Real.cos_grid_pair_le,Real.exists_cos_grid_shift,Real.cos_grid_eq_of_cast_eq,
+        Real.exists_cos_grid_arg_pow,Real.exists_cos_grid_half_pair,
+        MPSTensor.two_mul_pvbsOpenGap_le_pair,
+        MPSTensor.pvbsPeriodicMinDispersion_eq_arg_pow,
+        MPSTensor.pvbsPeriodicMinDispersion_eq_zero_iff}
+    \leanok
+    \uses{def:pvbs_ring_twist}
+    At any shift $t$, the cosines of two distinct points of the
+    $N$-point grid sum to at most $2\cos(\pi/N)$. Any integer grid
+    label reduces modulo $N$ without changing any shifted cosine.
+    There is a periodic label $i$ such that
+    \[
+       \cos(2\pi i/N+\theta+t)=\cos(\arg(q^N)/N+t)
+       \quad\text{for all }t.
+    \]
+    Its predecessor has the same cosine at shift $+\pi/N$ as $i$ at
+    $-\pi/N$. Any two distinct energies on a common shifted grid sum
+    to at least $2g_N$, and
+    \[
+        \min_m d_{-1,m}=1-v\cos\bigl(\arg(q^N)/N\bigr)\le g_N .
+    \]
+    This minimum vanishes precisely when $q^N=1$.
+\end{lemma}
+\begin{proof}\leanok
+    The cosine sum is twice the product of the cosines of the mean
+    and half-difference. The absolute value of the second factor is
+    at most $\cos(\pi/N)$ by the grid spacing. Reduce the integer
+    $(\arg(q^N)-N\theta)/(2\pi)$ modulo $N$ to get $i$, using the
+    principal argument $0$ at $q=0$. Subtract one modulo $N$ for
+    the predecessor. The angle bound $|\arg(q^N)|\le\pi$ puts the
+    energy at $i$ below or at $g_N$, so the pair inequality puts
+    every other energy above or at $g_N$. Equality to zero requires
+    $r=1$ and $\arg(q^N)=0$, which also suffice.
+\end{proof}
+
+\begin{theorem}[Exact gap above the full periodic ground space]
+    \label{thm:pvbs_ring_gap}
+    \lean{MPSTensor.pvbsRingGap,
+        MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_iff,
+        MPSTensor.pvbsRingGap_compare_open,MPSTensor.pvbsRingGap_pos}
+    \leanok
+    \uses{def:pvbs_ring_twist}
+    The ring has a gap of at least $\gamma$ if and only if
+    $\gamma\le\Delta_N(q)$, where
+    \begin{align*}
+        \Delta_N(q)&=
+        \begin{cases}
+          1-v\cos(\arg(q^N)/N)&q^N\ne1,\\
+          2(1-\cos(\pi/N))&q^N=1 .
+        \end{cases}
+    \end{align*}
+    This is positive. It is at most $g_N$ in the first case and
+    equals $2g_N$ in the second.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_ring_spectrum,lem:pvbs_ring_pair,thm:pvbs_open_full}
+    Away from resonance the least odd singleton is positive and
+    beats every pair. At resonance it joins the vacuum at energy
+    zero. Pairing it with any other periodic mode proves the lower
+    bound $2g_N$ for that mode. The even grid attains the bound
+    with the two distinct half-step neighbours of the zero mode.
+\end{proof}
+
+\begin{theorem}[Uniform finite-size error and critical window]
+    \label{thm:pvbs_ring_scaling}
+    \lean{MPSTensor.pvbsRingGap_bounds,MPSTensor.tendsto_pvbsRingGap,
+        MPSTensor.tendsto_sq_mul_pvbsRingGap,
+        MPSTensor.tendsto_sq_mul_pvbsRingGap_resonant}
+    \leanok
+    \uses{thm:pvbs_ring_gap}
+    For all complex $q$,
+    \begin{align*}
+        0\le \Delta_N(q)-\frac{(r-1)^2}{1+r^2}
+        &\le\frac{\pi^2}{N^2}.
+    \end{align*}
+    In particular the thermodynamic gap is $(r-1)^2/(1+r^2)$.
+    For eventually nonresonant $q_N$, if $N(|q_N|-1)\to c$ and
+    $|\arg(q_N^N)|\to a$, then
+    $N^2\Delta_N(q_N)\to(c^2+a^2)/2$. On any diverging sequence
+    of resonant lengths the scaled gap tends to $\pi^2$, even when
+    the parameters vary.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cosine_scaled_error,thm:pvbs_open_critical_window}
+    Off resonance, subtract $1-v$ and use $v\le1$ and the open
+    upper bound. At resonance $v=1$ and the correction doubles.
+    Apply the scaled cosine estimate to the residual angle off
+    resonance and to the fixed angle $\pi$ at resonance.
+\end{proof}
+
+\subsection{Arithmetic of Critical Ring Gaps}
+\label{sec:pvbs_ring_arithmetic}
+
+Write the phase in turns as $q(x)=e^{2\pi i x}$ and abbreviate
+$\Delta_N=\Delta_N(q(x))$. A resonance changes the number of
+zero modes. This is why the approximation error below excludes
+equality.
+
+\begin{lemma}[Comparison with rational approximation]
+    \label{lem:pvbs_ring_approx}
+    \lean{MPSTensor.pvbsCriticalPhase,MPSTensor.norm_pvbsCriticalPhase,
+        MPSTensor.pvbsCriticalPhase_pow_sub,MPSTensor.exists_arg_pvbsCriticalPhase_pow,
+        MPSTensor.pvbsCriticalPhase_pow_eq_one_iff,
+        MPSTensor.pvbsRingGap_le_sq_approximation,
+        MPSTensor.exists_sq_approximation_le_pvbsRingGap}
+    \leanok
+    \uses{thm:pvbs_ring_gap}
+    We have $|q(x)|=1$, $q(x)^N=q(Nx-m)$ for any integer $m$,
+    and $\arg(q(x)^N)=2\pi(Nx-k)$ for some integer $k$.
+    For $N>0$, resonance means $x=k/N$ for some $k$.
+    For $N\ge2$ and any $m$ with $x\ne m/N$,
+    \[
+        \Delta_N\le 2\pi^2|x-m/N|^2 .
+    \]
+    For at least one such $m$, $4|x-m/N|^2\le\Delta_N$.
+    Thus if $e_N$ is the smallest nonzero error at denominator
+    $N$, then $4e_N^2\le\Delta_N\le2\pi^2 e_N^2$.
+\end{lemma}
+\begin{proof}\leanok
+    Use periodicity and take the principal representative.
+    Off resonance the nearest numerator is admissible and
+    $2t^2/\pi^2\le1-\cos t\le t^2/2$ for $|t|\le\pi$ applies at
+    $t=2\pi(x-k/N)$. At resonance take $m=k+1$, use $e_N=1/N$,
+    and apply the same inequalities to twice the energy at $\pi/N$.
+\end{proof}
+
+\begin{theorem}[Rational phases and the fourth power]
+    \label{thm:pvbs_ring_hurwitz}
+    \lean{MPSTensor.irrational_iff_pvbsRingGap_hurwitz,
+        MPSTensor.pvbsRingGap_rational_lower,
+        MPSTensor.rational_iff_pvbsRingGap_inverse_square}
+    \leanok
+    \uses{thm:pvbs_ring_scaling}
+    For $x=a/b$ with $a\in\mathbb Z$ and $b$ a positive integer,
+    \[
+       4/b^2\le N^2\Delta_N\le\pi^2\qquad(N\ge2).
+    \]
+    The scaled gaps $N^2\Delta_N$ are bounded away from zero exactly
+    for rational $x$. Equivalently, $x$ is irrational exactly when
+    $\Delta_N<2\pi^2/(5N^4)$ for arbitrarily large $N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ring_approx}
+    Distinct fractions differ by at least $1/(bN)$.
+    For irrational $x$, Hurwitz's theorem gives arbitrarily large
+    denominators with $|x-m/N|<1/(\sqrt5 N^2)$. The comparison then
+    gives the asserted strict inequality, incompatible with any
+    positive lower bound for $N^2\Delta_N$.
+\end{proof}
+
+\begin{theorem}[Optimal constant at the golden ratio]
+    \label{thm:pvbs_ring_golden}
+    \lean{MPSTensor.liminf_pow_four_mul_pvbsRingGap_le,
+        MPSTensor.goldenRatio_pvbsRingGap_lower,
+        MPSTensor.liminf_pow_four_mul_pvbsRingGap_goldenRatio}
+    \leanok
+    For every irrational $x$, $\liminf_{N\to\infty}N^4\Delta_N
+    \le2\pi^2/5$. Equality holds for $x=\varphi=(1+\sqrt5)/2$.
+    In that case for $N\ge2$,
+    \begin{align*}
+       N^4\Delta_N&\ge
+          \left(\frac12-\frac{\pi^2}{24N^2}\right)
+          \left(\frac{2\pi}{\sqrt5+1/(2N)}\right)^2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_ring_hurwitz,lem:pvbs_ring_approx,lem:cosine_scaled_error}
+    The upper bound follows on the Hurwitz subsequence. Put
+    $\psi=1-\varphi$, take the principal numerator $k$, and
+    write $e=|\varphi-k/N|\le1/(2N)$. Then
+    \[
+       1\le |k^2-kN-N^2|
+       =N^2 e\,|\psi-k/N|\le N^2 e(\sqrt5+e).
+    \]
+    The first inequality uses the irrationality of both roots.
+    Thus $N|\arg(q(\varphi)^N)|\ge2\pi/(\sqrt5+1/(2N))$.
+    Apply the fourth-order cosine remainder, bounding the residual
+    angle by $\pi$ in the relative error. The displayed bound
+    tends to $2\pi^2/5$.
+\end{proof}
+
+\begin{theorem}[Approximation exponents and exceptional phases]
+    \label{thm:pvbs_ring_exponents}
+    \lean{MPSTensor.liouvilleWith_iff_pvbsRingGap,
+        MPSTensor.liouville_iff_pvbsRingGap,MPSTensor.ae_pvbsRingGap_exponent,
+        MPSTensor.residual_pvbsRingGap}
+    \leanok
+    For any real $p$, approximations $0<|x-m/N|<C/N^p$ occur
+    at arbitrarily large denominators for some $C>0$ if and only
+    if $\Delta_N<C'/N^{2p}$ at arbitrarily large lengths for
+    some $C'>0$. The Liouville numbers are precisely the phases
+    where for every real $s$, $\Delta_N<1/N^s$ infinitely often.
+    This property holds on a residual set. For Lebesgue-almost
+    every $x$, the strict fourth-power bound of
+    Theorem~\ref{thm:pvbs_ring_hurwitz} occurs infinitely often,
+    whereas for every $s>4$ and $C>0$ one eventually has
+    $\Delta_N\ge C/N^s$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ring_approx,thm:pvbs_ring_hurwitz}
+    Square the approximation inequality in one direction and take
+    square roots in the other. An extra power absorbs any fixed
+    constant. Apply the residuality of the Liouville numbers and
+    the metric approximation theorem excluding every exponent
+    greater than two for almost every real number. The rational
+    phases form a countable null set.
+\end{proof}
+
+\begin{lemma}[Averaging on a momentum circle]
+    \label{lem:pvbs_circle_averages}
+    \lean{AddCircle.tendsto_average_of_fourier,
+        AddCircle.tendsto_average_rotation,
+        AddCircle.sum_fourier_grid_eq_zero,
+        AddCircle.tendsto_average_grid}
+    \leanok
+    On the circle of circumference $T>0$, take a list $s_{n,k}$ of
+    $n$ points for each $n$. Suppose that for each nonzero integer $j$,
+    \[
+        \frac1n\sum_{k=0}^{n-1}e^{2\pi i j s_{n,k}/T}\longrightarrow0.
+    \]
+    Then averages of continuous real functions tend to their normalized
+    Haar integrals. This applies to $s_{n,k}=kx$ when $x$ has infinite
+    order and to $s_{n,k}=\theta_n+kT/n$ for arbitrary shifts.
+    In the second case every character with $n\nmid j$ sums to zero.
+\end{lemma}
+\begin{proof}\leanok
+    The Fourier monomials span a uniformly dense subspace by
+    Stone--Weierstrass. The averages and the integral both have
+    norm at most one, so convergence on their span suffices.
+    For a rotation the geometric sum has numerator of modulus at most
+    two and fixed nonzero denominator. For a shifted grid the numerator
+    vanishes and the denominator is nonzero when $n\nmid j$.
+\end{proof}
+
+\begin{theorem}[Distribution of finite-size corrections]
+    \label{thm:pvbs_ring_distribution}
+    \lean{MPSTensor.abs_arg_pvbsCriticalPhase_pow,
+        MPSTensor.pvbsRingGap_radial_identity,
+        MPSTensor.pvbsRingGap_scaled_error,
+        MPSTensor.tendsto_average_pvbsRingGap_critical,
+        MPSTensor.tendsto_average_pvbsRingGap_correction,
+        MPSTensor.tendsto_average_pvbsRingGap_moment}
+    \leanok
+    \uses{lem:pvbs_ring_approx,thm:pvbs_ring_gap}
+    Let $\rho_N=\operatorname{dist}(Nx,\mathbb Z)$, so that
+    $|\arg(q(x)^N)|=2\pi\rho_N$. For $r\ge0$ and $q(x)^N\ne1$,
+    \begin{align*}
+        \Delta_N(rq(x))-(1-v)&=v\Delta_N(q(x)),\\
+        0\le 2\pi^2\rho_N^2-N^2\Delta_N(q(x))
+            &\le \pi^4/(24N^2).
+    \end{align*}
+    For every irrational $x$ and continuous $f:\mathbb R\to\mathbb R$,
+    \begin{align*}
+       \lim_{n\to\infty}\frac1n\sum_{N<n}
+          f\bigl(N^2(\Delta_N(rq(x))-(1-v))\bigr)
+           &=\int_{-1/2}^{1/2} f(2\pi^2v u^2)\,du .
+    \end{align*}
+    In particular, at $r=1$ the limiting moment of order $m$ is
+    $(\pi^2/2)^m/(2m+1)$ for every nonnegative integer $m$.
+    The mean is $\pi^2/6$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pvbs_circle_averages,lem:cosine_scaled_error}
+    The principal argument selects a representative at distance at
+    most half a turn. Subtract the bulk gap in the nonresonant formula
+    and use the cosine remainder at that angle. On the resulting
+    compact range the test function is uniformly continuous. The
+    difference of its values at the exact and approximate scaled
+    energies tends to zero, so its Cesàro mean does too. Average
+    the continuous function of distance on the unit circle by the
+    rotation result. In the centred interval this distance is $|u|$.
+    Integrate the even powers explicitly.
+\end{proof}
+
+\begin{theorem}[Density of small gaps and all subsequential limits]
+    \label{thm:pvbs_ring_density}
+    \lean{Real.tendsto_fraction_le_of_average_sq,
+        MPSTensor.tendsto_fraction_pvbsRingGap,MPSTensor.mapClusterPt_pvbsRingGap_iff}
+    \leanok
+    \uses{thm:pvbs_ring_distribution}
+    If the averages of all continuous test functions along $z_N$ converge
+    to their integrals at $c u^2$ for $u$ uniform on $[-1/2,1/2]$ and
+    $c>0$, the density of $z_N\le c(t/2)^2$ is $t$ for $0\le t\le1$.
+    Thus for an irrational critical phase,
+    \[
+       \lim_{n\to\infty}\frac1n
+       \#\{N<n:N^2\Delta_N\le t^2\pi^2/2\}=t .
+    \]
+    The subsequential limits of $N^2\Delta_N$ form exactly
+    $[0,\pi^2/2]$.
+\end{theorem}
+\begin{proof}\leanok
+    Place a continuous cutoff between the indicators at parameters
+    $a<b$. Its integral is between $a$ and $b$ by the lengths of
+    the corresponding centred intervals. Squeeze at $t$, using the
+    trivial bounds zero and one at the endpoints. The cosine bound
+    confines the scaled energies to the stated interval for $N\ge2$.
+    At every point of the interval a continuous nonnegative bump
+    in any neighbourhood has positive limiting average if positive
+    at the point. That neighbourhood must be visited infinitely often.
+\end{proof}
+\input{chapter/ch15_examples_pvbs_number}
+\input{chapter/ch15_examples_pvbs_thermal}

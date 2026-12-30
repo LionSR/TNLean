@@ -10,18 +10,20 @@ public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
-# Active blocks of a periodic state at a fixed length
+# Contributing periodic blocks at a single length
 
-Regroup a periodic decomposition by phase classes. At the specified positive length
-discard classes whose scalar coefficients cancel, and those whose period does not
-divide the length. The statement allows an empty sum. The coefficients
-and the retained family can depend on the length.
+At a fixed positive length, group proportional blocks and remove both cancellations
+and periods that do not divide the length. Selecting actual representatives preserves
+the bound on the *sum* of bond dimensions. The argument also works for other
+conditions that hold on all contributing representatives.
 
-This is the fixed-ring reduction used in the W-state argument of Pérez-García,
-Verstraete, Wolf and Cirac, arXiv:quant-ph/0608197, with periodic blocks retained.
+Source context: PGVWC07, arXiv:quant-ph/0608197, Theorem 5, lines 849--880,
+and the grouping of blocks at lines 1314--1330. The sum bound and the
+fixed-length formulation here are project results.
 -/
 
 @[expose] public section
@@ -32,89 +34,63 @@ open MPTensor
 
 namespace MPSTensor
 
-private theorem mpvPhaseClassData_repr_inj {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
-    (C : MPVPhaseClassData blocks)
-    (h0 : ∀ j, C.enum j ⟨0, C.copies_pos j⟩ = C.repr j) : Function.Injective C.repr := by
-  intro j₁ j₂ h
-  have heq : C.enumEquiv ⟨j₁, ⟨0, C.copies_pos j₁⟩⟩ = C.enumEquiv ⟨j₂, ⟨0, C.copies_pos j₂⟩⟩ := by
-    simp only [MPVPhaseClassData.enumEquiv_apply, h0, h]
-  exact congrArg Sigma.fst (C.enumEquiv.injective heq)
+variable {α : Type*} {N D r : ℕ}
+
+/-- Collect proportional blocks, keep only representatives satisfying `P` with
+nonzero resulting coefficient, and control the total dimension. -/
+theorem exists_subfamily_of_mpv_eq_sum {dim : Fin r → ℕ}
+    (A : MPTensor α (Fin D)) (B : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (μ : Fin r → ℂ) (hN : 0 < N)
+    (heq : ∀ σ : Fin N → α, mpv A σ = ∑ k, μ k * mpv (B k) σ)
+    (P : Fin r → Prop) (hzero : ∀ k, ¬P k → ∀ σ : Fin N → α, mpv (B k) σ = 0) :
+    ∃ (b : ℕ) (ι : Fin b → Fin r) (c : Fin b → ℂ), Function.Injective ι ∧
+      (∑ j, dim (ι j)) ≤ ∑ k, dim k ∧ (∀ j, P (ι j)) ∧
+      BlocksNotGaugePhaseEquiv (fun j ↦ B (ι j)) ∧ (∀ j, c j ≠ 0) ∧
+      ∀ σ : Fin N → α, mpv A σ = ∑ j, c j * mpv (B (ι j)) σ := by
+  classical
+  let C := mpvPhaseClassData B
+  choose ξ _ hξ using fun j q ↦ C.enum_phase j q
+  let γ : Fin C.g → ℂ := fun j ↦ ∑ q, μ (C.enum j q) * ξ j q ^ N
+  let T : Finset (Fin C.g) := Finset.univ.filter fun j ↦ γ j ≠ 0 ∧ P (C.repr j)
+  have hsumT (σ : Fin N → α) :
+      mpv A σ = ∑ j ∈ T, γ j * mpv (B (C.repr j)) σ := by
+    unfold T
+    rw [Finset.sum_filter_of_ne, heq, ← C.regroup (fun k ↦ μ k * mpv (B k) σ)]
+    · refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp only [γ, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun q _ ↦ by rw [hξ j q N hN σ, mul_assoc]
+    · intro j _ hj
+      exact ⟨left_ne_zero_of_mul hj, by_contra fun h ↦ right_ne_zero_of_mul hj (hzero _ h σ)⟩
+  let e : Fin T.card ≃ T := T.equivFin.symm
+  let k : Fin T.card → Fin C.g := fun j ↦ (e j).val
+  have hk : Function.Injective k := Subtype.val_injective.comp e.injective
+  have hkT (j) : γ (k j) ≠ 0 ∧ P (C.repr (k j)) := (Finset.mem_filter.mp (e j).property).2
+  have hi : Function.Injective (C.repr ∘ k) := (mpvPhaseClassData_repr_injective B).comp hk
+  refine ⟨_, C.repr ∘ k, γ ∘ k, hi, ?_, fun j ↦ (hkT j).2,
+    C.blocks_not_equiv.comp hk, fun j ↦ (hkT j).1, fun σ ↦ ?_⟩
+  · rw [← Finset.sum_image hi.injOn]
+    exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  · rw [hsumT, ← Finset.sum_coe_sort T]
+    exact (e.sum_comp (fun x : T ↦ γ x * mpv (B (C.repr x)) σ)).symm
 
 /-- A physical ring admits a weighted sum of pairwise inequivalent periodic blocks
 of total dimension no larger than its original bond. Each retained coefficient is
 nonzero and each retained period divides the ring length. -/
-theorem exists_active_periodic_blocks {α : Type*} [Fintype α] {D N : ℕ}
+theorem exists_active_periodic_blocks [Fintype α]
     (A : MPTensor α (Fin D)) (hN : 0 < N) :
     ∃ (b : ℕ) (d m : Fin b → ℕ) (B : (j : Fin b) → MPTensor α (Fin (d j)))
       (coef : Fin b → ℂ), (∀ j, IsPeriodic (m j) (B j)) ∧ (∀ j, m j ∣ N) ∧
       (∀ j, coef j ≠ 0) ∧ BlocksNotGaugePhaseEquiv B ∧ (∑ j, d j) ≤ D ∧
       ∀ σ : Fin N → α, ∑ j, coef j * mpv (B j) σ = mpv A σ := by
-  classical
-  obtain ⟨r, dim, μ, blocks, period, hPer, _, _, hSame, hSumDim⟩ :=
-    exists_periodic_blockDecomposition A
-  let classes := mpvPhaseClassData blocks
-  choose phase hphase_ne hphase_mpv using fun j q ↦ classes.enum_phase j q
-  let rawCoef : Fin classes.g → ℂ := fun j ↦
-    ∑ q : Fin (classes.copies j), (μ (classes.enum j q) * phase j q) ^ N
-  have hmpv_regroup : ∀ σ : Fin N → α,
-      mpv A σ = ∑ j : Fin classes.g, rawCoef j * mpv (blocks (classes.repr j)) σ := by
-    intro σ
-    have hsameN := hSame N hN σ
-    rw [hsameN, mpv_toTensorFromBlocks_eq_sum]
-    simp only [smul_eq_mul]
-    rw [← classes.regroup (fun k ↦ μ k ^ N * mpv (blocks k) σ)]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [rawCoef, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun q _ ↦ ?_
-    rw [hphase_mpv j q N hN σ, mul_pow]
-    ring
-  let S : Finset (Fin classes.g) :=
-    Finset.univ.filter fun j ↦ rawCoef j ≠ 0 ∧ period (classes.repr j) ∣ N
-  have hmpv_S : ∀ σ : Fin N → α,
-      mpv A σ = ∑ j ∈ S, rawCoef j * mpv (blocks (classes.repr j)) σ := by
-    intro σ
-    rw [hmpv_regroup σ, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    by_cases h1 : rawCoef j ≠ 0 ∧ period (classes.repr j) ∣ N
-    · simp [h1]
-    · simp only [h1, ↓reduceIte]
-      by_cases h2 : rawCoef j = 0
-      · simp [h2]
-      · have hndvd : ¬ period (classes.repr j) ∣ N := fun hd ↦ h1 ⟨h2, hd⟩
-        rw [pgvwc07_stateVector_eq_zero_of_not_dvd (blocks (classes.repr j))
-          (hPer (classes.repr j)) hndvd σ, mul_zero]
-  let b := Fintype.card S
-  let eS : Fin b ≃ S := (Fintype.equivFin S).symm
-  let idx : Fin b → Fin r := fun j ↦ classes.repr (eS j).val
-  let d : Fin b → ℕ := fun j ↦ dim (idx j)
-  let m : Fin b → ℕ := fun j ↦ period (idx j)
-  let B : (j : Fin b) → MPTensor α (Fin (d j)) := fun j ↦ blocks (idx j)
-  let coef : Fin b → ℂ := fun j ↦ rawCoef (eS j).val
-  have hcoef_ne : ∀ j : Fin b, coef j ≠ 0 :=
-    fun j ↦ (Finset.mem_filter.mp (eS j).property).right.left
-  have hm_dvd : ∀ j : Fin b, m j ∣ N :=
-    fun j ↦ (Finset.mem_filter.mp (eS j).property).right.right
-  have hPerB : ∀ j : Fin b, IsPeriodic (m j) (B j) := fun j ↦ hPer (idx j)
-  have hidx_inj : Function.Injective idx := fun j₁ j₂ h ↦
-    eS.injective (Subtype.ext
-      (mpvPhaseClassData_repr_inj classes (mpvPhaseClassData_enum_zero_eq_repr blocks) h))
-  have hSum_d : ∑ j : Fin b, d j ≤ D := by
-    have h1 : ∑ j : Fin b, dim (idx j) ≤ ∑ k : Fin r, dim k := by
-      have hmap : ∑ j : Fin b, dim (idx j) = ∑ k ∈ Finset.univ.image idx, dim k :=
-        (Finset.sum_image fun x _ y _ hxy ↦ hidx_inj hxy).symm
-      rw [hmap]
-      exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
-    exact h1.trans hSumDim
-  have hDistinct : BlocksNotGaugePhaseEquiv B := fun j₁ j₂ hne hdim hGP ↦
-    classes.blocks_not_equiv (eS j₁).val (eS j₂).val
-      (fun heq ↦ hne (eS.injective (Subtype.ext heq))) hdim hGP
-  refine ⟨b, d, m, B, coef, hPerB, hm_dvd, hcoef_ne, hDistinct, hSum_d, ?_⟩
-  intro σ
-  rw [hmpv_S σ, ← Finset.sum_coe_sort S]
-  exact eS.sum_comp (fun x : S ↦ rawCoef x.val * mpv (blocks (classes.repr x.val)) σ)
+  obtain ⟨r, dim, μ, B, m, hPer, -, -, hSame, hdim⟩ := exists_periodic_blockDecomposition A
+  obtain ⟨b, ι, c, -, hsum, hdvd, hsep, hc, heq⟩ :=
+    exists_subfamily_of_mpv_eq_sum A B (fun j ↦ μ j ^ N) hN
+      (fun σ ↦ by rw [hSame N hN σ, mpv_toTensorFromBlocks_eq_sum]; rfl)
+      (fun j ↦ m j ∣ N) (fun j ↦ pgvwc07_stateVector_eq_zero_of_not_dvd _ (hPer j))
+  exact ⟨b, dim ∘ ι, m ∘ ι, fun j ↦ B (ι j), c, fun j ↦ hPer _, hdvd, hc,
+    hsep, hsum.trans hdim, fun σ ↦ (heq σ).symm⟩
 
-variable {α : Type*} {N D b : ℕ}
+variable {b : ℕ}
 
 /-- Minimal bond among all homogeneous periodic representations on this one ring.
 This convention permits the zero-dimensional representation of the zero state. -/

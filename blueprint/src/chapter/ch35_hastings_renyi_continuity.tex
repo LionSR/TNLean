@@ -1,0 +1,199 @@
+\section{Rényi entropy near order one}
+\label{sec:hastings_renyi_continuity}
+
+The geometric series in Section~\ref{sec:hastings_renyi_tail_entropy}
+loses precision near $\alpha=1$. Here we subtract the first-order term
+before estimating the sum. The comparison uses the entropy of the
+particular cut and does not need an initial overlap. These are project
+estimates in the setting of \cite[lines 392--410]{Hastings2007AreaLaw}.
+
+\begin{lemma}[Quantiles of surprisal]
+    \label{lem:hastings_surprisal_tail}
+    \lean{Entropy.neg_log_le_of_entropy_tail, Entropy.neg_log_le_of_rank_tail,
+        Matrix.IsHermitian.HasSurprisalBound, Matrix.IsHermitian.sum_negMulLog_descEigenvalue}
+    \leanok
+    Index a decreasing probability vector from zero and put
+    $T_i=1-\sum_{j<i}p_j$. For $x>0$ suppose
+    \begin{align*}
+        T_k&\le\exp\bigl((A-\ln x-\ln k)/x\bigr)
+        \qquad (k\ge1).
+    \end{align*}
+    Use zero for missing entries. At $i>0$ with $p_i>0$ the surprisal
+    $X_i=-\ln p_i$ satisfies
+    \begin{align}
+        X_i&\le H-(x+1)\ln T_i,&
+        H&=A+(x+1)\ln(1+1/x).
+        \label{eq:hastings_surprisal}
+    \end{align}
+    If $H$ is increased as necessary to dominate the entropy $S$, this
+    also holds at $i=0$. For the descending spectrum of a density
+    matrix $S$ is the von Neumann entropy.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Choose $y=T_i/((x+1)p_i)$ and $k=\lceil y\rceil$. When $k>i$,
+    at most $k-i\le y$ terms of size at most $p_i$ are removed.
+    Thus $T_k\ge x T_i/(x+1)$, also for $k\le i$. Substitute $k\ge y$
+    into the hypothesis and take logarithms.
+    For the first entry use $X_0\le\sum_i p_i X_i=S$.
+\end{proof}
+
+\begin{lemma}[Power sums with the linear part removed]
+    \label{lem:hastings_tilt}
+    \lean{Entropy.rpow_one_sub_eq_mul_exp, Entropy.exp_entropy_le_sum_rpow,
+        Entropy.sum_rpow_sub_le_of_quantile}
+    \leanok
+    Let $X_i\le H-g\ln T_i$ at every positive atom, with $g\ge0$.
+    For $s<1$, $s g<1$ and $M=\sum_i p_i^{1-s}$,
+    \begin{align}
+        e^{sS}&\le M,&
+        M-1-sS&\le \frac{e^{sH}}{1-sg}-1-s(H+g).
+        \label{eq:hastings_tilt}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $M=\sum_i p_i e^{s X_i}$. Jensen's inequality gives the lower
+    bound. For either sign of $s$ the function $R_s(u)=e^{su}-1-su$
+    increases on $u\ge0$. For $T_{i+1}<t\le T_i$,
+    $R_s(X_i)\le R_s(H-g\ln t)$. A primitive of the right side is
+    \begin{align*}
+        G(t)&=\frac{e^{sH}}{1-sg}t^{1-sg}
+              -(1+s(H+g))t+sg\,t\ln t .
+    \end{align*}
+    This extends continuously by $G(0)=0$. Sum
+    $p_iR_s(X_i)\le G(T_i)-G(T_{i+1})$.
+\end{proof}
+
+\begin{lemma}[Two comparisons with the entropy]
+    \label{lem:hastings_renyi_comparison}
+    \lean{Entropy.log_tilt_sub_le, Entropy.renyi_le_of_quantile,
+        Entropy.renyi_sub_entropy_le_of_quantile,
+        Matrix.PosSemidef.abs_renyiEntropy_sub_le_of_surprisal,
+        Matrix.PosSemidef.renyiEntropy_le_of_surprisal}
+    \leanok
+    \uses{lem:hastings_tilt}
+    Suppose also $H\ge0$, $S\le H+g$. Put $s=1-\alpha$.
+    For $0<s<1$ and $sg<1$,
+    \begin{align*}
+        S_\alpha&\le H-\frac{\ln(1-sg)}{s}.
+    \end{align*}
+    For either sign, if $s<1$, $sg<1$ and $sH\ge-1/2$,
+    \begin{align}
+        |S_\alpha-S|&\le |s|\left(\frac{g^2}{1-sg}
+                           +2(H+g-S)H\right).
+        \label{eq:hastings_renyi_comparison}
+    \end{align}
+    Here $S_1=S$, also for singular density matrices.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The first estimate follows by dropping $-s(H+g-S)$ in the upper
+    bound for $M$. For the second use
+    $\ln(Me^{-sH})\le Me^{-sH}-1$ and (\ref{eq:hastings_tilt}).
+    With $D=H+g-S$, this gives
+    \begin{align*}
+        0\le\ln M-sS
+          &\le \frac{s^2g^2}{1-sg}+sD(1-e^{-sH}).
+    \end{align*}
+    For $s\ge0$ use $1-e^{-sH}\le sH$. Otherwise
+    $e^{sH}\ge 1+sH\ge1/2$ gives $1-e^{-sH}\ge2sH$.
+    Divide by $|s|$ when nonzero.
+\end{proof}
+
+\begin{theorem}[Rényi area law and continuity in the order]
+    \label{thm:hastings_renyi_continuity}
+    \lean{TNLean.MPS.AreaLaw.Hastings.hasSurprisalBound_of_factorization,
+        TNLean.MPS.AreaLaw.Hastings.surprisalCost,
+        TNLean.MPS.AreaLaw.Hastings.surprisalCost_nonneg,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.abs_renyiEntropy_sub_areaLaw,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.abs_renyiEntropy_sub_le,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.renyiAreaLaw,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.renyiEntropy_le,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.surprisal,
+        TNLean.MPS.AreaLaw.Hastings.renyiAreaLawBound, TNLean.MPS.AreaLaw.Hastings.renyiRadius,
+        TNLean.MPS.AreaLaw.Hastings.renyiRadius_pos, TNLean.MPS.AreaLaw.Hastings.renyiSlope}
+    \leanok
+    \uses{thm:hastings_projector_decay,def:hastings_tail_bound}
+    Assume uniform projector decay with parameters $\tau,C$ and
+    $x=\tau\ln q\ge1$. Write
+    \begin{align*}
+        U&=x(1+2\ln C)+2\ln q+1/x,&g&=x+1 .
+    \end{align*}
+    For every prefix of entropy $S$ the surprisal bound
+    (\ref{eq:hastings_surprisal}) holds with $H=S+U$. At all orders
+    $\alpha>x/(x+1)$ we have
+    \begin{align*}
+        S_\alpha &\le
+        \begin{cases}
+        S+U-\ln(1-(1-\alpha)g)/(1-\alpha),&\alpha<1,\\
+        S,&\alpha\ge1 .
+        \end{cases}
+    \end{align*}
+    For every $S_0\ge S$ and $|1-\alpha|\le1/(2(S_0+U+g))$,
+    \begin{align*}
+        |S_\alpha-S|&\le 2|1-\alpha|\bigl(g^2+(U+g)(S_0+U)\bigr).
+    \end{align*}
+    One may use $S_*$ for $S_0$ and in the first upper bound for $S$,
+    simultaneously at every cut and volume.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:hastings_tail_rank,lem:hastings_surprisal_tail,lem:hastings_renyi_comparison,
+        thm:hastings_renyi_bootstrap_above_one,thm:hastings_area_law_from_factorization}
+    Lemma~\ref{lem:hastings_tail_rank} gives
+    $A=S+x(1+2\ln C)+2\ln q-1$ in Lemma~\ref{lem:hastings_surprisal_tail}.
+    Use $\ln(1+1/x)\le1/x$. This proves the quantile estimate at any
+    cut with the required factorizations. Apply
+    Lemma~\ref{lem:hastings_renyi_comparison} and use $S_\alpha\le S$
+    above one. In the indicated neighborhood $|s|g,|s|H\le1/2$.
+\end{proof}
+
+\subsection*{What follows from the tail alone}
+
+\begin{theorem}[The sharp summability threshold]
+    \label{thm:hastings_sharp_renyi_threshold}
+    \lean{Entropy.HasPowerTail, Entropy.HasPowerTail.critical_le, Entropy.HasPowerTail.entry_le,
+        Entropy.HasPowerTail.subcritical_le, Entropy.HasPowerTail.sum_rpow_le,
+        Entropy.HasPowerTail.sum_rpow_le_series, Entropy.criticalSpectrum,
+        Entropy.criticalSpectrum_lower, Entropy.criticalSpectrum_series_le,
+        Entropy.criticalSpectrum_spec, Entropy.criticalSpectrum_subcritical_lower,
+        Entropy.uniform_sum_rpow_iff}
+    \leanok
+    For fixed $\alpha,\beta>0$ consider all decreasing probability
+    vectors of dimension $n\ge1$ with $T_k\le k^{-\beta}$ at
+    $1\le k\le n$. Write $r=(1+\beta)\alpha$, $c=\beta/(1+\beta)$.
+    Every such vector satisfies
+    \begin{align*}
+        \sum_{i=0}^{n-1}p_i^\alpha
+        &\le 3^r\sum_{j=1}^n j^{-r}
+        \le 3^r\begin{cases}
+          1+1/(r-1),& r>1,\\
+          1+\ln n,& r=1,\\
+          n^{1-r}/(1-r),& r<1 .
+        \end{cases}
+    \end{align*}
+    The choice $p_i=c(i+1)^{-(1+\beta)}$ at $1\le i<n$ with
+    all remaining mass at $i=0$ satisfies the same tail hypothesis and
+    has power sum at least $c^\alpha\sum_{j=1}^n j^{-r}$, hence at
+    least $c^\alpha n^{1-r}$ and for $r\le1$ at least $c^\alpha\ln(n+1)$.
+    A dimension-independent upper bound exists exactly for
+    $\alpha>1/(1+\beta)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    For $i\ge1$ take $k=\lfloor(i+1)/2\rfloor$. Both $k$ and $i+1-k$
+    are at least $(i+1)/3$. Thus
+    $(i+1-k)p_i\le T_k$ gives $p_i\le(3/(i+1))^{1+\beta}$.
+    For the example use
+    $\beta(j+1)^{-(1+\beta)}\le j^{-\beta}-(j+1)^{-\beta}$,
+    which follows from $\ln(1+1/j)\ge1/(j+1)$.
+    Summing gives the required tails and $p_0\ge c$.
+    Compare the remaining sums with increments of $t^{1-r}/(1-r)$
+    for $r\ne1$ and of $\ln t$ for $r=1$.
+\end{proof}
+
+At $\beta=1/(\tau\ln q)$ this is exactly the threshold in
+Theorem~\ref{thm:hastings_renyi_continuity}. The examples establish
+necessity for general spectra subject to the stated tail condition.
+Realization by ground states would require further arguments.

@@ -1,0 +1,220 @@
+\subsection{Counting levels and computing the pressure}
+\label{sec:pvbs_pressure}
+
+Write $r=|q|$, $v=2r/(1+r^2)$ and $a=1-v$, $b=1+v$.
+Let $O$ and $R$ denote the open and periodic Hamiltonians on the
+same $N\ge2$ sites. The following comparisons hold for every twist,
+including a zero-mode resonance. Count every level with its
+multiplicity. These are consequences of the two finite-volume
+spectra.
+
+\begin{theorem}[Comparison of counting functions]
+    \label{thm:pvbs_count}
+    \lean{MPSTensor.charpoly_parentRingInteraction_pvbs_ordered,
+        MPSTensor.pvbs_spectral_sum_shifted,MPSTensor.pvbs_spectral_sum_comparison,
+        MPSTensor.pvbs_count_le_comparison}
+    \leanok
+    \uses{thm:pvbs_ring_spectrum,thm:pvbs_open_full,lem:pvbs_ordered_modes,
+        lem:fermion_interlace}
+    The periodic characteristic polynomial uses the ordered energies
+    $d_i(p)$ of the parity determined by the occupation. For any
+    decreasing real $f$, put $S_H(t)=\sum_j f(t+\lambda_j(H))$.
+    Then
+    \[
+       S_O(0)+S_O(b)\le 2S_R(0)\le S_O(0)+S_O(a).
+    \]
+    For $f\ge0$, $\tfrac12 S_O(0)\le S_R(0)\le S_O(0)$.
+    In particular, for every cutoff $E$ the numbers $C_H(E)$ of
+    levels at most $E$ satisfy
+    $\tfrac12 C_O(E)\le C_R(E)\le C_O(E)$.
+\end{theorem}
+\begin{proof}\leanok
+    Order the modes separately in each parity sector. This preserves
+    occupation parity and the product of characteristic factors.
+    Both ordered bands lie in $[a,b]$ and interlace the open
+    Dirichlet modes. Apply the interlacing lemma and restore the
+    factor of two from the open zero mode. Use $a\ge0$ in the upper
+    bound and take $f$ to be the indicator of $(-\infty,E]$ for
+    the counting statement.
+\end{proof}
+
+\begin{theorem}[Exact partition functions]
+    \label{thm:pvbs_partition}
+    \lean{MPSTensor.gibbsTrace_parentChainInteraction_pvbs,
+        MPSTensor.gibbsTrace_parentRingInteraction_pvbs,
+        MPSTensor.pvbs_gibbsTrace_shifted,MPSTensor.pvbs_gibbsTrace_comparison}
+    \leanok
+    \uses{thm:pvbs_count,thm:fermion_partition}
+    Use the Dirichlet modes for $P_D$ and the even and odd periodic
+    grids for $P_+$ and $P_-$, respectively. For real $\beta$,
+    \[
+      Z_O=2P_D(1),\qquad
+      Z_R=\tfrac12\big(P_+(1)+P_+(-1)+P_-(1)-P_-(-1)\big).
+    \]
+    For $\beta\ge0$,
+    \[
+       (1+e^{-\beta b})Z_O\le 2Z_R\le(1+e^{-\beta a})Z_O,
+       \qquad Z_R\le Z_O\le 2 Z_R.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Apply the product formulas to the two occupation spectra.
+    The shifted spectral comparison for $f(x)=e^{-\beta x}$ gives
+    the bounds since $f(t+x)=f(t)f(x)$.
+\end{proof}
+
+\begin{definition}[Bulk pressure and thermal parameters]
+    \label{def:pvbs_pressure}
+    \lean{MPSTensor.pvbsModePressure,MPSTensor.pvbsPressure,
+        MPSTensor.pvbsActivity,MPSTensor.pvbsThermalScale}
+    \leanok
+    Define the dimensionless pressure and its integrand by
+    \[
+       p(r,\beta)=\int_0^1 f(t)\,dt,\qquad
+       f(t)=\log\big(1+e^{-\beta(1-v\cos(\pi t))}\big).
+    \]
+    Write $z=e^{-\beta a}$ for the activity and $u=\beta v$ for the
+    square of the thermal length.
+\end{definition}
+
+\begin{lemma}[Interior quadrature]
+    \label{lem:pvbs_quadrature}
+    \lean{AntitoneOn.sum_interior_grid_bounds,MPSTensor.continuous_pvbsModePressure,
+        MPSTensor.pvbsModePressure_bounds,MPSTensor.antitoneOn_pvbsModePressure,
+        MPSTensor.log_gibbsTrace_parentChainInteraction_pvbs,MPSTensor.pvbsActivity_pos}
+    \leanok
+    \uses{def:pvbs_pressure,thm:pvbs_partition}
+    For a decreasing $g$ on $[0,1]$ and $N>0$ put
+    $S_g=\sum_{j=1}^{N-1}g(j/N)$. Then
+    \[
+       S_g+g(1)\le N\int_0^1 g(t)\,dt\le S_g+g(0).
+    \]
+    The activity is positive. The function $f$ is continuous and,
+    for $r,\beta\ge0$, decreasing with $0\le f\le\log 2$.
+    In the open chain $\log Z_O=\log 2+S_f$.
+\end{lemma}
+\begin{proof}\leanok
+    Change variables to $x=Nt$ and bound the integral on every
+    unit interval by the two endpoint values. The bounds on $f$
+    use $0\le v\le1$ and monotonicity of cosine on $[0,\pi]$.
+    Take logarithms in the open product.
+\end{proof}
+
+\begin{theorem}[Pressure bounds uniform in the parameters]
+    \label{thm:pvbs_pressure}
+    \lean{MPSTensor.pvbs_open_pressure_bounds,MPSTensor.pvbs_open_pressure_error,
+        MPSTensor.pvbs_ring_pressure_variation,MPSTensor.pvbs_ring_pressure_error,
+        MPSTensor.pvbs_pressure_errors_le_activity,MPSTensor.tendsto_pvbs_pressure_errors,
+        MPSTensor.tendsto_pvbs_pressure}
+    \leanok
+    \uses{lem:pvbs_quadrature,thm:pvbs_partition}
+    For $\beta\ge0$,
+    \begin{align*}
+      0&\le\log 2-f(0)\le\log Z_O-Np\le\log 2-f(1)\le\log 2,\\
+      |\log Z_R-Np|&\le f(0)-f(1)\le\log 2.
+    \end{align*}
+    Removing the open boundary zero mode gives
+    $|\log Z_O-\log 2-Np|\le z$ and $|\log Z_R-Np|\le z$.
+    Thus both pressures per site approach $p$ for fixed parameters.
+    Even if the parameters vary arbitrarily with volume, the
+    respective errors per site go to zero.
+\end{theorem}
+\begin{proof}\leanok
+    The interior quadrature estimate gives the first line. By
+    the partition function comparison,
+    $f(1)\le\log Z_R-\log Z_O+\log 2\le f(0)$.
+    Adding the bounds gives the second line. Finally
+    $f(0)=\log(1+z)\le z$. Divide the uniform errors by $N$.
+\end{proof}
+
+\begin{definition}[Continuum pressure]
+    \label{def:pvbs_fermi_pressure}
+    \lean{Real.fermiPressure,Real.fermiPressureRatio}
+    \leanok
+    For $z\ge0$ let
+    \[
+       F(z)=\int_0^\infty\log\big(1+z e^{-(\pi t)^2/2}\big)\,dt,
+       \qquad
+       A(z)=\begin{cases}
+          F(z)/z & z>0,\\
+          1/\sqrt{2\pi} & z=0 .
+       \end{cases}
+    \]
+\end{definition}
+
+\begin{lemma}[Dilute and continuum estimates]
+    \label{lem:pvbs_fermi_pressure}
+    \lean{Real.abs_log_one_add_sub_le,Real.sub_log_one_add_bounds,
+        Real.integrable_fermiPressure,Real.abs_fermiPressure_sub_le,
+        Real.fermiPressure_dilute_bounds,Real.tendsto_fermiPressureRatio,
+        Real.fermiPressure_cosine_error}
+    \leanok
+    \uses{def:pvbs_fermi_pressure,lem:cosine_scaled_error}
+    For $x,y\ge0$,
+    $|\log(1+x)-\log(1+y)|\le|x-y|$ and
+    $0\le x-\log(1+x)\le x^2$.
+    The pressure integrand is integrable. For $z,w\ge0$,
+    \begin{align*}
+        |F(z)-F(w)|&\le |z-w|/\sqrt{2\pi},\\
+        0\le z/\sqrt{2\pi}-F(z)&\le z^2/(2\sqrt{\pi}).
+    \end{align*}
+    Consequently $F(z)/z$ tends to $A(z_0)$ as $z>0$ tends to
+    any $z_0\ge0$. For every $s>0$,
+    \[
+      s^2\left|s\int_0^1\log\big(1+z e^{-s^2(1-\cos(\pi t))}\big)\,dt
+         - F(z)\right|\le\frac{\pi^4\sqrt\pi}{48}\,z.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Use $1-1/x\le\log x\le x-1$ for $x>0$ and apply the upper
+    bound to a ratio for the Lipschitz estimate. Integrating the
+    two bounds against the Gaussian gives the estimates for $F$.
+
+    Change variables to momentum $t$ on $[0,s]$. Set
+    $X=s^2(1-\cos(\pi t/s))$ and $Y=(\pi t)^2/2$. On that interval
+    $2t^2\le X\le Y$ and $s^2(Y-X)\le(\pi t)^4/24$. Thus
+    $e^{-X}-e^{-Y}\le(Y-X)e^{-X}$ bounds the absolute integrand
+    difference multiplied by $s^2$ by
+    $(\pi^4/24)z t^4 e^{-2t^2}$. Above $s$ the remaining Gaussian
+    term times $s^2$ is at most $z t^2 e^{-2t^2}$.
+    Both bounds are at most $(\pi^4/24)z e^{-t^2}$, since
+    $t^2,t^4\le e^{t^2}$. Integrate over the positive half-line.
+\end{proof}
+
+\begin{theorem}[Joint scaling of volume and temperature]
+    \label{thm:pvbs_fermi_scaling}
+    \lean{MPSTensor.pvbsPressure_fermi_error,MPSTensor.pvbs_finite_fermi_error,
+        MPSTensor.tendsto_pvbsPressure_fermi,MPSTensor.tendsto_pvbs_finite_fermi,
+        MPSTensor.tendsto_pvbsPressure_critical,MPSTensor.tendsto_pvbsPressure_gapped,
+        MPSTensor.pvbsPressure_zero}
+    \leanok
+    \uses{thm:pvbs_pressure,lem:pvbs_fermi_pressure}
+    Suppose $u>0$ and put $C=\pi^4\sqrt{\pi}/48$. For either
+    $p_N=(\log Z_O-\log 2)/N$ or $p_N=\log Z_R/N$,
+    \[
+       \left|\frac{\sqrt u\,p}{z}-A(z)\right|\le\frac{C}{u},
+       \qquad
+       \left|\frac{\sqrt u\,p_N}{z}-A(z)\right|\le
+                    \frac{\sqrt u}{N}+\frac{C}{u}.
+    \]
+    If $u\to\infty$ and $z\to z_0$, the scaled bulk pressure tends
+    to $A(z_0)$. The finite-volume expressions have the same limit
+    when $N\to\infty$ and $\sqrt u/N\to0$. In particular, as
+    $\beta\to\infty$,
+    \begin{align*}
+       \sqrt\beta\,p(1,\beta)&\longrightarrow F(1),\\
+       \sqrt{\beta v}\,e^{\beta a}p(r,\beta)
+          &\longrightarrow 1/\sqrt{2\pi}
+           \qquad (r>0,\ r\ne1).
+    \end{align*}
+    At zero hopping $p(0,\beta)=\log(1+e^{-\beta})$.
+\end{theorem}
+\begin{proof}\leanok
+    Split the Boltzmann weight as $z e^{-u(1-\cos(\pi t))}$ and
+    use the continuum estimate at $s=\sqrt u$. Divide by $z$,
+    then apply the pressure bounds with the activation factor.
+    Take the limits using continuity of the normalized continuum
+    pressure. At $r=1$ the activity is one. For other positive
+    $r$, the mass $a=(r-1)^2/(1+r^2)$ is strictly positive, so
+    the activity tends to zero. At $r=0$ the integrand is constant.
+\end{proof}

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Tensor.Words.Diagonal
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import QICLean.Kraus.BlockedConfiguration
@@ -65,15 +66,6 @@ namespace MPSTensor
 variable {d D b : ℕ}
 
 /-! ### Diagonal tensors -/
-
-/-- A word of diagonal matrices evaluates to the diagonal matrix of the products of the
-entries. -/
-theorem evalWord_diagonal {α : Type*} (a : α → Fin D → ℂ) (l : List α) :
-    Kraus.evalWord (fun i => diagonal (a i)) l =
-      diagonal (fun e => (l.map fun i => a i e).prod) := by
-  induction l with
-  | nil => simp
-  | cons i l ih => simp [ih, diagonal_mul_diagonal]
 
 /-- The diagonal entry `b_e(w) = ∏ₖ a^{w_k}_e` of the `q`-site blocked tensor of the diagonal
 tensor `Aⁱ = diag(aⁱ)` at the blocked index `w` (arXiv:2307.01696, eq. `eq:B`). -/

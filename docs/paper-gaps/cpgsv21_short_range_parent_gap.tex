@@ -115,7 +115,7 @@ is open; the periodic formula below is derived directly.
 
 \section{Positive one-magnon eigenvalues on the ring}
 
-Fix $N\geq3$ and index the sites by $\mathbb Z/N\mathbb Z$. Define
+Fix $N\geq2$ and index the sites by $\mathbb Z/N\mathbb Z$. Define
 $H_N=\sum_j(h_2)_{j,j+1}$. Let $|j\rangle$ denote the computational
 basis vector with a single spin in state $1$ at site $j$ and every other
 spin in state $0$. These $N$ vectors are orthonormal.
@@ -139,7 +139,7 @@ sums in (\ref{eq:short_range_parent_magnon_action}) yields
     \varepsilon_N&=1-\cos(2\pi/N).
     \label{eq:short_range_parent_magnon_eigenvalue}
 \end{align}
-Since $0<2\pi/N<\pi$, the eigenvalue is strictly positive. For
+Since $0<2\pi/N\leq\pi$, the eigenvalue is strictly positive. For
 $w\in\ker H_N$, self-adjointness gives
 $\varepsilon_N\langle w,v_N\rangle=\langle H_Nw,v_N\rangle=0$.
 Thus $v_N\perp\ker H_N$, without any assumption about the dimension
@@ -193,13 +193,37 @@ chains.\footnote{Formal declarations:
     \leanid{MPSTensor.not_forall_canonicalForm_parentRingInteraction_uniform_gap} and
     \leanid{MPSTensor.not_forall_canonicalForm_parentChainInteraction_uniform_gap}.}
 
+\section{Exact finite-size gaps}
+
+For both boundary conditions the displayed eigenvalues are the exact
+spectral gaps. The kernels are the full symmetric subspaces. This
+strengthening uses an independent lower bound.\footnote{Formal declarations
+    \leanid{MPSTensor.isGapped_and_groundSpace_shortRangeHeisenberg_ring},
+    \leanid{MPSTensor.isGapped_and_groundSpace_shortRangeHeisenberg_open},
+    \leanid{MPSTensor.isGapped_shortRangeHeisenberg_ring_iff} and
+    \leanid{MPSTensor.isGapped_shortRangeHeisenberg_open_iff}.}
+
+For any unitary action of the site permutations the swap
+displacements $d(a,b)=\|\psi-T_{ab}\psi\|$ satisfy the triangle inequality.
+Consequently replacing two consecutive edges of weights $p,q$ by a
+single edge of weight $pq/(p+q)$ cannot increase the swap energy.
+Harmonic extension shows that a lower bound for the scalar walk
+persists under this reduction. The inductive comparison with the
+scalar walk applies to every finite-dimensional unitary representation
+on the orthogonal complement of the fixed vectors.\footnote{See
+    \leanid{ManyBody.Swap.norm_sub_swap_le},
+    \leanid{ManyBody.Swap.HasPoincareBound.series} and
+    \leanid{ManyBody.Swap.IsSeriesReducible.re_inner_ge}.}
+The scalar constants for a path and a ring follow by Fourier inversion
+and reflection, giving the stated gaps after division by two.
+
 \section{The range-qualified theorem remains valid}
 
 This example has interaction range $R=2$ and simultaneous injectivity
 length $S=2$. It does not satisfy the sufficient condition $R\geq S+1$.
 It therefore leaves intact the proved gap theorem at every range
 $R\geq S+1$, as well as the automatic sufficient dimension bound
-$R\geq3D^5$ for canonical tensors. The condition $R\geq S+1$ is sharp for this
+$R>D(D-1)+1$ for canonical tensors. The condition $R\geq S+1$ is sharp for this
 tensor among the ranges with a nonzero interaction: every range $R\geq3$ is
 gapped, range two is not, and the interaction of range one vanishes, because the
 letters $|0\rangle$ and $|1\rangle$ already span the one-site

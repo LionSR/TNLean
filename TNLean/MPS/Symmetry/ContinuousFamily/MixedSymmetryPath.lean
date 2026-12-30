@@ -224,7 +224,7 @@ theorem parityUnitaryClass_eq_of_continuous_path [Finite G] [NeZero D]
           u g * scalarAct (t g) (r g) (u k) * (u (g * k))⁻¹ * η s g k := by
     have hne : ∃ N, 0 < N ∧ ∃ x : Fin N → Fin d, mpv B x ≠ 0 := by
       obtain ⟨L, hL, hinj⟩ := hB
-      refine ⟨L + 1, L.succ_pos, not_forall_not.1 fun h0 ↦ ?_⟩
+      refine ⟨L, hL, not_forall_not.1 fun h0 ↦ ?_⟩
       exact mpv_ne_zero_of_isNBlkInjective hinj hL le_rfl (funext fun s ↦ not_not.1 (h0 s))
     obtain ⟨c, hc, Z, hZ⟩ := exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal (hN s) h0 hne
     obtain ⟨h1, u, hu⟩ := compare_data (U := U) (hN s) (B := B) (c := Units.mk0 c hc) (Z := Z⁻¹)

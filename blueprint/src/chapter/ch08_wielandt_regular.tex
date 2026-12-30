@@ -1,0 +1,282 @@
+\subsection{Conjugation orbits at a trace obstruction}
+\label{sec:growth_regular}
+
+Write $M=D(D-1)$ and $K=M+1$. We continue over an algebraically
+closed field of characteristic zero, with $E=\operatorname{End}_F V$.
+We analyze the case of separation up to length $M$ and vanishing
+trace at $K$. The main conclusion of this subsection is the existence
+of a \emph{single} relative letter generating all $M$ commutator
+directions under conjugation and subtraction.
+
+\begin{definition}[Regular operators and cyclic subspaces]
+    \label{def:growth_regular}
+    \lean{MPSTensor.WordGrowth.Regular.IsRegular, MPSTensor.WordGrowth.Regular.Generates,
+        MPSTensor.WordGrowth.Regular.orbit, MPSTensor.WordGrowth.Regular.initial,
+        MPSTensor.WordGrowth.Regular.onOrbit}
+    \leanok
+    Call $B$ regular if $\dim[B,E]\ge M$. Write $\mathcal O(B,v)$
+    for the span of the iterates $B^iv$, $i\ge0$, and $I_j(B,v)$
+    for the span of the first $j$ iterates. A vector is cyclic if no
+    proper invariant subspace contains it. We also use the restriction
+    of $B$ to $\mathcal O(B,v)$.
+\end{definition}
+
+\begin{lemma}[A cyclic vector for a regular operator]
+    \label{lem:growth_cyclic}
+    \lean{MPSTensor.WordGrowth.Regular.IsRegular.geometric,
+        MPSTensor.WordGrowth.Regular.IsRegular.nullity,
+        MPSTensor.WordGrowth.Regular.IsRegular.variation,
+        MPSTensor.WordGrowth.Regular.IsRegular.cyclic,
+        MPSTensor.WordGrowth.Regular.invariant_dimension,
+        MPSTensor.WordGrowth.Regular.next_vector,
+        MPSTensor.WordGrowth.Regular.Generates.orbit_eq,
+        MPSTensor.WordGrowth.Regular.apply_mem_orbit,
+        MPSTensor.WordGrowth.Regular.eigen_dimension,
+        MPSTensor.WordGrowth.Regular.finrank_initial, MPSTensor.WordGrowth.Regular.independent,
+        MPSTensor.WordGrowth.Regular.initial_eq_orbit, MPSTensor.WordGrowth.Regular.initial_le,
+        MPSTensor.WordGrowth.Regular.initial_succ, MPSTensor.WordGrowth.Regular.mem_orbit,
+        MPSTensor.WordGrowth.Regular.orbit_le,
+        MPSTensor.WordGrowth.Regular.orbit_le_of_mem_initial,
+        MPSTensor.WordGrowth.Regular.pow_mem_orbit, MPSTensor.WordGrowth.Regular.Generates.basis,
+        MPSTensor.WordGrowth.Regular.Generates.basis_apply}
+    \leanok
+    \uses{def:growth_regular}
+    Every regular $B$ has a cyclic vector and eigenspaces of dimension
+    at most one. For any operator, each cyclic subspace has this same
+    eigenspace bound and admits a basis of consecutive iterates starting
+    with its generator. There are invariant subspaces of every
+    dimension between zero and $D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_centralizer,lem:growth_flanders,lem:growth_rank_pencil}
+    By maximal rank of the commutator map, $[Y,A]\in[B,E]$ whenever
+    $[B,A]=0$. Subtract a scalar from $B$ and put $U=\ker B$ for
+    the shifted operator. Choose $P$ zero on $U$ and inducing the
+    identity modulo $U$. For generic $t$, $Z=tP-B$ is regular and
+    induces a unit modulo $U$. Thus $V=U\oplus\operatorname{im}Z$.
+    If $u,w\in U$ are independent, project onto $Fu$ along
+    $\operatorname{im}Z$ and a complement in $U$ containing $w$.
+    This projection $A$ commutes with $Z$, yet choosing $Yu=w$
+    gives $[Y,A]u=w\notin\operatorname{im}Z$.
+
+    Take $v$ outside the finitely many proper images $(B-\mu I)V$.
+    Each such image has codimension one. Modulo an invariant space
+    containing $v$, every $B-\mu I$ would be onto. A nonzero quotient
+    has an eigenvector, so $v$ is cyclic. Successive eigenvectors
+    on quotients also construct the invariant subspaces.
+
+    A first dependence among iterates makes their preceding span
+    invariant. On the orbit, the image of $B-\mu I$ together with
+    the generator already spans, giving the eigenspace bound.
+\end{proof}
+
+\begin{definition}[Divided words and differences]
+    \label{def:growth_flag}
+    \lean{MPSTensor.WordGrowth.Regular.turn, MPSTensor.WordGrowth.Regular.diff,
+        MPSTensor.WordGrowth.Regular.layer, MPSTensor.WordGrowth.Regular.flag,
+        MPSTensor.WordGrowth.Regular.Separated}
+    \leanok
+    \uses{def:growth_shifts}
+    Let $B\in S$ be invertible and put
+    \begin{align*}
+        \Delta X&=B^{-1}XB,& L&=\Delta-I,&
+        F_j&=B^{-j}S^j,& G_j&=L(F_j).
+    \end{align*}
+    The separation hypotheses below are $D\ge5$, $S^N=E$ for
+    some $N>0$, $\operatorname{tr}B=\operatorname{tr}(S^K)=0$
+    and $S^jB\not\subseteq BS^j$ for $1\le j\le M$.
+\end{definition}
+
+\begin{lemma}[A complete flag of differences]
+    \label{lem:growth_flag}
+    \lean{MPSTensor.WordGrowth.Regular.diff_apply, MPSTensor.WordGrowth.Regular.diff_eq_zero,
+        MPSTensor.WordGrowth.Regular.diff_mul_pow, MPSTensor.WordGrowth.Regular.diff_turn,
+        MPSTensor.WordGrowth.Regular.range_diff, MPSTensor.WordGrowth.Regular.trace_turn,
+        MPSTensor.WordGrowth.Regular.turn_apply, MPSTensor.WordGrowth.Regular.turn_eq_smul,
+        MPSTensor.WordGrowth.Regular.turn_injective, MPSTensor.WordGrowth.Regular.turn_inverse,
+        MPSTensor.WordGrowth.Regular.turn_mul, MPSTensor.WordGrowth.Regular.turn_pow,
+        MPSTensor.WordGrowth.Regular.divide_mem, MPSTensor.WordGrowth.Regular.flag_le,
+        MPSTensor.WordGrowth.Regular.flag_not_le, MPSTensor.WordGrowth.Regular.identity_mem,
+        MPSTensor.WordGrowth.Regular.layer_add, MPSTensor.WordGrowth.Regular.layer_eq_top,
+        MPSTensor.WordGrowth.Regular.layer_step, MPSTensor.WordGrowth.Regular.layer_zero,
+        MPSTensor.WordGrowth.Regular.mem_layer, MPSTensor.WordGrowth.Regular.mem_one,
+        MPSTensor.WordGrowth.Regular.product_mem, MPSTensor.WordGrowth.Regular.slide,
+        MPSTensor.WordGrowth.Regular.turn_mem, MPSTensor.WordGrowth.Regular.Separated.dimension,
+        MPSTensor.WordGrowth.Regular.Separated.exists_start,
+        MPSTensor.WordGrowth.Regular.Separated.flag_eq,
+        MPSTensor.WordGrowth.Regular.Separated.flag_eq_orbit,
+        MPSTensor.WordGrowth.Regular.Separated.last,
+        MPSTensor.WordGrowth.Regular.Separated.orbit_le_max,
+        MPSTensor.WordGrowth.Regular.Separated.regular,
+        MPSTensor.WordGrowth.Regular.Separated.translate, MPSTensor.WordGrowth.Regular.flag_mono,
+        MPSTensor.WordGrowth.Regular.layer_mono}
+    \leanok
+    \uses{def:growth_flag,def:growth_regular}
+    Under the separation hypotheses $B$ is regular, and
+    $\dim G_j=j$ for $0\le j\le M$ with $G_M=\operatorname{im}L$.
+    For $R\in F_1$, put $z=LR$ and $t=\dim\mathcal O(\Delta,z)$.
+    Then $t\le M$ and $G_j=I_j(\Delta,z)$ for $0\le j\le t$.
+    One can choose $z\ne0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_pair,lem:growth_centralizer,lem:growth_cyclic}
+    The product rule $F_{i+j}=\Delta^j(F_i)F_j$ gives
+    $F_j+\Delta F_j\subseteq F_{j+1}$ since $I\in F_1$.
+    In particular $G_{j-1}\subseteq F_j$, whereas separation
+    gives $G_j\not\subseteq F_j$. Thus each inclusion in the
+    nested sequence $G_0,\ldots,G_M$ is strict. On the other
+    hand $B^{j+1}G_j=[B,S^j]$ has dimension at most $j$ by the
+    complementary length count. Since $\operatorname{im}L=[B,E]$
+    has dimension at most $M$, the endpoint follows.
+    Now $\Delta^iR\in F_{i+1}$, so $I_j(\Delta,z)\subseteq G_j$.
+    The first $t$ iterates of $z$ are independent.
+\end{proof}
+
+\begin{lemma}[The orbit dichotomy]
+    \label{lem:growth_dichotomy}
+    \lean{MPSTensor.WordGrowth.Corank.finrank_add_le_of_trace_mul_eq_zero,
+        MPSTensor.WordGrowth.Corank.finrank_comap, MPSTensor.WordGrowth.Regular.mem_of_apply_mem,
+        MPSTensor.WordGrowth.Regular.Separated.dichotomy,
+        MPSTensor.WordGrowth.Regular.preimage_turn, MPSTensor.WordGrowth.Regular.turn_mul_pow}
+    \leanok
+    \uses{def:growth_flag,def:growth_regular}
+    In the preceding setting either $t=M$ or $2t\le M$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_flag}
+    Set $j=M-t$ and $U=L^{-1}(G_j)=F_j+\ker L$.
+    Then $G_t=\mathcal O(\Delta,z)$ is $\Delta$-invariant and
+    $\Delta^{-j}G_t=G_t$. As $G_t\subseteq F_{t+1}$ we have
+    $G_tF_j\subseteq F_K$. Also $B^KG_t\subseteq\operatorname{im}L$
+    is trace orthogonal to $\ker L$. Consequently
+    $\operatorname{tr}(B^KG_t U)=0$. The dimensions $t$ and
+    $j+\dim\ker L$ sum to $D^2$. Nondegeneracy makes $U$ the entire
+    orthogonal complement. Conjugation preserves the pairing, so
+    $G_j=L(U)$ is invariant. For $j>0$ it contains $z$ and hence
+    also $G_t$.
+\end{proof}
+
+\begin{lemma}[High-rank conjugation eigenvectors]
+    \label{lem:growth_high_rank}
+    \lean{MPSTensor.WordGrowth.Regular.nilpotent_of_traces,
+        MPSTensor.WordGrowth.Regular.nilpotent_of_commutator,
+        MPSTensor.WordGrowth.Regular.nilpotent_of_kills,
+        MPSTensor.WordGrowth.Regular.rank_loss_of_nilpotent,
+        MPSTensor.WordGrowth.Regular.Generates.image_orbit,
+        MPSTensor.WordGrowth.Regular.Generates.independent_mul,
+        MPSTensor.WordGrowth.Regular.Generates.lift,
+        MPSTensor.WordGrowth.Regular.Generates.scale_coeff,
+        MPSTensor.WordGrowth.Regular.Generates.similarity,
+        MPSTensor.WordGrowth.Regular.recurrence, MPSTensor.WordGrowth.Regular.root_of_similarity,
+        MPSTensor.WordGrowth.Regular.twist_pow, MPSTensor.WordGrowth.Regular.eigen_ne_zero,
+        MPSTensor.WordGrowth.Regular.eigenmode, MPSTensor.WordGrowth.Regular.rank_mul_unit,
+        MPSTensor.WordGrowth.Regular.periodic_of_modes,
+        MPSTensor.WordGrowth.Regular.periodic_of_rank, MPSTensor.WordGrowth.Regular.pow_sub_mem}
+    \leanok
+    \uses{def:growth_regular,def:growth_flag}
+    Suppose $D>0$ and $B$ is a traceless regular unit. If
+    $\Delta Y=\mu Y$ with $Y\ne0$ of rank at least $D-1$, then
+    $\mu^D=1$ and $Y\notin\operatorname{im}(\Delta-\mu I)$.
+    If all eigenvectors in $\mathcal O(\Delta,LR)$ satisfy the
+    rank bound, then $\Delta^D R=R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_cyclic}
+    In $YB=\mu BY$ the scalar $\mu$ is nonzero. For a cyclic
+    vector $v$ of $B$, $Yv$ generates the image of $Y$. Write $f$
+    for the monic characteristic polynomial of $B$. The coefficient
+    of degree $D-1$ vanishes. Thus $f(\mu x)-\mu^D f(x)$ has degree
+    at most $D-2$ and annihilates $Yv$. It vanishes identically.
+    Scaling the orbit basis by $\mu^i$ gives an invertible
+    intertwiner $H$. Taking determinants gives $\mu^D=1$.
+
+    A predecessor under $\Delta-\mu I$ would put $P=H^{-1}Y$
+    in $[B,E]$ with $PB=BP$. By cyclicity all positive powers of
+    $P$ have trace zero. This implies nilpotence. Indeed a stable
+    image of a positive power would otherwise be nonzero, and on
+    that image the power is invertible. Its positive powers have
+    the same traces as on $V$ and span the identity there, impossible
+    in characteristic zero. Now $\ker P$ is a line on which $B$
+    acts by some $\lambda$. Since $B-\lambda I$ kills this line
+    and commutes with $P$, it maps $\ker P^{j+1}$ into $\ker P^j$.
+    It is nilpotent. Hence $\lambda=0$ by the trace of $B$,
+    contradicting invertibility.
+
+    On $U=\mathcal O(\Delta,LR)$ the image $(\Delta^D-I)U$ is
+    invariant. Any eigenvector in it would be in the image of
+    $\Delta-\mu I$ by factoring $x^D-\mu^D$. Therefore $\Delta^D$
+    fixes $U$. The difference $\Delta^DR-R$ belongs to $U$ and
+    is fixed by $\Delta$, so is zero by the same exclusion at $\mu=1$.
+\end{proof}
+
+\begin{lemma}[Observation cost and independent copies]
+    \label{lem:growth_copies}
+    \lean{MPSTensor.WordGrowth.Regular.copies_le, MPSTensor.WordGrowth.Regular.eigen_mem,
+        MPSTensor.WordGrowth.Regular.copies_of_modes,
+        MPSTensor.WordGrowth.Regular.periodic_of_short,
+        MPSTensor.WordGrowth.Regular.Separated.cost,
+        MPSTensor.WordGrowth.Regular.Separated.power_scalar,
+        MPSTensor.WordGrowth.Regular.exists_trace_of_follows,
+        MPSTensor.WordGrowth.Regular.follows_of_mode,
+        MPSTensor.WordGrowth.Regular.scalar_of_commute}
+    \leanok
+    \uses{def:growth_flag,def:growth_regular}
+    Under the separation hypotheses let $0<t\le M/2$. If $r$ is
+    the minimum rank among the eigenvectors of $\Delta$ in
+    $U=\mathcal O(\Delta,LR)$, then
+    \begin{align*}
+        rt&\le M,& Dr+t&>M+1,& \Delta^D R&=R.
+    \end{align*}
+    If every letter difference has a short orbit, $B^D$ is scalar.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_flag,lem:growth_cyclic,lem:growth_high_rank,
+        lem:growth_saturation,thm:wielandt_by_rank}
+    The spaces $B^iU$ for $0\le i<r$ are independent in
+    $\operatorname{im}L$. Otherwise the kernel of the summation
+    map $(Y_i)\mapsto\sum_i B^iY_i$ contains an eigenvector for
+    simultaneous conjugation. Its entries must be multiples of
+    a single eigenvector $Y$ in $U$. But $Yv$ generates a space
+    of dimension at least $r$ under $B$, giving independence.
+
+    For a minimizing eigenvector put $P=B^{t+1}Y\in S^{t+1}$.
+    Its kernel is $B$-invariant and $PB$ has image $\operatorname{im}P$.
+    If $Dr\le M+1-t$, observation by $P$ has saturated at length
+    $M-t$. Some $PA$ then has nonzero trace by nondegeneracy,
+    contradicting $\operatorname{tr}(S^K)=0$.
+
+    Hence $t(M+2-t)\le DM$. The quadratic on the left is increasing
+    up to $M/2$, and at $D+2$ exceeds $DM$ for $D\ge5$.
+    Thus $t\le D+1$ and $r\ge D-1$. Apply
+    Lemma~\ref{lem:growth_high_rank}. The zero orbit already
+    gives $\Delta R=R$. If all orbits are short, $B^D$ commutes
+    with $S$, hence with $E$, so is scalar.
+\end{proof}
+
+\begin{theorem}[A letter generating the whole commutator space]
+    \label{thm:growth_long}
+    \lean{MPSTensor.WordGrowth.Regular.sum_mem_of_pencil,
+        MPSTensor.WordGrowth.Regular.Separated.exists_long}
+    \leanok
+    \uses{def:growth_flag,def:growth_regular}
+    Assume the separation hypotheses for some $B$ and suppose that
+    $\operatorname{tr}(S)=0$. There is a possibly different unit
+    $B$ satisfying the same hypotheses and a relative letter
+    $R\in B^{-1}S$ with $\dim\mathcal O(\Delta,LR)=M$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_dichotomy,lem:growth_copies,lem:growth_flag,
+        lem:growth_rank_pencil,thm:growth_normalized_power}
+    Otherwise every common separator has scalar $D$th power.
+    Fix one and choose $R\in F_1$ with $LR\ne0$. All but finitely
+    many $uB+BR$ are common separating units. The coefficient of
+    $u^{D-1}$ in $(uB+BR)^D$ must be scalar, by applying any linear
+    functional annihilating the identity. Dividing this coefficient
+    by $B^D$ shows that $\sum_{i<D}\Delta^iR=aI$.
+
+    Subtract the mean to get $Y=R-(a/D)I$. Since each difference
+    $R-\Delta^iR$ lies in $G_t=\mathcal O(\Delta,LR)$, so does
+    $Y$. Conversely $LY=LR$, so $Y$ generates $G_t$. But the
+    first $t$ translates of $Y\in F_1$ lie in $F_t$. This yields
+    $G_t\subseteq F_t$, contrary to separation at length $t$.
+\end{proof}

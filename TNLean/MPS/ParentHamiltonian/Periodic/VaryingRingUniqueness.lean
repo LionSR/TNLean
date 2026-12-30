@@ -10,7 +10,7 @@ public import TNLean.MPS.Tensor.Defs
 public import TNLean.Algebra.IntertwiningMatrices
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
 import QICLean.Representation.Character.Twirl
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.ParentHamiltonian.Interaction.SchmidtParent
 
 /-!
 # The unique ground state on a ring of site-dependent tensors
@@ -516,21 +516,6 @@ noncomputable def ringWindowGroundSpace (A : ∀ k, X k → Matrix (Fin (D k)) (
     rintro t φ ⟨Y, hY⟩
     exact ⟨t • Y, fun σ ↦ by rw [Pi.smul_apply, hY, Matrix.smul_mul, Matrix.trace_smul]⟩
 
-private theorem place_mulVec_eq_zero_iff [Fintype ι] [∀ k, Fintype (X k)]
-    [∀ k, DecidableEq (X k)] (R : Finset ι)
-    (K : Matrix (ManyBody.RegionConfig X R) (ManyBody.RegionConfig X R) ℂ)
-    (ψ : ManyBody.Config X → ℂ) :
-    ManyBody.place R K *ᵥ ψ = 0 ↔
-      ∀ τ, K *ᵥ (fun a ↦ ψ ((ManyBody.cutEquiv X R).symm (a, τ))) = 0 := by
-  have key (a) (τ) : (ManyBody.place R K *ᵥ ψ) ((ManyBody.cutEquiv X R).symm (a, τ)) =
-      (K *ᵥ fun a ↦ ψ ((ManyBody.cutEquiv X R).symm (a, τ))) a := by
-    rw [ManyBody.place_mulVec_apply, Equiv.apply_symm_apply]
-    refine Finset.sum_congr rfl fun b _ ↦ congrArg (K · b * _) ?_
-    exact congrArg Prod.fst ((ManyBody.cutEquiv X R).apply_symm_apply (a, τ))
-  refine ⟨fun h τ ↦ funext fun a ↦ (key a τ).symm.trans (congrFun h _), fun h ↦ funext fun σ ↦ ?_⟩
-  obtain ⟨⟨a, τ⟩, rfl⟩ := (ManyBody.cutEquiv X R).symm.surjective σ
-  exact (key a τ).trans (congrFun (h τ) a)
-
 private theorem exists_isBoundary_iff [Finite G]
     {A : ∀ k, X k → Matrix (Fin (D k)) (Fin (D (s k))) ℂ}
     {n : ℕ} {c : ι} {ψ : (∀ k, X k) → ℂ}
@@ -629,7 +614,7 @@ private theorem ker_hamiltonian_ringWindow_eq_span_of_one_mem [∀ k, Fintype (X
         fun c ↦ ManyBody.posSemidef_place (hpos c)]
     refine forall_congr' fun c ↦ ?_
     rw [exists_isBoundary_iff hA, ← hker, ManyBody.Interaction.ofPlace_term,
-      place_mulVec_eq_zero_iff]
+      ManyBody.place_mulVec_eq_zero_iff_forall_col]
     rfl
   refine ⟨le_antisymm (fun ψ hψ ↦ ?_) ?_, ringClosure_injOn _ (hspan (by omega) le_rfl 0)⟩
   · have hall : ∀ n, L ≤ n → n ≤ N → ∀ c, ∃ Y, IsBoundary (s := (· + 1)) U A n c ψ Y := by

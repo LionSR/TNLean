@@ -1,0 +1,292 @@
+\subsection{Particle number, degeneracies and uniform fields}
+\label{sec:pvbs_field}
+
+We determine the field response of the one-species PVBS ring at
+every length $N\ge2$. We continue to write $h=\pi/N$,
+$a=|\arg(q^N)|$, $v=2|q|/(1+|q|^2)$, and $S_k(b)=2v\sin(kh)\sin(b/N)$.
+First we record two facts that hold for general quadratic Hamiltonians
+and a reduction valid for all number-preserving interactions.
+
+\begin{lemma}[Commutators and conservation of particle number]
+    \label{lem:fermion_commutator}
+    \lean{ManyBody.Fermion.destroy_destroy_add,ManyBody.Fermion.quadratic_comm_create,
+        ManyBody.Fermion.quadratic_comm_destroy,ManyBody.Fermion.quadratic_comm,
+        ManyBody.Fermion.quadratic_eq_zero_of_card_ne,
+        ManyBody.Fermion.eq_zero_of_parity_quadratic,
+        MPSTensor.blockTriangular_hamiltonian_parentRingInteraction_pvbs}
+    \leanok
+    \uses{def:fermion_quadratic,lem:fermion_modes,lem:fermion_parity_basis,lem:pvbs_ring_modes}
+    The annihilators anticommute. For arbitrary one-particle matrices,
+    \begin{align*}
+        [F(A),C(v)]&=C(Av),&
+        [F(A),D(w)]&=-D(wA),\\
+        [F(A),F(B)]&=F(AB)-F(BA).
+    \end{align*}
+    In particular $F(A)$ has zero entries between configurations
+    with different numbers of particles. This also holds when
+    $A$ is chosen according to parity, as for the PVBS ring.
+\end{lemma}
+\begin{proof}\leanok
+    Take adjoints in the creator anticommutation relation. Expand
+    $F(A)$ as a sum of creator-annihilator products and move the
+    remaining factor through the product. The two sign changes
+    cancel and the mixed anticommutator gives the stated action.
+    The product rule yields the third equation. Put $B=I$ to obtain
+    commutation with the diagonal number operator. Each column has
+    a fixed parity, so the same zero entries persist when switching
+    between the two matrices.
+\end{proof}
+
+\begin{theorem}[Multiplicity of a partially filled level]
+    \label{thm:fermion_number_multiplicity}
+    \lean{ManyBody.Fermion.firstModes,ManyBody.Fermion.card_firstModes,
+        ManyBody.Fermion.mem_firstModes,ManyBody.Fermion.sum_firstModes,
+        ManyBody.Fermion.sum_eq_iff_of_fermiLevel,
+        ManyBody.Fermion.finrank_groundSpace_of_fermiLevel,
+        ManyBody.Fermion.finrank_groundSpace_numberSector,
+        ManyBody.Fermion.finrank_groundSpace_numberSector_of_lt,
+        ManyBody.Fermion.finrank_groundSpace_numberSector_of_double}
+    \leanok
+    \uses{lem:fermion_labels,thm:fermion_number_sector}
+    Let the spectrum with multiplicities of a Hermitian matrix
+    consist of all size-$k$ subset sums of real energies $d_i$.
+    If $\ell$ of the energies are strictly below $\lambda$ and
+    $u$ are at most $\lambda$, where $\ell\le k\le u$, then the
+    ground multiplicity is $\binom{u-\ell}{k-\ell}$. For sorted modes
+    the initial $k$ labels $0,\ldots,k-1$ attain the minimum. A
+    strict cut gives multiplicity one and a double level straddling
+    the cut gives multiplicity two.
+\end{theorem}
+\begin{proof}\leanok
+    Subtract $\lambda$ from every energy. At fixed size this does
+    not change the minimizers. Each summand in
+    $\sum_i\mathbf{1}_{i\in S}(d_i-\lambda)$ is at least
+    $\min(0,d_i-\lambda)$. Simultaneous equality holds exactly when
+    $\{d_i<\lambda\}\subseteq S\subseteq\{d_i\le\lambda\}$.
+    Choose the remaining $k-\ell$ labels on the level itself.
+\end{proof}
+
+\begin{theorem}[PVBS sector multiplicities]
+    \label{thm:pvbs_number_multiplicity}
+    \lean{MPSTensor.pvbsOrderedDispersion_double,
+        MPSTensor.pvbsOrderedDispersion_lt,MPSTensor.pvbsRingSectorMultiplicity,
+        MPSTensor.finrank_groundSpace_numberSector_parentRingInteraction_pvbs}
+    \leanok
+    \uses{thm:pvbs_number_gap,thm:fermion_number_multiplicity}
+    The multiplicity $m_k$ at $E_{N,k}$ is
+    \begin{align*}
+        m_k&=\begin{cases}
+          \binom Nk & q=0,\\
+          2 & q\ne0,\ 0<k<N,\ a=\pi,\\
+          1 & \text{otherwise}.
+        \end{cases}
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    Use the entire flat band when $q=0$. Otherwise the interior
+    spacing $S_k(\pi-a)$ is positive except at $a=\pi$. There the
+    two adjacent levels coincide, with strict separation from each
+    of their neighbours when present. Apply
+    Theorem~\ref{thm:fermion_number_multiplicity}.
+\end{proof}
+
+\begin{lemma}[Number-dependent energy shifts]
+    \label{lem:fermion_number_potential}
+    \lean{Matrix.BlockTriangular.hasEigenvalue_iff,
+        Matrix.IsHermitian.finrank_eigenspace_eq_rootMultiplicity,
+        Matrix.IsHermitian.finrank_eigenspace_of_blockTriangular,
+        ManyBody.Fermion.addNumberPotential,ManyBody.Fermion.isHermitian_addNumberPotential,
+        ManyBody.Fermion.numberSector_addNumberPotential,ManyBody.Fermion.image_card_occupied,
+        ManyBody.Fermion.hasEigenvalue_addNumberPotential_iff,
+        ManyBody.Fermion.finrank_groundSpace_addNumberPotential,
+        ManyBody.Fermion.isGapped_addNumberPotential_iff,
+        ManyBody.Fermion.finrank_groundSpace_addNumberPotential_of_min,
+        ManyBody.Fermion.le_cost_of_finrank_groundSpace_addNumberPotential_eq_one}
+    \leanok
+    \uses{lem:fermion_labels,thm:fermion_number_sector}
+    The spectrum of a block triangular matrix is the union of the
+    diagonal block spectra. In the Hermitian case the multiplicities
+    add. In particular let $H$ be Hermitian and preserve particle
+    number, and let $H_j$ have minimum $e_j$. Adding a real
+    function $f$ of particle number yields Hermitian blocks
+    $H_j+f(j)I$, $0\le j\le N$. The multiplicity at any energy $E$
+    is the sum of the multiplicities at $E-f(j)$ in $H_j$.
+    Write $G(j)=e_j+f(j)$. For $\delta>0$, the resulting operator
+    has ground energy $G(k)$ with gap at least $\delta$ precisely
+    when for every $j$ either
+    \begin{itemize}
+       \item $G(j)=G(k)$ and $H_j$ has gap at least $\delta$ above $e_j$, or
+       \item $G(j)\ge G(k)+\delta$.
+    \end{itemize}
+    Only the tied sectors contribute to the ground multiplicity.
+    For a simple ground level every $j\ne k$ satisfies the second test.
+\end{lemma}
+\begin{proof}\leanok
+    Factor the characteristic polynomial over diagonal blocks.
+    For a Hermitian matrix each eigenspace dimension equals the
+    root multiplicity. Every sector is nonempty since one can
+    occupy any $j$ sites. Shift each spectrum by its constant and
+    compare the shifted energies with $G(k)$ and $G(k)+\delta$.
+\end{proof}
+
+\begin{lemma}[Minimum interval of a discretely convex sequence]
+    \label{lem:number_minimum_interval}
+    \lean{IsMinimumInterval,IsMinimumInterval.of_count,IsMinimumInterval.of_monotone,
+        IsMinimumInterval.eq,IsMinimumInterval.eq_iff,IsMinimumInterval.left_le,
+        IsMinimumInterval.lt_left,IsMinimumInterval.lt_right,IsMinimumInterval.min_le,
+        IsMinimumInterval.right_le,
+        ManyBody.Fermion.isGapped_addNumberPotential_iff_of_interval,
+        ManyBody.Fermion.finrank_groundSpace_addNumberPotential_of_interval}
+    \leanok
+    \uses{lem:fermion_number_potential}
+    Suppose $G(j+1)-G(j)=d_j-\mu$ for $0\le j<N$ with $(d_j)$
+    nondecreasing. Write $\ell=\#\{j:d_j<\mu\}$ and
+    $u=\#\{j:d_j\le\mu\}$. The sequence decreases strictly to
+    $\ell$, is constant on $[\ell,u]$ and then increases strictly.
+    This interval can equivalently be certified by zero increments
+    inside and strictly signed increments at the two outside edges,
+    when present. For the preceding spectral test, only sectors in
+    $[\ell,u]$ contribute to the ground multiplicity and only the
+    two adjacent sectors need be tested outside it.
+\end{lemma}
+\begin{proof}\leanok
+    The two sets of indices are initial segments by monotonicity,
+    with lengths given by their cardinalities. The signs of the
+    increments show $G(j)\ge G(\ell-1)>G(\ell)$ for $j<\ell$ and
+    $G(j)\ge G(u+1)>G(u)=G(\ell)$ for $j>u$.
+\end{proof}
+
+
+\begin{theorem}[Particle-addition thresholds]
+    \label{thm:pvbs_thresholds}
+    \lean{MPSTensor.pvbsEffectiveHopping,MPSTensor.pvbsEffectiveHopping_nonneg,
+        MPSTensor.pvbsEffectiveHopping_pos,MPSTensor.pvbsRingCentre,
+        MPSTensor.pvbsRingHalfWidth,MPSTensor.pvbsRingHalfWidth_pos,
+        MPSTensor.pvbsRingThreshold,MPSTensor.pvbsRingThreshold_eq_sub,
+        MPSTensor.pvbsRingThreshold_last,MPSTensor.pvbsRingThreshold_pair,
+        MPSTensor.pvbsRingThreshold_zero,MPSTensor.monotoneOn_pvbsRingThreshold,
+        MPSTensor.strictMonoOn_pvbsRingThreshold}
+    \leanok
+    \uses{thm:pvbs_number_ground}
+    Put $B=v\cos(a/N)\ge0$, positive when $q\ne0$ and $N\ge3$.
+    The successive addition costs are
+    \begin{align*}
+      d_j &= E_{N,j+1}-E_{N,j}
+           =1-B\,\frac{\cos((j+1/2)h)}{\cos(h/2)},\qquad 0\le j<N,\\
+      d_0&=1-B,\qquad d_{N-1}=1+B.
+    \end{align*}
+    At each interior count $k$ the two neighbouring costs are
+    $d_{k-1}=c_k-w_k$ and $d_k=c_k+w_k$ with
+    \begin{align*}
+       c_k&=1-B\cos(kh),&
+       w_k&=B\sin(kh)\tan(h/2).
+    \end{align*}
+    Thus the costs are nondecreasing, strictly so if $B>0$.
+\end{theorem}
+\begin{proof}\leanok
+    In the difference of the two minima use
+    $\sin((j+1)h)-\sin(jh)=2\sin(h/2)\cos((j+1/2)h)$ and
+    $\sin h=2\sin(h/2)\cos(h/2)$. Expand the two cosines about
+    $kh$. The signs follow from $0\le a/N\le\pi/2$ and
+    $0<kh<\pi$ at an interior count.
+\end{proof}
+
+\begin{theorem}[Uniform field, including crossings]
+    \label{thm:pvbs_field}
+    \lean{MPSTensor.pvbsRingWithField,MPSTensor.pvbsRingWithField_term_bounds,
+        MPSTensor.hamiltonian_pvbsRingWithField,MPSTensor.pvbsFieldCost,
+        MPSTensor.pvbsFieldCost_sub,MPSTensor.pvbsFieldCost_minimumInterval,
+        MPSTensor.pvbsFieldCost_minimumInterval_iff,
+        MPSTensor.pvbsFieldCost_singleton_of_unique,
+        MPSTensor.finrank_groundSpace_pvbsRingWithField,
+        MPSTensor.isGapped_pvbsRingWithField_iff}
+    \leanok
+    \uses{thm:pvbs_thresholds,lem:fermion_commutator,lem:number_minimum_interval,
+        thm:pvbs_number_multiplicity,thm:dicke_field}
+    Charge $\mu\in\mathbb R$ at each empty site, adding a uniform
+    field to the periodic PVBS interaction. For $0\le\mu\le1$ all
+    terms are positive contractions. Set
+    \begin{align*}
+       G(j)&=E_{N,j}+\mu(N-j),&
+       \ell&=\#\{j<N:d_j<\mu\},&
+       u&=\#\{j<N:d_j\le\mu\}.
+    \end{align*}
+    The ground energy is $G(\ell)$ and the ground multiplicity is
+    $\sum_{j=\ell}^u m_j$. A gap of at least $\delta>0$ holds
+    precisely if all the following tests hold.
+    \begin{itemize}
+        \item If $\ell>0$, then $\delta\le\mu-d_{\ell-1}$.
+        \item If $u<N$, then $\delta\le d_u-\mu$.
+        \item Each sector from $\ell$ through $u$ has gap at least
+              $\delta$ in Theorem~\ref{thm:pvbs_number_gap}.
+    \end{itemize}
+    A simple ground level at $G(k)$ requires $\ell=u=k$.
+\end{theorem}
+\begin{proof}\leanok
+    Number conservation gives the shifted energies sector by sector.
+    Their successive minimum differences are $d_j-\mu$.
+    Apply Lemmas~\ref{lem:fermion_number_potential}
+    and~\ref{lem:number_minimum_interval}.
+\end{proof}
+
+\begin{theorem}[Gap profile on an interior plateau]
+    \label{thm:pvbs_field_profile}
+    \lean{MPSTensor.pvbsFieldCost_singleton_iff,
+        MPSTensor.pvbsRingHalfWidth_le_spacing,
+        MPSTensor.finrank_groundSpace_pvbsRingWithField_of_lt,
+        MPSTensor.isGapped_pvbsRingWithField_iff_of_lt,
+        MPSTensor.isGapped_pvbsRingWithField_iff_of_small_arg,
+        MPSTensor.isGapped_and_finrank_pvbsRingWithField_iff,
+        MPSTensor.isGapped_and_finrank_pvbsRingWithField_iff_of_small_arg}
+    \leanok
+    \uses{thm:pvbs_field,thm:pvbs_number_gap}
+    For $0<k<N$ the count $k$ uniquely minimizes the sector
+    energies just when $|\mu-c_k|<w_k$. There the multiplicity is
+    $m_k$, and the full gap is the smaller of $w_k-|\mu-c_k|$ and
+    the gap within the sector. For any $\mu$ and $\delta>0$ a
+    simple ground state at $G(k)$ with gap at least $\delta$ exists
+    if and only if
+    \begin{align*}
+        \delta&\le w_k-|\mu-c_k|,&
+        \delta&\le S_k(\pi-a).
+    \end{align*}
+    For $a\le\pi/2$ the first inequality suffices.
+\end{theorem}
+\begin{proof}\leanok
+    The two outside tests in Theorem~\ref{thm:pvbs_field} give
+    exactly the first inequality. The second excludes a double
+    level and a flat band, and otherwise gives the internal gap.
+    If $a\le\pi/2$, then $h/2\le(\pi-a)/N\le\pi/2$ and
+    $\cos(h/2)\ge1/2$. Hence
+    $\tan(h/2)\le2\sin((\pi-a)/N)$ and $B\le v$, as required.
+\end{proof}
+
+\begin{theorem}[Nearest-neighbour selection of the W state]
+    \label{thm:w_field}
+    \lean{MPSTensor.Dicke.weight_eq_one_iff,MPSTensor.Dicke.state_one_eq_oneMagnon,
+        MPSTensor.pvbsOpenGap_one,MPSTensor.pvbsOpenGap_one_le_one,
+        MPSTensor.pvbsFieldCost_one,MPSTensor.pvbsRingCentre_one,
+        MPSTensor.pvbsRingHalfWidth_one,MPSTensor.pvbsRingSectorEnergy_two,
+        MPSTensor.state_one_mem_groundSpace_parentRingInteraction_pvbs,
+        MPSTensor.state_one_mem_groundSpace_pvbsRingWithField,
+        MPSTensor.isGapped_groundSpace_w_iff,MPSTensor.optimal_w_field}
+    \leanok
+    \uses{thm:pvbs_field_profile,def:w_indicator,thm:pvbs_open_critical_window}
+    At $q=1$ write $\eta_N=1-\cos(\pi/N)$. The W state has energy
+    $\mu(N-1)$ for every field. For $\delta>0$ it is the unique
+    ground state with gap at least $\delta$ precisely when
+    \begin{align*}
+        \delta&\le \mu,& \delta&\le2\eta_N-\mu.
+    \end{align*}
+    The optimal field in this family is $\mu=\eta_N\le1$.
+    Its gap equals $\eta_N$, hence $N^2\Delta\to\pi^2/2$.
+\end{theorem}
+\begin{proof}\leanok
+    A string of weight one has a unique occupied site. Thus the W
+    vector is the uniform one-particle wave, annihilated at $q=1$.
+    The field charges its $N-1$ holes. The first two thresholds
+    are $0$ and $2\eta_N$, so the two-particle minimum at zero field
+    is $2\eta_N$ and $c_1=w_1=\eta_N$. The result follows from the
+    preceding gap profile and the open-chain critical limit.
+\end{proof}
+\input{chapter/ch15_examples_w_optimal_gap}

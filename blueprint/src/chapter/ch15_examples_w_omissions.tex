@@ -1,0 +1,262 @@
+\subsection{The W gap near full range}
+\label{sec:w_omissions}
+
+Write $G_W(N,L)=G(N,1,L)$ and $d=N-L$. We determine the first
+two corrections to the full-range value $N$ when $d=o(N)$. The
+second correction records the mean distance between translates
+missing a given site. These are project results.
+
+\begin{lemma}[Spectrum of the uniform reward]
+    \label{lem:w_uniform_reward}
+    \lean{MPSTensor.Dicke.norm_windowWave_le, MPSTensor.Dicke.siteMatrix_layerReward_wave,
+        MPSTensor.Dicke.windowSymbol, MPSTensor.Dicke.windowSymbol_zero,
+        MPSTensor.Dicke.windowWave, MPSTensor.Dicke.windowWave_zero, MPSTensor.norm_pvbsSiteWave,
+        MPSTensor.pvbsSiteWave_sub, MPSTensor.Dicke.numberSector_one_le_of_waves,
+        MPSTensor.Dicke.numberSector_layerReward_le_of_test,
+        MPSTensor.WState.numberSector_single_one_le, MPSTensor.WState.singleProfile,
+        MPSTensor.WState.singleProfile_mem, MPSTensor.WState.windowScore_single_le,
+        MPSTensor.WState.windowScore_single_mul_le, MPSTensor.WState.windowScore_single_one,
+        MPSTensor.WState.windowScore_single_zero, MPSTensor.WState.realizesGap_single_of_pair}
+    \leanok
+    \uses{def:dicke_reward,def:dicke_maximum}
+    For $1\le L\le N$, give the local Dicke lines rewards $a_j\in[0,1]$
+    and sum over the translates. On the one-particle sector the Fourier
+    eigenvalues are
+    \begin{align*}
+        d a_0 + \frac{a_1}{L}\left|
+          \sum_{j=0}^{L-1}e^{-2\pi\mathrm{i}mj/N}\right|^2.
+    \end{align*}
+    In particular take $R=wP_0+P_1$, where $P_j$ projects onto the
+    local Dicke line of weight $j$. Suppose
+    \begin{align*}
+      0\le w<1,\qquad d^2\le L^2w,\qquad 3d\le 2Nw.
+    \end{align*}
+    If the two-particle reward is at most $NwI$, the translates
+    of $I-R$ realize the W gap $L(1-w)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_window_wave,lem:dicke_reward,lem:w_positive}
+    Each particle is missed by $d$ translates. On the remaining
+    translates sum the phases over both window indices to get the
+    displayed modulus square. At $m=0$ the eigenvalue for $R$ is
+    $Nw+L(1-w)$. At $m\ne0$ the sum has modulus at most $d$ by
+    cancellation against the omitted sites, giving the bound $Nw$.
+    On a configuration of $j\ge2$ particles each contributing window
+    misses at least $j-1$ particles. The sum of its row entries is
+    at most one. Counting omissions bounds the total row sum by
+    $jd/(j-1)$, at most $Nw$ for $j\ge3$. A positive test function
+    with image at most $Nw$ times itself suffices for each of these
+    entrywise nonnegative sectors. Here use the constant function.
+    The vacuum pays exactly $Nw$.
+\end{proof}
+
+\begin{theorem}[Elementary long-window bounds]
+    \label{thm:w_long}
+    \lean{MPSTensor.WState.longGap, MPSTensor.WState.longGap_pos,
+        MPSTensor.WState.realizesGap_long, MPSTensor.WState.maximumGap_long,
+        MPSTensor.WState.maximumGap_long_error, MPSTensor.WState.maximumGap_long_lower}
+    \leanok
+    \uses{def:dicke_maximum}
+    For $N\ge2$ and $0\le L\le N$, write $A=L(2L/N-1)$. Then
+    \begin{align*}
+      0\le G_W(N,L)-A &\le \frac{2Ld(d-1)}{N(N+d-1)},\\
+      \frac{2d^2}{N}\le G_W(N,L)-(N-3d)&\le\frac{4d^2}{N}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_uniform_reward,lem:dicke_long_upper}
+    When $N<2L$ set $w=2d/N$. The two-particle row bound $2d$
+    now suffices. Otherwise $A\le0$. Subtract $A$ from the rational
+    upper bound in Lemma~\ref{lem:dicke_long_upper} and use
+    $A=N-3d+2d^2/N$.
+\end{proof}
+
+\begin{definition}[Counting separating translates]
+    \label{def:w_omit}
+    \lean{ManyBody.windowSites, ManyBody.missingStarts, ManyBody.missingStart,
+        ManyBody.jointlyMissed, ManyBody.separatingCount, ManyBody.windowDeficit,
+        ManyBody.meanDeficit}
+    \leanok
+    Let $I_a$ be the ring interval of length $L$ starting at $a$
+    and $S_y=\{a:y\notin I_a\}$. Its starts are $y-L-i$,
+    $0\le i<d$. Write
+    \begin{align*}
+      h_{xy}&=|S_y\cap S_x|,&v_{xy}&=|S_y\setminus S_x|,\\
+      D_{ya}&=\sum_{x\in I_a}h_{xy},&D&=(d^2-1)/3.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Moments of the separating count]
+    \label{lem:w_omit_moments}
+    \lean{Fin.sum_distance, Fin.sum_distance_le, ManyBody.card_missingStarts,
+        ManyBody.card_windowSites, ManyBody.card_windowSites_sdiff, ManyBody.map_missingStart,
+        ManyBody.mem_missingStarts, ManyBody.mem_missingStarts_iff,
+        ManyBody.mem_missingStarts_iff_offset, ManyBody.sub_missingStart_val,
+        ManyBody.val_missingStart_window, ManyBody.jointlyMissed_comm, ManyBody.jointlyMissed_le,
+        ManyBody.jointlyMissed_nonneg, ManyBody.mem_separatingStarts,
+        ManyBody.separatingCount_add, ManyBody.separatingCount_comm,
+        ManyBody.separatingCount_nonneg, ManyBody.separatingCount_self,
+        ManyBody.sum_jointlyMissed, ManyBody.sum_missingStarts, ManyBody.sum_separatingCount,
+        ManyBody.sum_sq_separatingCount, ManyBody.sum_windowDeficit,
+        ManyBody.sum_windowDeficit_sdiff_ge, ManyBody.windowDeficit_eq_sum,
+        ManyBody.windowDeficit_le, ManyBody.windowDeficit_le_of_missing,
+        ManyBody.windowDeficit_nonneg}
+    \leanok
+    \uses{def:w_omit}
+    Let $1\le d\le L$. Both $h$ and $v$ are symmetric and
+    $v_{xy}+h_{xy}=d$. For fixed $y$,
+    \begin{align*}
+      \sum_x v_{xy}&=dL,&
+      \sum_x v_{xy}^2&=d(dL-D),\\
+      \sum_{a\in S_y}D_{ya}&=dD,&
+      \sum_{a\in S_y\setminus S_x}D_{ya}&\ge v_{xy}D-h_{xy}d^2/6.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Count $v_{xy}$ by summing the indicator of $x\in I_a$ over
+    $a\in S_y$. For such a start,
+    $D_{ya}=\sum_{b\in S_y}|I_a\setminus I_b|$. In offsets the
+    summands are $|i-j|$ since $d\le L$. The double sum of distances
+    is $d(d^2-1)/3$, by summing twice over $j<i$. Pairing $j$
+    with $d-1-j$ gives $D_{ya}\le d(d-1)/2\le D+d^2/6$.
+    Remove the $h_{xy}$ common omissions for the last inequality.
+    Finally $\sum_x v_{xy}h_{xy}=dD$, proving the second moment.
+\end{proof}
+
+\begin{lemma}[Two-particle test for a uniform reward]
+    \label{lem:w_omit_test}
+    \lean{MPSTensor.WState.numberSector_single_pair_le, MPSTensor.WState.pairAverage,
+        MPSTensor.WState.numberSector_omissionTest_le, MPSTensor.WState.omissionTest,
+        MPSTensor.WState.omissionTest_comm, MPSTensor.WState.omissionTest_eq,
+        MPSTensor.WState.omissionTest_pos, MPSTensor.WState.pairAverage_omissionTest_le}
+    \leanok
+    \uses{def:w_omit,lem:w_uniform_reward}
+    Put $f_{xy}=v_{xy}+\alpha h_{xy}$, where $0<\alpha\le1$
+    and $1\le d\le L$. For the reward $R$ of
+    Lemma~\ref{lem:w_uniform_reward}, the two-particle sector is
+    bounded above by $NwI$ if
+    \begin{align*}
+      Nw&=2\left(d-(1-\alpha)D/L\right),&
+      \frac{(1-\alpha)d^2}{3L}+wd&\le Nw\alpha .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_omit_moments,lem:w_positive}
+    On a pair $x\ne y$ the action on any positive symmetric
+    function is
+    \begin{align*}
+      wh_{xy} f_{xy} + B_{xy}+B_{yx},\qquad
+      B_{xy}=\sum_{a\in S_y\setminus S_x}\frac{1}{L}
+           \sum_{z\in I_a} f_{zy}.
+    \end{align*}
+    These terms count translates seeing neither particle and those
+    seeing exactly one. For our choice $f_{xy}=d-(1-\alpha)h_{xy}$,
+    insert Lemma~\ref{lem:w_omit_moments} to bound
+    $B_{xy}\le Nwv_{xy}/2+(1-\alpha)d^2 h_{xy}/(6L)$.
+    Use $0<f_{xy}\le d$ to obtain the claimed comparison.
+\end{proof}
+
+\begin{lemma}[Pair trial for an arbitrary interaction]
+    \label{lem:w_omit_contraction}
+    \lean{MPSTensor.WState.realForm_stateProjection_pairAmplitude,
+        ManyBody.Fermion.pairAmplitude_pairConfig_of_self,
+        MPSTensor.WState.realForm_truncated_pair, MPSTensor.WState.exists_reward_constraints,
+        MPSTensor.WState.exists_pair_contraction}
+    \leanok
+    \uses{def:dicke_maximum,def:w_omit}
+    For any feasible W gap $\delta$ with $L\le N$ there is a
+    positive contraction $X$ on the $L$ sites, with
+    $s=\langle\mathbf 1,X\mathbf 1\rangle$, such that for every
+    real symmetric $f$ vanishing on the diagonal,
+    \begin{align*}
+      L\sum_y\sum_{a\in S_y}
+        \langle f_{I_a,y},X f_{I_a,y}\rangle
+      \le \frac{N(s-\delta)}{2}\sum_{x,y}f_{xy}^2 .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_trial_bounds,lem:dicke_admissible}
+    Use the translated number-conserving reward with vacuum value
+    $w$ and local one-particle block $X$. The W reward is $s+dw$.
+    The vacuum test gives $Lw\le s-\delta$. As in
+    Lemma~\ref{lem:w_trial_bounds}, discard the positive local blocks
+    of occupation at least two. The pair vector has norm squared
+    $\tfrac12\sum_{x,y} f_{xy}^2$ and is orthogonal to W. Its
+    remaining one-particle contribution is precisely the sum on the
+    left before multiplication by $L$. Discard the remaining
+    nonnegative vacuum contribution and use $L(s+dw-\delta)
+    \le N(s-\delta)$.
+\end{proof}
+
+\begin{lemma}[Testing the separating count]
+    \label{lem:w_omit_quadratic}
+    \lean{Matrix.realForm_near_const_le, Matrix.realForm_sub_const_upper,
+        MPSTensor.WState.exists_omission_bound, MPSTensor.WState.sum_omissionTrial_lower,
+        MPSTensor.WState.sum_sq_omissionTrial}
+    \leanok
+    \uses{lem:w_omit_contraction,def:w_omit}
+    If $1\le d\le L$, there is $s\le L$ such that
+    \begin{align*}
+        4Ld(dL-2D)-16d^2D-Ld(4d+L)(L-s)
+           \le 2N(s-\delta)(dL-D).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_omit_moments}
+    Take $f=v$ in Lemma~\ref{lem:w_omit_contraction}. In a
+    window write the restricted vector as $d\mathbf1-u$ with
+    $u_i=h_{a+i,y}\in[0,d]$. For $r\ge0$, complete the square
+    in $I-X$ using $r\mathbf1+u$ and bound $\sum u_i^2$
+    by $d\sum u_i$. This gives
+    \begin{align*}
+      r\langle d\mathbf1-u,X(d\mathbf1-u)\rangle
+      &\ge rd^2L-(rd^2+dr^2)(L-s)\\
+      &\quad -(2rd+d^2)D_{ya}.
+    \end{align*}
+    Set $r=L/4$, sum over $a$ and $y$, and insert both moment
+    formulas.
+\end{proof}
+
+\begin{theorem}[Optimal gap near full range]
+    \label{thm:w_omissions}
+    \lean{MPSTensor.WState.gap_omission_upper, MPSTensor.WState.maximumGap_omission_upper,
+        MPSTensor.WState.maximumGap_omission_lower, MPSTensor.WState.maximumGap_omission_error,
+        MPSTensor.WState.tendsto_gap_loss, MPSTensor.WState.tendsto_maximumGap_omission,
+        MPSTensor.WState.tendsto_maximumGap_omission_fixed,
+        MPSTensor.WState.tendsto_maximumGap_omission_scaled}
+    \leanok
+    \uses{def:dicke_maximum,def:w_omit,thm:w_long}
+    For $1\le d\le N/4$,
+    \begin{align*}
+      2D\left(1-\frac dN-\frac{d}{6L}\right)
+      &\le N\bigl(G_W(N,L)-A\bigr)
+       \le 2D\left(1+\frac{5d}L\right),\\
+      \left|N\bigl(G_W(N,L)-(N-3d)\bigr)
+          -\frac{8d^2-2}{3}\right|&\le 10D\frac dL.
+    \end{align*}
+    The first lower bound holds more generally for $1\le d\le3N/7$.
+    In particular if $1\le d=o(N)$, then
+    $(N-G_W(N,N-d))/d\to3$. For fixed $d\ge1$,
+    $N(G_W(N,N-d)-N+3d)\to (8d^2-2)/3$.
+    If $d\to\infty$ and $d=o(N)$, dividing the same expression by
+    $d^2$ gives limit $8/3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_omit_test,lem:w_uniform_reward,lem:w_omit_quadratic,thm:dicke_maximum}
+    In Lemma~\ref{lem:w_omit_test} set $\alpha=d/N+d/(6L)$.
+    Since $4d\le3L$ and $0\le 3D\le d^2$,
+    $3d/2\le Nw\le2d$ and $Nw\ge2d(1-\alpha)$. The first
+    estimates together with $2dN\le 3L^2$ imply the scalar hypotheses of
+    Lemma~\ref{lem:w_uniform_reward}. Multiply the last by $d/(6L)$
+    to check the remaining pair inequality. The realized gap is
+    $L(1-w)=A+2D(1-\alpha)/N$.
+    For the other direction assume $3d\le L$ and use
+    $Ld(4d+L)\le2N(dL-D)$ to substitute $s=L$ in
+    Lemma~\ref{lem:w_omit_quadratic}. Rearranging gives
+    $N(\delta-A)(dL-D)\le2D(dL+4d^2)$.
+    Divide by $dL-D>0$ and use $3D\le d^2$.
+    The finite error follows by expanding $A$. More generally,
+    if $r\ge0$, $r\to a$, $rd^2\to b$ and $d/N\to0$ with $d\ge1$,
+    then $rN(G_W-N+3d)\to(8b-2a)/3$. Apply this with $r=1$
+    or $r=d^{-2}$, and use Theorem~\ref{thm:w_long} for the linear loss.
+\end{proof}

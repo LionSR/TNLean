@@ -33,7 +33,20 @@ def advance(row, a):
     return {k: x for k, x in updated.items() if x}
 
 
-def word_spaces(limit):
+def wielandt(d):
+    return d*(d-1)+1
+
+
+def cyclic_length(d, p):
+    return wielandt(d) if p == 1 else max(2*d, d*d//p)-1
+
+
+def tuple_length(dims, periods):
+    return (sum(cyclic_length(d, p) for d, p in zip(dims, periods))
+            + (len(dims)-1)*max(dims, default=0))
+
+
+def word_spaces(start, limit):
     current = [{(b, i, i): 1 for b, A in enumerate(BLOCKS) for i in range(len(A[0]))}]
     spaces = [current]
     for n in range(1, limit+1):
@@ -43,7 +56,7 @@ def word_spaces(limit):
                    for i, u in enumerate(labels) for j, v in enumerate(labels)
                    if (v-u-n) % (b+1) == 0}
         assert all(set(row) <= allowed for row in current)
-        if n >= 6*8**2:
+        if n >= start:
             assert len(current) == len(allowed)
         spaces.append(current)
     return spaces
@@ -60,19 +73,49 @@ def trace_cut(left, right, weights):
 
 
 def check_spans():
-    start = 6*8**2
-    spaces = word_spaces(start+12)
-    for n in range(777, 781):
-        for weights in ((1, 2, -3), (1, 0, -1), (0, 2, 0), (0, 0, 0)):
-            for k in range(start, n-start+1):
-                predicted = 0
-                for b, labels in enumerate(SECTORS):
-                    p = b+1
-                    if n % p == 0 and weights[b]:
-                        predicted += sum(labels.count(u) * labels.count((u+k) % p)
-                                         for u in range(p))
-                assert trace_cut(spaces[k], spaces[n-k], weights) == predicted
-    print("D=8, periods 1,2,3. Exact simultaneous spans and 184 cut ranks at N=777,...,780.")
+    dims = [len(labels) for labels in SECTORS]
+    periods = [len(set(labels)) for labels in SECTORS]
+    start = tuple_length(dims, periods)
+    assert start == 19 < wielandt(sum(dims)) == 57
+    spaces = word_spaces(start, 396)
+    tested = 0
+    # Include both endpoints of the new interval and keep the long-ring tests.
+    for lower, lengths in ((start, range(2*start, 2*start+13)), (384, range(777, 781))):
+        for n in lengths:
+            for weights in ((1, 2, -3), (1, 0, -1), (0, 2, 0), (0, 0, 0)):
+                for k in range(lower, n-lower+1):
+                    predicted = 0
+                    for labels, p, c in zip(SECTORS, periods, weights):
+                        if n % p == 0 and c:
+                            predicted += sum(labels.count(u) * labels.count((u+k) % p)
+                                             for u in range(p))
+                    assert trace_cut(spaces[k], spaces[n-k], weights) == predicted
+                    tested += 1
+    assert tested == 548
+    print(f"D=8, periods 1,2,3. Exact joint spans from {start} and {tested} cut ranks.")
+
+
+def check_lengths():
+    # Check the sector bounds without any hypothesis about a particular tensor.
+    # d is the smallest bond that can have the given minimum, target and period.
+    cases = 0
+    for p in range(1, 33):
+        for s in range(2, 17):
+            for a in range(1, s+1):
+                if p == 1 and a != s:
+                    continue
+                d = s + (p-1)*a
+                cost = p*a*a
+                assert cost <= d*d//p
+                for k in range(max(d+1, cost), 257):
+                    q = 1
+                    while s**(2*q) <= k:
+                        q += 1
+                    w = wielandt(d)
+                    length = max(2*w, min(2*wielandt(k), w+6*k))
+                    assert w + 2*q*cost <= length <= 2*wielandt(k)
+                    cases += 1
+    print(f"Checked the alternating length inequality in {cases} cases.")
 
 
 def check_alternating():
@@ -109,27 +152,30 @@ def separating(v, sites):
     return chosen, len(rows)
 
 
-def check_product_terms():
+def check_product_terms(n):
     # A two-cycle and a nonorthogonal three-cycle with rational entries.
-    n = 300
     p2 = ((1, 0), (0, 1)) * (n//2)
     p3 = ((1, 1), (1, 2), (2, 1)) * (n//3)
     v = [rotate(w, s) for w, p in ((p2, 2), (p3, 3)) for s in range(p)]
     unit = [tuple(tuple(Fraction(x, sum(vec)) for x in vec) for vec in w) for w in v]
     r = len(v)
-    assert n == 12*r*r and len(set(v)) == r
+    assert n > 2*(r-1)**2 and len(set(v)) == r
     A, rank_A = separating(unit, range(n))
     B, rank_B = separating(unit, sorted(set(range(n))-A))
     assert rank_A == rank_B == r
     assert separating(unit, range(n//2))[1] == separating(unit, range(n//2, n))[1] == r
     bad = {(j-i) % n for i in A for j in A | B}
-    assert len(bad) <= 2*r*r
-    s = next(i for i in range(n) if i not in bad and (i+1) % n not in bad)
-    def permutation(k):
-        return [unit.index(rotate(w, -k)) for w in unit]
-
-    perm = [permutation(s+1).index(j) for j in permutation(s)]
-    assert perm == permutation(-1)
+    assert max(len(A), len(B)) <= r-1
+    assert len(bad) <= 2*(r-1)**2
+    s = next(i for i in range(n) if i not in bad)
+    C = sorted((t+s) % n for t in A)
+    assert not set(C) & (A | B)
+    moved = [rotate(w, -s) for w in unit]
+    assert separating(moved, C)[1] == r
+    assert separating(unit, C)[1] == r
+    shifted = [rotate(w, 1) for w in unit]
+    assert separating(shifted, C)[1] == r
+    perm = [unit.index(w) for w in shifted]
     letters = tuple(matrix(r, ((i, perm[i], v[i][0][a]) for i in range(r))) for a in range(2))
     rng = Random(17)
     words = chain(((0,)*n, (1,)*n, (0, 1)*(n//2), (1, 0)*(n//2)),
@@ -145,5 +191,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O so assertions are enabled.")
     check_spans()
+    check_lengths()
     check_alternating()
-    check_product_terms()
+    for n in (36, 2*wielandt(5), 300):
+        check_product_terms(n)

@@ -13,8 +13,9 @@ and the global gap inequality are explicitly defined using Mathlib. No specific
 dependence of `C` on the physical parameters is asserted.
 
 `Solution.lean` proves the same theorem from
-`TNLean.MPS.AreaLaw.Hastings.exists_regionEntropy_prefix_le`, the development of
-Hastings' argument. It identifies the explicitly defined reduced density matrix
+`TNLean.MPS.AreaLaw.Hastings.regionEntropy_prefix_le_of_norm_le`.
+The proof takes the explicit entropy bound at the physical decay length
+`6 * lemmaOneLength R J Δ` as the uniform witness. It identifies the explicitly defined reduced density matrix
 and entropy with those used by that theorem. It does not import `Challenge`.
 The definitions are repeated in the solution so that the two files elaborate
 independently; Comparator checks that these definitions agree. The proof hole

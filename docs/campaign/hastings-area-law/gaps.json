@@ -18,12 +18,12 @@
     ]
    },
    "title": "Two factors of two in the doubling iteration",
-   "summary": "The corrected iteration loses a factor of two in the exponent at a fixed length; the verified common Lieb–Robinson parameters recover the exact printed entropy bound.",
+   "summary": "The printed iteration loses a factor of two in the exponent. A quadratic test and a centered window recover base two at the same length.",
    "context": "The main theorem is proved by contradiction: the largest entropy <i>S<sub>l</sub></i> of an interval of length <i>l</i> in a long window satisfies a strict doubling inequality, and iterating it from a starting length ξ<sub>0</sub> = 2ξ′ ln(2<i>C</i><sub>1</sub>) forces the entropy per site below zero after finitely many doublings.",
    "claims": "Each doubling lowers the entropy per site <i>S<sub>l</sub></i>/<i>l</i> by 1/ξ′, and the contradiction bounds the window length <i>l</i><sub>0</sub> by ξ′ ln(2<i>C</i><sub>1</sub>) times a power of two, giving the factor 2<sup>ξ′ ln <i>D</i></sup> in <i>S</i><sub>max</sub>.",
    "found": "Dividing the doubling inequality by 2<i>l</i> lowers <i>S<sub>l</sub></i>/<i>l</i> by 1/(2ξ′) per doubling, so twice as many doublings are needed; and the printed prefactor ξ′ ln(2<i>C</i><sub>1</sub>) is ξ<sub>0</sub>/2, while the contradiction only gives <i>l</i><sub>0</sub> &lt; ξ<sub>0</sub> times the power of two. Three facts used implicitly (2<i>C</i><sub>1</sub> &gt; 1, ln <i>C</i><sub>1</sub> + <i>C</i><sub>2</sub> ≥ 0, and the inequality only where both intervals fit in the window) are stated as hypotheses; none restricts the theorem.",
-   "impact": "At the original fixed length the corrected argument gives 4 raised to ξ′ ln D. With the admissible pair (v, ξ<sub>C</sub>) = (40c<sub>R</sub>J, 80), set s = max(80c<sub>R</sub>J/ΔE, 80) and ξ′ = 6s. The bound is then c<sub>0</sub> ξ′ ln ξ′ ln D · 2<sup>ξ′ ln D</sup>, with c<sub>0</sub> depending only on the interaction range.",
-   "plan": "Proved: the fixed-length correction, and the printed form at the common source length.",
+   "impact": "The dyadic proof gives (11/2) ξ′ ln ξ′ ln D · 2<sup>ξ′ ln D</sup> with the same ξ′ as the projector approximation. The coefficient is independent of the range.",
+   "plan": "Both the corrected iteration and the sharper centered argument are proved.",
    "stage": "area:4"
   },
   {
@@ -39,11 +39,11 @@
     ]
    },
    "title": "Constants of the mutual-information bound",
-   "summary": "The measurement uses the positive window effect O<sub>B</sub><sup>†</sup>O<sub>B</sub>; rescaling the error preserves its exponential rate and gives the explicit numerical constant 7.",
+   "summary": "Testing O<sub>B</sub><sup>†</sup>O<sub>B</sub> controls a squared norm. The entropy gain can have slope 2/ξ′.",
    "context": "The entropy gain compares the ground-state marginal on a window with the product of its two marginals. Its two-outcome measurement uses the window effect E = O<sub>B</sub><sup>†</sup>O<sub>B</sub>. The product Q = O<sub>L</sub>O<sub>R</sub> of the two half-chain projections is an auxiliary operator.",
    "claims": "The original argument uses O<sub>B</sub> as a positive effect and y = Tr(Qσ) ≥ 1 − 2ε for the product state σ. The note added observes that O<sub>B</sub> need not be positive and instead uses E.",
-   "found": "The projections give y ≥ 1 − 2ε², so the printed linear lower bound on y holds for 0 ≤ ε ≤ 1. The ground-state expectation of E is at least 1 − 4ε. Under the bootstrap premise Tr(P<sub>0</sub>σ) ≤ 2ε, its product-state expectation is at most 20ε for ε ≤ 1/136. With η = 2ε, the binary relative-entropy argument gives the stated entropy gain with C<sub>2</sub> = 7 and prefactor 2C<sub>1</sub>.",
-   "impact": "The exponential rate is unchanged. This measurement argument does not incur the square-root loss needed to make the factorization itself positive.",
+   "found": "Write Z = O<sub>L</sub>O<sub>R</sub>. In the product of the marginals σ, the decomposition O<sub>B</sub> = P + (O<sub>B</sub>Z − P) + O<sub>B</sub>(1 − Z) gives a test probability at most 3 Tr(σP) + 9ε². For Tr(σP) ≤ ε² it is at most 12ε².",
+   "impact": "At cut entropy at least 2l ln D + F, the mutual information is at least 2l/ξ′ − 2 ln C<sub>1</sub> − 4. This doubles the gain in the window argument.",
    "plan": "The effect estimates and their relative-entropy consequence are proved, and are used under the high-entropy premise in the proof of the area law for gapped chains.",
    "stage": "area:3"
   },
@@ -65,7 +65,7 @@
    "context": "The matrix product state approximation needs the weight of the ground state beyond its first <i>k</i>′ Schmidt coefficients across a cut. The bootstrap gives it at the numbers <i>k</i><sub>0</sub><i>D</i><sup>2<i>m</i></sup>; interpolating between them gives a power law in <i>k</i>′.",
    "claims": "The weight beyond <i>k</i>′ is at most 4<i>C</i><sub>1</sub><sup>2</sup> e<sup>1/ξ′</sup> (<i>k</i>′/<i>k</i><sub>0</sub>)<sup>1/(ξ′ ln <i>D</i>)</sup>.",
    "found": "The constraint holds only at even powers <i>D</i><sup>2<i>m</i></sup>, so when the integer part of log<sub><i>D</i></sub>(<i>k</i>′/<i>k</i><sub>0</sub>) is odd one more factor e<sup>1/ξ′</sup> is lost; and the exponent must be negative for the bound to decay.",
-   "impact": "No. The decay is the same power law with a slightly larger constant.",
+   "impact": "The discrete scales cost e<sup>2/ξ′</sup>. Selecting a starting rank from the spectrum gives a bound at every positive target rank with entropy scale e<sup>S</sup>.",
    "plan": "The corrected tail estimate and its Hamiltonian-level matrix product state consequence are proved, using the endpoint factorization at every cut.",
    "stage": "mps:1"
   },
@@ -84,12 +84,12 @@
     ]
    },
    "title": "Gaussian filtering and the endpoint decay rate",
-   "summary": "Doubling the Gaussian parameter and enlarging an admissible Lieb–Robinson length gives the endpoint rate with a polynomial prefactor.",
+   "summary": "A separate choice of variance, spectral threshold and localization distances gives the endpoint rate with a linear prefactor.",
    "context": "The approximate ground-state projector is constructed by averaging time evolution against a Gaussian of variance q/ΔE², where ΔE is the gap. Its error is then bounded as the window length l grows.",
    "claims": "The paper chooses q = lΔE/(6v), asserts a filtered-vector error of order e<sup>−l/(3ξ)</sup>, and states a final bound C<sub>1</sub>(ξ)e<sup>−l/(6ξ)</sup> with C<sub>1</sub> polynomial in ξ.",
-   "found": "The suppression is exp(−q/2), so doubling the printed q restores the intermediate rate. At a fixed length the final estimate retains a square-root prefactor and gives only strictly slower exponential rates. An auxiliary enlarged length ζ gives a contraction bound Kζ³ exp(−l/(6ζ)). The common pair (40c<sub>R</sub>J, 80) has source length s ≥ 2ζ, so both contraction and positive semidefinite factorizations satisfy Ks³ exp(−l/(6s)).",
-   "impact": "The printed Gaussian intermediate estimate needs correction. The corrected factorization reaches the stated endpoint form after choosing an enlarged admissible length, uniformly in chain length and local dimension.",
-   "plan": "Proved: the Gaussian correction, the interaction-proportional pair of parameters, and both factorization statements at the common length.",
+   "found": "The Gaussian multiplier is exp(−q/2). An estimate retaining a square-root factor in l only implies slower rates. In gap units take the variance and time cutoff both equal to l/ξ, with each localization distance about one third of l after subtracting the range overhead.",
+   "impact": "The intermediate inequality still requires correction. The resulting approximation holds at ξ′ = 6ξ with coefficient 3ξ/max(1,R).",
+   "plan": "The corrected Gaussian bounds and the independent endpoint estimate are proved.",
    "stage": "area:1"
   },
   {
@@ -105,12 +105,12 @@
     ]
    },
    "title": "Positive factors and the square-root loss",
-   "summary": "The repair is positive semidefinite and halves the rate at a fixed length; enlarging the admissible source length restores the stated rate for positive factors as well.",
+   "summary": "Stationarity controls the adjoint on the ground-state line and preserves the decay length of the positive square.",
    "context": "The left and right factors of the approximate projector are orthogonal projections. The middle factor B acts on the window and need not be positive.",
    "claims": "The printed lemma asks for all three factors to be positive with error ε(l) = C<sub>1</sub>e<sup>−l/ξ′</sup>.",
-   "found": "The note added replaces B by B†B. Lemma 4 bounds the repaired error by √(1 − (1 − ε)²) + 3ε + ε² for small ε, giving a bound of order √ε and decay e<sup>−l/(2ξ′)</sup>. The constructed factors are positive semidefinite and can have kernels; the construction does not establish positive definiteness.",
-   "impact": "The positive-factor estimate has the slower rate at a fixed auxiliary length ζ. For the common source length s ≥ 2ζ it instead has error Ks³ exp(−l/(6s)), just as the contraction estimate. The correlation lemma therefore uses the same ξ′ = 6s as the area law and matrix product state approximation.",
-   "plan": "Proved: the Hermitian repair, its application at the common source length, and the correlation consequence.",
+   "found": "The general square-root repair doubles the length. For the constructed boundary average a separate adjoint estimate costs at most twice the forward error bound. This gives positive semidefinite contractions at the same rate.",
+   "impact": "The positive square has coefficient 3C<sub>1</sub>. An arbitrarily small additional coefficient gives strict positivity. Schmidt-diagonal correlations are bounded by (3 + √2) C<sub>1</sub> exp(−l/ξ′).",
+   "plan": "Both the abstract repair and the estimate using stationarity are proved.",
    "stage": "area:1"
   },
   {
@@ -127,7 +127,7 @@
    "claims": "The paper calls N(k′/k<sub>0</sub>)<sup>−1/(ξ′ ln D)</sup> an approximation error without specifying the norm convention.",
    "found": "The proved estimate is ‖Φ − Ψ<sub>0</sub>‖² ≤ ∑<sub>j=1</sub><sup>N−1</sup>τ<sub>j</sub>. Consequently the unsquared norm has order √N(k′/k<sub>0</sub>)<sup>−1/(2ξ′ ln D)</sup>.",
    "impact": "Polynomial bond dimension still gives polynomial accuracy for fixed chain parameters; interpreting the displayed rate as an unsquared norm would assert a stronger bound.",
-   "plan": "The squared-norm estimate is proved. Keep the norm and normalization conventions explicit when using it.",
+   "plan": "The squared-norm result and a separate estimate of normalized infidelity are proved.",
    "stage": "mps:1"
   },
   {
@@ -203,11 +203,11 @@
     ]
    },
    "title": "A common Lieb–Robinson pair for every consequence",
-   "summary": "A numerical finite-support bound proves the common pair (40c<sub>R</sub>J, 80), so all factorization, entropy, approximation and correlation statements use the source length ξ′ = 6s.",
+   "summary": "Use the number of support intervals and the sum of term norms across cuts for a common physical length.",
    "context": "The source sets ξ = max(2v/ΔE, ξ<sub>C</sub>) from a Lieb–Robinson estimate with numerical prefactor, velocity proportional to the interaction strength J, and a numerical decay length ξ<sub>C</sub>. Its second observable may act on any finite support. These same parameters must enter the later lemmas and the main theorem.",
    "claims": "The source requires a controlled prefactor, velocity v of order J, length ξ<sub>C</sub> of order one, and a factorization constant polynomial in ξ.",
-   "found": "The chain commutator estimate has numerical prefactor 4 times the first-support size and no second-support cardinality factor. Its time-cone form holds for every positive v ≥ 8c<sub>R</sub>J and ξ<sub>C</sub> ≥ 8. Taking (v, ξ<sub>C</sub>) = (40c<sub>R</sub>J, 80) gives s = max(80c<sub>R</sub>J/ΔE, 80). The positive factorization, bootstrap and Rényi bounds, mutual-information step, printed entropy bound, matrix product state threshold and correlation lemma all use ξ′ = 6s.",
-   "impact": "The former restriction on matching the source parameters is removed. The gap-dependent auxiliary velocities remain valid intermediate estimates, while the final common velocity is proportional to J. The reciprocal-length convention and the fixed-length corrections remain explicit.",
+   "found": "With ρ = max(1,R) and B<sub>R</sub> = (R − 1)2<sup>R</sup> + 1, take v = 4eρ max(1,B<sub>R</sub>) J and ξ<sub>C</sub> = 8ρ. The commutator prefactor is three times the number of intervals in the first support.",
+   "impact": "The common length ξ′ = 6 max(2v/ΔE,8ρ) applies to factorization, entropy, approximation and correlations. The velocity is independent of the gap.",
    "plan": "Proved: all statements at the common parameters.",
    "stage": "area:1"
   },
@@ -228,12 +228,12 @@
     ]
    },
    "title": "The conditional entropy premise and the Hamiltonian application",
-   "summary": "The Hamiltonian supplies both premises at the common source length: the printed entropy bound fixes a chain-length-independent truncation threshold, and the factorization controls the discarded Schmidt weight.",
+   "summary": "The area law supplies a uniform entropy bound. A spectrum-dependent starting rank reduces the rank scale to e<sup>S</sup>.",
    "context": "The source’s matrix product state section explicitly assumes a uniform entropy bound. A common integer k<sub>0</sub> ≥ exp(2S<sub>j</sub>)/2 at every internal cut turns its cut-dependent real threshold into a single truncation parameter.",
    "claims": "For ground states of gapped chains, the preceding area law and factorization provide constants uniform in the cut and chain length.",
-   "found": "The conditional theorem takes the entropy and factorization bounds as hypotheses, just as the paper's construction does, and gives an unnormalized matrix product vector Φ. For N &lt; 2, Φ = Ψ<sub>0</sub>; for N ≥ 2, ‖Φ − Ψ<sub>0</sub>‖² ≤ (N − 1)4C<sub>1</sub>²e<sup>2/ξ′</sup>(k′/k<sub>0</sub>)<sup>−1/(ξ′ ln D)</sup>, with k′ ≥ k<sub>0</sub>. For a gapped chain the area law supplies k<sub>0</sub> = ⌈exp(2S<sub>max</sub>)/2⌉ and Lemma 1 supplies the factorization, both independent of the chain length. The source-length theorem uses ξ′ = 6s and the printed S<sub>max</sub> = c<sub>0</sub> ξ′ ln ξ′ ln D · 2<sup>ξ′ ln D</sup>.",
-   "impact": "The conditional entropy premise is discharged from the Hamiltonian, and no restriction on matching the source length remains. The squared-norm and normalization conventions remain explicit.",
-   "plan": "Proved from the Hamiltonian at the common source length, with the threshold taken from the printed entropy maximum.",
+   "found": "The half-mass argument gives coefficient 2C<sub>1</sub>² e<sup>2/ξ′</sup> in the squared-error power law. At every rank n ≥ 1 a second argument bounds the single-cut weight by 3C<sub>1</sub>²(e<sup>S</sup>/n)<sup>1/(ξ′ ln D)</sup>.",
+   "impact": "At the same bond dimension, spacing the cuts gives normalized infidelity at most (N − 1)(4C<sub>1</sub>²/ξ′)(e<sup>S</sup>/n)<sup>1/(ξ′ ln D)</sup> for N ≥ 1 and D ≥ 2.",
+   "plan": "The uniform estimate and its inverse at a prescribed infidelity are proved.",
    "stage": "mps:1"
   },
   {

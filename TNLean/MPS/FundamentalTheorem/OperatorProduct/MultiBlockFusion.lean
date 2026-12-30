@@ -324,7 +324,7 @@ theorem exists_isNormal_sameMPV₂Pos_actTensor [DecidableEq α]
       rw [← hEA _ hN]
       exact (mul_eq_zero.1 ((hB _ σ).symm.trans h)).resolve_left (pow_ne_zero _ hζ)
     refine mpv_ne_zero_of_isNBlkInjective hinj hK
-      (Nat.succ_le_succ (Nat.le_mul_of_pos_right K hper.period_pos)) ?_
+      ((Nat.le_mul_of_pos_right K hper.period_pos).trans (Nat.le_succ _)) ?_
     rw [← Matrix.one_mulVec (mpv A), ← hNM _ hN, ← Matrix.mulVec_mulVec, mpo_mulVec_mpv, h0,
       Matrix.mulVec_zero]
   obtain ⟨hirr, hleft, hprim⟩ := (IsPeriodic.one_iff_primitive B).1 hper

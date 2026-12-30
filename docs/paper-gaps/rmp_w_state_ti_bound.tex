@@ -9,7 +9,7 @@
 
 \title{The Translation-Invariant Bond-Dimension Lower Bound for the W State}
 \author{}
-\date{2026-06-17, revised 2026-12-16}
+\date{2026-06-17, revised 2026-12-28}
 
 \begin{document}
 \maketitle
@@ -101,8 +101,11 @@ unaffected.\footnote{Formal declarations:
 
 \section{Primitive blocks and lengths without small divisors}
 
-Shitov's quadratic bound \cite{Shitov2026Growth} gives condition C1 for a
-primitive block at $L_D=\max\{1,D^2+2D-3\}$. With $b\leq D$,
+The sharp word bound gives condition C1 for a
+primitive block at $L_D=D(D-1)+1$.\footnote{This improves the sufficient
+length of \cite{Shitov2026Growth}. See
+\leanid{MPSTensor.isNBlkInjective_blockInjectivityBound} in
+\doclink{TNLean/MPS/Transfer/Primitivity/Growth/Blocking}.} With $b\leq D$,
 (\ref{eq:rmp_w_state_ti_bound_conditional}) becomes
 \begin{align}
     N
@@ -121,90 +124,73 @@ Blocks that agree up to a gauge and a phase are merged first.\footnote{Formal
     \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor}, and
     \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_prime}.}
 
-\section{The bound at every length}
+\section{A direct bound at every length}
 
-Periodic blocks whose period divides $N$ cannot be discarded, and blocking them
-away would cost a factor $\operatorname{lcm}\{m\le D:m\mid N\}$. They are
-separated directly instead. Let $B$ be a left-canonical periodic block of size
-$d\le D$ and period $m$, with cyclic-sector projections $P_u$
-($P_{u+1}B^i=B^iP_u$), sector isometries $V_u$ with $V_uV_u^\dagger=P_u$, and
-primitive blocked sector tensors $B_u$ of sizes $d_u\ge1$ with $\sum_ud_u=d$.
-Put $Q_u=P_{-u}$, so that $Q_uB^i=B^iQ_{u+1}$.
-\begin{enumerate}
-    \item Let $B_{j_*}$ be a sector of smallest size $s_*$, so that
-          $ms_*\le D$. Shitov's bound gives the full word span of $B_{j_*}$ at
-          blocked length $k_*=s_*^2+2s_*-3$ (with $k_*=0$ if $s_*=1$).
+The following argument needs neither canonical form nor Conjecture~2.
+Let $X=A^0$, $B=A^1$, $m=N-1$ and $Y=BX^m$. The W amplitudes give
+\begin{align*}
+    \tr Y&=c\ne0,\\
+    \tr(BA^wBX^{m-|w|-1})&=0\qquad (|w|<m).
+\end{align*}
+Choose the least $s$ with $\ker X^s=\ker X^{s+1}$ and put
+$q=D\operatorname{rank}(X^s)$. There is an invertible $C$ with
+$X^{s+1}C=X^s$ since the two powers have the same image. Set
+$F(w)=A^wYC^{|w|+1}$. If $m\ge s+q$, for $|w|<q$ one has
+\begin{align*}
+    F(w)&=A^wBX^{m-|w|-1}\in\MN{D}X^s,\\
+    \tr(BF(w))&=0.
+\end{align*}
+The trace test is nonzero on the $q$-dimensional space $\MN{D}X^s$
+since $\tr(BX^m)\ne0$. Thus the cumulative spans at the first $q$ lengths
+have dimension at most $q-1$. Once a length adds nothing, the span is
+invariant under every $F\mapsto A^iFC$. The trace test therefore vanishes
+at all lengths. In particular, using $1w=(10^m)^k$ gives
+$\tr(Y^{k+1}Z^k)=0$ for every $k>0$, where $Z=C^N$.
 
-    \item For another sector $u$, let $r\in\{1,\ldots,m-1\}$ be the residue of
-          $u-j_*$ modulo $m$ and take words $w_1,w_3$ of lengths $r,m-r$ and a blocked word
-          $\sigma$ of length $k_*$. The concatenation $w$ satisfies
-          \begin{align}
-              V_u^\dagger B_w V_u
-               & = \bigl(V_u^\dagger B_{w_1} V_{j_*}\bigr)\,
-              B_{j_*,\sigma}\,
-              \bigl(V_{j_*}^\dagger B_{w_3} V_u\bigr).
-              \label{eq:rmp_w_state_ti_bound_sector_propagation}
-          \end{align}
-          By irreducibility of $B$ and of its adjoint family, the vectors
-          $V_u^\dagger B_{w_1} V_{j_*}x$ and
-          $(V_{j_*}^\dagger B_{w_3} V_u)^\dagger z$ span $\C^{d_u}$. Hence
-          every $B_u$ has full word span at blocked length $L_*=k_*+1$.
-
-    \item Since $L_*+1\le2s_*^2$, the $m$ sectors are separated simultaneously
-          at site length
-          \begin{align}
-              3m(m-1)(L_*+1) \le 6(ms_*)^2 & \le 6D^2.
-              \label{eq:rmp_w_state_ti_bound_single_block_length}
-          \end{align}
-          For $L\ge L_0:=6D^2$ the word span of $B$ is therefore
-          \begin{align}
-              \mathcal C(Q,L)
-               & = \bigl\{X\in\MN{d} : \forall u\in\mathbb{Z}/m\mathbb{Z},\; Q_u X = X Q_{u+L}\bigr\}.
-              \label{eq:rmp_w_state_ti_bound_cyclic_span}
-          \end{align}
-          For $m=1$ this is $L_D\le6D^2$.
-
-    \item Pairwise separation of $b\le D$ inequivalent periodic blocks holds at
-          length $18D^2+D+1$. By induction, the word tuples of length
-          $L\ge L_{\mathrm{sep}}:=6D^2+(b-1)(18D^2+D+1)$ span
-          $\bigoplus_j\mathcal C(Q^{(j)},L)$.
-\end{enumerate}
-Let the periodic vector of $A$ on $N>0$ sites be $c\ket{W_N}$ with $c\ne0$.
-Decompose $A$ into periodic blocks, merge equivalent ones, and discard those
-whose coefficient is zero or whose period does not divide $N$. If
-$N\ge2L_{\mathrm{sep}}$, a cut at $R=L_{\mathrm{sep}}$ gives
+To remove $Z$, let $f(k)=Y^{k+1}Z^k$. The spans of $\{f(k):k\ge n\}$
+stabilize. For large $n$, $f(n)$ is a combination of $f(k)$ with $k\ge2n$.
+Factoring out $Y^n$ on the left and cancelling $Z^n$ on the right gives
+$Y^n(Y-R)=0$ for a traceless $R$ with image in $\operatorname{im}Y^n$.
+The difference $Y-R$ annihilates $\operatorname{im}Y^n$ since the stable
+image and kernel intersect trivially. Hence $(Y-R)^{n+1}=(Y-R)Y^n=0$.
+This contradicts $\tr Y=c$. As $s+\operatorname{rank}(X^s)\le D$, we obtain
 \begin{align}
-    \sum_{j=1}^b \sum_{u\in\mathbb{Z}/m_j\mathbb{Z}}
-    \dim(\operatorname{im}Q^{(j)}_u)\,
-    \dim(\operatorname{im}Q^{(j)}_{u+R})
-     & \le 2.
-    \label{eq:rmp_w_state_ti_bound_cyclic_rank}
-\end{align}
-This leaves at most two scalar blocks, excluded above, or a single block of
-period two with one-dimensional sectors at even $N\ge6$, excluded by the
-amplitudes of $10^{N-1}$, $(10)^20^{N-4}$, and $(10)^30^{N-6}$. Therefore
-\begin{align}
-    N & < 2\bigl(6D^2+(D-1)(18D^2+D+1)\bigr) \le 36D^3
+    N-1 &<s+D\operatorname{rank}(X^s)\le D^2.
     \label{eq:rmp_w_state_ti_bound_all_lengths_poly}
 \end{align}
-for every $N>0$ and every tensor.\footnote{Formal declarations:
-    \leanid{MPSTensor.isNBlkInjective_succ_of_cyclicSector_ne},
-    \leanid{MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic},
-    \leanid{MPSTensor.periodic_multiblock_simultaneous_span},
-    \leanid{MPSTensor.lt_periodic_wState_poly_bound}, and
-    \leanid{MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState}
-    in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicCyclicWordSpan},
-    \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicBlockSeparation},
-    and \doclink{TNLean/MPS/Examples/PVBS/WStatePolynomialBound}.}
+The same argument with $Y=B^kX^{N-k}$ applies to any state supported at
+weights at most $k$ with nonzero amplitude on $1^k0^{N-k}$, $k>0$.
+For Dicke states of weight $0<k<N$, exchanging the letters gives
+$\max\{k,N-k\}<D^2$.\footnote{Formal declarations
+    \leanid{MPTensor.lt_nilpIndex_add_mul_rank_of_trace_evalWord_eq_zero},
+    \leanid{MPSTensor.le_sq_of_mpv_eq_smul_wIndicator}, and
+    \leanid{MPSTensor.max_lt_sq_of_mpv_eq_smul_weightIndicator}
+    in \doclink{TNLean/MPS/Tensor/Words/Defect} and
+    \doclink{TNLean/MPS/Examples/PVBS/WStateQuadraticBound}.}
 
-\section{Conclusion}
+\section{An asymptotically optimal upper bound}
 
-The bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}) gives
-$D=\Omega(N^{1/3})$ at every length, without Conjecture~2 or any assumption on
-the canonical form. It implies
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and the conclusion of
-Ref.~\cite{PerezGarcia2007MPSReps}. The open-boundary representation is also
-proved.\footnote{Formal declaration:
+Let $p>1$ be coprime to $N$ and set $t=\lfloor N/(p+1)\rfloor$.
+The zero letter advances along a path of length $t$ followed by a cycle
+of length $p$. The one letter returns to the initial vertex from the vertex
+reached after $N-1$ zero letters. Take their zero-one adjacency matrices.
+A closed walk of length $N$ with $k$ returns satisfies
+$kN\equiv N\pmod p$ and $k(t+1)\le N$. Thus $k=1$, and every word with a
+single excitation has one closed walk.
+
+Put $s=\lceil\sqrt N\rceil$. Choose a prime $s<p\le2s$. If it divides $N$,
+write $N=pq$ and replace $p$ with $p+q$, coprime to $N$ since $q<s<p$.
+In this case $p+q\le5s/2$ and $N/(p+q+1)\le s/2$. In both cases the
+construction uses at most $3s$ labels.
+
+The least dimension $D_W(N)$ of a periodic representation therefore satisfies
+$\lceil\sqrt N\rceil\le D_W(N)\le3\lceil\sqrt N\rceil$ at each positive length.
+In particular (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}) implies
+(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}).\footnote{Formal declarations
+    \leanid{MPSTensor.isPeriodicWState_periodicWTensor_div} and
+    \leanid{MPSTensor.periodicWBond_le_three_mul_ceil} in
+    \doclink{TNLean/MPS/Examples/Dicke/WStateConstruction}.
+    The boundary-vector representation is
     \leanid{MPSTensor.wTensor_openState_eq_wIndicator}.}
 
 A separate argument using mixed matrix powers gives $N\le D^2$.
@@ -214,6 +200,44 @@ periodic bond divided by $\sqrt N$ tends to one.\footnote{Formal declarations
     \leanid{MPSTensor.tendsto_periodicWBond_div_sqrt} in
     \doclink{TNLean/MPS/Examples/Dicke/LowerBound} and
     \doclink{TNLean/MPS/Examples/Dicke/Minimum}.}
+
+Here is an explicit bound on the error. Put $s=\lceil\sqrt N\rceil$,
+$\delta=s^2-N$ and $b=\lfloor\sqrt\delta\rfloor$.
+Choose $g>0$ with $p=s+b+g$ coprime to $N$. For any fixed $r\ge1$ we can
+ensure $g^{8r}\le C_rN$. Indeed, the count of integers up to $x$ coprime
+to $N$ differs from $x\prod_{p\mid N}(1-1/p)$ by at most $2^{\omega(N)}-1$,
+where the product is over primes and $\omega(N)$ counts them. Thus a gap
+of $2\cdot4^{\omega(N)}$ suffices. For fixed $B$ the primes below $B$ contribute
+at most $B^B$ to $B^{\omega(N)}$, and the others contribute at most $N$.
+
+For $p<N$ choose $t=N\bmod p$ in the path construction. The reset site
+is then $p+t-1$, so every return needs $p+t$ steps and $p^2\ge N$
+suffices. For $p\ge N$ use $t=0$. With $a=b+g$ the identity
+$N=(s+a)(s-a)+a^2-\delta$ gives
+\begin{align*}
+    D_W(N)-\lfloor\sqrt N\rfloor
+    &\le1+b+g+2bg+g^2\le4(b+1)g^2 .
+\end{align*}
+As $(b+1)^4\le108N$, raising to the power $4r$ gives an upper bound
+of order $N^{r+1}$. Thus $D_W(N)\sim\sqrt N$, with error
+$O_\varepsilon(N^{1/4+\varepsilon})$ for every $\varepsilon>0$.
+For $N=s^2$ take $a=1$ to obtain $D_W(s^2)\le s+2$.\footnote{Formal declarations
+    \leanid{Nat.exists_coprime_pow_sub_le},
+    \leanid{MPSTensor.periodicWBond_sq_le},
+    \leanid{MPSTensor.periodicWBond_error_pow} and
+    \leanid{MPSTensor.periodicWBond_isEquivalent_sqrt}
+    in \doclink{TNLean/Algebra/CoprimeIntervals} and
+    \doclink{TNLean/MPS/Examples/Dicke/WStateAsymptotics}.}
+
+For commuting letters the answer is exactly $N$. Irreducible diagonal
+blocks of a simultaneous upper triangular decomposition have scalar letters.
+In a sum of $D<N$ product powers with amplitudes $f(m)$, vanishing of
+$f(2),\ldots,f(D+1)$ forces $f(1)=0$. To see this, eliminate a term with
+$y_i\ne0$ by passing to $y_if(m)-x_if(m+1)$ and induct on $D$.
+For the converse use a Fourier sum of order $N$ at $N\ge2$ and a
+single scalar at $N=1$.\footnote{Formal declarations
+    \leanid{MPSTensor.exists_commuting_isPeriodicWState_iff} and
+    \leanid{MPSTensor.exists_isPeriodicWState_diagonal}.}
 
 Two elementary facts concern one tensor at several lengths. The printed tensor
 closed with a trace has amplitude $2$ on the vacuum and $0$ elsewhere. If a

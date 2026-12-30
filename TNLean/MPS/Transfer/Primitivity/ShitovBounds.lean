@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 public import QICLean.Kraus.Blocking
 import QICLean.Kraus.Wielandt.Inequality.Shitov
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
@@ -26,6 +27,9 @@ indices `MPSTensor.iIndex`, `MPSTensor.qIndex` and positive block-injectivity le
 the positive word-length convention of arXiv:0909.5347 (`L ≥ 1`). Accordingly, the uniform
 positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D - 3` whenever
 `2 ≤ D` and `1` when `D ≤ 1`.
+
+For the sharper project bound `D(D-1)+1`, see `Growth.Blocking`.
+The results below retain the original numerical bound for source reference.
 
 ## Main results
 

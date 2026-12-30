@@ -1,0 +1,481 @@
+\section{Adding local states without losing the gap}
+
+\begin{definition}[Extension with a local penalty]
+    \label{def:local_extension}
+    \lean{Matrix.IsHermitian.extendBy, Matrix.extendBy, ManyBody.Interaction.localMatrix,
+        ManyBody.Interaction.place_localMatrix, ManyBody.Interaction.extendSites,
+        ManyBody.SiteExtension.regionMap, ManyBody.SiteExtension.regionMap_isIsometry}
+    \leanok
+    For each site let $U_v:\mathbb C^{d_v}\to\mathbb C^{m_v}$ be
+    an isometry and write $U_S=\bigotimes_{v\in S} U_v$, again
+    an isometry. Given a real penalty $c_i$, write the term $h_i$
+    as the placement of $K_i$ on $T_i$. Extend it by placing
+    \begin{align*}
+       K'_i&=c_i I-U_{T_i}(c_i I-K_i)U_{T_i}^*
+    \end{align*}
+    on the enlarged sites of $T_i$. Write $H'$ for the new sum.
+\end{definition}
+
+\begin{lemma}[Local extension]
+    \label{lem:local_extension}
+    \lean{ManyBody.Interaction.extendSites_term_le, ManyBody.Interaction.extendSites_term_nonneg,
+        ManyBody.Interaction.isHermitian_extendSites_term, Matrix.IsIsometry.extendBy_mul,
+        Matrix.IsIsometry.extendBy_nonneg, Matrix.extendBy_le, Matrix.extendBy_mul_of_orthogonal}
+    \leanok
+    \uses{def:local_extension}
+    The extension intertwines $K_i$ with $K'_i$ via $U_{T_i}$ and
+    equals $c_i I$ on the orthogonal complement of the range.
+    It preserves Hermiticity and the upper bound $c_i I$.
+    If $c_i\ge0$, it also preserves positivity.
+\end{lemma}
+\begin{proof}\leanok
+    Multiply by $U_{T_i}$ or a matrix with columns orthogonal to
+    its range. Expand $K'_i$ as $U_{T_i} K_i U_{T_i}^*$ plus
+    $c_i$ times the complementary projection.
+    Placement preserves and reflects the order.
+\end{proof}
+
+\begin{lemma}[Intertwining families]
+    \label{lem:local_frame}
+    \lean{Matrix.IsHermitian.finrank_eigenspace_of_intertwining,
+        Matrix.IsHermitian.sum_eigenvalues_of_intertwining,
+        Matrix.IsHermitian.sum_indicator_eigenvalues, Matrix.trace_eq_sum_of_intertwining}
+    \leanok
+    Suppose $A W_{b j}=W_{b j} B_b$ and
+    \begin{align*}
+       \sum_{b,j} W_{b j} W_{b j}^*&=d I,&
+       \sum_j W_{b j}^* W_{b j}&=c_b I .
+    \end{align*}
+    Then $d\operatorname{Tr}(A)=\sum_b c_b\operatorname{Tr}(B_b)$.
+    With Hermitian matrices the same identity holds after applying
+    any real function to $A$ and all $B_b$, including the indicator
+    of a single eigenvalue.
+\end{lemma}
+\begin{proof}\leanok
+    Insert the first sum in the trace, move $A$ through each
+    $W_{b j}$, use cyclicity and evaluate the second sum.
+    Functional calculus on the finite spectra preserves the
+    intertwining equations. The trace of a spectral projection
+    counts the corresponding eigenvalue with multiplicity.
+\end{proof}
+
+\begin{definition}[Local and product families]
+    \label{def:local_frame}
+    \lean{Matrix.inclusionFrame, ManyBody.SiteExtension.Labels,
+        ManyBody.SiteExtension.productFrame, ManyBody.SiteExtension.sectorDimension}
+    \leanok
+    \uses{def:local_extension}
+    At site $v$ take $d_v$ copies of $U_v$ in the active branch
+    and the maps $(I-U_vU_v^*)|y\rangle\langle x|$ for all
+    $1\le x\le d_v$, $1\le y\le m_v$ in the inactive branch.
+    Pad with zeros on the other branch's labels. Denote by
+    $W_{D j}$ the product maps with active set $D$ and label tuple
+    $j$. Put $d=\prod_v d_v$ and
+    $a_D=\prod_{v\in D}d_v\prod_{v\notin D}(m_v-d_v)$.
+\end{definition}
+
+\begin{lemma}[Product identities]
+    \label{lem:local_product}
+    \lean{Matrix.IsIsometry.conjTranspose_mul_inclusionFrame_false,
+        Matrix.IsIsometry.sum_inclusionFrame_source, Matrix.IsIsometry.sum_inclusionFrame_target,
+        Matrix.inclusionFrame_true, ManyBody.SiteExtension.sectorDimension_all,
+        ManyBody.SiteExtension.sum_productFrame_source,
+        ManyBody.SiteExtension.sum_productFrame_target}
+    \leanok
+    \uses{def:local_frame}
+    The product maps satisfy the two sum identities of
+    Lemma~\ref{lem:local_frame} with $b=D$, $c_D=a_D$ and
+    $a_V=d$. Inactive maps have range orthogonal to the
+    corresponding local isometry.
+\end{lemma}
+\begin{proof}\leanok
+    At one site put $R=I-U_v U_v^*$. The inactive contributions
+    to the two sums are $d_v R^2=d_v R$ and
+    $\operatorname{Tr}(R)I=(m_v-d_v)I$. The active contributions
+    are $d_v(I-R)$ and $d_v I$. Multiply the identities over
+    sites and distribute the sums.
+\end{proof}
+
+\begin{theorem}[Extended spectrum with multiplicities]
+    \label{thm:local_spectrum}
+    \lean{ManyBody.Interaction.extendSites_term_mul,
+        ManyBody.Interaction.extendSites_term_mul_frame,
+        ManyBody.Interaction.finrank_groundSpace_extendSites,
+        ManyBody.Interaction.hamiltonian_extendSites_mul,
+        ManyBody.Interaction.hamiltonian_extendSites_mul_frame,
+        ManyBody.Interaction.sum_eigenvalues_extendSites,
+        ManyBody.Interaction.countLE_extendSites}
+    \leanok
+    \uses{def:local_extension,def:local_frame,def:local_replacement}
+    For Hermitian terms and arbitrary real penalties,
+    \begin{align*}
+       H'U_V&=U_VH, &
+       H'W_{D j}&=W_{D j}H_D(c),\\
+       d\operatorname{Tr} f(H')&=\sum_D a_D\operatorname{Tr} f(H_D(c))
+    \end{align*}
+    for every $f:\mathbb R\to\mathbb R$. This includes exact
+    identities for $g_{H'}(t)$ and $N_{H'}(t)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:local_extension,lem:local_frame,lem:local_product}
+    For $T_i\subseteq D$ the factors on the support are the
+    isometries or give the zero map. Otherwise there is an
+    orthogonal factor, so the new term acts by $c_i$.
+    Tensor the two rules of Lemma~\ref{lem:local_extension}
+    with the exterior maps. Sum over terms and apply
+    Lemmas~\ref{lem:local_product} and~\ref{lem:local_frame}.
+\end{proof}
+
+\begin{theorem}[Exact preservation below a rank threshold]
+    \label{thm:local_embedding}
+    \lean{ManyBody.Interaction.countLE_extendSites_eq,
+        ManyBody.Interaction.countLE_replaceInactive_eq_zero,
+        ManyBody.SiteExtension.card_le_card_complConfig,
+        ManyBody.SiteExtension.exists_inactive_of_ne_all,
+        ManyBody.Interaction.finrank_groundSpace_extendSites_eq,
+        ManyBody.Interaction.finrank_groundSpace_le_extendSites,
+        ManyBody.Interaction.groundSpace_extendSites_eq_map,
+        ManyBody.Interaction.isGapped_extendSites_iff,
+        ManyBody.Interaction.isGapped_of_extendSites,
+        ManyBody.Interaction.map_groundSpace_le_extendSites}
+    \leanok
+    \uses{def:local_extension,def:local_cut}
+    The image $U_VG_H(t)$ lies in $G_{H'}(t)$ for every $t$.
+    Suppose the terms are Hermitian with $h_i\le c_i I$.
+    If $N_H(t)<d_v$ at every strictly enlarged site $m_v>d_v$,
+    then
+    \begin{align*}
+       N_{H'}(t)&=N_H(t), &
+       G_{H'}(t)&=U_V G_H(t).
+    \end{align*}
+    Every positive ground gap at $E$ for $H'$ is one for $H$.
+    Conversely a ground gap of $H$ at $E$ is preserved in full
+    if $g_H(E)<d_v$ at every strictly enlarged site.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_spectrum,lem:local_delete,lem:local_spectators,lem:local_count}
+    Intertwining gives the inclusion. Each $H_D(c)$ dominates $H$
+    and acts trivially outside $D$. When $D\ne V$ and $a_D>0$,
+    some inactive $v$ has $m_v>d_v$. A level of $H_D(c)$ at or
+    below $t$ would imply $N_H(t)\ge\prod_{u\notin D}d_u\ge d_v$.
+    Only $D=V$ contributes under the threshold. Apply
+    Theorem~\ref{thm:local_spectrum} to both counts and use
+    injectivity of $U_V$.
+    Without the threshold, the ordered comparison still precludes
+    any level of $H'$ below the least level of $H$. Thus the two
+    minima coincide and all original levels persist. For the
+    converse apply the threshold at each $t<E+\delta$ using
+    $N_H(t)\le g_H(E)$.
+\end{proof}
+
+\subsection{Tests for preserving a whole ground space}
+
+\begin{lemma}[A criterion for arbitrary penalties]
+    \label{lem:local_exact}
+    \lean{ManyBody.Interaction.groundSpace_extendSites_eq_map_iff,
+        ManyBody.Interaction.isGapped_and_eq_map_extendSites_iff, ManyBody.no_levels_iff}
+    \leanok
+    \uses{def:local_extension,def:local_frame,def:local_replacement}
+    Let each $h_i$ be Hermitian. For real penalties,
+    $G_{H'}(t)=U_VG_H(t)$ if and only if $G_{H_D(c)}(t)=0$
+    for every proper $D$ with $a_D>0$.
+    In particular, for $\delta>0$ the following are equivalent.
+    \begin{enumerate}
+    \item $H'$ has ground gap $\delta$ at $E$ and
+          $G_{H'}(E)=U_VG_H(E)$.
+    \item $H$ has ground gap $\delta$ at $E$ and each $H_D(c)$
+          with $D\ne V$, $a_D>0$, has all energies at least $E+\delta$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:local_spectrum,lem:local_count}
+    The all-active term accounts for the embedded eigenspace.
+    The remaining multiplicities in the sum of
+    Theorem~\ref{thm:local_spectrum} are nonnegative. Equality of
+    subspaces is therefore equivalent to the stated vanishing.
+    Below $E+\delta$, apply this at $E$ and at each excluded level
+    separately.
+\end{proof}
+
+\begin{lemma}[One test per enlarged site]
+    \label{lem:local_single}
+    \lean{ManyBody.Interaction.isGapped_and_eq_map_extendSites_iff_single,
+        ManyBody.Interaction.replaceInactive_anti, ManyBody.SiteExtension.activeSites_exceptSite,
+        ManyBody.SiteExtension.exceptSite, ManyBody.SiteExtension.exceptSite_ne_all,
+        ManyBody.SiteExtension.forall_inactive_iff,
+        ManyBody.SiteExtension.sectorDimension_exceptSite, ManyBody.incidentWeight_antitone,
+        ManyBody.incidentWeight_exceptSite}
+    \leanok
+    \uses{lem:local_exact,def:local_replacement}
+    If $h_i\le c_iI$, one need only test $D=V\setminus\{v\}$
+    for strictly enlarged sites $v$ in the second condition of
+    Lemma~\ref{lem:local_exact}. For such $D$ one has
+    \begin{align*}
+        a_D&=(m_v-d_v)\prod_{u\ne v}d_u,&
+        W_D(c)&=\sum_{i:v\in T_i}c_i .
+    \end{align*}
+    More generally a property inherited under further deletion may
+    be checked on these sets alone.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_delete}
+    Each proper $D$ with $a_D>0$ omits some strictly enlarged
+    site. Every further omission replaces terms by upper bounds,
+    so the sector Hamiltonian increases in the matrix order.
+    The incident weight likewise increases for $c_i\ge0$.
+\end{proof}
+
+\begin{theorem}[Cost of an unused site]
+    \label{thm:local_penalty}
+    \lean{ManyBody.Interaction.groundSpace_extendSites_zero_eq_map,
+        ManyBody.Interaction.incidentWeight_le_eigenvalues_replaceInactive,
+        ManyBody.Interaction.isGapped_and_eq_map_extendSites_zero_iff,
+        ManyBody.Interaction.isGapped_extendSites_zero_iff,
+        ManyBody.Interaction.isLeast_replaceInactive}
+    \leanok
+    \uses{def:local_extension,def:local_replacement}
+    Suppose $h_i\ge0$. The least level of $H_D(c)$ is at least
+    $W_D(c)$ for arbitrary real $c_i$, with equality if
+    $G_H(0)\ne0$. Now let $c_i\ge0$ and $\delta>0$. The extension
+    has ground gap $\delta$ at zero with exactly the original
+    kernel embedded if and only if $H$ has that gap at zero and
+    \begin{align*}
+       \delta&\le \sum_{i:v\in T_i} c_i
+          \quad\text{for all }v\text{ with }m_v>d_v .
+    \end{align*}
+    When all these sums are positive the kernel equality holds
+    unconditionally, even if the kernel is trivial.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:local_delete,lem:local_exact,lem:local_single,lem:local_count}
+    Termwise positivity gives
+    $W_D(c)I\le H_D(c)\le H+W_D(c)I$. Compare the least
+    eigenvalues. Apply Lemma~\ref{lem:local_exact}.
+    Since $W_D(c)$ is monotone in the set of omitted sites for
+    nonnegative penalties, it suffices to test the single
+    omissions as in Lemma~\ref{lem:local_single}. The condition
+    $h_i\le c_iI$ is unnecessary here.
+\end{proof}
+
+\begin{lemma}[Placement along a window]
+    \label{lem:local_placement}
+    \lean{ManyBody.Interaction.extendSites_term_of_placeAlong,
+        ManyBody.Interaction.extendSites_translationInvariant,
+        ManyBody.SiteExtension.regionMap_window, ManyBody.place_extendBy_of_placeAlong,
+        Matrix.reindex_extendBy}
+    \leanok
+    \uses{def:local_extension}
+    For an injection of a window into the sites, extension of a
+    placed term equals placement of the term extended in the window
+    coordinates. A common isometry and penalty therefore preserve
+    translation invariance on a ring.
+\end{lemma}
+\begin{proof}\leanok
+    Reindex the tensor product over the image by the injection.
+    Reindexing the two bases of the isometry commutes with the
+    products and adjoints in the formula for $K'_i$. Placement
+    determines $K_i$ uniquely.
+\end{proof}
+
+\begin{corollary}[Sharp periodic penalty]
+    \label{cor:local_periodic}
+    \lean{ManyBody.Interaction.groundSpace_translationInvariant_extendBy,
+        ManyBody.Interaction.isGapped_translationInvariant_extendBy_iff,
+        ManyBody.sum_ringWindow_incident}
+    \leanok
+    \uses{def:local_extension}
+    Consider all translates of a positive term of length
+    $1\le k\le N$ on a ring, extended by a common isometry and
+    penalty $c>0$. The kernel is its original isometric image.
+    A gap $\delta>0$ above ground energy zero holds exactly when
+    it held originally and, if the local dimension increases,
+    $\delta\le kc$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:local_placement,thm:local_penalty}
+    The windows containing $v$ have distinct starting sites
+    $v-j$ for $0\le j<k$, including when $k=N$.
+    Apply Theorem~\ref{thm:local_penalty}.
+\end{proof}
+
+\subsection{Blocking a uniform one-particle state}
+
+\begin{definition}[A prescribed ground line]
+    \label{def:local_realize}
+    \lean{ManyBody.Interaction.RealizesGap}
+    \leanok
+    \uses{def:local_cut}
+    A realization of $(\psi,E,\delta)$ is an interaction by
+    positive contractions with ground gap $\delta$ at $E$
+    and ground space $\mathbb C\psi$.
+\end{definition}
+
+\begin{lemma}[Changing the local coordinates]
+    \label{lem:local_relabel}
+    \lean{ManyBody.Interaction.RealizesGap.extendSites, ManyBody.Interaction.RealizesGap.finrank,
+        ManyBody.Interaction.RealizesGap.isHermitian, ManyBody.Interaction.RealizesGap.reindex,
+        ManyBody.Interaction.RealizesGap.smul_iff}
+    \leanok
+    \uses{def:local_realize,def:local_extension}
+    In a realization the terms are Hermitian and the ground
+    multiplicity is one. Nonzero scalar multiples of $\psi$ give
+    the same line. Relabeling configurations transports a realization
+    whenever it takes the old terms to the new ones. With $\delta>0$
+    one may also use local isometries and unit penalties, provided
+    $d_v\ge2$ whenever $m_v>d_v$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:local_embedding,lem:local_extension}
+    The gapped ground space is nonzero. Relabeling conjugates by
+    a permutation matrix. For extension use the rank-one case of
+    Theorem~\ref{thm:local_embedding}.
+\end{proof}
+
+\begin{lemma}[Changing states by a layer of disjoint gates]
+    \label{lem:local_block}
+    \lean{ManyBody.Interaction.RealizesGap.exists_of_block_gram,
+        ManyBody.Interaction.RealizesGap.exists_of_block_isometries,
+        ManyBody.Interaction.RealizesGap.ofBlocks, ManyBody.Interaction.RealizesGap.toBlocks,
+        ManyBody.Interaction.ofBlocks, ManyBody.Interaction.toBlocks,
+        ManyBody.reindex_blockConfigEquiv_mem_supportedOperators}
+    \leanok
+    \uses{def:local_realize}
+    For any grouping $f:V\to W$, blocking takes a support $T$
+    to $f(T)$, and unpacking takes $S$ to $f^{-1}(S)$.
+    Both preserve realizations under the induced configuration
+    equivalence. For a positive gap, applying a unitary on each
+    block simultaneously preserves the gap and enlarges the support
+    assigned to a term from $T$ to $f^{-1}(f(T))$.
+    In particular, states $(\bigotimes_i A_i)\xi$ and
+    $(\bigotimes_i B_i)\xi$ are related by such a layer if
+    $A_i^*A_i=B_i^*B_i$ on each block.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_relabel}
+    Placement on blocks becomes placement on their union by
+    reindexing the product basis. Use Lemma~\ref{lem:local_relabel}
+    to group sites, change bases and unpack. Equality of Gram
+    matrices gives an isometry from the range of $A_i$ to that
+    of $B_i$ taking each column to the corresponding column.
+    Extend it unitarily on the orthogonal complement.
+\end{proof}
+
+\begin{definition}[Local one-particle encoding]
+    \label{def:local_magnon}
+    \lean{SpinChain.magnonColumns, ManyBody.blockMagnonColumns}
+    \leanok
+    Write $|v\rangle$ for one occupied site and $|0\rangle$
+    for the vacuum. Put $\psi(a)=\sum_v a_v|v\rangle$ and
+    $C(a)=(|0\rangle,\psi(a))$, with these vectors as columns.
+    For each block $i$ use $C_i=C(a|_{f^{-1}(i)})$.
+\end{definition}
+
+\begin{lemma}[Splitting and redistributing amplitudes]
+    \label{lem:local_magnon}
+    \lean{ManyBody.Interaction.RealizesGap.exists_redistribute_magnon,
+        ManyBody.Interaction.RealizesGap.exists_split_magnon, ManyBody.blockMagnonColumns_gram,
+        ManyBody.piKronecker_blockMagnonColumns_mulVec, SpinChain.dotProduct_oneMagnon,
+        SpinChain.magnonColumns_gram, SpinChain.magnonColumns_isIsometry,
+        SpinChain.oneMagnon_zero_config, SpinChain.singleDown_ne_zero}
+    \leanok
+    \uses{def:local_magnon,def:local_realize}
+    The Gram matrix of $C(a)$ is $\operatorname{diag}(1,\sum_v|a_v|^2)$.
+    In the unpacked basis,
+    \begin{align*}
+       \Big(\bigotimes_i C_i\Big)\psi(z)
+          &=\psi\big((a_v z_{f(v)})_{v\in V}\big).
+    \end{align*}
+    For a positive gap, if each block has total squared amplitude
+    one, this transfers a realization of the coarse state to one
+    of the fine state. Redistribution at fixed squared mass on
+    each block also preserves realizability with the support
+    enlargement in Lemma~\ref{lem:local_block}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:local_relabel,lem:local_block}
+    The vacuum differs from every single-site excitation, and
+    these excitations are distinct. Summation against $\psi(a)$
+    reduces to the single-site entries. Apply the product to each
+    logical excitation separately. A nonzero output has one
+    excitation in that block and vacuum elsewhere. Sum over blocks.
+    The Gram formula makes the normalized maps isometries and gives
+    the required local equalities for redistribution.
+\end{proof}
+
+\begin{definition}[Rounded intervals and boundary corrections]
+    \label{def:local_balanced}
+    \lean{BalancedIntervals.cut, BalancedIntervals.block, BalancedIntervals.remainder,
+        BalancedIntervals.mass, BalancedIntervals.pair, BalancedIntervals.Fits}
+    \leanok
+    Let $N,n\ge1$. Partition $0,\ldots,N-1$ into blocks by
+    \begin{align*}
+       C_i&=\lfloor iN/n\rfloor,& f(v)&=\lfloor((v+1)n-1)/N\rfloor,\\
+       D(t)&=\max\{0,N\lfloor((t+1)n-1)/N\rfloor-tn\},&
+       m(t)&=n+D(t+1)-D(t).
+    \end{align*}
+    The second grouping $p$ sends $v$ to $v+1$ modulo $N$
+    if $D(v+1)>0$, and to $v$ otherwise. Say the dimensions fit
+    at logical range $k$ and physical range $L$ if
+    \begin{align*}
+       &(n\mid N\ \text{and}\ kN\le Ln)
+       \quad\text{or}\quad (2n\le N\ \text{and}\ kN+2n\le Ln).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Balancing on disjoint pairs]
+    \label{lem:local_balanced}
+    \lean{BalancedIntervals.block_eq_iff, BalancedIntervals.block_lt_iff,
+        BalancedIntervals.block_window, BalancedIntervals.cut_add_le, BalancedIntervals.cut_end,
+        BalancedIntervals.cut_mono, BalancedIntervals.cut_shift, BalancedIntervals.cut_zero,
+        BalancedIntervals.mass_Ico, BalancedIntervals.mass_add_remainder,
+        BalancedIntervals.mass_pos, BalancedIntervals.pair_eq, BalancedIntervals.pair_of_dvd,
+        BalancedIntervals.remainder_add_one, BalancedIntervals.remainder_cut,
+        BalancedIntervals.remainder_end, BalancedIntervals.remainder_eq_zero_of_dvd,
+        BalancedIntervals.remainder_lt, BalancedIntervals.remainder_succ_eq_zero,
+        BalancedIntervals.remainder_zero, BalancedIntervals.sum_mass_block,
+        BalancedIntervals.sum_mass_pair, BalancedIntervals.Fits.le,
+        BalancedIntervals.Fits.sum_pair, BalancedIntervals.Fits.window}
+    \leanok
+    \uses{def:local_balanced}
+    If the dimensions fit, $n\le N$, $m(v)>0$, and
+    \begin{align*}
+       \sum_{f(v)=i}m(v)&=N,&
+       \sum_{p(v)=j}m(v)&=\sum_{p(v)=j} n .
+    \end{align*}
+    Each cyclic run of $k$ blocks unpacks to at most
+    $\lceil kN/n\rceil$ consecutive sites. Including every pair
+    meeting this run still fits inside a common length-$L$ window.
+\end{lemma}
+\begin{proof}\leanok
+    One has $f(v)=i$ exactly when $C_i\le v<C_{i+1}$.
+    The cuts are nondecreasing,
+    $C_{i+rn}=C_i+rN$, and $C_{i+k}\le C_i+\lceil kN/n\rceil$.
+    These identities also handle a run crossing the starting point.
+    Division with remainder gives $D(t)<n$ and
+    $D(C_i)=iN\bmod n$. Thus $D(0)=D(N)=0$.
+    Telescope $m(t)$ between two cuts using $n C_i+D(C_i)=iN$.
+    When $n\mid N$ all corrections vanish. Otherwise $N\ge2n$
+    ensures that $D(t)>0$ implies $D(t+1)=0$, since two consecutive
+    open intervals $(tn,(t+1)n)$ and $((t+1)n,(t+2)n)$ cannot both
+    contain a multiple of $N$. The transfers therefore cancel on
+    each class of $p$. Each class meeting the run adds at most one
+    site at either end of the whole run.
+\end{proof}
+
+\begin{theorem}[Increasing the length of the ring]
+    \label{thm:local_balanced}
+    \lean{ManyBody.Interaction.RealizesGap.exists_balanced_ring}
+    \leanok
+    \uses{def:local_realize,def:local_magnon,def:local_balanced}
+    Suppose the dimensions fit. A realization of the uniform
+    one-particle state on $n$ sites with range $k$ and gap
+    $\delta>0$ gives a realization on $N$ sites of range $L$,
+    with the same energy, gap bound and number of terms.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:local_balanced,lem:local_magnon,lem:local_relabel}
+    Split with amplitudes $\sqrt{m(v)/N}$ on the first partition.
+    On the second partition redistribute to the constant
+    $\sqrt{n/N}$. Both operations are permitted by the two mass
+    identities. Remove the common nonzero factor.
+\end{proof}

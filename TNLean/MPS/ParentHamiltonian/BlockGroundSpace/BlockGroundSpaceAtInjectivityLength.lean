@@ -287,7 +287,7 @@ theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleS
 
 open scoped Matrix ComplexOrder in
 /-- **PGVWC07, Theorem 12** (`2blocks.2`). For pairwise inequivalent blocks, each injective at
-length \(L_0\), every interaction range exceeding \(\max(L_0,3(b-1)(L_0+1))\) has the span
+length \(L_0\), every interaction range exceeding \(\max(L_0,(b-1)(3L_0+1))\) has the span
 of the block MPS vectors as the kernel of its parent Hamiltonian, on every ring at least as
 long as the interaction range. The normalization of the blocks in the source (unital, with a
 positive definite fixed point of the dual map) is not needed.
@@ -300,14 +300,14 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective [∀ j, N
     (hμ : ∀ j, μ j ≠ 0)
     {L₀ L N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv A)
-    (hRange : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ L) (hLN : L ≤ N) :
+    (hRange : max L₀ ((r - 1) * (3 * L₀ + 1)) + 1 ≤ L) (hLN : L ≤ N) :
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
       bntMPSVectorSpan A N :=
   ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ
     (lt_of_lt_of_le hL₀ (le_max_left _ _))
-    (wordTupleSpanTop_of_ge_of_isNBlkInjective A hL₀ hC1 hDistinct le_rfl) hRange hLN
+    (wordTupleSpanTop_of_common_injective_length A hL₀ hC1 hDistinct le_rfl) hRange hLN
 
 /-- Any positive local terms with the prescribed parent kernels have the
 same periodic ground space. The terms need not be orthogonal projections.

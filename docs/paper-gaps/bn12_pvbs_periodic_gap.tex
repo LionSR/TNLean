@@ -6,7 +6,7 @@
 \setlength{\emergencystretch}{2em}
 \title{PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps}
 \author{}
-\date{2026-12-07, revised 2026-12-16}
+\date{2026-12-07, revised 2026-12-28}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
@@ -40,9 +40,9 @@ vanishing $q_i$, unless a restriction is stated.
           set of unequal moduli. For such parameters the conjectured value is not
           the limit of the gaps of finite open chains.
 \end{enumerate}
-The exact limit of the open-chain gaps is not determined, neither for the
-parameters in item~3 nor for the others. For $n=1$ the bulk value is an upper
-limit and the lower bound proved on open chains is only a positive constant.
+For one species both spectra are known at every length $N\ge2$ and both
+gaps tend to $\Delta_{\mathrm{conj}}$. For several species the exact open-chain limit
+remains undetermined in general, including the examples in item~3.
 
 \section{One species}
 For $q\in\mathbb C$ the two-site ground space is
@@ -75,8 +75,8 @@ $\sum_je^{-2\pi\mathrm imj/N}|0\cdots1_j\cdots0\rangle$ the energy is
     \cos\!\left(\frac{2\pi m}{N}+\arg q\right).
     \label{eq:bn12_complex_dispersion}
 \end{align}
-Hence $c(|q|)$ is the exact gap of the ring when $(q/|q|)^N=1$, in particular for
-$q>0$, and for every phase
+For $|q|\ne1$ and $q\ne0$, $c(|q|)$ is the exact gap when $(q/|q|)^N=1$, in particular for
+$q>0$ with $q\ne1$. For every phase,
 \begin{align}
     c(|q|) & \le\min_{m}\varepsilon_N(q;m)
     \le1-\frac{2|q|}{1+|q|^2}\cos\!\left(\frac{\pi}{N}\right)
@@ -112,11 +112,84 @@ open chain: it leaves the boundary terms
     \label{eq:bn12_open_boundary_deficit}
 \end{align}
 which are negative on some two-particle states for $\frac12<\mu<2$, $\mu\ne1$.
-The uniform gap of the open chain therefore comes from the argument of the next
-section.\footnote{%
-    \leanid{MPSTensor.hasEigenvalue_pvbsOpenOneParticle_iff},
-    \leanid{MPSTensor.tendsto_pvbsOpenOneParticleGap} and
-    \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}.}
+A direct diagonalization avoids estimating these boundary terms.
+Let $c_i$ be the Jordan--Wigner annihilators. For consecutive sites,
+$c_i^\dagger c_{i+1}$ is spin hopping with no parity string. Thus
+\begin{align*}
+    H^{\mathrm{open}}_{q,N}
+     &= \sum_{i=0}^{N-2}
+       \frac{(c_{i+1}-q c_i)^\dagger(c_{i+1}-q c_i)}{1+|q|^2}
+      = \sum_{j,k}(B_q^\dagger B_q)_{jk}c_j^\dagger c_k .
+\end{align*}
+An orthonormal eigenbasis of $B_q^\dagger B_q$ gives new fermionic
+modes. Applying distinct creators to the vacuum gives all $2^N$
+occupation vectors. Their energies are sums of occupied mode energies.
+Writing $\varepsilon_m$ for the $N-1$ strictly positive entries of
+(\ref{eq:bn12_open_spectrum}), the zero mode yields
+\begin{align*}
+    \chi_{H^{\mathrm{open}}_{q,N}}(X)
+      &=\left(\prod_{S\subseteq\{0,\ldots,N-2\}}
+                    \left(X-\sum_{m\in S}\varepsilon_m\right)\right)^2,\\
+    \Delta^{\mathrm{open}}_N(q)
+      &= c(|q|)+\frac{2|q|}{1+|q|^2}\bigl(1-\cos(\pi/N)\bigr).
+\end{align*}
+In particular the optimal uniform gap is $c(|q|)$ for all complex $q$.
+The error on replacing $1-\cos(\pi/N)$ by $\pi^2/(2N^2)$ is at most
+$\pi^4/(24N^4)$. If $N(|q_N|-1)\to a$, the rescaled gap converges to
+$(a^2+\pi^2)/2$. These finite-chain conclusions extend the one-particle
+calculation of the source.\footnote{%
+    \leanid{MPSTensor.charpoly_pvbsOpenOneParticle},
+    \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_eq_quadratic},
+    \leanid{MPSTensor.charpoly_hamiltonian_parentChainInteraction_pvbs},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_iff},
+    \leanid{MPSTensor.forall_isGapped_hamiltonian_parentChainInteraction_pvbs_iff},
+    \leanid{MPSTensor.pvbsOpenGap_error} and
+    \leanid{MPSTensor.tendsto_sq_mul_pvbsOpenGap}.}
+
+\paragraph{Boundary twist and the actual periodic gap.}
+The following are project extensions. Set $v=2|q|/(1+|q|^2)$.
+Across the closing edge the Jordan--Wigner string acts as a sign
+$-p$ on the sector of parity $p$. Distribute it as a phase $0$ per
+bond for odd occupations or $\pi/N$ per bond for even occupations.
+The energies with multiplicity are the subset sums of
+(\ref{eq:bn12_complex_dispersion}) using the first grid for odd
+subsets and the half-step shift for even subsets. Any distinct
+pair on a common grid costs at least twice the open gap by the
+cosine sum formula. The nearest periodic mode costs at most the
+open gap. If it costs zero, its two neighbours on the shifted
+grid attain the pair bound. Thus
+\begin{align*}
+    \Delta_N(q)&=
+       \begin{cases}
+           1-v\cos(\arg(q^N)/N)&q^N\ne1,\\
+           2(1-\cos(\pi/N))&q^N=1,
+       \end{cases}\\
+    0\le \Delta_N(q)-c(|q|)&\le\pi^2/N^2 .
+\end{align*}
+For $N(|q_N|-1)\to a$ and $|\arg(q_N^N)|\to b$, eventual
+nonresonance gives $N^2\Delta_N(q_N)\to(a^2+b^2)/2$. Along
+resonances the limit is $\pi^2$.\footnote{%
+    \leanid{MPSTensor.charpoly_hamiltonian_parentRingInteraction_pvbs},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_iff},
+    \leanid{MPSTensor.pvbsRingGap_bounds},
+    \leanid{MPSTensor.tendsto_sq_mul_pvbsRingGap} and
+    \leanid{MPSTensor.tendsto_sq_mul_pvbsRingGap_resonant}.}
+
+Write $q=e^{2\pi i x}$. For $x=a/b$ with positive denominator,
+$N^2\Delta_N(q)\ge4/b^2$. For irrational $x$ the limiting
+distribution of $N^2\Delta_N(q)$ is that of $2\pi^2U^2$ with
+$U$ uniform on $[-1/2,1/2]$. In particular its mean tends to
+$\pi^2/6$. There are nevertheless arbitrarily large $N$ with
+$\Delta_N(q)<2\pi^2/(5N^4)$ by Hurwitz approximation.
+The golden ratio attains the sharp lower limit $2\pi^2/5$ on
+this fourth-power scale. The gap falls below every inverse power
+on subsequences precisely for Liouville $x$.\footnote{%
+    \leanid{MPSTensor.pvbsRingGap_rational_lower},
+    \leanid{MPSTensor.tendsto_average_pvbsRingGap_critical},
+    \leanid{MPSTensor.tendsto_fraction_pvbsRingGap},
+    \leanid{MPSTensor.irrational_iff_pvbsRingGap_hurwitz},
+    \leanid{MPSTensor.liminf_pow_four_mul_pvbsRingGap_goldenRatio} and
+    \leanid{MPSTensor.liouville_iff_pvbsRingGap}.}
 
 \section{Several species}
 Let $|\eta_{ij}|=1$, $\eta_{ji}=\overline{\eta_{ij}}$ and $\eta_{ii}=1$. Extend to

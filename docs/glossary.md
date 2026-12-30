@@ -3294,6 +3294,9 @@ chosen honest construction. The cost model is recorded in
   `MPSTensor.tendsto_periodicWBond_div_sqrt` gives $D_W(N)/\sqrt N\to1$.
 - **Caveat** The matrices can change with length. A boundary represented by one
   insertion costs at most this factor by `MPSTensor.exists_mpv_eq_cyclic_boundary`.
+  The additive error above the integer square root is bounded by
+  `MPSTensor.periodicWBond_error_pow`. For commuting letters the exact
+  minimum is $N$ by `MPSTensor.exists_commuting_isPeriodicWState_iff`.
 
 ### `MPSTensor.IsBondMinimalAt`
 

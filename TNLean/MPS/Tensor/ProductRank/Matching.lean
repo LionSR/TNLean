@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.ProductRank.Contraction
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Matching two product decompositions on disjoint sets of sites
@@ -147,5 +148,41 @@ theorem Agree.matching (h : Agree c v w) (hv : Shortest ψ c v)
     (Finset.disjoint_singleton_left.mpr hta)
   rw [hf.sum (fun k ↦ c k * v k t a), hw] at he
   exact mul_left_cancel₀ (hv.coeff_ne_zero j) he
+
+/-- If two disjoint sets each separate the first expansion, the second
+expansion must also be separated on the second set. The matrix of test
+values is square, and contracting on the first set proves it injective.
+Project result. -/
+theorem Agree.separates (h : Agree c v w) (hv : Shortest ψ c v)
+    (ha : Separates v A) (hb : Separates v B) (hd : Disjoint A B) : Separates w B := by
+  classical
+  choose g hg using hb
+  let T : (I → ℂ) →ₗ[ℂ] (Factors N d → ℂ) :=
+    { toFun := fun a ↦ ∑ i, a i • g i
+      map_add' := fun a b ↦ by simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+      map_smul' := fun t a ↦ by
+        simp only [Pi.smul_apply, smul_smul, RingHom.id_apply, Finset.smul_sum, smul_eq_mul] }
+  have ht (a) : T a ∈ tests d B :=
+    Submodule.sum_mem _ fun i _ ↦ (tests d B).smul_mem _ (hg i).1
+  have he (a) (i) : T a (v i) = a i := by
+    change (∑ j, a j • g j) (v i) = a i
+    rw [Finset.sum_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
+    · simp [(hg i).2.1]
+    exact fun j _ hj ↦ by simp [(hg j).2.2 i (Ne.symm hj)]
+  have hi : Function.Injective ((restrict w).comp T) := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro a hz
+    funext i
+    obtain ⟨f, hf⟩ := ha i
+    have hx := h _ (tests_mono (Finset.subset_univ _) (tests_mul (ht a) hf.1 hd.symm))
+    have hw (j) : T a (w j) = 0 := congrFun hz j
+    simp only [Pi.mul_apply, ← mul_assoc, he, hw, mul_zero, zero_mul, Finset.sum_const_zero] at hx
+    exact (mul_eq_zero.mp ((hf.sum (fun j ↦ c j * a j)).symm.trans hx)).resolve_left
+      (hv.coeff_ne_zero i)
+  intro i
+  obtain ⟨a, ha'⟩ := LinearMap.surjective_of_injective hi (Pi.single i 1)
+  have ha'' (j) : T a (w j) = (Pi.single i 1 : I → ℂ) j := congrFun ha' j
+  exact ⟨T a, ht a, by rw [ha'', Pi.single_eq_same],
+    fun j hj ↦ by rw [ha'', Pi.single_eq_of_ne hj]⟩
 
 end MPSTensor.ProductRank

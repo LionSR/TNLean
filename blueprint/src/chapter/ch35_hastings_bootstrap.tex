@@ -6,7 +6,7 @@
 
 The bootstrap lemma of \cite{Hastings2007AreaLaw} converts overlap of a ground
 state with a mixture of bounded-Schmidt-rank states into a cut-entropy bound in
-three steps: approximate factorization of the ground-state projector
+three steps. Approximate factorization of the ground-state projector
 \cite[Lemma~1]{Hastings2007AreaLaw} maps the
 mixture to higher-rank mixtures with large overlap, overlap at each scale bounds
 the Schmidt tail, and the entropy under geometric tail constraints is
@@ -109,6 +109,30 @@ maximized.
     $(1-P_0)O=(1-P_0)(O-P_0)$ gives $b\le\epsilon^2$, so $a+b>0$ and
     $b/(a+b)\le\epsilon^2/\bigl(2(\epsilon-\sqrt P/2)^2+P/2\bigr)\le2\epsilon^2/P$.
     For $\epsilon\ge\sqrt P$, $1-2\epsilon^2/P<0$.
+\end{proof}
+
+\begin{lemma}[A sharper overlap inequality]
+    \label{lem:hastings_weighted_overlap}
+    \lean{Matrix.overlap_ge_of_projector_error, Matrix.overlap_ge_of_weighted_error}
+    \leanok
+    Fix a unit vector $\Omega$, vectors $v_i$, scalars $a_i$ and weights
+    $w_i\ge0$. Suppose $P=\sum_i w_i|a_i|^2>0$ and
+    $\sum_i w_i\|v_i-a_i\Omega\|^2\le E$. Put $T=\sum_i w_i\|v_i\|^2$.
+    Then $T>0$ for $E<P$ and
+    \begin{align*}
+        R=\sum_i w_i|\langle\Omega,v_i\rangle|^2 &\ge(1-E/P)T .
+    \end{align*}
+    Thus the factor $2$ in (\ref{eq:hastings_bootstrap_overlap}) can be
+    removed, by taking $v_i=O\psi_i$, $a_i=\langle\Omega,\psi_i\rangle$
+    and $E=\epsilon^2$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_orthogonal_component}
+    The squared norm orthogonal to $\Omega$ is unchanged by subtracting
+    $t a_i\Omega$. Bound it by $\|v_i-t a_i\Omega\|^2$ and sum to get
+    $R\ge t(T+P-E)-t^2P$ for $t\ge0$. Take $t=T/P$.
+    When $E<P$, taking $t=(P-E)/(2P)$ gives $T\ge R>0$.
 \end{proof}
 
 \begin{lemma}[Overlap with a vector of bounded Schmidt rank]
@@ -297,20 +321,20 @@ maximized.
     $\|O_BO_LO_R-|\Omega\rangle\langle\Omega|\|\le C_1e^{-m/\xi'}$. Let
     $\psi_1,\dots,\psi_r$ have Schmidt rank at most $k\ge1$ across cut $j$ with
     $w_i\ge0$, $\sum_iw_i\|\psi_i\|^2=1$, and
-    $P=\sum_iw_i|\langle\psi_i,\Omega\rangle|^2>0$. Set $c=2C_1^2/P$. For every
+    $P=\sum_iw_i|\langle\psi_i,\Omega\rangle|^2>0$. Set $c=C_1^2/P$. For every
     $s\in\mathbb N$ with $ce^{-2s/\xi'}<1$ (reading $-s/\xi'=0$ if $\xi'=0$),
     some mixture of vectors of Schmidt rank at most $kq^{2s}$ across cut $j$ has
     normalized overlap at least $1-ce^{-2s/\xi'}$ with $\Omega$
     \cite[Lemma~2, eq.~(hg), lines 315--331]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:hastings_bootstrap_overlap,thm:hastings_supported_cut_rank,thm:hastings_terminal_cut_rank}
+    \uses{lem:hastings_weighted_overlap,thm:hastings_supported_cut_rank,thm:hastings_terminal_cut_rank}
     For $j+s\le L$ let $O=O_BO_LO_R$ at $m=s$. Only $O_B$ acts across the cut, for $j=4$, $s=2$ on nine sites
     \begin{tnmath}
         \[ O\psi_i = \tn{ O_B & & & & & & | & | & | \\ O_L & & & & O_R & & & & \\ \psi_i & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,3.6) } , \]
     \end{tnmath}
     so $O\psi_i$ has Schmidt rank at most $kq^{2s}$ by Lemma~\ref{thm:hastings_supported_cut_rank}, and
-    Lemma~\ref{thm:hastings_bootstrap_overlap} with $\epsilon=C_1e^{-s/\xi'}<\sqrt P$ bounds the overlap of
+    Lemma~\ref{lem:hastings_weighted_overlap} with $\epsilon=C_1e^{-s/\xi'}<\sqrt P$ bounds the overlap of
     $\sum_iw_i|O\psi_i\rangle\langle O\psi_i|$. For $j+s>L$ take $\Omega$ itself, by
     Lemma~\ref{thm:hastings_terminal_cut_rank}.
 \end{proof}
@@ -329,7 +353,7 @@ maximized.
     for all $j+m\le L$, the entropy $S_j$ of $\Omega$ on $\{0,\dots,j-1\}$
     satisfies
     \begin{align}
-        S_j\le\ln k+\xi'\ln\bigl(2C_1^2/P\bigr)\ln q+F(\xi',q)
+        S_j\le\ln k+\xi'\ln\bigl(C_1^2/P\bigr)\ln q+F(\xi',q)
         \label{eq:hastings_bootstrap_chain_stage}
     \end{align}
     \cite[Lemma~2]{Hastings2007AreaLaw}.
@@ -338,7 +362,7 @@ maximized.
     \uses{thm:hastings_bootstrap_stage,thm:hastings_bootstrap_scale,thm:hastings_cut_coordinates,thm:hastings_cut_entropy}
     Combine Lemmas~\ref{thm:hastings_cut_coordinates},
     \ref{thm:hastings_cut_entropy}, \ref{thm:hastings_bootstrap_scale}, and
-    \ref{thm:hastings_bootstrap_stage} with $c=2C_1^2/P\ge1$ and $D=q$.
+    \ref{thm:hastings_bootstrap_stage} with $c=C_1^2/P\ge1$ and $D=q$.
 \end{proof}
 
 \begin{lemma}[The bootstrap bound from the factorization at one cut]
@@ -357,65 +381,29 @@ maximized.
     \uses{thm:hastings_bootstrap_chain_stage,thm:hastings_factorization_bootstrap_form}
     The support $\{j-m,\dots,j+m-1\}$ of $O_B$ lies in $\{0,\dots,j+m-1\}$
     (Lemma~\ref{thm:hastings_factorization_bootstrap_form}), which is
-    (\ref{eq:hastings_bootstrap_chain_stage_hyp}); apply Lemma~\ref{thm:hastings_bootstrap_chain_stage} for
+    (\ref{eq:hastings_bootstrap_chain_stage_hyp}). Apply Lemma~\ref{thm:hastings_bootstrap_chain_stage} for
     $q\ge2$. For $q=1$ the entropy is zero.
 \end{proof}
 
-\begin{lemma}[The bootstrap lemma]
+\begin{theorem}[The bootstrap lemma at the physical length]
     \label{thm:hastings_bootstrap}
-    \lean{TNLean.MPS.AreaLaw.exists_entropy_le_of_overlap_schmidtRank_mixture}
+    \lean{TNLean.MPS.AreaLaw.entropy_le_of_overlap_schmidtRank_mixture_of_isGapped}
     \leanok
-    \uses{def:chain_model,def:hastings_bootstrap_remainder,thm:hastings_lemma1_endpoint}
-    For every range $R$ there exists $K=K(R)\ge1$ such that, for any Hamiltonian
-    $H$ of range $R$, term norm bound $J\ge0$, unique ground state $\Psi_0$, and
-    gap $\Delta E>0$ on $L$ sites of local dimension $D$, with $\tilde\xi$ from
-    Lemma~\ref{thm:hastings_lemma1_endpoint}, $\xi'=6\tilde\xi$, and
-    $C_1=K\tilde\xi^3$, any unit-trace mixture $\rho$ of pure states of Schmidt
-    rank at most $k\ge1$ across cut $j$ with
-    $P=\langle\Psi_0,\rho\Psi_0\rangle>0$ satisfies
+    \uses{def:hastings_chain_rates,def:hastings_bootstrap_remainder}
+    For a gapped chain and its unique ground state as in
+    Section~\ref{sec:hastings_lemma1}, consider a trace-one mixture of
+    vectors of Schmidt rank at most $k\ge1$ at cut $j$ with ground-state
+    overlap $P>0$. Then
     \begin{align}
-        S(\rho^0_{1,j})\le\ln k+\xi'\ln\bigl(2C_1^2/P\bigr)\ln D+F(\xi',D),
+        S_j &\le \ln k+\xi'\ln(C_1^2/P)\ln q+F(\xi',q).
         \label{eq:hastings_bootstrap}
     \end{align}
-    where $\rho^0_{1,j}$ is the reduced ground state on the first $j$ sites.
-    The Lieb--Robinson velocity here is $10\Delta E(1+c_RJ/\Delta E)$
-    \cite{gap:hastings07_lemma1_decay_length};
-    Lemma~\ref{thm:hastings_bootstrap_source} has a velocity proportional to $J$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_lemma1_endpoint,thm:hastings_bootstrap_factorization_at,thm:hastings_factorization_mono,lem:chain_entropy_inequalities}
-    Lemma~\ref{thm:hastings_lemma1_endpoint} gives $K_0(R)\ge0$; set
-    $K=\max(K_0,1)$ so $C_1=K\tilde\xi^3\ge1$ (since $\tilde\xi\ge20$). For
-    $D\ge2$, Lemma~\ref{thm:hastings_bootstrap_factorization_at} gives
-    (\ref{eq:hastings_bootstrap}); for $D=1$, $S(\rho^0_{1,j})=0$ and the
-    right-hand side is nonnegative under $\ln0=0$.
-\end{proof}
-
-
-\begin{lemma}[The bootstrap inequality at the source length]
-    \label{thm:hastings_bootstrap_source}
-    \lean{TNLean.MPS.AreaLaw.exists_entropy_le_of_overlap_schmidtRank_mixture_source}
+    This form of \cite[Lemma~2, lines 280--311]{Hastings2007AreaLaw}
+    uses $C_1=3\xi/\rho$ at $\xi'=6\xi$.
+\end{theorem}
+\begin{proof}
     \leanok
-    \uses{thm:hastings_source_factorization,thm:hastings_bootstrap_factorization_at}
-    For each interaction range $R$ there is $K\ge1$, depending only on $R$,
-    with the following property. Let $H$ be a finite chain Hamiltonian of
-    range $R$ and term norms at most $J\ge0$, with a unique unit ground vector
-    $\Omega$ and gap $\Delta E>0$. Put
-    $s=\max(80c_RJ/\Delta E,80)$, $\xi'=6s$, and $C_1=Ks^3$,
-    where $c_R=2(R+1)2^{2R+1}e^{2R}$.
-    If $\rho$ is a unit-trace mixture of vectors of Schmidt rank at most
-    $k\ge1$ at a cut $j$, and $\langle\Omega,\rho\Omega\rangle=P>0$, then
-    \begin{align}
-        S_\Omega([0,j))\le \ln k+\xi'\ln(2C_1^2/P)\ln q+F(\xi',q).
-        \label{eq:hastings_bootstrap_source}
-    \end{align}
-    This is Lemma~2 of~\cite[lines 280--311]{Hastings2007AreaLaw}
-    with the same interaction-proportional velocity and numerical decay
-    length as Lemma~\ref{thm:hastings_source_pair}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_source_factorization,thm:hastings_bootstrap_factorization_at}
-    Apply Lemma~\ref{thm:hastings_bootstrap_factorization_at} to the factorization of
-    Theorem~\ref{thm:hastings_source_factorization}, with $K\ge1$, so $C_1\ge1$ as $s\ge80$. For $q=1$ the entropy
-    vanishes.
+    \uses{thm:hastings_bootstrap_factorization_at,thm:hastings_lemma1_endpoint}
+    Use the general boundary contraction in
+    Lemma~\ref{thm:hastings_lemma1_endpoint} and apply the bound at cut $j$.
 \end{proof}

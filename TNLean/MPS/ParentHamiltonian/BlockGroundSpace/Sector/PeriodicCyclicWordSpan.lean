@@ -12,22 +12,18 @@ import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicThreshold
 import QICLean.Kraus.IrreducibleAction
 import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
 # Quantitative cyclic word-span threshold and open-chain intersection for periodic blocks
 
-For any periodic MPS tensor \(A\) of period \(m\) and bond dimension \(D_j \le D\),
-combining cyclic primitive-sector resolution, Shitov's quadratic quantum Wielandt bound
-on the smallest cyclic sector \(j_*\) (of dimension \(s_* \le D / m\), giving block
-injectivity at \(k_* = s_*^2 + 2 s_* - 3\)), smallest-sector propagation to every cyclic
-sector at blocked length \(k_* + 1\), and three-block selector spanning gives an explicit
-quadratic threshold \(L_{\mathrm{cyc}}(D) = 6 D^2\) such that for every \(L \ge 6 D^2\),
-the length-\(L\) word span of \(A\) equals the cyclic-shift subspace \(\mathcal{C}(Q, L)\)
-for a family of nonzero mutually orthogonal cyclic projections \(Q_u\)
-(\(u \in \mathbb{Z}/m\mathbb{Z}\)) satisfying \(Q_u A^i = A^i Q_{u+1}\).
+For a periodic tensor of dimension \(D\) and period \(m\), the word span at
+every length from \(D(D-1)+1\) on equals the cyclic matrix space. When
+\(m>1\), the stronger threshold \(\max(2D,\lfloor D^2/m\rfloor)-1\) applies.
+We use simultaneous primitive-sector spanning only to establish eventual equality,
+then project a full period of observed word spaces to obtain the dimension saving.
 
 From this cyclic word-span equality and left-canonical normalization, we establish:
 * smallest-sector propagation of block injectivity across cyclic sectors;
@@ -56,9 +52,15 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Explicit quadratic single-block cyclic word-span threshold \(6 D^2\) for periodic blocks
-of bond dimension at most \(D\). -/
-def periodicWordSpanBound (D : ℕ) : ℕ := 6 * D ^ 2
+/-- Uniform cyclic word-span threshold \(D(D-1)+1\), also valid for a
+direct sum of inequivalent periodic blocks of total dimension at most \(D\). -/
+def periodicWordSpanBound (D : ℕ) : ℕ := blockInjectivityBound D
+
+/-- The cyclic threshold strictly dominates the square of the number of
+sites needed to distinguish product terms. -/
+theorem pred_sq_lt_periodicWordSpanBound (D : ℕ) : (D - 1) ^ 2 < periodicWordSpanBound D := by
+  rw [sq]
+  exact Nat.lt_succ_of_le (Nat.mul_le_mul_right _ (Nat.sub_le D 1))
 
 /-- Bundle of cyclic orthogonal projections attached to a periodic block \(A\) of period \(m\),
 satisfying \(Q_u A^i = A^i Q_{u+1}\) and spanning \(\mathcal{C}(Q, L)\) for all
@@ -271,15 +273,27 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
       Matrix.sum_single_one, Matrix.mul_one]
   exact hN ▸ sum_mem fun j _ ↦ hall _ _
 
-/-- **Quantitative single-block cyclic word-span theorem:**
-for every periodic block \(A\) of period \(m\) and bond dimension \(D_j \le D\), the period
-satisfies \(m \le D_j\), and there exist nonzero mutually orthogonal cyclic projections
-\(Q_u\) (\(u \in \mathbb{Z}/m\mathbb{Z}\)) such that the length-\(L\) word span equals
-\(\mathcal{C}(Q, L)\) for every \(L \ge 6 D^2\). -/
-theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j m : ℕ}
-    (A : MPTensor α (Fin D_j)) (hA : IsPeriodic m A) (hD_le : D_j ≤ D) :
+/-- Transfer a cyclic resolution to any later threshold, keeping the same projections. -/
+def PeriodicCyclicSpanData.weaken {α : Type*} [Fintype α] {D m L L' : ℕ} [NeZero m]
+    {A : MPTensor α (Fin D)} (C : PeriodicCyclicSpanData A m L) (h : L ≤ L') :
+    PeriodicCyclicSpanData A m L' :=
+  { C with wordSpan_eq := fun n hn ↦ C.wordSpan_eq n (h.trans hn) }
+
+/-- Recover a period-sensitive threshold from any cyclic span witness, keeping
+its projections. Project result. -/
+def PeriodicCyclicSpanData.sharpen {α : Type*} [Fintype α] {D m L : ℕ} [NeZero m]
+    {A : MPTensor α (Fin D)} (C : PeriodicCyclicSpanData A m L) (hd : 0 < D) :
+    PeriodicCyclicSpanData A m (cyclicWordSpanBound D m) :=
+  { C with
+    wordSpan_eq := fun _ hn ↦ wordSpan_eq_cyclicMatrixSubspace_of_bound C.Q A
+      C.mul_eq_ite C.sum_eq_one C.shift hd ⟨L, C.wordSpan_eq⟩ hn }
+
+/-- **Period-sensitive cyclic span.** At period greater than one the length
+is at most `max (2D, ⌊D²/m⌋) - 1`. At period one it is `D(D-1)+1`. Project result. -/
+theorem IsPeriodic.exists_cyclicSpanData {α : Type*} [Fintype α] {D_j m : ℕ}
+    {A : MPTensor α (Fin D_j)} (hA : IsPeriodic m A) :
     let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-    m ≤ D_j ∧ Nonempty (PeriodicCyclicSpanData A m (periodicWordSpanBound D)) := by
+    m ≤ D_j ∧ Nonempty (PeriodicCyclicSpanData A m (cyclicWordSpanBound D_j m)) := by
   classical
   have hm_pos : 0 < m := hA.period_pos
   have : NeZero m := ⟨hm_pos.ne'⟩
@@ -311,69 +325,30 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
     exact_mod_cast h'.symm
   have hQ_shift (u : ZMod m) (i : α) : Q u * A i = A i * Q (u + 1) := by
     rw [← hP_shift, show -(u + 1) + 1 = -u by ring]
-  -- Quantitative simultaneous word-span threshold via Shitov's bound on the smallest sector `j_*`
-  -- (`m * dim j_* ≤ D`) propagated across all cyclic sectors.
-  have hSpanB : ∃ q : ℕ, q * m ≤ periodicWordSpanBound D ∧ WordTupleSpanTop B q := by
-    obtain ⟨jStar, _, hjStar_min⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin m)) dim
-      ⟨⟨0, hm_pos⟩, Finset.mem_univ _⟩
-    let sStar : ℕ := dim jStar
-    have hsStar_pos : 1 ≤ sStar := hdim jStar
-    have hm_sStar_le : m * sStar ≤ D := by
-      calc m * sStar = ∑ _ : Fin m, sStar := by simp
-        _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hjStar_min j (Finset.mem_univ j)
-        _ = D_j := hsum_dim
-        _ ≤ D := hD_le
-    let kStar : ℕ := sStar ^ 2 + 2 * sStar - 3
-    let L₀ : ℕ := kStar + 1
-    have hL₀_pos : 0 < L₀ := Nat.succ_pos kStar
-    have hNorm_star : Kraus.IsNormal (B jStar) :=
-      isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP jStar) (hρ jStar)
-    have hBlk_star : Kraus.IsNBlkInjective (B jStar) kStar :=
-      isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B jStar) hNorm_star le_rfl le_rfl
-    have hBlk0 (j : Fin m) : Kraus.IsNBlkInjective (B j) L₀ := by
-      obtain ⟨u, rfl⟩ := e.surjective j
-      obtain ⟨v, rfl⟩ := e.surjective jStar
-      by_cases huv : u = v
-      · subst huv
-        exact isNBlkInjective_of_isNormal_of_bondDim_le_shitov _ hNorm_star le_rfl
-          (Nat.le_succ kStar)
-      · exact isNBlkInjective_succ_of_cyclicSector_ne A hA.irreducible
-          (dim := fun u ↦ dim (e u)) (fun u ↦ hdim (e u)) (fun u ↦ B (e u))
-          (P := fun u ↦ P (e u)) (V := fun u ↦ V (e u)) (fun u ↦ hProj (e u))
-          (fun _ _ ↦ hP_ortho) hP_shift (fun u ↦ hIso (e u)) (fun u ↦ hV (e u))
-          (fun u ↦ hInt (e u)) huv hBlk_star
-    have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
-      dsimp only [L₀, kStar]
-      rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
-      · rw [← hs1]; decide
-      · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith only [hs2]
-        have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith only []
-        omega
-    refine ⟨max L₀ (3 * (m - 1) * (L₀ + 1)), ?_,
-      wordTupleSpanTop_of_ge_of_isNBlkInjective B hL₀_pos hBlk0 hSep le_rfl⟩
-    have hSq : m * m * (2 * sStar ^ 2) ≤ 2 * D ^ 2 :=
-      (by ring : m * m * (2 * sStar ^ 2) = 2 * (m * sStar) ^ 2).trans_le
-        (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hm_sStar_le 2))
-    dsimp only [periodicWordSpanBound]
-    rw [← Nat.mul_max_mul_right, max_le_iff]
-    constructor
-    · calc L₀ * m ≤ 2 * sStar ^ 2 * (m * m) :=
-            Nat.mul_le_mul (by omega) (Nat.le_mul_of_pos_left m hm_pos)
-        _ ≤ 6 * D ^ 2 := by rw [Nat.mul_comm]; omega
-    · calc 3 * (m - 1) * (L₀ + 1) * m = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
-        _ ≤ 3 * (m * m * (2 * sStar ^ 2)) :=
-            Nat.mul_le_mul_left 3 (Nat.mul_le_mul
-              (Nat.mul_le_mul_left m (Nat.sub_le m 1)) hL₀_succ_le)
-        _ ≤ 6 * D ^ 2 := by omega
-  obtain ⟨q, hqm_le, hq_span⟩ := hSpanB
+  let q := blockInjectivityBound D_j
+  have hq_span : WordTupleSpanTop B q :=
+    wordTupleSpanTop_of_isNormal_of_sum_le B
+      (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
+      hdim hSep hsum_dim.le le_rfl
   have hqm_span : Kraus.wordSpan A (q * m) = cyclicMatrixSubspace Q (q * m) :=
     wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span A Q B V hIso
       (by simpa only [hV] using hSum) hInt
       (fun j ↦ ⟨-(e.symm j), by simp [Q, hV j]⟩) hQ_shift hq_span
-  refine ⟨hm_le, ⟨⟨Q, fun u ↦ hProj _, hQ_ne, fun u v huv ↦ hP_ortho (neg_injective.ne huv), hQ_sum,
-    hQ_shift, fun L hL ↦ ?_⟩⟩⟩
-  exact wordSpan_eq_cyclicMatrixSubspace_of_ge A Q (fun u ↦ (hProj _).1) hQ_shift
-    hA.leftCanonical hqm_span (hqm_le.trans hL)
+  let C : PeriodicCyclicSpanData A m (q * m) :=
+    ⟨Q, fun u ↦ hProj _, hQ_ne, fun _ _ huv ↦ hP_ortho (neg_injective.ne huv), hQ_sum,
+      hQ_shift, fun _ hL ↦ wordSpan_eq_cyclicMatrixSubspace_of_ge A Q (fun u ↦ (hProj _).1)
+        hQ_shift hA.leftCanonical hqm_span hL⟩
+  exact ⟨hm_le, ⟨C.sharpen (hm_pos.trans_le hm_le)⟩⟩
+
+/-- A block of period \(m\) and dimension \(D_j\le D\) satisfies \(m\le D_j\).
+The cyclic word-span equality holds at every length \(L\ge D(D-1)+1\). -/
+theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j m : ℕ}
+    (A : MPTensor α (Fin D_j)) (hA : IsPeriodic m A) (hD_le : D_j ≤ D) :
+    let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+    m ≤ D_j ∧ Nonempty (PeriodicCyclicSpanData A m (periodicWordSpanBound D)) := by
+  have : NeZero m := ⟨hA.period_pos.ne'⟩
+  obtain ⟨hm, ⟨C⟩⟩ := hA.exists_cyclicSpanData
+  exact ⟨hm, ⟨C.weaken ((cyclicWordSpanBound_le _ _).trans (blockInjectivityBound_mono hD_le))⟩⟩
 
 /-! ### Trace nondegeneracy and the one-step open-chain intersection -/
 

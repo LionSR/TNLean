@@ -1,0 +1,187 @@
+\subsection{Simultaneously slow matrix and vector spreading}
+\label{sec:companion_wielandt}
+
+Two of the questions in~\cite{Cirac2019OpenProblems} ask for the largest
+possible indices $q$ and $\iota$ at a given dimension. For every $D\ge2$,
+two Kraus operators attain $q=\iota=D(D-1)+1$, even with trace preservation.
+This improves on the cyclic example by one for the matrix index and on
+the classical extremum by $D-1$ for the vector index. Theorems~\ref{thm:growth_spreading} and~\ref{thm:growth_maximum}
+prove optimality in every dimension. At $D=2$ the value three exceeds
+the bound $2(D-1)^2$ quoted in~\cite{Cirac2019OpenProblems}. The cited
+corollary has a Schwarz hypothesis, as detailed
+in~\cite{gap:cgp19_primitivity_schwarz}.
+
+\begin{lemma}[A common test for both indices]
+    \label{lem:companion_indices}
+    \lean{Kraus.vectorSpreadSpan_eq_top_iff, Kraus.vectorSpreadSpan_eq_top_of_le,
+        MPSTensor.iIndex_le_iff_of_isNormal, MPSTensor.indices_eq_succ_of_not_spreading,
+        MPSTensor.positivityImprovingIndex_eq_qIndex, MPSTensor.qIndex_le_iff_of_isNormal}
+    \leanok
+    \uses{def:mps_vector_spread_span,def:wielandt_q_index,def:wielandt_i_index,def:normal}
+    One has $H_n(K,v)=S_n(K)v$. If every nonzero $v$ spreads at a positive
+    length $n$, all such vectors spread at every greater length.
+    For normal $K$ and $n>0$, $\iota(K)\le n$ is equivalent to full word
+    span at $n$, and $q(\E_K)\le n$ to spreading of every nonzero vector
+    at $n$. Thus if $S_{n+1}(K)=\MN{D}$ and some nonzero input fails to
+    spread at $n$, both indices equal $n+1$.
+    For a finite family in dimension $D\ge2$, $q$ is the index of
+    positivity improvement, with zero for an empty set of powers.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:wordspan_blk_inj_succ,thm:q_index_le_i_index}
+    Apply the linear map $X\mapsto Xv$ to the word span. If all
+    one-letter matrices killed $v$, all words of positive length would
+    kill it. Hence one letter sends $v$ to a nonzero input to which the
+    spreading assumption applies. Induction gives persistence. For full
+    matrix spans use positive-length propagation. A power of the Kraus
+    map sends $vv^\dagger$ to a sum of rank-one terms with range
+    $H_n(K,v)$. Testing rank-one inputs suffices by spectral decomposition.
+    The zeroth power fails this test in dimension at least two.
+\end{proof}
+
+\begin{lemma}[Change of basis and common scaling]
+    \label{lem:companion_gauge}
+    \lean{MPSTensor.vectorSpreadSpan_gauge, MPSTensor.vectorSpreadSpan_smul_eq,
+        MPTensor.GaugePhaseEquiv.iIndex_eq, MPTensor.GaugePhaseEquiv.qIndex_eq}
+    \leanok
+    \uses{def:gauge_phase_equiv,def:mps_vector_spread_span,def:wielandt_i_index,def:wielandt_q_index}
+    For $K'_i=zXK_iX^{-1}$ with $X$ invertible and $z\ne0$, one has
+    $H_n(K',v)=XH_n(K,X^{-1}v)$, $\iota(K')=\iota(K)$ and
+    $q(\E_{K'})=q(\E_K)$.
+\end{lemma}
+\begin{proof}\leanok
+    Each length-$n$ product is conjugated by $X$ and scaled by $z^n$.
+    Taking spans removes this common nonzero scalar.
+\end{proof}
+
+\begin{definition}[Companion pair]
+    \label{def:companion_pair}
+    \lean{MPSTensor.CompanionWielandt.companion, MPSTensor.CompanionWielandt.reset,
+        MPSTensor.CompanionWielandt.tensor, MPSTensor.CompanionWielandt.tensor_zero,
+        MPSTensor.CompanionWielandt.tensor_one}
+    \leanok
+    \uses{def:cyclic_wielandt_family}
+    Put $d=D-1$ with $D\ge2$. With $S$ the cyclic shift, take the
+    ordered pair $K=(B,A)$ given by
+    \begin{align}
+        B&=S+e_1e_d^\dagger,\qquad
+        A=e_0e_d^\dagger B^D .
+        \label{eq:companion_pair}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Companion recurrence]
+    \label{lem:companion_pow}
+    \lean{MPSTensor.CompanionWielandt.companion_isUnit, MPSTensor.CompanionWielandt.pow_dim,
+        MPSTensor.CompanionWielandt.pow_last_zero, MPSTensor.CompanionWielandt.pow_mul_single,
+        MPSTensor.CompanionWielandt.reset_pow_reset}
+    \leanok
+    \uses{def:companion_pair}
+    For $0\le k<D$ one has $B^ke_0=e_k$. Also $B^D=I+B$,
+    $B^{-1}=B^{D-1}-I$ and $AB^kA=(B^{D+k})_{d0}A$ for all $k\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:cyclic_wielandt_identities}
+    The extra entry acts only on $e_d$. Hence the first $D$ columns
+    $B^ke_0$ give the standard basis in order, followed by $e_0+e_1$.
+    Commuting $B^k$ through $B^D$ proves the recurrence on the whole
+    basis. The inverse and the sandwich follow by multiplication.
+\end{proof}
+
+\begin{lemma}[Spanning at the successor length]
+    \label{lem:companion_span}
+    \lean{MPSTensor.CompanionWielandt.reset_mem_wordSpan,
+        MPSTensor.CompanionWielandt.sandwich_mem_wordSpan,
+        MPSTensor.CompanionWielandt.single_mul_pow,
+        MPSTensor.CompanionWielandt.wordSpan_full_length}
+    \leanok
+    \uses{def:companion_pair,def:word_span}
+    For $N=Dd$, the span $S_{N+1}(K)$ contains every $B^kAB^l$
+    with $0\le k,l<D$ and equals $\MN{D}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:companion_pow}
+    The returns $AB^{D-2}A$ and $AB^{D-1}A$ are nonzero multiples of $A$.
+    They allow the insertion of any $ad+bD$ additional letters, $a,b\ge0$.
+    For $s=k+l$ write $N-s=ad+bD$ using
+    $(a,b)=(s,d-s)$ if $s<D$, and $(s-D,2d-s)$ otherwise. This gives
+    all the claimed sandwiches at length $N+1$.
+    Multiply on the right by $B^{-D}$. The new matrices are $e_k e_d^\dagger B^l$.
+    As $l$ goes from $0$ to $d-1$, the rows $e_d^\dagger B^l$ run from
+    $e_d^\dagger$ to $e_1^\dagger$, followed at $l=d$ by
+    $e_0^\dagger+e_d^\dagger$. Subtracting the first row gives the
+    missing row. Thus we have all matrix units.
+\end{proof}
+
+\begin{lemma}[One input fails at the preceding length]
+    \label{lem:companion_obstruction}
+    \lean{MPSTensor.CompanionWielandt.exists_vectorSpreadSpan_ne_top,
+        MPSTensor.CompanionWielandt.length_of_entry_ne_zero,
+        MPSTensor.CompanionWielandt.length_of_output_ne_zero}
+    \leanok
+    \uses{def:companion_pair,def:mps_vector_spread_span}
+    For $v=B^{-D}e_0$ and $N=Dd$, $H_N(K,v)\subseteq e_d^\perp$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:companion_pow}
+    Let $P$ be the additive semigroup generated by $d$ and $D$, including
+    zero. The recurrence $B^D=I+B$ implies
+    $(B^k)_{d0}\ne0\Rightarrow k\in d+P$ by induction. We claim that
+    if a word $W$ has length $m\ge D$ and $e_d^\dagger Wv\ne0$, then
+    $m\in D+d+P$. This holds for $W=B^m$ by cancelling $B^D$.
+    Otherwise write $W=B^r A W'$. The scalar in question is
+    $(B^r)_{d0}\,e_d^\dagger B^D W'v$. Nonvanishing requires $r\in d+P$
+    and, by induction on the number of resets, $D+|W'|\in D+d+P$.
+    Since $r+1\in D+P$, the claim follows.
+    But $Dd=(a+1)d+(b+1)D$ with $a,b\ge0$ would imply
+    $d\mid b+1$, making the last summand alone at least $Dd$.
+\end{proof}
+
+\begin{theorem}[A common lower bound for the two maxima]
+    \label{thm:companion_indices}
+    \lean{MPSTensor.CompanionWielandt.cyclic_iIndex_lt_qIndex,
+        MPSTensor.CompanionWielandt.indices_eq, MPSTensor.CompanionWielandt.isNormal,
+        MPSTensor.CompanionWielandt.exists_isTP_indices_eq}
+    \leanok
+    \uses{def:companion_pair,def:normal,def:wielandt_i_index,def:wielandt_q_index}
+    For every $D\ge2$ the companion pair is normal and
+    \begin{align}
+        q(\E_K)=\iota(K)=D(D-1)+1.
+        \label{eq:companion_indices}
+    \end{align}
+    The same indices occur for a trace-preserving two-operator family.
+    Even the smaller index exceeds the full-rank index of the cyclic pair.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:companion_obstruction,lem:companion_span,lem:companion_indices,lem:companion_gauge,thm:cpsv_normal_tp_gauge,thm:cyclic_wielandt_index}
+    Apply the common test at $N=D(D-1)$, then use the trace-preserving
+    gauge of a normal family. The comparison follows from the exact cyclic index.
+\end{proof}
+
+\begin{lemma}[Invertible combinations on a two-dimensional bond]
+    \label{lem:companion_qubit_upper}
+    \lean{Kraus.IsNormal.exists_isUnit_mem_wordSpan_one_two,
+        Kraus.IsNormal.exists_mem_wordSpan_one_mul_ne,
+        Kraus.IsNormal.isNBlkInjective_three_of_fin_two,
+        Kraus.IsNormal.two_le_krausRank_of_isUnit, MPSTensor.iIndex_le_three_of_isNormal_two}
+    \leanok
+    \uses{def:normal,def:word_span,def:wielandt_kraus_rank,def:wielandt_i_index}
+    In any dimension a normal one-letter space $V$ satisfies the following.
+    For every $M\ne0$ some $X\in V$ has $XM\ne0$ and $MX\ne0$.
+    In dimension $D\ge2$, if $V$ contains an invertible matrix then
+    $\dim V\ge2$. For $D=2$ invertibility of some element is automatic
+    and $\iota\le3$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:wielandt_case2_one_step_span}
+    Each one-sided annihilator is trivial by eventual spanning. Given
+    witnesses on opposite sides, either one works on both sides or
+    their sum does. A one-dimensional space has powers of dimension at
+    most one. Suppose now that $D=2$ and every element is singular.
+    Pick $0\ne Y\in V$ and put $M=\operatorname{adj}(Y)$, of rank one.
+    Take $X$ as above. Expanding
+    $(Y+X)\operatorname{adj}(Y+X)=0$ using linearity of the two-by-two
+    adjugate gives $XM=-Y\operatorname{adj}(X)$, hence $XMX=0$.
+    But $M=uv^\dagger$ gives $XMX=(Xu)(v^\dagger X)\ne0$.
+    Thus the invertible-case bound gives $4-\dim V+1\le3$.
+\end{proof}

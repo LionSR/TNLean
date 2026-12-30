@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.WStatePeriodic
-import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.Tensor.Words.Diagonal
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Fin.Tuple.Sort
@@ -20,7 +20,9 @@ import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 A state on `N ≥ 1` sites has a translation-invariant matrix product representation with diagonal
 matrices if and only if it does not change under permutations of the sites. On two sites the
 translation-invariant states are the permutation-invariant ones, so all of them have such a
-representation. For the W state on `N` sites matrices of size `N + 1` suffice.
+representation. A Fourier sum gives a
+weight-`k` Dicke state in dimension `max k (N - k) + 1`. In particular dimension `N`
+suffices for every positive-length W state.
 
 The product states `x ⊗ ⋯ ⊗ x` span the permutation-invariant states: a linear functional that
 vanishes on them is a homogeneous polynomial that vanishes everywhere.
@@ -38,11 +40,6 @@ open MPTensor
 namespace MPSTensor
 
 variable {d D N : ℕ}
-
-theorem mpv_diagonal (a : Fin d → Fin D → ℂ) (σ : Cfg d N) :
-    mpv (fun i ↦ Matrix.diagonal (a i)) σ = ∑ e, ∏ j, a (σ j) e := by
-  rw [mpv_eq, coeff_eq, evalWord_diagonal, Matrix.trace_diagonal]
-  simp [List.map_ofFn, List.prod_ofFn]
 
 /-- Sums of `N`-th tensor powers have a representation with diagonal matrices. -/
 private lemma exists_mpv_diagonal_eq (hN : N ≠ 0) (c : Fin D → ℂ) (x : Fin D → Fin d → ℂ) :
@@ -131,15 +128,19 @@ theorem exists_mpv_diagonal_two (A : MPSTensor d D) :
   · rfl
   · simpa using Matrix.trace_mul_comm _ _
 
-/-- The W state on `N ≥ 1` sites has a translation-invariant representation with diagonal matrices
-of size `N + 1`. Source: PGVWC07, lines 2163–2170. -/
-theorem exists_isPeriodicWState_diagonal (hN : N ≠ 0) :
-    ∃ a : Fin 2 → Fin (N + 1) → ℂ, IsPeriodicWState (fun i ↦ Matrix.diagonal (a i)) N := by
-  let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / (N + 1 : ℕ))
-  have hω : IsPrimitiveRoot ω (N + 1) := Complex.isPrimitiveRoot_exp _ N.succ_ne_zero
+/-- A Fourier sum with `D` terms isolates weight `k` as soon as no other weight
+from zero to `N` is congruent to `k` modulo `D`. This sharpens the construction in
+arXiv:quant-ph/0608197, lines 2163–2170, and covers every excitation number. -/
+theorem exists_mpv_diagonal_weightIndicator {k : ℕ} (hN : 0 < N)
+    (hD : max k (N - k) < D) :
+    ∃ a : Fin 2 → Fin D → ℂ, ∀ σ : Cfg 2 N,
+      mpv (fun i ↦ Matrix.diagonal (a i)) σ = weightIndicator N k σ := by
+  have hd : D ≠ 0 := by omega
+  let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / D)
+  have hω : IsPrimitiveRoot ω D := Complex.isPrimitiveRoot_exp _ hd
   have hω0 : ω ≠ 0 := Complex.exp_ne_zero _
-  obtain ⟨a, ha⟩ := exists_mpv_diagonal_eq hN
-    (fun e : Fin (N + 1) ↦ ((N + 1 : ℕ) : ℂ)⁻¹ * (ω ^ e.val)⁻¹) fun e ↦ ![1, ω ^ e.val]
+  obtain ⟨a, ha⟩ := exists_mpv_diagonal_eq hN.ne'
+    (fun e : Fin D ↦ (D : ℂ)⁻¹ * ((ω ^ e.val) ^ k)⁻¹) fun e ↦ ![1, ω ^ e.val]
   refine ⟨a, fun σ ↦ ?_⟩
   have hprod (z : ℂ) : ∏ j, (![1, z] : Fin 2 → ℂ) (σ j) = z ^ (List.ofFn σ).count 1 := by
     have h (l : List (Fin 2)) : (l.map ![1, z]).prod = z ^ l.count 1 := by
@@ -149,23 +150,47 @@ theorem exists_isPeriodicWState_diagonal (hN : N ≠ 0) :
     rw [← h, List.map_ofFn, List.prod_ofFn]
     rfl
   have hcount : (List.ofFn σ).count 1 ≤ N := List.count_le_length.trans (by simp)
-  rw [ha, wIndicator_apply]
+  rw [ha, weightIndicator]
   simp only [hprod]
-  generalize (List.ofFn σ).count 1 = k at hcount
-  have hterm (e : Fin (N + 1)) : ((N + 1 : ℕ) : ℂ)⁻¹ * (ω ^ e.val)⁻¹ * (ω ^ e.val) ^ k =
-      ((N + 1 : ℕ) : ℂ)⁻¹ * (ω ^ k * ω⁻¹) ^ e.val := by
-    rw [mul_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm k]
+  generalize (List.ofFn σ).count 1 = m at hcount
+  have hterm (e : Fin D) : (D : ℂ)⁻¹ * ((ω ^ e.val) ^ k)⁻¹ * (ω ^ e.val) ^ m =
+      (D : ℂ)⁻¹ * (ω ^ m * (ω ^ k)⁻¹) ^ e.val := by
+    rw [mul_pow, inv_pow, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm m, mul_comm k]
     ring
   simp only [hterm]
-  rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range fun e ↦ (ω ^ k * ω⁻¹) ^ e]
-  split_ifs with hk
-  · rw [hk, pow_one, mul_inv_cancel₀ hω0]
-    simp [Nat.cast_add_one_ne_zero]
-  · have hz : ω ^ k * ω⁻¹ ≠ 1 := by
-      intro h
-      refine hk (hω.pow_inj (by omega) (by omega) ?_)
-      rw [pow_one, ← mul_inv_eq_one₀ hω0, h]
-    rw [geom_sum_eq hz, mul_pow, inv_pow, ← pow_mul, mul_comm k, pow_mul, hω.pow_eq_one]
+  rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range fun e ↦ (ω ^ m * (ω ^ k)⁻¹) ^ e]
+  split_ifs with hm
+  · rw [hm, mul_inv_cancel₀ (pow_ne_zero _ hω0)]
+    simp [show (D : ℂ) ≠ 0 by exact_mod_cast hd]
+  · have hlt {i j : ℕ} (hij : i < j) (hbound : j - i < D) : ω ^ i ≠ ω ^ j := by
+      intro he
+      refine hbound.not_ge (Nat.le_of_dvd (Nat.sub_pos_of_lt hij)
+        ((hω.pow_eq_one_iff_dvd _).mp ?_))
+      apply mul_left_cancel₀ (pow_ne_zero i hω0)
+      rw [← pow_add, Nat.add_sub_of_le hij.le, mul_one, he]
+    have hz : ω ^ m * (ω ^ k)⁻¹ ≠ 1 := by
+      rw [Ne, mul_inv_eq_one₀ (pow_ne_zero _ hω0)]
+      rcases lt_or_gt_of_ne hm with h | h
+      · exact hlt h (by omega)
+      · exact (hlt h (by omega)).symm
+    rw [geom_sum_eq hz, mul_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm m, mul_comm k,
+      pow_mul, pow_mul, hω.pow_eq_one]
     simp
+
+/-- The W state on `N ≥ 1` sites has a diagonal representation of size `N`,
+improving `N + 1` in arXiv:quant-ph/0608197, lines 2163–2170. -/
+theorem exists_isPeriodicWState_diagonal (hN : N ≠ 0) :
+    ∃ a : Fin 2 → Fin N → ℂ, IsPeriodicWState (fun i ↦ Matrix.diagonal (a i)) N := by
+  by_cases h : N = 1
+  · subst N
+    refine ⟨fun i _ ↦ if i = 1 then 1 else 0, fun σ ↦ ?_⟩
+    rw [mpv_diagonal, wIndicator_apply, List.ofFn_succ]
+    have h : (if σ 0 = 1 then (1 : ℂ) else 0) =
+        if [σ 0].count 1 = 1 then 1 else 0 := by
+      generalize σ 0 = i
+      fin_cases i <;> simp
+    simpa using h
+  exact exists_mpv_diagonal_weightIndicator (Nat.pos_of_ne_zero hN)
+    (k := 1) (by omega)
 
 end MPSTensor

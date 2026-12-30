@@ -21,14 +21,9 @@ For `α > 1`, the inequality `S_α ≤ S` gives the von Neumann remainder.
 This file proves these statements from approximate factorization and then
 supplies the latter from the Hamiltonian assumptions.
 
-**Scope restriction (auxiliary velocity):** the Hamiltonian endpoints here
-use `ζ = lemmaOneEndpointLength R J ΔE` and `ξ' = 6ζ`. The physical
-Lieb–Robinson velocity `10ΔE * chainLRVelocity R (J/ΔE)` includes a term
-proportional to the gap, rather than being expressed as a fixed multiple of `J`. These
-valid auxiliary estimates are complemented by the common order-`J`
-source-parameter conclusions in `TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`.
-The distinction and the reciprocal-length convention are recorded in
-`docs/paper-gaps/hastings07_lemma1_decay_length.tex`.
+The physical choice `ξ = 4ρQ` gives `ξ' = 6ξ` and `C₁ = 3ξ/ρ` with a
+velocity proportional to the coupling. See
+`docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the reciprocal-length convention.
 -/
 
 @[expose] public section
@@ -76,7 +71,7 @@ with `j + m ≤ L` there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-
 of vectors of cut rank at most `k` with overlap
 `P > 0` with `Ω`. For `0 < α < 1` with `(q²)^{1−α} e^{−2α/ξ'} < 1`, the Rényi entropy of order
 `α` of the first `j` sites is at most
-`ln k + ξ' ln(2 C₁²/P) ln q + 4 ln q − ln(1 − (q²)^{1−α} e^{−2α/ξ'}) / (1 − α)`.
+`ln k + ξ' ln(C₁²/P) ln q + 4 ln q − ln(1 − (q²)^{1−α} e^{−2α/ξ'}) / (1 − α)`.
 Hastings, arXiv:0705.2024v4, Lemma 2 (`ble`), the Rényi extension at lines 392–410. -/
 theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt [NeZero q]
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1) (j : ℕ) {ξ' C₁ α : ℝ} (hξ : 0 < ξ')
@@ -90,7 +85,7 @@ theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt [NeZ
     (hPdef : ∑ i, w i * ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 = P) :
     renyiEntropy (cutMatrix (interval L 0 j) Ω * (cutMatrix (interval L 0 j) Ω)ᴴ)
         (posSemidef_self_mul_conjTranspose (cutMatrix (interval L 0 j) Ω)).isHermitian α ≤
-      Real.log k + ξ' * Real.log (2 * C₁ ^ 2 / P) * Real.log q + 4 * Real.log q -
+      Real.log k + ξ' * Real.log (C₁ ^ 2 / P) * Real.log q + 4 * Real.log q -
         Real.log (1 - ((q : ℝ) ^ 2) ^ (1 - α) * Real.exp (-(2 * α / ξ'))) / (1 - α) := by
   classical
   have hq1 : 1 ≤ q := NeZero.one_le
@@ -133,7 +128,7 @@ theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt [NeZ
     calc ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 ≤ (‖ψ i‖ * ‖Ω‖) ^ 2 :=
           pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
       _ = ‖ψ i‖ ^ 2 := by rw [hΩ, mul_one]
-  have hc : 1 ≤ 2 * C₁ ^ 2 / P := by
+  have hc : 1 ≤ C₁ ^ 2 / P := by
     rw [le_div_iff₀ hP]; nlinarith only [hC₁, hP1]
   exact Matrix.renyiEntropy_le_of_schmidtRank_mixtures Ψ hΨ hk hq hξ hc hα0 hα1 hconv (fun s hs ↦ by
     obtain ⟨r', w', ψ', hw', hrank', hpos', hov'⟩ :=
@@ -171,25 +166,23 @@ open Hastings Matrix
 open ManyBody (IsGapped groundSpace)
 open scoped InnerProductSpace ComplexOrder Matrix.Norms.L2Operator
 
-/-- **Hastings' bootstrap lemma for Rényi entropies (Lemma 2, lines 392–410).** There is a constant
-`K ≥ 1`, depending only on the range `R`, with the following property. Let `H` be a chain
-Hamiltonian of range `R` and term norm at most `J ≥ 0` with a unique ground state `Ω` and gap
-`ΔE > 0`, on `L` sites with local dimension `q`, and let `ζ = lemmaOneEndpointLength R J ΔE`,
-`ξ' = 6ζ` and `C₁ = K ζ³`. Let `0 < α < 1` with `(q²)^{1−α} e^{−2α/ξ'} < 1`. For every cut `j`
+/-- **Hastings' bootstrap lemma for Rényi entropies (Lemma 2, lines 392–410).** Suppose a unique
+ground state of a chain with range budget `J` has gap `ΔE`. Use
+`ξ' = 6ξ` and `C₁ = 3ξ/ρ`. Let `0 < α < 1` with `(q²)^{1−α} e^{−2α/ξ'} < 1`. For every cut `j`
 and every mixture `ρ = ∑ wᵢ |ψᵢ⟩⟨ψᵢ|` of unit trace of vectors of Schmidt rank at most `k ≥ 1`
 across the cut with `⟨Ω, ρ Ω⟩ = P > 0`, the Rényi entropy of order `α` of the first `j` sites
-is at most `ln k + ξ' ln(2 C₁²/P) ln q + 4 ln q − ln(1 − (q²)^{1−α} e^{−2α/ξ'}) / (1 − α)`.
+is at most `ln k + ξ' ln(C₁²/P) ln q + 4 ln q − ln(1 − (q²)^{1−α} e^{−2α/ξ'}) / (1 − α)`.
 Hastings, arXiv:0705.2024v4, Lemma 2 (`ble`), lines 280–311 and 392–410, at the printed rate
-`ξ' = 6ξ` (lines 139–142) for `ξ = ζ`, with `C₁` polynomial in the length (lines 258–262) and
-the restrictions of the module docstring. -/
-theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture (R : ℕ) :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
-      ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
-      {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+`ξ' = 6ξ` (lines 139–142) with the linear constant of Lemma 1. -/
+theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isGapped
+    {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hb : h.HasRangeBudget J) (hΔ : 0 < ΔE)
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped h.hamiltonian E₀ ΔE)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) :
       ∀ {α : ℝ}, 0 < α → α < 1 →
-      ((q : ℝ) ^ 2) ^ (1 - α) * Real.exp (-(2 * α / (6 * lemmaOneEndpointLength R J ΔE))) < 1 →
+      ((q : ℝ) ^ 2) ^ (1 - α) * Real.exp (-(2 * α / (6 * lemmaOneLength R J ΔE))) < 1 →
       ∀ (j : ℕ) {k r : ℕ}, 1 ≤ k → ∀ (w : Fin r → ℝ)
         (ψ : Fin r → EuclideanSpace ℂ (Fin L → Fin q)), (∀ i, 0 ≤ w i) →
         (∀ i, (cutMatrix (interval L 0 j) (ψ i)).rank ≤ k) →
@@ -197,41 +190,35 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture (R : ℕ) :
         ∀ {P : ℝ}, 0 < P → ∑ i, w i * ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 = P →
         renyiEntropy (cutMatrix (interval L 0 j) Ω * (cutMatrix (interval L 0 j) Ω)ᴴ)
             (posSemidef_self_mul_conjTranspose (cutMatrix (interval L 0 j) Ω)).isHermitian α ≤
-          Real.log k + 6 * lemmaOneEndpointLength R J ΔE *
-            Real.log (2 * (K * lemmaOneEndpointLength R J ΔE ^ 3) ^ 2 / P) * Real.log q +
+          Real.log k + 6 * lemmaOneLength R J ΔE *
+            Real.log (lemmaOneConst R J ΔE ^ 2 / P) * Real.log q +
             4 * Real.log q -
             Real.log (1 - ((q : ℝ) ^ 2) ^ (1 - α) *
-              Real.exp (-(2 * α / (6 * lemmaOneEndpointLength R J ΔE)))) / (1 - α) := by
-  obtain ⟨K, -, hF⟩ := exists_projectorFactorization_endpoint R
-  refine ⟨max K 1, le_max_right _ _, ?_⟩
-  intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan α hα0 hα1 hconv j k r hk w ψ hw hrank
+              Real.exp (-(2 * α / (6 * lemmaOneLength R J ΔE)))) / (1 - α) := by
+  intro α hα0 hα1 hconv j k r hk w ψ hw hrank
       hnorm P hP hPdef
-  have h16 := (sixteen_le_lemmaOneLength_and_le R (div_nonneg hJ hΔ.le)).1
-  have hζ : 20 ≤ lemmaOneEndpointLength R J ΔE := by
-    rw [lemmaOneEndpointLength_eq]; linarith
-  have hξ : 0 < 6 * lemmaOneEndpointLength R J ΔE := by linarith
-  have hC₁ : 1 ≤ max K 1 * lemmaOneEndpointLength R J ΔE ^ 3 :=
-    one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith))
-  exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hΩ j hξ hC₁
-    hα0 hα1 hconv (fun m _ ↦ by
-      obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
-      exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)
-        (Real.exp_pos _).le)⟩) hk w ψ hw hrank hnorm hP hPdef
+  have hξ : 0 < 6 * lemmaOneLength R J ΔE :=
+    mul_pos (by norm_num) (lemmaOneLength_pos _ _ _)
+  exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hΩ j hξ
+    (one_le_lemmaOneConst R J ΔE) hα0 hα1 hconv
+    (fun m _ ↦
+      exists_projectorFactorization_endpoint h hh hb hΔ hΩ hgap hspan j m)
+    hk w ψ hw hrank hnorm hP hPdef
 
-/-- **Hastings' bootstrap lemma for Rényi entropies of order above one.** With the constant `K`
-of `exists_entropy_le_of_overlap_schmidtRank_mixture`, under the same hypotheses, the Rényi
+/-- **Hastings' bootstrap lemma for Rényi entropies of order above one.** With the constants
+of `entropy_le_of_overlap_schmidtRank_mixture_of_isGapped`, under the same hypotheses, the Rényi
 entropy of every order `α > 1` of the first `j` sites is at most
-`ln k + ξ' ln(2 C₁²/P) ln q + F(ξ', q)`, the von Neumann bound, since `S_α ≤ S` for `α > 1`.
+`ln k + ξ' ln(C₁²/P) ln q + F(ξ', q)`, the von Neumann bound, since `S_α ≤ S` for `α > 1`.
 Here the convergence condition of line 406 holds for every `α > 1`, and the function replacing
 `F(ξ', q)` is `F(ξ', q)` itself. Hastings, arXiv:0705.2024v4, Lemma 2 (`ble`), lines 392–410,
 with the restrictions of the module docstring. -/
-theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt (R : ℕ) :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
-      ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
-      {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt_of_isGapped
+    {L q R : ℕ} [NeZero q] {J E₀ ΔE : ℝ}
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
+    (hb : h.HasRangeBudget J) (hΔ : 0 < ΔE)
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped h.hamiltonian E₀ ΔE)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) :
       ∀ {α : ℝ}, 1 < α →
       ∀ (j : ℕ) {k r : ℕ}, 1 ≤ k → ∀ (w : Fin r → ℝ)
         (ψ : Fin r → EuclideanSpace ℂ (Fin L → Fin q)), (∀ i, 0 ≤ w i) →
@@ -240,14 +227,12 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt (R : ℕ
         ∀ {P : ℝ}, 0 < P → ∑ i, w i * ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 = P →
         renyiEntropy (cutMatrix (interval L 0 j) Ω * (cutMatrix (interval L 0 j) Ω)ᴴ)
             (posSemidef_self_mul_conjTranspose (cutMatrix (interval L 0 j) Ω)).isHermitian α ≤
-          Real.log k + 6 * lemmaOneEndpointLength R J ΔE *
-            Real.log (2 * (K * lemmaOneEndpointLength R J ΔE ^ 3) ^ 2 / P) * Real.log q +
-            Entropy.tailEntropyRemainder (6 * lemmaOneEndpointLength R J ΔE) q := by
-  obtain ⟨K, hK, hL2⟩ := exists_entropy_le_of_overlap_schmidtRank_mixture R
-  refine ⟨K, hK, fun hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan α hα j k r hk w ψ hw hrank
-      hnorm P hP hPdef ↦
-    ?_⟩
+          Real.log k + 6 * lemmaOneLength R J ΔE *
+            Real.log (lemmaOneConst R J ΔE ^ 2 / P) * Real.log q +
+            Entropy.tailEntropyRemainder (6 * lemmaOneLength R J ΔE) q := by
+  intro α hα j k r hk w ψ hw hrank hnorm P hP hPdef
   exact (renyiEntropy_cutMatrix_le_regionEntropy_of_one_lt hΩ j hα).trans
-    (hL2 hJ hΔ h hh hhJ hΩ hgap hspan j hk w ψ hw hrank hnorm hP hPdef)
+    (entropy_le_of_overlap_schmidtRank_mixture_of_isGapped h hh hb hΔ hΩ hgap hspan
+      j hk w ψ hw hrank hnorm hP hPdef)
 
 end TNLean.MPS.AreaLaw

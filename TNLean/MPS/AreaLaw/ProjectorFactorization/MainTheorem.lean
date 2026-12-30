@@ -57,6 +57,10 @@ iteration, `S_max = 3 ln q ⌈ξ₀⌉ 2^M` with `ξ₀ = 2 ξ' ln (2 C₁)` and
 printed `2^{ξ' ln q}` of eq. `smd` (line 136). Documented in
 `docs/paper-gaps/hastings07_doubling_constants.tex`.
 
+The physical result uses a stronger mutual-information estimate and a centered
+iteration in `EntropyWindow`. It recovers base two at the very same decay
+length. See `AreaLaw` and `EntropyBound` for the explicit bound.
+
 **Comparison with eq. `smd`.** The source prints `S_max = c₀ ξ' ln ξ' ln D 2^{ξ' ln D}`.
 Apart from the base `4` in place of `2`, the bound here has the same shape:
 

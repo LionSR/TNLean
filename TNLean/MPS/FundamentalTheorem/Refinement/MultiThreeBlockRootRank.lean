@@ -6,14 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausAction
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import TNLean.Algebra.SubspaceRank
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Subspace rank-nullity and projection invariance
 
-Contains subspace rank-nullity (`Submodule.finrank_map_add_finrank_inf_ker`), a subspace of
+Re-exports subspace rank-nullity (`Submodule.finrank_map_add_finrank_inf_ker`). Gives a subspace of
 prescribed dimension between two given ones (`Submodule.exists_le_le_finrank_eq`), and projection
 invariance
 (`Channel.lower_eq_zero_of_proj_invariant`), used for
@@ -28,21 +28,9 @@ open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem
 open LinearMap (ker range mem_ker)
 open scoped Matrix BigOperators Pointwise
 
-/-! ## Section 1: Subspace rank-nullity -/
+/-! ## Section 1: Intermediate dimensions -/
 
 namespace Submodule
-
-/-- Rank-nullity on a finite-dimensional subspace:
-`finrank K (M.map f) + finrank K (M ⊓ ker f) = finrank K M`. -/
-theorem finrank_map_add_finrank_inf_ker {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] [AddCommGroup W] [Module K W] (f : V →ₗ[K] W)
-    (M : Submodule K V) :
-    finrank K (M.map f) + finrank K (M ⊓ ker f : Submodule K V) = finrank K M := by
-  have hEq : (ker (f.comp M.subtype)).map M.subtype = M ⊓ ker f := by
-    ext x; simp [mem_ker, Submodule.mem_inf]; tauto
-  rw [← hEq, Submodule.finrank_map_subtype_eq,
-    ← show range (f.comp M.subtype) = M.map f by rw [LinearMap.range_comp, M.range_subtype]]
-  exact LinearMap.finrank_range_add_finrank_ker _
 
 /-- Between two finite-dimensional subspaces there is a subspace of every intermediate dimension. -/
 theorem exists_le_le_finrank_eq {V : Type*} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V]

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.Algebra.Matrix.TraceFormDuality
 
 /-!
 # Boundary decompositions for block intersections
@@ -28,6 +29,41 @@ open scoped Matrix BigOperators
 namespace MPSTensor
 
 variable {α : Type*}
+
+/-- It suffices to isolate each block's own words, even if they do not span its
+full matrix algebra. This version applies to genuinely periodic tensors. -/
+theorem groundSpace_iSupIndep_of_mem_span_wordTuple
+    {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) {n : ℕ}
+    (hSpan : ∀ (j : Fin r) (σ : Fin n → α),
+      Pi.single j (wordTuple A n σ j) ∈ Submodule.span ℂ (Set.range (wordTuple A n))) :
+    iSupIndep fun j : Fin r ↦ groundSpace (A j) n := by
+  classical
+  rw [iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero]
+  intro s φ hφ hsum j hj
+  choose! X hX using fun i hi ↦ LinearMap.mem_range.mp (hφ i hi)
+  let T := Matrix.piTraceForm (fun i : Fin r ↦ Fin (dim i)) (fun i ↦ if i ∈ s then X i else 0)
+  have hle : Submodule.span ℂ (Set.range (wordTuple A n)) ≤ LinearMap.ker T := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨w, rfl⟩
+    rw [SetLike.mem_coe, LinearMap.mem_ker]
+    dsimp only [T]
+    rw [Matrix.piTraceForm_apply]
+    rw [← Finset.sum_subset (Finset.subset_univ s) fun i _ hi ↦ by simp [hi]]
+    refine Eq.trans ?_ ((Finset.sum_apply w s φ).symm.trans (congrFun hsum w))
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    rw [ite_eq_left hi, Matrix.trace_mul_comm, ← hX i hi, groundSpaceMap_apply]
+    rfl
+  funext σ
+  have h := LinearMap.mem_ker.mp (hle (hSpan j σ))
+  dsimp only [T] at h
+  rw [Matrix.piTraceForm_apply, Finset.sum_eq_single j] at h
+  · rw [Pi.single_eq_same, ite_eq_left hj, Matrix.trace_mul_comm] at h
+    rw [← hX j hj, groundSpaceMap_apply]
+    exact h
+  · intro i _ hi
+    simp [Pi.single_eq_of_ne hi]
+  · simp
 
 /-- A common product span makes the local block spaces an internal direct sum.
 
@@ -52,17 +88,8 @@ theorem groundSpace_iSupIndep_of_wordTupleSpanTop
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {n : ℕ} (hSpan : WordTupleSpanTop A n) :
     iSupIndep fun j : Fin r => groundSpace (A j) n := by
-  classical
-  rw [iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero]
-  intro s φ hφ hsum j hj
-  choose! X hX using fun i hi ↦ LinearMap.mem_range.mp (hφ i hi)
-  have hzero := block_matrices_eq_zero_of_wordTupleSpanTop_trace A hSpan
-    (fun i ↦ if i ∈ s then X i else 0) (fun w ↦ by
-      rw [← Finset.sum_subset (Finset.subset_univ s) fun i _ hi ↦ by simp [hi]]
-      refine Eq.trans ?_ ((Finset.sum_apply w s φ).symm.trans (congrFun hsum w))
-      refine Finset.sum_congr rfl fun i hi ↦ ?_
-      rw [ite_eq_left hi, Matrix.trace_mul_comm, ← hX i hi, groundSpaceMap_apply]) j
-  rw [← hX j hj, show X j = 0 by simpa [hj] using hzero, map_zero]
+  exact groundSpace_iSupIndep_of_mem_span_wordTuple A
+    fun _ _ ↦ by rw [hSpan]; exact Submodule.mem_top
 
 /-- Equality of block matrices from equality of their trace pairings against a
 common word family.

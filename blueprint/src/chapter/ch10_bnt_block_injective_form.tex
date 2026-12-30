@@ -40,27 +40,43 @@ assumed.
 
 \begin{lemma}[Two block-injective tensors]
     \label{lem:pair_trace_separation_block_injective}
-    \lean{MPSTensor.pairTraceSeparatingAt_of_isNBlkInjective}
+    \lean{MPSTensor.pairTraceSeparatingAt_of_isNBlkInjective,
+        MPSTensor.pairTraceSeparatingAt_of_injective_lengths}
     \leanok
     \uses{def:pair_trace_separation_words,def:l_blk_injective,def:gauge_phase_equiv}
-    As in the case of two blocks of
-    \cite[lines~1346--1408]{PerezGarcia2007Matrix}, let $A$ and $B$ be tensors
-    of positive bond dimensions, block injective at a length $L_0>0$ and not
-    related by a gauge and a scalar. Then $A$ and $B$ are separated by the pairs
-    of words of length $3(L_0+1)$.
+    Let $A,B$ be tensors of positive bond dimensions, block injective at
+    $L,M>0$, respectively, and inequivalent under gauge and scalar.
+    Word pairs of length $2L+M+1$ separate them. When $L=M=L_0$, this gives
+    $3L_0+1$ and also the length $3(L_0+1)$ of
+    \cite[lines~1346--1408]{PerezGarcia2007Matrix}.
 \end{lemma}
-
 \begin{proof}\leanok
     \uses{def:ground_space_parent,thm:chain_ground_space_eq_mpv_normal,thm:normal_frequently_proportional_gauge_phase}
-    Let (\ref{eq:pair_trace_relation}) hold at length $3L$, $L=L_0+1$, with $X\neq0$, so $Y\neq0$. Cut the words
-    into thirds:
-    \begin{tnmath}
-        \[ \tn[trace]{ X & A : up[heavy]=v & A : up[heavy]=t & A : up[heavy]=u }
-            = -\,\tn[trace, bond[blue]]{ Y & B : up[heavy]=v & B : up[heavy]=t & B : up[heavy]=u } \]
-    \end{tnmath}
-    The $A^uXA^v$ span $\MN{D_A}$, so the ground space of $A$ on $L$ sites lies in that of $B$, and by symmetry
-    equals it. Then $V^{(N)}(A)$ and $V^{(N)}(B)$, which span the periodic ground spaces for $N\geq L$, are
-    proportional, against the hypothesis.
+    Split (\ref{eq:pair_trace_relation}) into lengths $L,M+1,L$. If $X\ne0$,
+    the $A^uXA^v$ with $|u|=|v|=L$ span $\MN{D_A}$. Thus
+    $\mathcal G_{M+1}(A)\subseteq\mathcal G_{M+1}(B)$.
+    Periodic uniqueness for $B$ gives proportional vectors on every large ring,
+    contradicting inequivalence. Now injectivity gives $Y=0$.
+\end{proof}
+
+\begin{lemma}[Separation with individual lengths]
+    \label{lem:weighted_word_separation}
+    \lean{MPSTensor.mem_span_wordTuple_of_pairwise}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Write $W_i(n)$ for the span of length-$n$ words of $A_i$, and assign
+    nonnegative integer weights $w_i$. For distinct $i,j$ with $w_i\le w_j$,
+    suppose the word pairs of length $S_{ij}$ span a space containing
+    $W_i(S_{ij})\times\{0\}$. If
+    $\sum_{j\ne i,\ w_j\ge w_i} S_{ij}\le n$ for every $i$, the word tuples
+    of length $n$ span $\prod_i W_i(n)$.
+\end{lemma}
+\begin{proof}\leanok
+    Take a nonzero functional on the product annihilating the tuples.
+    Choose a component $i$ of minimum weight on its support.
+    Split a word into segments of lengths $S_{ij}$ for the other supported
+    components and a remainder. Replace each segment by a combination
+    preserving $i$ and killing $j$. This forces the $i$th functional to vanish.
 \end{proof}
 
 \begin{lemma}[From pairs to families]
@@ -81,6 +97,7 @@ assumed.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{lem:weighted_word_separation}
     Words concatenate. For $j\neq k$ and $X\in\MN{D_k}$ some combinations of length $S$ are zero at $j$ and $X$, or
     $\Id$, at $k$. The product of one with $X$ and of those with $\Id$ for the other $g-2$ labels has length $(g-1)S$
     and is $X$ at $k$ and zero elsewhere.
@@ -102,31 +119,45 @@ assumed.
 
 \begin{lemma}[Simultaneous product span of distinct blocks]%
     \label{lem:pgvwc07_block_tuple_span}
-    \lean{MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective,
+    \lean{MPSTensor.wordTupleSpanTop_of_injective_lengths,
+        MPSTensor.wordTupleSpanTop_of_common_injective_length,
+        MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective,
         MPSTensor.WordTupleSpanTop.blocksNotGaugePhaseEquiv}
     \leanok
     \uses{def:blockwise_product_word_span,def:l_blk_injective,def:blocks_not_gauge_phase_equiv}
-    As in the direct-sum lemma of
-    \cite[lines~1346--1408]{PerezGarcia2007Matrix}, let $A_1,\ldots,A_g$ be
-    tensors of positive bond dimensions, each block injective at a common length
-    $L_0>0$, with no two of them related by a gauge and a scalar. For every
-    $n\geq\max(L_0,3(g-1)(L_0+1))$ the tuples $(A_1^\omega,\ldots,A_g^\omega)$
-    over the words $\omega$ of length $n$ span $\prod_j\MN{D_j}$. Conversely, if
-    the word tuples of some length span the product, no two of the tensors are
-    related by a gauge and a scalar.
+    Suppose the $A_i$ have positive bond dimensions, are injective at
+    $L_i>0$, and are pairwise inequivalent under gauge and scalar.
+    Choose weights $w_i$. The length-$n$ words span the product algebra if,
+    for every $i$,
+    \begin{align*}
+        n&\ge\max\Bigl\{L_i,\sum_{j\ne i,\ w_j\ge w_i}(2L_i+L_j+1)\Bigr\}.
+    \end{align*}
+    At a common length $L_0$ it suffices that
+    $n\ge\max\{L_0,(g-1)(3L_0+1)\}$, sharpening the direct-sum lemma of
+    \cite[lines~1346--1408]{PerezGarcia2007Matrix}. Conversely, product span
+    at one length implies pairwise inequivalence.
 \end{lemma}
-
 \begin{proof}\leanok
-    \uses{lem:pair_trace_separation_block_injective,lem:bnt_direct_sum_block_separation_word_span,thm:block_word_span_propagation}
-    For $g\geq2$, Lemmas~\ref{lem:pair_trace_separation_block_injective}
-    and~\ref{lem:bnt_direct_sum_block_separation_word_span} give the span at length $3(g-1)(L_0+1)$, and it persists
-    by Lemma~\ref{thm:block_word_span_propagation}. Conversely, no combination of words of one length is $0$ on one
-    and $\Id$ on the other of two tensors related by a gauge and a scalar.
+    \uses{lem:pair_trace_separation_block_injective,lem:weighted_word_separation}
+    Apply Lemma~\ref{lem:weighted_word_separation} with $S_{ij}=2L_i+L_j+1$.
+    A homogeneous combination of words vanishing on a block vanishes
+    on every gauge and scalar multiple of that block.
 \end{proof}
+
+\begin{definition}[A common injectivity length]
+    \label{def:quadratic_injectivity_length}
+    \lean{MPSTensor.blockInjectivityBound, MPSTensor.blockInjectivityBound_pos,
+        MPSTensor.blockInjectivityBound_mono, MPSTensor.blockInjectivityBound_succ_le_three_mul_pow_five}
+    \leanok
+    \uses{cor:projected_block_injectivity}
+    Put $Q(K)=K(K-1)+1$. This positive, nondecreasing function
+    satisfies $Q(K)+1\le3K^5$ when $K\ge1$.
+\end{definition}
 
 \begin{theorem}[Simultaneous span for inequivalent normal tensors]
     \label{thm:normal_blocks_simultaneous_span}
-    \lean{MPSTensor.exists_wordTupleSpanTop_succ_le_three_mul_pow_five,
+    \lean{MPSTensor.wordTupleSpanTop_of_isNormal_of_sum_le,
+        MPSTensor.exists_wordTupleSpanTop_succ_le_three_mul_pow_five,
         MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal,
         MPSTensor.exists_forall_ge_wordTupleSpanTop_of_isNormal}
     \leanok
@@ -140,15 +171,23 @@ assumed.
          & =\prod_{j=1}^{g}\MN{D_j}
         \label{eq:normal_blocks_simultaneous_span}
     \end{align}
-    holds for some $L\geq1$ and for every sufficiently large $L$. If
-    $\sum_jD_j\leq K$ with $K\geq1$, it holds for some $L\geq1$ with
-    $L+1\leq3K^5$.
+    holds for every $L\ge Q(K)$ when $\sum_jD_j\le K$.
+    In particular, for $K>0$ it holds at a positive $L$ with $L+1\le3K^5$.
 \end{theorem}
-
 \begin{proof}\leanok
-    \uses{lem:pgvwc07_block_tuple_span,thm:normality_equivalent_forms,lem:gauge_invariance_block_injective}
-    By the quantum Wielandt inequality $A_j$ is block injective at length $D_j^4$, hence at $K^4$. Take $L_0=K^4$ in
-    Lemma~\ref{lem:pgvwc07_block_tuple_span}; as $g\leq K$, $\max(K^4,3(g-1)(K^4+1))<3K^5$.
+    \uses{lem:weighted_word_separation,lem:pair_trace_separation_block_injective,def:quadratic_injectivity_length,cor:projected_block_injectivity}
+    Choose weights $w_i=D_i$. In the two-block argument take
+    $L=Q(D_i)$ for $D_i\ge2$, $L=0$ for $D_i=1$, and $M=Q(D_j)$.
+    The sandwich proof allows $L=0$
+    when $A_i$ is normal and its empty word spans.
+    If $D_j\ge D_i$ on $J$, induction gives
+    \begin{align*}
+        \sum_{j\in J}(2L+Q(D_j)+1)
+         &\le Q\Bigl(D_i+\sum_{j\in J}D_j\Bigr).
+    \end{align*}
+    Indeed $L+1\le D_i^2$. At each step the current total $u\ge D_i$
+    gives $Q(u+D_j)-Q(u)=Q(D_j)-1+2uD_j\ge Q(D_j)+1+2L$. Now apply
+    Lemma~\ref{lem:weighted_word_separation}.
 \end{proof}
 
 The scalar cannot be omitted from the hypothesis. The words of $A$ and of $-A$ of
@@ -195,19 +234,22 @@ although $A$ and $-A$ need not be related by a gauge.
 \end{proof}
 
 % Source anchor: CPSV16 Proposition propblockinj, lines 342--345.
-\begin{lemma}[Sharp block-injective form for CPSV canonical form]
+\begin{lemma}[Quadratic blocking for canonical forms]
     \label{thm:cpsv_literal_propblockinj}
     \lean{MPTensor.IsCanonicalForm.%
-        exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five}
+        exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five,
+        MPTensor.CanonicalFormData.wordTupleSpanTop_of_blockInjectivityBound_le,
+        MPTensor.IsCanonicalForm.exists_bnt_biCF_of_blockInjectivityBound_le}
     \leanok
     \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:blocked_tensor,def:blockwise_product_word_span}
     As in the proposition at \cite[lines~342--345]{Cirac2016MPDO_arXiv}, let
-    $A$ be in CPSV canonical form with positive ambient bond dimension $D$.
-    There is a basis of normal tensors $(A_j)_{j=1}^{g}$ and a positive integer
-    $L\leq3D^5$ such that
-    $\spn_{\C}\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i): 0\leq i<d^L\}=\prod_{j=1}^{g}\MN{D_j}$,
-    so $A$ is in block-injective canonical form after blocking at most $3D^5$
-    sites.
+    $A$ be in CPSV canonical form of bond dimension $D$.
+    A single basis of normal tensors $(A_j)_{j=1}^g$ satisfies, at every $L\ge Q(D)$,
+    \begin{align*}
+        \spn_{\C}\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i):0\le i<d^L\}
+        &=\prod_{j=1}^g\MN{D_j}.
+    \end{align*}
+    This includes a positive blocking length at most $3D^5$ for $D>0$.
 \end{lemma}
 
 \begin{proof}\leanok

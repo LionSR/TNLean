@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.WStatePeriodic
+public import TNLean.MPS.Examples.PVBS.WStateQuadraticBound
 import TNLean.MPS.Examples.Dicke.MixedPowers
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Ring
@@ -196,18 +196,5 @@ theorem max_lt_sq_of_mpv_eq_smul_dickeIndicator (A : MPSTensor 2 D) {c : ℂ} (h
       (by omega) (by omega) fun σ ↦ ?_
     rw [mpv_reindexPhysical, h, ← Function.comp_def Fin.rev σ, dickeIndicator_complement hkN.le]
   omega
-
-/-- An exact periodic representation of a nonzero multiple of the \(N\)-site W state
-requires \(D^2 \ge N\), including at composite lengths and for singular letters. -/
-theorem le_sq_of_mpv_eq_smul_wIndicator (A : MPSTensor 2 D) {c : ℂ} (hc : c ≠ 0)
-    (h : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) : N ≤ D ^ 2 := by
-  by_cases hn : 0 < N
-  · exact Nat.lt_succ_iff.mp (length_lt_sq_add_of_dicke A hc one_pos hn h)
-  · omega
-
-/-- The single-length W-state bound for the unnormalized amplitudes of
-Cirac et al., arXiv:2011.12127, Appendix A, equation (A3). -/
-theorem le_sq_of_isPeriodicWState (A : MPSTensor 2 D) (h : IsPeriodicWState A N) : N ≤ D ^ 2 :=
-  le_sq_of_mpv_eq_smul_wIndicator A one_ne_zero fun σ ↦ (h σ).trans (one_mul _).symm
 
 end MPSTensor

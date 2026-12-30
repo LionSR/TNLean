@@ -27,9 +27,8 @@ Hastings' proof of the one-dimensional area law~\cite{Hastings2007AreaLaw}
 \begin{align}\label{eq:hastings07_relent}
   S(\rho_{j-l+1,j})+S(\rho_{j+1,j+l})-S(\rho_{j-l+1,j+l})
   \ge\bigl(1-2\epsilon\bigr)\frac{l}{\xi'}-\ln C_1-C_2,
-  \qquad\epsilon=C_1e^{-l/\xi'},
 \end{align}
-for adjacent intervals of $l$ sites (lines~238--242). Lines~413--503 prove it.
+with $\epsilon=C_1e^{-l/\xi'}$ for adjacent intervals of $l$ sites (lines~238--242). Lines~413--503 prove it.
 Here $\Psi_0$ is the unique ground state of the chain, $P_0=|\Psi_0\rangle
 \langle\Psi_0|$ its projector, and $\rho_{a,b}$ the marginal of $P_0$ on the
 sites $a,\dots,b$. The operators $O_B,O_L,O_R$ of Lemma~1 satisfy
@@ -51,7 +50,7 @@ Hastings' note added (lines~912--914) observes that the operator $O_B$ of
 Lemma~1 need not be positive, and runs the Lindblad--Uhlmann step with the
 effect $E=O_B^\dagger O_B$ (route~1, lines~916--925). With $Z=O_LO_R$, the product of the two
 commuting projections of Lemma~1, the bound
-$\lVert O_BZ-P_0\rVert\le\epsilon$ gives:
+$\lVert O_BZ-P_0\rVert\le\epsilon$ has three consequences for $0\le\epsilon\le1/2$.
 \begin{itemize}
   \item $\lVert(1-Z)\Psi_0\rVert\le\epsilon$, since $ZO_B^\dagger\Psi_0$ is
     within $\epsilon$ of $\Psi_0$;
@@ -70,59 +69,61 @@ inequality for the expectation in $\sigma$ gives
   x\le p+\delta+\sqrt{1-y}\,\bigl(\sqrt x+\sqrt{p+\delta}\bigr),
   \qquad\delta=2\epsilon+\epsilon^2,\quad p=\operatorname{tr}(\sigma P_0).
 \end{align}
-With $p\le2\epsilon$ (lines~484--490) and $1-y\le2\epsilon^2$, this gives
-$x\le20\,\epsilon$ for $\epsilon\le1/136$. The case analysis below is
-therefore run with $\epsilon'=2\epsilon=2C_1e^{-l/\xi'}$ in place of
-$\epsilon$. Then $1-2\epsilon'$ bounds the ground-state expectation from below
-and $x\le36\,\epsilon'$. Replacing $C_1$ by $2C_1$ keeps the rate
-$e^{-l/\xi'}$ and the coefficient $l/\xi'$ of the strengthened doubling
-inequality.
+For $p\le2\epsilon$ and $\epsilon\le1/136$ this implies
+$x\le20\epsilon$. In this argument $x=\operatorname{tr}(\sigma E)$.
+The physical chain admits a stronger quadratic bound.
 
-\section{The value of $C_2$}
+\section{Keeping the probability quadratic}
 
-The formalization proves~\eqref{eq:hastings07_relent} with $C_2=7$, using only $2C_1>1$
-and the nonnegativity of the mutual information. It splits on $\epsilon$.
-\begin{itemize}
-  \item For $\epsilon\le1/68$, $x\le36\epsilon$ and $1-2\epsilon\ge1/2$ give
-    \begin{align}
-      \label{eq:hastings07_relent_small_epsilon}
-      (1-2\epsilon)\ln\frac{1-2\epsilon}{x}
-      \ge(1-2\epsilon)\ln\frac1\epsilon-\ln 72
-      \ge(1-2\epsilon)\ln\frac1\epsilon-5 .
-    \end{align}
-    The inequality $\ln u\ge1-1/u$ gives
-    $2\epsilon\ln(2\epsilon/(1-x))\ge-1$. Since
-    $\ln(1/\epsilon)=l/\xi'-\ln C_1$ and $\ln C_1>-\ln2>-1$,
-    the bound~\eqref{eq:hastings07_lindblad_uhlmann} is at least
-    $(1-2\epsilon)l/\xi'-\ln C_1-7$.
-  \item For $1/68<\epsilon<1/2$, the right side of~\eqref{eq:hastings07_relent} equals
-    $(1-2\epsilon)\ln(1/\epsilon)-2\epsilon\ln C_1-C_2$. This is at most
-    $\ln68+\ln2-7<0$.
-  \item For $\epsilon\ge1/2$, the right side is at most $-\ln C_1-7<0$.
-\end{itemize}
-In the last two cases the nonnegativity of the mutual information suffices.
-The doubling iteration needs $\ln C_1+C_2\ge0$, which holds since
-$\ln C_1>-1$.
+Write $O_B=P_0+(O_BZ-P_0)+O_B(1-Z)$ and apply
+$\|X+Y+W\|_\sigma^2\le3(\|X\|_\sigma^2+\|Y\|_\sigma^2+\|W\|_\sigma^2)$
+for $\|X\|_\sigma^2=\operatorname{tr}(\sigma X^\dagger X)$.
+Thus $x\le3(p+\epsilon^2+1-y)\le3p+9\epsilon^2$.
+Assume $p\le t^2$ with $t\ge\epsilon$ and $t>0$.
+For $t\le1/7$ the two test probabilities are ordered,
+\begin{align*}
+    0<x\le12t^2<(1-2t)^2\le\operatorname{tr}(\rho E).
+\end{align*}
+The positivity follows from support containment in the product of
+the marginals. Binary data processing bounds the mutual information
+$I$ below by $D((1-2t)^2\|12t^2)$. Use the binary entropy bound
+$D(a\|b)\ge-a\ln b-\ln2$ and
+\begin{align*}
+    -\ln(12t^2)&=\ln(25/3)+2\ln(1/(10t))\le1/5+2/(10t).
+\end{align*}
+Multiplication by $1-(1-2t)^2$ costs at most $4/5$.
+Since $\ln24\le16/5$, we obtain $I\ge-2\ln t-4$.
+For $t>1/7$ this follows from $I\ge0$.
 
-\section{Formalization}
+At cut $j$, let $S_j$ be the prefix entropy. The product of the marginals
+is a mixture of vectors of Schmidt rank one. Applying the sharpened
+bootstrap estimate with this mixture gives
+\begin{align*}
+    S_j\ge r\ln D+F(\xi',D)&\ \Longrightarrow\
+        p\le C_1^2 e^{-r/\xi'}.
+\end{align*}
+For $D\ge2$ and any real $r\le2l$ satisfying this hypothesis, take
+$t=C_1 e^{-r/(2\xi')}$ to obtain $I\ge r/\xi'-2\ln C_1-4$.
+In particular one may take the minimum of $2l$ and
+$(S_j-F(\xi',D))/\ln D$. At the full scale $2l$ the coefficient of
+$l/\xi'$ is two, as used in \path{hastings07_doubling_constants.tex}.
 
-\leanid{TNLean.MPS.AreaLaw.Hastings.le_of_lindbladUhlmann} proves the case
-analysis above for real numbers. Its hypotheses are $\Delta\ge0$ and, for
-$\epsilon\le1/68$, a point $x\in(0,36\epsilon]$ at which~\eqref{eq:hastings07_lindblad_uhlmann} is at
-most $\Delta$. \leanid{TNLean.MPS.AreaLaw.Hastings.relentConst} is $C_2=7$.
-To reach that form from the effect bound, note that the binary relative
-entropy of $a$ with respect to $b$ is increasing in $a$ and decreasing in $b$
-for $b\le a$. So $a=\operatorname{tr}(\rho E)\ge1-2\epsilon'$ may be lowered
-to $1-2\epsilon'$, and $\operatorname{tr}(\sigma E)$ may be raised to
-$x=36\,\epsilon'\le1-2\epsilon'$. That choice of $x$ also avoids proving
-$x>0$.
+\section{The two numerical constants}
 
-For a gapped chain with a unique ground state,
-\leanid{TNLean.MPS.AreaLaw.Hastings.exists_relent_of_isGapped_source} gives the
-bound with $2C_1$ in place of $C_1$ and $C_2=7$, at the length $\xi'$ of
-\path{hastings07_lemma1_decay_length.tex}. As in the source, the entropy of the
-first $j$ sites is assumed to exceed a threshold linear in $l$, which gives
-$p\le2\epsilon$.
+For the original scalar hypothesis in
+\eqref{eq:hastings07_lindblad_uhlmann} with $0<x\le36\epsilon$ when
+$\epsilon\le1/68$, the same binary entropy bound gives
+\eqref{eq:hastings07_relent} with $C_2=5$.
+Indeed $\ln36\le6\ln2$ and $\ln C_1>-\ln2$ suffice in the small-error
+case. For $1/68<\epsilon<1/2$ use $\ln(1/\epsilon)\le5$ and
+$\ln C_1>-1$. Above that interval the right side is already nonpositive.
+This is \leanid{TNLean.MPS.AreaLaw.Hastings.le_of_lindbladUhlmann}.
+
+The separate constant \leanid{TNLean.MPS.AreaLaw.Hastings.relentConst}
+is four in the quadratic argument. The bounds are
+\leanid{Matrix.PosSemidef.re_trace_boundary_effect_le},
+\leanid{TNLean.MPS.AreaLaw.Hastings.log_gain_of_quadratic_test}
+and \leanid{TNLean.MPS.AreaLaw.Hastings.relent_of_isGapped}.
 
 \bibliographystyle{plain}
 \bibliography{references}

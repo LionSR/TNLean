@@ -27,6 +27,7 @@ every `N`. The review's remark that this representation is not translationally i
 
 * `wTensor` — the open-boundary W tensor `A^0 = I`, `A^1 = wRaising`.
 * `wLeftBoundary`, `wRightBoundary` — the covectors `(0|` and `|1)`.
+* `weightIndicator` — the indicator of a fixed number of excitations.
 * `wIndicator` — the configuration amplitude of `\ket{W_N}`: `1` on
   single-excitation configurations, `0` elsewhere.
 
@@ -133,11 +134,15 @@ lemma openCoeff_wTensor (w : List (Fin 2)) :
 
 /-! ### The W-state identification -/
 
+/-- The indicator of the configurations of `N` sites with exactly `m` excitations; the W
+amplitude is `weightIndicator N 1`. -/
+def weightIndicator (N m : ℕ) : Cfg 2 N → ℂ :=
+  fun σ => if (List.ofFn σ).count 1 = m then 1 else 0
+
 /-- The amplitude of the (unnormalized) W state `\ket{W_N}` in the computational
 basis: `1` on configurations with exactly one excitation, `0` otherwise.
 Source: arXiv:2011.12127, line 2350. -/
-def wIndicator (N : ℕ) : Cfg 2 N → ℂ :=
-  fun σ => if (List.ofFn σ).count 1 = 1 then 1 else 0
+def wIndicator (N : ℕ) : Cfg 2 N → ℂ := weightIndicator N 1
 
 @[simp] lemma wIndicator_apply (N : ℕ) (σ : Cfg 2 N) :
     wIndicator N σ = if (List.ofFn σ).count 1 = 1 then 1 else 0 := rfl

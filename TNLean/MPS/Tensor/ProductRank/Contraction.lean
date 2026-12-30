@@ -95,7 +95,7 @@ def Separates (v : I → Factors N d) (A : Finset (Fin N)) : Prop :=
   ∀ i, ∃ g, Selects v A i g
 
 theorem Shortest.exists_separating (h : Shortest ψ c v) :
-    ∃ A : Finset (Fin N), A.card ≤ Fintype.card I ∧ Separates v A := by
+    ∃ A : Finset (Fin N), A.card ≤ Fintype.card I - 1 ∧ Separates v A := by
   classical
   obtain ⟨A, _, hA, he⟩ := exists_small_readings v Finset.univ
   refine ⟨A, hA, fun i ↦ ?_⟩
