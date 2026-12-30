@@ -1,10 +1,19 @@
 # New results
 
+## Quantum Wielandt indices, finite rings and spectral gaps
+
+[Exact quantum Wielandt indices and finite-size scaling](sharp-index-and-scaling.md)
+gives the maxima $D(D-1)+1$ for both indices at every $D\ge2$ and
+a trace-preserving two-letter witness. It links the proofs of the
+period-dependent spanning bound, the all-ring ground-state dichotomy,
+the optimal $L^3/N^2$ law for W, finite-size Dicke gaps and the
+entanglement estimates from projector decay.
+
 ## Periodic representations of translation-invariant chains
 
 [The cost of closing a translation-invariant chain](periodic-bond/README.md)
 proves that the minimum exact homogeneous periodic bond of a cyclic state
-with middle Schmidt rank $R$ is at most $R$ or lies between $\sqrt{N/10}$
+with middle Schmidt rank $R$ is at most $R$ or lies between $\sqrt{N/2}$
 and $(2R^6+R^4)D_W(N)$, where $D_W(N)\sim\sqrt N$ is the minimum for W.
 It gives a conversion from site-dependent open chains, characterizes the
 bounded case when every bipartition has bounded rank, and treats tangent

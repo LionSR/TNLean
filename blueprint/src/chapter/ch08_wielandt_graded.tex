@@ -1,0 +1,143 @@
+\subsection{Counting a whole period of word spaces}
+\label{sec:growth_graded}
+
+Fix a $D$-dimensional vector space $V$ over a field $F$, $D>0$, and a
+linear subspace $S\subseteq E=\operatorname{End}_F(V)$. For periodic
+systems the powers can rotate through proper subspaces of $E$. Counting
+$m$ consecutive powers together gives a factor $m$ in the length bound.
+
+\begin{definition}[Cyclic resolution]
+    \label{def:growth_graded}
+    \lean{MPSTensor.WordGrowth.Graded.Resolution}
+    \leanok
+    A resolution of period $m>0$ consists of linear maps $R_n\colon E\to E$
+    with $R_{n+m}=R_n$, $R_0(I)=I$, and
+    \begin{align*}
+       R_{i+j}(XY)&=X R_j(Y) &&(X\in S^i,\ Y\in E),\\
+       R_j(S^i)&=0 &&(i<j<i+m).
+    \end{align*}
+    We require $S^n=\operatorname{im}R_n$ for all sufficiently large $n$.
+\end{definition}
+
+\begin{lemma}[Recurring components]
+    \label{lem:growth_components}
+    \lean{MPSTensor.WordGrowth.Graded.Resolution.fixed,
+        MPSTensor.WordGrowth.Graded.Resolution.idempotent,
+        MPSTensor.WordGrowth.Graded.Resolution.identity_after,
+        MPSTensor.WordGrowth.Graded.Resolution.later,
+        MPSTensor.WordGrowth.Graded.Resolution.le_range,
+        MPSTensor.WordGrowth.Graded.Resolution.pow_mul_top}
+    \leanok
+    \uses{def:growth_graded}
+    Each $R_n$ fixes $S^n$ and is idempotent. Each image recurs as an
+    exact word power at arbitrarily large lengths. For every $h$,
+    $S^h E=E$.
+\end{lemma}
+\begin{proof}\leanok
+    Put $Y=I$ and $j=0$ in the shift identity. Apply this to a late
+    power in the same residue to see that $R_n$ fixes its image.
+    In degree zero the identity therefore belongs to $S^k$ for
+    arbitrarily large $k$. Factor $S^k=S^h S^{k-h}$ for $k\ge h$.
+\end{proof}
+
+\begin{lemma}[Projection through the column filtration]
+    \label{lem:growth_project_head}
+    \lean{MPSTensor.WordGrowth.Graded.Resolution.Saturated,
+        MPSTensor.WordGrowth.Graded.Resolution.back,
+        MPSTensor.WordGrowth.Graded.Resolution.observe,
+        MPSTensor.WordGrowth.Graded.Resolution.of_earlier,
+        MPSTensor.WordGrowth.Graded.Resolution.eq_of_heads}
+    \leanok
+    \uses{def:growth_graded,def:growth_heads,def:growth_observation}
+    For a head $w$, $P_wY=P_wZ$ implies $P_wR_n(Y)=P_wR_n(Z)$.
+    Call the observation saturated at $n$ if
+    $P_w S^n=P_w\operatorname{im}R_n$.
+    Saturation at a successor implies saturation at the predecessor
+    one step later. If every persistent head of length $h$ is saturated
+    at $n$, then $S^{h+n}=\operatorname{im}R_{h+n}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_components}
+    The matrices with image in $U_w$ form the sum of $A^vE$ over
+    earlier words $v$ of length $h=|w|$. Indeed each column can be
+    lifted separately. The shift identity preserves this sum. Apply
+    $R_{h+n}$ to $A^w(Y-Z)$ to prove the first claim.
+
+    For a transition from $P$ to $Q$ along $X$, write $PY=PXH$
+    using equality of images. Thus $PR_{n+1}(Y)=PXR_n(H)$.
+    Match $QR_n(H)$ by $QB$ for $B\in S^n$. The kernel inclusion
+    gives $PXR_n(H)=PXB$.
+
+    Finally show $R_{h+n}(A^wY)\in S^{h+n}$ by induction over the
+    words of length $h$. The claim holds for a nonpersistent word
+    by the description of the earlier columns. Otherwise match
+    $P_w R_n(Y)$ by $P_w B$ with $B\in S^n$. The residual
+    $A^w(R_n(Y)-B)$ has earlier columns and is fixed by $R_{h+n}$.
+    Apply the induction hypothesis, then add $A^wB$. This suffices
+    since $S^h E=E$.
+\end{proof}
+
+\begin{lemma}[A period of observed dimensions]
+    \label{lem:growth_period_sum}
+    \lean{MPSTensor.WordGrowth.Graded.Resolution.finrank_window,
+        MPSTensor.WordGrowth.Graded.Resolution.sum_rowDim_le,
+        MPSTensor.WordGrowth.Graded.Resolution.saturated,
+        MPSTensor.WordGrowth.Graded.Resolution.saturated_cycles}
+    \leanok
+    \uses{def:growth_heads,def:growth_graded}
+    For $g_w(n)=\dim(P_w S^n)$ one has
+    \begin{align*}
+       \sum_{j=0}^{m-1}g_w(n+j)
+       &=\dim\Big(P_w\sum_{j=0}^{m-1}S^{n+j}\Big)
+       \le D\operatorname{rank}P_w.
+    \end{align*}
+    For a finite set $I$ of persistent heads closed under the chosen
+    transitions, all its observations are saturated at $k$ whenever
+    \begin{align*}
+        \max(2m,D)\sum_{w\in I}\operatorname{rank}P_w
+        &<m(|I|+k+1).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_project_head,lem:growth_transport,lem:growth_saturation}
+    Each new summand in the observed space has zero intersection with
+    the preceding ones. Its projection fixes its inputs and kills all
+    earlier inputs in the period, even after observation.
+
+    On a union of cycles let $G(n)=\sum_{w\in I}g_w(n)$. The equal-rank
+    transition argument makes $G$ nondecreasing. One equality makes it
+    constant thereafter. In this case compare with a late occurrence
+    of the same component. Every observed image is included in that
+    later one, hence equal to it by equality of the dimension sums.
+    Otherwise $G(k+1)\ge |I|+k+1$. Summing the next $m$ terms starting
+    at $k+1$ contradicts the displayed bound. For a transient head
+    outside the image of the transition, remove it and reduce $k$ by
+    one. The left side drops by at least $2m$, as much as the right
+    side. The inequality ensures $k>0$ for nonempty $I$. Propagate
+    saturation back one step.
+\end{proof}
+
+\begin{theorem}[Stabilization in cyclic degree]
+    \label{thm:growth_period}
+    \lean{MPSTensor.WordGrowth.Graded.Resolution.pow_eq_range,
+        MPSTensor.WordGrowth.Graded.Resolution.span_pow_eq_range,
+        MPSTensor.WordGrowth.Graded.bound, MPSTensor.WordGrowth.Graded.bound_mono,
+        MPSTensor.WordGrowth.Graded.pow_eq_range_of_equiv}
+    \leanok
+    \uses{def:growth_graded}
+    For any cyclic resolution,
+    \begin{align*}
+       S^n&=\operatorname{im}R_n
+       &&\text{if } n\ge \max\{2D,\lfloor D^2/m\rfloor\}-1.
+    \end{align*}
+    The bound is nondecreasing in $D$ and transfers under algebra
+    isomorphisms.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_components,lem:growth_heads,lem:growth_period_sum,lem:growth_project_head}
+    Use the deterministic heads of length $h$ with $h<p\le D$.
+    Their ranks sum to at most $D$. Since
+    $\max(2m,D)D<m(n+2)\le m(p+n-h+1)$, the period estimate gives
+    saturation at $n-h$. Assemble the heads. A finite ordered basis
+    of $S$ provides the letters.
+\end{proof}

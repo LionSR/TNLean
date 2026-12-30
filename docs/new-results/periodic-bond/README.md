@@ -26,15 +26,16 @@ Let $R_k$ denote the Schmidt rank of the first $k$ sites against the rest,
 $R=R_{\lfloor N/2\rfloor}$, and $r$ the ordinary tensor rank, the least
 number of product vectors in a sum for $\psi$. The sites of each product
 may differ. Write $D_W(N)$ for the minimum periodic bond of the W state.
+Put $W(d)=d(d-1)+1$ and $r_-=\max(r-1,0)$.
 
 | Information about the ring | Conclusion |
 |---|---|
 | One excitation with equal amplitudes | $\sqrt N\le D_W(N)\le\sqrt N+N^{1/4+o(1)}$, hence $D_W(N)/\sqrt N\to1$ |
-| Only the middle rank $R$ | Either $D\le R$ or $\sqrt{N/10}<D\le(2R^6+R^4)D_W(N)$ |
+| Only the middle rank $R$ | Either $D\le R$ or $\sqrt{N/2}<D\le(2R^6+R^4)D_W(N)$ |
 | $R_k\le K$ for $k\le\min(N,K^2+2K)$ | $D\le(2K^3+K^2)D_W(N)$, with the same lower alternative |
 | An arbitrary site-dependent open chain of bond at most $K$ | The preceding bound applies, even with rectangular matrices |
-| $N>4r^2$ | Translation permutes the terms of a shortest commonly normalized product sum and $D\le r$ |
-| Every bipartition has Schmidt rank at most $K$ and $N\ge12K^2$ | Either $D=R=r\le K$, or $r>K$ and $\sqrt{N/10}<D\le(2K^3+K^2)D_W(N)$ |
+| $N>2r_-^2$ | Translation permutes the terms of a shortest commonly normalized product sum and $D\le r$ |
+| Every bipartition has Schmidt rank at most $K$ and $N\ge 2W(K)$ | Either $D=R=r\le K$, or $r>K$ and $\sqrt{N/2}<D\le(2K^3+K^2)D_W(N)$ |
 
 Thus for fixed $K$ the worst-case dependence on length in the open-to-periodic
 conversion is of square-root order as soon as $K\ge2$. The W family witnesses
@@ -273,17 +274,30 @@ coefficients $c_j\ne0$ and sector ranks $r_{j,u}>0$ for $u\in\mathbb Z/p_j$.
 Their dimensions sum to at most the original bond. For a minimum representation
 the sum is $D$, since each coefficient can be absorbed by an $N$th root.
 
-For one block let $L_j$ be a length from which its word space equals the
-full space of maps with the corresponding cyclic shift. The library gives
-$L_j=5d_j^2$. We claim that at length $n$ all blocks can be controlled
-simultaneously whenever for each target $j$,
+For one block put
 
 $$
-n\ \ge\ L_j+\sum_{k\ne j}(L_k+d_j).
+L_j=\begin{cases}
+ W(d_j)&p_j=1,\\
+ \max(2d_j,\lfloor d_j^2/p_j\rfloor)-1 &p_j>1.
+\end{cases}
 $$
 
-In particular $n\ge5D^2$ suffices. Indeed $d_k\ge1$, and the cross terms
-of $5(\sum_j d_j)^2$ cover the extra connecting lengths.
+From this length on, its word space is the full space of maps with the
+corresponding cyclic shift. The [word-space proof](../sharp-index-and-scaling.md)
+counts the dimensions of all degrees in one period together. In particular
+$L_j$ grows only linearly in $d_j$ when the period is proportional to $d_j$.
+
+The joint space fills as soon as $n\ge L_j+\sum_{k\ne j}(L_k+d_j)$ for
+each target $j$. Thus for $b>0$ blocks the sufficient length is
+
+$$
+T=\sum_j L_j+(b-1)\max_j d_j\le W(D).
+$$
+
+For no blocks put $T=0$. For the inequality, start with the largest
+dimension and add the others one by one. Use $L_j\le W(d_j)$ and
+$W(a+b)-W(a)-W(b)=2ab-1\ge a$ for $a,b\ge1$.
 
 Test the joint word space by a tuple of dual cyclic boundaries $Z_i$.
 Suppose the trace pairing vanishes on every word, yet $Z_j\ne0$.
@@ -305,7 +319,7 @@ After eliminating all competitors, $L_j$ sites remain, a contradiction.
 
 ### Measure the sectors with an actual cut
 
-If $k,N-k\ge5D^2$, apply simultaneous spanning on both sides. The physical
+If $k,N-k\ge T$, apply simultaneous spanning on both sides. The physical
 cut matrix now pairs the two complementary cyclic matrix spaces with
 nonzero weights $c_j$. The pairing is nondegenerate, giving exactly
 
@@ -315,27 +329,54 @@ R_k=\sum_j\sum_{u\in\mathbb Z/p_j}
 $$
 
 No common multiple of the periods was used. At the middle cut either
-$D\le R$ or $N<10D^2$. Combined with Section 2 this proves the two
+$D\le R$ or $N<2W(D)$. Combined with Section 2 this proves the two
 pointwise bounds on $D$.
 
 ### Amplification on alternating intervals
 
-Assume now that **all** bipartitions have rank at most $K$. Suppose
-$D\le K$ and $N\ge5D^2+6DK$. If one active sector has rank $s\ge2$
-and period $p$, the preceding sum is strictly greater than $D$.
-In this argument the cut formula is first applied in the regime
-$N\ge10D^2$, guaranteed by $D\le K$. Thus $D<K$. The extra length
-allows a cut at a multiple of $p$ between $5D^2$ and $N-5D^2$,
-which gives $s^2\le K$.
+Assume now that **all** bipartitions have rank at most $K$. We prove
+$r=R=D$ at every length $N\ge H(D,K)$, where
 
-Use one final block of length at least $5D^2$ to isolate that sector
-and realize any desired matrix unit there. Earlier intervals only have to
-act correctly on the chosen sector. Compress to its $s$ dimensions after
-$p$ sites. Its products eventually span the full algebra, so the quadratic
-Wielandt bound gives length $L=p(s^2+2s-3)$ for these earlier intervals.
-Take $q=\lfloor K/s^2\rfloor+1$. Then $s^{2q}>K$, $qs^2\le2K$ and
-$2qL\le6DK$ since $2(s^2+2s-3)\le3s^2$. The final length is a multiple
-of $p$ because the period is active.
+$$
+H(D,K)=\max\{2W(D),\min(2W(K),W(D)+6K)\}.
+$$
+
+This is at most $2W(K)$ when $D\le K$. With $D$ fixed the sufficient
+length grows at most linearly in $K$. More generally if $r>K$, then
+$N<H(E,K)$ for **every** representing bond $E$, since $H$ is monotone
+in its first argument.
+
+Suppose a sector has size $s\ge2$ in a block of period $p$. Let $a$
+be the smallest sector size in that block. The cut at $W(D)$ gives
+$D<K$ and $pa^2\le K$. Indeed, every summand in the rank formula is
+at least its first factor and at least one inequality is strict.
+In the selected block all $p$ summands are at least $a^2$.
+
+Use a final interval of length at least $W(D)$ to isolate the target
+sector and realize any matrix unit there. Earlier intervals only have to
+act correctly on that sector. For these we can use length $L=pa^2$.
+To see this, first realize the desired map at a sufficiently large
+multiple of $p$. On each word, keep the rightmost $t$ letters mapping
+the target sector to a smallest sector and the leftmost $p-t$ letters
+returning from it. The middle acts inside the small sector. Compress
+the $p$-site products there. They eventually span all $a$ by $a$
+matrices, so we can replace the middle with $a^2-1$ such products in
+linear combination. For $a=1$ the empty product suffices. For $a\ge2$
+use $W(a)\le a^2-1$. This also gives $L\le\lfloor d_j^2/p\rfloor$.
+
+Take the least $q$ with $s^{2q}>K$. The repeated intervals have total
+length $C=2qpa^2$. We show that $W(D)+C\le H(D,K)$.
+
+* If $2q<p$, then $C\le pa(pa-1)\le W(D)$.
+* Otherwise $p\le2q$. For $q\le3$ we have $C\le6K$ directly.
+  For $q\ge4$, induction gives $(2q)^2\le6(s^2)^{q-2}$, so that
+  $C\le(2q)^2s^2\le6K$ by minimality of $q$. In this case $C\le K^2$
+  as well. For $K\ge6$ use the linear bound. For $2\le K<6$, we have
+  $2q\le K$ since $q=1$ for $K<4$ and $q\le2$ otherwise.
+  Finally $D<K$ gives $W(D)+K^2\le2W(K)$.
+
+The final interval has length $N-C$, a multiple of $p$ since the period
+is active.
 
 Split the first $2q$ intervals alternately between the two sides and put
 the final interval on the first side. For row labels $(a_i,b_i)$ and
@@ -354,7 +395,7 @@ It follows that $r\le D\le R\le r$, proving equality in the small case.
 
 ## 4. Why a short product sum closes at no additional cost
 
-In the other direction suppose $N>4r^2$. Start with any shortest expansion
+In the other direction suppose $N>2r_-^2$. Start with any shortest expansion
 $\psi=\sum_{i=1}^r c_i\bigotimes_t v_i(t)$. Its summands are linearly
 independent, each $c_i\ne0$, and no sum of two or more of these terms is a
 single product. Each failure would shorten the expansion. Choose a common
@@ -368,13 +409,14 @@ A test on sites $A$ is a linear combination of products of coordinate
 readings on subsets of $A$. On the normalized terms this means contracting
 every omitted site with $\ell$. Tests on disjoint sets can be multiplied.
 Let $E_A\subseteq\mathbb C^r$ be the space of readings on the $r$ terms.
-Given any $U$, there is $A\subseteq U$ with $|A|\le r$ and $E_A=E_U$.
-Indeed, grow $A$ one site at a time while the dimension increases. When
+Given any $U$, there is $A\subseteq U$ with $|A|\le r_-$ and $E_A=E_U$.
+The empty product already gives the constant reading for $r>0$.
+Grow $A$ one site at a time while the dimension increases. When
 no one site increases it, multiplying readings in $E_A$ by any coordinate
 from $U\setminus A$ preserves $E_A$. This generates all of $E_U$.
 
 For $U$ the whole ring the space of readings is full by independence.
-Take $A$ with that property and choose $B\subseteq A^c$ of size at most $r$
+Take $A$ with that property and choose $B\subseteq A^c$ of size at most $r_-$
 with $E_B=E_{A^c}$. In particular, if two terms agree on $B$, they agree
 on $A^c$.
 
@@ -409,8 +451,16 @@ because a selector $f_i$ on $A$ has nonzero total reading $c_i$.
 Thus the matching is bijective. Comparing $f_i$ with and without one
 additional coordinate recovers the coefficients and the factors on $C$.
 
-At most $|A|\,|A\cup B|\le2r^2$ shifts fail disjointness. Since $N>4r^2$,
-some consecutive shifts both work. Compose their matchings, inverting one.
+At most $|A|\,|A\cup B|\le2r_-^2$ shifts fail disjointness. A single
+good shift suffices. Its matching shows that $C$ also separates the
+original terms. To transfer this property to the unit shift, evaluate
+the $r$ original selectors on $C$ on the unit-shifted terms. If a linear
+combination of these selectors vanishes there, multiply it by each of
+the original selectors on $A$. The readings of the two expansions agree
+after weighting and summing. Since each $c_i$ is nonzero, each coefficient
+of the combination must vanish. The evaluation matrix is therefore
+invertible. Thus $C$ separates the unit shift and we can match again.
+
 We obtain a permutation $e$ with $c_{e(i)}=c_i$ and
 $v_{e(i)}(t)=v_i(t+1)$. Distinctness gives $e^N=1$. Choose one $N$th root
 $\alpha(c)$ for each coefficient value. The matrices
@@ -423,10 +473,10 @@ give exactly $\psi$ on taking the trace. This includes periodic product
 patterns as well as translation-invariant products. The empty sum gives
 the zero state separately.
 
-Thus $D\le r$ when $N>4r^2$. Since $R\le r$, the middle-cut bound forces
-$D=R=r$ when $N\ge12r^2$. For $N\ge12K^2$ with all cuts bounded by $K$,
-Section 3 proves the small case when $D\le K$, and this converse rules out
-$r\le K$ when $D>K$. Both implications are needed.
+Thus $D\le r$ when $N>2r_-^2$. Since $W(r)>r_-^2$ and every cut has
+rank at most $r$, Section 3 with $K=r$ gives $D=R=r$ at $N\ge 2W(r)$.
+For $N\ge 2W(K)$ with all cuts bounded by $K$, Section 3 proves equality
+when $D\le K$, and this converse rules out $r\le K$ when $D>K$.
 
 ### A family on the large side
 
@@ -537,8 +587,10 @@ Names in the last column use the `MPSTensor` namespace except for
 | W leading constant | [Minimum](../../../TNLean/MPS/Examples/Dicke/Minimum.lean) | `tendsto_periodicWBond_div_sqrt` |
 | Cutoff construction | [UpperBound](../../../TNLean/MPS/Examples/Dicke/UpperBound.lean) | `exists_mpv_eq_of_excitation_cutoff` |
 | One boundary from short cuts | [Physical](../../../TNLean/MPS/Tensor/UniformBoundary/Physical.lean) | `exists_boundary_of_short_cuts` |
-| Simultaneous control | [QuadraticSeparation](../../../TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/QuadraticSeparation.lean) | `periodic_multiblock_simultaneous_span_quadratic` |
-| Exact rank | [PeriodicBondGap](../../../TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicBondGap.lean) | `cutRank_eq_sum_finrank_cyclicBoundarySpace` |
+| One period | [CyclicThreshold](../../../TNLean/MPS/CanonicalForm/Periodic/CyclicThreshold.lean) | `cyclicWordSpanBound` |
+| Simultaneous control | [QuadraticSeparation](../../../TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/QuadraticSeparation.lean) | `periodic_multiblock_simultaneous_span_of_budget` |
+| Exact rank | [PeriodicBondGap](../../../TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicBondGap.lean) | `cutRank_eq_sum_of_periods` |
+| Length for rank equality | [AlternatingLength](../../../TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/AlternatingLength.lean) | `rankRigidityLength`, `exists_alternating_length` |
 | Alternating intervals | [PeriodicProducts](../../../TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicProducts.lean) | `IsBondMinimalAt.ranks_eq_of_all_cuts` |
 | Translation of product terms | [Translation](../../../TNLean/MPS/Tensor/ProductRank/Translation.lean) | `ProductRank.Shortest.exists_translation` |
 | Pointwise costs | [PeriodicCost](../../../TNLean/MPS/Examples/Dicke/PeriodicCost.lean) | `exists_minimal_mpv_of_middle_cut`, `exists_minimal_mpv_of_all_cuts`, `OBCChainTensor.exists_periodic_mpv_sqrt` |
@@ -593,9 +645,11 @@ provide independent finite checks of the constructions.
   also closes the boundary with a clock and evaluates every periodic trace.
   These include signed rational states and a period-three return with a
   two-dimensional kernel.
-* [check_sectors.py](check_sectors.py) checks joint spanning and 184 interval
-  ranks on an example with periods one, two and three. It also tests
-  alternating cuts and translation of a five-term product sum.
+* [check_sectors.py](check_sectors.py) checks joint spanning from $T=19$
+  and 548 interval ranks on an example with periods one, two and three.
+  It checks the length estimate for alternating cuts in 290,009 cases,
+  physical alternating ranks on two examples and translation of a
+  five-term product sum at $N=36,42,300$.
 
 ### Scope
 

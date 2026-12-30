@@ -150,7 +150,7 @@ theorem exists_equiv_of_normal_groundSpace_sum_eq [Finite α]
     (wordTupleSpanTop_of_isNormal_of_sum_le C (fun k ↦ (hC k).2)
       (fun k ↦ (hC k).1) hsep hdim hN)
 
-/-- Matching from a single open-chain vector of length at least `5K²`.
+/-- Matching from a single open-chain vector of length at least `K(K-1)+1`.
 The hypothesis only concerns individual local vectors, so no period needs
 to divide the length. The result also applies to periodic trace states. -/
 theorem exists_equiv_of_periodic_groundSpace_sum_eq [Fintype α]
@@ -168,6 +168,7 @@ theorem exists_equiv_of_periodic_groundSpace_sum_eq [Fintype α]
     (fun i ↦ ⟨_, hA i⟩) (fun j ↦ ⟨_, hB j⟩) hsepA hsepB hK hx hy hx0 hy0 hsum
   intro r dim C hC hsep hdim
   choose period hper using hC
-  exact groundSpace_iSupIndep_of_isPeriodic_of_sum_le C hper hsep hdim hN
+  exact groundSpace_iSupIndep_of_isPeriodic C hper hsep
+    ((periodicTupleSpanBound_le_of_isPeriodic hper hdim).trans hN)
 
 end MPSTensor

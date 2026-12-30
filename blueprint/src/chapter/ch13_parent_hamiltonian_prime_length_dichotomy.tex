@@ -5,7 +5,7 @@ permitted ring, one sufficiently small representation determines an eventual
 normal tensor. Otherwise the bond dimension grows at least as the square root
 of the length, also on composite rings. This strengthens the eventual assertion
 of \cite[Theorem~5]{Sanz2010Quantum}. Throughout, $M,N>0$,
-$Q(D)=D(D-1)+1$ and $H_N$ is the sum of the translates of the
+$Q(D)=D(D-1)+1$, $Q_0(D)=Q(D)$ for $D>1$ with $Q_0(0)=Q_0(1)=0$, and $H_N$ is the sum of the translates of the
 same $L$-site term $h$.
 
 \begin{tntensors}
@@ -52,7 +52,7 @@ same $L$-site term $h$.
     If the tensors are normal of positive dimensions and $N\ge Q(K)$,
     there is a bijection $\pi$ with $x_i=y_{\pi(i)}$ and $A_i$ gauge-phase
     equivalent to $B_{\pi(i)}$. For periodic tensors the same conclusion
-    holds at $N\ge5K^2$, without any divisibility assumption on $N$.
+    holds at $N\ge Q(K)$, without any divisibility assumption on $N$.
 \end{theorem}
 \begin{proof}\leanok
     Select one representative per class in the union of both families.
@@ -76,16 +76,16 @@ same $L$-site term $h$.
         lem:periodic_cyclic_word_span,thm:mpv_ne_zero_blk_injective,
         thm:pgvwc07_normalized_periodic_state_vector_decomposition}
     A period-$m$ tensor of bond dimension at most $K$ has nonzero
-    length-$N$ trace state precisely when $m\mid N$, for $N\ge5K^2$.
+    length-$N$ trace state precisely when $m\mid N$, for $N\ge Q(K)$.
     For an active decomposition with total dimension $D=\sum_j D_j$,
     any other active decomposition of total dimension $E$ agrees
-    class by class, including the weighted vectors, if $N\ge5(D+E)^2$.
+    class by class, including the weighted vectors, if $N\ge Q(D+E)$.
     Any tensor of dimension $E$ giving this same vector satisfies
     $D\le E$ under this length bound.
-    In particular, at $N\ge5(2D-1)^2$ with $D>0$ the minimum bond
+    In particular, at $N\ge Q(2D-1)$ with $D>0$ the minimum bond
     dimension is exactly $D$. Starting with an arbitrary bond-$K$
     tensor, removing cancellations therefore gives a minimum representation
-    as soon as $N\ge5(2K-1)^2$. The zero vector has minimum dimension zero.
+    as soon as $N\ge Q(2K-1)$. The zero vector has minimum dimension zero.
 \end{theorem}
 \begin{proof}\leanok
     At a multiple of the period, the cyclic space contains the identity.
@@ -134,13 +134,14 @@ same $L$-site term $h$.
         MPSTensor.linearIndependent_periodic_sector_vectors,
         MPSTensor.sum_period_le_finrank_ker_of_local_inclusions}
     \leanok
-    \uses{lem:active_periodic_blocks,def:periodic-fixed-interaction}
-    For the blocks of Lemma~\ref{lem:active_periodic_blocks}, if $h\ge0$,
-    $N\ge L+5D^2$ and $H_NV^{(N)}(A)=0$, then
+    \uses{lem:active_periodic_blocks,def:periodic-fixed-interaction,lem:periodic_quadratic}
+    For the blocks of Lemma~\ref{lem:active_periodic_blocks}, let $T\le Q(D)$
+    be the simultaneous spanning threshold of Lemma~\ref{lem:periodic_quadratic}.
+    If $h\ge0$, $N\ge L+T$ and $H_NV^{(N)}(A)=0$, then
     $G_L(B_j)\subseteq\ker h$ for every $j$.
 
     Conversely, these local inclusions for an arbitrary linear $h$ imply,
-    when $N\ge\max\{L,5D^2\}$, that the sector vectors
+    when $N\ge\max\{L,T\}$, that the sector vectors
     $\Gamma_N^{B_j}(Q_{j,u})$ are linearly independent elements of $\ker H_N$.
     In particular $\dim\ker H_N\ge\sum_j m_j$.
 \end{lemma}
@@ -161,7 +162,7 @@ same $L$-site term $h$.
     \lean{MPSTensor.exists_period_one_local_kernel_of_length_bound}
     \leanok
     \uses{def:periodic-fixed-interaction}
-    Let $h\ge0$, $N\ge L+5D^2$, $\dim\ker H_N=1$, and
+    Let $h\ge0$, $N\ge L+Q(D)$, $\dim\ker H_N=1$, and
     $0\ne V^{(N)}(A)\in\ker H_N$. There is a period-one tensor $B$ of
     dimension $0<D_0\le D$ with $G_L(B)\subseteq\ker h$ and
     $V^{(N)}(A)=cV^{(N)}(B)$ for some $c\ne0$.
@@ -174,7 +175,8 @@ same $L$-site term $h$.
 
 \begin{lemma}[Propagation of a normal tensor]
     \label{lem:normal_ground_family}
-    \lean{MPSTensor.normal_ground_family_of_local_kernel, MPSTensor.normal_ground_family_of_length_bound}
+    \lean{MPSTensor.normal_ground_family_of_local_kernel, MPSTensor.normal_ground_family_of_length_bound,
+        MPSTensor.map_groundSpace_le_ker_of_isNBlkInjective}
     \leanok
     \uses{def:normal,def:periodic-fixed-interaction}
     Assume $\dim\ker H_M=1$ for every $M\ge L$.
@@ -194,10 +196,11 @@ same $L$-site term $h$.
     word has nonzero trace.
 \end{proof}
 
-\begin{lemma}[Sharper bound at lengths without small divisors]
+\begin{lemma}[Normal representatives with or without uniqueness]
     \label{lem:prime_small_representation_fixed_tensor}
     \lean{MPSTensor.exists_normal_local_kernel_of_no_small_divisor,
-        MPSTensor.exists_normal_eventual_ground_data_of_prime_length_bound}
+        MPSTensor.isNormal_of_mpvState_ne_zero_of_bond_le_one,
+        MPSTensor.exists_normal_eventual_ground_data_of_length_bound}
     \leanok
     \uses{lem:normal_blocks_no_small_divisor,def:periodic-fixed-interaction}
     Let $h\ge0$ and $0\ne V^{(N)}(A)\in\ker H_N$. Suppose $N\ge2$,
@@ -207,15 +210,24 @@ same $L$-site term $h$.
         \label{eq:prime_small_representation_threshold}
     \end{align}
     Some normal $B$ of dimension $0<D_0\le D$ satisfies $G_L(B)\subseteq\ker h$.
-    For prime $N$ the divisor condition is automatic. With unique zero-energy
-    lines for all $M\ge L$, (\ref{eq:prime_small_representation_fixed_tensor})
-    then holds for every $M\ge\max\{L,Q(D_0)\}$.
+    For prime $N$ the divisor condition is automatic under this length bound.
+
+    With unique zero-energy lines for all $M\ge L$, it suffices instead to have
+    $N\ge L+Q_0(D)$ at any positive length. In this case the normal tensor also
+    satisfies (\ref{eq:prime_small_representation_fixed_tensor}) for every
+    $M\ge\max\{L,Q(D_0)\}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:normal_blocks_no_small_divisor,thm:normal_blocks_simultaneous_span,lem:finite_volume_local_kernel_inclusion,lem:normal_ground_family}
-    The total dimension bound gives simultaneous span on the complement.
-    Each retained block satisfies the local constraint, and at least one remains.
-    For prime $N$, the length bound ensures $D<N$.
+    \uses{lem:normal_blocks_no_small_divisor,thm:normal_blocks_simultaneous_span,lem:finite_volume_local_kernel_inclusion,lem:normal_ground_family,lem:single_ring_period_one,lem:period_one_injectivity_length}
+    In the first case the total dimension bound gives simultaneous span on the
+    complement. Each retained block satisfies the local constraint, and at least
+    one remains. For prime $N$, the length bound ensures $D<N$.
+
+    With uniqueness and $D\ge2$, Lemma~\ref{lem:single_ring_period_one}
+    produces a period-one block, which is normal.
+    For $D\le1$, nonvanishing forces $D=1$ and a nonzero letter.
+    Thus $A$ is normal and even the empty word spans at length zero.
+    Apply Lemma~\ref{lem:normal_ground_family} in either case.
 \end{proof}
 
 \begin{theorem}[Fixed eventual tensor or a quadratic obstruction on every ring]
@@ -230,7 +242,7 @@ same $L$-site term $h$.
     every $M\ge\max\{L,Q(D_0)\}$, or every bond-$D$ representation
     $0\ne V^{(N)}(A)\in\ker H_N$ satisfies
     \begin{align}
-        N&<L+5D^2, & N\text{ prime}&\ \Longrightarrow\ N<L+Q(D).
+        N&<L+Q_0(D).
         \label{eq:eventual_mps_prime_length_dichotomy}
     \end{align}
     Short rings in the first alternative require separate consideration
@@ -238,7 +250,7 @@ same $L$-site term $h$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:single_ring_period_one,lem:normal_ground_family,lem:prime_small_representation_fixed_tensor,lem:period_one_injectivity_length}
-    A violation of either bound supplies a normal tensor satisfying the
+    A violation of the bound supplies a normal tensor satisfying the
     local constraint. Apply Lemma~\ref{lem:normal_ground_family}.
 \end{proof}
 

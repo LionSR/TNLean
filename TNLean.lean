@@ -646,6 +646,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicIdempotents
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicProjection
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
@@ -658,6 +659,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDeco
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicThreshold
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
 public import TNLean.MPS.CanonicalForm.Periodic.NormalCanonicalPeriodOne
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
@@ -2085,6 +2087,7 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRang
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.AlternatingCut
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.AlternatingLength
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.BlockMatching
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.CutEvaluation
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.CyclicBoundaryDimension
@@ -3004,6 +3007,13 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.Corners.Threshold
 public import TNLean.MPS.Transfer.Primitivity.Growth.Cycle
 public import TNLean.MPS.Transfer.Primitivity.Growth.FiniteGrowth
 public import TNLean.MPS.Transfer.Primitivity.Growth.Generic
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Average
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Cycles
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Heads
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Observation
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Resolution
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Threshold
+public import TNLean.MPS.Transfer.Primitivity.Growth.Graded.Transport
 public import TNLean.MPS.Transfer.Primitivity.Growth.HeadAction
 public import TNLean.MPS.Transfer.Primitivity.Growth.Leading
 public import TNLean.MPS.Transfer.Primitivity.Growth.LieGeneration

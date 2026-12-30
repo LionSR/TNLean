@@ -48,7 +48,8 @@ theorem span_pow_eq_top {ι : Type*} [LinearOrder ι] [WellFoundedLT ι] (A : ι
     (hk : finrank F V ^ 2 - 1 ≤ k) :
     Submodule.span F (Set.range A) ^ k = ⊤ := by
   classical
-  obtain ⟨h, hf, hp, hs⟩ := exists_steady_heads (by omega) hN he
+  obtain ⟨h, hf, hp, hs⟩ :=
+    exists_steady_heads (by omega) (columns_of_one hN (he.ge Submodule.mem_top))
   let : Fintype (Head A h) := Fintype.ofFinite _
   have hh := card_persistentPrefixes_le A h
   change Nat.card (Head A h) ≤ finrank F V at hh

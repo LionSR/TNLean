@@ -66,6 +66,23 @@ theorem Follows.rowDim_eq (h : Follows P X Q) (hr : finrank F (range P) = finran
   have hk := h.ker_eq hr
   exact le_antisymm (rowDim_le_of_ker_le hk.le S n) (rowDim_le_of_ker_le hk.ge S n)
 
+/-- On equal ranks the successor dimension contributes in full to the next step. -/
+theorem Follows.step (h : Follows P X Q) (hx : X ∈ S) (n : ℕ)
+    (hr : finrank F (range P) = finrank F (range Q)) :
+    rowDim S Q n ≤ rowDim S P (n + 1) := by
+  rw [← h.rowDim_eq hr S n]
+  exact Submodule.finrank_mono (rowImage_le hx P n)
+
+/-- Equality across an equal-rank transition persists under right multiplication. -/
+theorem Follows.stay (h : Follows P X Q) (hx : X ∈ S) (n : ℕ)
+    (hr : finrank F (range P) = finrank F (range Q))
+    (he : rowDim S Q n = rowDim S P (n + 1)) : rowDim S Q (n + 1) = rowDim S P (n + 2) := by
+  rw [← h.rowDim_eq hr S n] at he
+  have hsub := Submodule.eq_of_le_of_finrank_le (rowImage_le hx P n) he.ge
+  refine le_antisymm (h.step hx _ hr) ?_
+  rw [← h.rowDim_eq hr S (n + 1)]
+  exact Submodule.finrank_mono (rowImage_stable hsub.ge)
+
 /-- Once the successor observation is full, the predecessor is full one step later. -/
 theorem Follows.full (h : Follows P X Q) (hX : X ∈ S) (n : ℕ)
     (he : rowDim S Q n = finrank F V * finrank F (range Q)) :
@@ -101,20 +118,14 @@ theorem full_of_transitions {ι : Type*} {U : ι → Type*}
   have hevent (i : ι) (n : ℕ) (hn : N ≤ n) : g i n = c i := by
     apply rowDim_eq_iff.mpr
     rw [submodule_pow_eq_top_of_le hN he hn, Submodule.map_top]
-  have hr (i : ι) (hi : c i = c (f i)) (n : ℕ) : g (f i) n = rowDim S ((P i).comp (X i)) n :=
-    ((ht i).rowDim_eq (Nat.eq_of_mul_eq_mul_left (by omega : 0 < finrank F V) hi) S n).symm
-  have hstep (i : ι) (n : ℕ) (hi : c i = c (f i)) : g (f i) n ≤ g i (n + 1) :=
-    (hr i hi n).le.trans (Submodule.finrank_mono (rowImage_le (hX i) (P i) n))
-  have hstay (i : ι) (n : ℕ) (hi : c i = c (f i)) (h : g (f i) n = g i (n + 1)) :
-      g (f i) (n + 1) = g i (n + 2) := by
-    rw [hr i hi] at h ⊢
-    have hsub := Submodule.eq_of_le_of_finrank_le (rowImage_le (hX i) (P i) n) h.ge
-    exact le_antisymm (Submodule.finrank_mono (rowImage_le (hX i) (P i) (n + 1)))
-      (Submodule.finrank_mono (rowImage_stable hsub.ge))
+  have hr (i : ι) (hi : c i = c (f i)) :
+      finrank F (range (P i)) = finrank F (range (P (f i))) :=
+    Nat.eq_of_mul_eq_mul_left (by omega : 0 < finrank F V) hi
   rw [Finset.mul_sum] at hk
   intro i hi
   exact rowDim_eq_iff.mp (saturated_of_capacity (g := g) s hs htwo hcap
     (fun j ↦ rowDim_zero S (hP j)) (fun j ↦ rowDim_le S (P j)) hevent
-    (fun j ↦ (ht j).full (hX j)) hstep hstay k hk i hi)
+    (fun j ↦ (ht j).full (hX j)) (fun j n h ↦ (ht j).step (hX j) n (hr j h))
+    (fun j n h ↦ (ht j).stay (hX j) n (hr j h)) k hk i hi)
 
 end MPSTensor.WordGrowth

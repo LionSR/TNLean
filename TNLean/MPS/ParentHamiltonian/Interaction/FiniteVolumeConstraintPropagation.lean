@@ -155,6 +155,24 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_
     toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundSpace_le_ker
       A h hker hLM i
 
+/-- A complementary span identifies the whole open-chain local space
+inside the kernel from one positive finite-ring equation. -/
+theorem map_groundSpace_le_ker_of_isNBlkInjective
+    (A : MPTensor α (Fin D)) (h : Matrix (Fin L → α) (Fin L → α) ℂ) (hh : h.PosSemidef)
+    [NeZero N] (hLN : L ≤ N) (hInj : Kraus.IsNBlkInjective A (N - L))
+    (hzero : Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian
+      (mpvState A N) = 0) :
+    ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
+      LinearMap.ker (Matrix.toEuclideanLin h) := by
+  let blocks : Fin 1 → MPTensor α (Fin D) := fun _ => A
+  have hSpan : WordTupleSpanTop blocks (N - L) :=
+    wordTupleSpanTop_const_of_isNBlkInjective hInj
+  have hsum : (∑ j : Fin 1, (1 : ℂ) • mpvState (blocks j) N) = mpvState A N := by
+    simp only [Fin.sum_univ_one, one_smul, blocks]
+  have hker := map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero
+    blocks (fun _ => 1) (fun _ => one_ne_zero) h hh hLN hSpan (by rwa [hsum])
+  exact hker 0
+
 /-- A single finite-ring equation for the translates of a positive semidefinite local matrix and
 complementary block injectivity imply zero energy for the same actual tensor on every ring of
 permitted length. This is the finite-to-all-volumes implication in SPWC10, Theorem 5 proof,
@@ -166,15 +184,9 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_all_vol
       (mpvState A N) = 0) :
     ∀ M [NeZero M], L ≤ M → Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant M h).hamiltonian (mpvState A M) = 0 := by
-  let blocks : Fin 1 → MPTensor α (Fin D) := fun _ => A
-  have hSpan : WordTupleSpanTop blocks (N - L) :=
-    wordTupleSpanTop_const_of_isNBlkInjective hInj
-  have hsum : (∑ j : Fin 1, (1 : ℂ) • mpvState (blocks j) N) = mpvState A N := by
-    simp only [Fin.sum_univ_one, one_smul, blocks]
-  have hker := map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero
-    blocks (fun _ => 1) (fun _ => one_ne_zero) h hh hLN hSpan (by rwa [hsum])
+  have hker := map_groundSpace_le_ker_of_isNBlkInjective A h hh hLN hInj hzero
   intro M _ hLM
   exact toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker
-    A h (hker 0) hLM
+    A h hker hLM
 
 end MPSTensor

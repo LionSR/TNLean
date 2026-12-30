@@ -47,7 +47,6 @@ def Redundant (A : ι → End F V) (K : Submodule F V) : Prop :=
 /-- The total rank of the observations on a union of cycles leaves
 room for the redundant subspace. -/
 theorem Redundant.cycle_rank {K : Submodule F V} (hK : Redundant A K)
-    (hN : 0 < N) (he : Submodule.span F (Set.range A) ^ N = ⊤)
     (hs : Steady {w | IsPersistentPrefix A w} h (h + 1))
     (a : Head A h → ι) (f : Head A h → Head A h)
     (hf : ∀ i, (f i).val = (i.val ++ [a i]).drop 1)
@@ -72,7 +71,7 @@ theorem Redundant.cycle_rank {K : Submodule F V} (hK : Redundant A K)
     rw [(ht i.val).ker_eq (hr i)]
     have hl : K.map (A (a i.val)) ≤ ker (headMap A i.val.val) := by
       refine (hK _).trans (iSup_le fun b ↦ range_le_ker_iff.mpr ?_)
-      exact headMap_comp_of_lt hN he (ha i.val) (by simpa [i.val.property.1] using hs)
+      exact headMap_comp_of_lt (ha i.val) (by simpa [i.val.property.1] using hs)
         b.property
     rw [ker_comp]
     exact Submodule.map_le_iff_le_comap.mp hl
@@ -85,7 +84,7 @@ theorem Redundant.cycle_rank {K : Submodule F V} (hK : Redundant A K)
       exact congrArg f ih
   have he' (i : s) : f^[h] (e.symm i).val = i.val :=
     (heval h (e.symm i)).symm.trans (congrArg Subtype.val (e.apply_symm_apply i))
-  have hlead (i : s) := leading_head hN he hs a f hf ha ht (e.symm i).val
+  have hlead (i : s) := leading_head hs a f hf ha ht (e.symm i).val
   rw [← Finset.sum_coe_sort]
   change (∑ i, r i) + finrank F K ≤ _
   rw [← e.symm.sum_comp r]
@@ -104,16 +103,17 @@ theorem Redundant.pow_eq_top {K : Submodule F V} (hK : Redundant A K)
       2 * finrank F V ≤ k + 1) :
     Submodule.span F (Set.range A) ^ k = ⊤ := by
   classical
-  obtain ⟨h, hf, hp, hs⟩ := exists_steady_heads (by omega) hN he
+  obtain ⟨h, hf, hp, hs⟩ :=
+    exists_steady_heads (by omega) (columns_of_one hN (he.ge Submodule.mem_top))
   let : Fintype (Head A h) := Fintype.ofFinite _
   have hh := card_persistentPrefixes_le A h
   change Nat.card (Head A h) ≤ finrank F V at hh
   rw [Nat.card_eq_fintype_card] at hp
   have hle : h ≤ k := by rw [Nat.card_eq_fintype_card] at hh; omega
-  choose a f hg ha ht using exists_head_transition hN he hs
+  choose a f hg ha ht using exists_head_transition (columns_of_one hN (he.ge Submodule.mem_top)) hs
   have hR (s : Finset (Head A h)) (hps : s.image f = s) :
       ∑ i ∈ s, finrank F (range (headMap A i.val)) ≤ finrank F V - finrank F K :=
-    Nat.le_sub_of_add_le (hK.cycle_rank hN he hs a f hg ha ht s hps)
+    Nat.le_sub_of_add_le (hK.cycle_rank hs a f hg ha ht s hps)
   have hm := sum_rank_headMap_le (Finset.univ : Finset (Head A h))
   rw [← Nat.add_sub_of_le hle]
   refine full_of_heads (h := h) hN he fun i ↦ ?_

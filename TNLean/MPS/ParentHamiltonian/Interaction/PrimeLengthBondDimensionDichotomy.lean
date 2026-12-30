@@ -16,6 +16,8 @@ import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Tensor.Words.Basic
+import TNLean.MPS.Tensor.Words.LetterSpan
 public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
@@ -25,9 +27,9 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 For a positive local interaction of range `L` with a one-dimensional kernel
 on every permitted ring, a single nonzero ground representation of dimension
-`D` and length `N ≥ L + 5D²` gives a fixed normal tensor of dimension `D₀ ≤ D`.
+`D` and length `N ≥ L + wordSpanBound D` gives a fixed normal tensor of dimension `D₀ ≤ D`.
 This tensor generates every ground line from `max L (blockInjectivityBound D₀)`
-onwards. A prime input length needs only `N ≥ L + blockInjectivityBound D`.
+onwards. For bond one the complementary arc can be empty.
 
 The argument uses the rank contributed by the cyclic sectors to rule out
 periods greater than one. It sharpens the eventual dichotomy of SPWC10.
@@ -91,9 +93,10 @@ theorem exists_period_one_local_kernel_of_length_bound
   obtain ⟨r, dim, m, B, c, hper, hdvd, hc, hsep, hsum, heq⟩ :=
     exists_active_periodic_blocks A (NeZero.pos N)
   have hstate := mpvState_eq_sum_of_decomp A B c (fun σ ↦ (heq σ).symm)
-  have hker := map_groundSpace_le_ker_of_periodic_sum B c hper hdvd hsep hc hsum h hh
-    hBound (by rwa [← hstate])
-  have hcount := sum_period_le_finrank_ker_of_local_inclusions B hper hdvd hsep hsum h hker
+  have hlen := periodicTupleSpanBound_le_of_isPeriodic hper hsum
+  have hker := map_groundSpace_le_ker_of_periodic_sum B c hper hdvd hsep hc h hh
+    (N := N) (by omega) (by rwa [← hstate])
+  have hcount := sum_period_le_finrank_ker_of_local_inclusions B hper hdvd hsep h hker
     (N := N) (by omega) (by omega)
   rw [hUnique] at hcount
   have hr : r ≤ 1 := by
@@ -154,13 +157,8 @@ theorem normal_ground_family_of_length_bound
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState A M := by
   have hInj : Kraus.IsNBlkInjective A (N - L) :=
     hn.isNBlkInjective_of_wordSpanBound_le (by omega)
-  have hAll := toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_all_volumes
-    A h hh (by omega) hInj hzero
-  intro M _ hM
-  obtain ⟨hLM, hqM⟩ := max_le_iff.mp hM
-  have hne := mpvState_ne_zero_of_isNBlkInjective (isNBlkInjective_blockInjectivityBound A hn)
-    (blockInjectivityBound_pos D) hqM
-  exact ⟨hne, eq_span_singleton_of_mem_of_finrank_eq_one (hUnique M hLM) (hAll M hLM) hne⟩
+  exact normal_ground_family_of_local_kernel h hUnique A hn
+    (map_groundSpace_le_ker_of_isNBlkInjective A h hh (by omega) hInj hzero)
 
 /-- At any length with no divisor in `[2,D]`, only normal blocks are needed.
 A complement of the positive blocking length already suffices. In particular this
@@ -188,16 +186,36 @@ theorem exists_normal_local_kernel_of_no_small_divisor
   · let j := (⟨0, hr⟩ : Fin r)
     exact ⟨dim j, hdim j, hdimD j, B j, hn j, hker j⟩
 
-/-- A small prime-length ground representation yields a fixed normal tensor,
-a local-kernel inclusion, and an explicit onset for the eventual ground family.
-This improves the separation length in SPWC10, Theorem 5, lines 858--880. -/
-theorem exists_normal_eventual_ground_data_of_prime_length_bound
+/-- One nonzero letter already suffices to normalize a bond-one tensor. -/
+theorem isNormal_of_mpvState_ne_zero_of_bond_le_one {D N : ℕ} [NeZero N]
+    {A : MPSTensor d D} (hd : D ≤ 1) (hA : mpvState A N ≠ 0) :
+    0 < D ∧ Kraus.IsNormal A := by
+  have hne : ∃ σ : Cfg d N, MPTensor.mpv A σ ≠ 0 := by
+    by_contra! hz
+    exact hA (PiLp.ext fun σ ↦ hz σ)
+  obtain ⟨a, ha⟩ := exists_apply_ne_zero_of_mpv_ne_zero A (NeZero.pos N) hne
+  have hpos : 0 < D := by
+    by_contra! hz
+    have he : D = 0 := by omega
+    subst D
+    exact ha (by ext i; exact Fin.elim0 i)
+  have he : D = 1 := by omega
+  subst D
+  refine ⟨hpos, isNormal_of_bondOne a ?_⟩
+  intro h
+  exact ha (by ext i j; simpa [Subsingleton.elim i 0, Subsingleton.elim j 0] using h)
+
+/-- One ground representation at any sufficiently large length yields a
+fixed normal tensor, local kernel inclusion and explicit onset. The initial
+length need not be prime. Project strengthening of SPWC10, Theorem 5,
+lines 858--880. -/
+theorem exists_normal_eventual_ground_data_of_length_bound
     (h : Matrix (Cfg d L) (Cfg d L) ℂ) (hh : h.PosSemidef)
     (hUnique : ∀ M [NeZero M], L ≤ M →
       Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
-    {D N : ℕ} [NeZero N] (A : MPSTensor d D) (hPrime : N.Prime)
-    (hBound : L + blockInjectivityBound D ≤ N)
+    {D N : ℕ} [NeZero N] (A : MPSTensor d D)
+    (hBound : L + wordSpanBound D ≤ N)
     (hA : mpvState A N ≠ 0)
     (hzero : Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
@@ -207,22 +225,24 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
       ∀ M [NeZero M], max L (blockInjectivityBound D₀) ≤ M → mpvState B M ≠ 0 ∧
         LinearMap.ker (Matrix.toEuclideanLin
           (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M := by
-  have hDN : D < N := by
-    by_cases hd : D ≤ 1
-    · exact hd.trans_lt hPrime.one_lt
-    have := blockInjectivityBound_add D
-    nlinarith
-  obtain ⟨D₀, hpos, hdim, B, hn, hker⟩ :=
-    exists_normal_local_kernel_of_no_small_divisor h hh A hPrime.two_le
-      (fun m hm2 hmD hdiv ↦
-        (hPrime.eq_one_or_self_of_dvd m hdiv).elim (by omega) (by omega)) hBound hA hzero
+  by_cases hd : D ≤ 1
+  · obtain ⟨hpos, hn⟩ := isNormal_of_mpvState_ne_zero_of_bond_le_one hd hA
+    have : NeZero D := ⟨hpos.ne'⟩
+    have hker := map_groundSpace_le_ker_of_isNBlkInjective A h hh (N := N) (by omega)
+      (hn.isNBlkInjective_of_wordSpanBound_le (by omega)) hzero
+    exact ⟨D, hpos, le_rfl, A, hn, hker, normal_ground_family_of_local_kernel h hUnique A hn hker⟩
+  rw [wordSpanBound, ite_eq_right hd] at hBound
+  obtain ⟨D₀, hpos, hdim, B, hper, hker, -⟩ :=
+    exists_period_one_local_kernel_of_length_bound h hh (hUnique N (by omega))
+      A hBound hA hzero
   have : NeZero D₀ := ⟨hpos.ne'⟩
+  have hn := hper.isNormal_of_period_one
   exact ⟨D₀, hpos, hdim, B, hn, hker, normal_ground_family_of_local_kernel h hUnique B hn hker⟩
 
 /-- **All-length ground-state dichotomy.** Either a fixed normal tensor generates
 the ground line at every length from an explicit quadratic threshold, or every
-nonzero periodic ground representation satisfies `N < L + 5D²`. At prime lengths the
-stronger obstruction `N < L + D(D−1)+1` holds. Project strengthening
+nonzero periodic ground representation satisfies `N < L + wordSpanBound D`.
+Project strengthening
 of the eventual part of SPWC10, Theorem 5, lines 850--880. -/
 theorem eventually_fixed_mps_or_quadratic_length_bound
     (h : Matrix (Cfg d L) (Cfg d L) ℂ) (hh : h.PosSemidef)
@@ -238,22 +258,13 @@ theorem eventually_fixed_mps_or_quadratic_length_bound
     (∀ (N : ℕ) [NeZero N] (D : ℕ) (A : MPSTensor d D), mpvState A N ≠ 0 →
       Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian
           (mpvState A N) = 0 →
-        N < L + periodicWordSpanBound D ∧ (N.Prime → N < L + blockInjectivityBound D)) := by
+        N < L + wordSpanBound D) := by
   apply or_iff_not_imp_left.mpr
   intro hFixed N _ D A hA hzero
-  constructor
-  · by_contra! hB
-    obtain ⟨D₀, hpos, -, B, hper, hker, -⟩ :=
-      exists_period_one_local_kernel_of_length_bound h hh (hUnique N (by omega))
-        A hB hA hzero
-    have : NeZero D₀ := ⟨hpos.ne'⟩
-    exact hFixed ⟨D₀, B, hper.isNormal_of_period_one, hker,
-      normal_ground_family_of_local_kernel h hUnique B hper.isNormal_of_period_one hker⟩
-  · intro hPrime
-    by_contra! hB
-    obtain ⟨D₀, -, -, B, hdata⟩ :=
-      exists_normal_eventual_ground_data_of_prime_length_bound h hh hUnique A hPrime hB hA hzero
-    exact hFixed ⟨D₀, B, hdata⟩
+  by_contra! hB
+  obtain ⟨D₀, -, -, B, hdata⟩ :=
+    exists_normal_eventual_ground_data_of_length_bound h hh hUnique A hB hA hzero
+  exact hFixed ⟨D₀, B, hdata⟩
 
 end MPSTensor
 

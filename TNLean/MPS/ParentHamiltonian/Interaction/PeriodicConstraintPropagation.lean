@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockSeparation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.QuadraticSeparation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCutRank
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
@@ -17,10 +17,11 @@ Suppose a nonzero weighted sum of inequivalent periodic blocks of total bond
 dimension at most `D` is killed by a sum of translates of a positive local term.
 For each block whose period divides the ring length, every boundary can be
 represented by a matrix of the opposite cyclic degree. On a complement of at
-least `5D²` sites these matrices can be isolated, so the local term kills the
-entire local MPS space of every contributing block.
+least `D(D-1)+1` sites these matrices can be isolated, so the local term kills the
+entire local MPS space of every contributing block. Both estimates also
+hold with the period-sensitive sum of individual thresholds and connectors.
 
-On every compatible ring of at least `5D²` sites containing the interaction,
+On every compatible ring of at least `D(D-1)+1` sites containing the interaction,
 one obtains linearly independent zero-energy states, one for each sector of
 each block. Thus uniqueness already at the original length forces a single
 period-one block. This is a project extension of the local propagation argument
@@ -44,18 +45,18 @@ theorem map_groundSpace_le_ker_of_periodic_sum [DecidableEq α] [NeZero N]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (c : Fin r → ℂ)
     (hper : ∀ j, IsPeriodic (period j) (A j)) (hdvd : ∀ j, period j ∣ N)
     (hsep : BlocksNotGaugePhaseEquiv A) (hc : ∀ j, c j ≠ 0)
-    (hsum : ∑ j, dim j ≤ D) (h : Matrix (Fin L → α) (Fin L → α) ℂ) (hh : h.PosSemidef)
-    (hN : L + periodicWordSpanBound D ≤ N)
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) (hh : h.PosSemidef)
+    (hN : L + periodicTupleSpanBound dim period ≤ N)
     (hzero : Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian
       (∑ j, c j • mpvState (A j) N) = 0) :
     ∀ j, ((groundSpace (A j) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
       LinearMap.ker (Matrix.toEuclideanLin h) := by
   have hLN : L ≤ N := by omega
-  have hS : periodicWordSpanBound D ≤ N - L := by omega
+  have hS : periodicTupleSpanBound dim period ≤ N - L := by omega
   intro j ψ hψ
   obtain ⟨φ, hφ, rfl⟩ := hψ
-  obtain ⟨X, hX, rfl⟩ := exists_boundary_mem_span_wordTuple_of_isPeriodic_of_sum_le
-    A hper hsep hsum hS j (by rw [Nat.add_sub_of_le hLN]; exact hdvd j) φ hφ
+  obtain ⟨X, hX, rfl⟩ := exists_boundary_mem_span_wordTuple_of_isPeriodic
+    A hper hsep hS j (by rw [Nat.add_sub_of_le hLN]; exact hdvd j) φ hφ
   exact boundary_eq_zero_of_mem_span_wordTuple A c hc h hh hLN hzero j X hX
 
 /-- Closing a periodic chain in a specified cyclic sector satisfies all the
@@ -76,9 +77,9 @@ independent at every compatible length from the quadratic threshold onwards. -/
 theorem linearIndependent_periodic_sector_vectors [∀ j, NeZero (period j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hper : ∀ j, IsPeriodic (period j) (A j)) (hdvd : ∀ j, period j ∣ N)
-    (hsep : BlocksNotGaugePhaseEquiv A) (hsum : ∑ j, dim j ≤ D)
-    (C : ∀ j, PeriodicCyclicSpanData (A j) (period j) (periodicWordSpanBound D))
-    (hN : periodicWordSpanBound D ≤ N) :
+    (hsep : BlocksNotGaugePhaseEquiv A)
+    {length : Fin r → ℕ} (C : ∀ j, PeriodicCyclicSpanData (A j) (period j) (length j))
+    (hN : periodicTupleSpanBound dim period ≤ N) :
     LinearIndependent ℂ (fun a : Σ j, ZMod (period j) ↦
       WithLp.toLp 2 (groundSpaceMap (A a.1) N ((C a.1).Q a.2))) := by
   classical
@@ -94,8 +95,11 @@ theorem linearIndependent_periodic_sector_vectors [∀ j, NeZero (period j)]
     have h := congrArg (fun ψ : MPVSpace α N ↦ ψ σ) hc
     simpa [φ, wordTuple, groundSpaceMap_apply, LinearMap.mem_ker, WithLp.ofLp_sum] using h
   have hmem : Pi.single j ((C j).Q u) ∈ Submodule.span ℂ (Set.range (wordTuple A N)) := by
-    apply single_mem_span_wordTuple_of_isPeriodic_of_sum_le A hper hsep hsum hN j
-    rw [(C j).wordSpan_eq _ hN]
+    apply single_mem_span_wordTuple_of_isPeriodic A hper hsep hN j
+    have hw : Kraus.wordSpan (A j) N = cyclicMatrixSubspace (C j).Q N :=
+      ((C j).sharpen (Nat.pos_of_ne_zero (hper j).bondDim_ne_zero)).wordSpan_eq _
+        ((cyclicWordSpanBound_le_tuple j).trans hN)
+    rw [hw]
     intro v
     rw [(ZMod.natCast_eq_zero_iff _ _).mpr (hdvd j), add_zero]
     by_cases huv : u = v
@@ -127,23 +131,20 @@ need only annihilate the local MPS spaces. -/
 theorem sum_period_le_finrank_ker_of_local_inclusions [DecidableEq α] [NeZero N]
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hper : ∀ j, IsPeriodic (period j) (A j)) (hdvd : ∀ j, period j ∣ N)
-    (hsep : BlocksNotGaugePhaseEquiv A) (hsum : ∑ j, dim j ≤ D)
+    (hsep : BlocksNotGaugePhaseEquiv A)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ)
     (hker : ∀ j, ((groundSpace (A j) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
       LinearMap.ker (Matrix.toEuclideanLin h))
-    (hLN : L ≤ N) (hN : periodicWordSpanBound D ≤ N) :
+    (hLN : L ≤ N) (hN : periodicTupleSpanBound dim period ≤ N) :
     ∑ j, period j ≤ Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant N h).hamiltonian)) := by
   classical
   have : ∀ j, NeZero (period j) := fun j ↦ ⟨(hper j).period_pos.ne'⟩
-  have hdim (j) : dim j ≤ D :=
-    (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hsum
-  let C := fun j ↦ Classical.choice
-    (exists_cyclic_wordSpan_eq_of_isPeriodic (A j) (hper j) (hdim j)).2
+  let C := fun j ↦ Classical.choice (hper j).exists_cyclicSpanData.2
   let V := fun a : Σ j, ZMod (period j) ↦
     WithLp.toLp 2 (groundSpaceMap (A a.1) N ((C a.1).Q a.2))
   have hli : LinearIndependent ℂ V :=
-    linearIndependent_periodic_sector_vectors A hper hdvd hsep hsum C hN
+    linearIndependent_periodic_sector_vectors A hper hdvd hsep C hN
   have hle : Submodule.span ℂ (Set.range V) ≤ LinearMap.ker (Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant N h).hamiltonian) := by
     rw [Submodule.span_le]

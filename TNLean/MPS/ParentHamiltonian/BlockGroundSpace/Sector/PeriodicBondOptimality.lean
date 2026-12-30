@@ -158,7 +158,6 @@ theorem exists_optimal_active_periodic_blocks (T : MPTensor α (Fin D))
   rw [he]
   apply exists_mpv_eq_periodic_sum_iff C μ hC hdvd hsep hμ hN
   apply le_trans _ hL
-  unfold periodicWordSpanBound
-  gcongr
+  exact blockInjectivityBound_mono (Nat.sub_le_sub_right (Nat.mul_le_mul_left _ hdim) 1)
 
 end MPSTensor

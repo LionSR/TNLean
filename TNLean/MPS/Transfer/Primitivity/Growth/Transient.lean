@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Primitivity.Growth.Transition
-import Mathlib.Data.Finset.Erase
+import TNLean.MPS.Transfer.Primitivity.Growth.FiniteGrowth
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -50,29 +50,21 @@ theorem full_of_cycle_rank [DecidableEq I]
     ∀ i ∈ s, (S ^ k).map (postcomp V (P i)) = range (postcomp V (P i)) := by
   have hpos (i : I) : 1 ≤ finrank F (range (P i)) :=
     Nat.pos_of_ne_zero (fun h ↦ hP i (range_eq_bot.mp (Submodule.finrank_eq_zero.mp h)))
-  induction s using Finset.strongInductionOn generalizing k with
-  | _ s ih =>
-    by_cases hp : s.image f = s
-    · refine full_of_transitions P hP f X hX ht hd hN he s hs k ?_
-      have hm := Nat.mul_le_mul_left (finrank F V - 2) (hr s hp)
-      rw [Nat.sub_mul] at hm
-      omega
-    obtain ⟨a, ha, hmiss⟩ : ∃ a ∈ s, a ∉ s.image f := by
-      by_contra! hz
-      exact hp (Finset.Subset.antisymm (Finset.image_subset_iff.mpr hs) hz)
-    have hm (i : I) (hi : i ∈ s) : f i ∈ s.erase a :=
-      Finset.mem_erase.mpr ⟨fun e ↦ hmiss (e ▸ Finset.mem_image_of_mem f hi), hs i hi⟩
-    have hle : (s.erase a).card ≤ ∑ i ∈ s.erase a, finrank F (range (P i)) := by
-      simpa using (Finset.sum_le_sum (s := s.erase a) (f := fun _ ↦ 1)
-        (g := fun i ↦ finrank F (range (P i))) (fun i _ ↦ hpos i))
-    have hh := Finset.card_erase_add_one ha
-    rw [← Finset.sum_erase_add _ _ ha] at hk
-    have := hpos a
-    have hk' : 0 < k := by omega
-    have hi := ih (s.erase a) (Finset.erase_ssubset ha)
-      (fun i h ↦ hm i (Finset.mem_of_mem_erase h)) (k - 1) (by omega)
-    intro i hi'
-    rw [← Nat.sub_add_cancel hk']
-    exact rowDim_eq_iff.mp ((ht i).full (hX i) _ (rowDim_eq_iff.mpr (hi _ (hm i hi'))))
+  have hc (i : I) : 2 * 1 ≤ 2 * finrank F (range (P i)) := Nat.mul_le_mul_left 2 (hpos i)
+  intro i hi
+  apply rowDim_eq_iff.mp
+  refine saturated_of_cycles (f := f) (m := 1) (b := (finrank F V - 2) * r)
+    (c := fun i ↦ 2 * finrank F (range (P i)))
+    (p := fun i n ↦ rowDim S (P i) n = finrank F V * finrank F (range (P i)))
+    hc (fun i ↦ (ht i).full (hX i)) ?_ s hs k ?_ i hi
+  · intro t hp j hj
+    rw [← Finset.mul_sum, one_mul, Nat.lt_succ_iff] at hj
+    have hm := Nat.mul_le_mul_left (finrank F V - 2) (hr t hp)
+    rw [Nat.sub_mul] at hm
+    have hj' : finrank F V * (∑ i ∈ t, finrank F (range (P i))) ≤ t.card + j := by omega
+    have hcl := Finset.image_subset_iff.mp hp.le
+    intro i hi
+    exact rowDim_eq_iff.mpr (full_of_transitions P hP f X hX ht hd hN he t hcl j hj' i hi)
+  · simpa only [← Finset.mul_sum, one_mul, Nat.lt_succ_iff] using hk
 
 end MPSTensor.WordGrowth

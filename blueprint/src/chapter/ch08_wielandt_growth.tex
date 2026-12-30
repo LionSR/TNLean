@@ -25,6 +25,7 @@ full as well.
         MPSTensor.WordGrowth.rowDim_zero, MPSTensor.WordGrowth.rowImage_full_of_ker_le,
         MPSTensor.WordGrowth.rowImage_le, MPSTensor.WordGrowth.rowImage_stable,
         MPSTensor.WordGrowth.Follows.rank_le, MPSTensor.WordGrowth.Follows.rowDim_eq,
+        MPSTensor.WordGrowth.Follows.step, MPSTensor.WordGrowth.Follows.stay,
         MPSTensor.WordGrowth.Follows.full}
     \leanok
     \uses{def:growth_observation}
@@ -49,7 +50,8 @@ full as well.
 
 \begin{lemma}[Saturation on a finite set]
     \label{lem:growth_saturation}
-    \lean{MPSTensor.WordGrowth.saturated_of_capacity, MPSTensor.WordGrowth.full_of_transitions}
+    \lean{MPSTensor.WordGrowth.growth_on_cycles, MPSTensor.WordGrowth.saturated_of_cycles,
+        MPSTensor.WordGrowth.saturated_of_capacity, MPSTensor.WordGrowth.full_of_transitions}
     \leanok
     \uses{def:growth_observation}
     Suppose that for each $i$ in a finite set $I$ a nonzero observation
@@ -86,9 +88,11 @@ full as well.
     \label{lem:growth_heads}
     \lean{MPSTensor.WordGrowth.follows_drop, MPSTensor.WordGrowth.headMap_ne_zero,
         MPSTensor.WordGrowth.exists_head_transition, MPSTensor.WordGrowth.exists_steady_heads,
+        MPSTensor.WordGrowth.columns_of_one, MPSTensor.WordGrowth.extend_head,
         MPSTensor.WordGrowth.sum_rank_headMap_le}
     \leanok
     \uses{def:growth_heads,def:growth_observation}
+    Here it suffices that $D>0$ and the images of the letters span $V$.
     At each depth the sum of observation ranks is at most $D$.
     At some depth $h$ the $p$ persistent heads satisfy $h<p$ and each
     has a unique persistent extension $wa$ by one letter. Its suffix
@@ -96,22 +100,23 @@ full as well.
     along $A_a$.
 \end{lemma}
 \begin{proof}\leanok
-    The ranks are successive increments in the filtration by column
-    spaces. Use the persistent prefix results of \cite{QICLean2026Blueprint}
-    following \cite{Shitov2026Growth}. Every head extends, and factors
-    of persistent words persist. At depths before the first unique
-    continuation for all heads the number of heads increases strictly,
-    starting at one. Thus $h<p\le D$.
-    For clarity, take a lexicographically greedy basis of words at a length
-    at least $h+1+N$. Its prefixes at depths $h,h+1$ are precisely the
-    persistent heads there. Project columns modulo $U_w$. Earlier
-    prefixes vanish and the words starting with $w$ contribute the
-    whole image of $P_w$ using the common extension $wa$.
-    Hence $P_w A_a$ has this image. Every word of length $h+1$
-    earlier than $wa$ vanishes in this quotient, since it is spanned
-    after appending arbitrary length-$N$ words by earlier basis words.
-    Writing $wa=bv$, this says that $A_b U_v\subseteq U_w$,
-    which gives the kernel inclusion.
+    The ranks are successive increments of the column filtration of
+    \cite{Shitov2026Growth, QICLean2026Blueprint}. The images span $V$
+    whenever the identity belongs to some positive power of $S$.
+    At any fixed length the columns up to each word are spanned by those
+    of the persistent words up to that point, by well-founded induction.
+
+    For a persistent $w$, the spaces $\operatorname{im}(P_w A_b)$ span
+    $\operatorname{im}P_w$. A word of length $|w|+1$ starting with an
+    earlier prefix vanishes in the quotient by $U_w$. Thus some $wb$
+    must persist. Before all continuations are unique, the number of
+    persistent heads increases strictly, starting at one. This gives
+    $h<p\le D$.
+
+    Now let $wa$ be the unique extension. All earlier words of the
+    same length vanish modulo $U_w$, and $P_w A_a$ has the full image
+    of $P_w$. Writing $wa=bv$ gives $A_b U_v\subseteq U_w$, hence
+    $\ker P_v\subseteq\ker(P_wA_a)$. In particular $P_v\ne0$.
 \end{proof}
 
 \begin{theorem}[Exact-length bound over any field]

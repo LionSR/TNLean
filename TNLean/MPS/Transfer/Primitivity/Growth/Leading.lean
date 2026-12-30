@@ -83,10 +83,10 @@ private theorem leading_word (a : Head A h → ι) (f : Head A h → Head A h)
       · exact range_le_ker_iff.mp
           ((range_le_ker_iff.mpr (hk u (by simpa using hu) hub)).trans (ht i).2)
 
+omit [Module.Finite F V] in
 /-- Each observation sees its full range on the head reached after
 `h` steps and kills every earlier word of length `h`. -/
-theorem leading_head [WellFoundedLT ι] {N : ℕ} (hN : 0 < N)
-    (he : Submodule.span F (Set.range A) ^ N = ⊤)
+theorem leading_head [WellFoundedLT ι]
     (hs : Steady {w | IsPersistentPrefix A w} h (h + 1))
     (a : Head A h → ι) (f : Head A h → Head A h)
     (hf : ∀ i, (f i).val = (i.val ++ [a i]).drop 1)
@@ -96,7 +96,7 @@ theorem leading_head [WellFoundedLT ι] {N : ℕ} (hN : 0 < N)
     range ((headMap A i.val).comp (wordEval A (f^[h] i).val)) = range (headMap A i.val) ∧
     ∀ j : Head A h, j < f^[h] i → (headMap A i.val).comp (wordEval A j.val) = 0 := by
   obtain ⟨w, _, hw, hr, hk⟩ := leading_word a f hf ht (fun i _ ↦
-    headMap_comp_of_lt hN he (ha i) (by simpa [i.property.1] using hs)) h i
+    headMap_comp_of_lt (ha i) (by simpa [i.property.1] using hs)) h i
   rw [show List.drop h (i.val ++ w) = w from
     (congrArg (fun n ↦ List.drop n (i.val ++ w)) i.property.1.symm).trans List.drop_left] at hw
   refine ⟨by rw [hw]; exact hr, fun j hj ↦ hk _ j.property.1 ?_⟩

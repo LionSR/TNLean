@@ -29,7 +29,11 @@ theorem lt_periodic_wState_poly_bound {D N : ℕ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < 2 * periodicMultiBlockSpanLength D D := by
   have h := le_sq_of_mpv_eq_smul_wIndicator A hc hW
-  have : 5 * D ^ 2 ≤ periodicMultiBlockSpanLength D D := le_max_left _ _
+  have : blockInjectivityBound D ≤ periodicMultiBlockSpanLength D D := le_max_left _ _
+  have hb := blockInjectivityBound_add D
+  have hpos : 2 * D < D ^ 2 + 2 := by
+    have hd : 0 < D := Nat.pos_of_ne_zero fun hz ↦ by simp [hz] at h; omega
+    nlinarith [Nat.sub_add_cancel hd]
   omega
 
 /-- The cubic estimate for every nonzero multiple follows already from `N ≤ D²`. -/

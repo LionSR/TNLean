@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.AlternatingCut
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.AlternatingLength
 public import TNLean.MPS.Tensor.ProductRank.Periodic
 
 /-!
@@ -97,7 +98,7 @@ private lemma product_sum {dim p : Fin b → ℕ} [∀ j, NeZero (p j)]
 the ring, either there are at most \(D\) product terms or some physical cut has
 rank at least \(4^q\). The tensor need not be in canonical form. -/
 theorem hasTensorRankLE_or_exists_cutRank_ge (T : MPSTensor d D)
-    (hN : 0 < N) (hn : 2 * q * (5 * D ^ 2 + D) + 5 * D ^ 2 ≤ N) :
+    (hN : 0 < N) (hn : 2 * q * D ^ 2 + periodicWordSpanBound D ≤ N) :
     HasTensorRankLE (mpv T (N := N)) D ∨
       ∃ S : Finset (Fin N), 4 ^ q ≤ cutRank S (mpv T (N := N)) := by
   classical
@@ -112,7 +113,11 @@ theorem hasTensorRankLE_or_exists_cutRank_ge (T : MPSTensor d D)
   · right
     push Not at h
     obtain ⟨j, u, hu⟩ := h
-    obtain ⟨S, hS⟩ := exists_cutRank_ge_sector_pow hp C hne hD j u (hdvd j) (hc j) hn
+    have hj : dim j ≤ D := (Finset.single_le_sum (f := dim)
+      (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hD
+    have hl := (Nat.div_le_self (dim j ^ 2) (p j)).trans (Nat.pow_le_pow_left hj 2)
+    obtain ⟨S, hS⟩ := exists_cutRank_ge_sector_pow hp C hne hD j u (hdvd j) (hc j)
+      ((Nat.add_le_add_right (Nat.mul_le_mul_left _ hl) _).trans hn)
     have hpos := finrank_projRange_pos ((C j).ne_zero u)
     rw [← funext he]
     refine ⟨S, le_trans ?_ hS⟩
@@ -130,38 +135,13 @@ private lemma strict_rank_of_large_sector {m : ℕ} [NeZero m]
   rw [sub_add_cancel]
   exact lt_mul_of_one_lt_right (finrank_projRange_pos (C.ne_zero _)) hu
 
-/-- Pick enough pairs of short blocks for the virtual dimension to exceed \(K\).
-Their combined length is at most \(6mK\). -/
-private lemma exists_short_pairs {r : ℕ} (hr : 2 ≤ r) (hk : r ^ 2 ≤ K) :
-    ∃ q, K < r ^ (2 * q) ∧ 2 * q * (r ^ 2 + 2 * r - 3) ≤ 6 * K := by
-  let q := K / r ^ 2 + 1
-  have hsq : 1 < r ^ 2 := by nlinarith
-  refine ⟨q, ?_, ?_⟩
-  · rw [pow_mul]
-    refine lt_of_lt_of_le (Nat.lt_mul_div_succ K (show 0 < r ^ 2 by omega)) ?_
-    dsimp only [q]
-    rw [pow_succ' (r ^ 2) (K / r ^ 2)]
-    exact Nat.mul_le_mul_left _ (Nat.lt_pow_self hsq)
-  · have h1 : q * r ^ 2 ≤ 2 * K := by
-      dsimp only [q]
-      rw [Nat.add_mul, one_mul]
-      exact (Nat.add_le_add (Nat.div_mul_le_self _ _) hk).trans (by omega)
-    have h2 : 2 * (r ^ 2 + 2 * r - 3) ≤ 3 * r ^ 2 := by
-      obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le hr
-      have : 4 * (2 + s) ≤ (2 + s) ^ 2 + 6 := by nlinarith
-      omega
-    calc
-      _ = q * (2 * (r ^ 2 + 2 * r - 3)) := by ring
-      _ ≤ q * (3 * r ^ 2) := Nat.mul_le_mul_left _ h2
-      _ ≤ 6 * K := by nlinarith
-
 /-- A long exact ring with minimum periodic bond \(D\) and all Schmidt ranks at
 most \(K \ge D\) has ordinary tensor rank at most \(D\). Since the middle cut has
 rank at least \(D\), this bound on the number of product terms is attained. -/
 theorem IsBondMinimalAt.hasTensorRankLE_of_all_cuts {T : MPSTensor d D}
-    (hT : IsBondMinimalAt T N) (hN : 0 < N) (hDK : D ≤ K)
+    (hT : IsBondMinimalAt T N) (hN : 0 < N)
     (hcuts : ∀ S : Finset (Fin N), cutRank S (mpv T (N := N)) ≤ K)
-    (hn : 5 * D ^ 2 + 6 * D * K ≤ N) : HasTensorRankLE (mpv T (N := N)) D := by
+    (hn : rankRigidityLength D K ≤ N) : HasTensorRankLE (mpv T (N := N)) D := by
   classical
   obtain ⟨b, dim, p, B, c, hp, hdvd, hc, hne, hD, he⟩ := hT.exists_active_periodic_blocks hN
   let : ∀ j, NeZero (p j) := fun j ↦ ⟨(hp j).period_pos.ne'⟩
@@ -173,59 +153,40 @@ theorem IsBondMinimalAt.hasTensorRankLE_of_all_cuts {T : MPSTensor d D}
   have hpos : 0 < r := finrank_projRange_pos ((C j).ne_zero u)
   by_contra hne1
   have hr : 2 ≤ r := by change r ≠ 1 at hne1; omega
-  have hbound (k : ℕ) (hl : 5 * D ^ 2 ≤ k) (hr : k + 5 * D ^ 2 ≤ N) :
-      ∑ i, finrank ℂ (cyclicBoundarySpace (C i).Q k) ≤ K := by
+  -- One saturated cut bounds all small-sector costs simultaneously.
+  let L := periodicWordSpanBound D
+  have hfit : 2 * L ≤ N := (le_max_left _ _).trans hn
+  have hbound : ∑ i, finrank ℂ (cyclicBoundarySpace (C i).Q L) ≤ K := by
     rw [← cutRank_eq_sum_finrank_cyclicBoundarySpace hp C hne hD.le hdvd hc (by omega)
-      hl (by omega)]
+      le_rfl (show L ≤ N - L by omega)]
     exact hcuts _
-  -- The excess dimension of this sector makes even the shortest saturated cut strict.
   have hlt : D < K := by
-    have hmid := hbound (5 * D ^ 2) le_rfl (by nlinarith)
-    refine lt_of_lt_of_le ?_ hmid
+    refine lt_of_lt_of_le ?_ hbound
     exact lt_of_eq_of_lt hD.symm (Finset.sum_lt_sum
       (fun i _ ↦ (C i).bond_le_finrank_cyclicBoundarySpace _)
       ⟨j, Finset.mem_univ _, strict_rank_of_large_sector (C j) hr _⟩)
-  -- A cut aligned to the chosen period sees the square of its sector dimension.
-  have hm : p j ≤ D := (hex j).1.trans
-    ((Finset.single_le_sum (f := dim) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hD.le)
-  have hrK : r ^ 2 ≤ K := by
-    let k := p j * (5 * D ^ 2 / p j + 1)
-    have hk : 5 * D ^ 2 < k := Nat.lt_mul_div_succ _ (hp j).period_pos
-    have hk' : k ≤ 5 * D ^ 2 + D := by
-      dsimp only [k]
-      rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm (p j)]
-      exact Nat.add_le_add (Nat.div_mul_le_self _ _) hm
-    have hl : k + 5 * D ^ 2 ≤ N := by nlinarith [Nat.mul_le_mul_left D hlt]
-    refine le_trans ?_ (hbound k hk.le hl)
-    refine le_trans ?_ (Finset.single_le_sum (f := fun i ↦
-      finrank ℂ (cyclicBoundarySpace (C i).Q k)) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j))
-    rw [finrank_cyclicBoundarySpace (C j).proj (C j).ortho (C j).sum_eq_one]
-    have h0 : (k : ZMod (p j)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr (dvd_mul_right _ _)
-    refine le_of_eq_of_le ?_ (Finset.single_le_sum
-      (f := fun v ↦ finrank ℂ (projRange ((C j).Q v)) *
-        finrank ℂ (projRange ((C j).Q (v + k)))) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ u))
-    rw [h0, add_zero, sq]
-  -- Isolate the sector only once, then pay the short single-sector cost per pair.
-  obtain ⟨q, hq, hlen⟩ := exists_short_pairs hr hrK
-  let l := r ^ 2 + 2 * r - 3
-  have hfit : 2 * q * (l * p j) + 5 * D ^ 2 ≤ N := by
-    have hbudget := Nat.mul_le_mul hlen hm
-    rw [← Nat.mul_assoc]
-    exact (Nat.add_le_add_right hbudget _).trans (by nlinarith)
-  obtain ⟨S, hS⟩ := exists_cutRank_ge_sector_pow_of_length hp C hne hD.le j u (hdvd j)
-    (hc j) (dvd_mul_left _ _) (Or.inr ⟨l, rfl, le_rfl⟩) hfit
+  obtain ⟨v, hv, hmin, hv'⟩ := (C j).exists_small_sector
+  have hs := hv.trans ((Finset.single_le_sum (f := dim)
+    (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hD.le)
+  have hk := (hv' L).trans ((Finset.single_le_sum (f := fun i ↦
+    finrank ℂ (cyclicBoundarySpace (C i).Q L)) (fun _ _ ↦ Nat.zero_le _)
+    (Finset.mem_univ j)).trans hbound)
+  obtain ⟨q, hq, hlen⟩ := exists_alternating_length hr (finrank_projRange_pos ((C j).ne_zero v))
+    (hmin u) (hp j).period_pos hs hk hlt
+  obtain ⟨S, hS⟩ := exists_cutRank_ge_sector_pow_via hp C hne hD.le j u v (hdvd j)
+    (hc j) (hlen.trans hn)
   exact hq.not_ge (hS.trans (hcuts S))
 
 /-- On the small-bond side, the minimum periodic bond, the middle Schmidt
 rank and the ordinary tensor rank coincide. -/
 theorem IsBondMinimalAt.ranks_eq_of_all_cuts {T : MPSTensor d D}
-    (hT : IsBondMinimalAt T N) (hN : 0 < N) (hDK : D ≤ K)
+    (hT : IsBondMinimalAt T N) (hN : 0 < N)
     (hcuts : ∀ S : Finset (Fin N), cutRank S (mpv T (N := N)) ≤ K)
-    (hn : 5 * D ^ 2 + 6 * D * K ≤ N) :
+    (hn : rankRigidityLength D K ≤ N) :
     cutRank (interval N 0 (N / 2)) (mpv T (N := N)) = D ∧
       ∀ r, HasTensorRankLE (mpv T (N := N)) r ↔ D ≤ r := by
-  have h := hT.hasTensorRankLE_of_all_cuts hN hDK hcuts hn
-  have hl : 10 * D ^ 2 ≤ N := by nlinarith
+  have h := hT.hasTensorRankLE_of_all_cuts hN hcuts hn
+  have hl : 2 * periodicWordSpanBound D ≤ N := (le_max_left _ _).trans hn
   have hm := (hT.le_cutRank_or_length_lt hN).resolve_right hl.not_gt
   refine ⟨le_antisymm (h.cutRank_le _) hm, fun r ↦ ⟨fun hr ↦ hm.trans (hr.cutRank_le _), ?_⟩⟩
   intro hr
@@ -237,49 +198,59 @@ both the minimum homogeneous periodic bond and the middle Schmidt rank. -/
 theorem HasTensorRankLE.exists_minimal_periodic_eq {ψ : (Fin N → Fin d) → ℂ}
     (hr : HasTensorRankLE ψ K) (hN : 0 < N)
     (hti : ∀ s σ, ψ (OBCChainTensor.cyclicTranslateConfig s σ) = ψ σ)
-    (hn : 12 * K ^ 2 ≤ N) :
+    (hn : 2 * periodicWordSpanBound K ≤ N) :
     ∃ D ≤ K, ∃ T : MPSTensor d D, IsBondMinimalAt T N ∧
       (∀ σ, mpv T σ = ψ σ) ∧ cutRank (interval N 0 (N / 2)) ψ = D ∧
       ∀ r, HasTensorRankLE ψ r ↔ D ≤ r := by
+  have := pred_sq_lt_periodicWordSpanBound K
   obtain ⟨E, hE, A, hA⟩ := hr.exists_mpv_eq hti (by omega)
   obtain ⟨D, T, hd, hT, he⟩ := exists_bondMinimalAt A N
   have hDK := hd.trans hE
   have heq (σ) : mpv T σ = ψ σ := (he σ).trans (hA σ)
   refine ⟨D, hDK, T, hT, heq, ?_⟩
   rw [← funext heq] at hr ⊢
-  exact hT.ranks_eq_of_all_cuts hN hDK hr.cutRank_le (by nlinarith [Nat.pow_le_pow_left hDK 2])
+  exact hT.ranks_eq_of_all_cuts hN hr.cutRank_le ((rankRigidityLength_le hDK).trans hn)
 
-/-- **Square-root obstruction for exact MPS under permutations.** Suppose every
-bipartition has Schmidt rank at most \(K\), but more than \(K\) product states
-are needed. At every length \(N\ge 12K^2\), every homogeneous periodic
-representation has \(N < 12D^2\). -/
-theorem length_lt_twelve_mul_sq_of_not_tensorRankLE (T : MPSTensor d D)
+/-- **Finite obstruction at every length.** If every bipartition has
+Schmidt rank at most \(K\) but more than \(K\) product states are needed,
+the ring must be shorter than the rigidity threshold. There is no lower
+bound on \(N\) in terms of \(K\). -/
+theorem length_lt_rankRigidityLength_of_not_tensorRankLE (T : MPSTensor d D)
     (hN : 0 < N) (hcuts : ∀ S : Finset (Fin N), cutRank S (mpv T (N := N)) ≤ K)
-    (hrank : ¬ HasTensorRankLE (mpv T (N := N)) K) (hn : 12 * K ^ 2 ≤ N) :
-    N < 12 * D ^ 2 := by
+    (hrank : ¬ HasTensorRankLE (mpv T (N := N)) K) :
+    N < rankRigidityLength D K := by
   by_contra! hl
   obtain ⟨E, A, hE, hA, he⟩ := exists_bondMinimalAt T N
   rw [← funext he] at hcuts hrank
-  have hEK : E ≤ K := by
-    rcases hA.le_cutRank_or_length_lt hN with h | h
-    · exact h.trans (hcuts _)
-    · exact False.elim (h.not_ge (by nlinarith [Nat.pow_le_pow_left hE 2]))
-  have hfit : 5 * E ^ 2 + 6 * E * K ≤ N := by nlinarith [Nat.pow_le_pow_left hEK 2]
-  obtain ⟨I, inst, c, v, hcard, hh⟩ := hA.hasTensorRankLE_of_all_cuts hN hEK hcuts hfit
-  exact hrank ⟨I, inst, c, v, hcard.trans hEK, hh⟩
+  have hfit := (rankRigidityLength_mono hE K).trans hl
+  have hm := (hA.ranks_eq_of_all_cuts hN hcuts hfit).2 K
+  have hmid := (hA.le_cutRank_or_length_lt hN).resolve_right
+    (not_lt_of_ge ((le_max_left _ _).trans hfit))
+  exact hrank (hm.mpr (hmid.trans (hcuts _)))
+
+/-- **Square-root obstruction for exact MPS under permutations.** Beyond
+twice the uniform threshold for the rank ceiling \(K\), the minimum
+homogeneous periodic bond strictly exceeds \(\sqrt{N/2}\). -/
+theorem length_lt_twice_wordSpanBound_of_not_tensorRankLE (T : MPSTensor d D)
+    (hN : 0 < N) (hcuts : ∀ S : Finset (Fin N), cutRank S (mpv T (N := N)) ≤ K)
+    (hrank : ¬ HasTensorRankLE (mpv T (N := N)) K)
+    (hn : 2 * periodicWordSpanBound K ≤ N) :
+    N < 2 * periodicWordSpanBound D := by
+  have h := length_lt_rankRigidityLength_of_not_tensorRankLE T hN hcuts hrank
+  unfold rankRigidityLength at h
+  omega
 
 open Filter in
-/-- In particular, if the exact Schmidt ranks of a family are uniformly bounded by
-\(K\) and its tensor ranks eventually exceed \(K\), every choice of periodic
-descriptions has bond \(\Omega(\sqrt N)\). Both the letters and the physical
-dimension may vary with the length. -/
-theorem eventually_length_lt_twelve_mul_sq {d D : ℕ → ℕ}
+/-- A bounded family of exact Schmidt ranks with tensor rank eventually
+above that ceiling forces periodic bond \(\Omega(\sqrt N)\). Both the
+letters and the physical dimension may vary with the length. -/
+theorem eventually_length_lt_twice_wordSpanBound {d D : ℕ → ℕ}
     (T : ∀ N, MPSTensor (d N) (D N))
     (hcuts : ∀ᶠ N in atTop, ∀ S : Finset (Fin N), cutRank S (mpv (T N) (N := N)) ≤ K)
     (hrank : ∀ᶠ N in atTop, ¬ HasTensorRankLE (mpv (T N) (N := N)) K) :
-    ∀ᶠ N in atTop, N < 12 * D N ^ 2 := by
+    ∀ᶠ N in atTop, N < 2 * periodicWordSpanBound (D N) := by
   filter_upwards [hcuts, hrank, eventually_ge_atTop 1,
-    eventually_ge_atTop (12 * K ^ 2)] with N hc hr hN hn
-  exact length_lt_twelve_mul_sq_of_not_tensorRankLE (T N) hN hc hr hn
+    eventually_ge_atTop (2 * periodicWordSpanBound K)] with N hc hr hN hn
+  exact length_lt_twice_wordSpanBound_of_not_tensorRankLE (T N) hN hc hr hn
 
 end MPSTensor

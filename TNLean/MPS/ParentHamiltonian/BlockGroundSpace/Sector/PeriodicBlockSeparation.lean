@@ -18,10 +18,10 @@ import QICLean.Algebra.Word.OrderedProduct
 /-!
 # Pairwise and multi-block periodic word-span separation without LCM blocking
 
-Let \(A_j\) be periodic tensors with total bond dimension at most \(D\), no two
-related by a gauge and a scalar. For every \(L\ge 5D^2\) the span of the tuples
-of words is exactly the product of the individual cyclic matrix spaces. No common
-multiple of the periods is needed.
+At a fixed period each letter shifts the cyclic sectors, so a word has a
+well-defined cyclic degree. Distinct blocks can be separated at one length,
+with no common multiple of the periods. See `QuadraticSeparation` for the
+total-dimension estimate.
 
 For a pair with cyclic span thresholds \(L,M\), a trace relation on \(2L+M+m\)
 sites would put an entire sector of the first tensor in the local space of the
@@ -29,10 +29,9 @@ second. The \(m-1\) shifts needed to reach the other sectors leave \(M+1\) sites
 The open-chain intersection property then contradicts the decay of the overlap.
 Here \(m\) is the first tensor's period.
 
-For a family, separate a smallest active block from the other active blocks.
-The sum of the individual pair lengths still fits in the single-block bound
-applied to the total dimension. With only a common *upper* bound on individual
-dimensions the alternative length is \(\max(5D^2,(b-1)(15D^2+D))\).
+With the common dimension bound \(D\), write \(K=D(D-1)+1\). A pair
+can be separated at length \(3K+D\). For a family of \(b\) blocks,
+\(\max(K,(b-1)(3K+D))\) suffices by a product of pair selectors.
 
 ## References
 
@@ -49,7 +48,7 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D = 15 D^2 + D\). -/
+/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D = 3D(D-1) + 3 + D\). -/
 def periodicPairSeparationLength (D : ℕ) : ℕ :=
   3 * periodicWordSpanBound D + D
 
@@ -447,7 +446,7 @@ private theorem mem_span_wordTuple_of_cyclic_lengths [∀ j, NeZero (period j)]
 
 /-- **Multi-block simultaneous periodic span:**
 for any \(b\) pairwise gauge-phase-inequivalent periodic blocks \(A_j\) of bond dimensions
-\(d_j \le D\) with cyclic span data at \(L_0 = 5 D^2\), the tuple word evaluations of length
+\(d_j \le D\) with cyclic span data at \(L_0 = D(D-1)+1\), the tuple word evaluations of length
 \(L \ge L_{\mathrm{sep}}(D, b)\) span the full product of cyclic matrix subspaces
 \(\prod_j \mathcal{C}(Q^{(j)}, L)\). -/
 theorem periodic_multiblock_simultaneous_span {D : ℕ} [∀ j, NeZero (period j)]
@@ -474,46 +473,5 @@ theorem periodic_multiblock_simultaneous_span {D : ℕ} [∀ j, NeZero (period j
   · intro j
     rw [(C j).wordSpan_eq _ h₁]
     exact hX j
-
-private lemma sum_periodic_pair_lengths_le {a : ℕ} (ha : 0 < a)
-    (s : Finset (Fin b)) (hs : ∀ j ∈ s, a ≤ dim j) :
-    ∑ j ∈ s, (2 * periodicWordSpanBound a + periodicWordSpanBound (dim j) + a) ≤
-      periodicWordSpanBound (a + ∑ j ∈ s, dim j) := by
-  unfold periodicWordSpanBound
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    have hai := hs i (Finset.mem_insert_self i s)
-    have hs' : ∀ j ∈ s, a ≤ dim j := fun j hj ↦ hs j (Finset.mem_insert_of_mem hj)
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    rcases s.eq_empty_or_nonempty with rfl | ⟨j, hj⟩
-    · rw [Finset.sum_empty, Finset.sum_empty, add_zero, add_zero]
-      nlinarith
-    · have hsum : a ≤ ∑ j ∈ s, dim j :=
-        (hs' j hj).trans (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hj)
-      apply le_trans (Nat.add_le_add_left (ih hs') _)
-      generalize (∑ j ∈ s, dim j) = c at hsum ⊢
-      nlinarith
-
-/-- **Quadratic simultaneous span for periodic tensors.** For pairwise inequivalent
-periodic blocks of total dimension at most `D`, the tuples of words span the product
-of their respective word spaces at every length at least `5D²`. There is no dependence
-on the number of blocks or on the least common multiple of their periods. -/
-theorem mem_span_wordTuple_of_isPeriodic_of_sum_le {D : ℕ}
-    (A : (j : Fin b) → MPTensor α (Fin (dim j)))
-    (hPer : ∀ j, IsPeriodic (period j) (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A)
-    (hsum : ∑ j, dim j ≤ D) {L : ℕ} (hL : periodicWordSpanBound D ≤ L)
-    (X : ∀ j : Fin b, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hX : ∀ j, X j ∈ Kraus.wordSpan (A j) L) :
-    X ∈ Submodule.span ℂ (Set.range (wordTuple A L)) := by
-  have : ∀ j, NeZero (period j) := fun j ↦ ⟨(hPer j).period_pos.ne'⟩
-  have hC (j : Fin b) := exists_cyclic_wordSpan_eq_of_isPeriodic (A j) (hPer j) le_rfl
-  refine mem_span_wordTuple_of_cyclic_lengths A hPer hDistinct dim dim (fun j ↦ (hC j).1)
-    (q := fun j ↦ periodicWordSpanBound (dim j)) (fun j ↦ Classical.choice (hC j).2) ?_ X hX
-  intro i s hi hs
-  apply (sum_periodic_pair_lengths_le ((hPer i).period_pos.trans_le (hC i).1) s hs).trans
-  rw [← Finset.sum_insert hi]
-  exact (Nat.mul_le_mul_left 5 (Nat.pow_le_pow_left
-    ((Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _).trans hsum) 2)).trans hL
 
 end MPSTensor

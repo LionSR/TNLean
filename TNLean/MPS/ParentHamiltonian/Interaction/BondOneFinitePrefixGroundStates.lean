@@ -9,7 +9,6 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-import TNLean.MPS.Tensor.Words.LetterSpan
 import TNLean.MPS.Tensor.Words.Basic
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
@@ -111,13 +110,7 @@ theorem uniform_bondOne_ground_family_of_finite_ring
     ∀ M [NeZero M], L ≤ M → mpvState A M ≠ 0 ∧
       LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState A M := by
-  have hne : ∃ σ : Cfg d N, MPTensor.mpv A σ ≠ 0 := by
-    by_contra! hz
-    exact hA (PiLp.ext fun σ ↦ hz σ)
-  obtain ⟨a, ha⟩ := exists_apply_ne_zero_of_mpv_ne_zero A (NeZero.pos N) hne
-  have hn : Kraus.IsNormal A := isNormal_of_bondOne a (by
-    intro he
-    exact ha (by ext i j; simpa [Subsingleton.elim i 0, Subsingleton.elim j 0] using he))
+  have hn := (isNormal_of_mpvState_ne_zero_of_bond_le_one le_rfl hA).2
   intro M _ hLM
   exact normal_ground_family_of_length_bound h hh hUnique A hn
     (by simpa [wordSpanBound] using hLN) hzero

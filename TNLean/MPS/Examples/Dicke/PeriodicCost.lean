@@ -23,7 +23,7 @@ More generally, if the middle Schmidt rank is \(R\), the least periodic bond
 \(D\) satisfies
 \[
   D\le R\quad\text{or}\quad
-  \sqrt{N/10}<D\le (2R^6+R^4)D_W(N).
+  \sqrt{N/2}<D\le (2R^6+R^4)D_W(N).
 \]
 No uniformity across lengths is assumed. All statements concern exact equality.
 -/
@@ -47,7 +47,7 @@ private lemma minimum_of_boundary (hN : 0 < N)
     (he : ∀ σ, (C * Kraus.evalWord A (List.ofFn σ)).trace = ψ σ) :
     ∃ E ≤ periodicWBond N * D, ∃ T : MPSTensor d E,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      (E ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 10 * E ^ 2) := by
+      (E ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 2 * periodicWordSpanBound E) := by
   obtain ⟨W, hW⟩ := exists_isPeriodicWState_periodicWBond hN
   have h (w : List (Fin d)) (hw : w.length = N) :
       (C * Kraus.evalWord A w).trace = ofState ψ w := by
@@ -68,7 +68,7 @@ theorem exists_minimal_mpv_of_short_cuts (hN : 0 < N)
     (hr : ∀ k ≤ N, k ≤ K ^ 2 + 2 * K → cutRank (interval N 0 k) ψ ≤ K) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 10 * D ^ 2) := by
+      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 2 * periodicWordSpanBound D) := by
   obtain ⟨R, hr, A, C, _, he⟩ := exists_boundary_of_short_cuts hti hr
   obtain ⟨D, hd, h⟩ := minimum_of_boundary hN hti A C he
   exact ⟨D, hd.trans (Nat.mul_le_mul_left _ hr), h⟩
@@ -80,30 +80,32 @@ theorem exists_minimal_mpv_of_middle_cut (hN : 0 < N)
     (hr : cutRank (interval N 0 (N / 2)) ψ ≤ K) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 6 + K ^ 4), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 10 * D ^ 2) := by
+      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 2 * periodicWordSpanBound D) := by
   obtain ⟨R, hr, A, C, _, he⟩ := exists_boundary_of_middle_cut hti hr
   obtain ⟨D, hd, h⟩ := minimum_of_boundary hN hti A C he
   exact ⟨D, hd.trans (Nat.mul_le_mul_left _ hr), h⟩
 
 /-- **Exact MPS under permutations.** If all bipartitions have Schmidt rank
-at most \(K\), then for \(N\ge12K^2\) the three ranks coincide at a value
+at most \(K\), then for \(N\ge 2(K(K-1)+1)\) the three ranks coincide at a value
 at most \(K\), or the tensor rank exceeds \(K\) and the periodic bond has
 square-root order. -/
 theorem exists_minimal_mpv_of_all_cuts (hN : 0 < N)
     (hti : ∀ s σ, ψ (OBCChainTensor.cyclicTranslateConfig s σ) = ψ σ)
-    (hr : ∀ S, cutRank S ψ ≤ K) (hn : 12 * K ^ 2 ≤ N) :
+    (hr : ∀ S, cutRank S ψ ≤ K) (hn : 2 * periodicWordSpanBound K ≤ N) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
       ((D ≤ K ∧ cutRank (interval N 0 (N / 2)) ψ = D ∧
-        ∀ r, HasTensorRankLE ψ r ↔ D ≤ r) ∨ (¬ HasTensorRankLE ψ K ∧ N < 10 * D ^ 2)) := by
+        ∀ r, HasTensorRankLE ψ r ↔ D ≤ r) ∨
+        (¬ HasTensorRankLE ψ K ∧ N < 2 * periodicWordSpanBound D)) := by
   obtain ⟨D, hd, T, hT, he, ha⟩ := exists_minimal_mpv_of_short_cuts (K := K) hN hti
     (fun _ _ _ ↦ hr _)
   refine ⟨D, hd, T, hT, he, ?_⟩
   by_cases hDK : D ≤ K
   · refine Or.inl ⟨hDK, ?_⟩
     rw [← funext he] at hr ⊢
-    exact hT.ranks_eq_of_all_cuts hN hDK hr (by nlinarith [Nat.pow_le_pow_left hDK 2])
+    exact hT.ranks_eq_of_all_cuts hN hr ((rankRigidityLength_le hDK).trans hn)
   · refine Or.inr ⟨fun h ↦ ?_, ha.resolve_left (fun h ↦ hDK (h.trans (hr _)))⟩
+    have := pred_sq_lt_periodicWordSpanBound K
     obtain ⟨E, hE, B, hB⟩ := h.exists_mpv_eq hti (by omega)
     exact hDK ((hT B (fun σ ↦ (hB σ).trans (he σ).symm)).trans hE)
 
@@ -117,7 +119,7 @@ theorem OBCChainTensor.exists_periodic_mpv_sqrt {d K N : ℕ} (B : OBCChainTenso
     (hN : 0 < N) (hti : B.IsTranslationInvariantState) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = B.coeff σ) ∧
-      (D ≤ B.bondDim ⟨N / 2, by omega⟩ ∨ N < 10 * D ^ 2) := by
+      (D ≤ B.bondDim ⟨N / 2, by omega⟩ ∨ N < 2 * periodicWordSpanBound D) := by
   obtain ⟨D, hd, T, hT, he, ha⟩ :=
     exists_minimal_mpv_of_short_cuts (K := K) (ψ := B.coeff) hN hti
     (fun k hk _ ↦ (B.cutRank_coeff_le ⟨k, by omega⟩).trans (B.bondDim_le _))

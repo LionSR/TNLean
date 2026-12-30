@@ -557,41 +557,62 @@ the same tensor is not the W state.
     \label{lem:periodic_cyclic_word_span}
     \lean{MPSTensor.periodicWordSpanBound,
         MPSTensor.PeriodicCyclicSpanData,
-        MPSTensor.PeriodicCyclicSpanData.mul_eq_ite,
+        MPSTensor.PeriodicCyclicSpanData.mul_eq_ite, MPSTensor.cyclicWordSpanBound,
+        MPSTensor.cyclicWordSpanBound_le, MPSTensor.IsPeriodic.exists_cyclicSpanData,
+        MPSTensor.PeriodicCyclicSpanData.sharpen, MPSTensor.PeriodicCyclicSpanData.weaken,
+        MPSTensor.cyclicProjection, MPSTensor.cyclicProjection_periodic,
+        MPSTensor.cyclicProjection_mul, MPSTensor.cyclicProjection_fixed,
+        MPSTensor.cyclicProjection_zero, MPSTensor.range_cyclicProjection,
+        MPSTensor.wordSpan_eq_cyclicMatrixSubspace_of_bound,
         MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic,
         MPSTensor.eq_zero_of_trace_mul_evalWord_eq_zero,
         MPSTensor.groundSpace_le_of_groundSpace_le_succ}
     \leanok
     \discussion{2947}
-    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,def:cyclic_boundary_degree}
+    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,def:cyclic_boundary_degree,def:growth_graded}
     Let $A$ be a left-canonical periodic tensor of period $m>0$ and bond
     dimension $d\le D$. Then $m\le d$, and $A$ admits orthogonal
     cyclic-sector projections $Q_0,\ldots,Q_{m-1}$ satisfying
     $\sum_{u\in\Z/m\Z}Q_u=\Id$ and $Q_u A^i=A^i Q_{u+1}$ such that for every
-    length $L\ge L_{\mathrm{cyc}}(D):=5D^2$ the word span of $A$ at length
+    length $L\ge \ell(d,m)$ the word span of $A$ at length
     $L$ equals the cyclic-shift matrix subspace
     \begin{align}
         \mathcal C(Q,L)
          & = \bigl\{X\in\MN{d} : Q_u X = X Q_{u+L}\text{ for all }u\in\Z/m\Z\bigr\}.
         \notag
     \end{align}
+    The period-sensitive length and its uniform upper bound are
+    \begin{align*}
+        W(D)&=D(D-1)+1,&
+        \ell(d,m)&=
+        \begin{cases}
+          W(d) & m=1,\\
+          \max\{2d,\lfloor d^2/m\rfloor\}-1 & m>1
+        \end{cases}
+        \quad\le W(D).
+    \end{align*}
     Write $\mathcal C^*(Q,L)$ for the matrices of the opposite cyclic degree
     $L$ (Definition~\ref{def:cyclic_boundary_degree}). For
-    $L\ge L_{\mathrm{cyc}}(D)$, an $X\in\mathcal C^*(Q,L)$ whose trace pairing
+    $L\ge \ell(d,m)$, an $X\in\mathcal C^*(Q,L)$ whose trace pairing
     with every length-$L$ word vanishes is zero. Moreover, if $B$ is any tensor with
-    $\mathcal G_{L+1}(B)\le\mathcal G_{L+1}(A)$ at $L=L_{\mathrm{cyc}}(D)$, then
+    $\mathcal G_{L+1}(B)\le\mathcal G_{L+1}(A)$ at $L=\ell(d,m)$, then
     $\mathcal G_N(B)\le\mathcal G_N(A)$ for all $N\ge L+1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation,lem:pgvwc07_block_tuple_span,thm:boundary_injectivity_adjoint_span,thm:cyclic_boundary_intersection}
-    Blocking by $m$ splits $A$ into $m$ inequivalent primitive left-canonical blocks on the sectors, with
-    $\sum_ud_u=d\le D$. The smallest, of dimension $s_*$ with $ms_*\le D$, has full word span at
-    $k_*=s_*^2+2s_*-3$ and $L_0=k_*+1$ by Corollary~\ref{cor:shitov_quadratic_block_injectivity}, and the others at $L_0$ by
-    Lemma~\ref{lem:periodic_smallest_sector_propagation}. As
-    $3L_0+1\le5s_*^2$, the $m$ sectors separate within
-    $m\max\{L_0,(m-1)(3L_0+1)\}\le5(ms_*)^2\le5D^2$ sites by
-    Lemma~\ref{lem:pgvwc07_block_tuple_span}. Left-canonicality shifts the sectors
-    to every longer length.
+    \uses{thm:periodic_period_le_bondDim,thm:normal_blocks_simultaneous_span,
+        thm:growth_period,cor:projected_block_injectivity,thm:boundary_injectivity_adjoint_span,
+        thm:cyclic_boundary_intersection}
+    Blocking by $m$ splits the tensor into inequivalent primitive sectors
+    of total dimension $d$. Simultaneous spanning for these sectors
+    gives equality in degree zero at a sufficiently large multiple of $m$.
+    Left-canonicality extends it to every larger length.
+
+    Put $R_n(Y)=\sum_u Q_u Y Q_{u+n}$. Orthogonality shows that this
+    is the projection onto $\mathcal C(Q,n)$ and kills other degrees.
+    For $X$ of degree $i$, moving $X$ through $Q_u$ and shifting the sum
+    gives $R_{i+n}(XY)=XR_n(Y)$. Apply Theorem~\ref{thm:growth_period}.
+    For $m=1$ use Corollary~\ref{cor:projected_block_injectivity} directly.
+    For $m\ge2$, both $2d$ and $\lfloor d^2/m\rfloor$ are at most $W(d)+1$.
 
     If $X\in\mathcal C^*(Q,L)$ pairs to zero with all words, $\operatorname{tr}(XX^\dagger)=0$.
     Lemma~\ref{thm:cyclic_boundary_intersection} propagates ground-space inclusions.
@@ -622,7 +643,7 @@ the same tensor is not the W state.
     \label{lem:periodic_block_separation}
     \lean{MPSTensor.periodicPairSeparationLength, MPSTensor.periodicMultiBlockSpanLength,
         MPSTensor.sectorGroundSpace, MPSTensor.periodic_pairwise_span_of_not_gaugePhaseEquiv,
-        MPSTensor.periodic_multiblock_simultaneous_span, MPSTensor.mem_span_wordTuple_of_isPeriodic_of_sum_le}
+        MPSTensor.periodic_multiblock_simultaneous_span, MPSTensor.mem_span_wordTuple_of_isPeriodic}
     \leanok
     \discussion{2947}
     \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
@@ -635,21 +656,24 @@ the same tensor is not the W state.
         \spn\{(B_{1,w},\ldots,B_{b,w}):|w|=L\}
         &=\bigoplus_{j=1}^b\mathcal C(Q^{(j)},L)
     \end{align*}
-    holds for $L\ge\max\{5D^2,(b-1)(15D^2+D)\}$ if every $d_j\le D$.
-    If $\sum_jd_j\le D$, it holds for every $L\ge5D^2$.
+    holds for $L\ge\max\{W(D),(b-1)(3W(D)+D)\}$ if every $d_j\le D$.
+    With $b\ge1$, the following threshold also suffices:
+    \begin{align*}
+        T&=\sum_j\ell(d_j,m_j)+(b-1)\max_j d_j
+           \le W\Big(\sum_jd_j\Big).
+    \end{align*}
+    For an empty family take $T=0$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay,lem:weighted_word_separation}
+    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay,
+        lem:weighted_word_separation,lem:periodic_quadratic}
     A nonzero trace relation, cut after $q_i$ sites at either end,
     embeds one sector of $B_i$ into $\mathcal G_{q_j+T}(B_j)$.
     At most $m_i-1$ shifts give all sectors at $q_j+1$.
-    Propagation contradicts overlap decay. For the family, order by
-    dimension and apply Lemma~\ref{lem:weighted_word_separation}, using
-    \begin{align*}
-        \sum_{j\in J}(10d_i^2+5d_j^2+d_i)
-        &\le 5\Bigl(d_i+\sum_{j\in J}d_j\Bigr)^2
-    \end{align*}
-    whenever $d_j\ge d_i$ on $J$.
+    Propagation contradicts overlap decay. For the family apply
+    Lemma~\ref{lem:weighted_word_separation} with the common pair cost
+    $3W(D)+D$. The estimate for $T$ follows from
+    Lemma~\ref{lem:periodic_quadratic} using the individual lengths.
 \end{proof}
 
 \begin{lemma}[Schmidt support from a complementary word span]
@@ -706,21 +730,22 @@ the same tensor is not the W state.
 
 \begin{theorem}[Reduced-state ranks with arbitrary periods]
     \label{thm:periodic_sector_schmidt_rank}
-    \lean{MPSTensor.single_mem_span_wordTuple_of_isPeriodic_of_sum_le,
-        MPSTensor.exists_boundary_mem_span_wordTuple_of_isPeriodic_of_sum_le,
-        MPSTensor.groundSpace_iSupIndep_of_isPeriodic_of_sum_le,
-        MPSTensor.span_append_sum_mpv_eq_iSup_of_isPeriodic_of_sum_le,
-        MPSTensor.cutRank_sum_mpv_of_isPeriodic_of_sum_le,
-        MPSTensor.rank_regionState_sum_mpvState_of_isPeriodic_of_sum_le}
+    \lean{MPSTensor.single_mem_span_wordTuple_of_isPeriodic,
+        MPSTensor.exists_boundary_mem_span_wordTuple_of_isPeriodic,
+        MPSTensor.groundSpace_iSupIndep_of_isPeriodic,
+        MPSTensor.span_append_sum_mpv_eq_iSup_of_isPeriodic,
+        MPSTensor.cutRank_sum_mpv_of_isPeriodic,
+        MPSTensor.rank_regionState_sum_mpvState_of_isPeriodic}
     \leanok
     \uses{lem:periodic_block_separation,lem:cyclic_sector_dimension,
         lem:product_span_block_image_direct_sum,lem:block_schmidt_support}
     Suppose the periodic blocks $B_j$ are pairwise gauge-phase inequivalent
-    with $\sum_jd_j\le D$. At every length $L\ge 5D^2$ each block's word
+    with $\sum_jd_j\le D$. Put $T$ as in Lemma~\ref{lem:periodic_block_separation},
+    so $T\le W(D)$. At every length $L\ge T$ each block's word
     span can be isolated, so the local spaces are independent. Suppose
-    $m_j\mid R+S$ and $c_j\ne0$ for all $j$. For $S\ge5D^2$ the reduced
+    $m_j\mid R+S$ and $c_j\ne0$ for all $j$. For $S\ge T$ the reduced
     state on $R$ sites has support $\sum_j\mathcal G_R(B_j)$.
-    If also $R\ge5D^2$, its rank and the Schmidt rank are
+    If also $R\ge T$, its rank and the Schmidt rank are
     \begin{align*}
         \sum_j\dim\mathcal G_R(B_j)
         &=\sum_j\sum_{u\in\Z/m_j\Z}d_{j,u}d_{j,u+R},

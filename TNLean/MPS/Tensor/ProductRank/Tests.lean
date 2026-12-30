@@ -14,7 +14,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 On normalized product vectors a partial coefficient is obtained by testing a
 subset of the sites. The space of all such tests, evaluated on \(r\) product
 terms, has dimension at most \(r\). Whenever it can grow, adding a single
-site can make it grow. Hence \(r\) sites suffice to recover the entire space.
+site can make it grow. The empty product already contributes one dimension when
+there is a term, so \(r-1\) sites suffice.
 -/
 
 @[expose] public section
@@ -128,15 +129,16 @@ private theorem span_of_no_growth
       rw [hfi]
       exact Finset.mul_prod_erase T (fun t ↦ v i t (σ t)) ht
 
-/-- Keep only sites that strictly increase the dimension. -/
+/-- Keep only sites that strictly increase the dimension. The constant
+test already contributes one dimension for a nonempty family. -/
 theorem exists_small_readings [Fintype I] (v : I → Factors N d) (U : Finset (Fin N)) :
-    ∃ S ⊆ U, S.card ≤ Fintype.card I ∧ readings v U ≤ readings v S := by
+    ∃ S ⊆ U, S.card ≤ Fintype.card I - 1 ∧ readings v U ≤ readings v S := by
   classical
-  let P := U.powerset.filter (fun S ↦ S.card ≤ finrank ℂ (readings v S))
+  let P := U.powerset.filter (fun S ↦ S.card ≤ finrank ℂ (readings v S) - 1)
   have hp : P.Nonempty := ⟨∅, by simp [P]⟩
   obtain ⟨S, hS, hmax⟩ := P.exists_max_image Finset.card hp
   simp only [P, Finset.mem_filter, Finset.mem_powerset] at hS hmax
-  have hb := hS.2.trans (Submodule.finrank_le (readings v S))
+  have hb := hS.2.trans (Nat.sub_le_sub_right (Submodule.finrank_le (readings v S)) 1)
   rw [finrank_pi] at hb
   refine ⟨S, hS.1, hb, span_of_no_growth fun t ht ↦ ?_⟩
   by_cases hts : t ∈ S
@@ -144,6 +146,20 @@ theorem exists_small_readings [Fintype I] (v : I → Factors N d) (U : Finset (F
   by_contra hn
   have hs := finrank_lt_finrank_of_lt
     (lt_of_le_not_ge (readings_mono v (Finset.subset_insert t S)) hn)
+  have hpos : 0 < finrank ℂ (readings v S) := by
+    apply Nat.pos_of_ne_zero
+    intro hz
+    apply hn
+    rw [Submodule.finrank_eq_zero.mp hz, readings, Submodule.map_le_iff_le_comap,
+      tests, Submodule.span_le]
+    rintro _ ⟨T, _, σ, rfl⟩
+    apply (Submodule.mem_bot ℂ).mpr
+    funext i
+    have hmem : restrict v (monomial ∅ σ) ∈ readings v S :=
+      Submodule.mem_map_of_mem (tests_mono (Finset.empty_subset _) (monomial_mem _ _))
+    rw [Submodule.finrank_eq_zero.mp hz, Submodule.mem_bot] at hmem
+    have h0 : monomial ∅ σ (v i) = 0 := congrFun hmem i
+    simp [monomial] at h0
   have hcard : (insert t S).card = S.card + 1 := Finset.card_insert_of_notMem hts
   have := hmax (insert t S) ⟨Finset.insert_subset ht hS.1, by omega⟩
   omega

@@ -4,8 +4,9 @@ The table lists declarations removed from `main` and the results to use in
 their place. The new statements often change parameters or conclusions.
 For example, the area law supplies an explicit prefactor and decay length,
 and the range hypotheses use `blockInjectivityBound`. The time cone now
-carries its own nonnegative prefactor. The finite-ring theorem lets one use
-the actual small divisors of the length.
+carries its own nonnegative prefactor. The finite-ring theorem applies to every
+positive length under uniqueness. The new rank criteria use twice the
+quadratic word threshold.
 
 The audit compares public declaration names in the changed Lean modules,
 excluding private declarations. It treats declarations moved across modules
@@ -56,8 +57,11 @@ statements directly.
 | `TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source` | `TNLean.MPS.AreaLaw.renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isGapped` |
 | `MPTensor.CanonicalFormData.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five` | `MPTensor.CanonicalFormData.wordTupleSpanTop_of_blockInjectivityBound_le` |
 | `MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le` | `MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_blockInjectivityBound_lt` |
+| `MPSTensor.eventually_length_lt_twelve_mul_sq` | `MPSTensor.eventually_length_lt_twice_wordSpanBound` |
+| `MPSTensor.length_lt_twelve_mul_sq_of_not_tensorRankLE` | `MPSTensor.length_lt_twice_wordSpanBound_of_not_tensorRankLE` |
 | `MPTensor.IsCanonicalForm.exists_parentChainInteraction_gap_of_three_bondDim_pow_five_le` | `MPTensor.IsCanonicalForm.exists_parentChainInteraction_gap_of_blockInjectivityBound_lt` |
 | `MPTensor.IsCanonicalForm.exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le` | `MPTensor.IsCanonicalForm.exists_parentRingInteraction_gap_of_blockInjectivityBound_lt` |
 | `MPSTensor.exists_uniform_bondOne_ground_family_of_prime_length_bound` | `MPSTensor.uniform_bondOne_ground_family_of_finite_ring` |
 | `MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le` | `MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_blockInjectivityBound_lt` |
 | `MPSTensor.eventually_fixed_mps_or_prime_length_bound` | `MPSTensor.eventually_fixed_mps_or_quadratic_length_bound` |
+| `MPSTensor.exists_normal_eventual_ground_data_of_prime_length_bound` | `MPSTensor.exists_normal_eventual_ground_data_of_length_bound` |
