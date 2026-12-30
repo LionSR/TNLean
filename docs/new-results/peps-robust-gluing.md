@@ -74,6 +74,8 @@ $$
    pair, where $S$ is the fixed triangular tensor defined below.
 8. The stack $M\otimes N$ has exact intersection for every exterior
    pair whenever $N$ does. The exteriors can couple the layers.
+9. Two copies $M\otimes M$ have exact intersection for every coupled
+   exterior pair. [Three specified pairs suffice](#three-tests-on-the-square).
 
 Existence of a uniform bound in item 1 can already be tested at
 $\dim F_R=g=\dim V+(\dim E)(\dim R)$ and at most $g\dim R$ right
@@ -425,6 +427,95 @@ the image of the admissible maps on a basis of $L\otimes Y$ and
 the selected columns. The count is at most the dimension of that
 input space times the number of selected columns.
 
+## Two different layers and the tensor square
+
+Write $\mathcal I(M)$ for exact intersection for every finite exterior
+pair and $\mathcal R(M)$ for robustness. For **nonzero** separators,
+$$
+ \mathcal I(M\otimes N)
+ \iff \mathcal I(M)\ \land\ \mathcal I(N)\
+       \land\ \big(\mathcal R(M)\lor\mathcal R(N)\big).
+$$
+A zero factor makes the joint tensor zero and can hide arbitrary
+failure in the other factor. For the square, including the zero case,
+$$
+ \mathcal I(M\otimes M)\iff\mathcal R(M).
+$$
+In particular, one can replace the auxiliary triangular tensor in
+item 7 by another copy of the tensor under study. These equivalences
+concern the existence of a strict bound. They do not specify its value.
+
+### Combining failures by one rectangular deletion
+
+Take failed section tests on the two factors. Denote the right
+constraints by $Y,Z$ and the two physical selections by $F,G$.
+Pair the external labels and keep a physical label $(u,v)$ exactly
+when $u$ is selected by $F$ **or** $v$ is selected by $G$. Thus the
+coupled right tensor is obtained from the product by setting one
+rectangle to zero. It uses $g_M g_N$ physical labels for input
+sizes $g_M,g_N$.
+
+Suppose the coupled right constraint has a row projection $P$
+preserving the product kernel. For $x\in Y$, $y\in Z$ the map $P$
+fixes
+$$
+ Fx\otimes y+(I-F)x\otimes Gy.
+$$
+The first term accounts for all columns selected on the first side.
+The second term accounts for the remaining retained coordinates.
+At a selected $v$, the slice of any output of $P$ belongs to $Y$
+after contracting the second layer. At a selected $u$ the corresponding
+slice belongs to $Z$.
+
+Now let $x,y$ be tuples of constrained rows, one for each left label
+of their respective layers. Let $a=\phi M_u$ and $b=\psi N_v$ read
+out physical coordinates at selected $u,v$. Apply $P$ row by row.
+The two slice operators
+$$
+ T(w)=(I\otimes b)P(w\otimes y),\qquad
+ S(z)=(a\otimes I)P((I-F)x\otimes z)
+$$
+are admissible. For example a tuple in the kernel of the first layer,
+paired with $y$, is in the product kernel. So is its image under $P$.
+Contracting with the **physical** readout $b$ gives a tuple in the
+first kernel. This argument allows invisible virtual rows in either
+layer. Evaluation of the fixed vector gives
+$$
+ a(TFx)+b(SGy)=a(x)b(y).
+$$
+Sum over the separating inputs and readouts $(x_t,a_t)$ for the
+first failed section. The same $T$ occurs in every term, so the first
+sum vanishes. The right side sums to $b(y)$. Consequently $\sum_t S_t$
+is a section for the second layer, a contradiction. By the
+[one-sided kernel probe](peps-exact-gluing.md), the coupled right
+tensor together with its specified left probe **fails exact
+intersection**.
+
+This proves that some layer must be robust. To recover universal
+intersection for the first factor, use a free right constraint on the
+second factor with all columns retained. Contract the product
+projection against a second-layer input and readout paired to one.
+The resulting admissible operator fixes $Y$ pointwise. This is where
+nonvanishing of the second tensor enters. Swap the layers to obtain
+the other assertion. Sufficiency follows from item 8.
+
+### Three tests on the square
+
+Pair the graph attachment with itself. For each of the three nested
+sets above use the same selection on both copies, apply the rectangular
+deletion and take the left kernel probe. If all three exact
+intersections hold, none of the three section tests can fail. This
+proves robustness. Conversely robustness gives universal intersection
+on the square. No search over continuously varying exteriors is needed.
+
+One copy is insufficient. The triangular tensor $S$ has universal
+intersection. Its square kills the two matched pairs of interface
+words $01,01$ and $10,10$ and retains both crossed pairs. Its kernel
+fibres are incomparable. Concretely, impose the line spanned by
+$|01\rangle+|10\rangle$ at each exterior. Each of the two crossed
+output vectors can be obtained with either one-sided constraint.
+Their joint image is only the line spanned by their sum.
+
 ## Why the sector algebra can be chosen compatibly
 
 For a semisimple $S$, averaging onto $S'$ is standard. In matrix
@@ -627,6 +718,7 @@ estimate are in namespace `TNLean.PEPS.Overlap.Robust`.
 | [BoundaryWitness](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryWitness.lean) | `Reduction.binary_tests`, `Reduction.binary_iff`, `Reduction.single_scaling`, `robust_iff_binary` |
 | [BoundaryStack](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryStack.lean) | `triangle_gluesAll`, `gluesAll_stack`, `robust_iff_triangle`, `robust_iff_stable` |
 | [BoundarySections](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySections.lean) | `robust_iff_sections`, `Reduction.section_tests`, `obstruction_iff` |
+| [BoundaryCoupling](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryCoupling.lean) | `not_glues_couple`, `robust_iff_square`, `Reduction.square_tests`, `gluesAll_stack_iff`, `triangle_not_glues_square` |
 | [BoundarySectors](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundarySectors.lean) | `HasAverage.sectors`, `Sectors.unique_rep`, `hasAverage_iff_semisimple` |
 | [BoundaryFilter](../../TNLean/PEPS/ParentHamiltonian/Gap/BoundaryFilter.lean) | `uniform_of_same_kernel`, `robust_iff_exact_filter`, `robust_iff_filter`, `factorization_of_exact`, `robust_iff_factorization` |
 
@@ -636,12 +728,16 @@ are analytic interpretations outside the Lean statements. The
 from the physical rows of $M$, returning coefficients or a linear
 functional separating the identity from the possible $Q(I)$.
 The coefficient equations are linear over the rationals for the
-examples, so consistency agrees over $\mathbb C$. The script is a
-finite check, independent of the general proofs.
+examples, so consistency agrees over $\mathbb C$. It also checks all
+225 ordered pairs of nonempty two-by-two coordinate supports by
+comparing the prediction from the separate layers with direct kernel
+elimination on the stack after invertible shears. Exactly 153 stacks
+have universal intersection. These finite checks are independent of
+the general proofs.
 
 ```bash
 python3 -S docs/new-results/check-peps-exact-gluing.py
 scripts/lake_build_locked.sh TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter \
     TNLean.PEPS.ParentHamiltonian.Gap.BoundaryWitness \
-    TNLean.PEPS.ParentHamiltonian.Gap.BoundarySections
+    TNLean.PEPS.ParentHamiltonian.Gap.BoundaryCoupling
 ```

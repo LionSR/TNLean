@@ -75,7 +75,9 @@ boundary Hamiltonians and [independent checks](check-peps-one-boundary.py).
 [Robust gluing for arbitrary exteriors](peps-robust-gluing.md)
 turns the existence of a uniform angle below one into linear equations
 on the middle tensor. Equivalently one invertible physical filter makes
-every pair exact. The [fixed-right criterion](peps-exact-gluing.md)
+every pair exact. The [tensor-square test](peps-robust-gluing.md#three-tests-on-the-square)
+decides this condition by three exact intersections on two copies.
+The [fixed-right criterion](peps-exact-gluing.md)
 gives a lossless semidefinite test at a specified error.
 [How fast must the boundary interaction decay?](peps-boundary-decay.md)
 proves a weighted support-growth estimate for long-range boundary
