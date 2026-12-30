@@ -13,7 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.TransientExample
 /-!
 # The exact worst-case rank of a root with peripheral target range
 
-In dimension at least eight, for every order at least two, the smallest
+In dimension at least seven, for every order at least two, the smallest
 uniform Kraus budget for divisible channels with peripheral range is
 the integer part of one quarter of the squared dimension. The same
 budget suffices for simultaneous realization of all projected powers.
@@ -35,15 +35,15 @@ variable {D p : ℕ}
 
 local notation "EndMat" => Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)
 
-private theorem quadratic_dominates (hd : 8 ≤ D) :
-    max (2 * D - 1) (D ^ 2 / 4) = D ^ 2 / 4 := by
-  have : 8 * D ≤ D ^ 2 := by nlinarith
+private theorem quadratic_dominates (hd : 7 ≤ D) :
+    max (D + (D - 2)) (D ^ 2 / 4) = D ^ 2 / 4 := by
+  have : 8 * D ≤ D ^ 2 + 8 := by nlinarith
   omega
 
 /-- **Exact uniform rank at every order.** Among divisible targets with
 peripheral range, the worst minimum Choi rank at order \(p\ge2\) is exactly
-\(\lfloor D^2/4\rfloor\) for \(D\ge8\). The root may also respect the target's own rank. -/
-theorem isLeast_root_choiRank_of_peripheralRange (hd : 8 ≤ D) (hp : 2 ≤ p) :
+\(\lfloor D^2/4\rfloor\) for \(D\ge7\). The root may also respect the target's own rank. -/
+theorem isLeast_root_choiRank_of_peripheralRange (hd : 7 ≤ D) (hp : 2 ≤ p) :
     IsLeast {r : ℕ | ∀ E : EndMat, IsPDivisibleChannel E p →
       LinearMap.range E ≤ E.peripheralSubspace →
       ∃ G : EndMat, IsChannel G ∧ E = G ^ p ∧
@@ -66,7 +66,7 @@ theorem isLeast_root_choiRank_of_peripheralRange (hd : 8 ≤ D) (hp : 2 ≤ p) :
 single channel to realize every asymptotic power from time two, with
 the prescribed peripheral action from time one, costs no more in the
 worst case than realizing just the second step. -/
-theorem isLeast_asymptotic_powers_choiRank (hd : 8 ≤ D) :
+theorem isLeast_asymptotic_powers_choiRank (hd : 7 ≤ D) :
     IsLeast {r : ℕ | ∀ F : EndMat, IsChannel F →
       ∃ G : EndMat, IsChannel G ∧
         (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
