@@ -899,9 +899,9 @@ $M_D(\C)$ there is one channel $\mathcal G$ on the same space with
     \mathcal G^n&=\mathcal F^n\mathcal P_{\mathcal F}\quad(n\ge2),\\
     \chi(\mathcal G)&\le
        \min_{n\ge1}\chi(\mathcal F^n\mathcal P_{\mathcal F}),&
-    \chi(\mathcal G)&\le\max\{2D-1,\lfloor D^2/4\rfloor\}.
+    \chi(\mathcal G)&\le\max\{D,2D-2,\lfloor D^2/4\rfloor\}.
 \end{align}
-If $X_{\mathcal F}$ contains an invertible matrix, $\chi(\mathcal G)\le2D-1$
+If $X_{\mathcal F}$ contains an invertible matrix, $\chi(\mathcal G)\le\max\{D,2D-2\}$
 (\leanid{MPSTensor.exists_channel_asymptotic_powers_choiRank_le}).
 
 Suppose $\mathcal E=\mathcal F^p$ and
@@ -921,13 +921,17 @@ possible refinement orders are exactly the positive $p$ coprime to $m$
 The construction uses a Fourier ensemble on each noisy register. A sparse
 coupling from the noisy input to this ensemble gives the correct measured
 blocks at step one. Step two reads only those blocks, so all extra
-coherences disappear. Transient inputs may use the same Kraus labels
+coherences disappear. For a single scalar sector filling the bond
+space, a real sign measurement and paired preparations with opposite
+imaginary phases save one label for $D\ge2$
+(\leanid{MPSTensor.Reset.exists_channel_sq_reset}).
+Transient inputs may use the same Kraus labels
 across output sectors. If a single unitary sector still costs one operator
 too many, a square-zero step on the transient corner can share the
 unitary's label. The details are in
 \path{docs/new-results/peripheral-refinement.md}.
 
-For $D\ge8$ and each $p\ge2$, the uniform bound $\lfloor D^2/4\rfloor$
+For $D\ge7$ and each $p\ge2$, the uniform bound $\lfloor D^2/4\rfloor$
 on this class is optimal
 (\leanid{MPSTensor.isLeast_root_choiRank_of_peripheralRange}).
 The extremal channels have no invertible output. Their transient input

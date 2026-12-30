@@ -63,10 +63,10 @@ theorem le_choiRank_of_sq_full (hF : IsCPMap F)
 /-- One left-canonical tensor simultaneously refines minimal tensors for
 every projected power of length at least two. The common fine alphabet is
 no larger than *each* coarse alphabet. For full peripheral support it has at
-most \(2D-1\) letters. -/
+most \(\max(D,2D-2)\) letters. -/
 theorem exists_tensor_for_asymptotic_powers (hF : IsChannel F) :
-    ∃ (r : ℕ) (A : MPSTensor r D), IsLeftCanonical A ∧ r ≤ max (2 * D - 1) (D ^ 2 / 4) ∧
-      ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → r ≤ 2 * D - 1) ∧
+    ∃ (r : ℕ) (A : MPSTensor r D), IsLeftCanonical A ∧ r ≤ max (D + (D - 2)) (D ^ 2 / 4) ∧
+      ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → r ≤ D + (D - 2)) ∧
       ∀ n, 2 ≤ n →
         Kraus.mapLM (Kraus.block A n) = F ^ n * F.peripheralProjection ∧
         ∀ {s : ℕ} (B : MPSTensor s D), Kraus.mapLM B = F ^ n * F.peripheralProjection →
@@ -95,7 +95,7 @@ end MPSTensor
 
 On a ring the transient inputs disappear from every positive-length
 coefficient. Even when realizing the projected transfer maps themselves
-requires quadratically many letters, one fine tensor with at most \(2D-1\)
+requires quadratically many letters, one fine tensor with at most \(\max(D,2D-2)\)
 letters realizes the corresponding periodic states for *all* blocking
 lengths from two onward. Its bond dimension can decrease.
 
@@ -110,8 +110,8 @@ namespace MPSTensor
 variable {D : ℕ} {G F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 private theorem choiRank_pow_le_min_pow (hg : IsChannel G) {n : ℕ} (hn : 2 ≤ n) :
-    Channel.choiRank (G ^ n) ≤ min (Channel.choiRank G) (2 * D - 1) ^ n := by
-  rcases le_total (Channel.choiRank G) (2 * D - 1) with ha | ha
+    Channel.choiRank (G ^ n) ≤ min (Channel.choiRank G) (D + (D - 2)) ^ n := by
+  rcases le_total (Channel.choiRank G) (D + (D - 2)) with ha | ha
   · rw [min_eq_left ha]
     exact choiRank_pow_le hg.cp n
   rw [min_eq_right ha]
@@ -119,16 +119,16 @@ private theorem choiRank_pow_le_min_pow (hg : IsChannel G) {n : ℕ} (hn : 2 ≤
   rcases Nat.eq_zero_or_pos D with hd | hd
   · simp [hd]
   rw [← pow_two]
-  exact (Nat.pow_le_pow_left (show D ≤ 2 * D - 1 by omega) _).trans
+  exact (Nat.pow_le_pow_left (show D ≤ D + (D - 2) by omega) _).trans
     (Nat.pow_le_pow_right (by omega) hn)
 
 /-- **A common linear alphabet on all rings.** A single left-canonical
 tensor works at every scale \(n \ge 2\). Its fine alphabet has at most
-\(2D-1\) letters and is no larger than each minimal coarse alphabet.
+\(\max(D,2D-2)\) letters and is no larger than each minimal coarse alphabet.
 Every coarse tensor with enough room for its labels in the fine words
 admits a local isometry, including every minimal representation. -/
 theorem exists_tensor_for_asymptotic_mpv (hF : IsChannel F) :
-    ∃ r h, r ≤ 2 * D - 1 ∧ h ≤ D ∧ ∃ A : MPSTensor r h, IsLeftCanonical A ∧
+    ∃ r h, r ≤ D + (D - 2) ∧ h ≤ D ∧ ∃ A : MPSTensor r h, IsLeftCanonical A ∧
       ∀ n, 2 ≤ n →
         (r ≤ Channel.choiRank (F ^ n * F.peripheralProjection) ∧
          Channel.choiRank (F ^ n * F.peripheralProjection) ≤ r ^ n) ∧
@@ -155,7 +155,7 @@ theorem exists_tensor_for_asymptotic_mpv (hF : IsChannel F) :
   have hvv : V * Vᴴ = SectorTransport.sectorProj W := by
     rw [hq, add_comm] at hev
     exact (eq_sub_of_add_eq hev).trans (sub_sub_cancel _ _)
-  let r := min (Channel.choiRank G) (2 * D - 1)
+  let r := min (Channel.choiRank G) (D + (D - 2))
   have hr : Channel.choiRank (G * singleKrausMap (V * Vᴴ)) ≤ r := by
     refine le_min ?_ ?_
     · have hid : (singleKrausMap (1 : Matrix (Fin D) (Fin D) ℂ)).comp
@@ -165,7 +165,7 @@ theorem exists_tensor_for_asymptotic_mpv (hF : IsChannel F) :
       rw [← hid]
       exact choiRank_sandwich_le hg.cp _ _
     · rw [hvv]
-      exact hlin.trans (SectorTransport.linear_cost_bound hW hd hm π.bijective)
+      exact hlin
   obtain ⟨A, hA, hiso⟩ := exists_tensor_for_compressed_powers hg hv (by rwa [hvv]) hr
   refine ⟨r, h, min_le_right _ _, Nat.le.intro hD, A, hA, fun n hn ↦ ⟨⟨?_, ?_⟩, ?_⟩⟩
   · exact (min_le_left _ _).trans (hle n (by omega))

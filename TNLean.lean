@@ -1157,6 +1157,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.OrthogonalInputRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.OutputCompression
+public import TNLean.MPS.FundamentalTheorem.Refinement.PairedPreparation
 public import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralAlphabet
 public import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralExtremal
 public import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRefinement
@@ -1178,11 +1179,14 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeFourByGeFive
 public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
 public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import TNLean.MPS.FundamentalTheorem.Refinement.ResetChannel
+public import TNLean.MPS.FundamentalTheorem.Refinement.ResetFrame
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankNullFamily
 public import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
+public import TNLean.MPS.FundamentalTheorem.Refinement.ScalarSector
 public import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
 public import TNLean.MPS.FundamentalTheorem.Refinement.SectorCoordinates
 public import TNLean.MPS.FundamentalTheorem.Refinement.SectorCosts
