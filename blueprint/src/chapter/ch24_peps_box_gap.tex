@@ -1,0 +1,776 @@
+\section{Box tests for higher-dimensional gaps}%
+\label{sec:peps_box_weights}
+
+One approach to the gap of a nearest-neighbour parent on a torus compares
+the square of the Hamiltonian to squares of weighted sums on translated open
+boxes. See \cite{Knabe1988Energy,Lemm2022Quantitatively}. In the coefficient
+comparison of \cite[Section~II]{Tan2026Sharp}, can arbitrary dependence of
+the weights on the coordinates remove the dimension cost? The following
+lower bound concerns the comparison itself. It imposes no lower bound on
+the size of patches required by other methods.
+
+\begin{definition}[Incident coefficients on the box]%
+    \label{def:peps_box_coefficients}
+    \lean{TNLean.PEPS.BoxWeights.Box, TNLean.PEPS.BoxWeights.shift,
+        TNLean.PEPS.BoxWeights.Weights, TNLean.PEPS.BoxWeights.Weights.self,
+        TNLean.PEPS.BoxWeights.Weights.along, TNLean.PEPS.BoxWeights.Weights.corner,
+        TNLean.PEPS.BoxWeights.Weights.meanCoefficient,
+        TNLean.PEPS.BoxWeights.Weights.Budget}
+    \leanok
+    Let $Q=\{0,\ldots,\ell\}^D$ with $n=\ell+1$.
+    Write $w_i(x)$ for the weight of the bond entering $x$ in direction $i$,
+    setting $w_i(x)=0$ if $x_i=0$. Use cyclic shifts $T_i$ to evaluate the
+    zero-padded sums. With the counting inner product set
+    \[
+      Q_i=\|w_i\|^2,\qquad A_i=\langle w_i,T_iw_i\rangle,\qquad
+      C_{ij}=\langle w_i,w_j\rangle,\qquad
+      M_i=\frac{(\sum_x w_i(x))^2}{\ell n^{D-1}}.
+    \]
+    A difference budget $B$ means that $Q_i-A_i\le B$ and
+    $Q_i+Q_j-2C_{ij}\le 2B$ for all $i,j$.
+\end{definition}
+
+\begin{lemma}[Summing to a nearest face]%
+    \label{lem:peps_box_mass}
+    \lean{TNLean.PEPS.BoxWeights.depth, TNLean.PEPS.BoxWeights.moment,
+        TNLean.PEPS.BoxWeights.Weights.gradient,
+        TNLean.PEPS.BoxWeights.Weights.mass_le,
+        TNLean.PEPS.BoxWeights.Weights.Budget.mass_sq_le,
+        TNLean.PEPS.BoxWeights.moment_le}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    For each orientation $i$,
+    \[
+       \sum_x |w_i(x)|\le\sqrt{2DB}\big(\sqrt{M}+\sqrt{n^D}\big),
+       \qquad
+       M=\sum_{k=0}^{n-1}(2k+1)(n-2k-1)_+^D
+       \le\frac{(n+3)^{D+2}}{2(D+1)(D+2)} .
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:peps_box_coefficients}
+    At each $x$ choose a coordinate $j(x)$ minimizing
+    $r(x)=\min_j\min(x_j,n-x_j)$. Replacing $w_i(x)$ by $w_{j(x)}(x)$
+    costs at most $\sqrt{2DBn^D}$ in the sum, by Cauchy--Schwarz.
+    Telescope $w_{j(x)}$ along that coordinate to the nearer zero face.
+    The sum of squared differences on all coordinate steps is
+    $2\sum_j(Q_j-A_j)\le2DB$. The sum over steps of squared multiplicities
+    is the sum over ordered pairs of segments of their intersection lengths.
+    Among the segments meeting a given one there is at most one of each
+    length. Charging a pair to its longer member, a segment of length $r$
+    pays at most $r+2\sum_{s<r}s=r^2$. Cauchy--Schwarz gives the first
+    term of the bound. Exactly $(n-2k-1)_+^D$ sites have $r(x)>k$, hence
+    $\sum_x r(x)^2=M$. Apply
+    $(a+2)^{s+1}-a^{s+1}\ge 2(s+1)a^s$ twice and telescope.
+\end{proof}
+
+\begin{theorem}[Dimension obstruction for joint bond weights]%
+    \label{thm:peps_box_lower_bound}
+    \lean{TNLean.PEPS.BoxWeights.Weights.Budget.scaled,
+        TNLean.PEPS.BoxWeights.Weights.budget_of_incident,
+        TNLean.PEPS.BoxWeights.Weights.threshold_lower_bound,
+        TNLean.PEPS.BoxWeights.Weights.scaled_family}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Suppose $D\ge2$ and $\ell+1\ge6(D+2)$. Then
+    \[
+       (D+1)(D+2)M_i\le D(\ell+6(D+2))^2B.
+    \]
+    This also holds after summing $Q_i,A_i,C_{ij},M_i$ over any family of
+    real arrays before imposing the budget. In particular if
+    $Q_i\le K_0$, $A_i\ge K_1$, $C_{ij}\ge K_3$ for $i\ne j$ and $K_1\le K_3$,
+    the threshold of \cite[Eq.~(3)]{Tan2026Sharp} satisfies, for $M_i>0$,
+    \[
+       \frac{K_0+K_3-2K_1}{M_i}\ge
+       \frac{(D+1)(D+2)}{D(\ell+6(D+2))^2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_mass}
+    Use $(n+3)^r n\le n^r(n+6r)$ when $6r\le n$, by induction on $r$.
+    Taking $r=D+2$ in Lemma~\ref{lem:peps_box_mass} gives
+    $2(D+1)(D+2)(\sqrt M+\sqrt{n^D})^2\le(n+5r)^2 n^D$.
+    Now $n(n+5r)^2\le\ell(\ell+6r)^2$.
+    For several arrays, fix $i$ and project the family onto its vector
+    of sums $\big(\sum_x w_i^a(x)\big)_a$. Normalizing this vector when
+    nonzero preserves $M_i$ and cannot increase either squared difference
+    energy. Finally, $B=K_0-K_1$ is admissible and at most $K_0+K_3-2K_1$.
+\end{proof}
+
+\begin{definition}[Discrete torsion]%
+    \label{def:peps_box_torsion}
+    \lean{TNLean.PEPS.BoxWeights.step, TNLean.PEPS.BoxWeights.part,
+        TNLean.PEPS.BoxWeights.laplace, TNLean.PEPS.BoxWeights.torsion,
+        TNLean.PEPS.BoxWeights.rigidity, TNLean.PEPS.BoxWeights.torsionBound}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    On $Q$ with zero exterior values let $L_j$ be twice the identity minus
+    the two shifts in direction $j$. Write $L=\sum_jL_j$. Define $u$ by
+    $Lu=1$ and $T_n=\sum_xu(x)$.
+\end{definition}
+
+\begin{lemma}[Splitting the source]%
+    \label{lem:peps_box_positive_parts}
+    \lean{TNLean.PEPS.BoxWeights.nonneg_of_laplace,
+        TNLean.PEPS.BoxWeights.exists_unique_torsion,
+        TNLean.PEPS.BoxWeights.laplace_torsion,
+        TNLean.PEPS.BoxWeights.part_nonneg}
+    \leanok
+    \uses{def:peps_box_torsion}
+    The solution exists uniquely for $D,n\ge1$, and $z_j=L_ju$ are
+    nonnegative functions summing to one.
+\end{lemma}
+
+\begin{proof}\leanok
+    The maximum principle follows by taking a negative minimum with
+    smallest first coordinate. A nonnegative Laplacian would force all
+    neighbours to take the same value, including the preceding neighbour
+    or the zero exterior. This also gives invertibility in finite dimension.
+    The $L_j$ commute, so $Lz_j=L_j1\ge0$.
+\end{proof}
+
+\begin{theorem}[Torsion obstruction for joint weights]%
+    \label{thm:peps_box_torsion}
+    \lean{TNLean.PEPS.BoxWeights.sum_part_mul,
+        TNLean.PEPS.BoxWeights.Weights.Budget.torsion_bound,
+        TNLean.PEPS.BoxWeights.Weights.family_transfer,
+        TNLean.PEPS.BoxWeights.Weights.torsion_bound_family}
+    \leanok
+    \uses{def:peps_box_torsion, def:peps_box_coefficients}
+    With $M_i>0$ and $\ell\ge1$, also for coefficients summed over
+    multiple real arrays, one has
+    \[
+       \ell^2\frac{B}{M_i}\ge
+       \frac{\ell^3 n^{D-1}}{2D(\sqrt{T_n}+\sqrt{n^D})^2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts, thm:peps_box_lower_bound}
+    Write $\sum_xw_i=\sum_j\langle L_ju,w_j\rangle+
+    \sum_j\langle z_j,w_i-w_j\rangle$.
+    Sum by parts in the first term, using that $w_j$ vanishes on the
+    lower $j$-face. The squared differences of $u$, including exterior
+    steps, sum to $\langle u,Lu\rangle=T_n$. The other term uses
+    $\sum_j\|z_j\|^2\le n^D$. By Cauchy--Schwarz the two terms are bounded
+    by $\sqrt{2DBT_n}$ and $\sqrt{2DBn^D}$. Use the same channel projection
+    as for Theorem~\ref{thm:peps_box_lower_bound}.
+\end{proof}
+
+\begin{theorem}[Weighted region comparison]%
+    \label{thm:peps_box_operator}
+    \lean{TNLean.PEPS.BoxComparison.coefficient, TNLean.PEPS.BoxComparison.gain,
+        TNLean.PEPS.BoxComparison.local_sq, TNLean.PEPS.BoxComparison.upper,
+        TNLean.PEPS.BoxComparison.gap, TNLean.PEPS.BoxComparison.uniform_gap}
+    \leanok
+    Let $P_i$ be orthogonal projections in finite dimension. For each region
+    $D_b$ assume $H_b=\sum_{i\in D_b}P_i$ has gap at least $\gamma_b\ge0$
+    above its kernel. Take real weights $w_{bi}$ supported on $D_b$, real
+    $s_b$, and $k>0$. Set $C_{ij}=\sum_b w_{bi}w_{bj}$.
+    A symmetric cost $a_{ij}$ must satisfy at least one of the conditions
+    \[
+       i=j,\ a_{ij}\ge C_{ii}-k;\qquad
+       [P_i,P_j]=0,\ C_{ij}\le k,\ a_{ij}\ge0;\qquad
+       a_{ij}\ge|C_{ij}-k|.
+    \]
+    Then $\sum_i P_i$ has gap at least $\delta$ above its kernel if
+    \[
+       k\delta+\sum_j a_{ij}\le
+       \sum_b\gamma_b(2s_bw_{bi}-s_b^2\mathbf{1}_{i\in D_b})
+       \qquad\text{for every }i.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    Let $T_b=\sum_iw_{bi}P_i$ and $R_b$ be the projection off $\ker H_b$.
+    Since $T_b R_b=T_b$, positivity of $(T_b-\gamma_b s_b R_b)^2$ and
+    $\gamma_b R_b\le H_b$ give
+    $T_b^2\ge\gamma_b(2s_bT_b-s_b^2H_b)$.
+    In the other direction, expand the squares and use positivity of
+    commuting products or $\pm\{P_i,P_j\}\le P_i+P_j$ for the other pairs.
+    This gives $\sum_b T_b^2\le k(\sum_iP_i)^2+\sum_i(\sum_j a_{ij})P_i$.
+    Combine and apply to an eigenvector.
+\end{proof}
+
+\begin{lemma}[Testing the optimum by a quadratic form]%
+    \label{lem:peps_box_dual}
+    \lean{TNLean.PEPS.BoxComparison.dual_bound}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Suppose $tM\le Q-(1-\theta)A+\mu B-(\theta+\mu)C$ holds on each
+    channel, where $\theta\ge-1$ and $\mu\ge0$. If the summed coefficients
+    satisfy $A,B\le C$ and $M>0$, then $(Q+C-2A)/M\ge t$.
+    Here $B$ is the transverse overlap, distinct from the difference budget.
+\end{lemma}
+
+\begin{proof}\leanok
+    Sum the inequalities and add the nonnegative quantity
+    $(1+\theta)(C-A)+\mu(C-B)$ on the right.
+\end{proof}
+
+\begin{definition}[Product profiles and trial coefficients]%
+    \label{def:peps_box_product}
+    \lean{TNLean.PEPS.BoxProduct.Profiles,
+        TNLean.PEPS.BoxProduct.Profiles.loss, TNLean.PEPS.BoxProduct.Profiles.alignment,
+        TNLean.PEPS.BoxProduct.Profiles.meanRatio, TNLean.PEPS.BoxProduct.Profiles.threshold,
+        TNLean.PEPS.BoxProduct.first, TNLean.PEPS.BoxProduct.second,
+        TNLean.PEPS.BoxProduct.trial, TNLean.PEPS.BoxProduct.dual,
+        TNLean.PEPS.BoxProduct.stationarity}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Put $r=D-1$ and $n=\ell+1$. Normalize the zero-padded bond profile
+    $c$ and site profile $d$ to have squared norm $n$, with $c_0=0$
+    and positive means $p,q$. Use
+    $b=1-n^{-1}\sum_i c_ic_{i+1}$ with cyclic indices and
+    $P=n^{-1}\sum_i c_i d_i$. Require $P\ge0$ and $P^2\ge1-b$.
+    Set $M=(n/\ell)p^2q^{2r}$ and $t=(2b+P^2-1)/M$.
+    For $a>0$ let $I,J$ denote the first and second moments of
+    $1-\cosh(a(2x-1))/\cosh a$ on the unit interval. Thus
+    $I=1-\tanh(a)/a$ and $J=1-3\tanh(a)/(2a)+1/(2\cosh^2a)$.
+    Define
+    \[
+        \Phi_D(a)=\frac{2a^2(I-J)J^r}{I^{2D}},\qquad
+        F_D(a)=\frac{2a^2}{r}\left(\frac{r}{DI}\right)^D,\qquad
+        G_D(a)=(D+2)(a-\tanh a)-Da\tanh^2 a .
+    \]
+\end{definition}
+
+\begin{lemma}[Mass chosen from the longitudinal energy]%
+    \label{lem:peps_box_product_mass}
+    \lean{TNLean.PEPS.BoxProduct.Profiles.loss_pos,
+        TNLean.PEPS.BoxProduct.Profiles.siteMean_le,
+        TNLean.PEPS.BoxProduct.Profiles.mean_transfer,
+        TNLean.PEPS.BoxProduct.Profiles.exists_dual}
+    \leanok
+    \uses{def:peps_box_product}
+    If $D\ge2$ and $\ell>0$, then
+    $q\le p(1+\sqrt{2tn/\ell})$, and some $a>0$ satisfies
+    $F_D(a)p^{2D}\le n^2 b$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The overlap implies $n^{-1}\|c-d\|^2\le2b$. Since
+    $b\le tM$ and $q\le1$, this gives the mean comparison.
+    The cost $b$ is strictly positive since $c$ cannot be constant.
+    Choose $x>0$ by $m=4\sinh^2x=2rb$ and put $a=nx$.
+    The function $u_i=1-\cosh((2i-n)x)/\cosh a$ satisfies
+    $(2+m)u_i-u_{i-1}-u_{i+1}=m$ away from the zero endpoints.
+    Its mean is $1-\tanh(a)/(n\tanh x)\le I$.
+    Apply Cauchy--Schwarz to $c,u$ in the inner product of first
+    differences plus $m$ times the counting inner product.
+    This gives $m p^2\le(2b+m)I$, hence $rp^2\le DI$.
+    Finally $2a^2\le n^2rb$.
+\end{proof}
+
+\begin{theorem}[Fixed-dimension product obstruction]%
+    \label{thm:peps_box_product_optimum}
+    \lean{TNLean.PEPS.BoxProduct.trial_le_dual,
+        TNLean.PEPS.BoxProduct.exists_unique_parameter,
+        TNLean.PEPS.BoxProduct.dual_min, TNLean.PEPS.BoxProduct.trial_eq_dual,
+        TNLean.PEPS.BoxProduct.Profiles.trial_bound,
+        TNLean.PEPS.BoxProduct.eventually_lt_scaled}
+    \leanok
+    \uses{def:peps_box_product}
+    For $D\ge2$ the equation $G_D(a)=0$ has a unique positive solution
+    $a_D$. The dual function is minimized there and
+    $F_D(a_D)=\Phi_D(a_D)$. Uniformly in the arrays, for $\ell>0$,
+    \[
+       \Phi_D(a_D)\le
+       \ell^2 t (n/\ell)^3(1+\sqrt{2tn/\ell})^{2r}.
+    \]
+    Every strictly smaller constant is eventually less than $\ell^2 t$
+    for all admissible profiles.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_product_mass}
+    The derivative of $G_D$ has the sign of $\sinh(2a)-2Da$ for $a>0$.
+    The strictly increasing quotient $\sinh(2a)/(2a)$ and the mean value
+    theorem give a single crossing of $G_D$ from negative to positive.
+    The derivative of $a^{D+2}/(a-\tanh a)^D$ has the sign of $G_D$.
+    At the crossing $DJ=rI$. Substitution and the preceding lemma give
+    the bound. If $\ell^2t\le b<\Phi_D(a_D)$, the right side is bounded
+    above by the same expression with $t=b/\ell^2$, which tends to $b$.
+\end{proof}
+
+The matching upper trials are those of \cite[Eq.~(25)]{Tan2026Sharp}.
+Their construction is external to this formalization.
+
+\begin{lemma}[Sine series for box torsion]%
+    \label{lem:peps_box_spectrum}
+    \lean{TNLean.PEPS.BoxWeights.Sine.mode, TNLean.PEPS.BoxWeights.Sine.source,
+        TNLean.PEPS.BoxWeights.Sine.wave, TNLean.PEPS.BoxWeights.Sine.energy,
+        TNLean.PEPS.BoxWeights.Sine.mass, TNLean.PEPS.BoxWeights.Sine.orthogonal,
+        TNLean.PEPS.BoxWeights.Sine.laplace_wave, TNLean.PEPS.BoxWeights.Sine.torsion_eq,
+        TNLean.PEPS.BoxWeights.Sine.rigidity_eq}
+    \leanok
+    \uses{def:peps_box_torsion}
+    For $1\le k\le n$ put $x_k=\pi k/(2(n+1))$ and
+    $p_{n,k}=2\cot^2 x_k/(n+1)^2$ for odd $k$, zero otherwise. Then
+    \[
+       \frac{T_n}{(n+1)^{D+2}}=
+       \sum_{k\in\{1,\dots,n\}^D}
+       \frac{\prod_i p_{n,k_i}}{\sum_i 4(n+1)^2\sin^2 x_{k_i}} .
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts}
+    The modes $\sin(2jx_k)$ have squared norm $(n+1)/2$ and are orthogonal,
+    by telescoping sums of cosines. Expand the constant source in tensor
+    products of these modes. Divide each coefficient by the sum of the
+    directional eigenvalues. Uniqueness identifies the result with $u$.
+    Summing the modes gives the stated cotangents.
+\end{proof}
+
+\begin{theorem}[Uniform obstruction from the continuum series]%
+    \label{thm:peps_box_continuum}
+    \lean{TNLean.PEPS.BoxWeights.Sine.frequency,
+        TNLean.PEPS.BoxWeights.Sine.probability, TNLean.PEPS.BoxWeights.Sine.cutoff,
+        TNLean.PEPS.BoxWeights.Sine.continuum, TNLean.PEPS.BoxWeights.Sine.continuum_pos,
+        TNLean.PEPS.BoxWeights.Sine.rigidity_le_cutoff,
+        TNLean.PEPS.BoxWeights.Sine.rigidity_le_continuum,
+        TNLean.PEPS.BoxWeights.Sine.cutoff_le_rigidity,
+        TNLean.PEPS.BoxWeights.Sine.tendsto_rigidity,
+        TNLean.PEPS.BoxWeights.continuumBound,
+        TNLean.PEPS.BoxWeights.continuumBound_le,
+        TNLean.PEPS.BoxWeights.tendsto_continuumBound,
+        TNLean.PEPS.BoxWeights.eventually_lt_scaled}
+    \leanok
+    \uses{def:peps_box_coefficients, def:peps_box_torsion}
+    Let $\tau_{D,m}$ be the sum over odd $1\le k_i\le m$ of
+    $(\prod_i 8/(\pi k_i)^2)/(\pi^2\sum_i k_i^2)$.
+    Put $\tau_D=\sup_m\tau_{D,m}$. For $m\le n$,
+    \[
+       \cos^{2D}\left(\frac{m\pi}{2(n+1)}\right)\tau_{D,m}
+         \le\frac{T_n}{(n+1)^{D+2}}\le\tau_{D,n}\le\tau_D .
+    \]
+    The middle expression converges to $\tau_D$. Consequently for
+    $\ell>0$, also for signed families with summed coefficients,
+    \[
+       \ell^2 B/M_i\ge
+       \frac{(\ell/(\ell+2))^{D+2}}{2D(\sqrt{\tau_D}+1/(\ell+2))^2}.
+    \]
+    This lower bound tends to $1/(2D\tau_D)$ at fixed dimension.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_spectrum, thm:peps_box_torsion}
+    Relative to a continuum summand the source factors are multiplied by
+    $(x\cot x)^2$ and each directional eigenvalue by $(\sin x/x)^2$.
+    For $0<x<\pi/2$,
+    $\cos x\le x\cot x\le\sin x/x\le1$.
+    Indeed $\sin x/x\ge(1+\cos x)/2\ge\sqrt{\cos x}$ by $x\le2\tan(x/2)$.
+    The product of the squared source corrections is therefore at most
+    every eigenvalue factor. Keeping a fixed smaller cutoff gives the
+    reverse bound. The series is bounded by comparison with a product of
+    reciprocal squares, and the cosine tends to one at each fixed cutoff.
+    Substitute into Theorem~\ref{thm:peps_box_torsion}.
+\end{proof}
+
+\begin{lemma}[Autocorrelation of the discrete torsion function]%
+    \label{lem:peps_box_corr}
+    \lean{TNLean.PEPS.BoxWeights.Lattice.point, TNLean.PEPS.BoxWeights.Lattice.axis,
+        TNLean.PEPS.BoxWeights.Lattice.field, TNLean.PEPS.BoxWeights.Lattice.corr,
+        TNLean.PEPS.BoxWeights.Lattice.excess, TNLean.PEPS.BoxWeights.Lattice.field_mono,
+        TNLean.PEPS.BoxWeights.Lattice.corr_step, TNLean.PEPS.BoxWeights.Lattice.corr_le_axis,
+        TNLean.PEPS.BoxWeights.Lattice.corr_axis_eq, TNLean.PEPS.BoxWeights.Lattice.corr_diag,
+        TNLean.PEPS.BoxWeights.Lattice.rigidity_pos, TNLean.PEPS.BoxWeights.Lattice.corr_pos,
+        TNLean.PEPS.BoxWeights.Lattice.corr_loss, TNLean.PEPS.BoxWeights.Lattice.excess_eq,
+        TNLean.PEPS.BoxWeights.Lattice.excess_nonneg, TNLean.PEPS.BoxWeights.Lattice.excess_le}
+    \leanok
+    \uses{def:peps_box_torsion}
+    For $m\ge1$, extend the torsion function $u$ of the $m^D$ box by zero.
+    Let $R(v)=\sum_xu(x)u(x+v)$, $U=R(0)$, $V=R(e_i)$ and
+    $W=R(e_i+e_j)$ for $i\ne j$. The values are independent of the
+    chosen axes and signs. For $v\ne0$ we have $0\le R(v)\le V$, and
+    \[
+       U-V=\frac{T_m}{2D}>0,\qquad
+       0\le E=\frac{U-2V+W}{4}
+          =\frac1{16}\sum_x(L_i u)(x)(L_j u)(x)\le\frac{m^D}{16D^2}.
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts}
+    Uniqueness implies coordinate and reflection symmetry.
+    The directional Laplacians $z_i=L_i u$ are nonnegative, so along
+    each slice $u$ increases towards the middle. Pair sites related by
+    reflection in the midplane between two shifts of this slice.
+    In each pair the larger values of the unshifted slice and the
+    difference of the two shifted slices occur on the same side.
+    Hence $R$ decreases on moving outwards along any axis.
+    Summation by parts gives $2D(U-V)=\langle u,Lu\rangle=T_m$.
+    Expanding $\langle z_i,z_j\rangle$ gives $16E$, since the two axes
+    are distinct. Pointwise $\sum_i z_i=1$ implies
+    $\sum_{i\ne j}z_i z_j\le1-1/D$. Sum over all sites and use symmetry.
+\end{proof}
+
+\begin{theorem}[Translated tests on a torus]%
+    \label{thm:peps_box_torus}
+    \lean{TNLean.PEPS.BoxWeights.Torus.Grid, TNLean.PEPS.BoxWeights.Torus.Bond,
+        TNLean.PEPS.BoxWeights.Torus.cells, TNLean.PEPS.BoxWeights.Torus.card_cells,
+        TNLean.PEPS.BoxWeights.Torus.incident, TNLean.PEPS.BoxWeights.Torus.score,
+        TNLean.PEPS.BoxWeights.Torus.Test, TNLean.PEPS.BoxWeights.Torus.reduce,
+        TNLean.PEPS.BoxWeights.Torus.window, TNLean.PEPS.BoxWeights.Torus.Separate,
+        TNLean.PEPS.BoxWeights.Torus.multiplicity, TNLean.PEPS.BoxWeights.Torus.Test.gap}
+    \leanok
+    \uses{def:peps_box_coefficients}
+    Let $P_e$ be orthogonal projections on the bonds of a periodic
+    $D$-dimensional lattice of period $L>2\ell$ with $\ell\ge1$.
+    Projections on disjoint bonds commute. Suppose every translated
+    open box of $\ell+1$ sites per side has nonzero spectrum at least
+    $\gamma\ge0$. Give the bonds in one such box vector weights,
+    extended by zero to the lattice. In each direction the sum in one
+    fixed component is at least $S\ge0$. The overlap of a pair is
+    the sum of their weight inner products over all translates.
+    Assume self-overlaps at most $q$, corner overlaps $k>0$, collinear
+    touching overlaps in $[k-\varepsilon,k+\varepsilon]$ and disjoint
+    overlaps at most $k$. Then the nonzero spectrum of $\sum_eP_e$
+    is bounded below by
+    \[
+       \frac{\gamma S^2/(\ell(\ell+1)^{D-1})-(q-k+2\varepsilon)}{k}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_box_operator}
+    Differences of box coordinates lie in $[-\ell,\ell]^D$,
+    on which reduction modulo $L$ is injective. Each torus displacement
+    therefore gives either a single lattice displacement or zero
+    overlap. A fixed bond belongs to $\ell(\ell+1)^{D-1}$ translates
+    and has at most two collinear neighbours. Apply the uniform
+    comparison, with one square per component per translate.
+\end{proof}
+
+\begin{theorem}[Exact leading coefficient of the torus test]%
+    \label{thm:peps_box_optimum}
+    \lean{TNLean.PEPS.BoxWeights.Endpoint.interior, TNLean.PEPS.BoxWeights.Endpoint.weight,
+        TNLean.PEPS.BoxWeights.Endpoint.corner, TNLean.PEPS.BoxWeights.Endpoint.sum_weight,
+        TNLean.PEPS.BoxWeights.Endpoint.parallel, TNLean.PEPS.BoxWeights.Endpoint.perpendicular,
+        TNLean.PEPS.BoxWeights.Endpoint.at_corner, TNLean.PEPS.BoxWeights.Endpoint.disjoint,
+        TNLean.PEPS.BoxWeights.Endpoint.corner_pos, TNLean.PEPS.BoxWeights.Endpoint.test,
+        TNLean.PEPS.BoxWeights.Endpoint.mean, TNLean.PEPS.BoxWeights.Endpoint.threshold,
+        TNLean.PEPS.BoxWeights.Endpoint.gap, TNLean.PEPS.BoxWeights.Endpoint.tendsto_excess,
+        TNLean.PEPS.BoxWeights.Endpoint.tendsto_threshold,
+        TNLean.PEPS.BoxWeights.Weights.gradient_sq,
+        TNLean.PEPS.BoxWeights.Torus.Test.lower, TNLean.PEPS.BoxWeights.Torus.thresholds,
+        TNLean.PEPS.BoxWeights.Torus.thresholds_lower,
+        TNLean.PEPS.BoxWeights.Torus.endpoint_mem, TNLean.PEPS.BoxWeights.Torus.tendsto_optimum}
+    \leanok
+    \uses{thm:peps_box_torus, lem:peps_box_corr, thm:peps_box_continuum}
+    Let $D\ge2$. In Theorem~\ref{thm:peps_box_torus} take $S>0$ and
+    minimize $\ell^2(q-k+2\varepsilon)\ell(\ell+1)^{D-1}/S^2$ over all
+    admissible tests with any finite number of real components.
+    The infimum tends to $1/(2D\tau_D)$ as $\ell\to\infty$.
+
+    Explicitly, for $m=\ell-1\ge1$ use the torsion function $u$ of
+    $\{1,\ldots,m\}^D$ with the notation of Lemma~\ref{lem:peps_box_corr}.
+    Put $M=T_m^2/(\ell(\ell+1)^{D-1})$ and $k=V+E$. The nonzero
+    spectrum is bounded below by
+    \[
+       \frac{M}{k}\left(\gamma-\frac{T_m/(2D)+E}{M}\right).
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_corr, thm:peps_box_torus, thm:peps_box_continuum}
+    In a common component put half the sum of the endpoint values of $u$.
+    In the component indexed by the direction put half the difference.
+    The common sum is $T_m$. For parallel bonds, the inner product of
+    weights is the mean of products at corresponding ends. Summing over
+    translations gives the autocorrelation at the bond displacement.
+    For perpendicular bonds average over all four pairs of ends. This
+    gives $k$ at corners and at most $V$ on disjoint pairs.
+    Thus $q=U$ and $\varepsilon=E$ suffice. The explicit bound follows,
+    with the claimed limiting threshold since $E=O(m^D)$.
+
+    Conversely restrict each component to the open box, using zero
+    padding on the lower face. Its cyclic step gives the same overlap
+    as the zero-extended lattice step. Summing the corresponding
+    coefficients over components gives a budget $q-k+2\varepsilon$.
+    The sum of their mean coefficients is at least
+    $S^2/(\ell(\ell+1)^{D-1})$. Theorem~\ref{thm:peps_box_continuum}
+    gives the matching uniform lower bound. Squeeze the infimum.
+\end{proof}
+
+\subsection{Overlapping square patches with open boundaries}
+
+An inverse-square threshold for inhomogeneous plaquette systems with open
+boundaries is known from the detectability lemma \cite[Theorem~C.1]{Anshu2019Thresholds}.
+Here we allow partial windows at the boundary. A second square gives explicit
+coefficients that treat the diagonal neighbours on equal terms with the axial ones.
+
+\begin{lemma}[The two-step displacement]%
+    \label{lem:peps_box_two}
+    \lean{TNLean.PEPS.BoxWeights.Lattice.extend_part,
+        TNLean.PEPS.BoxWeights.Lattice.corr_two_le, TNLean.PEPS.BoxWeights.Lattice.corr_far,
+        TNLean.PEPS.BoxWeights.Lattice.corr_two_error}
+    \leanok
+    \uses{lem:peps_box_corr}
+    Write $R_2=R(2e_i)$ in the notation of Lemma~\ref{lem:peps_box_corr}.
+    Then $0\le R_2+3U-4V\le m^D(m+2)/(4D)$. If $m\ge2$,
+    \[
+      R_2\le2V-U\le W.
+    \]
+    Thus every translate by two or more units in any coordinate has
+    overlap at most $W$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_corr, lem:peps_box_positive_parts}
+    On each line in direction $i$, let $b$ be the common value at its
+    ends. Put $z=L_i u$ and $f=2u-z-b$. The sum of the two neighbours
+    minus $b$ also vanishes one step outside the line. Hence for $m\ge2$
+    we have $f\ge0$ and $\langle z,f\rangle=4V-2U-2R_2$ by moving $L_i$
+    to $f$. Symmetry gives $\sum z=m^D/D$. Since $0\le z\le1$, the
+    slope changes by at most one at each step from $b$ to $-b$, giving
+    $b\le m/2$. Now use $2(R_2+3U-4V)=\sum z(z+b)$.
+\end{proof}
+
+\begin{theorem}[Open plaquette comparison]%
+    \label{thm:peps_plaquette_test}
+    \lean{TNLean.PEPS.Plaquette.Plane, TNLean.PEPS.Plaquette.Far,
+        TNLean.PEPS.Plaquette.window, TNLean.PEPS.Plaquette.mem_window,
+        TNLean.PEPS.Plaquette.score, TNLean.PEPS.Plaquette.Test,
+        TNLean.PEPS.Plaquette.Test.gap}
+    \leanok
+    \uses{thm:peps_box_operator}
+    Index orthogonal projections by any finite subset of $\mathbb Z^2$,
+    assuming commutation at maximum-coordinate distance at least two.
+    Require a uniform lower bound $\gamma\ge0$ on the nonzero spectra
+    of the sums in every translate of an $m$ by $m$ window, $m\ge1$,
+    intersected with the index set. On a full window take real vector
+    weights with sum at least $S\ge0$ in one component. Suppose their
+    summed overlaps are at most $q$ at zero, equal to $k>0$ at all
+    eight neighbours, and at most $k$ everywhere else.
+    Then the full nonzero spectrum is at least
+    $(\gamma S^2/m^2-(q-k))/k$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_box_operator}
+    Take every translate with nonempty intersection and one square for
+    each component. Every index contributes exactly once at each position
+    in the window. The overlaps are unchanged by clipping each window
+    to the given set. Apply the uniform comparison with zero pair error.
+\end{proof}
+
+\begin{theorem}[Checkerboard weights]%
+    \label{thm:peps_plaquette_gap}
+    \lean{TNLean.PEPS.Plaquette.side, TNLean.PEPS.Plaquette.diagonal,
+        TNLean.PEPS.Plaquette.diagonal_pos, TNLean.PEPS.Plaquette.diagonal_le_side,
+        TNLean.PEPS.Plaquette.tilt, TNLean.PEPS.Plaquette.tilt_nonneg,
+        TNLean.PEPS.Plaquette.shared, TNLean.PEPS.Plaquette.shared_pos,
+        TNLean.PEPS.Plaquette.checker, TNLean.PEPS.Plaquette.profile,
+        TNLean.PEPS.Plaquette.score_profile, TNLean.PEPS.Plaquette.profile_test,
+        TNLean.PEPS.Plaquette.mean, TNLean.PEPS.Plaquette.mean_pos,
+        TNLean.PEPS.Plaquette.threshold, TNLean.PEPS.Plaquette.gap,
+        TNLean.PEPS.Plaquette.diagonal_loss, TNLean.PEPS.Plaquette.mean_le_self,
+        TNLean.PEPS.Plaquette.tilt_le, TNLean.PEPS.Plaquette.threshold_le}
+    \leanok
+    \uses{thm:peps_plaquette_test, lem:peps_box_corr}
+    With $D=2$ and $m\ge2$, put
+    $\lambda=(V-W)/(V+W)$, $M=T_m^2/m^2$, $k=(1+\lambda)W$.
+    Under the operator assumptions of Theorem~\ref{thm:peps_plaquette_test}
+    the full nonzero spectrum is at least $(M/k)(\gamma-t_m)$, where
+    \[
+       t_m=\frac{(1+\lambda)(U-W)}{M}\le b_m(1+b_m),
+       \qquad b_m=\frac{m^2}{2T_m}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_plaquette_test, lem:peps_box_two, lem:peps_box_corr}
+    Use $u(x)$ and $\sqrt\lambda(-1)^{x_1+x_2}u(x)$. At axial neighbours
+    the coefficient is $(1-\lambda)V=k$, at diagonal neighbours it is
+    $(1+\lambda)W=k$. At all more distant pairs apply
+    Lemma~\ref{lem:peps_box_two}. The self term is $(1+\lambda)U$.
+    From $U-W\le2(U-V)=T_m/2$, $\lambda(V+W)=V-W\le T_m/4$ and
+    $0\le\lambda\le1$ we get $\lambda M\le\lambda U\le T_m/2$.
+\end{proof}
+
+\begin{lemma}[Dual estimate for a diagonal step]%
+    \label{lem:peps_plaquette_mass}
+    \lean{TNLean.PEPS.Plaquette.diagonalForm, TNLean.PEPS.Plaquette.diagonalForm_nonneg,
+        TNLean.PEPS.Plaquette.diagonalForm_mass, TNLean.PEPS.Plaquette.sum_diagonalForm,
+        TNLean.PEPS.Plaquette.family_mass}
+    \leanok
+    \uses{def:peps_box_torsion, thm:peps_plaquette_test}
+    For a real profile $f$ on the $m$ by $m$ square let $D(f)$ be
+    its squared norm minus the mean of the four diagonal overlaps.
+    Then
+    \[
+       \left(\sum f\right)^2\le
+       \left(2T_m+\frac{m(m+1)}4\right)D(f).
+    \]
+    The inequality adds over arbitrary families.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_box_positive_parts}
+    Write $E(g)=\langle g,Lg\rangle$ and
+    $E_+(v)=\langle v,(8I-L)v\rangle$. With $v=Lf/8$,
+    \[
+      2D(f)=E(f-v)+E_+(v)+\tfrac18\|(L_1-L_2)f\|^2 .
+    \]
+    Expand the shifts, using
+    $D(f)=E(f)/2-\langle L_1f,L_2f\rangle/4$.
+    Complete a square against $au$ in the first term, giving
+    $2a\sum(f-v)-a^2T_m$ as a lower bound. The second is a sum of
+    squares of endpoint sums, including exterior edges. Subtract $a/4$
+    at each edge to obtain a lower bound $2a\sum v-a^2m(m+1)/8$.
+    Optimize over $a$.
+\end{proof}
+
+\begin{theorem}[Sharp leading cost for open plaquette tests]%
+    \label{thm:peps_plaquette_optimum}
+    \lean{TNLean.PEPS.Plaquette.obstruction, TNLean.PEPS.Plaquette.Test.lower,
+        TNLean.PEPS.Plaquette.thresholds, TNLean.PEPS.Plaquette.threshold_mem,
+        TNLean.PEPS.Plaquette.bounds, TNLean.PEPS.Plaquette.near_optimal,
+        TNLean.PEPS.Plaquette.tendsto_obstruction,
+        TNLean.PEPS.Plaquette.tendsto_threshold, TNLean.PEPS.Plaquette.tendsto_optimum}
+    \leanok
+    \uses{thm:peps_plaquette_test, thm:peps_plaquette_gap, thm:peps_box_continuum}
+    Let $t_m^*$ be the infimum of $m^2(q-k)/S^2$ over all admissible
+    profiles with $S>0$ in Theorem~\ref{thm:peps_plaquette_test}.
+    For $m\ge2$,
+    \[
+      \frac{m^2}{2T_m+m(m+1)/4}\le t_m^*\le t_m\le b_m(1+b_m),
+      \qquad
+      \lim_{m\to\infty}m^2t_m^*=\lim_{m\to\infty}m^2t_m=\frac1{2\tau_2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_plaquette_mass, thm:peps_plaquette_gap, thm:peps_box_continuum}
+    The summed diagonal loss is at most $q-k$, so apply
+    Lemma~\ref{lem:peps_plaquette_mass}. The ratio of the explicit
+    upper and lower bounds is $(1+b_m)(1+m(m+1)/(8T_m))$.
+    Since $T_m/m^4\to\tau_2>0$, the two bounds have the same limit
+    after scaling.
+\end{proof}
+
+\subsection{From bounded PEPS boundaries to the open-system gap}%
+\label{sec:peps_finite_boundary_tests}
+
+\begin{theorem}[Finite boundary test for the patch parent]%
+    \label{thm:peps_finite_boundary}
+    \lean{TNLean.PEPS.Overlap.StripCover.rect, TNLean.PEPS.Overlap.StripCover.tile,
+        TNLean.PEPS.Overlap.StripCover.grid, TNLean.PEPS.Overlap.StripCover.HasBoxes,
+        TNLean.PEPS.Overlap.StripCover.HasBoxes.of_corrections,
+        TNLean.PEPS.Overlap.StripCover.HasBoxes.of_factorizations,
+        TNLean.PEPS.Overlap.StripCover.rect_gap, TNLean.PEPS.Overlap.StripCover.finiteBound,
+        TNLean.PEPS.Overlap.StripCover.finiteBound_pos,
+        TNLean.PEPS.Overlap.StripCover.finite_spectrum,
+        TNLean.PEPS.Overlap.StripCover.gridGround,
+        TNLean.PEPS.Overlap.StripCover.ground_le_gridGround,
+        TNLean.PEPS.Overlap.StripCover.grid_ker,
+        TNLean.PEPS.Overlap.StripCover.finite_comparison,
+        TNLean.PEPS.Overlap.StripCover.finite_gap,
+        TNLean.PEPS.Overlap.StripCover.eventually_finiteBound_pos,
+        TNLean.PEPS.Overlap.StripCover.gridGround_ne_bot,
+        TNLean.PEPS.Overlap.Square.across, TNLean.PEPS.Overlap.Square.finite_gap}
+    \leanok
+    \uses{def:peps_one_boundary, thm:peps_strip_comparison, thm:peps_plaquette_gap}
+    Take two layer coordinates on $D$, each changing by at most one on
+    internal edges. A cell consists of all sites with the same coordinate pair.
+    Use the canonical penalties $Q_T$ of all $2\times2$ arrays $T$ of cells.
+    For $m\ge2$ perform the following pair tests of
+    Theorem~\ref{thm:peps_strip_comparison}. One may use linear splitting
+    and the actual angle, a single uniform right correction, or
+    Definition~\ref{def:peps_one_boundary}.
+    \begin{itemize}
+        \item For all $3\times h$ arrays, $2\le h\le m+1$, test the
+        central column against its neighbours with error $\varepsilon<1/2$.
+        \item For all $2\times3$ arrays test the central row against
+        its neighbours with error $\eta<1/2$.
+    \end{itemize}
+    Set $G=\bigcap_T\ker Q_T$, with orthogonal projector $P_G$. Then
+    \[
+       \sum_T Q_T\ \ge\ \delta_m(I-P_G),\qquad
+       \delta_m=\frac M k\big((1-2\varepsilon)(1-2\eta)-t_m\big).
+    \]
+    For fixed errors below one half the right-hand coefficient is positive
+    for all sufficiently large $m$. If the closed PEPS is nonzero, then
+    $G\ne0$. This statement allows singular tensors.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_strip_gap, thm:peps_plaquette_gap, thm:peps_plaquette_optimum}
+    Intersect a translated $m\times m$ window of patch indices with the
+    index rectangle. An empty intersection has zero Hamiltonian.
+    Otherwise each coordinate interval clips to a nonempty interval
+    of at most $m$ consecutive indices. The corresponding cells form a
+    rectangle with at most $m+1$ rows. Apply the two strip comparisons
+    within it. The nonzero spectrum is bounded below by
+    $(1-2\varepsilon)(1-2\eta)$ since the open space of the rectangle is
+    killed by all its terms. Patches at sup distance at least two have
+    disjoint supports. Apply Theorem~\ref{thm:peps_plaquette_gap}
+    and use $t_m\to0$. The closed PEPS satisfies every regional condition.
+\end{proof}
+
+\begin{corollary}[Finite boundary test for the original interaction]%
+    \label{cor:peps_finite_parent}
+    \lean{TNLean.PEPS.Overlap.gap_of_projection_le,
+        TNLean.PEPS.Overlap.StripCover.restrict, TNLean.PEPS.Overlap.StripCover.strip_subset,
+        TNLean.PEPS.Overlap.StripCover.grid_eq_patch,
+        TNLean.PEPS.Overlap.StripCover.subset_grid,
+        TNLean.PEPS.Overlap.StripCover.covers_edge,
+        TNLean.PEPS.Overlap.StripCover.patch_transfer,
+        TNLean.PEPS.Overlap.StripCover.finite_bulk_gap}
+    \leanok
+    \uses{thm:peps_finite_boundary}
+    Assume $\delta_m>0$ and $G\ne0$. Suppose every positive local term
+    has nonempty support and kills the open space of its support.
+    Require each support in $D$ to lie in a tile, as holds for edges.
+    If the terms contained in each tile $T$ sum to at least $\gamma Q_T$
+    with $\gamma>0$, the Hamiltonian restricted to $D$ has kernel $G$
+    and gap at least $\gamma\delta_m/4$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_finite_boundary, thm:peps_strip_comparison}
+    A support with diameter at most one in each coordinate fits inside
+    a tile starting at its coordinate minima, shifting back one layer
+    if necessary at a final layer. The open space of a tile lies in
+    the open space of each such support. This proves that all terms
+    in $D$ annihilate $G$. Each term is counted at most twice in each
+    direction, so $4H_D\ge\gamma\sum_T Q_T$.
+\end{proof}
+
+\begin{corollary}[Unique ground state from bounded overlaps]%
+    \label{cor:peps_finite_unique}
+    \lean{TNLean.PEPS.Overlap.StripCover.HasSplittings,
+        TNLean.PEPS.Overlap.StripCover.intersection_of_splits,
+        TNLean.PEPS.Overlap.StripCover.intersection_of_injective,
+        TNLean.PEPS.Overlap.StripCover.gridGround_eq_of_splits,
+        TNLean.PEPS.Overlap.StripCover.InjectiveSeams,
+        TNLean.PEPS.Overlap.StripCover.splits_of_injectiveSeams,
+        TNLean.PEPS.Overlap.StripCover.gridGround_eq_of_injectiveSeams,
+        TNLean.PEPS.Overlap.StripCover.finite_unique_gap}
+    \leanok
+    \uses{thm:peps_finite_boundary, cor:peps_kernel_region}
+    In Theorem~\ref{thm:peps_finite_boundary} suppose all bonds have
+    positive dimension. Assume each $1\times 2$ middle column in a
+    $3\times 2$ test is injective. Then $G=\ker Q_D$. In particular
+    for $D$ the full graph, a nonzero PEPS and $\delta_m>0$, the
+    patch Hamiltonian has the PEPS as unique ground state up to scale
+    and gap at least $\delta_m$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_finite_boundary, thm:peps_strip_comparison,
+        cor:peps_kernel_region, lem:peps_injectiveRegion_union_pos}
+    Glue each pair of columns along the row direction using the row
+    tests. Every complete internal column is a finite union of the
+    short injective blocks, hence injective by
+    Lemma~\ref{lem:peps_injectiveRegion_union_pos}. When growing the
+    union from the left, only the middle bonds to the left neighbour
+    appear. Thus the same linear projection test glues each new strip.
+    Apply Corollary~\ref{cor:peps_kernel_region} successively. The first
+    and last columns need no injectivity. The same equality of spaces
+    holds directly under the linear tests on the complete columns.
+\end{proof}

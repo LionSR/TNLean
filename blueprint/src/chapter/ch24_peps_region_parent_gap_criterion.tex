@@ -99,3 +99,1614 @@ The projector expansion is that of
     Every cross term in the projector expansion is nonnegative.
     Thus $H^2\ge H$, and the preceding spectral argument applies.
 \end{proof}
+
+\subsection{The boundary of the overlap}%
+\label{sec:peps_one_boundary}
+
+\begin{lemma}[Joining two open tensors]%
+    \label{lem:peps_open_region_union}
+    \lean{TNLean.PEPS.OpenRegion.Labels, TNLean.PEPS.OpenRegion.bridge,
+        TNLean.PEPS.OpenRegion.exterior, TNLean.PEPS.OpenRegion.Split,
+        TNLean.PEPS.OpenRegion.Split.equiv, TNLean.PEPS.OpenRegion.openRegionWeight_union}
+    \leanok
+    \uses{def:peps_open_region_contraction}
+    Let $R,S$ be disjoint. Write $x,y$ for their respective exterior bond labels
+    and $b$ for the bonds between them. For physical labels $p,q$,
+    \[
+       T_{R\cup S}(x,y;p,q)=\sum_b T_R(x,b;p)T_S(b,y;q).
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    Partition the internal bonds of the union into the bonds internal to $R$,
+    those internal to $S$, and the bonds between them. The first two sums
+    give the two open tensors.
+\end{proof}
+
+\begin{definition}[A factorization on the middle boundary]%
+    \label{def:peps_one_boundary}
+    \lean{TNLean.PEPS.Overlap.Triplet, TNLean.PEPS.Overlap.Triplet.ofPair,
+        TNLean.PEPS.Overlap.Triplet.Separates, TNLean.PEPS.Overlap.Triplet.middleBoundary,
+        TNLean.PEPS.Overlap.Triplet.middleTensor, TNLean.PEPS.Overlap.block,
+        TNLean.PEPS.Overlap.onLeft, TNLean.PEPS.Overlap.both_le_left,
+        TNLean.PEPS.Overlap.both_le_right, TNLean.PEPS.Overlap.IsFactorization,
+        TNLean.PEPS.Overlap.IsFactorization.of_injective,
+        TNLean.PEPS.Overlap.Triplet.HasFactorization}
+    \leanok
+    \uses{def:peps_open_region_contraction}
+    Let $X,Y,Z$ be pairwise disjoint regions and write $XY=X\cup Y$.
+    Split the virtual boundary of $Y$ into the bonds $L$ to $X$, the bonds $R$ to $Z$,
+    and the remaining bonds $E$. Write $M$ for the open map of $Y$ on $L\otimes E\otimes R$.
+    We ask for maps $S$ on $L\otimes E$ and $T,B$ on $E\otimes R$ such that for all $u,v$,
+    \[
+       \big|\langle Mu,Mv\rangle-\langle TSu,Bv\rangle\big|
+        \le \varepsilon\|Mu\|\|Mv\|.
+    \]
+    Identity factors on the remaining legs are implicit. Require either $T=B$ or
+    $\ker\operatorname{Tr}_L(M^*M)\subseteq\ker T$.
+    For injective $M$ and nonempty left basis the support condition is automatic,
+    so both factors $S^*$ and $T^*B$ can be arbitrary.
+\end{definition}
+
+\begin{theorem}[Ground projections from one boundary]%
+    \label{thm:peps_one_boundary}
+    \lean{TNLean.PEPS.overlap_of_corrections,
+        TNLean.PEPS.Overlap.IsFactorization.overlap, TNLean.PEPS.Overlap.ground,
+        TNLean.PEPS.Overlap.Triplet.defect, TNLean.PEPS.Overlap.Triplet.martingale}
+    \leanok
+    \uses{def:peps_one_boundary,def:peps_region_ground_space}
+    Let $P_D$ project onto the open space of $D$ tensored with the full space
+    outside $D$. Under Definition~\ref{def:peps_one_boundary} with
+    $0\le\varepsilon<1$, put $U=\operatorname{ran}P_{XY}$,
+    $V=\operatorname{ran}P_{YZ}$. Then
+    \[
+       \|P_{XY}P_{YZ}-P_{U\cap V}\|\le\varepsilon.
+    \]
+    If no bond joins $X$ and $Z$, then $P_{U\cap V}=P_{XYZ}$.
+    The open maps may have kernels. In the injective setting,
+    \cite[Definition~9 and Theorem~10]{Kastoryano2019Boundary}
+    uses compatible approximations on four regions and obtains $8\varepsilon$.
+    Here the relative approximation on $Y$ alone gives $\varepsilon$.
+    Taking the adjoint of the approximant reverses the order of its factors.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_open_region_union}
+    By Lemma~\ref{lem:peps_open_region_union}, $U$ and $V$ are the images under
+    $M$ of the spaces imposing the left and right tensors, respectively.
+    Let $W$ be the image imposing both. It lies in $U\cap V$ and equals
+    the open space on $XYZ$ with spectators when there is no direct bond.
+
+    Let $F$ denote the right tensor space, including its spectator index.
+    The map $P_{TF}B|_F$ is onto $TF$. Indeed, if $y\in F$ and $By\perp TF$,
+    then $Ty=0$ when $T=B$. Otherwise apply the relative bound to
+    $f\otimes y$ for every $f\in L$. Its factorized quadratic form vanishes
+    because $S$ preserves the right constraint. Thus $M(f\otimes y)=0$ and
+    the support condition gives $Ty=0$. Surjectivity follows by rank-nullity.
+
+    For $x\in U$, replace each free right coefficient $v$ of a lift by
+    $w\in F$ with $B(v-w)\perp TF$. The result maps to $z\in W$.
+    The factorized form vanishes between any lift from $V$ and this residual.
+    Summing over the physical spectators by Cauchy--Schwarz gives
+    $\|P_V(x-z)\|\le\varepsilon\|x-z\|$.
+    Taking $x$ in $U\cap V$ gives $x=z$. For $x\perp W$ the squared inequality reads
+    $\|P_V x\|^2+\|z\|^2\le\varepsilon^2(\|x\|^2+\|z\|^2)$,
+    proving the estimate.
+\end{proof}
+
+\begin{theorem}[An exact test by identity attachments]%
+    \label{thm:peps_identity_probe}
+    \lean{TNLean.PEPS.Overlap.identityEnd, TNLean.PEPS.Overlap.Probe.pinLeft,
+        TNLean.PEPS.Overlap.Probe.pinRight, TNLean.PEPS.Overlap.Probe.marginal,
+        TNLean.PEPS.Overlap.Probe.U, TNLean.PEPS.Overlap.Probe.V,
+        TNLean.PEPS.Overlap.Probe.W, TNLean.PEPS.Overlap.Probe.Exact,
+        TNLean.PEPS.Overlap.Probe.Exact.recovery,
+        TNLean.PEPS.Overlap.Probe.exact_iff_factorization,
+        TNLean.PEPS.Overlap.Probe.Exact.all_attachments}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Attach the identity to $L$ and to $R$, with no other virtual legs on either
+    attachment. Let $U,V,W$ denote the images imposing the left identity, the
+    right identity, and both. Then $P_UP_V=P_W$ if and only if
+    Definition~\ref{def:peps_one_boundary} holds at zero error.
+    In this case $G=M^*M=S^*G_{ER}$ for some $S$ on $LE$, where
+    $G_{ER}=\operatorname{Tr}_L G$. For every pair of outer tensors the
+    corresponding three images satisfy $W'=U'\cap V'$ and $P_{U'}P_{V'}=P_{W'}$.
+    All these statements allow singular $G$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary}
+    For $x$ on $LE$, $y$ on $ER$ and $z$ on $E$, write
+    \[
+      (R_p x)_{ij}=\delta_{ip}M(x\otimes j),\qquad
+      (C_q y)_{ij}=\delta_{jq}M(i\otimes y),\qquad
+      (Jz)_{ij}=M(i\otimes z\otimes j),
+    \]
+    with $i,j$ denoting basis vectors. Then $R_p x\in V$, $C_qy\in U$ and
+    $\operatorname{ran}J=W$. Lift $P_W R_p$ linearly through $J$ to obtain
+    $J(Sx)_p=P_W R_p x$. If $P_UP_V=P_W$, then
+    $\langle R_p x,C_qy\rangle=\langle J(Sx)_p,C_qy\rangle$.
+    Insert the $q$-slice of a full input $u$ for $x$ and the $p$-slice of
+    $v$ for $y$. Summing over $p,q$ gives
+    $\langle Mu,Mv\rangle=\langle Su,G_{ER}v\rangle$.
+    Realize $G_{ER}$ as a Gram form by mapping the range of its rectangular
+    factor isometrically into the input space. This gives the required
+    factorization. Theorem~\ref{thm:peps_one_boundary} at zero error
+    gives the converse and the assertion for arbitrary attachments.
+\end{proof}
+
+Tracing out $R$ in this recovered product gives $G_{LE}=S^*G_E$, so
+$G=G_{LE}G_E^+G_{ER}$, where $+$ denotes the inverse on the support.
+For nonzero $G$, normalize and restrict $E$ to that support to compare
+with the Belavkin--Staszewski Markov condition of
+\cite[Theorem~3.3]{Bluhm2026Belavkin}. This interpretation is separate from
+the formal projection proof.
+
+\begin{theorem}[Quantitative converse for the identity test]%
+    \label{thm:peps_identity_probe_stability}
+    \lean{TNLean.PEPS.Overlap.Probe.joint, TNLean.PEPS.Overlap.Probe.defect,
+        TNLean.PEPS.Overlap.Probe.mass, TNLean.PEPS.Overlap.Probe.IsRecovery,
+        TNLean.PEPS.Overlap.Probe.exists_recovery,
+        TNLean.PEPS.Overlap.Probe.IsRecovery.product_eq,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE.of_upper,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE.recovery,
+        TNLean.PEPS.Overlap.Probe.MarginalsLE.factorization}
+    \leanok
+    \uses{def:peps_one_boundary,thm:peps_identity_probe}
+    In the notation of Theorem~\ref{thm:peps_identity_probe}, put
+    $\delta=\|P_UP_V-P_W\|$ and assume $d_L=\dim L,d_R=\dim R\ge 1$.
+    The normal equations $G_E S=G_{LE}$ have a solution, and all solutions
+    give the same product $S^*G_{ER}$. Suppose $G_{LE}\le d_R aI$ and
+    $G_{ER}\le d_L bI$ with $a,b\ge 0$. Then
+    \[
+       \|G-S^*G_{ER}\|\le
+         \delta\sqrt{(d_L^2-1)(d_R^2-1)ab}.
+    \]
+    One can take $a=b=\|G\|$. If $G\ge sI$ for $s>0$, dividing the upper
+    bound by $s$ gives an admissible relative factorization error.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_identity_probe}
+    The normal equations say exactly that $J(Sx)_p=P_W R_p x$, so existence
+    follows by the same lift and the recovered product is independent of
+    the lift. Set $D=P_U P_V-P_W$. Both $D$ and $D^*$ annihilate $W$.
+    For inputs $u,v$ write $x_q=u_{\cdot\cdot q}$ and $y_p=v_{p\cdot\cdot}$.
+    The difference of the Gram forms equals
+    \[
+      \sum_{p,q}\left\langle
+          D\big(R_p x_q-J(x_q)_p/d_L\big), C_q y_p-J(y_p)_q/d_R
+        \right\rangle .
+    \]
+    The sum over $p$ of the squared norms before $D$, for fixed $x=x_q$,
+    is at most
+    \[
+      d_R a\sum_{p,i}\|\delta_{ip}x-i\otimes x_p/d_L\|^2
+      =d_R a(d_L-1/d_L)\|x\|^2 .
+    \]
+    The second sum is bounded symmetrically. Sum over the remaining slices
+    and use Cauchy--Schwarz. For the last assertion bound the two input
+    norms by $s^{-1/2}$ times their image norms.
+\end{proof}
+
+\begin{corollary}[A regional gap from the common boundaries]%
+    \label{cor:peps_one_boundary_gap}
+    \lean{TNLean.PEPS.Overlap.ground_orthogonal_projection,
+        TNLean.PEPS.Overlap.friedrichs, TNLean.PEPS.Overlap.regional_gap}
+    \leanok
+    \uses{def:peps_one_boundary,def:peps_region_parent_hamiltonian}
+    Suppose each $D_i$ meets at most $m\ge1$ other regions.
+    For every distinct overlapping pair use
+    $X=D_i\setminus D_j$, $Y=D_i\cap D_j$, $Z=D_j\setminus D_i$.
+    If the factorization holds with $0\le\varepsilon<1/m$, each nonzero
+    eigenvalue of $\sum_i(I-P_{D_i})$ is at least $1-m\varepsilon$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary,thm:peps_finite_overlap_gap}
+    Theorem~\ref{thm:peps_one_boundary} bounds the cosine of the Friedrichs
+    angle by $\varepsilon$. The two-projection inequality for the orthogonal
+    complements gives the hypothesis of Lemma~\ref{thm:peps_finite_overlap_gap}.
+\end{proof}
+
+\subsection{Exact gluing with one exterior fixed}%
+\label{sec:peps_exact_kernel}
+
+\begin{theorem}[One left tensor tests every left attachment]%
+    \label{thm:peps_kernel_test}
+    \lean{TNLean.PEPS.Overlap.rightSpace, TNLean.PEPS.Overlap.left_mul_mem_both,
+        TNLean.PEPS.Overlap.mem_right_iff, TNLean.PEPS.Overlap.PreservesRows,
+        TNLean.PEPS.Overlap.SplitsRows, TNLean.PEPS.Overlap.spectatorKernel,
+        TNLean.PEPS.Overlap.Glues, TNLean.PEPS.Overlap.contract_eq_iff,
+        TNLean.PEPS.Overlap.Glues.of_splitsRows, TNLean.PEPS.Overlap.testLeft,
+        TNLean.PEPS.Overlap.glues_testLeft_iff, TNLean.PEPS.Overlap.glues_all_iff_testLeft}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Fix $M$ and the right attachment $C$, with physical spectator $F$
+    and virtual image $Z_C\subset R\otimes F$. Set
+    \[
+       W=E\otimes R\otimes F,\qquad Y=E\otimes Z_C,\qquad
+       K=\ker(M\otimes I_F)\subset L\otimes W .
+    \]
+    A left attachment is a subspace $X\subset B\otimes L$ with
+    arbitrary finite physical spectator $B$. Under $I_B\otimes M\otimes I_F$
+    compare the images of $X\otimes W$, $B\otimes L\otimes Y$
+    and $X\otimes Y$. Call equality of the intersection of the first
+    two images with the third image exact gluing.
+    The following are equivalent.
+    \begin{enumerate}
+        \item Every left attachment glues exactly.
+        \item The single tensor $A$ with entries
+        $A_{jpl}=[\pi(k_p(l))]_j$ glues exactly, where $\pi:W\to W/Y$,
+        $(k_p)$ is a basis of $K$, and $j$ runs over quotient coordinates.
+        \item Some linear $T:W\to Y$ fixes $Y$ pointwise and
+        $(I_L\otimes T)K\subseteq K$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For the last implication, two lifts of a common image differ by
+    a vector in $B\otimes K$. Apply $T$ to each row. The right lift is
+    unchanged, and the left lift now belongs to $X\otimes Y$ with the
+    same image. The first assertion implies the second immediately.
+
+    For the converse choose a linear section $s$ of $\pi$. The rows
+    $s\pi k_p$ and $s\pi k_p-k_p$ give left and right lifts of the same
+    image. A joint lift has rows $D\pi k_p$ for a single map $D:W/Y\to Y$.
+    Subtract the right lift. The differences are the rows of
+    $(I_L\otimes T)k_p$ with $T=I-s\pi+D\pi$, and lie in $K$. By
+    linearity this works on all of $K$.
+\end{proof}
+
+\begin{corollary}[Exact intersection from the middle tensor and one neighbour]%
+    \label{cor:peps_kernel_region}
+    \lean{TNLean.PEPS.Overlap.SplitsRows.bot, TNLean.PEPS.Overlap.splitsRows_of_injective,
+        TNLean.PEPS.Overlap.Glues.of_injective,
+        TNLean.PEPS.Overlap.HasFactorization.splitsRows,
+        TNLean.PEPS.Overlap.Triplet.Splits, TNLean.PEPS.Overlap.Triplet.intersection_of_splits,
+        TNLean.PEPS.Overlap.Triplet.block_injective,
+        TNLean.PEPS.Overlap.Triplet.splits_of_injective,
+        TNLean.PEPS.Overlap.Triplet.splits_of_factorization,
+        TNLean.PEPS.Overlap.Triplet.intersection_of_injective,
+        TNLean.PEPS.Overlap.Triplet.ground_union_of_splits}
+    \leanok
+    \uses{def:peps_one_boundary, thm:peps_kernel_test}
+    For separated exterior regions the linear test in
+    Theorem~\ref{thm:peps_kernel_test} implies equality of the
+    intersection of the two physical spaces with the space of their
+    union. In particular, injectivity of the overlap alone suffices.
+    Compare the additional outer injectivity in \cite[Lemma~2(2)]{PerezGarcia2008PEPS}.
+    A relative factorization with error below one also suffices.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{lem:peps_open_region_union, thm:peps_one_boundary, thm:peps_kernel_test}
+    Reindex the physical and virtual labels and apply
+    Lemma~\ref{lem:peps_open_region_union}. When the middle tensor is
+    injective $K=0$, so any projection works. For the relative condition
+    apply the overlap estimate to the single left probe.
+\end{proof}
+
+\subsection{The optimal angle with one exterior fixed}%
+\label{sec:peps_optimizer}
+
+\begin{lemma}[One common affine correction]%
+    \label{lem:peps_uniform_residual}
+    \lean{TNLean.PEPS.Overlap.uniform_residual,
+        TNLean.PEPS.Overlap.uniform_residual_of_finrank,
+        TNLean.PEPS.Overlap.uniform_residual_of_parameters,
+        TNLean.PEPS.Overlap.stackSize, TNLean.PEPS.Overlap.uniform_residual_of_size}
+    \leanok
+    Let $P,R:D\to H$ be linear between finite-dimensional complex
+    spaces with $H$ Hilbert, and let $u\mapsto B_u$ be a linear family
+    of maps $D\to H$. Fix $r>0$. Suppose for every tuple $(x_i)$ of
+    length $\dim D$ there exists $u$ with
+    \[
+       r\sum_i\|(R+B_u)x_i\|^2\le\sum_i\|Px_i\|^2.
+    \]
+    Then a single $u$ satisfies $r\|(R+B_u)x\|^2\le\|Px\|^2$ for every $x$.
+    For a parameter space of complex dimension $p$ one may instead test
+    tuples of length $\min(\dim D,\lfloor\sqrt{2p+1}\rfloor)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix $A$ of rows of coordinates of the tuple determines all
+    these sums through $A^*A$. Replace $A$ by a square root of $A^*A$
+    to allow tuples of arbitrary length. Absorb square roots of weights
+    into the inputs to allow all nonnegative weighted sums.
+
+    For any finite list of inputs take the set of coordinatewise
+    upper bounds on $(\|(R+B_u)x_i\|^2)_i$ as $u$ varies. This set is
+    convex. It is closed because a convergent sequence of upper bounds
+    gives bounded witness tuples in a closed affine subspace.
+    If $(\|Px_i\|^2/r)_i$ lies outside it, strict separation gives
+    nonnegative weights contradicting the hypothesis.
+    Include a basis of $D$ in each list. Then the resulting residual
+    maps belong to a fixed compact subset of the affine space of maps.
+    The finite intersection property gives the conclusion.
+
+    For the parameter bound consider a tuple of length $m$ and choose
+    a least-squares minimizer $u$. Write $S=R+B_u$. Mixing the tuple by
+    a matrix $C$ replaces the standard inner products of stacks by
+    pairings with $C^*C$. Preserve the $p$ complex normal equations
+    \[
+       \sum_i \langle Sx_i,B_v x_i\rangle=0
+    \]
+    for basis parameters $v$, and preserve the real scalar
+    $\sum_i (r\|Sx_i\|^2-\|Px_i\|^2)$. If $m^2>2p+1$, the homogeneous
+    real-linear system in Hermitian matrices has a nonzero solution $J$.
+    For an eigenvalue $\lambda$ of maximum absolute value take
+    $C^*C=I-J/\lambda$. This matrix is positive semidefinite and
+    singular, so $C$ needs fewer than $m$ rows. The new tuple has the
+    same minimizer and the same optimal difference. Iterate and pad with
+    zeros if needed.
+\end{proof}
+
+\begin{theorem}[An exact semidefinite test for one fixed exterior]%
+    \label{thm:peps_optimal_angle}
+    \lean{TNLean.PEPS.Overlap.angle_iff_distance, TNLean.PEPS.Overlap.Angle,
+        TNLean.PEPS.Overlap.angle_iff, TNLean.PEPS.Overlap.column,
+        TNLean.PEPS.Overlap.leftCoordinates, TNLean.PEPS.Overlap.act_mem_both,
+        TNLean.PEPS.Overlap.lift_mem_leftCoordinates,
+        TNLean.PEPS.Overlap.form_of_both_leftCoordinates,
+        TNLean.PEPS.Overlap.RightQuotient, TNLean.PEPS.Overlap.HasCorrection,
+        TNLean.PEPS.Overlap.testHeight, TNLean.PEPS.Overlap.testHeight_eq,
+        TNLean.PEPS.Overlap.HasCorrection.angle, TNLean.PEPS.Overlap.hasCorrection_iff_test,
+        TNLean.PEPS.Overlap.hasCorrection_iff_all,
+        TNLean.PEPS.Overlap.HasCorrection.splitsRows,
+        TNLean.PEPS.Overlap.SplitsRows.exists_correction,
+        TNLean.PEPS.Overlap.HasFactorization.hasCorrection}
+    \leanok
+    \uses{thm:peps_kernel_test}
+    In Theorem~\ref{thm:peps_kernel_test} call the three images $U,V,D$
+    in order, and set $P=M\otimes I_F$, $q=\dim(W/Y)$, $y=\dim Y$.
+    For $0\le\varepsilon<1$ the following are equivalent.
+    \begin{enumerate}
+        \item $\|P_U P_V-P_D\|\le\varepsilon$ for every left attachment.
+        \item The bound holds for every left tensor with $q$ external
+        labels and $\min(q\dim L,\lfloor\sqrt{2yq+1}\rfloor)$ physical labels.
+        \item A linear $T:W\to Y$ fixing $Y$ satisfies
+        \[
+          (1-\varepsilon^2)\|P(I_L\otimes(I-T))x\|^2\le\|Px\|^2
+          \quad\text{for all }x .
+        \]
+    \end{enumerate}
+    The linear gluing test holds if and only if some
+    $\varepsilon<1$ works uniformly in the left tensor.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_uniform_residual,thm:peps_one_boundary,thm:peps_kernel_test}
+    Write $r=1-\varepsilon^2$. By Pythagoras the projection bound
+    is equivalent to
+    \[
+       \forall x\in U\ \exists z\in D\ \forall y\in V,\qquad
+       r\|x-z\|^2\le\|x-y\|^2.
+    \]
+    Indeed one may take $z=P_Dx$. Conversely any successful $z$
+    controls the projection onto $V$ by $\varepsilon\|x-z\|$,
+    so the correction argument of Theorem~\ref{thm:peps_one_boundary}
+    applies. Given $T$, apply it to the rows of a left lift. This
+    produces a joint lift and fixes every right lift, proving the bound.
+
+    Conversely fix a section $s:W/Y\to W$. Choose any tuple
+    $u_i\in L\otimes(W/Y)$ of the prescribed length. Use quotient coordinates
+    of $u_i$ as the left tensor and take left lifts $s u_i$,
+    suppressing identities on $L$. Joint lifts have the form $F u_i$
+    for a common map $F:W/Y\to Y$. Minimize over right lifts to obtain
+    \[
+       r\sum_i\|P(s-F)u_i\|^2
+       \le\sum_i\|P_{P(L\otimes Y)^\perp}P s u_i\|^2 .
+    \]
+    Lemma~\ref{lem:peps_uniform_residual} gives a common $F$ for all
+    inputs. Take $T=I-(s-F)\pi$. Orthogonal projection annihilates
+    $P(L\otimes Y)$ and is contractive, giving the required inequality.
+
+    This inequality forces preservation of $K$. Conversely a
+    kernel-preserving projection induces a bounded map on the image
+    of $P$ by finite dimensionality, so its complement admits the
+    inequality for some sufficiently small $r>0$.
+\end{proof}
+
+\subsection{A finite averaging problem for varying exteriors}%
+\label{sec:peps_robust}
+
+\begin{definition}[An elementary averaging map]%
+    \label{def:peps_robust_average}
+    \lean{TNLean.PEPS.Overlap.Robust.HasAverage,
+        TNLean.PEPS.Overlap.Robust.polar,TNLean.PEPS.Overlap.Robust.entry,
+        TNLean.PEPS.Overlap.Robust.HasEntries,TNLean.PEPS.Overlap.Robust.TraceLift}
+    \leanok
+    Let $V$ be a finite-dimensional complex vector space and $C,B$ unital
+    subalgebras of $A=\operatorname{End}(V)$. Seek $c_i,d_i\in C$ with
+    \[
+        \sum_i c_i d_i=I,\qquad Q(X)=\sum_i c_i X d_i\in B\quad(X\in A).
+    \]
+    This is a linear problem in the coefficients of a tensor in $C\otimes C$.
+    Write $C^\circ$ for the annihilator in the bilinear trace pairing.
+    A trace lift is a linear $T:A\to C$ killing $C^\circ$, inducing the
+    identity on $C/(C\cap C^\circ)$, whose column blocks
+    $v\mapsto T(v\phi)w$ belong to $B$ for all $\phi\in V^*$ and $w\in V$.
+\end{definition}
+
+\begin{lemma}[Normalization of the trace lift]%
+    \label{lem:peps_robust_trace}
+    \lean{TNLean.PEPS.Overlap.Robust.inverse_of_trace,
+        TNLean.PEPS.Overlap.Robust.tracePair,
+        TNLean.PEPS.Overlap.Robust.tracePair_rankOne,
+        TNLean.PEPS.Overlap.Robust.tracePair_surjective,
+        TNLean.PEPS.Overlap.Robust.polar_polar,
+        TNLean.PEPS.Overlap.Robust.polar.mul_left,
+        TNLean.PEPS.Overlap.Robust.HasEntries.mul,
+        TNLean.PEPS.Overlap.Robust.TraceLift.square,
+        TNLean.PEPS.Overlap.Robust.TraceLift.expansion,
+        TNLean.PEPS.Overlap.Robust.TraceLift.hasAverage}
+    \leanok
+    \uses{def:peps_robust_average}
+    A trace lift implies the existence of an elementary averaging map.
+\end{lemma}
+
+\begin{proof}\leanok
+    Squaring the lift gives an idempotent lift. By trace duality write
+    $T(X)=\sum_i c_i\operatorname{tr}(d_i X)$ with both factors in $C$.
+    Its column blocks are $Q(w\phi)$, so $Q(A)\subseteq B$. We show that
+    $F=Q(I)\in C\cap B$ is invertible there.
+
+    Let $e\in C$ be idempotent and $L_e$ left multiplication. The map
+    $T L_e T$ is idempotent, since $C^\circ$ is a left $C$-module. Its
+    trace equals $\operatorname{tr}_A(L_e T)=\operatorname{tr}_V(eF)$.
+    If this vanishes then $T L_e T=0$, hence $T(e)=0$ and $e\in C^\circ$.
+    Thus $\operatorname{tr}_V e=0$ so $e=0$. In $\mathbb C[F]$ choose
+    $n$ and $y$ with $F^n=F^{n+1}y$, by finite dimensionality.
+    Then $e=1-(Fy)^n$ is idempotent and $eF$ nilpotent. Hence $e=0$
+    and $F$ is invertible. Replace $d_i$ by $d_i F^{-1}$.
+\end{proof}
+
+\begin{theorem}[A single family of graphs tests averaging]%
+    \label{thm:peps_robust_graph}
+    \lean{TNLean.PEPS.Overlap.Robust.ProbeSpace,
+        TNLean.PEPS.Overlap.Robust.InGraph,TNLean.PEPS.Overlap.Robust.cross,
+        TNLean.PEPS.Overlap.Robust.factor_dual,
+        TNLean.PEPS.Overlap.Robust.hasAverage_of_graph_limit,
+        TNLean.PEPS.Overlap.Robust.hasAverage_of_graph}
+    \leanok
+    \uses{def:peps_robust_average}
+    Let $r:U\to A$, $g:U\to K$ be linear with $r(\ker g)=C$.
+    For nonzero $s$ form
+    \[
+       G_s=\{(s r(u),r(u)+d,s^{-1}g(u)):u\in U,\ d\in C^\circ\}.
+    \]
+    Suppose projections $P_n$ onto $G_{s_n}$ have column blocks in
+    $B$ from the second matrix to the first, and
+    $s_n P_n\to0$ weakly. Then the averaging problem has a solution.
+    More generally the block condition can hold asymptotically for
+    $s_n^{-1}(P_n)_{12}$, meaning every linear functional vanishing on
+    the subspace of maps with blocks in $B$ tends to zero there.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_trace}
+    Write $T_n=s_n^{-1}(P_n)_{12}$. It kills $C^\circ$.
+    For $d\in C^\circ$ the functional $u\mapsto\operatorname{tr}(d r(u))$
+    factors through $g$. Hence $\operatorname{tr}(d T_n X)\to0$ by
+    the third component of $s_nP_n(0,X,0)$. For $a\in C$ the projection
+    fixes $(s_n a,a,0)$, so $T_n a-a=-(P_n)_{11}a$.
+    This differs from $-s_n(P_n)_{21}a$ by an element of $C^\circ$.
+    Thus all the required trace equations hold in the limit.
+    Include the linear functionals testing the block condition among
+    these moments. The set of achievable moments is a finite-dimensional
+    linear image and hence closed, even if $T_n$ itself has no limit. Apply
+    Lemma~\ref{lem:peps_robust_trace}.
+\end{proof}
+
+\begin{definition}[The algebra of the right pencil]%
+    \label{def:peps_robust_pencil}
+    \lean{TNLean.PEPS.Overlap.Robust.exposeLeg,TNLean.PEPS.Overlap.Robust.regroup,
+        TNLean.PEPS.Overlap.Robust.rawRight,TNLean.PEPS.Overlap.Robust.Stable,
+        TNLean.PEPS.Overlap.Robust.pencil,TNLean.PEPS.Overlap.Robust.afterLift,
+        TNLean.PEPS.Overlap.Robust.effective}
+    \leanok
+    For a quotient $\pi:W=E\otimes R\to V$ put $N=\ker\pi$.
+    A right tensor with physical space $F$ spans $Z\subseteq R\otimes F$
+    over its external indices. Its effective space is
+    $Y=(\pi\otimes I_F)(E\otimes Z)$. Write $X_a=\pi(a\otimes I_R)$
+    for $a\in\operatorname{End}(E)$. The algebra
+    $C=\{c\in\operatorname{End}(V): c\pi=X_a\text{ for some }a\}$
+    acts on every such $Y$ by $c\otimes I_F$.
+\end{definition}
+
+\begin{lemma}[Realizing the graphs by tensors]%
+    \label{lem:peps_robust_realize}
+    \lean{TNLean.PEPS.Overlap.Robust.rawRight_stable,
+        TNLean.PEPS.Overlap.Robust.Stable.realize,
+        TNLean.PEPS.Overlap.Robust.mem_pencil,
+        TNLean.PEPS.Overlap.Robust.effective_invariant,
+        TNLean.PEPS.Overlap.Robust.pack,TNLean.PEPS.Overlap.Robust.pack_apply,
+        TNLean.PEPS.Overlap.Robust.graph_attachment}
+    \leanok
+    \uses{def:peps_robust_pencil,thm:peps_robust_graph}
+    Fix a section $\sigma$ of $\pi$. Take $r(a)=X_a\sigma$ and $g(a)=X_a|_N$.
+    Then $r(\ker g)=C$ and every $G_s$ is an effective right space for
+    $F=(V\oplus V\oplus N)^*$ with at most $(\dim R)(\dim F)$ external labels.
+\end{lemma}
+
+\begin{proof}\leanok
+    The first assertion follows by descent through $\pi$. Every subspace of
+    $W\otimes F$ invariant under all changes of $E$ has the form $E\otimes Z$,
+    by applying matrix units to individual rows. Take the invariant span
+    of the map $(s\sigma,\sigma,s^{-1}\iota_N):V\oplus V\oplus N\to W$.
+    Add in the second slot all $z:V\to W$ with
+    $\operatorname{tr}(X_a z)=0$ for every $a$. These give precisely
+    $C^\circ$ after applying $\pi$. Indeed, given $d\in C^\circ$,
+    $a\mapsto\operatorname{tr}(r(a)d)$ vanishes on $\ker g$, so is
+    $\operatorname{tr}(g(a)b)$ for some $b:V\to N$ by rectangular trace
+    duality. Take $z=\sigma d-\iota_N b$. This proves the realization.
+\end{proof}
+
+\begin{theorem}[Uniform complementability of effective spaces]%
+    \label{thm:peps_robust_complement}
+    \lean{TNLean.PEPS.Overlap.Robust.block,TNLean.PEPS.Overlap.Robust.Blocks,
+        TNLean.PEPS.Overlap.Robust.Blocks.complement,
+        TNLean.PEPS.Overlap.Robust.hasEntries_cross,
+        TNLean.PEPS.Overlap.Robust.BoundedResidual,
+        TNLean.PEPS.Overlap.Robust.hasAverage_of_bounded,
+        TNLean.PEPS.Overlap.Robust.BoundedAverage,
+        TNLean.PEPS.Overlap.Robust.HasAverage.bounded,
+        TNLean.PEPS.Overlap.Robust.BoundedAverage.residual}
+    \leanok
+    \uses{def:peps_robust_average,def:peps_robust_pencil}
+    Suppose every effective $Y$ at the dimensions of
+    Lemma~\ref{lem:peps_robust_realize} has a projection with kernel $Y$,
+    entries in $B$ and uniformly bounded norm. Then $C,B$ admit an average.
+    Conversely, for any average, every $C$-invariant subspace of $V\otimes F$
+    has such a projection for every $F$. Its norm is at most
+    $\|[c_1\ \cdots\ c_n]\|\,\|[d_1\ \cdots\ d_n]^{\mathsf T}\|$,
+    with the transpose here only rearranging blocks.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_realize,thm:peps_robust_graph}
+    Apply Theorem~\ref{thm:peps_robust_graph} with $s_n=1/(n+1)$ and
+    complementary projections from the realization lemma. Uniform boundedness
+    implies the required weak limit in any fixed coordinates.
+    Conversely, for the orthogonal projection $P$ onto $Y^\perp$ take
+    $D=\sum_i(c_i\otimes I_F)P(d_i\otimes I_F)$. Invariance gives $DY=0$
+    and $(I-D)(V\otimes F)\subseteq Y$. Each block is in $B$. Factor $D$
+    through $n$ copies of $P$ to obtain the stated operator norm bound.
+\end{proof}
+
+\begin{definition}[Effective row presentation]%
+    \label{def:peps_robust_presentation}
+    \lean{TNLean.PEPS.Overlap.Robust.Reduction,TNLean.PEPS.Overlap.Robust.keep,
+        TNLean.PEPS.Overlap.Robust.readRow,TNLean.PEPS.Overlap.Robust.canonical,
+        TNLean.PEPS.Overlap.Robust.Reduction.Normalized,
+        TNLean.PEPS.Overlap.Robust.canonical_normalized,
+        TNLean.PEPS.Overlap.Robust.Reduction.project,
+        TNLean.PEPS.Overlap.Robust.Reduction.project_onto,
+        TNLean.PEPS.Overlap.Robust.Reduction.project_image,
+        TNLean.PEPS.Overlap.Robust.Reduction.energy_eq,
+        TNLean.PEPS.Overlap.Robust.energy,TNLean.PEPS.Overlap.Robust.Residual}
+    \leanok
+    \uses{def:peps_robust_pencil}
+    Write $M=m(I_L\otimes\pi)$ with $\pi:E\otimes R\twoheadrightarrow V$.
+    A normalized presentation satisfies
+    $\|v\|^2=\sum_i\|m(e_i\otimes v)\|^2$. It always exists by taking
+    $\pi(w)=(M(e_i\otimes w))_i$ with codomain its range, and
+    $m(\sum_i e_i\otimes v_i)=\sum_i(v_i)_i$.
+    Use $C$ from Definition~\ref{def:peps_robust_pencil} and set
+    $B=\{b:(I_L\otimes b)\ker m\subseteq\ker m\}$.
+\end{definition}
+
+\begin{lemma}[Exact compression of the correction problem]%
+    \label{lem:peps_robust_compression}
+    \lean{TNLean.PEPS.Overlap.residual_for_stack,
+        TNLean.PEPS.Overlap.projection_of_test,
+        TNLean.PEPS.Overlap.Robust.adapted_section,
+        TNLean.PEPS.Overlap.Robust.columns,TNLean.PEPS.Overlap.Robust.norm_columns,
+        TNLean.PEPS.Overlap.Robust.Reduction.correction_iff,
+        TNLean.PEPS.Overlap.Robust.Reduction.correction_iff_test,
+        TNLean.PEPS.Overlap.Robust.Reduction.energy_rows,
+        TNLean.PEPS.Overlap.Robust.Reduction.blocks_of_kernel,
+        TNLean.PEPS.Overlap.Robust.Reduction.bounded_of_correction}
+    \leanok
+    \uses{def:peps_robust_presentation,thm:peps_optimal_angle}
+    For a fixed right tensor the correction test is equivalent to the
+    existence of a projection $D$ on $V\otimes F$ with kernel $Y$ and
+    \[
+       (1-\varepsilon^2)\|(m\otimes I_F)(I_L\otimes D)x\|^2
+       \le \|(m\otimes I_F)x\|^2 \qquad\text{for all }x.
+    \]
+    In a normalized presentation and for $0\le\varepsilon<1$ this implies
+    $D$ has entries in $B$ and $\|D\|\le(1-\varepsilon^2)^{-1/2}$.
+    For $0\le\varepsilon<1$ the left sizes of
+    Theorem~\ref{thm:peps_optimal_angle} suffice with $y=\dim Y$ and
+    $q=\dim(V\otimes F)-y$, both measured after compression.
+\end{lemma}
+
+\begin{proof}\leanok
+    Write $p=\pi\otimes I_F$, $Y_0=E\otimes Z$. Choose a section $s$ of
+    $p$ taking $Y=pY_0$ into $Y_0$ by first lifting on $Y$ and extending.
+    A correction $T$ gives $D=p(I-T)s$. Conversely for any projection $J$
+    onto $Y_0$ take $T=J+s(I-D)p(I-J)$. This fixes $Y_0$ and
+    $p(I-T)=Dp$. The inequalities follow by substitution. The estimate
+    on $D$ follows by summing over $e_i$ and using normalization.
+    Testing $\ker m$ tensored with arbitrary spectator vectors gives
+    the block condition.
+
+    For a stack $x_i\in L\otimes(V\otimes F)$ use its coordinates
+    modulo $Y$ for the left tensor. Lift these coordinates through a
+    section $u$ of the quotient map $\rho$ and then through $s$.
+    A successful angle test gives a joint lift through a common map
+    $G$ from the quotient into $Y_0$. Thus $D=(u-pG)\rho$ is a
+    projection with kernel $Y$. For $P=m\otimes I_F$ it satisfies
+    \[
+        (1-\varepsilon^2)\sum_i\|PDx_i\|^2
+        \le \sum_i\|P(x_i-y_i)\|^2 \qquad(y_i\in L\otimes Y),
+    \]
+    since each $u\rho x_i-(x_i-y_i)$ lifts into $L\otimes Y_0$.
+    The common residual argument of Theorem~\ref{thm:peps_optimal_angle}
+    now works in the reduced dimensions.
+\end{proof}
+
+\begin{theorem}[Robust gluing for arbitrary exteriors]%
+    \label{thm:peps_robust_gluing}
+    \lean{TNLean.PEPS.Overlap.Robust.Uniform,TNLean.PEPS.Overlap.Robust.Distortion,
+        TNLean.PEPS.Overlap.Robust.exists_distortion,
+        TNLean.PEPS.Overlap.Robust.Distortion.residual,
+        TNLean.PEPS.Overlap.Robust.Reduction.correction_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.corrections_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.uniform_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.rightSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.rightSize_eq,
+        TNLean.PEPS.Overlap.Robust.Reduction.Test,
+        TNLean.PEPS.Overlap.Robust.Reduction.average_of_test,
+        TNLean.PEPS.Overlap.Robust.Reduction.criterion,
+        TNLean.PEPS.Overlap.Robust.Reduction.test_iff,
+        TNLean.PEPS.Overlap.Robust.robust_iff}
+    \leanok
+    \uses{def:peps_robust_presentation,def:peps_robust_average}
+    For every finite middle tensor, the existence of a single
+    $\varepsilon<1$ bounding the physical defect for all pairs of
+    exteriors is equivalent to the averaging test for $C,B$ of a
+    normalized presentation. Existence can be tested with
+    $\dim F=\dim V+(\dim E)(\dim R)$, at most $(\dim R)(\dim F)$ right
+    external indices and the reduced left sizes of
+    Lemma~\ref{lem:peps_robust_compression}.
+    This equivalence concerns existence of a bound.
+
+    For an average with squared row times column norm at most $t$, and
+    $d$ bounding the squared condition number of $m$ on its kernel
+    quotient, any $0\le\varepsilon<1$ with
+    $(1-\varepsilon^2)dt\le1$ suffices in every dimension.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_optimal_angle,lem:peps_robust_compression,thm:peps_robust_complement}
+    The restricted sizes suffice to obtain the corrections by
+    Theorem~\ref{thm:peps_optimal_angle}, hence bounded projections by
+    Lemma~\ref{lem:peps_robust_compression}, forcing an average by
+    Theorem~\ref{thm:peps_robust_complement}. Conversely apply that
+    theorem to obtain $D$ with $\|D\|^2\le t$. Its entries are in $B$,
+    so it preserves the amplified kernel. Replace each input column
+    by a least-norm representative, apply the norm bound on $D$ and
+    then the norm bound on $m$. This gives the displayed sufficient
+    condition. Apply the compression lemma and the fixed-right theorem
+    to return to the physical angle.
+\end{proof}
+
+\begin{theorem}[Intersections after a physical cutoff]%
+    \label{thm:peps_robust_mask}
+    \lean{TNLean.PEPS.Overlap.projected_distance_le,
+        TNLean.PEPS.Overlap.Robust.scaleLeft,TNLean.PEPS.Overlap.Robust.scaleRight,
+        TNLean.PEPS.Overlap.Robust.total,TNLean.PEPS.Overlap.Robust.lowDegrees,
+        TNLean.PEPS.Overlap.Robust.GluesThrough,
+        TNLean.PEPS.Overlap.Robust.discrepancy,
+        TNLean.PEPS.Overlap.Robust.discrepancy_eq_zero,
+        TNLean.PEPS.Overlap.Robust.discrepancy_bound,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_sequence,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_bound}
+    \leanok
+    \uses{thm:peps_optimal_angle}
+    For arbitrary exteriors write $U,V,W$ for the two physical spaces
+    and their joint space. Give the left and right physical indices
+    nonnegative integer degrees $p_i,q_j$. Let $\Pi$ retain coordinates
+    $p_i+q_j\le d$. For $0<|s|\le1$, scale the two exterior tensors on
+    physical labels by $s^{p_i}$ and $s^{q_j}$, respectively. If the
+    resulting defect is at most $0\le\varepsilon_s<1$, then
+    \[
+      (1-\varepsilon_s^2)\operatorname{dist}(\Pi x,\Pi W)^2
+        \le |s|^2\|x-y\|^2
+        \quad(x\in U,\ y\in V,\ \Pi x=\Pi y).
+    \]
+    If $|s|^2/(1-\varepsilon_s^2)\to0$ along a sequence, then
+    $\Pi U\cap\Pi V=\Pi W$ for every cutoff.
+\end{theorem}
+
+\begin{proof}\leanok
+    Write $D_s$ for multiplication by $s^{p_i+q_j}$. The scaled
+    one-sided spaces contain $D_s U,D_s V$, by absorbing the other
+    multiplier into the free spectator. The joint space is $D_s W$.
+    The distance formulation in Theorem~\ref{thm:peps_optimal_angle}
+    gives $z\in W$ with
+    $(1-\varepsilon_s^2)\|D_s(x-z)\|^2\le\|D_s(x-y)\|^2$.
+    The first squared norm is at least $|s|^{2d}\|\Pi(x-z)\|^2$,
+    and the second is at most $|s|^{2(d+1)}\|x-y\|^2$. Cancel the
+    common factor. The distance vanishes under the stated limit and
+    the image $\Pi W$ is closed.
+\end{proof}
+
+\begin{theorem}[A single binary flag test]%
+    \label{thm:peps_robust_flag}
+    \lean{TNLean.PEPS.Overlap.Robust.SplitOn,
+        TNLean.PEPS.Overlap.Robust.Common,TNLean.PEPS.Overlap.Robust.Common.Lifts,
+        TNLean.PEPS.Overlap.Robust.Common.lifts_of_gluesThrough,
+        TNLean.PEPS.Overlap.Robust.Detects,
+        TNLean.PEPS.Overlap.Robust.Detects.of_gluesThrough,
+        TNLean.PEPS.Overlap.Robust.Reduction.exists_flag_test,
+        TNLean.PEPS.Overlap.Robust.Reduction.gluesThrough_of_split,
+        TNLean.PEPS.Overlap.Robust.Reduction.flag_test_iff}
+    \leanok
+    \uses{thm:peps_robust_mask,lem:peps_robust_compression}
+    Fix a right tensor and binary degrees $q$. Let $Y\subseteq W=V\otimes F$
+    be its effective space, $P=m\otimes I_F$, and $S$ the space supported
+    on $q=1$. Given $g:X\to W$, call a linear $T:X\to Y$ a lift if it
+    agrees with $g$ on $Z=g^{-1}Y$, satisfies $(g-T)x\in S$ whenever
+    $gx\in Y+S$, and
+    \[
+        P(I_L\otimes g)u=0\ \Longrightarrow\ P(I_L\otimes T)u=0.
+    \]
+    Put $n=\dim(X/Z)$. One left tensor with $n$ external and at most
+    $n\dim L$ physical labels and binary degrees $p$ has a common
+    vector after the cutoff $p_i+q_j\le1$ whose membership in the
+    projected joint space forces such a lift.
+    For $g=I_W$ this is equivalent to the projected intersection equality
+    for every left tensor with any binary degrees.
+\end{theorem}
+
+\begin{proof}\leanok
+    Write $\rho:X\to X/Z$ and $s:X/Z\to W$ for $g$ after a section.
+    For $d=0,1$ let $U_d$ consist of tuples $u\in L\otimes(X/Z)$ for
+    which $Psu$ agrees with some $Py$, $y\in L\otimes Y$, on columns
+    $d+q_j\le1$. Extend a basis of $U_0$ to one of $U_1$. Use quotient
+    coordinates for the left tensor and degrees $0,1$ in the two
+    groups. The lifted tuple and the chosen $y$ give the common vector.
+    Membership in the joint image gives one map $G:X/Z\to Y$ taking
+    every chosen input to a matching lift. Thus $P(s-G)u$ vanishes on
+    the retained columns for every $u\in U_d$. Set $T=g-(s-G)\rho$.
+    Apply the $U_0$ constraint to kernel vectors. For $gx\in Y+S$,
+    apply the $U_1$ constraint to single rows with value $\rho x$.
+    Normalization detects every component of $(g-T)x$ outside $S$.
+
+    If $g=I_W$, apply the lift to every left input row. For a pair of
+    inputs agreeing after cutoff, their difference on the retained
+    columns lies in the amplified kernel after padding by zeros. The
+    discarded columns lie in $S$ if any column is retained. The lift
+    preserves both conditions and fixes the right input. Hence this
+    gives a matching joint lift.
+\end{proof}
+
+\begin{theorem}[Two binary memberships determine robustness]%
+    \label{thm:peps_robust_witness}
+    \lean{TNLean.PEPS.Overlap.Robust.finrank_quotient_polar,
+        TNLean.PEPS.Overlap.Robust.finrank_quotient_sup_polar,
+        TNLean.PEPS.Overlap.Robust.Reduction.pencilSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.radicalSize,
+        TNLean.PEPS.Overlap.Robust.Reduction.radicalSize_le,
+        TNLean.PEPS.Overlap.Robust.Reduction.gluesThrough_of_average,
+        TNLean.PEPS.Overlap.Robust.Reduction.binary_tests,
+        TNLean.PEPS.Overlap.Robust.Reduction.binary_iff,
+        TNLean.PEPS.Overlap.Robust.BinaryGlues,
+        TNLean.PEPS.Overlap.Robust.robust_iff_binary}
+    \leanok
+    \uses{thm:peps_robust_flag,thm:peps_robust_gluing}
+    A uniform strict angle for all exterior pairs is equivalent to exact
+    projected intersection after deleting any physical rectangle for
+    any pair. Two fixed vector memberships after such deletions suffice.
+    Write $g=\dim V+(\dim E)(\dim R)$, $d=\dim C$, and
+    $j=\dim(C\cap C^\circ)$. The right sizes are $g$ physical and at
+    most $g\dim R$ external. The second right tensor is obtained by
+    setting a group of physical coordinates of the first to zero.
+    The left external counts are $d$ and $j$ respectively, with at
+    most $d\dim L$ and $j\dim L$ physical coordinates.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_realize,lem:peps_robust_trace,thm:peps_robust_mask}
+    Necessity follows by applying Theorem~\ref{thm:peps_robust_mask}.
+    Use the graph $Y=G_1$ of Lemma~\ref{lem:peps_robust_realize} and
+    delete its first slot to get the second right space $Z$. With
+    $D=C+C^\circ$ their relevant slices are
+    \[
+      (x,y,0)\in Y\ \Longleftrightarrow\ x\in C,\ y-x\in C^\circ,
+      \qquad (0,y,0)\in Z\ \Longleftrightarrow\ y\in D.
+    \]
+    Both tests use $g_0(X)=(0,X,0)$. The quotients are by $C^\circ$
+    and $D$, with dimensions $d$ and $j$ by nondegeneracy of the
+    trace pairing and the dimension formula for a sum.
+    Select the first slot as the high coordinates of $Y$, and the
+    second slot for $Z$. Apply Theorem~\ref{thm:peps_robust_flag}.
+
+    Let $T(X)$ be the first component of the resulting lift into $Y$.
+    It kills $C^\circ$. For $a\in C$ use $(a,a,0)\in Y$ to see the
+    lift has form $(T(a),a,0)$. Thus $T(a)\in C$ and
+    $T(a)-a\in C^\circ$. The second lift has form $(0,R(X),0)$
+    since $g_0(X)$ is supported on its high slot. Hence $R$ maps onto
+    $D$ and fixes $D$. Both $T$ and $R$ have entries in $B$ by feeding
+    the lifts the rows $v_\ell\varphi$ for $v\in\ker m$ and a linear
+    functional $\varphi$ on $V$. Therefore $TR$ has entries in $B$,
+    maps into $C$, kills $C^\circ$, and fixes $C$ modulo $C^\circ$.
+    Lemma~\ref{lem:peps_robust_trace} yields the average.
+\end{proof}
+
+\begin{corollary}[One binary diagonal orbit]%
+    \label{thm:peps_robust_scaling}
+    \lean{TNLean.PEPS.Overlap.Robust.Reduction.single_scaling,
+        TNLean.PEPS.Overlap.Robust.Common.failure}
+    \leanok
+    \uses{thm:peps_robust_witness}
+    Choose the first exterior pair if its membership fails and the
+    second otherwise. Multiply its selected physical coordinates by
+    $s$ on both sides. A strict bound on this one orbit along any
+    sequence of nonzero $s\to0$ is equivalent to robustness. On failure
+    the squared defect is at least
+    \[
+      1-|s|^2\|x-y\|^2/\operatorname{dist}(\Pi x,\Pi W)^2,\qquad 0<|s|\le1,
+    \]
+    for the chosen common vector $\Pi x=\Pi y$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_mask}
+    The selected membership is equivalent to the conjunction of the
+    two tests. On failure its distance is positive, so apply
+    Theorem~\ref{thm:peps_robust_mask}. The converse is uniformity.
+\end{proof}
+
+\subsection{A simultaneous sector decomposition}%
+\label{sec:peps_sectors}
+
+\begin{lemma}[Trace radical and separability]%
+    \label{lem:peps_robust_jacobson}
+    \lean{TNLean.PEPS.Overlap.Robust.commutant,
+        TNLean.PEPS.Overlap.Robust.HasAverage.commutant_le,
+        TNLean.PEPS.Overlap.Robust.HasAverage.project,
+        TNLean.PEPS.Overlap.Robust.mem_jacobson_iff_trace,
+        TNLean.PEPS.Overlap.Robust.semisimple_iff_trace,
+        TNLean.PEPS.Overlap.Robust.average_of_semisimple}
+    \leanok
+    \uses{def:peps_robust_average}
+    For a unital complex matrix algebra $C$ the radical $J(C)$ is
+    $C\cap C^\circ$. If it vanishes, $C$ admits an average onto its
+    commutant $C'$. Every average for $C,B$ fixes $C'$ and transforms
+    any projection onto a $C$-invariant space to one in $B$ with the same range.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_trace}
+    The radical is nilpotent. Conversely, if $x\in C\cap C^\circ$ then
+    $I-ax$ is invertible in $C$ for all $a\in C$ by the idempotent test
+    in Lemma~\ref{lem:peps_robust_trace}, since
+    $\operatorname{tr}(e(I-ax))=\operatorname{tr}(e)$.
+    For a nondegenerate trace pairing project onto $C$ along $C^\circ$.
+    This is a trace lift with column blocks in $C'$ by left $C$-linearity.
+    Normalize by Lemma~\ref{lem:peps_robust_trace}. The last two assertions
+    follow from unitality and invariance.
+\end{proof}
+
+\begin{theorem}[Simultaneous semisimple splitting]%
+    \label{thm:peps_robust_sectors}
+    \lean{TNLean.PEPS.Overlap.Robust.Sectors,
+        TNLean.PEPS.Overlap.Robust.Sectors.hasAverage,
+        TNLean.PEPS.Overlap.Robust.Sectors.disjoint,
+        TNLean.PEPS.Overlap.Robust.Sectors.unique_rep,
+        TNLean.PEPS.Overlap.Robust.HasAverage.sectors,
+        TNLean.PEPS.Overlap.Robust.hasAverage_iff_sectors,
+        TNLean.PEPS.Overlap.Robust.hasAverage_iff_semisimple}
+    \leanok
+    \uses{def:peps_robust_average}
+    Linear averaging from $C$ to $B$ is equivalent to the existence of
+    a semisimple subalgebra $S\subseteq C$ with $S'\subseteq B$.
+    We can in addition require $C=S\oplus J(C)$ as vector spaces.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_robust_jacobson}
+    Use Lemma~\ref{lem:peps_robust_jacobson} for sufficiency. Conversely,
+    let $Q(X)=\sum_i a_i X b_i$ be an average. Induct on $\dim C$.
+    If $J(C)=0$ take $S=C$. Otherwise choose nonzero $x\in J(C)$
+    minimizing $\dim Cx$. For $a\in C$, if $xax\ne0$ then
+    $C(xax)=Cx$, giving $x=bxax$, impossible since $I-bxa$ is invertible.
+    Thus $xCx=0$. Average a projection onto
+    $\{v:xCv=0\}$ to obtain $p\in B$ with $px=x$, $xp=0$ and
+    $pap=ap$ for $a\in C$.
+
+    Put $q=I-p$ and $\Delta(a)=a-paq$. On block upper triangular
+    matrices this is the diagonal homomorphism with square-zero kernel $N$.
+    Thus $D=\Delta(C)$ has smaller dimension. The factors
+    $\Delta(a_i),\Delta(b_i)$ give an average into $B$, by expanding as
+    $Q(X)-pQ(qX)-Q(Xp)q+pQ(qXp)q$. Apply induction to find $S\subseteq D$
+    with $S'\subseteq B$ and $D=S\oplus J(D)$. Let
+    $\Omega(X)=\sum_j e_j X f_j$ be an average onto $S'$ with $e_j,f_j\in S$.
+
+    Choose a linear $Z:\operatorname{End}(V)\to C$ lifting $D$ through $\Delta$.
+    Put $T(X)=\sum_i a_i Z(\Delta(b_i X))$. Then $\Delta T(d)=d$
+    for $d\in D$. Every column block of $T$ is $Q$ applied to the
+    corresponding block of $Z\Delta$, hence lies in $B$. Equivalently
+    $T(X)=\sum_k c_k X y_k$ with $c_k\in B$, by expanding in matrix units.
+    Therefore
+    \[
+      U=\sum_j T(e_j) f_j=\sum_k c_k\Omega(y_k)\in B,\qquad
+      Ud=\sum_j T(d e_j)f_j\quad(d\in S).
+    \]
+    As $\Delta U=I$, $U$ is invertible in $B$ with $U^{-1}-I\in N$.
+    We have
+    \[
+       Ud-T(d)U=\sum_j \big(T(d e_j)-T(d)T(e_j)\big) f_j\in C\cap N.
+    \]
+    Indeed each parenthesis is in $C\cap N$, so one may replace $f_j$
+    by $T(f_j)$ since $N^2=0$. Right multiplication by $U^{-1}$ leaves
+    the difference unchanged. Thus $USU^{-1}\subseteq C$ and
+    $US'U^{-1}\subseteq B$. Since trace on triangular matrices is
+    unchanged by $\Delta$, coverage modulo the radical lifts. The sum
+    is direct by trace nondegeneracy on the semisimple subalgebra.
+\end{proof}
+
+\begin{corollary}[The physical sector criterion]%
+    \label{cor:peps_robust_sector_gluing}
+    \lean{TNLean.PEPS.Overlap.Robust.robust_iff_sectors}
+    \leanok
+    \uses{def:peps_robust_presentation}
+    A uniform strict angle for every pair of exterior tensors exists
+    exactly when the effective pencil algebra contains a semisimple
+    subalgebra whose commutant preserves the reduced kernel row by row.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_gluing,thm:peps_robust_sectors}
+    Combine the linear test with simultaneous semisimple splitting.
+\end{proof}
+
+\begin{theorem}[An exact representative after physical filtering]%
+    \label{thm:peps_robust_filter}
+    \lean{TNLean.PEPS.Overlap.Robust.orthogonal_residual,
+        TNLean.PEPS.Overlap.Robust.compatible_metric,
+        TNLean.PEPS.Overlap.Robust.exists_distortion_one,
+        TNLean.PEPS.Overlap.Robust.Reduction.exact_of_sectors,
+        TNLean.PEPS.Overlap.Robust.uniform_of_same_kernel,
+        TNLean.PEPS.Overlap.Robust.robust_iff_exact_filter,
+        TNLean.PEPS.Overlap.Robust.robust_iff_filter}
+    \leanok
+    \uses{def:peps_robust_presentation,thm:peps_identity_probe}
+    The existence of a uniform strict angle depends only on $\ker M$.
+    It is equivalent to the existence of one invertible output filter $f$
+    for which $fM$ has zero error for all pairs, or equivalently for
+    the two identity attachments.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_robust_sector_gluing,thm:peps_robust_gluing,
+        lem:peps_robust_compression,thm:peps_identity_probe}
+    Two maps with the same kernel share the row quotient and the reduced
+    kernel. Thus a successful average for one gives a strict angle for
+    the other by Theorem~\ref{thm:peps_robust_gluing}.
+    Given strict uniformity take the semisimple $S$ from
+    Corollary~\ref{cor:peps_robust_sector_gluing}. In a Wedderburn
+    decomposition of $S$ choose the matrix units $e^\lambda_{ij}$.
+    Replace the metric of $V$ by
+    \[
+       (v,w)_*=\sum_{\lambda,i,j}
+         (e^\lambda_{ij}v,e^\lambda_{ij}w).
+    \]
+    This is positive definite since the diagonal units sum to $I$.
+    Multiplication of matrix units gives $(e^\lambda_{ij})^*=e^\lambda_{ji}$.
+    Realize this by a change of coordinates in $V$.
+
+    In these coordinates the orthogonal residual for each effective $Y$
+    commutes with $S$, since $Y$ is invariant under $S$ and its adjoints.
+    Its entries therefore preserve $\ker m$. Make $m$ isometric on
+    $(\ker m)^\perp$ by composing its inverse on the image with a linear
+    isometry back to that image, extended by identity on the orthogonal
+    complement. The resulting invertible physical filter gives $d=t=1$
+    in the compression estimate and hence error zero. The converse
+    follows by kernel invariance and Theorem~\ref{thm:peps_identity_probe}.
+\end{proof}
+
+\begin{corollary}[Converse at strict relative error]%
+    \label{cor:peps_robust_factorization}
+    \lean{TNLean.PEPS.Overlap.Robust.factorization_of_exact,
+        TNLean.PEPS.Overlap.Robust.robust_iff_factorization}
+    \leanok
+    \uses{def:peps_one_boundary,thm:peps_robust_filter}
+    Existence of a uniform strict angle is equivalent to the one-boundary
+    criterion at some relative error $\varepsilon<1$. If $fM$ is exact
+    and $0<aI\le f^\dagger f\le bI$, one may take
+    $\varepsilon=(b-a)/(b+a)$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary,thm:peps_identity_probe,thm:peps_robust_filter}
+    Take the exact factorization for $fM$ from
+    Theorem~\ref{thm:peps_identity_probe} and rescale its left factor by
+    $2/(a+b)$. Its relative error is bounded by
+    $\|I-2 f^\dagger f/(a+b)\|\le(b-a)/(b+a)$, by polarizing the
+    squared norm estimates on sums and differences of unit vectors.
+    Apply Theorem~\ref{thm:peps_one_boundary} in the other direction.
+\end{proof}
+
+\subsection{Classification for a separator with no exposed bonds}%
+\label{sec:peps_nest}
+
+\begin{theorem}[Universal exact gluing]%
+    \label{thm:peps_nest}
+    \lean{TNLean.PEPS.Overlap.productRows, TNLean.PEPS.Overlap.fibre,
+        TNLean.PEPS.Overlap.productSpan, TNLean.PEPS.Overlap.productSpan_le,
+        TNLean.PEPS.Overlap.IsNest, TNLean.PEPS.Overlap.HasRankOne,
+        TNLean.PEPS.Overlap.hasRankOne_of_hyperplanes, TNLean.PEPS.Overlap.HasRankOne.chain,
+        TNLean.PEPS.Overlap.HasRankOne.splitsRows, TNLean.PEPS.Overlap.HasRankOne.isNest,
+        TNLean.PEPS.Overlap.IsNest.hasRankOne, TNLean.PEPS.Overlap.isNest_iff_splitsRows,
+        TNLean.PEPS.Overlap.IsNest.amplify, TNLean.PEPS.Overlap.isNest_spectatorKernel,
+        TNLean.PEPS.Overlap.Glues.of_isNest, TNLean.PEPS.Overlap.unitRight,
+        TNLean.PEPS.Overlap.splitsRows_of_unitRight,
+        TNLean.PEPS.Overlap.isNest_iff_hyperplane_probes,
+        TNLean.PEPS.Overlap.glues_all_iff_isNest}
+    \leanok
+    \uses{thm:peps_kernel_test}
+    Suppose $\dim E=1$. Put $K=\ker M\subset L\otimes R$ and
+    $U_f=\{v\in R:f\otimes v\in K\}$. Then every pair of attachments
+    glues exactly if and only if $K$ is spanned by its product vectors
+    and the family $(U_f)_{f\in L}$ is totally ordered by inclusion.
+    It suffices to test right hyperplanes with a one-dimensional physical
+    spectator, paired with the single left probe of
+    Theorem~\ref{thm:peps_kernel_test}. For general $E$ the same nest
+    conditions on $L\otimes(E\otimes R)$ are sufficient.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_kernel_test}
+    Take the right hyperplane $\ker\phi$, with $\phi\ne0$. The linear test
+    gives a projection preserving $K$ on the right. Its complement is
+    $v\phi$ with $\phi(v)=1$. Call this the rank-one condition.
+
+    Incomparable fibres $U_f,U_g$ admit functionals $\phi,\psi$ such that
+    $\phi$ kills $U_g$ but not $U_f$, and $\psi$ kills $U_f$ but not $U_g$.
+    A rank-one map $v(\phi+\psi)$ forces $v\in U_f\cap U_g$ while
+    $(\phi+\psi)(v)=1$, a contradiction.
+
+    For any $Y\subseteq R$ start with $T=I$ and keep $T|_Y=I$.
+    If $\operatorname{ran}T$ exceeds $Y$, choose $\phi$ killing $Y$ with
+    $\psi=\phi T\ne0$. Use the rank-one condition for $\psi$ to replace
+    $T$ by $T(I-v\psi)$. The new image is contained in
+    $\operatorname{ran}T\cap\ker\phi$. Each step preserves $K$ and
+    subtracts a product vector in $K$ from the image of each $x\in K$.
+    Termination gives the desired projection. With $Y=0$ it proves
+    generation by products.
+
+    Conversely, take a smallest fibre on which $\phi$ is nonzero and
+    choose $v$ there with $\phi(v)=1$. The map $v\phi$ preserves every
+    fibre, hence $K$ by generation. Finally adjoining a right spectator
+    tensors each fibre with its full space and preserves generation.
+    Apply the projection construction and Theorem~\ref{thm:peps_kernel_test}.
+\end{proof}
+
+This nested class corresponds to finite-dimensional nest bimodules.
+For a recognition theorem in terms of reflexivity and nested operator
+images see \cite[Proposition~2.3]{Davidson2006Nest}.
+
+\begin{theorem}[Finite recognition by linear elimination]%
+    \label{thm:peps_nest_elimination}
+    \lean{TNLean.PEPS.Overlap.FullColumn, TNLean.PEPS.Overlap.cut,
+        TNLean.PEPS.Overlap.rightSupport, TNLean.PEPS.Overlap.IsNest.exists_fullColumn,
+        TNLean.PEPS.Overlap.FullColumn.isNest_cut_iff,
+        TNLean.PEPS.Overlap.FullColumn.rank_cut_lt, TNLean.PEPS.Overlap.passes,
+        TNLean.PEPS.Overlap.passes_iff_isNest, TNLean.PEPS.Overlap.Triplet.splits_of_passes,
+        TNLean.PEPS.Overlap.Triplet.intersection_of_passes}
+    \leanok
+    \uses{thm:peps_nest}
+    For $K\subset L\otimes W$ solve the linear equations
+    $(I_L\otimes v\phi)K\subseteq K$ in $v$, simultaneously for all
+    $\phi\in W^*$. Accept $K=0$. If $K\ne0$ and there is no nonzero
+    solution reject. Otherwise take any nonzero solution $v$ and any
+    $\psi$ with $\psi(v)=1$ and replace $K$ by
+    $K'=K\cap(L\otimes\ker\psi)$. This recognizes the nested class
+    in at most $\dim W$ reductions.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_nest, cor:peps_kernel_region}
+    For a nonzero nest take a vector in the smallest nonzero fibre.
+    Conversely any solution lies in every nonzero fibre. The projection
+    $I-v\psi$ sends $K$ onto $K'$ and sends products to products.
+    Each $x\in K$ differs from its projection by a product in $K$.
+    For every nonzero left factor, its fibre is intersected with
+    $\ker\psi$. Each previously nonzero fibre can be recovered by
+    adding the line of $v$. Hence generation and the chain property
+    are preserved in both directions. The right support, the span
+    of all rows of elements of $K$, contains $v$ when $K\ne0$.
+    Its dimension therefore drops strictly at each step.
+\end{proof}
+
+\subsection{Stacking separators with coupled exteriors}%
+\label{sec:peps_stacking}
+
+\begin{theorem}[A fixed triangular obstruction]%
+    \label{thm:peps_triangle}
+    \lean{TNLean.PEPS.Overlap.Robust.GluesAll,
+        TNLean.PEPS.Overlap.Robust.stack,TNLean.PEPS.Overlap.Robust.Triangle,
+        TNLean.PEPS.Overlap.Robust.triangle,TNLean.PEPS.Overlap.Robust.triangle_gluesAll,
+        TNLean.PEPS.Overlap.Robust.tagLeft,TNLean.PEPS.Overlap.Robust.tagRight,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_triangle,
+        TNLean.PEPS.Overlap.Robust.robust_of_stack_triangle}
+    \leanok
+    \uses{thm:peps_robust_witness,thm:peps_nest}
+    On two binary interfaces with no exposed bond, let $S$ retain
+    $00,01,10$ in distinct output coordinates and kill $11$.
+    It glues exactly for all exteriors. If the stack $M\otimes S$
+    glues exactly for all exteriors, including those coupling the
+    layers, then $M$ has a uniform strict angle bound.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_witness,thm:peps_nest}
+    The kernel of $S$ is a single product line, so its fibres are
+    nested. To test a rectangular deletion give its chosen rows and
+    columns degree one and all others degree zero. Copy these bits
+    into the auxiliary virtual legs of the two exteriors. Any
+    matching pair of projected vectors lifts to a matching pair for
+    $M\otimes S$ by copying both bits, including on the unconstrained
+    side. A joint lift for the stack restricts, on the specified bits,
+    to a joint lift matching every retained coordinate.
+    Apply Theorem~\ref{thm:peps_robust_witness}.
+\end{proof}
+
+\begin{theorem}[Tensor stability of exact gluing]%
+    \label{thm:peps_tensor_stable}
+    \lean{TNLean.PEPS.Overlap.Robust.lift_residual,
+        TNLean.PEPS.Overlap.Robust.HasAverage.split,
+        TNLean.PEPS.Overlap.Robust.Blocks.columns,
+        TNLean.PEPS.Overlap.Robust.gluesAll_stack,
+        TNLean.PEPS.Overlap.Robust.robust_iff_triangle,
+        TNLean.PEPS.Overlap.Robust.robust_iff_stable}
+    \leanok
+    \uses{thm:peps_triangle,thm:peps_robust_gluing,thm:peps_kernel_test}
+    The following conditions on a finite separator $M$ are equivalent.
+    \begin{enumerate}
+        \item Its defect is uniformly bounded strictly below one.
+        \item $M\otimes S$ glues exactly for all exteriors.
+        \item $M\otimes N$ glues exactly for all exteriors whenever
+            $N$ does, with arbitrary finite virtual legs.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_triangle,def:peps_robust_average,lem:peps_robust_realize,
+        thm:peps_kernel_test}
+    Theorem~\ref{thm:peps_triangle} gives the last two implications.
+    For the first write $M=m(I\otimes\pi)$ and let $N$ have legs
+    $I,F,J$. Compress only the first layer on the right. With physical
+    spectator $G$, the effective right constraint $Y$ lies in
+    $V\otimes F\otimes J\otimes G$ and is invariant under $C$ on $V$
+    and arbitrary endomorphisms of $F$. Thus it is a right constraint
+    for $N$ with spectator $V\otimes G$. Exact intersection yields a
+    projection $P$ onto $Y$ preserving the amplified kernel of $N$.
+    Replace it by $\sum_i c_i P d_i$ acting on $V$ via the average
+    for $M$. This still projects onto $Y$ and preserves that kernel.
+    Each of its blocks on $V$ belongs to $B$, so the projection also
+    preserves $\ker m$ at each coordinate.
+
+    The two separate kernels sum to the kernel of the product.
+    Indeed, project each $L\otimes V$ tuple of a joint kernel vector
+    onto $\ker m$. This commutes with applying $N$, whose output
+    already lies in $\ker m$ at every coordinate. The difference
+    therefore vanishes under $N$. Lifting the averaged projection
+    through the surjective row quotient gives the required splitting
+    upstairs. Apply Theorem~\ref{thm:peps_kernel_test}.
+\end{proof}
+
+\begin{theorem}[Three physical sections on one right attachment]%
+    \label{thm:peps_sections}
+    \lean{TNLean.PEPS.Overlap.Robust.Row,TNLean.PEPS.Overlap.Robust.select,
+        TNLean.PEPS.Overlap.Robust.output,TNLean.PEPS.Overlap.Robust.intoRight,
+        TNLean.PEPS.Overlap.Robust.HasSection,
+        TNLean.PEPS.Overlap.Robust.gluesThrough_of_sections,
+        TNLean.PEPS.Overlap.Robust.HasSection.cut,
+        TNLean.PEPS.Overlap.Robust.hasSection_of_robust,
+        TNLean.PEPS.Overlap.Robust.robust_iff_sections,
+        TNLean.PEPS.Overlap.Robust.Reduction.section_tests}
+    \leanok
+    \uses{thm:peps_robust_witness,thm:peps_robust_flag}
+    Fix a right constraint $Y$ in the raw row space and let $F$ keep
+    any set of spectator columns. Call $T$ admissible if it maps all
+    rows into $Y$ and preserves the amplified kernel row by row. A
+    section is an admissible $T$ satisfying
+    \[
+      M_j(TFx)=M_j(x)
+    \]
+    for all tuples $x$ of rows in $Y$ and each kept column $j$, where
+    $M_j$ is physical output on that column. Robustness is equivalent
+    to the existence of a section for every right tensor and every
+    selection. It suffices to check three nested sets on the same
+    right attachment as in Theorem~\ref{thm:peps_robust_witness}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_robust_flag,thm:peps_robust_witness}
+    Necessity follows by lifting the effective flag splitting in
+    Theorem~\ref{thm:peps_robust_flag} with an adapted section.
+    In the other direction suppose $U,T$ are sections for all columns
+    and for $F$, respectively. The row map $P=U-TFU+TF$ maps into
+    $Y$. On full rows it fixes the physical values on $Y$ and
+    preserves the kernel. On kept columns its physical output on any
+    input agrees with $TF$ by cancellation. Thus it corrects a left
+    lift into a joint lift for the binary deletion. After replacing
+    $Y$ by $FY$, a section for $G$ is given by $FT'$ whenever $T'$
+    is a section for $FG$ on $Y$. Consequently the selections
+    $1,F,FG$ suffice for the two tests of
+    Theorem~\ref{thm:peps_robust_witness}.
+\end{proof}
+
+\begin{lemma}[Separating physical readouts]%
+    \label{lem:peps_sections_dual}
+    \lean{TNLean.PEPS.Overlap.Robust.Obstruction,
+        TNLean.PEPS.Overlap.Robust.Obstruction.not_section,
+        TNLean.PEPS.Overlap.Robust.obstruction_iff}
+    \leanok
+    \uses{thm:peps_sections}
+    For $s$ selected columns, failure of a section is equivalent to a
+    family of at most $s(\dim L)(\dim Y)$ constrained tuples $x_t$,
+    selected labels $j_t$ and physical linear functionals $\phi_t$
+    satisfying
+    \[
+        \sum_t\phi_t M_{j_t}(x_t)=1,\qquad
+        \sum_t\phi_t M_{j_t}(TFx_t)=0
+    \]
+    for every admissible $T$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Use a basis of $L\otimes Y$ and all selected columns. Separate the
+    identity outputs from the linear image of the admissible maps,
+    normalize, and restrict the functional to each coordinate.
+    Conversely such readouts contradict the section equations.
+\end{proof}
+
+\subsection{Interactions on a single virtual boundary}%
+\label{sec:peps_one_boundary_locality}
+
+\begin{lemma}[Relative error from two interface neighborhoods]%
+    \label{lem:peps_boundary_cuts}
+    \lean{TNLean.PEPS.Overlap.HasFactorization,
+        TNLean.PEPS.Overlap.Boundary, TNLean.PEPS.Overlap.Boundary.HasGram,
+        TNLean.PEPS.Overlap.Boundary.factorization,
+        TNLean.PEPS.Overlap.Boundary.CutEstimate,
+        TNLean.PEPS.Overlap.Boundary.relative_product_of_cuts,
+        TNLean.PEPS.Overlap.Boundary.factorization_of_cuts}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Suppose $M^*M=e^{2H}$ for a Hermitian interaction Hamiltonian $H$ on $LER$.
+    For a set of sites $D$ let $H_D$ be the sum of terms supported inside $D$.
+    Put $A=H_{LE}$, $B=H_{ER}$, $C=H_E$ and let $P,Q$ collect the terms with
+    nonempty support inside $L,R$ respectively.
+    Consider the four relative exponentials
+    \[
+    \begin{aligned}
+        U&=e^{B+P}e^{-H},& U'&=e^{C+P}e^{-A},\\
+        V&=e^{-(A+Q)}e^H,& V'&=e^{-(C+Q)}e^B .
+    \end{aligned}
+    \]
+    Suppose $U,U'$ are within $\eta$ of $U_0$, and $V,V'$ within $\eta$ of $V_0$,
+    with $U_0V_0=V_0U_0$. Assume the four relative exponentials, their inverses
+    and both approximants have norm at most $K$. Then
+    \[
+       \| e^{-H}e^{2A}e^{-2C}e^{2B}e^{-H}-I\|\le 4K^3\eta .
+    \]
+    Thus Definition~\ref{def:peps_one_boundary} holds with this error.
+\end{lemma}
+
+\begin{proof}\leanok
+    The difference inside the norm equals $V^{-1}(U')^{-1}(V'U-U'V)$.
+    Expand the exponentials of sums and cancel $e^{\pm P}$ and $e^{\pm Q}$
+    across factors with disjoint supports. The two products in parentheses
+    are each within $2K\eta$ of $V_0U_0=U_0V_0$. For the form bound apply
+    the relative norm inequality between $e^H u$ and $e^H v$, using
+    $\|e^H u\|=\|Mu\|$. The factors $e^{2A}e^{-2C}$ and $e^{2B}$ act off
+    the right and left interfaces respectively.
+\end{proof}
+
+\begin{theorem}[Finite-range locality on one boundary]%
+    \label{thm:peps_boundary_levels}
+    \lean{TNLean.PEPS.Overlap.Boundary.zone, TNLean.PEPS.Overlap.Boundary.restriction,
+        TNLean.PEPS.Overlap.Boundary.Levels, TNLean.PEPS.Overlap.Boundary.cutNorm,
+        TNLean.PEPS.Overlap.Boundary.cutError, TNLean.PEPS.Overlap.Boundary.localityConstant,
+        TNLean.PEPS.Overlap.Boundary.factorization_of_levels,
+        TNLean.PEPS.Overlap.Triplet.boundary,
+        TNLean.PEPS.Overlap.Triplet.factorization_of_local_boundary}
+    \leanok
+    \uses{def:peps_one_boundary}
+    Take the actual open tensor $M$ of $Y$ with positive boundary dimensions
+    and $M^*M=e^{2H}$ as above. At each interface choose a nonnegative
+    integer level on the sites of the virtual boundary. Terms crossing the
+    interface have support at level zero. On each term the level varies by
+    at most $r\ge1$. The norms of all terms meeting each level sum to at most $J$.
+    Suppose the two neighborhoods through level $Nr$, $N\ge1$, are disjoint
+    and each misses the opposite interface.
+
+    For $0<\theta\le1$, put
+    \[
+       F(t)=\exp\!\left(e^{2(r+1)J/t}-1\right),\qquad K=\exp(JF(1)).
+    \]
+    Then Definition~\ref{def:peps_one_boundary} holds with error
+    \[
+       \varepsilon=8JK^5 F(\theta)\theta^N.
+    \]
+    There is no condition on the interactions of any other boundary.
+    Compare \cite[Theorems~5.5 and 5.7]{Perez2023Locality}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_boundary_cuts}
+    At each interface remove the crossing terms. Their sum has norm at most $J$.
+    The imaginary-time locality estimate of Araki~\cite{Araki1969Gibbs}
+    bounds the relative exponential and its inverse by $K$. Restricting
+    to levels through $Nr$ costs at most $2JF(\theta)K^2\theta^N$.
+    Removing the opposite interface leaves this truncation unchanged, so
+    the two approximants in Lemma~\ref{lem:peps_boundary_cuts} have disjoint
+    supports. Apply the lemma and identify the boundary sites with the
+    individual bonds crossing $Y$.
+\end{proof}
+
+\subsection{Gluing strips and a bounded-patch gap}%
+\label{sec:peps_strip_bulk_gap}
+
+\begin{theorem}[Strip comparison from a single scale]%
+    \label{thm:peps_strip_comparison}
+    \lean{TNLean.PEPS.Overlap.penalty, TNLean.PEPS.Overlap.penalty_positive,
+        TNLean.PEPS.Overlap.regional_comparison, TNLean.PEPS.Overlap.Triplet.ground_union,
+        TNLean.PEPS.Overlap.StripCover, TNLean.PEPS.Overlap.StripCover.strip,
+        TNLean.PEPS.Overlap.Triplet.HasCorrection,
+        TNLean.PEPS.Overlap.Triplet.correction_of_factorization,
+        TNLean.PEPS.Overlap.Triplet.defect_of_correction,
+        TNLean.PEPS.Overlap.Triplet.martingale_of_correction,
+        TNLean.PEPS.Overlap.PairBound, TNLean.PEPS.Overlap.PairBound.of_correction,
+        TNLean.PEPS.Overlap.PairBound.of_factorization,
+        TNLean.PEPS.Overlap.regional_gap_of_angles,
+        TNLean.PEPS.Overlap.StripCover.HasBounds,
+        TNLean.PEPS.Overlap.StripCover.HasBounds.of_corrections,
+        TNLean.PEPS.Overlap.StripCover.HasFactorizations,
+        TNLean.PEPS.Overlap.StripCover.HasFactorizations.bounds,
+        TNLean.PEPS.Overlap.StripCover.intersection,
+        TNLean.PEPS.Overlap.StripCover.comparison,
+        TNLean.PEPS.Overlap.localSum, TNLean.PEPS.Overlap.StripCover.extend}
+    \leanok
+    \uses{def:peps_one_boundary,def:peps_region_parent_hamiltonian,
+        thm:peps_optimal_angle,thm:peps_kernel_test}
+    Split a region $D$ into layers $D_0,\ldots,D_{n+1}$ with no internal edge
+    skipping a layer. Set $S_i=D_i\cup D_{i+1}$ and write $Q_T=I-P_T$ for
+    the placed canonical penalty of a region $T$. At each pair
+    $S_i,S_{i+1}$ assume the linear splitting test of
+    Theorem~\ref{thm:peps_kernel_test} for the middle and right layers,
+    and a Friedrichs cosine at most $0\le\varepsilon<1/2$ for
+    the actual pair of ground spaces. One may supply both conditions by
+    Theorem~\ref{thm:peps_optimal_angle}, or by
+    Definition~\ref{def:peps_one_boundary} on the middle layer alone.
+    Then
+    \[
+        \bigcap_i\ker Q_{S_i}=\ker Q_D,\qquad
+        \sum_i Q_{S_i}\ \ge\ (1-2\varepsilon)Q_D .
+    \]
+    For positive terms with nonempty supports write $H_T$ for the sum of
+    all terms supported in $T$. If $H_{S_i}\ge\gamma Q_{S_i}$ on every strip,
+    $\gamma\ge0$, then $H_D\ge\gamma(1-2\varepsilon)Q_D/2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_one_boundary,cor:peps_one_boundary_gap,
+        cor:peps_kernel_region,thm:peps_optimal_angle}
+    Enlarge $D_i$ to $\bigcup_{j\le i}D_j$. The bonds of the common layer into
+    the left block are unchanged, and no bond connects the outer blocks.
+    The linear splitting test is unchanged. Apply
+    Corollary~\ref{cor:peps_kernel_region} inductively to get the kernel
+    identity. Each strip meets at most two others. Apply the angle
+    argument of Corollary~\ref{cor:peps_one_boundary_gap} to the original
+    pairs and use the kernel identity to
+    express the spectral estimate as an operator inequality. Every nonempty
+    support belongs to at most two strips since any of its vertices does.
+    Hence $2H_D\ge\sum_i H_{S_i}$, giving the final claim.
+\end{proof}
+
+\begin{corollary}[Two directions suffice for a bulk gap]%
+    \label{cor:peps_strip_gap}
+    \lean{TNLean.PEPS.Overlap.ground_antitone, TNLean.PEPS.Overlap.open_gap_of_penalty_le,
+        TNLean.PEPS.Overlap.isGapped_of_penalty_le, TNLean.PEPS.Overlap.StripCover.patch,
+        TNLean.PEPS.Overlap.StripCover.patch_comparison,
+        TNLean.PEPS.Overlap.StripCover.open_patch_gap,
+        TNLean.PEPS.Overlap.StripCover.bulk_comparison,
+        TNLean.PEPS.Overlap.StripCover.open_bulk_gap,
+        TNLean.PEPS.Overlap.StripCover.patch_gap, TNLean.PEPS.Overlap.StripCover.bulk_gap,
+        TNLean.PEPS.Overlap.Square.layer, TNLean.PEPS.Overlap.Square.overlap_iff,
+        TNLean.PEPS.Overlap.Square.vertical, TNLean.PEPS.Overlap.Square.horizontal,
+        TNLean.PEPS.Overlap.Square.patches, TNLean.PEPS.Overlap.Square.patch_bounds,
+        TNLean.PEPS.Overlap.Square.gap}
+    \leanok
+    \uses{thm:peps_strip_comparison}
+    Suppose the full PEPS is nonzero. Cover the graph as in
+    Theorem~\ref{thm:peps_strip_comparison} with error $\varepsilon$, then
+    cover each strip in a second direction with error $\eta<1/2$.
+    Let $\mathcal P$ be the resulting indexed family of patches.
+    The canonical parent $\sum_{T\in\mathcal P}Q_T$ has the PEPS as unique
+    ground state up to scale and gap at least $(1-2\eta)(1-2\varepsilon)$.
+    A positive interaction with nonempty supports annihilating the PEPS,
+    with $H_T\ge\gamma Q_T$ for each patch and $\gamma>0$, has the same
+    kernel and gap at least $\gamma(1-2\eta)(1-2\varepsilon)/4$.
+
+    The same estimates hold in a subregion $D$ with nonzero open space
+    $\ker Q_D$, which may be degenerate. For the second estimate require
+    each term to annihilate the open space on its own support. The ground
+    space of either parent on $D$ equals $\ker Q_D$, with identity on
+    physical spectators.
+
+    On an open square lattice take layers of width $w\ge1$ in both directions,
+    adding each remainder to the last layer. Each common layer has width
+    exactly $w$ and each patch fits into a $3w$ by $3w$ box.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_strip_comparison}
+    Sum the second comparisons over the first strips and then apply the
+    first comparison. This bounds the Hamiltonian below by the stated
+    multiple of the full-region penalty, whose kernel is the PEPS line.
+    For a subregion the same argument gives the lower bound by $Q_D$.
+    Slicing an open tensor exhibits $\ker Q_D\subseteq\ker Q_T$ for any
+    $T\subseteq D$, so all terms in $D$ annihilate $\ker Q_D$.
+    For the lattice, label a coordinate $x$ on a side of length $a$ by
+    $\min(\lfloor x/w\rfloor,\max(\lfloor a/w\rfloor-2,0)+1)$.
+    Neighboring coordinates have labels differing by at most one.
+    Interior layers have width $w$ and two consecutive layers have total
+    width at most $3w$, including when a short side gives only one strip.
+\end{proof}
+
+\begin{theorem}[A perimeter test with one width for all sizes]%
+    \label{thm:peps_perimeter_width}
+    \lean{TNLean.PEPS.Overlap.Boundary.Within,
+        TNLean.PEPS.Overlap.Boundary.Perimeter,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.seam,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.radius,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.level,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.card_level,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.Local,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.budget,
+        TNLean.PEPS.Overlap.Boundary.Perimeter.Local.levels,
+        TNLean.PEPS.Overlap.Triplet.LocalPerimeter,
+        TNLean.PEPS.Overlap.Triplet.factorization_of_perimeter,
+        TNLean.PEPS.Overlap.StripCover.LocalPerimeters,
+        TNLean.PEPS.Overlap.StripCover.factorizations_of_perimeters,
+        TNLean.PEPS.Overlap.Square.exists_width}
+    \leanok
+    \uses{cor:peps_strip_gap}
+    Fix a range $r\ge1$, an incident strength $J\ge0$ and $0<\varepsilon<1/2$.
+    There is an integer $w\ge1$ such that the following suffices on any
+    open square lattice with nonzero PEPS, using the width-$w$ cover above.
+
+    For each common layer place the virtual boundary bonds in distinct slots
+    on a circle. Allow unused slots. The two attachments must be intervals
+    with at least $w$ slots on each intervening arc. Assume the boundary
+    dimensions are positive and $M^*M=e^{2H}$ for a Hermitian interaction
+    Hamiltonian on these bonds. Each interaction support has cyclic diameter
+    at most $r$, and the sum of incident term norms at any bond is at most $J$.
+
+    Then the canonical patch parent has a unique ground state up to scale
+    and gap at least $(1-2\varepsilon)^2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_boundary_levels,cor:peps_strip_gap}
+    Measure distance to a seam between slots by counting the intervening
+    slots, so both adjacent slots have distance zero. Take the minimum for
+    the two seams of an attachment and divide by $r$, rounding down.
+    There are at most two slots per distance and seam, hence at most $4r$
+    per level. A crossing term lies in level zero. Levels on any term
+    differ by at most one. For $w\ge2(N+1)r$ the two neighborhoods through
+    level $N$ are disjoint and avoid the opposite attachment.
+    Apply Theorem~\ref{thm:peps_boundary_levels} with range one, level
+    strength $4rJ$ and $\theta=1/2$. Choose $N$ so the resulting error
+    is at most $\varepsilon$, then apply Corollary~\ref{cor:peps_strip_gap}.
+\end{proof}
+
+\subsection{Boundary interactions with long tails}%
+\label{sec:peps_boundary_growth}
+
+\begin{lemma}[Imaginary time by growth of the support]%
+    \label{lem:peps_expansion}
+    \lean{TNLean.PEPS.Overlap.Boundary.Expansion,
+        TNLean.PEPS.Overlap.Boundary.Expansion.Beyond,
+        TNLean.PEPS.Overlap.Boundary.Expansion.norm_conjugation_le,
+        TNLean.PEPS.Overlap.Boundary.Expansion.norm_conjugation_sub_le}
+    \leanok
+    Let $H=\sum_{i\in s} h_i$ be an interaction on a finite boundary with
+    supports $S_i$. Choose an upward-closed family of admissible site sets
+    and an increasing integer size $m(D)$, e.g.\ the length of a shortest
+    enclosing interval. For each admissible $D$ put $D_i=D\cup S_i$.
+    Suppose $a,\mu\ge0$ and
+    \[
+       \sum_{i\in s:\,S_i\cap D\ne\varnothing}
+       \|h_i\| \exp\big((\mu+2a)(m(D_i)-m(D))\big)\le am(D)+b .
+    \]
+    For $A$ supported on $D$, $|z|\le1$, $0\le t\le1$, write
+    $F_s(A,t)=e^{tzH}Ae^{-tzH}$. Then
+    \[
+      \|F_s(A,t)\|\le e^{(\mu+2a)m(D)+2b}\|A\|.
+    \]
+    If $u\subseteq s$ and every admissible set containing the support
+    of any omitted term has size at least $L$, then
+    \[
+       \|F_s(A,t)-F_u(A,t)\|\le e^{(\mu+2a)m(D)+2b-\mu L}\|A\|.
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    Use two functions, the difference $F_s-F_u$ and $F_s$ alone.
+    Require $m(D)\ge L$ in the second case. The derivative is a sum of the
+    same functions on $[zh_i,A]$, switching from the first to the second
+    whenever $i\notin u$. The switch is valid because then $m(D_i)\ge L$.
+    Disjoint terms give zero.
+
+    Write $W_D(t)=e^{\mu(m(D)-L)+2t(am(D)+b)}$, $J=\sum_{i\in s}\|h_i\|$ and
+    $R_k(t)=2^{1-k}e^{4tJ}$. Inductively bound both norms by
+    $(W_D(t)+R_k(t))\|A\|$. The case $k=0$ follows immediately from
+    $\|e^X\|\le e^{\|X\|}$. Since
+    $W_{D_i}(t)/W_D(t)\le e^{(\mu+2a)(m(D_i)-m(D))}$, the derivative norm
+    is at most
+    \[
+        \big(2(am(D)+b)W_D(t)+2J R_k(t)\big)\|A\|
+          =(W_D'(t)+R_{k+1}'(t))\|A\| .
+    \]
+    The initial inequality holds for every $k$. The mean value inequality
+    proves the next bound. Let $k$ tend to infinity, then bound $W_D(t)$
+    by $W_D(1)$. Take $L=0$ for the first assertion.
+\end{proof}
+
+\begin{theorem}[Relative factorization for weighted interactions]%
+    \label{thm:peps_boundary_expansion}
+    \lean{TNLean.PEPS.Overlap.Boundary.Expansion.restrict,
+        TNLean.PEPS.Overlap.Boundary.Expansion.Perturbation,
+        TNLean.PEPS.Overlap.Boundary.Expansion.Perturbation.cut,
+        TNLean.PEPS.Overlap.Boundary.crossingTerms,
+        TNLean.PEPS.Overlap.Boundary.CutExpansion,
+        TNLean.PEPS.Overlap.Boundary.decayConstant,
+        TNLean.PEPS.Overlap.Boundary.factorization_of_expansions,
+        TNLean.PEPS.Overlap.Triplet.factorization_of_expansions}
+    \leanok
+    \uses{def:peps_one_boundary,lem:peps_expansion}
+    Suppose $M^*M=e^{2H}$ on the middle virtual boundary with positive
+    bond dimensions and Hermitian $H=\sum_i h_i$. At each attachment
+    choose an expansion as in Lemma~\ref{lem:peps_expansion}. Require each
+    term crossing that cut to have admissible support and assume
+    \[
+       \sum_{i\text{ crossing}}e^{(\mu+2a)m(S_i)+2b}\|h_i\|\le K .
+    \]
+    For each cut all admissible sets of size less than $N$ are contained
+    in a neighborhood missing the opposite attachment. Suppose the two
+    neighborhoods are disjoint. Then Definition~\ref{def:peps_one_boundary}
+    holds with error $4K e^{4K}e^{-\mu N}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_expansion,lem:peps_boundary_cuts}
+    On either cut split the interaction into a generator $X$ of uncut
+    terms and a perturbation $P$ of crossing terms. The estimates also
+    apply with both signs reversed or with any terms omitted.
+    Let $Y,Q$ be their truncations to the cut neighborhood. By
+    Lemma~\ref{lem:peps_expansion} and summation, the functions
+    $A(t)=e^{tX}Pe^{-tX}$ and $B(t)=e^{tY}Qe^{-tY}$ have norms at most
+    $K$ and differ by at most $\delta=K e^{-\mu N}$ on $[0,1]$.
+    Indeed, the omitted perturbation terms already start at size at least $N$.
+
+    The relative exponential $U(t)=e^{tX}e^{-t(X+P)}$ satisfies
+    $U'=-A U$. Define $V$ analogously for $Y,Q$. Their norms and inverse
+    norms are at most $e^{Kt}$. Hence $\|(U-V)'\|\le K\|U-V\|+\delta e^{Kt}$.
+    Compare with $(\delta+\epsilon)t e^{Kt}$ and send $\epsilon$ to zero
+    to get $\|U(1)-V(1)\|\le\delta e^K$. Removing the opposite attachment
+    leaves both truncations unchanged. Apply Lemma~\ref{lem:peps_boundary_cuts}
+    with norm bound $e^K$ and error $\delta e^K$.
+\end{proof}

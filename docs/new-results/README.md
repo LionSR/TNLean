@@ -50,6 +50,51 @@ statements and an [independent numerical check](check-peripheral-refinement.py).
 The unrestricted converse of [Theorem 4.1](../paper-gaps/dccsp17_root_kraus_rank_thm41.tex)
 remains open.
 
+## The parent gap of well-conditioned PEPS
+
+[The gap from stars of the graph](peps-star-gap.md) gives a lower bound
+$2q-1$ for edge projections on arbitrary finite graphs without isolated
+vertices when $qI\le A_v^\dagger A_v\le I$. At degree at most $\Delta$ the
+bound improves to $2\Delta q/(\Delta-1+q)-1$. For the square lattice this
+reduces the sufficient singular-value ratio from about $0.890$ to $0.655$.
+The proof treats positive terms, nonuniform tensors and more general
+supports meeting pairwise at most once. The note gives a family of stars
+approaching equality and an [independent check](check-peps-star-gap.py).
+
+## From one PEPS boundary to a bulk gap
+
+[A gap from the boundary of the overlap alone](peps-one-boundary.md)
+reduces four compatible boundary products to one for injective PEPS
+and improves the physical projection bound from $8\varepsilon$ to
+$\varepsilon$, with a sharp three-site example. It treats singular
+overlaps under a support condition. Uniform error below $1/2$ on
+two strip covers gives a gap $(1-2\varepsilon)^2$ for bounded canonical
+patches. The note includes a finite-range criterion on individual
+boundary Hamiltonians and [independent checks](check-peps-one-boundary.py).
+
+[Robust gluing for arbitrary exteriors](peps-robust-gluing.md)
+turns the existence of a uniform angle below one into linear equations
+on the middle tensor. Equivalently one invertible physical filter makes
+every pair exact. The [fixed-right criterion](peps-exact-gluing.md)
+gives a lossless semidefinite test at a specified error.
+[How fast must the boundary interaction decay?](peps-boundary-decay.md)
+proves a weighted support-growth estimate for long-range boundary
+interactions and exhibits an exponentially small long-range obstruction
+whose projection defect tends to one.
+
+## Box weights and open-boundary patch gaps
+
+[The dimension cost of a box test for parent Hamiltonians](peps-box-weights.md)
+proves a dimension-dependent lower bound
+$(D+1)(D+2)/(D(\ell+6(D+2))^2)$ for arbitrary jointly weighted box tests
+in dimension $D \ge 2$ via discrete Dirichlet torsion, determines the
+optimal continuum leading coefficient, and accompanies the Lean proofs
+with [exact rational checks](check-peps-box-weights.py).
+[Open-boundary patch gaps](peps-open-patches.md) constructs an
+open-boundary square-plaquette gap test with optimal leading coefficient
+and combines it with bounded-rectangle boundary tests to certify bulk
+parent Hamiltonian gaps above possibly degenerate ground spaces.
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)
