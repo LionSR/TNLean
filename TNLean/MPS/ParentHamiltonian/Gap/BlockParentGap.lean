@@ -149,7 +149,7 @@ theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNBl
 
 /-- **Normal tensors.** For normal tensors of total bond dimension at most `K`, no two of them
 related by a gauge and a scalar, the parent Hamiltonians of the block sum have a uniform gap on
-rings at every range `R > max 1 (K² - 1)`.
+rings at every range `R > K(K-1)+1`.
 
 Source: arXiv:2011.12127, Section IV.C, lines 2183--2187, with a shorter injectivity length than in
 arXiv:1606.00608, lines 317--345. -/

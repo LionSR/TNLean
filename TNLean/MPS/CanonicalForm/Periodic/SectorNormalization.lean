@@ -52,7 +52,7 @@ vectors of a direct sum of left-canonical periodic blocks with positive weights.
   `gcd (M * g) D! = g`.
 * `MPSTensor.exists_primitive_blocks_at_gcd_factorial`: at every positive represented length,
   blocking by `gcd N D!` gives primitive sectors of total bond dimension at most `D`,
-  with injectivity length `max 1 (D² - 1)` in the blocked alphabet. Phase grouping
+  with injectivity length `D(D-1)+1` in the blocked alphabet. Phase grouping
   and the polynomial W-state bound remain separate.
 
 ## Reference
@@ -404,7 +404,7 @@ theorem IsPeriodic.isNormal_of_period_one {α : Type*} [Fintype α] {n : ℕ}
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr) hPrim
 
 /-- A period-one tensor of bond dimension at most `D` becomes injective
-after the positive blocking length `max 1 (D² - 1)`. -/
+after the positive blocking length `D(D-1)+1`. -/
 theorem IsPeriodic.isNBlkInjective_of_period_one {α : Type*} [Fintype α] {n D : ℕ}
     {B : MPTensor α (Fin n)} (hB : IsPeriodic 1 B) (hn : n ≤ D) :
     Kraus.IsNBlkInjective B (blockInjectivityBound D) :=
@@ -475,7 +475,7 @@ theorem exists_primitive_blocks_of_gcd_factorial_eq {d D g : ℕ} (A : MPSTensor
 /-- At every positive chain length, an arbitrary tensor has a derived expansion into
 primitive sectors after blocking by `gcd N D!`. The sectors have total bond dimension at
 most `D`, have nonzero coefficients at the represented length, and are all injective after
-`max 1 (D² - 1)` blocked sites. Equality is only asserted at the original represented length,
+`D(D-1)+1` blocked sites. Equality is only asserted at the original represented length,
 not at all lengths after deleting the noncontributing periodic blocks.
 
 Source: PGVWC07, Theorem 5 and lines 2090–2097; arXiv:1708.00029,

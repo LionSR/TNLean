@@ -215,12 +215,10 @@ The application is to the Lie normalizer of a word space.
 
 \begin{theorem}[Optimal primitivity index]
     \label{thm:growth_spreading}
-    \lean{MPSTensor.WordGrowth.full_after_companion,
-        MPSTensor.WordGrowth.full_iff_companion_trace, MPSTensor.WordGrowth.lie_companion,
-        MPSTensor.WordGrowth.matrix_full_after_companion,
+    \lean{MPSTensor.WordGrowth.full_iff_companion_trace, MPSTensor.WordGrowth.lie_companion,
         MPSTensor.WordGrowth.matrix_transitive_companion,
         MPSTensor.WordGrowth.trace_le_companion, MPSTensor.WordGrowth.transitive_companion,
-        MPSTensor.channel_improving_iff_companion, MPSTensor.iIndex_le_companion_succ,
+        MPSTensor.channel_improving_iff_companion,
         MPSTensor.isNormal_iff_companion_improving, MPSTensor.qIndex_le_companion,
         MPSTensor.isGreatest_positivityImprovingIndex,
         MPSTensor.isGreatest_positivityImprovingIndex_kraus, MPSTensor.isGreatest_qIndex}
@@ -228,8 +226,7 @@ The application is to the Lie normalizer of a word space.
     If $S^N=E$ with $N>0$, then $S^K$ contains all traceless
     operators, takes each nonzero vector onto $V$ and is full
     if and only if some product combination has nonzero trace.
-    All lengths from $K+1$ on are full. In particular for normal
-    complex MPS tensors $q\le K$ and $\iota\le K+1$. For a
+    In particular $q\le K$ for every normal complex MPS tensor. For a
     quantum channel on $D$ levels primitivity is equivalent to
     positivity improvement at length $K$. Its largest possible
     primitivity index is exactly $D(D-1)+1$.

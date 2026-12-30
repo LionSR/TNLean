@@ -5,8 +5,11 @@ Two of the questions in~\cite{Cirac2019OpenProblems} ask for the largest
 possible indices $q$ and $\iota$ at a given dimension. For every $D\ge2$,
 two Kraus operators attain $q=\iota=D(D-1)+1$, even with trace preservation.
 This improves on the cyclic example by one for the matrix index and on
-the classical extremum by $D-1$ for the vector index. At $D=2$ the value
-three is optimal for both problems.
+the classical extremum by $D-1$ for the vector index. Theorems~\ref{thm:growth_spreading} and~\ref{thm:growth_maximum}
+prove optimality in every dimension. At $D=2$ the value three exceeds
+the bound $2(D-1)^2$ quoted in~\cite{Cirac2019OpenProblems}. The cited
+corollary has a Schwarz hypothesis, as detailed
+in~\cite{gap:cgp19_primitivity_schwarz}.
 
 \begin{lemma}[A common test for both indices]
     \label{lem:companion_indices}
@@ -181,21 +184,4 @@ three is optimal for both problems.
     adjugate gives $XM=-Y\operatorname{adj}(X)$, hence $XMX=0$.
     But $M=uv^\dagger$ gives $XMX=(Xu)(v^\dagger X)\ne0$.
     Thus the invertible-case bound gives $4-\dim V+1\le3$.
-\end{proof}
-
-\begin{theorem}[Exact qubit maxima]
-    \label{thm:companion_qubit_max}
-    \lean{MPSTensor.isGreatest_iIndex_two, MPSTensor.isGreatest_positivityImprovingIndex_two}
-    \leanok
-    \uses{def:normal,def:wielandt_i_index,def:wielandt_q_index}
-    The maximum of $\iota$ over normal bond-two tensors and the maximum of
-    the positivity-improving index over primitive qubit channels are both three.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:companion_indices,lem:companion_qubit_upper,lem:companion_indices,thm:q_index_le_i_index,thm:wielandt_proposition_three}
-    The companion pair and its trace-preserving representative attain
-    three. Every primitive channel has a normal Kraus family and
-    $q\le\iota\le3$.
-    The bound $2(D-1)^2$ quoted in~\cite{Cirac2019OpenProblems} uses a
-    Schwarz hypothesis, as detailed in~\cite{gap:cgp19_primitivity_schwarz}.
 \end{proof}

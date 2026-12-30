@@ -5,7 +5,7 @@ permitted ring, one sufficiently small representation determines an eventual
 normal tensor. Otherwise the bond dimension grows at least as the square root
 of the length, also on composite rings. This strengthens the eventual assertion
 of \cite[Theorem~5]{Sanz2010Quantum}. Throughout, $M,N>0$,
-$Q(D)=\max\{1,D^2-1\}$ and $H_N$ is the sum of the translates of the
+$Q(D)=D(D-1)+1$ and $H_N$ is the sum of the translates of the
 same $L$-site term $h$.
 
 \begin{tntensors}
@@ -185,7 +185,7 @@ same $L$-site term $h$.
         \label{eq:prime_small_representation_fixed_tensor}
     \end{align}
     For $h\ge0$ it suffices that $H_NV^{(N)}(B)=0$ on one ring of length
-    $N\ge L+D_0^2-1$.
+    $N\ge L+Q(D_0)$, or just $N\ge L$ when $D_0=1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:local_mps_kernel_all_volumes,lem:finite_volume_local_kernel_inclusion,thm:mpv_ne_zero_blk_injective,cor:projected_block_injectivity}

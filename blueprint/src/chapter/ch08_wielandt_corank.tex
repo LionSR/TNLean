@@ -246,24 +246,3 @@ by studying the consequences of $S^K\ne E$ at \emph{short} lengths.
     corank-one combination under failure. In dimension three any
     nonzero singular combination falls under one of the two cases.
 \end{proof}
-
-\begin{corollary}[Qutrit maxima]
-    \label{cor:growth_qutrit}
-    \lean{MPSTensor.indices_le_companion_of_letter, MPSTensor.indices_le_companion_of_trace,
-        MPSTensor.indices_le_of_corank_one, MPSTensor.indices_le_of_rank_one,
-        MPSTensor.indices_le_seven, MPSTensor.isGreatest_iIndex_three,
-        MPSTensor.isGreatest_positivityImprovingIndex_three}
-    \leanok
-    For a normal complex tensor, $q\le\iota\le D(D-1)+1$ if a
-    one-letter combination has rank one, corank one or nonzero trace.
-    In dimension three the maxima of the injectivity index among normal
-    tensors and of the primitivity index among primitive channels both
-    equal seven.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:growth_sharp_corank,lem:growth_relative_spectrum,
-        lem:companion_indices,thm:companion_indices}
-    Apply the word-space bounds to the one-letter span. At $D=1$
-    use the first positive length. For $D=3$ the trace-preserving
-    companion family realizes equality in both bounds.
-\end{proof}

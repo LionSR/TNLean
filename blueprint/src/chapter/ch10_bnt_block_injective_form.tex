@@ -150,7 +150,7 @@ assumed.
         MPSTensor.blockInjectivityBound_mono, MPSTensor.blockInjectivityBound_succ_le_three_mul_pow_five}
     \leanok
     \uses{cor:projected_block_injectivity}
-    Put $Q(K)=\max\{1,K^2-1\}$. This positive, nondecreasing function
+    Put $Q(K)=K(K-1)+1$. This positive, nondecreasing function
     satisfies $Q(K)+1\le3K^5$ when $K\ge1$.
 \end{definition}
 
@@ -177,14 +177,16 @@ assumed.
 \begin{proof}\leanok
     \uses{lem:weighted_word_separation,lem:pair_trace_separation_block_injective,def:quadratic_injectivity_length,cor:projected_block_injectivity}
     Choose weights $w_i=D_i$. In the two-block argument take
-    $L=D_i^2-1$ and $M=Q(D_j)$. The sandwich proof also allows $L=0$
+    $L=Q(D_i)$ for $D_i\ge2$, $L=0$ for $D_i=1$, and $M=Q(D_j)$.
+    The sandwich proof allows $L=0$
     when $A_i$ is normal and its empty word spans.
     If $D_j\ge D_i$ on $J$, induction gives
     \begin{align*}
-        \sum_{j\in J}(2(D_i^2-1)+Q(D_j)+1)
+        \sum_{j\in J}(2L+Q(D_j)+1)
          &\le Q\Bigl(D_i+\sum_{j\in J}D_j\Bigr).
     \end{align*}
-    Indeed $Q(D_j)\le D_j^2$ and $2D_i^2\le2D_i D_j$. Now apply
+    Indeed $L+1\le D_i^2$. At each step the current total $u\ge D_i$
+    gives $Q(u+D_j)-Q(u)=Q(D_j)-1+2uD_j\ge Q(D_j)+1+2L$. Now apply
     Lemma~\ref{lem:weighted_word_separation}.
 \end{proof}
 

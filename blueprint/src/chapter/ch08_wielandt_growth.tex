@@ -134,29 +134,3 @@ full as well.
     \le D^2-1$. Choosing a finite basis and transporting by a matrix
     algebra isomorphism gives the arbitrary matrix-space version.
 \end{proof}
-
-\begin{corollary}[A single blocking test]
-    \label{cor:projected_block_injectivity}
-    \lean{Kraus.IsNormal.isNBlkInjective_of_sq_sub_one_le,
-        Kraus.IsNormal.wielandtIndex_le_sq_sub_one, MPSTensor.indices_le_blockInjectivityBound,
-        MPSTensor.isInjective_block_of_sq_sub_one_le,
-        MPSTensor.isNBlkInjective_blockInjectivityBound,
-        MPSTensor.isNBlkInjective_of_blockInjectivityBound_le,
-        MPSTensor.isNormal_iff_isInjective_block,
-        MPSTensor.qIndex_le_blockInjectivityBound_of_isPrimitive}
-    \leanok
-    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,def:wielandt_i_index,def:wielandt_q_index}
-    Put $Q(D)=\max(1,D^2-1)$. Normality of a tensor of bond dimension $D$
-    is equivalent to injectivity after blocking $Q(D)$ sites. For a normal
-    tensor $A$ the word span is full whenever $k\ge D^2-1$,
-    $q(\E_A)\le\iota(A)\le Q(D)$ and every blocking at $k\ge Q(K)$
-    with $K\ge D$ is injective. The same bound on $q(\E_A)$ holds
-    for primitive irreducible trace-preserving channels.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:projected_wielandt,thm:q_index_le_i_index,cor:shitov_quadratic_block_injectivity}
-    Apply Theorem~\ref{thm:projected_wielandt} to the one-letter span.
-    For $D\le1$, even the empty word spans. Positive-length injectivity
-    implies normality by definition. The channel follows by the primitive
-    irreducible channel theorem of \cite{QICLean2026Blueprint}.
-\end{proof}

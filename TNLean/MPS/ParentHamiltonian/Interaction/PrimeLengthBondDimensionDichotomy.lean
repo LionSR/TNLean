@@ -137,7 +137,7 @@ theorem normal_ground_family_of_local_kernel
   exact ⟨hne, eq_span_singleton_of_mem_of_finrank_eq_one (hUnique M hLM) hz hne⟩
 
 /-- A normal tensor that solves one ring of length at least
-`L + (D² - 1)` generates the ground lines on all rings of length at least
+`L + wordSpanBound D` generates the ground lines on all rings of length at least
 `max L (blockInjectivityBound D)`. The original tensor itself works. For bond one
 the complement can be empty. -/
 theorem normal_ground_family_of_length_bound
@@ -146,14 +146,14 @@ theorem normal_ground_family_of_length_bound
       Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
     {D N : ℕ} [NeZero D] [NeZero N] (A : MPSTensor d D) (hn : Kraus.IsNormal A)
-    (hBound : L + (D ^ 2 - 1) ≤ N)
+    (hBound : L + wordSpanBound D ≤ N)
     (hzero : Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
     ∀ M [NeZero M], max L (blockInjectivityBound D) ≤ M → mpvState A M ≠ 0 ∧
       LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState A M := by
   have hInj : Kraus.IsNBlkInjective A (N - L) :=
-    hn.isNBlkInjective_of_sq_sub_one_le (by omega)
+    hn.isNBlkInjective_of_wordSpanBound_le (by omega)
   have hAll := toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_all_volumes
     A h hh (by omega) hInj hzero
   intro M _ hM
@@ -210,9 +210,8 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
   have hDN : D < N := by
     by_cases hd : D ≤ 1
     · exact hd.trans_lt hPrime.one_lt
-    have : D + 2 ≤ D ^ 2 := by nlinarith
-    unfold blockInjectivityBound at hBound
-    omega
+    have := blockInjectivityBound_add D
+    nlinarith
   obtain ⟨D₀, hpos, hdim, B, hn, hker⟩ :=
     exists_normal_local_kernel_of_no_small_divisor h hh A hPrime.two_le
       (fun m hm2 hmD hdiv ↦
@@ -223,7 +222,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
 /-- **All-length ground-state dichotomy.** Either a fixed normal tensor generates
 the ground line at every length from an explicit quadratic threshold, or every
 nonzero periodic ground representation satisfies `N < L + 5D²`. At prime lengths the
-stronger obstruction `N < L + max 1 (D² - 1)` holds. Project strengthening
+stronger obstruction `N < L + D(D−1)+1` holds. Project strengthening
 of the eventual part of SPWC10, Theorem 5, lines 850--880. -/
 theorem eventually_fixed_mps_or_quadratic_length_bound
     (h : Matrix (Cfg d L) (Cfg d L) ℂ) (hh : h.PosSemidef)

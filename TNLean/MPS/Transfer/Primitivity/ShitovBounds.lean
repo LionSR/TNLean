@@ -28,7 +28,7 @@ the positive word-length convention of arXiv:0909.5347 (`L ≥ 1`). Accordingly,
 positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D - 3` whenever
 `2 ≤ D` and `1` when `D ≤ 1`.
 
-For the sharper project bound `max 1 (D² - 1)`, see `Growth.Blocking`.
+For the sharper project bound `D(D-1)+1`, see `Growth.Blocking`.
 The results below retain the original numerical bound for source reference.
 
 ## Main results

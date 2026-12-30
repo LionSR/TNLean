@@ -1,0 +1,168 @@
+\subsection{The sharp exact-length bound}
+\label{sec:growth_product}
+
+We finish the proof by evaluating the first return identity on overlapping
+intervals. Throughout, $K=D(D-1)+1$ and $S^N=E=\operatorname{End}_F(V)$
+for some $N>0$. Suppose $S^K\ne E$. We use the separating unit $B$,
+the relative letter $R$ and $X=BR$ of Corollary~\ref{cor:growth_square_zero}.
+In particular $S$ is spanned by $B,X$, and $D\ge8$.
+
+\begin{lemma}[Consecutive increments]
+    \label{lem:growth_increments}
+    \lean{MPSTensor.WordGrowth.Long.increments, MPSTensor.WordGrowth.Long.unit_increments}
+    \leanok
+    \uses{def:growth_failure}
+    Write $d_j=\dim S^j$. There exists $a\ge0$ such that
+    $d_{a+i+1}=d_{a+i}+1$ for $0\le i\le D$ and
+    $d_{a+D+2}>d_{a+D+1}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_intermediate}
+    Right multiplication by $B$ gives strict growth before the first
+    full power. Since $d_0=1$ and $d_K\le D^2-1$, the sum of all
+    $d_{j+1}-d_j-1$ for $0\le j<K$ is at most $D-3$.
+    Partition the first $(D-2)(D+1)=K-3$ steps into $D-2$ intervals
+    of length $D+1$. One interval has no excess, and there is room
+    for the last strict step.
+\end{proof}
+
+\begin{lemma}[A product functional on every subinterval]
+    \label{lem:growth_product}
+    \lean{MPSTensor.WordGrowth.Long.ProductRule, MPSTensor.WordGrowth.Long.product_rule,
+        MPSTensor.WordGrowth.Long.ProductRule.insert_one,
+        MPSTensor.WordGrowth.Long.ProductRule.insert_two,
+        MPSTensor.WordGrowth.Long.ProductRule.obstruction,
+        MPSTensor.WordGrowth.Long.ProductRule.power, MPSTensor.WordGrowth.Long.ends,
+        MPSTensor.WordGrowth.Long.segment, MPSTensor.WordGrowth.Long.segment_ne_zero,
+        MPSTensor.WordGrowth.Long.segment_split, MPSTensor.WordGrowth.Long.single}
+    \leanok
+    With $a$ as above, there are nonzero functionals
+    $f_i$ on $S^{a+i+1}$ for $0\le i\le D+1$ and nonzero functionals
+    $g_i$ on $S$ for $0\le i\le D$ such that
+    \begin{align*}
+        f_{i+1}(YZ)&=g_i(Y)f_i(Z)
+          &&(Y\in S,\ Z\in S^{a+i+1}).
+    \end{align*}
+    Thus every relation on words of length $\ell$ also holds on each
+    interval of $\ell$ sites of $0,\ldots,D$, replacing a word
+    $Y_{\ell-1}\cdots Y_0$ by $\prod_{j=0}^{\ell-1} g_{i+j}(Y_j)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_increments}
+    Let $U_i=S^{a+i+1}/(S^{a+i}B)$. Then $\dim U_i=1$ for
+    $0\le i\le D$, and $U_{D+1}\ne0$. Choose a nonzero functional
+    on $U_{D+1}$ and work backwards. Left multiplication by $S$
+    maps $U_i$ into $U_{i+1}$ with images spanning $U_{i+1}$.
+    Choose $A\in S$ and $Z_0\in S^{a+i+1}$ with
+    $f_{i+1}(AZ_0)\ne0$. Set
+    \begin{align*}
+        f_i(Z)&=f_{i+1}(AZ),&
+        g_i(Y)&=f_{i+1}(YZ_0)/f_i(Z_0).
+    \end{align*}
+    Both sides of the required identity vanish on the denominator
+    of $U_i$ and agree on $Z_0$. Iteration and cancellation of one
+    nonzero value of $f_i$ give the assertion about relations.
+\end{proof}
+
+\begin{lemma}[Two possible kernels in the interior]
+    \label{lem:growth_window}
+    \lean{MPSTensor.WordGrowth.Long.Window, MPSTensor.WordGrowth.Long.Window.active,
+        MPSTensor.WordGrowth.Long.Window.alternatives, MPSTensor.WordGrowth.Long.Window.avoid,
+        MPSTensor.WordGrowth.Long.Window.common, MPSTensor.WordGrowth.Long.Window.interior,
+        MPSTensor.WordGrowth.Long.Window.separated, MPSTensor.WordGrowth.Long.First.window}
+    \leanok
+    \uses{def:growth_return,lem:growth_product}
+    Write $t_i=g_i(B)$ and $x_i=g_i(X)$. With the coefficients
+    $c,b_0,\ldots,b_m$ of Lemma~\ref{lem:growth_constant},
+    every $0<i<D$ satisfies $x_i=0$ or $c t_i+b_1 x_i=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_product,lem:growth_constant,lem:growth_packing}
+    Call $i$ active when $x_i\ne0$. At every inactive site $t_i\ne0$.
+    Consecutive active sites have distance at least $m$, since a
+    smaller distance $j$ would give a nonzero evaluation of
+    $XB^{j-1}X=0$. Every interval of $m+1$ sites has an active
+    site, since otherwise the first return identity would reduce
+    to $c\prod t_i=0$ with all factors nonzero.
+
+    Place an active site $k$ at offset $j$ with $0<j<m$ in such
+    an interval. It is the unique active site there. Only the
+    reference and the $j$th single insertion can contribute. Cancelling
+    the other $m$ factors leaves $c t_k+b_j x_k=0$. There is an
+    active site in $[m,2m]$. Since $4m\le D$, it can occupy every
+    interior offset, proving $b_1=\cdots=b_{m-1}$. Every interior
+    site lies at some interior offset, which proves the assertion.
+\end{proof}
+
+\begin{theorem}[Sharp quantum Wielandt inequality for word spaces]
+    \label{thm:growth_companion}
+    \lean{MPSTensor.WordGrowth.Long.eigen_power, MPSTensor.WordGrowth.Long.nilpotent_power,
+        MPSTensor.WordGrowth.Long.no_failure, MPSTensor.WordGrowth.full_companion,
+        MPSTensor.WordGrowth.matrix_full_companion}
+    \leanok
+    Over an algebraically closed field of characteristic zero, let
+    $\dim V=D\ge2$. If $S^N=\operatorname{End}_F(V)$ for one positive
+    $N$, then $S^k=\operatorname{End}_F(V)$ for every $k\ge D(D-1)+1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:growth_window,cor:growth_square_zero,lem:growth_diagonal,
+        lem:growth_relative_spectrum,lem:growth_product}
+    Suppose the conclusion fails at $K$. The relative letter $R$
+    has at least three distinct eigenvalues. Choose one, $\lambda$,
+    with $\lambda\ne0$ and $c+b_1\lambda\ne0$. By
+    Lemma~\ref{lem:growth_window}, $g_i(X-\lambda B)\ne0$ throughout
+    $1\le i\le D-1$. Hence $(X-\lambda B)^{D-1}\ne0$.
+
+    On the other hand $X-\lambda B=B(R-\lambda I)$ is singular,
+    so it is nilpotent under failure. Its kernel is an eigenspace
+    of $R$, of dimension at least two. Restricting a nilpotent map
+    to its image shows that its nilpotency index is at most its rank
+    plus one, here at most $D-1$. This is a contradiction. Full span
+    at $K$ propagates to all later powers.
+\end{proof}
+
+\begin{theorem}[Maximum injectivity index]
+    \label{thm:growth_maximum}
+    \lean{MPSTensor.isGreatest_iIndex, MPSTensor.isGreatest_wielandtIndex,
+        MPSTensor.iIndex_le_companion}
+    \leanok
+    \uses{def:normal,def:wielandt_i_index,def:wielandt_q_index}
+    For each $D\ge2$ the maximum positive injectivity index of a normal
+    complex MPS is $D(D-1)+1$. The same maximum holds with the
+    nonnegative index convention. A single trace-preserving two-letter
+    family realizes both the injectivity and primitivity maxima.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:growth_companion,thm:growth_spreading,thm:companion_indices,lem:companion_indices}
+    Apply Theorem~\ref{thm:growth_companion} to the span of the letters.
+    In these dimensions the empty word cannot span the full matrix
+    algebra. The companion example attains the upper bound.
+\end{proof}
+
+\begin{corollary}[A single blocking test]
+    \label{cor:projected_block_injectivity}
+    \lean{MPSTensor.wordSpanBound, MPSTensor.wordSpanBound_le, MPSTensor.blockInjectivityBound_add,
+        Kraus.IsNormal.isNBlkInjective_of_wordSpanBound_le,
+        Kraus.IsNormal.wielandtIndex_le_wordSpanBound, MPSTensor.indices_le_blockInjectivityBound,
+        MPSTensor.isInjective_block_of_wordSpanBound_le,
+        MPSTensor.isNBlkInjective_blockInjectivityBound,
+        MPSTensor.isNBlkInjective_of_blockInjectivityBound_le,
+        MPSTensor.isNormal_iff_isInjective_block,
+        MPSTensor.qIndex_le_blockInjectivityBound_of_isPrimitive}
+    \leanok
+    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,def:wielandt_i_index,def:wielandt_q_index}
+    Put $Q(D)=D(D-1)+1$. Normality of a tensor of bond dimension $D$
+    is equivalent to injectivity after blocking $Q(D)$ sites. For a normal
+    tensor $A$ the word span is full at every $k\ge Q(D)$, and even at
+    $k=0$ for $D\le1$. We have
+    $q(\E_A)\le\iota(A)\le Q(D)$ and every blocking at $k\ge Q(K)$
+    with $K\ge D$ is injective. The same bound on $q(\E_A)$ holds
+    for primitive irreducible trace-preserving channels.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:growth_companion,thm:q_index_le_i_index,cor:shitov_quadratic_block_injectivity}
+    Apply Theorem~\ref{thm:growth_companion} to the one-letter span.
+    For $D\le1$, even the empty word spans. Positive-length injectivity
+    implies normality by definition. The channel follows by the primitive
+    irreducible channel theorem of \cite{QICLean2026Blueprint}.
+\end{proof}

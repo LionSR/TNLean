@@ -24,7 +24,7 @@ import QICLean.Spectral.Gap.EigenvalueGap
 /-!
 # Compact uniform gaps for several simultaneously injective blocks
 
-We write \(Q(D)=\max(1,D^2-1)\) for the simultaneous injectivity bound.
+We write \(Q(D)=D(D-1)+1\) for the simultaneous injectivity bound.
 
 At a fixed simultaneous injectivity length, the open chains of a compact
 parameter set have a common positive gap. One finite-range Knabe window then

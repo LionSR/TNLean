@@ -5,92 +5,50 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Primitivity.Growth.Channel
-import TNLean.MPS.Transfer.Primitivity.Growth.Corank.Sharp
-import TNLean.MPS.Transfer.Primitivity.Growth.Pencil.SmallDimension
-import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
-import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
-import QICLean.Kraus.Wielandt.Inequality.Shitov
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
+public import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import TNLean.MPS.Transfer.Primitivity.Growth.Long.Obstruction
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 
 /-!
-# Sharp blocking thresholds for low ranks and small dimensions
+# The optimal exact-length spanning bound
 
-The bound `q ≤ i ≤ D(D−1)+1` holds if the one-letter span contains a
-rank-one or corank-one matrix, or a matrix of nonzero trace. It holds
-unconditionally in dimensions at most five. These project results
-refer to arXiv:1903.09439, Questions 2 and 3.
+If products of some fixed positive length span all endomorphisms, so do
+those of any length at least `D(D−1)+1`. This statement concerns exact
+powers, without padding by the identity. The companion family in
+`Examples.Wielandt.CompanionIndex` attains the threshold even with two
+complex letters.
+
+Project result for arXiv:1903.09439, `FinalversionOP.tex`, Question 3,
+lines 944–948, and hence also Question 2, lines 925–929.
 -/
 
 @[expose] public section
 
-open Matrix Module LinearMap
+noncomputable section
 
-namespace MPSTensor
+open Module
 
-variable {α : Type*} {D : ℕ} {A : MPTensor α (Fin D)}
-  {X : Matrix (Fin D) (Fin D) ℂ}
+namespace MPSTensor.WordGrowth
 
-/-- A single test encompassing both extreme ranks, nonzero trace, and
-bond dimensions at most five. It applies to any linear combination. -/
-theorem indices_le_companion_of_letter [NeZero D] (hA : Kraus.IsNormal A)
-    (hx : X ∈ Kraus.wordSpan A 1)
-    (hh : X.rank = 1 ∨ X.rank + 1 = D ∨ X.trace ≠ 0 ∨ D ≤ 5) :
-    qIndex A ≤ iIndex A ∧ iIndex A ≤ D * (D - 1) + 1 := by
-  by_cases hd : 2 ≤ D
-  · let e : Matrix (Fin D) (Fin D) ℂ ≃ₐ[ℂ] End ℂ (Fin D → ℂ) := Matrix.toLinAlgEquiv'
-    refine ⟨qIndex_le_iIndex A hA, Nat.sInf_le ⟨Nat.succ_pos _, ?_⟩⟩
-    obtain ⟨N, hN, he⟩ := hA
-    unfold Kraus.IsNBlkInjective at he
-    rw [Kraus.wordSpan_eq_span_range_pow, WordGrowth.matrix_pow_eq_top_iff] at he ⊢
-    rw [Kraus.wordSpan_eq_span_range_pow, pow_one] at hx
-    have hx' := Submodule.mem_map_of_mem (f := e.toLinearMap) hx
-    have hF : finrank ℂ (Fin D → ℂ) = D := by simp
-    have hd' : 2 ≤ finrank ℂ (Fin D → ℂ) := hF.symm ▸ hd
-    have hr : finrank ℂ (range (e X)) = X.rank := finrank_range_mulVecLin _
-    have hk : finrank ℂ (Fin D → ℂ) * (finrank ℂ (Fin D → ℂ) - 1) + 1 ≤ D * (D - 1) + 1 :=
-      by rw [hF]
-    rcases hh with hh | hh | hh | hh
-    · exact WordGrowth.full_of_rank_one hd' hN he hk hx' (hr.trans hh)
-    · apply WordGrowth.full_of_corank_one hd' hN he hk hx'
-      have ht := (e X).finrank_range_add_finrank_ker
-      rw [hr, hF] at ht
-      exact Nat.add_left_cancel (ht.trans hh.symm)
-    · apply WordGrowth.full_of_trace hd' hN he hk hx'
-      change LinearMap.trace ℂ _ X.mulVecLin ≠ 0
-      rwa [Matrix.trace_mulVecLin_eq]
-    · exact WordGrowth.Pencil.full_of_le_five hd' (hF.le.trans hh) hN he hk
-  simpa [show D = 1 by have := NeZero.pos D; omega, blockInjectivityBound] using
-    indices_le_blockInjectivityBound A hA
+variable {F V : Type*} [Field F] [CharZero F] [IsAlgClosed F]
+  [AddCommGroup V] [Module F V] [Module.Finite F V] {N k : ℕ}
 
-/-- Rank one, with arbitrary trace. -/
-theorem indices_le_of_rank_one [NeZero D] (hA : Kraus.IsNormal A)
-    (hx : X ∈ Kraus.wordSpan A 1) (hr : X.rank = 1) :
-    qIndex A ≤ iIndex A ∧ iIndex A ≤ D * (D - 1) + 1 :=
-  indices_le_companion_of_letter hA hx (.inl hr)
+/-- **Sharp quantum Wielandt bound.** In dimension `D ≥ 2`, exact
+products of length `D(D−1)+1` or more suffice. -/
+theorem full_companion {S : Submodule F (End F V)}
+    (hd : 2 ≤ finrank F V) (hn : 0 < N) (he : S ^ N = ⊤)
+    (hk : finrank F V * (finrank F V - 1) + 1 ≤ k) : S ^ k = ⊤ := by
+  refine Wielandt.submodule_pow_eq_top_of_le (Nat.succ_pos _) ?_ hk
+  by_contra h
+  exact Long.no_failure (D := finrank F V) (S := S) (N := N) ⟨rfl, hd, hn, he, h⟩
 
-/-- Corank one, with arbitrary spectrum. -/
-theorem indices_le_of_corank_one [NeZero D] (hA : Kraus.IsNormal A)
-    (hx : X ∈ Kraus.wordSpan A 1) (hr : X.rank + 1 = D) :
-    qIndex A ≤ iIndex A ∧ iIndex A ≤ D * (D - 1) + 1 :=
-  indices_le_companion_of_letter hA hx (.inr (.inl hr))
+/-- Matrix form of the sharp exact-length bound. -/
+theorem matrix_full_companion {I : Type*} [Fintype I] [DecidableEq I]
+    {S : Submodule F (Matrix I I F)} (hd : 2 ≤ Fintype.card I)
+    (hn : 0 < N) (he : S ^ N = ⊤) (hk : Fintype.card I * (Fintype.card I - 1) + 1 ≤ k) :
+    S ^ k = ⊤ := by
+  rw [matrix_pow_eq_top_iff] at he ⊢
+  exact full_companion (by simpa using hd) hn he (by simpa using hk)
 
-/-- Nonzero trace, including the case of an invertible witness. -/
-theorem indices_le_companion_of_trace [NeZero D] (hA : Kraus.IsNormal A)
-    (hx : X ∈ Kraus.wordSpan A 1) (ht : X.trace ≠ 0) :
-    qIndex A ≤ iIndex A ∧ iIndex A ≤ D * (D - 1) + 1 :=
-  indices_le_companion_of_letter hA hx (.inr (.inr (.inl ht)))
-
-/-- The sharp companion threshold for arbitrary alphabets in small dimensions. -/
-theorem indices_le_companion_of_le_five [NeZero D] (hA : Kraus.IsNormal A) (hd : D ≤ 5) :
-    qIndex A ≤ iIndex A ∧ iIndex A ≤ D * (D - 1) + 1 :=
-  indices_le_companion_of_letter hA (Submodule.zero_mem _) (.inr (.inr (.inr hd)))
-
-/-- The sharp upper bound for a qutrit, allowing arbitrary alphabets. -/
-theorem indices_le_seven {K : MPTensor α (Fin 3)} (hK : Kraus.IsNormal K) :
-    qIndex K ≤ iIndex K ∧ iIndex K ≤ 7 :=
-  indices_le_companion_of_le_five hK (by decide)
-
-end MPSTensor
+end MPSTensor.WordGrowth

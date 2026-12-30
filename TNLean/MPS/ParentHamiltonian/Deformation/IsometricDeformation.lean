@@ -18,7 +18,7 @@ import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 /-!
 # The isometric deformation of a jointly injective block tensor
 
-We write \(Q(D)=\max(1,D^2-1)\) for the simultaneous injectivity bound.
+We write \(Q(D)=D(D-1)+1\) for the simultaneous injectivity bound.
 
 The physical map \(P\) has one column for each matrix coordinate of each
 block. Its left polar decomposition produces \(P=QW\), with \(Q>0\)

@@ -21,7 +21,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 For a canonical tensor of bond dimension \(D\), the distinct normal
 representatives have simultaneous injectivity length
-\(Q(D)=\max(1,D^2-1)\). Consequently every parent interaction of range
+\(Q(D)=D(D-1)+1\). Consequently every parent interaction of range
 \(Q(D)+1\leq L\leq N\) has the ground space spanned by their periodic
 matrix product vectors. The equality includes the ring \(N=L=Q(D)+1\).
 
@@ -71,11 +71,17 @@ theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_blockInjec
 private theorem sq_lt_pow_blockInjectivityBound_succ
     {s K : ℕ} (hs : 1 < s) :
     K ^ 2 < s ^ (blockInjectivityBound K + 1) := by
-  have hRange : K ^ 2 ≤ blockInjectivityBound K + 1 := by
-    unfold blockInjectivityBound
-    omega
-  exact (Nat.lt_two_pow_self).trans_le ((Nat.pow_le_pow_left hs (K ^ 2)).trans
-    (Nat.pow_le_pow_right (by omega) hRange))
+  have hRange : 2 * K ≤ blockInjectivityBound K + 1 := by
+    by_cases h : K ≤ 1
+    · have := blockInjectivityBound_pos K
+      omega
+    have h₂ : 2 * K ≤ K ^ 2 := by nlinarith
+    nlinarith [blockInjectivityBound_add K]
+  calc
+    K ^ 2 < (2 ^ K) ^ 2 := Nat.pow_lt_pow_left Nat.lt_two_pow_self (by decide)
+    _ = 2 ^ (2 * K) := by rw [← pow_mul, Nat.mul_comm K]
+    _ ≤ s ^ (blockInjectivityBound K + 1) :=
+      (Nat.pow_le_pow_left hs _).trans (Nat.pow_le_pow_right (by omega) hRange)
 
 /-- **CPSV16 original-lattice parent-Hamiltonian range bound.**
 

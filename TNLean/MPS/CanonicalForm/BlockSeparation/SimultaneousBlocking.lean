@@ -19,7 +19,7 @@ import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 A basis of normal tensors is stable under blocking, and the tuples of its words of one common
 positive length span the full product of the matrix algebras. For a tensor in canonical form with
-bond dimension `D` every length at least `max 1 (D² - 1)` works. This sharpens
+bond dimension `D` every length at least `D(D-1)+1` works. This sharpens
 Proposition `propblockinj` of arXiv:1606.00608.
 
 ## Main statements

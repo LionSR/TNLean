@@ -7,11 +7,8 @@ module
 
 public import TNLean.MPS.Transfer.Primitivity.Spreading
 public import QICLean.Channel.KrausMap.KrausMap
-import TNLean.MPS.Transfer.Primitivity.Growth.Corners.Threshold
 import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 import TNLean.MPS.Transfer.Primitivity.Equivalence
-import QICLean.Kraus.Wielandt.Inequality.Shitov
-import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The optimal primitivity bound for quantum channels
@@ -22,7 +19,7 @@ single test for primitivity, without choosing a Kraus representation
 in the statement. The trace-preserving examples in `CompanionChannel`
 attain the bound.
 
-Project answer to Question 2 of arXiv:1903.09439, lines 925–929.
+Project answers to Questions 2 and 3 of arXiv:1903.09439, lines 925–929 and 944–948.
 -/
 
 @[expose] public section
@@ -33,31 +30,13 @@ namespace MPSTensor
 
 variable {α : Type*} {D : ℕ} {A : MPTensor α (Fin D)}
 
-/-- Sharp positive vector-spreading bound. No trace preservation or
-finiteness assumption on the alphabet is needed. -/
-theorem qIndex_le_companion (hA : Kraus.IsNormal A) : qIndex A ≤ D * (D - 1) + 1 := by
-  by_cases hd : 2 ≤ D
-  · apply (qIndex_le_iff_of_isNormal hA (Nat.succ_pos _)).mpr
-    intro v hv
-    apply Kraus.vectorSpreadSpan_eq_top_iff.mpr
-    obtain ⟨N, hn, he⟩ := hA
-    unfold Kraus.IsNBlkInjective at he
-    rw [Kraus.wordSpan_eq_span_range_pow] at he ⊢
-    simpa only [Fintype.card_fin] using
-      WordGrowth.matrix_transitive_companion (by simpa using hd) hn he hv
-  obtain ⟨hq, hi⟩ := indices_le_blockInjectivityBound A hA
-  exact hq.trans (hi.trans (by interval_cases D <;> decide))
+/-- Sharp positive injectivity bound. The alphabet may be infinite. -/
+theorem iIndex_le_companion (hA : Kraus.IsNormal A) : iIndex A ≤ D * (D - 1) + 1 :=
+  (indices_le_blockInjectivityBound A hA).2
 
-/-- The positive injectivity index is at most one more than the
-optimal vector-spreading threshold. -/
-theorem iIndex_le_companion_succ (hA : Kraus.IsNormal A) : iIndex A ≤ D * (D - 1) + 2 := by
-  by_cases hd : 2 ≤ D
-  · apply (iIndex_le_iff_of_isNormal hA (Nat.succ_pos _)).mpr
-    obtain ⟨N, hn, he⟩ := hA
-    unfold Kraus.IsNBlkInjective at he ⊢
-    rw [Kraus.wordSpan_eq_span_range_pow] at he ⊢
-    exact WordGrowth.matrix_full_after_companion (by simpa using hd) hn he (by simp)
-  exact (indices_le_blockInjectivityBound A hA).2.trans (by interval_cases D <;> decide)
+/-- Sharp vector-spreading bound without trace preservation. -/
+theorem qIndex_le_companion (hA : Kraus.IsNormal A) : qIndex A ≤ D * (D - 1) + 1 :=
+  (qIndex_le_iIndex A hA).trans (iIndex_le_companion hA)
 
 /-- A trace-preserving family is normal exactly when this one power
 of its channel is positivity improving. -/

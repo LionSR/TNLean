@@ -133,19 +133,3 @@ to $F_1=B^{-1}S$ from Definition~\ref{def:growth_flag}.
     rank bound. At an eigenvalue the kernel contributes at least
     two further dimensions.
 \end{proof}
-
-\begin{corollary}[Exact first lengths in small dimensions]
-    \label{cor:growth_five}
-    \lean{MPSTensor.indices_le_companion_of_le_five, MPSTensor.isGreatest_iIndex_of_le_five}
-    \leanok
-    For $2\le D\le5$, the maximum positive injectivity index of
-    a normal MPS and the maximum primitivity index of a primitive
-    quantum channel are both $D(D-1)+1$. In order these values are
-    $3,7,13,21$.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:growth_three_values,thm:companion_indices,lem:companion_indices}
-    The span of the one-letter matrices satisfies the preceding
-    bound, and $q\le\iota$. The trace-preserving two-letter examples
-    attain both upper bounds.
-\end{proof}

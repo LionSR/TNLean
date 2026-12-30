@@ -8,19 +8,20 @@ module
 public import TNLean.MPS.Transfer.Primitivity.Definitions
 public import QICLean.Kraus.Blocking
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.Transfer.Primitivity.Growth.Quadratic
+import TNLean.MPS.Transfer.Primitivity.Growth.Companion
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import QICLean.Kraus.Wielandt.Inequality.Shitov
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
-# A uniform blocking length of `D² − 1`
+# Optimal uniform blocking length
 
-For a normal tensor the nonnegative threshold is at most `D² − 1`,
-with natural subtraction. A one-dimensional bond already spans at length
-zero. For positive block lengths use `max 1 (D² − 1)`.
+A normal tensor attains full word span at every length at least
+`D(D−1)+1`. This is the best positive threshold in each dimension.
+The nonnegative version allows length zero when `D ≤ 1`.
 
-Project result for the questions of arXiv:1903.09439, `FinalversionOP.tex`,
+Project result for Questions 2 and 3 of arXiv:1903.09439, `FinalversionOP.tex`,
 lines 925–929 and 944–948, sharpening Shitov's `D² + 2D − 3` bound.
 -/
 
@@ -28,27 +29,56 @@ lines 925–929 and 944–948, sharpening Shitov's `D² + 2D − 3` bound.
 
 open scoped BigOperators Matrix
 
+namespace MPSTensor
+
+/-- Optimal positive blocking length for a normal tensor or inequivalent
+normal blocks of total dimension at most `D`. -/
+def blockInjectivityBound (D : ℕ) : ℕ := D * (D - 1) + 1
+
+/-- The corresponding threshold for exact word spaces when length zero
+is allowed. The empty word already spans in dimensions zero and one. -/
+def wordSpanBound (D : ℕ) : ℕ := if D ≤ 1 then 0 else blockInjectivityBound D
+
+theorem blockInjectivityBound_pos (D : ℕ) : 0 < blockInjectivityBound D :=
+  Nat.succ_pos _
+
+theorem blockInjectivityBound_mono : Monotone blockInjectivityBound :=
+  fun _ _ h ↦ Nat.succ_le_succ (Nat.mul_le_mul h (Nat.sub_le_sub_right h _))
+
+/-- The positive threshold in a form convenient for adding block dimensions. -/
+theorem blockInjectivityBound_add (D : ℕ) : blockInjectivityBound D + D = D ^ 2 + 1 := by
+  cases D with
+  | zero => rfl
+  | succ D => simp only [blockInjectivityBound, Nat.add_sub_cancel]; ring
+
+theorem wordSpanBound_le (D : ℕ) : wordSpanBound D ≤ blockInjectivityBound D := by
+  unfold wordSpanBound
+  split <;> omega
+
+end MPSTensor
+
 namespace Kraus
+
+open MPSTensor
 
 variable {α : Type*} {D k : ℕ} {A : α → Matrix (Fin D) (Fin D) ℂ}
 
-/-- All lengths at least `D² − 1` have full matrix span, allowing an empty
-word when the bond has dimension zero or one. -/
-theorem IsNormal.isNBlkInjective_of_sq_sub_one_le (hA : IsNormal A)
-    (hk : D ^ 2 - 1 ≤ k) : IsNBlkInjective A k := by
-  by_cases hd : 2 ≤ D
-  · obtain ⟨N, hN, he⟩ := hA
-    unfold IsNBlkInjective at he ⊢
-    rw [wordSpan_eq_span_range_pow] at he ⊢
-    exact MPSTensor.WordGrowth.matrix_pow_eq_top _ (by simpa using hd) hN he
-      (by simpa only [Fintype.card_fin] using hk)
-  exact wordSpan_eq_top_of_isNormal_of_shitov_bound A hA
-    (by interval_cases D <;> norm_num)
+/-- The optimal threshold for exact word spaces, including the empty word. -/
+theorem IsNormal.isNBlkInjective_of_wordSpanBound_le (hA : IsNormal A)
+    (hk : wordSpanBound D ≤ k) : IsNBlkInjective A k := by
+  by_cases hd : D ≤ 1
+  · exact wordSpan_eq_top_of_isNormal_of_shitov_bound A hA
+      (by interval_cases D <;> norm_num)
+  obtain ⟨N, hN, he⟩ := hA
+  unfold IsNBlkInjective at he ⊢
+  rw [wordSpan_eq_span_range_pow] at he ⊢
+  rw [wordSpanBound, ite_eq_right hd, blockInjectivityBound] at hk
+  exact WordGrowth.matrix_full_companion (by simp; omega) hN he (by simpa using hk)
 
-/-- The nonnegative quantum Wielandt threshold is bounded by `D² − 1`. -/
-theorem IsNormal.wielandtIndex_le_sq_sub_one (hA : IsNormal A) :
-    wielandtIndex A ≤ D ^ 2 - 1 :=
-  wielandtIndex_minimal A fun _ hk ↦ hA.isNBlkInjective_of_sq_sub_one_le hk
+/-- Sharp nonnegative quantum Wielandt threshold. -/
+theorem IsNormal.wielandtIndex_le_wordSpanBound (hA : IsNormal A) :
+    wielandtIndex A ≤ wordSpanBound D :=
+  wielandtIndex_minimal A fun _ hk ↦ hA.isNBlkInjective_of_wordSpanBound_le hk
 
 end Kraus
 
@@ -56,36 +86,25 @@ namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
 
-/-- A positive blocking length for a normal tensor or inequivalent normal
-blocks of total dimension at most `D`. -/
-def blockInjectivityBound (D : ℕ) : ℕ := max 1 (D ^ 2 - 1)
-
-theorem blockInjectivityBound_pos (D : ℕ) : 0 < blockInjectivityBound D :=
-  lt_max_of_lt_left Nat.one_pos
-
-theorem blockInjectivityBound_mono : Monotone blockInjectivityBound := by
-  intro a b hab
-  exact max_le_max_left _ (Nat.sub_le_sub_right (Nat.pow_le_pow_left hab 2) _)
-
 /-- The bound for a single normal block, allowing an upper bound on its dimension. -/
 theorem isNBlkInjective_of_blockInjectivityBound_le {K L : ℕ}
     (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A)
     (hDK : D ≤ K) (hL : blockInjectivityBound K ≤ L) : Kraus.IsNBlkInjective A L :=
-  hA.isNBlkInjective_of_sq_sub_one_le
-    ((le_max_right 1 _).trans ((blockInjectivityBound_mono hDK).trans hL))
+  hA.isNBlkInjective_of_wordSpanBound_le
+    ((wordSpanBound_le D).trans ((blockInjectivityBound_mono hDK).trans hL))
 
 /-- Every normal family attains full word span by the positive uniform length. -/
 theorem isNBlkInjective_blockInjectivityBound (A : MPTensor α (Fin D))
     (hA : Kraus.IsNormal A) : Kraus.IsNBlkInjective A (blockInjectivityBound D) :=
   isNBlkInjective_of_blockInjectivityBound_le A hA le_rfl le_rfl
 
-/-- Blocking at every length `k ≥ D² − 1` gives a one-site injective tensor. -/
-theorem isInjective_block_of_sq_sub_one_le (A : MPTensor α (Fin D))
-    (hA : Kraus.IsNormal A) {k : ℕ} (hk : D ^ 2 - 1 ≤ k) :
+/-- Blocking at every length `k ≥ wordSpanBound D` gives a one-site injective tensor. -/
+theorem isInjective_block_of_wordSpanBound_le (A : MPTensor α (Fin D))
+    (hA : Kraus.IsNormal A) {k : ℕ} (hk : wordSpanBound D ≤ k) :
     Kraus.IsInjective (Kraus.block A k) :=
-  (Kraus.isNBlkInjective_iff_isInjective_block A k).mp (hA.isNBlkInjective_of_sq_sub_one_le hk)
+  (Kraus.isNBlkInjective_iff_isInjective_block A k).mp (hA.isNBlkInjective_of_wordSpanBound_le hk)
 
-/-- Both positive indices are at most `max 1 (D² − 1)`. No normalization
+/-- Both positive indices are at most `D(D−1)+1`. No normalization
 or finiteness of the physical alphabet is assumed. -/
 theorem indices_le_blockInjectivityBound (A : MPTensor α (Fin D))
     (hA : Kraus.IsNormal A) : qIndex A ≤ iIndex A ∧ iIndex A ≤ blockInjectivityBound D :=

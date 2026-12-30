@@ -23,7 +23,7 @@ Suppose each tensor is injective at a positive length, and no two tensors are re
 by a gauge and a scalar. The tuples of words at every sufficiently large length span
 the product of the matrix algebras. Equivalently the local ground spaces form a direct
 sum, with injective boundary maps. For normal tensors of total dimension at most `K`,
-the single-block bound `max 1 (K² - 1)` suffices for the whole family.
+the single-block bound `K(K−1)+1` suffices for the whole family.
 
 We refine the proof of quant-ph/0608197, Lemma `lem:direct-sum`. Sandwich a middle
 word of length `M + 1` between two words of length `L`, where the first tensor is
@@ -296,48 +296,34 @@ theorem WordTupleSpanTop.blocksNotGaugePhaseEquiv
 
 /-! ### Normal tensors -/
 
-private lemma blockInjectivityBound_le {a : ℕ} (ha : 0 < a) :
-    blockInjectivityBound a ≤ a ^ 2 := by
-  unfold blockInjectivityBound
-  have : 0 < a ^ 2 := by positivity
-  omega
-
-/-- The sum of the asymmetric lengths is at most the single-block threshold
-in the total dimension. After the first pair, the cross term already contains
-twice the dimension of the distinguished block. -/
+/-- The sum of separation lengths fits in the single-block threshold.
+Adding a block of dimension `d ≥ a` to a total of `a+b` releases the
+cross term `2(a+b)d ≥ 2a²`, paying for both ends of the sandwich. -/
 private lemma sum_pair_length_le {a : ℕ} (ha : 0 < a)
     (s : Finset (Fin r)) (hs : ∀ j ∈ s, a ≤ dim j) :
-    ∑ j ∈ s, ((a ^ 2 - 1) + (blockInjectivityBound (dim j) + 1 +
-      (a ^ 2 - 1))) ≤ blockInjectivityBound (a + ∑ j ∈ s, dim j) := by
+    ∑ j ∈ s, (wordSpanBound a + (blockInjectivityBound (dim j) + 1 +
+      wordSpanBound a)) ≤ blockInjectivityBound (a + ∑ j ∈ s, dim j) := by
+  have h₁ : wordSpanBound a + 1 ≤ a ^ 2 := by
+    by_cases h : a ≤ 1
+    · rw [show a = 1 by omega]; decide
+    have := blockInjectivityBound_add a
+    exact (Nat.succ_le_succ (wordSpanBound_le a)).trans (by omega)
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih =>
     have hai := hs i (Finset.mem_insert_self i s)
     have hs' : ∀ j ∈ s, a ≤ dim j := fun j hj ↦ hs j (Finset.mem_insert_of_mem hj)
-    have h₁ : a ^ 2 - 1 + 1 = a ^ 2 := Nat.sub_add_cancel (show 0 < a ^ 2 by positivity)
-    have h₂ := blockInjectivityBound_le (ha.trans_le hai)
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    rcases s.eq_empty_or_nonempty with rfl | ⟨j, hj⟩
-    · rw [Finset.sum_empty, Finset.sum_empty, add_zero, add_zero]
-      apply le_trans _ (le_max_right _ _)
-      apply Nat.le_sub_of_add_le
-      nlinarith
-    · have hsum : a ≤ ∑ j ∈ s, dim j :=
-        (hs' j hj).trans (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hj)
-      have hstep : (a ^ 2 - 1) + (blockInjectivityBound (dim i) + 1 +
-          (a ^ 2 - 1)) + blockInjectivityBound (a + ∑ j ∈ s, dim j) ≤
-          blockInjectivityBound (a + (dim i + ∑ j ∈ s, dim j)) := by
-        generalize (∑ j ∈ s, dim j) = b at hsum ⊢
-        have hprev := blockInjectivityBound_le (show 0 < a + b by omega)
-        apply le_trans _ (le_max_right _ _)
-        apply Nat.le_sub_of_add_le
-        nlinarith
-      exact (Nat.add_le_add_left (ih hs') _).trans hstep
+    refine (Nat.add_le_add_left (ih hs') _).trans ?_
+    generalize (∑ j ∈ s, dim j) = b
+    have h₂ := Nat.mul_le_mul (Nat.le_add_right a b) hai
+    nlinarith only [h₁, h₂, blockInjectivityBound_add (dim i), blockInjectivityBound_add (a + b),
+      blockInjectivityBound_add (a + (dim i + b))]
 
 /-- **Quadratic simultaneous injectivity.** Inequivalent normal tensors of total bond
 dimension at most `K` span the product algebra at every length at least
-`max 1 (K² - 1)`. This strengthens the quintic estimate of arXiv:1606.00608,
-Proposition `propblockinj`, lines 317–345, using the projected dimension count. -/
+`K(K−1)+1`. This strengthens the quintic estimate of arXiv:1606.00608,
+Proposition `propblockinj`, lines 317–345, using the sharp word bound. -/
 theorem wordTupleSpanTop_of_isNormal_of_sum_le [Finite α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hNormal : ∀ k, Kraus.IsNormal (A k))
     (hdim : ∀ k, 0 < dim k) (hDistinct : BlocksNotGaugePhaseEquiv A) {K n : ℕ}
@@ -347,11 +333,11 @@ theorem wordTupleSpanTop_of_isNormal_of_sum_le [Finite α]
   apply eq_top_iff.mpr
   intro X _
   refine mem_span_wordTuple_of_pairwise A dim
-    (fun i j ↦ (dim i ^ 2 - 1) + (blockInjectivityBound (dim j) + 1 + (dim i ^ 2 - 1)))
+    (fun i j ↦ wordSpanBound (dim i) + (blockInjectivityBound (dim j) + 1 + wordSpanBound (dim i)))
     ?_ ?_ X ?_
   · intro i j hij _ Z _
     exact (pairTraceSeparatingAt_of_normal_left (hNormal i) (blockInjectivityBound_pos _)
-      ((hNormal i).isNBlkInjective_of_sq_sub_one_le le_rfl)
+      ((hNormal i).isNBlkInjective_of_wordSpanBound_le le_rfl)
       (isNBlkInjective_blockInjectivityBound _ (hNormal j))
       (hDistinct i j hij)).span_eq_top.ge Submodule.mem_top
   · intro i s hi hs
@@ -368,7 +354,7 @@ theorem blockInjectivityBound_succ_le_three_mul_pow_five {K : ℕ} (hK : 0 < K) 
     blockInjectivityBound K + 1 ≤ 3 * K ^ 5 := by
   have hsq := Nat.pow_le_pow_right hK (show 2 ≤ 5 by decide)
   have hlin : K ≤ K ^ 5 := Nat.le_self_pow (by decide) _
-  have := blockInjectivityBound_le hK
+  have := blockInjectivityBound_add K
   omega
 
 /-- The original quintic estimate in arXiv:1606.00608, Proposition `propblockinj`,

@@ -366,7 +366,7 @@ namespace MPSTensor
 /-- At a length with no divisor between two and the original bond dimension,
 there is an actual expansion into at most that many separated, canonically
 normalized blocks. Their coefficients are nonzero, their bond dimensions
-are positive with sum at most `D`, and each block is injective at `max 1 (D² - 1)`.
+are positive with sum at most `D`, and each block is injective at `D(D-1)+1`.
 No canonical decomposition, periodic decomposition or injectivity estimate
 is supplied as a hypothesis.
 Source: SPWC10, Theorem 5 proof, lines 858–880; PGVWC07, Theorem 5,
@@ -424,7 +424,7 @@ theorem exists_normal_blocks_of_no_small_divisor {d D N : ℕ}
     have h0 := pgvwc07_stateVector_eq_zero_of_not_dvd (Bp k) (hPer k) hndvd σ
     rw [hmpvB k N σ] at h0
     exact (mul_eq_zero.mp h0).resolve_left (pow_ne_zero _ (hζ k))
-  -- A block of period `1` satisfies condition C1 at `max 1 (D² - 1)`.
+  -- A block of period `1` satisfies condition C1 at `D(D-1)+1`.
   have hC1 : ∀ k, m k = 1 → Kraus.IsNBlkInjective (Blk k) (blockInjectivityBound D) := fun k hk =>
     (isNBlkInjective_smul_iff (hζ k) (Blk k) _).mp (isNBlkInjective_of_gaugeEquiv
       (IsPeriodic.isNBlkInjective_of_period_one (hk ▸ hPer k) (hdimD k)) (hGauge k).symm)

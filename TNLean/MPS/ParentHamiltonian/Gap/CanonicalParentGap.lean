@@ -23,7 +23,7 @@ The distinct normal representatives of a canonical tensor have the same local sp
 positive length as the tensor itself, with its multiplicities and its ambient reconstruction. Its
 parent interactions are therefore those of the block sum of the representatives, and the uniform
 gaps on open chains and on rings carry over. A canonical tensor of bond dimension \(D\) has a
-simultaneous injectivity length \(S=Q(D)=\max(1,D^2-1)\), giving the gaps at every range
+simultaneous injectivity length \(S=Q(D)=D(D-1)+1\), giving the gaps at every range
 \(R>Q(D)\).
 
 Source: CPSV16, arXiv:1606.00608, equations `II_CF1`, `eq:II_ABasicTensors` and `decBSV`, lines

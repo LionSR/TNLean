@@ -36,10 +36,10 @@ dimension of $A_j$,
       &=\bigoplus_{j=1}^{g}M_{D_j}(\mathbb C).
     \label{eq:cpsv16_parent_hamiltonian_range_block_span}
 \end{align}
-The discussion following Definition~3.9 then states both that $A$ has a
-parent Hamiltonian of range at most $3D^5$ and that, after blocking, the
-nearest-neighbour parent Hamiltonian has the expected ground space
-\cite[lines~511--527]{Cirac2016MPDO_arXiv}.
+After Definition~3.9 the authors give two statements
+\cite[lines~511--527]{Cirac2016MPDO_arXiv}. First, $A$ has a parent
+Hamiltonian of range at most $3D^5$. Second, after blocking, the
+nearest-neighbour parent Hamiltonian has the expected ground space.
 
 The second statement has a direct meaning on the blocked lattice. For every
 blocked-chain length $N>2$, it asserts
@@ -75,7 +75,7 @@ in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/CanonicalBoundedRangeG
 A two-site interaction on the blocked lattice acts on $2p$ consecutive sites
 of the original lattice. Consequently,
 \begin{align}
-    \text{nearest-neighbour range for }A^{[p]}
+    \text{range two for }A^{[p]}
       &\Longrightarrow \text{range }2p\text{ for the induced interaction on }A,
     \label{eq:cpsv16_parent_hamiltonian_range_naive_transport}
 \end{align}
@@ -92,18 +92,28 @@ the first sentence of line~527.
 \section{Resolution on the original lattice}
 
 The distinct normal representatives $A_1,\ldots,A_g$ of the blocks of $A$ have
-dimensions with $\sum_jD_j\leq D$, hence $g\leq D$. The blocking argument of
-\cite[lines~317--345]{Cirac2016MPDO_arXiv} gives a positive length $S$ with
+dimensions with $\sum_jD_j\leq D$, hence $g\leq D$. The sharp simultaneous
+spanning bound improves the sufficient length in
+\cite[lines~317--345]{Cirac2016MPDO_arXiv}. Write $Q(u)=u(u-1)+1$. Then
 \begin{align}
-    S+1&\leq3D^5,
+    S&=Q(D),
     &
     \operatorname{span}\left\{(A_1^w,\ldots,A_g^w):|w|=S\right\}
-      &=\bigoplus_{j=1}^{g}M_{D_j}(\mathbb C);
+      &=\bigoplus_{j=1}^{g}M_{D_j}(\mathbb C).
     \label{eq:cpsv16_parent_hamiltonian_range_simultaneous_length}
 \end{align}
-for $g\geq2$ one takes $S=3(g-1)(D^4+1)$. The one-step intersection and the
-periodic closure of \cite[Section~IV.C]{Cirac2021Matrix} hold at this
-simultaneous length, without a normalization of the blocks: for every
+To see why the same length works for several blocks, isolate a smallest
+active block of dimension $a$. It needs words of length $\ell=Q(a)$
+if $a>1$, or $\ell=0$ if $a=1$. Separating it from a competitor of
+dimension $b\geq a$ costs $2\ell+Q(b)+1$ sites. If the dimensions
+already considered total $u\geq a$, this fits in
+$Q(u+b)-Q(u)=Q(b)-1+2ub$, since $\ell+1\leq a^2$.\footnote{See
+\leanid{MPSTensor.wordTupleSpanTop_of_isNormal_of_sum_le} in
+\doclink{TNLean/MPS/CanonicalForm/BlockSeparation/DirectSum}.}
+
+At this common length, apply the intersection property and periodic
+closure from \cite[Section~IV.C]{Cirac2021Matrix}. Both arguments allow
+arbitrary normalizations of the blocks. For every
 $S+1\leq L\leq N$,
 \begin{align}
     \ker H_L^{(N)}(A)
@@ -118,13 +128,14 @@ itself.
 
 Take
 \begin{align}
-    L&=3D^5.
+    L&=Q(D)+1=D(D-1)+2.
     \label{eq:cpsv16_parent_hamiltonian_range_uniform}
 \end{align}
 Then (\ref{eq:cpsv16_parent_hamiltonian_range_closure}) holds for every
-$N\geq L$. If $D>0$ and $1<d$, then
+$N\geq L$. If $D>0$ and $1<d$, then $(D-1)(D-2)\geq0$ implies
+$2D\leq L$. Consequently
 \begin{align}
-    D^2<2^{2D}\leq d^{2D}\leq d^{3D^5}=d^L.
+    D^2<2^{2D}\leq d^{2D}\leq d^L.
     \label{eq:cpsv16_parent_hamiltonian_range_nontriviality}
 \end{align}
 Thus $0<L$, $D^2<d^L$, and $L\leq3D^5$.
@@ -146,9 +157,9 @@ likewise explicit through $D>0$.
 
 The blocked-lattice assertion
 (\ref{eq:cpsv16_parent_hamiltonian_range_blocked_statement}) is formalized
-with the sharp bound $p\leq3D^5$. For $1<d$, the original-lattice assertion
+with $p\leq D(D-1)+1$. For $1<d$, the original-lattice assertion
 (\ref{eq:cpsv16_parent_hamiltonian_range_original_statement}) is proved
-with $0<L$, $D^2<d^L$, and $L\leq3D^5$, on every ring of at least $L$ sites.
+with $0<L$, $D^2<d^L$, and $L\leq D(D-1)+2$ on every ring of at least $L$ sites.
 This resolves the full source construction under its necessary nontrivial
 physical boundary.
 The blocked and original-lattice assertions remain distinct: one concerns a

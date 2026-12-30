@@ -119,7 +119,8 @@ theorem uniform_bondOne_ground_family_of_finite_ring
     intro he
     exact ha (by ext i j; simpa [Subsingleton.elim i 0, Subsingleton.elim j 0] using he))
   intro M _ hLM
-  exact normal_ground_family_of_length_bound h hh hUnique A hn (by simpa using hLN) hzero
+  exact normal_ground_family_of_length_bound h hh hUnique A hn
+    (by simpa [wordSpanBound] using hLN) hzero
     M (max_le hLM (show 1 ≤ M from NeZero.pos M))
 
 end MPSTensor
