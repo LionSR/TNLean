@@ -515,3 +515,11 @@ The [weighted approximation theorem](../../TNLean/MPS/AreaLaw/MixedProjector/Wei
 also admits independent approximants, as required for the frustrated
 chain. Compile either note twice with `pdflatex` and run
 [`python3 ground-projector-check.py`](ground-projector-check.py) with NumPy.
+
+## Exact refinement of rank-two tensors and independent layers
+
+[When does a single quantum channel step admit a finer lattice?](layer-refinement/README.md)
+gives an existence test at Choi rank two in arbitrary bond dimension,
+a linear criterion for a cut into two nonunitary channels, and a rank
+product law on a grid of physical qubits. For primitive reflection–shift
+layers it gives all CP roots, physical encodings and repeated refinements.

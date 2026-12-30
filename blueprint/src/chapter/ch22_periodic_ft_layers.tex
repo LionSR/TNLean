@@ -1,0 +1,358 @@
+%% Extensions of Papers/1708.00029/main.tex:717--731,812--818.
+\section{Exact refinement beyond one step}
+\label{sec:periodic_layer_refinement}
+
+A cut of a channel into two nonunitary channels need not give two
+identical steps. This distinction already appears at Choi rank two.
+Conversely, several independent copies can admit a common finer lattice
+even if each copy alone admits none. Write $\chi$ for Choi rank. All
+maps in a factorization act on the same matrix algebra and $p>0$.
+For ordinary channel divisibility see
+\cite[Sections~IV--V]{WolfCirac2008Dividing} and
+\cite[Section~III]{vomEnde2025Divisibility}. The repeated step is the
+one in \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}.
+
+\subsection{What the physical isometry fixes}
+
+\begin{definition}[Prescribed fine site]
+    \label{def:periodic_fine_site}
+    \lean{MPSTensor.IsRefinementIsometry, MPSTensor.isPRefinable_iff_exists_isometry}
+    \leanok
+    \uses{def:p_refinable}
+    An isometry $W:\C^d\to(\C^f)^{\otimes p}$ refines $B$ if some
+    $f$-letter tensor $A$ of arbitrary bond dimension satisfies
+    $V^{(pN)}(A)=W^{\otimes N}V^{(N)}(B)$ for every $N>0$.
+    Taking $f=d$ and allowing any $W$ gives
+    Definition~\ref{def:p_refinable}.
+\end{definition}
+
+\begin{lemma}[Exact blocking preserves all fine vectors]
+    \label{lem:periodic_layer_block}
+    \lean{MPSTensor.isSemisimpleModule_block, MPSTensor.exists_sameMPV₂Pos_block_eq}
+    \leanok
+    \uses{def:asym_word_module,def:same_mpv2_pos,def:blocked_tensor}
+    Suppose $C$ on the blocked alphabet is completely reducible and
+    $\bigcap_w\ker C_w=0$. If $A^{[p]}$ and $C$ agree at all positive
+    ring lengths, the bond of $A$ is at least that of $C$. On the bond
+    of $C$ there is an $R$ with $R^{[p]}=C$ giving the vectors of $A$
+    at every positive length.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:asym_arbitrary_completely_reducible,lem:asym_block_sums_equal_states}
+    Retain the irreducible summands with nonzero letters. The span of
+    minimal blocked invariant subspaces is invariant under each letter,
+    since one step carries each such subspace to another. Complete
+    reducibility therefore survives blocking. The equal-state gauge
+    theorem gives one change of basis, which we apply to the fine letters.
+\end{proof}
+
+\begin{theorem}[Alphabet cost]
+    \label{thm:periodic_layer_alphabet}
+    \lean{MPSTensor.exact_refinement_of_isPeriodic,
+        MPSTensor.isRefinementIsometry_iff_block_eq,
+        MPSTensor.exists_refinementIsometry_iff_exists_cp_root}
+    \leanok
+    \uses{def:periodic_fine_site,def:periodic_tensor}
+    For left-canonical periodic $B$, the isometry $W$ refines $B$ exactly
+    when $R^{[p]}_w=\sum_iW_{wi}B_i$ for some $R$ on its bond. Such a
+    $W$ exists exactly when $d\le f^p$ and $\E_B=F^p$ for a completely
+    positive map $F$ with $\chi(F)\le f$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_layer_block,thm:periodic_refinement_from_blocked_transfer}
+    The mixed letters span the original irreducible space of letters
+    and have no common kernel. Apply Lemma~\ref{lem:periodic_layer_block}
+    and take transfer maps. Conversely pad a minimal Kraus family of
+    $F$ to $f$ letters and use isometric freedom after blocking.
+\end{proof}
+
+\subsection{Two independent Kraus directions}
+
+\begin{definition}[Left multiplier and involution mixture]
+    \label{def:periodic_kraus_multiplier}
+    \lean{MPSTensor.LayerCut.HasLeftMultiplier, MPSTensor.LayerCut.hasLeftMultiplier_iff,
+        MPSTensor.LayerCut.span_eq_of_mapLM_eq, MPSTensor.LayerCut.IsInvolutionMixture}
+    \leanok
+    For $E=\E_K$ put $S=\spn\{K_i\}$, independent of the Kraus list.
+    A nonscalar left multiplier is $L\notin\C\Id$ with $LS\subseteq S$,
+    equivalently $LK_i=\sum_j B_{ij}K_j$ for some $B$. An involution
+    mixture is $\tfrac{1+t}{2}A+\tfrac{1-t}{2}B$ for commuting channels
+    $A,B$ with $A^2=B^2=\Id$ and $-1\le t\le1$.
+\end{definition}
+
+\begin{lemma}[Extracting arbitrarily many factors]
+    \label{lem:periodic_layer_extract}
+    \lean{MPSTensor.LayerCut.exists_isometric_step, MPSTensor.LayerCut.normalize_pair,
+        MPSTensor.LayerCut.HasLeftMultiplier.step, MPSTensor.LayerCut.HasLeftMultiplier.chain}
+    \leanok
+    \uses{def:periodic_kraus_multiplier}
+    A channel with a nonscalar left multiplier factors into any prescribed
+    number of rank-two channels followed by a channel of its original
+    Choi rank.
+\end{lemma}
+\begin{proof}\leanok
+    Solve $W+s^2B^\dagger WB=\Id$ near $s=0$ and write $W=R^\dagger R>0$.
+    The Kraus products of $(\Id,sL)$ and $RK$ mix $K$ by the isometry
+    with block rows $R,sRB$. Normalize the intermediate bond. The
+    remaining Kraus space is an invertible left translate, so conjugating
+    $L$ permits iteration.
+\end{proof}
+
+\begin{theorem}[A linear test for a cut]
+    \label{thm:periodic_layer_cut}
+    \lean{MPSTensor.LayerCut.hasLeftMultiplier_of_prod,
+        MPSTensor.LayerCut.rank_two_divisible_iff, MPSTensor.LayerCut.rank_two_chain_of_cut,
+        MPSTensor.LayerCut.rank_two_normal_form}
+    \leanok
+    \uses{def:periodic_kraus_multiplier}
+    Let $\chi(E)=2$ for a channel $E$. Then $E=FG$ with channels
+    $\chi(F),\chi(G)>1$ exactly when a nonscalar left multiplier exists.
+    Equivalently, $E(\Id)$ is singular or $E$ has Kraus letters $X,JX$
+    with $X$ invertible, $J$ nonscalar, $J^2=\mu\Id$ and $|\mu|\le1$.
+    In this case every positive length occurs with all ranks two.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_layer_extract}
+    For the two Kraus spaces $T,V$, some $P\in T$ has $PV=S$.
+    Otherwise the maps $v\mapsto Pv$ have rank at most one with
+    trivial common kernel, forcing a common image line. Every $L$
+    with $LP\in T$ preserves $S$. Balance the diagonal entries of its
+    nonscalar action in a minimal pair and subtract the common diagonal.
+\end{proof}
+
+\begin{lemma}[The grading of a proper power]
+    \label{lem:periodic_layer_grading}
+    \lean{MPSTensor.LayerCut.rank_two_initial_power,
+        MPSTensor.LayerCut.exists_pencil_scale, MPSTensor.LayerCut.pencil_orbit,
+        MPSTensor.LayerCut.rank_two_grading, MPSTensor.neg_one_peripheral_of_rank_two_root}
+    \leanok
+    \uses{def:p_divisible_channel}
+    If $E=F^p$ is irreducible of Choi rank two, $F$ a channel and $p>1$,
+    then $D=2$, $p$ is odd and some invertible $J$ anticommutes with
+    every Kraus operator of $E$. In particular $-1$ is peripheral.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:periodic_layer_cut}
+    Full output support transports rank two to earlier powers. For the
+    pair $X,JX$ of $F$, rank two of $F^2$ forces $XJX^{-1}=bJ$.
+    Irreducibility excludes a kernel and commutation, giving $b=-1$.
+    An eigenvector $v$ of $X$ and $Jv$ span an invariant space.
+    Even words commute with $J$, while odd words anticommute.
+\end{proof}
+
+\begin{theorem}[The one-site test]
+    \label{thm:periodic_layer_rank_two}
+    \lean{MPSTensor.LayerCut.isInvolutionMixture_of_traceless,
+        MPSTensor.LayerCut.IsInvolutionMixture.odd_root,
+        MPSTensor.isPDivisibleChannel_rank_two_iff, MPSTensor.isPRefinable_rank_two_iff,
+        MPSTensor.not_isPRefinable_rank_two_primitive}
+    \leanok
+    \uses{def:p_refinable,def:p_divisible_channel,def:periodic_tensor}
+    For an irreducible channel $\E_B$ of Choi rank two and $p>1$,
+    a channel $p$-th root exists exactly when $D=2$, $p$ is odd and
+    $\tr B_i=0$ for every $i$. For a left-canonical periodic tensor
+    these conditions also characterize $p$-refinability. Period one
+    excludes all such orders.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_layer_grading,thm:thm_4_1_p_refinement_forward_unit_weights,
+        lem:periodic_qubit_refinement}
+    Anticommutation gives zero traces. Conversely, a traceless qubit
+    pair can be chosen anticommuting. Its Gram matrices are fixed by
+    the irreducible unital adjoint, hence scalar. This yields an
+    involution mixture whose $p$-th power replaces $t$ by $t^p$.
+    Take the real odd root and apply the qubit refinement criterion.
+\end{proof}
+
+\subsection{Cuts of a product of qubits}
+
+\begin{definition}[Product probes]
+    \label{def:periodic_probe_grid}
+    \lean{MPSTensor.LayerCut.probe, MPSTensor.LayerCut.Splits, MPSTensor.LayerCut.FitsBond,
+        MPSTensor.LayerCut.CoversGrid, MPSTensor.LayerCut.gridTensor,
+        MPSTensor.LayerCut.HasProductGrid}
+    \leanok
+    Write $v(z)=\bigotimes_{i=1}^k(1-z_i,z_i)$ and
+    $D_c(z)=\operatorname{diag}_x(v(z_x)_c)$. A product grid gives
+    Kraus letters $K_c=P D_c(z) Q$ for invertible $P,Q$, where the
+    $z_x$ include a Cartesian grid of at least three values per coordinate.
+    A two-register encoding $W$ splits at $A$ if
+    $W_{ab,c}=L_{a,c|_A}R_{b,c|_{A^c}}$. The encoded letters fit bond
+    $r$ if $\sum_cW_{ab,c}K_c=X_aY_b$ through $\C^r$.
+\end{definition}
+
+\begin{lemma}[Finite test for a split]
+    \label{lem:periodic_layer_split}
+    \lean{MPSTensor.LayerCut.exists_splits_of_grid, MPSTensor.LayerCut.le_entangled_card,
+        MPSTensor.LayerCut.fitsBond_gridTensor_iff, MPSTensor.LayerCut.cost_gap}
+    \leanok
+    \uses{def:periodic_probe_grid}
+    Reshape $Wv(z)$ as a matrix. Rank at most one on a three-point grid
+    forces a split, even if some matrices vanish. Otherwise a four-point
+    grid has at least $2^k$ matrices of rank at least two. For product
+    grid letters the least bond is $\sum_x\operatorname{rank}(Wv(z_x))$.
+\end{lemma}
+\begin{proof}\leanok
+    Each minor of order two has separate degree at most two. If all
+    vanish, factor out common divisors in the polynomial matrix.
+    Multiaffinity separates the variables. Otherwise multiplication by
+    a nonzero minor embeds the multiaffine polynomials into functions
+    supported on the exceptional grid points. Flattening the encoded
+    letters gives the direct sum over $x$.
+\end{proof}
+
+\begin{theorem}[All completely positive cuts]
+    \label{thm:periodic_layer_grid}
+    \lean{MPSTensor.LayerCut.gridTensor_factors_iff, MPSTensor.LayerCut.HasProductGrid.cancel_left,
+        MPSTensor.LayerCut.HasProductGrid.cancel_right, MPSTensor.LayerCut.HasProductGrid.choiRank_product,
+        MPSTensor.LayerCut.HasProductGrid.rank_profile_iff, MPSTensor.LayerCut.HasProductGrid.root_rank,
+        MPSTensor.LayerCut.HasProductGrid.refinement_iff,
+        MPSTensor.LayerCut.HasProductGrid.isPRefinable_iff}
+    \leanok
+    \uses{def:periodic_probe_grid}
+    The completely positive factorizations $FG=\E_K$ are exactly those with
+    Kraus lists $P D_a(z|_A)U$ and $U^{-1} D_b(z|_{A^c})Q$, for a subset
+    $A$ and invertible $U$. Either map determines the other. Choi ranks
+    in every completely positive factorization multiply to $2^k$. For a
+    channel every nonempty ordered rank list of this product occurs with
+    channel factors. Any completely positive $p$-th root requires $p\mid k$
+    and has rank $2^{k/p}$. Thus for left-canonical periodic targets
+    of this form a channel root suffices for $p$-refinement.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_layer_split,thm:periodic_layer_alphabet}
+    Kraus products give an isometric encoding. Every output has positive
+    rank, so the original bond forces rank one throughout. Split the
+    isometry and compare the two intermediate bases. Uniqueness of
+    a complementary factor follows from the probe lines. Iterate the
+    cuts, normalizing the intermediate bonds for channels.
+\end{proof}
+
+\subsection{A primitive family with all roots determined}
+
+\begin{definition}[Marked cycles]
+    \label{def:periodic_layer_schedule}
+    \lean{MPSTensor.layerProduct, MPSTensor.LayerCycles.Schedule, MPSTensor.LayerCycles.root,
+        MPSTensor.ReflectionShift.tensor, MPSTensor.ReflectionShift.stack,
+        MPSTensor.ReflectionShift.cycleTensor}
+    \leanok
+    A stack has letters $\bigotimes_i B_i(c_i)$. A schedule permutes
+    equal layers in $p$-cycles by $\sigma$ and marks one member per cycle,
+    forming a set $A$. Its fine step applies the marked letters only and
+    moves column $y$ to $Ty=y\circ\sigma$. For the reflection and shift
+    family take
+    \begin{align*}
+        B_i(0)&=\sqrt{1-t_i}\operatorname{diag}(-1,1,1,1),&
+        B_i(1)&=\sqrt{t_i}S,& (Sv)_x&=v_{x+1\bmod 4},
+    \end{align*}
+    with $0<t_i<1$. Write $n_u=\#\{i:t_i=u\}$ and $E$ for the transfer
+    of this stack of $k$ layers.
+\end{definition}
+
+\begin{lemma}[The fine ring]
+    \label{lem:periodic_layer_ring}
+    \lean{MPSTensor.LayerCycles.block_root, MPSTensor.LayerCycles.mpv_root,
+        MPSTensor.isPRefinable_layerProduct_of_dvd_fibers}
+    \leanok
+    \uses{def:periodic_layer_schedule,def:p_refinable}
+    A stack of arbitrary tensors of common physical and bond dimensions
+    is $p$-refinable if each multiplicity is divisible by $p$. The fine
+    vector contracts each marked tensor from site $n$ to $n+p$ modulo
+    the ring length.
+\end{lemma}
+\begin{proof}\leanok
+    Group copies in rows of length $p$. Follow the identity wires
+    through the unmarked slots. After $p$ steps each layer has been
+    acted on once, giving the old letters up to physical reordering.
+    Pad the fine alphabet by zeros.
+\end{proof}
+
+\begin{lemma}[The clock eigenspaces]
+    \label{lem:periodic_stack_clocks}
+    \lean{MPSTensor.ReflectionShift.IsSelectedMode, MPSTensor.ReflectionShift.span_isSelectedMode,
+        MPSTensor.ReflectionShift.mem_clock_span, MPSTensor.ReflectionShift.isPeriodic_stack,
+        MPSTensor.ReflectionShift.positive_root_clocks}
+    \leanok
+    \uses{def:periodic_layer_schedule}
+    The reflection and shift stack has period one. For $0<u<1$ the
+    eigenspace at $\lambda_u=1-u+\mathrm i u$ is spanned by diagonal
+    clocks $Z_i(x)=\mathrm i^{x_i}$ with $t_i=u$. A positive $p$-th
+    root sends $Z_i$ to $a_iZ_{\sigma i}$ with
+    $|\operatorname{Re}a_i|+|\operatorname{Im}a_i|=1$ and $t_{\sigma i}=t_i$.
+\end{lemma}
+\begin{proof}\leanok
+    For $H(z)=|z|+|\operatorname{Im}z|$, local squared eigenvalues
+    satisfy $H(z)\le1$. The inequality
+    $H(zw)+|\operatorname{Im}z||\operatorname{Im}w|\le H(z)H(w)$
+    isolates a single clock at $\lambda_u^2$. Positivity bounds the sum
+    of absolute real and imaginary coefficients by one. Composing with
+    the complementary power gives equality, forcing a weighted permutation.
+\end{proof}
+
+\begin{theorem}[Orders, roots and their number]
+    \label{thm:periodic_layer_roots}
+    \lean{MPSTensor.ReflectionShift.isPRefinable_iff,
+        MPSTensor.ReflectionShift.isPDivisibleChannel_iff,
+        MPSTensor.ReflectionShift.positive_root_iff,
+        MPSTensor.ReflectionShift.cp_root_iff_cycleTensor,
+        MPSTensor.ReflectionShift.cycleTensor_unique, MPSTensor.ReflectionShift.cp_roots_conjugate,
+        MPSTensor.ReflectionShift.card_cp_roots, MPSTensor.ReflectionShift.choiRank_root_pow,
+        MPSTensor.ReflectionShift.card_cp_root_extensions,
+        MPSTensor.ReflectionShift.proper_root_iff}
+    \leanok
+    \uses{def:periodic_layer_schedule,def:p_refinable}
+    Refinement, a channel root and a positive linear root of order $p$
+    are each equivalent to $p\mid n_u$ for all $u$. All completely positive
+    roots are conjugate channels. Each has a unique schedule and row
+    phase $\eta(x)$, a character of $(\mathbb Z/4)^k$ with
+    $\prod_{r=0}^{p-1}\eta(T^r x)=1$. Every such choice occurs.
+    For admissible $p$ the count and ranks are
+    \begin{align*}
+        C_p&=4^{k-k/p}\prod_{u:n_u>0}\frac{n_u!}{(n_u/p)!},&
+        \chi(F^j)&=2^{jk/p}\quad(0\le j\le p).
+    \end{align*}
+    Each root has $C_{pq}/C_p$ completely positive roots of order
+    $q>0$, taking the count at inadmissible orders to be zero.
+    When $k>0$ and $p>1$, every such $p$-th root is proper. This
+    answers \cite[Problem~3.11]{Bhat2020Roots} for this family.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:periodic_stack_clocks,lem:periodic_layer_ring,thm:periodic_layer_grid,
+        thm:thm_4_1_p_refinement_forward_unit_weights}
+    Exactly one clock weight contracts in every $p$ steps. The grid
+    cut leaves a unitary symmetry. The reflection excludes translations
+    and simultaneous shifts force a character. It factors uniquely
+    through $(x_i-x_{\sigma i})_{i\notin A}$, giving a diagonal gauge.
+    Count marked cycles and characters. Conjugacy makes the extension
+    counts equal.
+\end{proof}
+
+\begin{corollary}[All physical encodings and further refinements]
+    \label{cor:periodic_layer_encodings}
+    \lean{MPSTensor.ReflectionShift.fitsBond_encoded_iff,
+        MPSTensor.ReflectionShift.refinement_pair_iff,
+        MPSTensor.ReflectionShift.exists_refinementIsometry_iff,
+        MPSTensor.ReflectionShift.refinement_extension_iff}
+    \leanok
+    \uses{def:periodic_layer_schedule,def:periodic_fine_site}
+    For the reflection and shift stack an isometric two-register encoding
+    fits bond $r<4^k+2^k$ exactly when it splits and $r\ge4^k$.
+    For admissible $p$ the minimum fine alphabet is $2^{k/p}$. The
+    refining isometries are precisely
+    \begin{align*}
+        W_{w,c}&=\psi(-c|_{A^c})\prod_{r=0}^{p-1}
+          V_{w_r,(c_{\sigma^r(a)})_{a\in A}},& V^\dagger V&=\Id,
+    \end{align*}
+    with a schedule and a character $\psi$ on the unmarked coordinates
+    modulo four. Any resulting fine tensor of alphabet size $f$ refines
+    further at order $q>0$ with $g$ letters exactly if $f\le g^q$ and
+    $pq\mid n_u$ for every $u$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:periodic_layer_split,thm:periodic_layer_alphabet,thm:periodic_layer_roots}
+    The local pencil gives a four-point grid. Lift the prescribed
+    blocking and mix the minimal letters by $V$. The diagonal gauge
+    contributes $\psi(-c|_{A^c})$ and linear independence fixes $W$.
+    Compose the encodings for necessity. For sufficiency extend the
+    chosen root, then encode the resulting fine vectors.
+\end{proof}
