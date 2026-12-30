@@ -3294,6 +3294,9 @@ chosen honest construction. The cost model is recorded in
   `MPSTensor.tendsto_periodicWBond_div_sqrt` gives $D_W(N)/\sqrt N\to1$.
 - **Caveat** The matrices can change with length. A boundary represented by one
   insertion costs at most this factor by `MPSTensor.exists_mpv_eq_cyclic_boundary`.
+  The additive error above the integer square root is bounded by
+  `MPSTensor.periodicWBond_error_pow`. For commuting letters the exact
+  minimum is $N$ by `MPSTensor.exists_commuting_isPeriodicWState_iff`.
 
 ### `MPSTensor.IsBondMinimalAt`
 
@@ -6035,3 +6038,52 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
   and `TNLean.PEPS.BoxWeights.Torus.Test.gap` connect box-weight budgets to
   periodic torus spectral gaps; `TNLean.PEPS.Plaquette.gap` converts
   `TNLean.PEPS.Plaquette.Test` into an open-boundary bulk spectral gap above the kernel.
+
+### `MPSTensor.IsRefinementIsometry` and `MPSTensor.LayerCycles.Schedule`
+
+- **Declarations** in `MPS/FundamentalTheorem/Refinement/Prescribed.lean`
+  and `LayerSchedule.lean`, extending `MPSTensor.IsPRefinable` and
+  `MPSTensor.IsPDivisibleChannel` in `Defs.lean`.
+- **Meaning** An isometry `W` realizes a refinement when a single fine
+  tensor, of arbitrary bond dimension, gives the encoded vectors at all
+  positive ring lengths. Its physical alphabet can differ from the coarse
+  one. A schedule permutes equally labelled layers in cycles of length
+  `p` with one marked layer per cycle.
+- **Source** Blueprint `def:periodic_fine_site` and `def:periodic_layer_schedule`.
+- **Sanctioned bridge** `MPSTensor.exists_refinementIsometry_iff_exists_cp_root`
+  tests both alphabet bounds for a periodic tensor. The equal-alphabet
+  construction is `MPSTensor.isPRefinable_layerProduct_of_dvd_fibers`.
+
+### `MPSTensor.LayerCut.HasLeftMultiplier` and `MPSTensor.LayerCut.IsInvolutionMixture`
+
+- **Declarations** in `KrausStabilizer.lean` and `InvolutionMixture.lean`.
+- **Meaning** A nonscalar left multiplier preserves the Kraus span. An
+  involution mixture is a convex combination of two commuting channels
+  whose squares are the identity.
+- **Source** Blueprint `def:periodic_kraus_multiplier`.
+- **Sanctioned bridge** `MPSTensor.LayerCut.rank_two_divisible_iff` decides
+  a cut into nonunitary channels. `MPSTensor.LayerCut.IsInvolutionMixture.odd_root`
+  supplies identical steps for odd orders.
+
+### `MPSTensor.LayerCut.HasProductGrid`, `MPSTensor.LayerCut.CoversGrid`, `MPSTensor.LayerCut.Splits` and `MPSTensor.LayerCut.FitsBond`
+
+- **Declarations** in `ProbeGrid.lean`, `ProductTest.lean` and `BondCut.lean`.
+- **Meaning** The diagonal entries between two invertible matrices are
+  product probes on qubits. The list of probes contains a Cartesian grid
+  with at least three values per coordinate. A split allocates whole
+  qubits to the two factors. Fitting a bond asks for a common intermediate
+  dimension in a simultaneous factorization of all two-register letters.
+- **Source** Blueprint `def:periodic_probe_grid`.
+- **Sanctioned bridge** `MPSTensor.LayerCut.gridTensor_factors_iff` gives
+  every completely positive cut. `MPSTensor.LayerCut.HasProductGrid.rank_profile_iff`
+  determines all channel rank lists.
+
+### `MPSTensor.ReflectionShift.IsSelectedMode`
+
+- **Declaration** in `MPS/Examples/LayerRefinement/Spectrum.lean`.
+- **Meaning** A mode of the squared transfer satisfies
+  `‖μ‖ + |μ.im| ≤ 1`. On the unit circle the representative is the
+  identity, and in the upper half-plane it is the diagonal clock.
+- **Source** Blueprint `lem:periodic_stack_clocks`.
+- **Sanctioned bridge** `MPSTensor.ReflectionShift.span_isSelectedMode`
+  and `MPSTensor.ReflectionShift.mem_clock_span` isolate the clock spaces.

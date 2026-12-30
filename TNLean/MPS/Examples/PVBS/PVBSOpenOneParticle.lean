@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.OneMagnon
-public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Examples.PVBS.PVBSOpenQuadratic
+public import TNLean.MPS.ParentHamiltonian.Gap.Fermion.OneParticle
+public import TNLean.Algebra.FiniteSpectrum
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.ManyBody.Hamiltonian.KernelGap
@@ -34,15 +34,9 @@ Bachmann–Nachtergaele, arXiv:1112.4097, Section II, equations (4)–(8).
 
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder ComplexConjugate Topology
 
-namespace MPSTensor
+open Polynomial
 
-/-- The `(N - 1) × N` bidiagonal factor matrix `B_q` with entries
-`(B_q)_{i, j} = (1 + ‖q‖²)^{-1/2} (δ_{j, i+1} - q δ_{j, i})`, whose product `B_qᴴ * B_q` is the
-one-particle restriction of the canonical open-chain PVBS parent Hamiltonian. -/
-noncomputable def pvbsOpenOneParticleFactor (q : ℂ) (N : ℕ) : Matrix (Fin (N - 1)) (Fin N) ℂ :=
-  Matrix.of fun i j =>
-    ((Real.sqrt (1 + ‖q‖ ^ 2) : ℝ) : ℂ)⁻¹ *
-      ((if j.val = i.val + 1 then (1 : ℂ) else 0) - if j.val = i.val then q else 0)
+namespace MPSTensor
 
 /-- Diagonal phase gauge matrix `U_θ = diag(e^{i j θ})` of size `M × M`. -/
 noncomputable def pvbsPhaseGauge (θ : ℝ) (M : ℕ) : Matrix (Fin M) (Fin M) ℂ :=
@@ -99,59 +93,8 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_oneMagnon (q : �
         (WithLp.toLp 2 (SpinChain.oneMagnon f)) =
       WithLp.toLp 2 (SpinChain.oneMagnon
         (((pvbsOpenOneParticleFactor q N)ᴴ * pvbsOpenOneParticleFactor q N) *ᵥ f)) := by
-  let : NeZero N := ⟨by omega⟩
-  have hsq : (((Real.sqrt (1 + ‖q‖ ^ 2) : ℝ) : ℂ)⁻¹) ^ 2 = (1 + (‖q‖ : ℂ) ^ 2)⁻¹ := by
-    rw [sq, ← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]; push_cast; rfl
-  have hterm (i : Fin (N + 1 - 2)) (σ : Cfg 2 N) :
-      Matrix.toEuclideanLin ((parentChainInteraction (pvbsTensor q) 2 N).term i)
-          (WithLp.toLp 2 (SpinChain.oneMagnon f)) σ =
-        ((((‖q‖ ^ 2 : ℝ) : ℂ) * (σ ⟨i.val, by omega⟩).val + (σ ⟨i.val + 1, by omega⟩).val) *
-            SpinChain.oneMagnon f σ -
-          (if σ ⟨i.val, by omega⟩ = σ ⟨i.val + 1, by omega⟩ then 0
-            else (if σ ⟨i.val, by omega⟩ = 0 then q else star q) *
-              SpinChain.oneMagnon f (σ ∘ Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩))) /
-          (1 + (‖q‖ ^ 2 : ℝ) : ℂ) := by
-    rw [ManyBody.Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2),
-      toEuclideanLin_parentRingInteraction_term_pvbs_apply q hN,
-      show cyclicForwardSite (⟨i.val, by omega⟩ : Fin N) 1 = ⟨i.val + 1, by omega⟩ from
-        Fin.ext (by simp only [cyclicForwardSite]; exact Nat.mod_eq_of_lt (by omega))]
-  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]; ext σ
-  simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, hterm]
-  simp_rw [SpinChain.oneMagnon_comp_swap]
-  by_cases hσ : ∃ j, σ = SpinChain.singleDown j
-  · obtain ⟨j, rfl⟩ := hσ
-    change ∑ i : Fin (N + 1 - 2), _ =
-      SpinChain.oneMagnon (((pvbsOpenOneParticleFactor q N)ᴴ *
-        pvbsOpenOneParticleFactor q N) *ᵥ f) (SpinChain.singleDown j)
-    simp only [SpinChain.oneMagnon_singleDown]; rw [← Matrix.mulVec_mulVec]
-    change ∑ i : Fin (N + 1 - 2), _ = ∑ i : Fin (N - 1),
-      star (pvbsOpenOneParticleFactor q N i j) * (pvbsOpenOneParticleFactor q N *ᵥ f) i
-    simp_rw [show ∀ i : Fin (N - 1), (pvbsOpenOneParticleFactor q N *ᵥ f) i = _ from
-      fun i => sum_pvbsFactor_row q hN i f]
-    refine Finset.sum_equiv (finCongr (by omega : N + 1 - 2 = N - 1)) (by simp) fun i _ => ?_
-    have hne : (⟨i.val, by omega⟩ : Fin N) ≠ ⟨i.val + 1, by omega⟩ := fun h =>
-      absurd (congrArg Fin.val h) (by simp)
-    simp only [Function.comp_apply, pvbsOpenOneParticleFactor, Matrix.of_apply, finCongr_apply,
-      Fin.val_cast, RCLike.star_def, map_mul, map_inv₀, map_sub, apply_ite (starRingEnd ℂ),
-      map_one, map_zero, Complex.conj_ofReal]
-    by_cases hj0 : j.val = i.val
-    · rw [show j = ⟨i.val, by omega⟩ from Fin.ext hj0]
-      simp only [SpinChain.singleDown, ↓reduceIte, hne.symm, Fin.val_one, Fin.val_zero,
-        Nat.cast_one, Nat.cast_zero, mul_one, add_zero, one_ne_zero, Equiv.swap_apply_left,
-        show i.val ≠ i.val + 1 by omega, zero_sub, div_eq_inv_mul]
-      rw [← RCLike.star_def]; push_cast
-      linear_combination (star q * f ⟨i.val + 1, by omega⟩ -
-        (‖q‖ : ℂ) ^ 2 * f ⟨i.val, by omega⟩) * hsq -
-        ((Real.sqrt (1 + ‖q‖ ^ 2) : ℝ) : ℂ)⁻¹ ^ 2 * f ⟨i.val, by omega⟩ * mul_star_eq_norm_sq q
-    · by_cases hj1 : j.val = i.val + 1
-      · rw [show j = ⟨i.val + 1, by omega⟩ from Fin.ext hj1]
-        simp [SpinChain.singleDown, hne, div_eq_inv_mul]
-        linear_combination (q * f ⟨i.val, by omega⟩ - f ⟨i.val + 1, by omega⟩) * hsq
-      · simp [SpinChain.singleDown, show (⟨i.val, by omega⟩ : Fin N) ≠ j from fun h =>
-            hj0 (congrArg Fin.val h).symm,
-          show (⟨i.val + 1, by omega⟩ : Fin N) ≠ j from fun h => hj1 (congrArg Fin.val h).symm,
-          hj0, hj1]
-  · simp [fun g : Fin N → ℂ => SpinChain.oneMagnon_eq_zero_of_not_singleDown g (by simpa using hσ)]
+  rw [hamiltonian_parentChainInteraction_pvbs_eq_quadratic q hN, Matrix.toEuclideanLin,
+    Matrix.toLpLin_apply, WithLp.ofLp_toLp, ManyBody.Fermion.quadratic_oneMagnon]
 
 /-- Gauge equivalence of `B_q * B_qᴴ` with the phase-independent Dirichlet tridiagonal Toeplitz
 matrix `T_{Dir}(μ)`: for `q = μ e^{iθ}` and `N ≥ 2`, `U_θᴴ (B_q B_qᴴ) U_θ = T_{Dir}(μ)`. -/
@@ -258,13 +201,14 @@ private theorem pi_mul_succ_div_lt_pi {N : ℕ} (hN : 2 ≤ N) (m : Fin (N - 1))
     (by exact_mod_cast (show m.val + 1 < N by omega) : (m.val + 1 : ℝ) < N), hN]
 
 private theorem pvbsDirichletSine_ne_zero {N : ℕ} (hN : 2 ≤ N) (m : Fin (N - 1)) :
-    WithLp.toLp 2 (pvbsDirichletSine N m) ≠ (0 : EuclideanSpace ℂ (Fin (N - 1))) := fun h => by
-  have h0 := congrArg (fun v : EuclideanSpace ℂ (Fin (N - 1)) => v ⟨0, by omega⟩) h
-  simp only [pvbsDirichletSine, Nat.cast_zero, zero_add, mul_one, PiLp.zero_apply,
+    pvbsDirichletSine N m ≠ 0 := fun h => by
+  have h0 := congrFun h ⟨0, by omega⟩
+  simp only [pvbsDirichletSine, Nat.cast_zero, zero_add, mul_one, Pi.zero_apply,
     Complex.ofReal_eq_zero] at h0
   exact (Real.sin_pos_of_pos_of_lt_pi (by positivity) (pi_mul_succ_div_lt_pi hN m)).ne' h0
 
-private theorem pvbsOpenDispersion_pos (μ : ℝ) (hμ : 0 ≤ μ) {N : ℕ} (hN : 2 ≤ N)
+/-- Every Dirichlet mode has positive energy at finite volume. -/
+theorem pvbsOpenDispersion_pos (μ : ℝ) (hμ : 0 ≤ μ) {N : ℕ} (hN : 2 ≤ N)
     (m : Fin (N - 1)) : 0 < pvbsOpenDispersion μ N m := by
   have hcos : Real.cos (Real.pi * (m.val + 1 : ℝ) / N) < 1 := by
     simpa only [Real.cos_zero] using
@@ -276,129 +220,58 @@ private theorem pvbsOpenDispersion_pos (μ : ℝ) (hμ : 0 ≤ μ) {N : ℕ} (hN
   · rw [← h0, zero_mul, sub_zero]; exact zero_lt_one
   · nlinarith
 
-private theorem hasEigenvalue_mem_of_orthogonal_eigenvectors
-    {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {v : ι → EuclideanSpace ℂ n} {ev : ι → ℝ}
-    (hcard : Fintype.card ι = Fintype.card n) (hne : ∀ i, v i ≠ 0)
-    (horth : Pairwise fun i j => ⟪v i, v j⟫_ℂ = 0)
-    (heig : ∀ i, Matrix.toEuclideanLin A (v i) = (ev i : ℂ) • v i)
-    {c : ℂ} (hc : Module.End.HasEigenvalue (Matrix.toEuclideanLin A) c) : ∃ i, c = (ev i : ℂ) := by
-  classical
-  have hli : LinearIndependent ℂ v := Fintype.linearIndependent_iff.mpr fun a ha i => by
-    have hi := congrArg (⟪v i, ·⟫_ℂ) ha
-    simp only [inner_zero_right, inner_sum, inner_smul_right] at hi
-    rw [Finset.sum_eq_single i (fun j _ hji => by simp [horth (Ne.symm hji)])
-      (fun h => absurd (Finset.mem_univ i) h)] at hi
-    exact (mul_eq_zero.mp hi).resolve_right ((inner_self_ne_zero (𝕜 := ℂ)).mpr (hne i))
-  have hspan : Submodule.span ℂ (Set.range v) = ⊤ :=
-    hli.span_eq_top_of_card_eq_finrank' (by rw [hcard, finrank_euclideanSpace])
-  obtain ⟨w, hw⟩ := hc.exists_hasEigenvector
-  obtain ⟨i, hi⟩ : ∃ i, ⟪v i, w⟫_ℂ ≠ 0 := by
-    by_contra h; push Not at h
-    have hw_orth : w ∈ (Submodule.span ℂ (Set.range v))ᗮ := by
-      rw [Submodule.mem_orthogonal]; intro u hu
-      exact Submodule.span_induction (by rintro _ ⟨i, rfl⟩; exact h i) (by simp)
-        (fun _ _ _ _ hx hy => by simp [inner_add_left, hx, hy])
-        (fun _ _ _ hx => by simp [inner_smul_left, hx]) hu
-    rw [hspan, Submodule.top_orthogonal_eq_bot, Submodule.mem_bot] at hw_orth
-    exact hw.right hw_orth
-  have hsym := (Matrix.isSymmetric_toEuclideanLin_iff.mpr hA) (v i) w
-  rw [heig i, hw.apply_eq_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at hsym
-  exact ⟨i, mul_right_cancel₀ hi hsym.symm⟩
+/-- The Dirichlet waves are independent even when all energies coincide.
+Use the same waves at hopping parameter one, where the spectrum is simple. -/
+theorem linearIndependent_pvbsDirichletSine {N : ℕ} (hN : 2 ≤ N) :
+    LinearIndependent ℂ (pvbsDirichletSine N) := by
+  refine Module.End.eigenvectors_linearIndependent'
+    (Matrix.toLin' (pvbsDirichletToeplitz 1 (N - 1)))
+    (fun i ↦ (pvbsOpenDispersion 1 N i : ℂ)) ?_ _ fun m ↦
+    ⟨Module.End.mem_eigenspace_iff.mpr (pvbsDirichletToeplitz_mulVec_sine 1 hN m),
+      pvbsDirichletSine_ne_zero hN m⟩
+  intro i j hij
+  have heq := Complex.ofReal_injective hij
+  rw [pvbsOpenDispersion, pvbsOpenDispersion] at heq
+  have harg := Real.strictAntiOn_cos.injOn
+    ⟨by positivity, (pi_mul_succ_div_lt_pi hN i).le⟩
+    ⟨by positivity, (pi_mul_succ_div_lt_pi hN j).le⟩ (by linarith only [heq])
+  have hval := mul_left_cancel₀ Real.pi_pos.ne'
+    ((div_left_inj₀ (Nat.cast_ne_zero.mpr (by omega) : (N : ℝ) ≠ 0)).mp harg)
+  exact Fin.ext (by exact_mod_cast (show (i.val : ℝ) = j.val by linarith only [hval]))
 
-private noncomputable abbrev pvbsOpenU (q : ℂ) (N : ℕ) (m : Fin (N - 1)) :
-    EuclideanSpace ℂ (Fin (N - 1)) :=
-  WithLp.toLp 2 (pvbsPhaseGauge q.arg (N - 1) *ᵥ pvbsDirichletSine N m)
-
-private theorem pvbsOpenU_props (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
-    (∀ m, Matrix.toEuclideanLin
-        (pvbsOpenOneParticleFactor q N * (pvbsOpenOneParticleFactor q N)ᴴ) (pvbsOpenU q N m) =
-      (pvbsOpenDispersion ‖q‖ N m : ℂ) • pvbsOpenU q N m) ∧
-    (∀ m, pvbsOpenU q N m ≠ 0) ∧
-    Pairwise fun m₁ m₂ : Fin (N - 1) => ⟪pvbsOpenU q N m₁, pvbsOpenU q N m₂⟫_ℂ = 0 := by
+private theorem pvbsOpen_intertwine (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
+    let B := pvbsOpenOneParticleFactor q N
+    let U := pvbsPhaseGauge q.arg (N - 1)
+    B * Bᴴ * U = U * pvbsDirichletToeplitz ‖q‖ (N - 1) := by
   have hU := Matrix.mem_unitaryGroup_iff.mp (pvbsPhaseGauge_mem_unitaryGroup q.arg (N - 1))
   rw [Matrix.star_eq_conjTranspose] at hU
-  have hinner (x y : Fin (N - 1) → ℂ) :
-      ⟪WithLp.toLp 2 (pvbsPhaseGauge q.arg (N - 1) *ᵥ x),
-        WithLp.toLp 2 (pvbsPhaseGauge q.arg (N - 1) *ᵥ y)⟫_ℂ =
-      ⟪WithLp.toLp 2 x, WithLp.toLp 2 y⟫_ℂ := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply, pvbsPhaseGauge, Matrix.mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hu : (starRingEnd ℂ) (Complex.exp (((i.val : ℝ) * q.arg : ℝ) * Complex.I)) *
-        Complex.exp (((i.val : ℝ) * q.arg : ℝ) * Complex.I) = 1 := by
-      rw [← Complex.exp_conj]; simp [← Complex.exp_add]
-    rw [map_mul]; linear_combination (y i * (starRingEnd ℂ) (x i)) * hu
-  have hconj := pvbsPhaseGauge_conj_pvbsOpenOneParticleFactor_mul_conjTranspose ‖q‖ q.arg hN
-  rw [Complex.norm_mul_exp_arg_mul_I q] at hconj
-  refine ⟨fun m => by
-    ext i
-    change ((pvbsOpenOneParticleFactor q N * (pvbsOpenOneParticleFactor q N)ᴴ) *ᵥ
-        (pvbsPhaseGauge q.arg (N - 1) *ᵥ pvbsDirichletSine N m)) i = _
-    rw [Matrix.mulVec_mulVec,
-      show pvbsOpenOneParticleFactor q N * (pvbsOpenOneParticleFactor q N)ᴴ *
-          pvbsPhaseGauge q.arg (N - 1) =
-          pvbsPhaseGauge q.arg (N - 1) * pvbsDirichletToeplitz ‖q‖ (N - 1) by
-        rw [← hconj, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hU, Matrix.one_mul],
-      ← Matrix.mulVec_mulVec, pvbsDirichletToeplitz_mulVec_sine ‖q‖ hN m, Matrix.mulVec_smul]; rfl,
-    fun m h => pvbsDirichletSine_ne_zero hN m ((inner_self_eq_zero (𝕜 := ℂ)).mp (by
-      have h0 : ⟪pvbsOpenU q N m, pvbsOpenU q N m⟫_ℂ = 0 := by rw [h, inner_zero_left]
-      rwa [hinner] at h0)),
-    fun m₁ m₂ hne => by
-      change ⟪WithLp.toLp 2 (pvbsPhaseGauge q.arg (N - 1) *ᵥ pvbsDirichletSine N m₁),
-        WithLp.toLp 2 (pvbsPhaseGauge q.arg (N - 1) *ᵥ pvbsDirichletSine N m₂)⟫_ℂ = 0
-      rw [hinner]
-      have hHerm : (pvbsDirichletToeplitz 1 (N - 1)).IsHermitian := by
-        ext i k; by_cases hik : i = k <;> simp [pvbsDirichletToeplitz, hik, eq_comm, add_comm]
-      have hsym := (Matrix.isSymmetric_toEuclideanLin_iff.mpr hHerm)
-        (WithLp.toLp 2 (pvbsDirichletSine N m₁)) (WithLp.toLp 2 (pvbsDirichletSine N m₂))
-      have heig (m : Fin (N - 1)) : Matrix.toEuclideanLin (pvbsDirichletToeplitz 1 (N - 1))
-          (WithLp.toLp 2 (pvbsDirichletSine N m)) =
-          (pvbsOpenDispersion 1 N m : ℂ) • WithLp.toLp 2 (pvbsDirichletSine N m) :=
-        PiLp.ext fun i => congrFun (pvbsDirichletToeplitz_mulVec_sine 1 hN m) i
-      rw [heig m₁, heig m₂, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at hsym
-      have hdiff : pvbsOpenDispersion 1 N m₁ ≠ pvbsOpenDispersion 1 N m₂ := fun heq => by
-        rw [pvbsOpenDispersion, pvbsOpenDispersion] at heq
-        have harg := Real.strictAntiOn_cos.injOn
-          ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₁).le⟩
-          ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₂).le⟩ (by linarith only [heq])
-        have hval := mul_left_cancel₀ Real.pi_pos.ne'
-          ((div_left_inj₀ (Nat.cast_ne_zero.mpr (by omega) : (N : ℝ) ≠ 0)).mp harg)
-        exact hne (Fin.ext (by exact_mod_cast (show (m₁.val : ℝ) = m₂.val by linarith only [hval])))
-      exact (mul_eq_zero.mp (show ((pvbsOpenDispersion 1 N m₁ - pvbsOpenDispersion 1 N m₂ : ℝ) : ℂ)
-          * _ = 0 by push_cast; linear_combination hsym)).resolve_left
-        (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hdiff))⟩
+  have hc := pvbsPhaseGauge_conj_pvbsOpenOneParticleFactor_mul_conjTranspose ‖q‖ q.arg hN
+  rw [Complex.norm_mul_exp_arg_mul_I q] at hc
+  dsimp
+  rw [← hc, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hU, Matrix.one_mul]
 
-private theorem pvbsOpenMode_BHB_props (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
-    let B := pvbsOpenOneParticleFactor q N
-    (∀ m, Matrix.toEuclideanLin (Bᴴ * B) (Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m)) =
-      (pvbsOpenDispersion ‖q‖ N m : ℂ) • Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m)) ∧
-    (∀ m, Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m) ≠ 0) ∧
-    (∀ m₁ m₂, ⟪Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m₁),
-      Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m₂)⟫_ℂ =
-        (pvbsOpenDispersion ‖q‖ N m₁ : ℂ) * ⟪pvbsOpenU q N m₁, pvbsOpenU q N m₂⟫_ℂ) := by
-  let B := pvbsOpenOneParticleFactor q N
-  obtain ⟨hBB, hune, _⟩ := pvbsOpenU_props q hN
-  have hinner (m₁ m₂ : Fin (N - 1)) :
-      ⟪Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m₁),
-        Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m₂)⟫_ℂ =
-        (pvbsOpenDispersion ‖q‖ N m₁ : ℂ) * ⟪pvbsOpenU q N m₁, pvbsOpenU q N m₂⟫_ℂ := by
-    rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_right,
-      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
-      show Matrix.toEuclideanLin B (Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m₁)) =
-        Matrix.toEuclideanLin (B * Bᴴ) (pvbsOpenU q N m₁) by
-          simp only [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same, LinearMap.comp_apply],
-      hBB m₁, inner_smul_left, Complex.conj_ofReal]
-  refine ⟨fun m => by
-    rw [show Matrix.toEuclideanLin (Bᴴ * B) (Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m)) =
-        Matrix.toEuclideanLin Bᴴ (Matrix.toEuclideanLin (B * Bᴴ) (pvbsOpenU q N m)) by
-          simp only [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same, LinearMap.comp_apply],
-      hBB m, map_smul],
-    fun m h => by
-      have h0 := hinner m m; rw [h, inner_zero_left] at h0
-      rcases mul_eq_zero.mp h0.symm with hlam | hsn
-      · exact (pvbsOpenDispersion_pos ‖q‖ (norm_nonneg q) hN m).ne' (Complex.ofReal_eq_zero.mp hlam)
-      · exact hune m ((inner_self_eq_zero (𝕜 := ℂ)).mp hsn),
-    hinner⟩
+/-- The Dirichlet polynomial, with one factor per wave. -/
+theorem charpoly_pvbsOpenOneParticleFactor_mul_conjTranspose (q : ℂ) {N : ℕ}
+    (hN : 2 ≤ N) :
+    (pvbsOpenOneParticleFactor q N * (pvbsOpenOneParticleFactor q N)ᴴ).charpoly =
+      ∏ m, (X - C (pvbsOpenDispersion ‖q‖ N m : ℂ)) := by
+  let U : Matrix.unitaryGroup (Fin (N - 1)) ℂ :=
+    ⟨_, pvbsPhaseGauge_mem_unitaryGroup q.arg (N - 1)⟩
+  rw [Matrix.charpoly_eq_of_mul_eq_mul
+    ((Matrix.isUnit_iff_isUnit_det _).mp (Unitary.isUnit_coe (U := U))).ne_zero
+    (pvbsOpen_intertwine q hN)]
+  exact Matrix.charpoly_eq_of_mulVec_eq_smul (linearIndependent_pvbsDirichletSine hN)
+    (pvbsDirichletToeplitz_mulVec_sine ‖q‖ hN)
+
+/-- The open chain adds one zero mode to the Dirichlet spectrum.
+This factorization keeps the multiplicities at zero hopping. -/
+theorem charpoly_pvbsOpenOneParticle (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
+    ((pvbsOpenOneParticleFactor q N)ᴴ * pvbsOpenOneParticleFactor q N).charpoly =
+      ∏ i : Option (Fin (N - 1)), (X - C (i.elim 0 fun m ↦
+        (pvbsOpenDispersion ‖q‖ N m : ℂ))) := by
+  rw [Matrix.charpoly_mul_comm_of_le _ _ (by simp),
+    charpoly_pvbsOpenOneParticleFactor_mul_conjTranspose q hN, Fintype.prod_option]
+  simp [show N - (N - 1) = 1 by omega]
 
 /-- Complete exact spectrum of the `(N - 1) × (N - 1)` matrix `B_q * B_qᴴ`: its eigenvalues are
 precisely `1 - (2‖q‖ / (1 + ‖q‖²)) cos(π (m + 1) / N)` for `m : Fin (N - 1)`, independent of the
@@ -409,11 +282,8 @@ theorem hasEigenvalue_pvbsOpenOneParticleFactor_mul_conjTranspose_iff (q : ℂ) 
         (Matrix.toEuclideanLin
           (pvbsOpenOneParticleFactor q N * (pvbsOpenOneParticleFactor q N)ᴴ)) c ↔
       ∃ m : Fin (N - 1), c = (pvbsOpenDispersion ‖q‖ N m : ℂ) := by
-  obtain ⟨hBB, hune, horth⟩ := pvbsOpenU_props q hN
-  exact ⟨hasEigenvalue_mem_of_orthogonal_eigenvectors
-      (Matrix.isHermitian_mul_conjTranspose_self _) rfl hune horth hBB,
-    fun ⟨m, hm⟩ => hm ▸ Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨Module.End.mem_eigenspace_iff.mpr (hBB m), hune m⟩⟩
+  exact Matrix.hasEigenvalue_iff_of_charpoly
+    (charpoly_pvbsOpenOneParticleFactor_mul_conjTranspose q hN)
 
 /-- Complete exact spectrum of the open-chain PVBS one-particle restriction `B_qᴴ * B_q`:
 its eigenvalues are `0` (geometric boundary state) together with
@@ -424,47 +294,8 @@ theorem hasEigenvalue_pvbsOpenOneParticle_iff (q : ℂ) {N : ℕ} (hN : 2 ≤ N)
         (Matrix.toEuclideanLin
           ((pvbsOpenOneParticleFactor q N)ᴴ * pvbsOpenOneParticleFactor q N)) c ↔
       c = 0 ∨ ∃ m : Fin (N - 1), c = (pvbsOpenDispersion ‖q‖ N m : ℂ) := by
-  let B := pvbsOpenOneParticleFactor q N
-  let g : EuclideanSpace ℂ (Fin N) := WithLp.toLp 2 (fun j : Fin N => q ^ j.val)
-  let v : Option (Fin (N - 1)) → EuclideanSpace ℂ (Fin N) :=
-    Option.elim' g fun m => Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m)
-  let ev : Option (Fin (N - 1)) → ℝ := Option.elim' 0 (pvbsOpenDispersion ‖q‖ N)
-  obtain ⟨_, _, horthU⟩ := pvbsOpenU_props q hN
-  obtain ⟨hveig, hvne, hvinner⟩ := pvbsOpenMode_BHB_props q hN
-  have hBg : Matrix.toEuclideanLin B g = 0 := by
-    ext i; change ∑ j : Fin N, pvbsOpenOneParticleFactor q N i j * q ^ j.val = 0
-    rw [sum_pvbsFactor_row q hN]; simp only [pow_succ', sub_self, mul_zero]
-  have hgne : g ≠ 0 := fun h => by
-    simpa [g] using congrArg (fun w : EuclideanSpace ℂ (Fin N) => w ⟨0, by omega⟩) h
-  have hgeig : Matrix.toEuclideanLin (Bᴴ * B) g = (0 : ℂ) • g := by
-    simp only [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same, LinearMap.comp_apply,
-      show Matrix.toLpLin 2 2 B g = 0 from hBg, map_zero, zero_smul]
-  have hgv (m : Fin (N - 1)) : ⟪g, Matrix.toEuclideanLin Bᴴ (pvbsOpenU q N m)⟫_ℂ = 0 := by
-    rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_right,
-      hBg, inner_zero_left]
-  constructor
-  · intro hc
-    have hcard : Fintype.card (Option (Fin (N - 1))) = Fintype.card (Fin N) := by
-      simp only [Fintype.card_option, Fintype.card_fin]; omega
-    have horth : Pairwise fun x y => ⟪v x, v y⟫_ℂ = 0 := fun x y hxy => by
-      rcases x with _ | m₁ <;> rcases y with _ | m₂
-      · exact absurd rfl hxy
-      · exact hgv m₂
-      · dsimp only [v, Option.elim']; rw [← inner_conj_symm, hgv m₁, map_zero]
-      · exact (hvinner m₁ m₂).trans (by rw [horthU ((Option.some_injective _).ne_iff.mp hxy),
-          mul_zero])
-    obtain ⟨x, hx⟩ := hasEigenvalue_mem_of_orthogonal_eigenvectors (ev := ev)
-      (Matrix.isHermitian_conjTranspose_mul_self _) hcard
-      (fun x => Option.casesOn x hgne hvne) horth
-      (fun x => Option.casesOn x (by simpa [v, ev] using hgeig) hveig) hc
-    cases x with
-    | none => exact Or.inl (by simpa [ev] using hx)
-    | some m => exact Or.inr ⟨m, by simpa [ev] using hx⟩
-  · rintro (rfl | ⟨m, rfl⟩)
-    · exact Module.End.hasEigenvalue_of_hasEigenvector
-        ⟨Module.End.mem_eigenspace_iff.mpr (by simpa using hgeig), hgne⟩
-    · exact Module.End.hasEigenvalue_of_hasEigenvector
-        ⟨Module.End.mem_eigenspace_iff.mpr (hveig m), hvne m⟩
+  rw [Matrix.hasEigenvalue_iff_of_charpoly (charpoly_pvbsOpenOneParticle q hN)]
+  simp [Option.exists]
 
 /-- Explicit nonzero one-particle eigenvectors of the full canonical open-chain PVBS parent
 Hamiltonian `parentChainInteraction (pvbsTensor q) 2 N` with exact Dirichlet eigenvalues. -/
@@ -475,16 +306,30 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_openMode (q : ℂ
         (pvbsPhaseGauge q.arg (N - 1) *ᵥ pvbsDirichletSine N m)))
     ψ ≠ 0 ∧ Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian ψ =
       (pvbsOpenDispersion ‖q‖ N m : ℂ) • ψ := by
-  obtain ⟨hveig, hvne, _⟩ := pvbsOpenMode_BHB_props q hN
-  let f : Fin N → ℂ := (pvbsOpenOneParticleFactor q N)ᴴ *ᵥ
-    (pvbsPhaseGauge q.arg (N - 1) *ᵥ pvbsDirichletSine N m)
-  refine ⟨fun h => hvne m (PiLp.ext fun j => by
+  let U : Matrix.unitaryGroup (Fin (N - 1)) ℂ :=
+    ⟨_, pvbsPhaseGauge_mem_unitaryGroup q.arg (N - 1)⟩
+  let B := pvbsOpenOneParticleFactor q N
+  let u := U.val *ᵥ pvbsDirichletSine N m
+  let f := Bᴴ *ᵥ u
+  have hu : B *ᵥ f = (pvbsOpenDispersion ‖q‖ N m : ℂ) • u := by
+    unfold f u
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, pvbsOpen_intertwine q hN,
+      ← Matrix.mulVec_mulVec, pvbsDirichletToeplitz_mulVec_sine ‖q‖ hN m,
+      Matrix.mulVec_smul]
+  have hf : f ≠ 0 := by
+    intro h
+    rw [h, Matrix.mulVec_zero] at hu
+    have hz := (smul_eq_zero.mp hu.symm).resolve_left (Complex.ofReal_ne_zero.mpr
+      (pvbsOpenDispersion_pos ‖q‖ (norm_nonneg q) hN m).ne')
+    exact pvbsDirichletSine_ne_zero hN m
+      (Matrix.mulVec_injective_of_isUnit (Unitary.isUnit_coe (U := U))
+      (hz.trans (Matrix.mulVec_zero _).symm))
+  refine ⟨fun h ↦ hf (funext fun j ↦ by
     change f j = 0
     simpa only [SpinChain.oneMagnon_singleDown, PiLp.zero_apply] using
-      congrArg (fun w : EuclideanSpace ℂ (Cfg 2 N) => w (SpinChain.singleDown j)) h), ?_⟩
-  have hfeig : ((pvbsOpenOneParticleFactor q N)ᴴ * pvbsOpenOneParticleFactor q N) *ᵥ f =
-      fun j => (pvbsOpenDispersion ‖q‖ N m : ℂ) * f j :=
-    funext fun j => congrArg (fun w : EuclideanSpace ℂ (Fin N) => w j) (hveig m)
+      congrArg (fun w : EuclideanSpace ℂ (Cfg 2 N) ↦ w (SpinChain.singleDown j)) h), ?_⟩
+  have hfeig : (Bᴴ * B) *ᵥ f = (pvbsOpenDispersion ‖q‖ N m : ℂ) • f := by
+    rw [← Matrix.mulVec_mulVec, hu, Matrix.mulVec_smul]
   rw [toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_oneMagnon q hN f, hfeig]
   ext σ; exact SpinChain.oneMagnon_smul _ _ σ
 

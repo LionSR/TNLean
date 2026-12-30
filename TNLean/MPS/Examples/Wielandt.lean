@@ -5,6 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Examples.Wielandt.CompanionChannel
+public import TNLean.MPS.Examples.Wielandt.CompanionIndex
+public import TNLean.MPS.Examples.Wielandt.CompanionMatrix
+public import TNLean.MPS.Examples.Wielandt.CompanionObstruction
+public import TNLean.MPS.Examples.Wielandt.CompanionSpanning
 public import TNLean.MPS.Examples.Wielandt.CyclicIndex
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
 public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
@@ -23,6 +28,9 @@ is exactly `D(D-1)`, and for `D > 2` this exceeds the classical Wielandt exponen
 the source proof omits one matrix unit, supplied here by the identity word (a local fix). The
 three-Pauli channel `σ^α/√3` (lines 496–499) has primitivity index one and full-Kraus-rank
 index two.
+
+The companion pair reaches both indices at `D(D-1)+1` in every dimension at least two,
+including after trace-preserving normalization. The two qubit maxima are exactly three.
 
 ## General theorems instantiated
 

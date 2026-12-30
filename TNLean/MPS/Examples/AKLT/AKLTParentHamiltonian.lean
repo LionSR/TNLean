@@ -255,7 +255,7 @@ theorem aklt_parentHamiltonian_two_unique_gs {N : ℕ} (hN : 3 ≤ N) :
       mpvState akltTensor N ≠ 0 := by
   have : NeZero N := ⟨by omega⟩
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective aklt_isNBlkInjective_two (by norm_num)
-    (show 2 + 1 ≤ N by omega)⟩
+    (show 2 ≤ N by omega)⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace _ (by omega),
     aklt_chainGroundSpace_two_eq_mpvSubmodule hN, mpvSubmodule,
     Submodule.map_span, Set.image_singleton]

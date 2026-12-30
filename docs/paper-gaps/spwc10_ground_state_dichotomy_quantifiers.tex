@@ -23,31 +23,35 @@ depend on the representation.
 
 \section{The quantified theorem}
 
-Let $h\geq0$ and let $\ker H_M$ have dimension one for every $M\geq L$. Then
-one of the following holds:
+Let $h\geq0$ and let $\ker H_M$ have dimension one for every positive
+$M\geq L$. Put $Q(D)=D(D-1)+1$, and let $Q_0(D)$ equal $Q(D)$ for
+$D\geq2$ and zero otherwise. One of the following holds.
 \begin{align}
-     & \exists B,M_0\quad
+    &\exists B,M_0\quad
     \ker H_M=\C V^{(M)}(B),\quad V^{(M)}(B)\ne0
-    \quad\text{for every }M\ge M_0; \label{eq:spwc10_eventual_uniform_branch} \\
-     & N<L+\max\{q(D),3(D-1)(q(D)+1)\},\qquad
-    q(D)=(D^2+1)^2. \label{eq:spwc10_prime_obstruction}
+    \quad\text{for every }M\ge M_0, \label{eq:spwc10_eventual_uniform_branch} \\
+    &N<L+Q_0(D). \label{eq:spwc10_prime_obstruction}
 \end{align}
-In (\ref{eq:spwc10_prime_obstruction}) $N$ is any prime and $D$ is the bond
-dimension of any tensor whose periodic vector is nonzero and lies in
-$\ker H_N$. The right-hand side has degree five in $D$, which is the
-$\Omega(N^{1/5})$ alternative with explicit
-constants.\footnote{\leanid{MPSTensor.eventually_fixed_mps_or_prime_length_bound}.}
+In (\ref{eq:spwc10_eventual_uniform_branch}) the tensor $B$ is normal, of
+some bond dimension $D_0>0$, and $M_0=\max\{L,Q(D_0)\}$.
+In (\ref{eq:spwc10_prime_obstruction}) $N$ ranges over all positive ring
+lengths and $D$ over the bond dimensions of all tensors representing a
+nonzero vector in $\ker H_N$. This gives an $\Omega(\sqrt N)$ obstruction,
+including at composite lengths.\footnote{\leanid{MPSTensor.eventually_fixed_mps_or_quadratic_length_bound}.}
 
-If (\ref{eq:spwc10_prime_obstruction}) fails for some prime $N$ and some
-tensor, primality and $D<N$ remove every nonprimitive periodic block at length
-$N$. Grouping blocks that agree up to a phase and discarding zero coefficients
-gives an expansion into distinct blocks $B_j$ that are injective at the common
-length $q(D)$. Their word spans are simultaneously full, so the ground space
-$G_L(B_j)$ is contained in $\ker h$. Hence each block has zero energy at every
-$M\geq L$. Injectivity makes its periodic vector nonzero for $M\geq q(D)+1$,
-and uniqueness identifies the kernel with that line. This gives
-(\ref{eq:spwc10_eventual_uniform_branch}) with $M_0=\max\{L,q(D)+1\}$ and a
-block of bond dimension at most $D$.
+Suppose a representation has $N\ge L+Q_0(D)$ and $D\ge2$. Combine gauge
+and phase classes, removing zero coefficients and blocks whose periods do
+not divide $N$. The remaining blocks have total dimension at most $D$.
+At length $N-L\ge Q(D)$ their word tuples span the appropriate cyclic
+matrix spaces simultaneously. Positivity then forces the local space of
+each block into $\ker h$. Each cyclic sector gives a ground vector at
+$N$, and simultaneous spanning at $N$ makes all these vectors linearly
+independent. Uniqueness therefore leaves exactly one block of period one.
+Its bond dimension $D_0$ is at most $D$. It has zero energy at every
+$M\ge L$, and injectivity at $M\ge Q(D_0)$ gives a nonzero trace vector.
+Uniqueness identifies the ground line there.
+For $D=1$, a nonzero letter suffices and the empty word already spans
+the scalar matrices.\footnote{\leanid{MPSTensor.exists_normal_eventual_ground_data_of_length_bound}.}
 
 \section{The first alternative holds only eventually}
 
@@ -63,29 +67,30 @@ translation may act on it by a nontrivial root of unity. A periodic trace
 vector is fixed by all cyclic translations, so the seven-site ground state is
 not the periodic vector of any tensor.
 
-This is the only obstruction. Every nonzero vector on $M$ sites that is fixed
-by cyclic translations is the periodic vector of a tensor of bond dimension
-$Md^{\lfloor M/2\rfloor}$.
-\footnote{\leanid{MPSTensor.exists_mpvState_eq_of_cyclic_invariant},
+This is the only obstruction. At positive length $M$ every cyclically
+invariant vector has a periodic representation of bond dimension
+\begin{align*}
+    B_d(M)&=\sum_{k=0}^{M-1}d^{\min(k,M-k)}\qquad (d\ge2).
+\end{align*}
+Take $B_d(0)=0$ and $B_1(M)=\min\{1,M\}$. The sum arises by retaining
+only the actual incoming bond dimensions in the cyclic sum of translates of
+an open chain.\footnote{\leanid{MPSTensor.exists_mpvState_eq_of_cyclic_invariant},
     \leanid{MPSTensor.exists_mpvState_eq_iff_cyclic_invariant}.}
-Under (\ref{eq:spwc10_eventual_uniform_branch}) with $B$ of bond dimension $D$,
-the single bond dimension
+Under (\ref{eq:spwc10_eventual_uniform_branch}) put $n=M_0-1$. The common size
 \begin{align}
-    K & = D+M_0d^{M_0}+1
+    K &=\max\{1,D_0,B_d(n)\}\le\max\{1,D_0,4d^{\lfloor n/2\rfloor}\}
     \label{eq:spwc10_finite_prefix_common_size}
 \end{align}
-therefore suffices at every volume whose ground line contains a nonzero vector
-fixed by cyclic translations, with a tensor that may depend on the volume. A
-common bond dimension for all volumes exists if and only if the ground line has
-this property for each
-$M<M_0$.\footnote{\leanid{MPSTensor.exists_fixed_bond_mpvState_of_cyclic_ground_vector},
+suffices at every volume whose ground line contains a nonzero vector
+fixed by cyclic translations. The tensor may depend on the volume.
+A common bond dimension for all volumes exists if and only if the ground
+line has this property for each positive $L\le M<M_0$.
+\footnote{\leanid{MPSTensor.finitePrefixBond_le},
+    \leanid{MPSTensor.exists_fixed_bond_mpvState_of_cyclic_ground_vector},
     \leanid{MPSTensor.uniform_bond_family_iff_short_cyclic_ground}.}
 
-If the ground state at one prime length $N\geq L+4$ is a nonzero product state,
-the extracted block has bond dimension one. Normality gives it a nonzero
-letter, so its periodic vector is nonzero at every length, and one tensor of
-bond dimension one spans the ground space at every $M\geq
-L$.\footnote{\leanid{MPSTensor.exists_uniform_bondOne_ground_family_of_prime_length_bound}.}
+If a bond-one tensor generates the nonzero ground line on any positive
+ring $N\ge L$, the same tensor works at every positive $M\ge L$.\footnote{\leanid{MPSTensor.uniform_bondOne_ground_family_of_finite_ring}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

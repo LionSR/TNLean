@@ -145,9 +145,9 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
               algebra, and $R\geq S+1$;
         \item every block is $L_0$-block injective for a common $L_0>0$, no two
               blocks are related by a gauge and a scalar, and
-              $R\geq\max\{L_0,3(r-1)(L_0+1)\}+1$;
+              $R\geq\max\{L_0,(r-1)(3L_0+1)\}+1$;
         \item every block is normal, no two blocks are related by a gauge and a
-              scalar, and $R\geq3K^5$ with $K\geq\max\{1,\sum_jD_j\}$.
+              scalar, and $R>Q(K)$ with $K\geq\sum_jD_j$.
     \end{enumerate}
     This is the gap assertion of
     \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}, at the interaction
@@ -159,8 +159,8 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
 \begin{proof}\leanok
     \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block_strict_open_windows,lem:pgvwc07_block_tuple_span,thm:normal_blocks_simultaneous_span}
     For~(1) the open-chain gap of Lemma~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity} passes to rings by
-    Lemma~\ref{thm:block_strict_open_windows}. In~(2) and~(3) word tuples span at length $\max\{L_0,3(r-1)(L_0+1)\}$
-    (Lemma~\ref{lem:pgvwc07_block_tuple_span}) and at some $S>0$ with $S+1\leq3K^5$
+    Lemma~\ref{thm:block_strict_open_windows}. In~(2) and~(3) word tuples span at length $\max\{L_0,(r-1)(3L_0+1)\}$
+    (Lemma~\ref{lem:pgvwc07_block_tuple_span}) and at $S=Q(K)$
     (Theorem~\ref{thm:normal_blocks_simultaneous_span}).
 \end{proof}
 
@@ -259,28 +259,26 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
 \begin{lemma}[A bounded range including the minimal periodic ring]
     \label{thm:canonical_bounded_range_ground_space}
     \lean{MPTensor.CanonicalFormData.%
-        exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five,
-        MPTensor.CanonicalFormData.%
-        ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le,
+        ker_parentHamiltonian_eq_of_blockInjectivityBound_lt,
         MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_bounded_range}
     \leanok
     \uses{def:cpsv_canonical_form,def:bnt_cpsv}
-    Let $A$ be a canonical tensor of positive bond dimension $D$.
+    Let $A$ be a canonical tensor of bond dimension $D$. Put $Q(D)=D(D-1)+1$.
     There are distinct normal representatives $(A_j)_j$ and a positive integer
-    $R\leq3D^5$ such that, for every $R\leq L\leq N$, every collection of positive operators $H_i$ with the
+    $R\leq Q(D)+1$ such that, for every $R\leq L\leq N$, every collection of positive operators $H_i$ with the
     same kernels as the canonical range-$L$ parent terms satisfies
     \[
         \ker\Bigl(\sum_iH_i\Bigr)
         =\operatorname{span}\{V^{(N)}(A_j):j\}.
     \]
     The equality includes $N=L=R$, and in particular holds at
-    $N=L=3D^5$ for the canonical parent Hamiltonian. Repeated copies of
+    $N=L=Q(D)+1$ for the canonical parent Hamiltonian. Repeated copies of
     the normal representatives are allowed in $A$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:ph_canonical_block_closure}
-    The representative bond dimensions sum to at most $D$, so the simultaneous span estimate gives $S>0$ with $S+1\leq3D^5$. For
+    \uses{thm:ph_canonical_block_closure,thm:normal_blocks_simultaneous_span,thm:cpsv_bnt_dimension_bound}
+    The representative bond dimensions sum to at most $D$, so Theorem~\ref{thm:normal_blocks_simultaneous_span} gives $S=Q(D)$. For
     $R=S+1$ use periodic closure.
 \end{proof}
 

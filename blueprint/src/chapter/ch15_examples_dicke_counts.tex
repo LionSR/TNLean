@@ -1,0 +1,138 @@
+\subsection{The gap as a function of the minority population}
+\label{sec:dicke_counts}
+
+The individual-support estimate of Theorem~\ref{thm:dicke_layer_gap}
+is useful if few supports contain more than $m$ sites. For a common
+range bound we can instead recover all local layer means through
+layer $m$. This removes an exponential loss in the population.
+
+\begin{definition}[Hypergeometric sum]
+    \label{def:dicke_total}
+    \lean{Hypergeometric.total}
+    \leanok
+    Write $B_j=\binom Nj$, $b_i=\binom Li$, $0\le L\le N$.
+    For a sequence $x$ on the nonnegative integers put
+    \begin{align*}
+        T_j(x)&=\sum_{i=0}^j b_i\binom{N-L}{j-i} x_i .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Sampling and inversion]
+    \label{lem:dicke_total}
+    \lean{Hypergeometric.total_affine, Hypergeometric.total_const, Hypergeometric.total_index,
+        Hypergeometric.total_one, Hypergeometric.total_sub_of_eq_below, Hypergeometric.total_two,
+        Hypergeometric.total_zero, Finset.IsLocalOn.sum_powersetCard,
+        Finset.exists_hypergeometric_of_local}
+    \leanok
+    \uses{def:dicke_total,def:dicke_cube}
+    Let $f_t$ depend only on the restriction of the marked set
+    to $D_t$, where $|D_t|=L$. If the means of $f_t$ on each
+    layer of $D_t$ belong to $[0,w_t]$, there is a sequence
+    $0\le x_i\le\sum_t w_t$ with
+    \begin{align*}
+        \sum_{|A|=j}\sum_t f_t(A)&=T_j(x).
+    \end{align*}
+    For $N>0$ one has $T_j(i\mapsto u+vi)=B_j(u+vjL/N)$.
+    If $T_i(x)=T_i(y)$ for every $i<j$, then
+    $T_j(x)-T_j(y)=b_j(x_j-y_j)$.
+\end{lemma}
+\begin{proof}\leanok
+    For each local pattern of size $i$ choose $j-i$ sites of its
+    complement outside $D_t$. Thus $x_i$ is the sum of the local
+    means, extended by zero above $L$. Count all samples and then
+    samples with one distinguished local mark to obtain the two
+    moments. For inversion use induction. Every earlier difference
+    $b_i(x_i-y_i)$ vanishes and the coefficient at $j$ is $b_j$.
+\end{proof}
+
+\begin{theorem}[Linear constraints from all particle counts]
+    \label{thm:dicke_total}
+    \lean{MPSTensor.Dicke.AdmitsGap.exists_hypergeometric,
+        MPSTensor.Dicke.exists_hypergeometric_of_gap, MPSTensor.Dicke.exists_sectorRow_rewards,
+        MPSTensor.Dicke.layer_energy_lower}
+    \leanok
+    \uses{lem:dicke_total,lem:dicke_rows,def:dicke_maximum}
+    Let each term of $H$ occupy at most $L$ sites, and put
+    $W=2\sum_t\|h_t-c_tI\|$. There exist $0\le x_i\le W$
+    and $C\in\mathbb R$ with
+    \begin{align*}
+        T_j(x)&=B_j C-\mathrm{Re}\langle D_{N,j},H D_{N,j}\rangle ,
+        \qquad 0\le j\le N .
+    \end{align*}
+    Here the Dicke vectors are unnormalized, and either particles
+    or holes may be marked. If $H$ is Hermitian with a unique
+    ground line at mark count $m$ and gap $\delta$, then for
+    $e=C-E$,
+    \begin{align*}
+       T_m(x)&=B_m e, &
+       T_j(x)&\le B_j(e-\delta)\qquad(j\ne m).
+    \end{align*}
+    In particular every admissible gap satisfies these linear
+    constraints with $W=N$.
+\end{theorem}
+\begin{proof}\leanok
+    Enlarge each support to size $L$. Subtract $c_t I$ from its
+    term and take the norm of the result minus its real same-weight
+    row sum. By Lemma~\ref{lem:dicke_rows} this is local and its
+    means lie between zero and twice the norm. Apply
+    Lemma~\ref{lem:dicke_total}. Other Dicke vectors are orthogonal
+    to the selected line and have squared norm $B_j$.
+\end{proof}
+
+\begin{lemma}[Separation at the end of an affine segment]
+    \label{lem:dicke_separation}
+    \lean{Hypergeometric.gap_choose, Hypergeometric.gap_pow, Hypergeometric.total_succ_of_affine,
+        Nat.choose_mul_pow_le, Nat.choose_mul_volume_le}
+    \leanok
+    \uses{lem:dicke_total}
+    Suppose $0<L\le N$, $m<N$, $0\le x_i\le W$,
+    $T_i(x)=B_i(e+(i-m)a)$ through $i=m$, $a\ge\delta$, and
+    $T_{m+1}(x)\le B_{m+1}(e-\delta)$. Then
+    \begin{align*}
+        \delta(2L B_{m+1}-N b_{m+1})&\le WL b_{m+1}.
+    \end{align*}
+    For $\delta\ge0$ this gives
+    $\delta N(2N^m-L^m)\le WL^{m+1}$.
+\end{lemma}
+\begin{proof}\leanok
+    Compare with $y_i=e-ma+iaN/L$. Invert through $m$ and
+    take the first difference at $m+1$. This gives
+    \begin{align*}
+       T_{m+1}(x)&=B_{m+1}(e+a)
+          + b_{m+1}(x_{m+1}-x_m-aN/L).
+    \end{align*}
+    Use $x_m-x_{m+1}\le W$. The coefficient
+    $LB_{m+1}-Nb_{m+1}$ of $a$ after rearranging is nonnegative,
+    so we can insert $a\ge\delta$. Finally
+    $b_j N^j\le B_j L^j$, by multiplying the successive factors
+    $(L-i)/(N-i)\le L/N$ until the numerator vanishes.
+\end{proof}
+
+\begin{theorem}[Exponential bound up to half range]
+    \label{thm:dicke_exponential}
+    \lean{MPSTensor.Dicke.gap_arity, MPSTensor.Dicke.gap_arity_of_affine_sectorRow,
+        MPSTensor.Dicke.gap_ring_arity, MPSTensor.Dicke.maximumGap_mul_pow_min_le,
+        MPSTensor.Dicke.gap_le_neg_slope,
+        MPSTensor.Dicke.gap_mul_pow_min_le}
+    \leanok
+    \uses{thm:dicke_total,lem:dicke_separation,lem:dicke_interval_affine,
+        lem:dicke_sparse_affine,thm:dicke_maximum}
+    On a ring of $N$ sites with $0<k<N$, $2L<N$ and
+    $m=\min(k,N-k)$, the gap obeys
+    \begin{align*}
+        \delta(2L B_{m+1}-N b_{m+1})&\le WL b_{m+1},\\
+        W\le 2JN&\quad\Longrightarrow\quad
+        \delta(2N^m-L^m)\le 2JL^{m+1},\\
+        G(N,k,L)&\le \frac{L(L/N)^m}{2-(L/N)^m}.
+    \end{align*}
+    The first inequality holds also for sparse supports and
+    either nonzero mark count $m<N$ with $m+L\le N$.
+\end{theorem}
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:dicke_total}. The row sums are affine
+    through the selected layer by the corresponding affine lemma.
+    The trial at $m-1$ shows that the negative of the energy
+    slope is at least the gap. Apply Lemma~\ref{lem:dicke_separation}
+    and use attainment for a positive optimum. Range zero cannot
+    select a unique ground state.
+\end{proof}

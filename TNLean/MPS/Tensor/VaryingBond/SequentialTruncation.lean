@@ -369,6 +369,24 @@ theorem isOpenMPS_sequentialTruncation_leadingEigenprojection
   refine (hspec k).2.2.2.2.2.trans ?_
   rw [ManyBody.trace_regionState_eq_one hψ, Complex.one_re]
 
+/-- The squared error bound indexed by physical cuts. It applies to
+any choice of orthogonal projections, including the identity at cuts
+where no truncation is made. -/
+theorem norm_sequentialTruncation_sub_sq_le_sum
+    (P : ∀ k : ℕ, LeftBlockMatrix L q k) (hP : ∀ k, IsStarProjection (P k))
+    (ψ : EuclideanSpace ℂ (Fin L → Fin q)) :
+    ‖sequentialTruncation P (L - 1) ψ - ψ‖ ^ 2 ≤
+      ∑ k ∈ Finset.Ico 1 L, ((1 - P k) * ManyBody.regionState
+        (X := fun _ ↦ Fin q) ψ (interval L 0 k)).trace.re := by
+  rw [norm_sub_rev]
+  refine (norm_sub_sequentialTruncation_sq_le P hP ψ (L - 1)).trans_eq ?_
+  rw [Finset.sum_Ico_eq_sum_range]
+  conv_lhs => rw [← Finset.sum_range_reflect]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  have hi' : i < L - 1 := Finset.mem_range.mp hi
+  rw [show L - 1 - (L - 1 - 1 - i) = 1 + i by omega,
+    Entropy.norm_sq_toEuclideanLin_localLift_eq_trace (hP _).one_sub]
+
 /-- **Squared error of truncation onto the leading eigenvectors.** For a unit vector `ψ`,
 truncating every internal cut onto the `D` leading eigenvectors of its left marginal gives a
 vector `Φ` with `‖Φ - ψ‖² ≤ ∑_k ε_k(D)`, where `ε_k(D)` is the weight beyond the `D`
@@ -391,20 +409,10 @@ theorem norm_sequentialTruncation_leadingEigenprojection_sub_sq_le
     (interval L 0 k) ψ).leadingEigenprojection_spec D
   have hP (k : ℕ) : IsStarProjection (P k) :=
     ⟨(hspec k).2.1, Matrix.isHermitian_iff_isSelfAdjoint.mp (hspec k).1⟩
-  have hmass (k : ℕ) :
-      ‖toEuclideanLin (ManyBody.place (interval L 0 k) (1 - P k)) ψ‖ ^ 2 =
-        1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k)
-          ψ).kyFanNorm D := by
-    rw [Entropy.norm_sq_toEuclideanLin_localLift_eq_trace (hP k).one_sub]
-    refine (hspec k).2.2.2.2.2.trans ?_
-    rw [ManyBody.trace_regionState_eq_one hψ, Complex.one_re]
-  rw [norm_sub_rev]
-  refine (norm_sub_sequentialTruncation_sq_le P hP ψ (L - 1)).trans_eq ?_
-  rw [Finset.sum_Ico_eq_sum_range]
-  conv_lhs => rw [← Finset.sum_range_reflect]
-  refine Finset.sum_congr rfl fun i hi ↦ ?_
-  have hi' : i < L - 1 := Finset.mem_range.mp hi
-  rw [show L - 1 - (L - 1 - 1 - i) = 1 + i by omega, hmass]
+  refine (norm_sequentialTruncation_sub_sq_le_sum P hP ψ).trans_eq
+    (Finset.sum_congr rfl fun k _ ↦ ?_)
+  refine (hspec k).2.2.2.2.2.trans ?_
+  rw [ManyBody.trace_regionState_eq_one hψ, Complex.one_re]
 
 /-- A configuration vector is an open-boundary matrix product state of bond dimension one. -/
 private theorem isOpenMPS_single {D : ℕ} (hD : 0 < D) (x : Fin L → Fin q) :
@@ -423,25 +431,15 @@ private theorem isOpenMPS_single {D : ℕ} (hD : 0 < D) (x : Fin L → Fin q) :
   rw [h]
   exact Matrix.rank_vecMulVec_le _ _
 
-/-- **The fidelity of an optimal matrix product approximation.** A unit vector `ψ` has an overlap
-of at least `1 - ε(D)` with some normalized open-boundary matrix product state of bond dimension
-at most `D`, where `ε(D)` is the sum over the cuts of the weight beyond the `D` largest Schmidt
-weights. The bound holds for the squared modulus of the overlap, hence for its modulus.
-Source: arXiv:2011.12127, lines 566–567. -/
-theorem exists_isOpenMPS_one_sub_le_norm_inner_sq
-    (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (hψ : ‖ψ‖ = 1) {D : ℕ} (hD : 0 < D) :
+/-- **Normalization with no loss in infidelity.** An unnormalized open
+matrix product approximation with squared error at most `ε` gives a
+normalized one with squared overlap at least `1-ε` at the same bond
+dimension. If the approximant vanishes, a product vector suffices. -/
+theorem exists_normalized_of_isOpenMPS_approximation
+    {ψ Φ : EuclideanSpace ℂ (Fin L → Fin q)} (hψ : ‖ψ‖ = 1) {D : ℕ} (hD : 0 < D)
+    (hmps : IsOpenMPS L q D (fun x ↦ Φ x)) {ε : ℝ} (herr : ‖Φ - ψ‖ ^ 2 ≤ ε) :
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
-      1 - ∑ k ∈ Finset.Ico 1 L, (1 -
-        (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k)
-          ψ).kyFanNorm D) ≤ ‖⟪χ, ψ⟫_ℂ‖ ^ 2 := by
-  have hmps := (isOpenMPS_sequentialTruncation_leadingEigenprojection ψ hψ D).1
-  have herr := norm_sequentialTruncation_leadingEigenprojection_sub_sq_le ψ hψ D
-  dsimp only at hmps herr
-  revert hmps herr
-  generalize sequentialTruncation _ (L - 1) ψ = Φ
-  generalize ∑ k ∈ Finset.Ico 1 L, (1 -
-    (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) ψ).kyFanNorm D) = ε
-  intro hmps herr
+      1 - ε ≤ ‖⟪χ, ψ⟫_ℂ‖ ^ 2 := by
   have hexp : ‖Φ - ψ‖ ^ 2 = ‖Φ‖ ^ 2 - 2 * RCLike.re ⟪Φ, ψ⟫_ℂ + 1 := by
     rw [@norm_sub_sq ℂ, hψ, one_pow]
   obtain hε | hε := le_or_gt 1 ε
@@ -463,6 +461,21 @@ theorem exists_isOpenMPS_one_sub_le_norm_inner_sq
       Complex.norm_real, norm_norm, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
     nlinarith [sq_nonneg (‖Φ‖ ^ 2 - (1 - ε)), sq_nonneg ‖Φ‖,
       mul_self_le_mul_self (by nlinarith [sq_nonneg ‖Φ‖]) hre]
+
+/-- **The fidelity of an optimal matrix product approximation.** A unit vector `ψ` has an overlap
+of at least `1 - ε(D)` with some normalized open-boundary matrix product state of bond dimension
+at most `D`, where `ε(D)` is the sum over the cuts of the weight beyond the `D` largest Schmidt
+weights. The bound holds for the squared modulus of the overlap, hence for its modulus.
+Source: arXiv:2011.12127, lines 566–567. -/
+theorem exists_isOpenMPS_one_sub_le_norm_inner_sq
+    (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (hψ : ‖ψ‖ = 1) {D : ℕ} (hD : 0 < D) :
+    ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ χ x) ∧
+      1 - ∑ k ∈ Finset.Ico 1 L, (1 -
+        (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k)
+          ψ).kyFanNorm D) ≤ ‖⟪χ, ψ⟫_ℂ‖ ^ 2 := by
+  have hmps := (isOpenMPS_sequentialTruncation_leadingEigenprojection ψ hψ D).1
+  have herr := norm_sequentialTruncation_leadingEigenprojection_sub_sq_le ψ hψ D
+  exact exists_normalized_of_isOpenMPS_approximation hψ hD hmps herr
 
 /-- **Sequential truncation.** Cutting every left block of a unit vector to the spectral
 projector of its regional state above the threshold `exp (-(S_k + w))`, from the largest

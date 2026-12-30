@@ -65,6 +65,15 @@ open Kraus (evalWord_replicate)
 
 namespace MPSTensor
 
+/-- A nonzero state of positive length has a nonzero letter.
+Source: the nonzero state represented in PGVWC07, lines 1139--1169. -/
+theorem exists_apply_ne_zero_of_mpv_ne_zero {d D N : ℕ} (A : MPSTensor d D) (hN : 0 < N)
+    (hnonzero : ∃ σ : Fin N → Fin d, mpv A σ ≠ 0) : ∃ i, A i ≠ 0 := by
+  by_contra! hzero
+  obtain ⟨σ, hσ⟩ := hnonzero
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
+  exact hσ (by simp [mpv, coeff, List.ofFn_succ, hzero])
+
 /-- The MPV of a constant configuration is the trace of a matrix power. -/
 lemma mpv_const_eq_trace_pow {α : Type*} {D : ℕ} (A : MPTensor α (Fin D)) (i : α) (L : ℕ) :
     mpv A (fun _ : Fin L => i) = Matrix.trace ((A i) ^ L) := by

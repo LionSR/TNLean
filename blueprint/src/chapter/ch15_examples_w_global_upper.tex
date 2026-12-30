@@ -1,0 +1,198 @@
+\subsection{The sharp upper coefficient for the W gap}
+\label{sec:w_cubic_upper}
+
+We use the entire boundary contribution in a two-particle test.
+It gives a strict bound at every proper range, even for general
+admissible Hamiltonians. This is a project argument. Take
+$2\le L<N$ and put $d=N-L$.
+
+\begin{definition}[Rectangular array of translates]
+    \label{def:w_array}
+    \lean{IntervalTrial.Symmetric, IntervalTrial.row, IntervalTrial.mass, IntervalTrial.mass_pos,
+        IntervalTrial.mix, IntervalTrial.Passes, MPSTensor.WState.pairProfile,
+        MPSTensor.WState.boundaryMass}
+    \leanok
+    \uses{def:w_omit}
+    Take a real profile $f$ on $\{0,\ldots,N\}$ with $f(0)=0$
+    and $f(r)=f(N-r)$. On a pair $(x,y)$ evaluate it at
+    $(x-y)\bmod N$. With $0\le i<d$, $0\le j<L$ put
+    \begin{align*}
+       F_{ij}&=f(i+1+j),&
+       M&=L\sum_{r=0}^{N-1}f(r)^2+\sum_{i,j}F_{ij}^2.
+    \end{align*}
+    The second term counts the mass split across the window
+    boundary per exterior site. For weights $b\in\mathbb R^d$
+    let $A=\sum_i b_i^2$, $g_j=\sum_i b_i F_{ij}$,
+    $Z=\sum_j g_j$ and $U=\sum_j g_j^2$.
+    For $0<p<s$ the test requires $M,A>0$ and
+    \begin{align*}
+       (s-p)(2s L U+Lp M A)<2s^2 Z^2.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Retaining the boundary contribution]
+    \label{lem:w_array_bound}
+    \lean{MPSTensor.WState.boundaryMass_le, MPSTensor.WState.boundaryMass_nonneg,
+        MPSTensor.WState.exists_pair_contraction_boundary, MPSTensor.WState.sum_sq_pairAmplitude,
+        MPSTensor.WState.pairProfile_comm, MPSTensor.WState.sum_pairProfile_windows,
+        MPSTensor.WState.sum_sq_pairProfile, MPSTensor.WState.exists_profile_bound}
+    \leanok
+    \uses{def:w_array,lem:w_omit_contraction}
+    Given a feasible W gap $\delta$, there is a positive
+    contraction $X$ on the window sites such that
+    \begin{align*}
+       2L\sum_i X[F_i]\le (X[\mathbf1]-\delta)M,
+       \qquad X[v]=\langle v,Xv\rangle.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_trial_bounds}
+    Write $C$ for the sum of squared pair amplitudes over ordered
+    pairs. Write $B$ for the sum over translates and ordered pairs
+    with the first site inside and the second outside. A pair with
+    the second site outside is counted $d$ times, so the mass
+    with both sites outside is $dC-B$. Keep this contribution
+    in Lemma~\ref{lem:w_omit_contraction}. With $s=X[\mathbf1]$
+    and local vacuum reward $w$, the pair inequality becomes
+    \begin{align*}
+       w(dC-B)+2\sum_y\sum_{a\in S_y}X[f_{I_a,y}]
+          \le (dw+s-\delta) C.
+    \end{align*}
+    Use $Lw\le s-\delta$. The right hand side of the new
+    comparison is $(s-\delta)(LC+B)$, recovering the previous
+    bound if $B$ is replaced by $dC$. Relative to $y$ the
+    windows run through the rows of $F$ in reverse order.
+    Thus $LC+B=NM$. Cancel $N$.
+\end{proof}
+
+\begin{lemma}[Eliminating the contraction]
+    \label{lem:w_array_test}
+    \lean{Matrix.realForm_const_lt_of_profile, Matrix.realForm_weighted_le,
+        IntervalTrial.Passes.lt_cubic, MPSTensor.WState.gap_lt_cubic_of_profile}
+    \leanok
+    \uses{def:w_array}
+    If the test succeeds then every feasible gap satisfies
+    $\delta<Lp/s$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_array_bound}
+    Weighted Cauchy gives $X[g]\le A\sum_i X[F_i]$ by expanding
+    $\sum_i X[AF_i-b_i g]\ge0$. Put $a=MA$, $b'=2L$,
+    $T=Lp/s$ and $D=L-T$. We have
+    $b'X[g]\le a(X[\mathbf1]-\delta)$, and the test reads
+    $D(b'U+aT)<b'Z^2$. Since $Z^2\le LU$, this implies
+    $b'Z^2>aLD\ge aD^2$.
+    Complete squares with $u=Z\mathbf1-Dg$ and $v=aD\mathbf1-b'Zg$.
+    Then
+    \begin{align*}
+      a(b'Z^2-aD^2)\delta
+      &\le ab'X[u]-X[v]\\
+      &\le ab'(LZ^2-2DZ^2+D^2 U)
+       < a(b'Z^2-aD^2)T.
+    \end{align*}
+    The last step is precisely the test.
+\end{proof}
+
+\begin{lemma}[Weighted parabola]
+    \label{lem:w_array_parabola}
+    \lean{IntervalTrial.center, IntervalTrial.deviation, IntervalTrial.parabola,
+        IntervalTrial.parabola_symmetric, IntervalTrial.rowMean, IntervalTrial.row_parabola,
+        IntervalTrial.squareVariance, IntervalTrial.sum_deviation,
+        IntervalTrial.sum_deviation_coord, IntervalTrial.sum_sq_deviation,
+        IntervalTrial.sum_sq_parabola, IntervalTrial.sum_sq_quadratic,
+        IntervalTrial.mass_parabola, IntervalTrial.meanEnergy, IntervalTrial.mix_parabola,
+        IntervalTrial.sum_mix_parabola, IntervalTrial.sum_rowMean,
+        IntervalTrial.sum_rowMean_coord, IntervalTrial.sum_sq_mix_parabola,
+        IntervalTrial.sum_sq_rowMean, IntervalTrial.sum_sq_row_parabola, IntervalTrial.totalMean,
+        IntervalTrial.parabola_determinant, IntervalTrial.parabola_passes,
+        IntervalTrial.sum_sq_rowMean_pos}
+    \leanok
+    \uses{def:w_array,def:w_stiffness}
+    If $L/2\le d\le4L$, the profile $f(r)=r(N-r)$ with $b_i$ the
+    mean of row $i$ passes the test for
+    $p=L^2-36/25$ and $s=N^2-36/25+d^2/25$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_stiffness}
+    For an interval of length $m$ let $x_i=i-(m-1)/2$,
+    $v_m=(m^2-1)/12$ and $h_i=v_m-x_i^2$.
+    The three vectors $1,x,h$ are orthogonal and the mean of
+    $h^2$ is $V_m=(m^2-1)(m^2-4)/180$. Use the length associated
+    with each index. Put $c=N^2/4-v_L-v_d$ and $B=dc$.
+    Then
+    \begin{align*}
+      b_i&=c+h_i,&F_{ij}&=b_i+h_j-2x_i x_j,\\
+      A&=d(c^2+V_d),&g_j&=A+B h_j,\\
+      Z&=LA,&U&=L(A^2+B^2 V_L),\\
+      M&=\frac{LN(N^4-1)}{30}
+       +L\left(A+d(4v_d v_L+V_L)\right).
+    \end{align*}
+    Here $b_0>0$ and $f(1)>0$. After cancelling terms and
+    dividing by $L$, the required inequality is
+    \begin{align*}
+      (s-p)(2sLB^2V_L+pMA)<2Lps A^2.
+    \end{align*}
+    For $d\le8L-15$ substitute $L=2+2x+y$, $d=1+x+8y$,
+    $N=L+d$, with $x,y\ge0$. Expanding the right side minus the
+    left gives a polynomial with nonnegative coefficients and
+    strictly positive constant term. Check the remaining cases
+    $L=2$, $2\le d\le8$ and $L=3$, $10\le d\le12$ directly.
+\end{proof}
+
+\begin{lemma}[Capped parabola]
+    \label{lem:w_array_capped}
+    \lean{IntervalTrial.sum_descending, IntervalTrial.sum_fourth, IntervalTrial.sum_reversed,
+        IntervalTrial.sum_sq, IntervalTrial.sum_s₂, IntervalTrial.sum_s₂_sq,
+        IntervalTrial.sum_s₄, IntervalTrial.s₂, IntervalTrial.s₄, IntervalTrial.capped,
+        IntervalTrial.capped_one_pos, IntervalTrial.capped_sq, IntervalTrial.capped_symmetric,
+        IntervalTrial.edgeLoss, IntervalTrial.sum_cap_ends, IntervalTrial.sum_sq_capped,
+        IntervalTrial.mix_capped, IntervalTrial.sum_mix_capped, IntervalTrial.sum_sq_mix_capped,
+        IntervalTrial.sum_sq_row_capped, IntervalTrial.capped_passes}
+    \leanok
+    \uses{def:w_array}
+    If $2d\le L$, take
+    \begin{align*}
+       f(r)=d^2-(d-r)_+^2-(d-(N-r))_+^2,\qquad b_i=1.
+    \end{align*}
+    This profile passes the same test with $p=L^2-36/25$,
+    $s=N^2-36/25+d^2/25$.
+\end{lemma}
+\begin{proof}\leanok
+    The two end intervals are disjoint. On each end a square
+    $k^2$ removed from the amplitude gives a loss
+    $2d^2k^2-k^4$ in squared amplitude. Write
+    $P_m(n)=\sum_{i=0}^{n-1}i^m$. Summing over the exterior gives
+    \begin{align*}
+       g_j=d^3-P_2((d-j)_+)-P_2((d-(L-1-j))_+).
+    \end{align*}
+    Reflect the two ends into one another. Use the square and
+    fourth power sums, their partial sums, and the square of the
+    square sum, all obtained by differencing polynomials. This gives
+    $A=d$ and
+    \begin{align*}
+       Z&=d^2(6dL-d^2+1)/6,\\
+       U&=d(630d^5 L-190d^6+161d^4+35d^2-6)/630,\\
+       M&=Ld(d^4+15d^3 L-1)/15\\
+        &\quad +d^2(30d^3 L-8d^4+5d^2+3)/30.
+    \end{align*}
+    Again $f(1)>0$. Substitute $d=1+x$, $L=2d+y$, $N=L+d$
+    into the test. The right side minus the left has positive
+    constant term and all other coefficients nonnegative.
+\end{proof}
+
+\input{chapter/ch15_examples_w_interpolation}
+
+\begin{theorem}[Upper extremum]
+    \label{thm:w_cubic_maximum}
+    \lean{MPSTensor.WState.gap_lt_cubic, MPSTensor.WState.maximumGap_cubic_upper}
+    \leanok
+    \uses{def:dicke_maximum}
+    For $2\le L\le N$,
+    $G_W(N,L)\le L^3/N^2$, with equality precisely when $L=N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_interpolation,lem:w_shift}
+    In Theorem~\ref{thm:w_interpolation} use
+    $L^2D-N^2w_L=2Ld(a_0 L^2-w_L)+d^2(L^2-w_L)\ge0$.
+    The strict inequality for proper intervals follows directly.
+\end{proof}

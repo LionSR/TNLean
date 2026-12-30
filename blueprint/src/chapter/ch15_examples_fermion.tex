@@ -1,0 +1,418 @@
+\subsection{Occupation numbers and quadratic Hamiltonians}
+\label{sec:fermion_quadratic}
+
+The open one-species chain can be diagonalized on the entire spin
+space. We first give the finite-dimensional argument for arbitrary
+one-particle modes. The indexing of repeated energies matters when
+counting eigenvectors.
+
+\begin{lemma}[Spectral labels with multiplicity]
+    \label{lem:fermion_labels}
+    \lean{Fintype.exists_equiv_of_map_univ_eq,
+        Matrix.IsHermitian.exists_equiv_eigenvalues_of_charpoly,
+        Matrix.charpoly_eq_of_mulVec_eq_smul,
+        Matrix.hasEigenvalue_iff_of_charpoly,
+        Matrix.IsHermitian.finrank_eigenspace_of_charpoly}
+    \leanok
+    Two finite lists with equal multisets of values agree up to a
+    bijection of indices. An eigenbasis of a complex matrix $A$ with
+    labels $d_i$ gives $\chi_A(X)=\prod_i(X-d_i)$. Conversely such a
+    factorization lists all eigenvalues. For Hermitian $A$ it agrees
+    with the spectral theorem up to relabelling, and the eigenspace
+    at $\mu$ has dimension $\#\{i:d_i=\mu\}$.
+\end{lemma}
+\begin{proof}\leanok
+    Match the fibres over each value by their equal cardinalities.
+    Conjugating by the matrix of eigenvectors gives the diagonal
+    polynomial. Its roots are exactly the displayed multiset. For a
+    Hermitian matrix the generalized eigenspaces are eigenspaces, so
+    the algebraic and geometric multiplicities coincide.
+\end{proof}
+
+\begin{definition}[Number-preserving quadratic operator]
+    \label{def:fermion_quadratic}
+    \lean{ManyBody.Fermion.spinLower, ManyBody.Fermion.create,
+        ManyBody.Fermion.destroy, ManyBody.Fermion.quadratic,
+        ManyBody.Fermion.energy}
+    \leanok
+    Order a finite set $V$. On the binary spin space put
+    $s_i=\ket{0}\!\bra{1}_i$, $Z_i=\operatorname{diag}(1,-1)_i$,
+    $c_i=(\prod_{j<i}Z_j)s_i$ and $P=\prod_j Z_j$.
+    For columns $v$, rows $w$ and square matrices $A$ define
+    \begin{align*}
+        C(v)&=\sum_i v_i c_i^\dagger, &
+        D(w)&=\sum_i w_i c_i, &
+        F(A)&=\sum_{i,j} A_{ij}c_i^\dagger c_j .
+    \end{align*}
+    For mode energies $d_i$ and $\sigma\in\{0,1\}^V$ let
+    $E_d(\sigma)=\sum_{\sigma_i=1}d_i$.
+\end{definition}
+
+\begin{lemma}[Spin and fermion hopping]
+    \label{lem:fermion_hopping}
+    \lean{ManyBody.Fermion.spinLower_mulVec, ManyBody.Fermion.spinRaise_mulVec,
+        ManyBody.Fermion.spinNumber_mulVec, ManyBody.Fermion.spinHop_mulVec,
+        ManyBody.Fermion.number_eq_spinNumber, ManyBody.Fermion.hopping_eq_spinHop,
+        ManyBody.Fermion.hopping_commute_parity,
+        ManyBody.Fermion.hopping_mul_parity_eq_neg_spinHop}
+    \leanok
+    \uses{def:fermion_quadratic}
+    On amplitudes at $\sigma$, the operators $s_i$ and $s_i^\dagger$
+    read the flipped bit when $\sigma_i=0$ and $\sigma_i=1$ respectively,
+    and give zero otherwise. Thus $s_i^\dagger s_i$ multiplies by
+    $\sigma_i$, and $s_a^\dagger s_b$ for $a\ne b$ reads the transposed
+    configuration exactly when $(\sigma_a,\sigma_b)=(1,0)$.
+    Each $c_a^\dagger c_b$ commutes with $P$. We have
+    \begin{align*}
+        c_i^\dagger c_i&=s_i^\dagger s_i,\\
+        c_a^\dagger c_b&=s_a^\dagger s_b
+            &&\text{if $b$ immediately follows $a$},\\
+        c_a^\dagger c_bP&=-s_a^\dagger s_b
+            &&\text{if $a=\min V<b=\max V$}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Multiply the two-by-two matrices site by site. Common strings
+    cancel by $Z_i^2=I$, and $s_i^\dagger Z_i=s_i^\dagger$.
+    At the boundary the remaining string cancels against $P$, leaving
+    $s_b Z_b=-s_b$. Each creation or annihilation anticommutes with $P$.
+\end{proof}
+
+\begin{lemma}[Mode algebra and one-particle restriction]
+    \label{lem:fermion_modes}
+    \lean{ManyBody.Fermion.create_smul, ManyBody.Fermion.conjTranspose_destroy,
+        ManyBody.Fermion.destroy_create_add, ManyBody.Fermion.create_create_add,
+        ManyBody.Fermion.create_mul_self, ManyBody.Fermion.destroy_vacuum,
+        ManyBody.Fermion.creation_vacuum, ManyBody.Fermion.create_vacuum,
+        ManyBody.Fermion.destroy_oneMagnon, ManyBody.Fermion.quadratic_oneMagnon,
+        ManyBody.Fermion.quadratic_mul, ManyBody.Fermion.quadratic_gram,
+        ManyBody.Fermion.quadratic_mul_diagonal_mul,
+        ManyBody.Fermion.quadratic_conjTranspose,
+        ManyBody.Fermion.isHermitian_quadratic}
+    \leanok
+    \uses{def:fermion_quadratic}
+    Both mode operators are linear in their coefficients and
+    $D(w)^\dagger=C(\bar w)$. They obey
+    \begin{align*}
+        \{D(w),C(v)\}&=(wv)I, &
+        \{C(u),C(v)\}&=0, &
+        C(v)^2&=0 .
+    \end{align*}
+    For the empty configuration $\Omega$, $D(w)\Omega=0$,
+    $c_i^\dagger\Omega$ is the spin flip at $i$, and
+    \begin{align*}
+        C(v)\Omega&=W(v), &
+        D(w)W(v)&=(wv)\Omega, &
+        F(A)W(v)&=W(Av).
+    \end{align*}
+    The map $F$ preserves adjoints and hence Hermiticity. For rectangular
+    factors $U,B$ with columns $u_i$ and rows $b_i$ respectively,
+    \begin{align*}
+        F(UB)&=\sum_i C(u_i)D(b_i), &
+        F(U\operatorname{diag}(d)B)&=\sum_i d_i C(u_i)D(b_i),\\
+        F(B^\dagger B)&=\sum_i D(b_i)^\dagger D(b_i).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Expand in the site operators. The canonical anticommutation relations
+    give the first identities by bilinearity. Every string acts as the
+    identity on the empty sites, giving the vacuum formulas. Commuting
+    the annihilator through a creator gives the one-particle action.
+    For products, collect terms with the same intermediate index.
+\end{proof}
+
+\begin{theorem}[Simultaneous occupation basis]
+    \label{thm:fermion_occupation}
+    \lean{ManyBody.Fermion.exists_occupation_vector,
+        ManyBody.Fermion.exists_occupation_basis,
+        ManyBody.Fermion.charpoly_quadratic_of_diagonalization,
+        ManyBody.Fermion.charpoly_quadratic,
+        ManyBody.Fermion.charpoly_quadratic_of_charpoly,
+        ManyBody.Fermion.charpoly_quadratic_of_zero_mode,
+        ManyBody.Fermion.hasEigenvalue_quadratic_iff}
+    \leanok
+    \uses{def:fermion_quadratic}
+    Let $B=U^{-1}$ with no unitarity assumption. There is a common
+    basis $(x_\sigma)_\sigma$ for all assignments $d$ such that
+    \begin{align*}
+       C(u_i)D(b_i)x_\sigma&=\sigma_i x_\sigma, &
+       F(U\operatorname{diag}(d)B)x_\sigma&=E_d(\sigma)x_\sigma .
+    \end{align*}
+    In particular, for any Hermitian $A$ with spectral labels $d_i$,
+    the characteristic polynomial is
+    \begin{align*}
+       \chi_{F(A)}(X)&=\prod_{\sigma}(X-E_d(\sigma)).
+    \end{align*}
+    The eigenvalues are precisely the subset sums. Adjoining one zero
+    mode squares the polynomial.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:fermion_labels,lem:fermion_modes}
+    Start with the vacuum and apply the creators of the occupied
+    modes, once each. Inductively the empty-mode annihilators and
+    occupied-mode creators kill the vector. The relations
+    $\{D(b_i),C(u_j)\}=\delta_{ij}I$ show that the new vector is
+    nonzero, since applying the corresponding annihilator recovers
+    the old vector. The same identity gives the occupation eigenvalues.
+    In a linear relation, for each $i$ apply $C(u_i)D(b_i)$ or its
+    complement to isolate any specified bit string. Thus the
+    $2^{|V|}$ vectors form a basis. Sum with weights $d_i$ and take
+    the characteristic polynomial. A bijection of mode indices
+    transports the subsets and their energies. The two occupations
+    of a zero mode yield identical factors.
+\end{proof}
+
+\begin{definition}[Filled negative modes]
+    \label{def:fermion_sea}
+    \lean{ManyBody.Fermion.sea, ManyBody.Fermion.groundEnergy,
+        ManyBody.Fermion.excitationCost}
+    \leanok
+    For real $d$ let $\sigma_i^*=\mathbf 1_{d_i<0}$,
+    $E_*=\sum_i\min(d_i,0)$ and
+    $K(\sigma)=\sum_{\sigma_i\ne\sigma_i^*}|d_i|$.
+\end{definition}
+
+\begin{theorem}[Gap and ground-state multiplicity]
+    \label{thm:fermion_gap}
+    \lean{ManyBody.Fermion.energy_eq_groundEnergy_add,
+        ManyBody.Fermion.excitationCost_eq_zero_iff,
+        ManyBody.Fermion.isGapped_quadratic_iff,
+        ManyBody.Fermion.isGapped_quadratic_zero_iff,
+        ManyBody.Fermion.isGapped_quadratic_iff_of_zero_mode,
+        ManyBody.Fermion.finrank_groundSpace_quadratic}
+    \leanok
+    \uses{def:fermion_quadratic,def:fermion_sea}
+    Let $A$ be Hermitian with spectral labels $d_i$. The eigenenergies
+    of $F(A)$ are $E_*+K(\sigma)$, with ground energy $E_*$ and
+    multiplicity $2^{\dim\ker A}$. A gap of at least $\gamma$ holds
+    exactly when every nonzero $d_i$ satisfies $|d_i|\ge\gamma$.
+    If $A\ge0$, the vacuum has energy zero and the test concerns
+    only positive $d_i$. If also $\ker A\ne0$, this is precisely the
+    gap condition for $A$ above zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fermion_occupation,lem:fermion_labels}
+    Changing a bit from the minimizing occupation costs $|d_i|$.
+    A sum of these costs vanishes exactly when changes occur only
+    at zero modes. Their bits are independent. Any positive sum
+    dominates a positive summand, and a single flip attains each
+    individual cost.
+\end{proof}
+
+
+\begin{definition}[Occupation set and parity]
+    \label{def:fermion_parity}
+    \lean{ManyBody.Fermion.occupied,ManyBody.Fermion.parity}
+    \leanok
+    For $\sigma\in\{0,1\}^V$ write $S(\sigma)=\{i:\sigma_i=1\}$
+    and $p(\sigma)=(-1)^{|S(\sigma)|}$.
+\end{definition}
+
+\begin{lemma}[Simultaneous parity and energy basis]
+    \label{lem:fermion_parity_basis}
+    \lean{ManyBody.Fermion.energy_eq_sum,ManyBody.Fermion.energy_one,
+        ManyBody.Fermion.parity_eq_or,ManyBody.Fermion.quadratic_one,
+        ManyBody.Fermion.fermionParity_eq_diagonal,
+        ManyBody.Fermion.fermionParity_oneMagnon,
+        ManyBody.Fermion.exists_parity_eigenbasis}
+    \leanok
+    \uses{def:fermion_quadratic,def:fermion_parity}
+    In the spin basis, $P$ and $F(I)$ are diagonal with entries
+    $p(\sigma)\in\{1,-1\}$ and $|S(\sigma)|$, respectively.
+    In particular $P$ acts by $-1$ on one-magnon states.
+    For each Hermitian $A$ with spectral labels $d_i$, there is a
+    basis in which $P$ and $F(I)$ still have these entries and $F(A)$ has entries
+    $E_d(\sigma)=\sum_{i\in S(\sigma)}d_i$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:fermion_hopping,thm:fermion_occupation,lem:fermion_labels}
+    Multiply the local signs and sum the local number operators.
+    The occupation basis for a unitary diagonalization of $A$
+    diagonalizes $F(I)$ at the same time. A basis vector with
+    number $k$ is supported entirely on configurations of weight $k$,
+    which fixes its parity. A relabelling of the modes preserves $k$.
+\end{proof}
+
+\begin{theorem}[Two quadratic restrictions]
+    \label{thm:fermion_parity_spectrum}
+    \lean{ManyBody.Fermion.charpoly_of_parity_quadratic,
+        ManyBody.Fermion.hasEigenvalue_iff_of_parity_charpoly,
+        ManyBody.Fermion.isGapped_iff_of_parity_spectrum}
+    \leanok
+    \uses{def:fermion_parity,def:fermion_quadratic}
+    Suppose $H$ agrees with $F(A_p)$ on the $p$-eigenspace of $P$,
+    for $p=\pm1$. Let the Hermitian matrices $A_p$ have eigenvalues
+    $d_{p,i}$. Then
+    \begin{align*}
+        \chi_H(X)&=\prod_{S\subseteq V}
+            \left(X-\sum_{i\in S}d_{(-1)^{|S|},i}\right).
+    \end{align*}
+    The subset sums give exactly the spectrum. When all $d_{p,i}$
+    are nonnegative, a gap of at least $\gamma$ above zero is
+    equivalent to requiring that each positive entry among
+    \[
+       d_{-1,i},\qquad d_{+1,i}+d_{+1,j}\quad(i\ne j)
+    \]
+    is at least $\gamma$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:fermion_parity_basis,lem:fermion_labels}
+    Take the even vectors from the first occupation basis and the odd
+    vectors from the second. In any dependence apply $I+P$ and $I-P$
+    to separate the two independent families. The count gives a basis.
+    A positive odd sum contains a positive summand. A positive even sum
+    contains one together with at least one other term. In either case
+    the test energy is at most the original sum. Singletons and pairs
+    realize all test energies.
+\end{proof}
+
+\begin{lemma}[Restriction of spectral labels]
+    \label{lem:fermion_restricted_labels}
+    \lean{Matrix.charpoly_submatrix_of_supported_eigenvectors,
+        ManyBody.Fermion.occupiedEquiv,ManyBody.Fermion.support_of_number}
+    \leanok
+    \uses{lem:fermion_parity_basis}
+    Let $v_i$ be independent columns on a finite coordinate set
+    indexed by that same set. If $i\in S$ implies that $v_i$ is
+    supported on $S$ and $A v_i=d_i v_i$, then
+    $\chi_{A_{S,S}}(X)=\prod_{i\in S}(X-d_i)$.
+    Binary strings correspond bijectively to occupation sets.
+    An eigenvector of $F(I)$ with eigenvalue $k$ vanishes outside
+    the strings of weight $k$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:fermion_labels}
+    Extend any dependence of the restricted columns by zero to the
+    ambient space. The restricted columns therefore give an eigenbasis
+    of the submatrix. The inverse of the occupation map is the indicator
+    string. The support assertion follows entrywise from the diagonal
+    number operator.
+\end{proof}
+
+\begin{theorem}[Spectrum in the physical number sector]
+    \label{thm:fermion_number_sector}
+    \lean{ManyBody.Fermion.numberSector,ManyBody.Fermion.card_numberSector,
+        ManyBody.Fermion.charpoly_numberSector,
+        ManyBody.Fermion.hasEigenvalue_numberSector_iff,
+        ManyBody.Fermion.sum_range_le_sum_of_monotone,
+        ManyBody.Fermion.isLeast_numberSector}
+    \leanok
+    \uses{def:fermion_quadratic,def:fermion_parity}
+    Write $H_k$ for the compression of $H$ to the $\binom{|V|}{k}$
+    spin strings of weight $k$. Suppose $H$ agrees with $F(A)$ on
+    parity $(-1)^k$ for a Hermitian matrix $A$ with mode energies $d_i$.
+    Then the energies are exactly the $k$-element subset sums, with
+    multiplicities given by
+    \begin{align*}
+       \chi_{H_k}(X)&=\prod_{S\subseteq V,\ |S|=k}
+         \left(X-\sum_{i\in S}d_i\right).
+    \end{align*}
+    For $0\le k\le |V|$ and nondecreasing energies
+    $d_0,\ldots,d_{|V|-1}$ the least energy is $\sum_{i<k}d_i$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:fermion_restricted_labels,lem:fermion_parity_basis}
+    Choose the simultaneous occupation basis with number and parity
+    as prescribed by its labels. Restrict to weight $k$ using the
+    support statement. The $i$th index in any ordered subset is at
+    least $i$, proving the minimum by termwise comparison.
+\end{proof}
+
+\begin{theorem}[Particle-hole test including ties]
+    \label{thm:fermion_number_gap}
+    \lean{ManyBody.Fermion.isGapped_iff_of_fixed_subset_sums,
+        ManyBody.Fermion.isGapped_numberSector_iff,
+        ManyBody.Fermion.isGapped_numberSector_iff_of_lt,
+        ManyBody.Fermion.isGapped_numberSector_iff_of_double}
+    \leanok
+    Suppose a Hamiltonian has exactly the $k$-element subset sums
+    of a real family $d$ as its spectrum. Let $S$ be a $k$-element
+    set with $d_i\le d_j$ for $i\in S$ and $j\notin S$.
+    It has a gap of at least $\gamma$ above $\sum_{i\in S}d_i$
+    exactly when every positive $d_j-d_i$ across that cut is at
+    least $\gamma$.
+    In a sorted number sector with $0<k<|V|$, a strict cut has gap
+    $d_k-d_{k-1}$. If $d_{k-1}=d_k$ and each existing neighbour
+    is strictly separated, only $d_k-d_{k-2}$ and $d_{k+1}-d_k$
+    need testing, with absent neighbours omitted.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fermion_number_sector}
+    Exchanging one element realizes each test. Given another set $T$
+    of the same size, pair $S\setminus T$ with $T\setminus S$ by a
+    bijection. The energy increase is the sum of the nonnegative
+    exchange costs. A positive increase contains a positive term.
+    In sorted order the smallest positive difference crosses the cut
+    with the fewest necessary steps, skipping the tied pair if present.
+\end{proof}
+
+\begin{lemma}[Interlacing lifts to spectral sums]
+    \label{lem:fermion_interlace}
+    \lean{Matrix.IsHermitian.sum_eigenvalues_of_charpoly,
+        ManyBody.Fermion.sum_eigenvalues_of_parity_charpoly,
+        ManyBody.Fermion.sum_eigenvalues_of_zero_mode_charpoly,
+        ManyBody.Fermion.sum_occupation_of_interlace}
+    \leanok
+    \uses{lem:fermion_labels,def:fermion_parity}
+    To sum a test function over a Hermitian spectrum, use any
+    factorization of the characteristic polynomial into real roots
+    with multiplicities. For an occupation spectrum this sums over
+    all binary labels, with a free zero mode doubling the result.
+    Suppose that for each parity $p$ a list of $n+1$ real numbers
+    interlaces a common list of $n$ numbers as follows,
+    \[
+        a\le d_0(p)\le u_0\le d_1(p)\le\cdots\le u_{n-1}\le d_n(p)\le b.
+    \]
+    For $n=0$ use only $a\le d_0(p)\le b$. If $f$ is decreasing, set
+    \begin{align*}
+       S(t)&=\sum_{\sigma\in\{0,1\}^n}
+          \big(f(E_u(\sigma))+f(t+E_u(\sigma))\big),\\
+       T&=\sum_{\tau\in\{0,1\}^{n+1}}f(E_{d(p(\tau))}(\tau)).
+    \end{align*}
+    Then $S(b)\le T\le S(a)$.
+\end{lemma}
+\begin{proof}\leanok
+    Relabel by the bijection of spectral labels. Appending a bit to
+    $\sigma$ costs at most $b$ when occupied, and replacing each
+    $u_i$ by $d_i$ can only decrease the energy. Prepending a bit
+    costs at least $a$ when occupied, and replaces $u_i$ by
+    $d_{i+1}\ge u_i$. Each map from a bit and a word to a longer
+    word is bijective, and both comparisons hold for the parity of
+    the resulting word.
+\end{proof}
+
+\begin{definition}[Gibbs trace and mode product]
+    \label{def:fermion_partition}
+    \lean{ManyBody.gibbsTrace,ManyBody.Fermion.modeProduct}
+    \leanok
+    For a finite spin Hamiltonian $H$ and a list $d$ of mode energies
+    put
+    \[
+        Z_H(\beta)=\operatorname{Re}\operatorname{tr} e^{-\beta H},
+        \qquad P_d(z)=\prod_i(1+z e^{-\beta d_i}).
+    \]
+\end{definition}
+
+\begin{theorem}[Parity projection of the partition function]
+    \label{thm:fermion_partition}
+    \lean{ManyBody.gibbsTrace_eq_sum,ManyBody.gibbsTrace_pos,
+        ManyBody.Fermion.modeProduct_eq_sum,ManyBody.Fermion.gibbsTrace_quadratic,
+        ManyBody.Fermion.gibbsTrace_of_zero_mode_charpoly,
+        ManyBody.Fermion.gibbsTrace_of_parity_charpoly}
+    \leanok
+    \uses{def:fermion_partition,thm:fermion_occupation,lem:fermion_interlace}
+    For Hermitian $H$, $Z_H=\sum_j e^{-\beta\lambda_j(H)}$, strictly
+    positive in nonzero dimension. A quadratic operator with
+    one-particle energies $d_i$ has $Z_H=P_d(1)$, doubled for an
+    extra free zero mode. For a spectrum of occupation energies
+    chosen by parity write $P_\pm=P_{d(\pm1)}$. Then
+    \[
+       Z_H=\tfrac12\big(P_+(1)+P_+(-1)+P_-(1)-P_-(-1)\big).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Apply the spectral theorem to the exponential. Expanding the
+    product gives $\sum_\sigma z^{|\sigma|}e^{-\beta E_d(\sigma)}$.
+    The sum and difference of the two evaluations at $z=\pm1$ retain
+    twice the weights of even and odd occupations respectively.
+\end{proof}

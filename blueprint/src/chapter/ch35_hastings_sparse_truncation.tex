@@ -1,0 +1,171 @@
+\section{Fewer truncations at a fixed bond dimension}
+\label{sec:hastings_sparse_truncation}
+
+A single projection controls nearby ranks in both directions. For a
+slow power law it pays to spend part of the available dimension on
+moving between cuts. The projection argument below applies to any unit
+vector on a finite chain.
+
+\begin{definition}[Truncation on a subset of cuts]
+    \label{def:hastings_selected_cuts}
+    \lean{TNLean.MPS.AreaLaw.selectedProjections, TNLean.MPS.AreaLaw.selectedTruncation,
+        TNLean.MPS.AreaLaw.discardedWeight}
+    \leanok
+    For a set $U$ of internal cuts take the leading rank-$K$ spectral
+    projection of the left marginal at each $j\in U$ and the identity
+    elsewhere. Denote their ordered product applied to $\Omega$ by $\Phi_U$,
+    with the largest cut acting first. Let $w_j(K)$ be the discarded
+    spectral weight, computed in the original marginal.
+\end{definition}
+
+\begin{lemma}[Selected ranks and normalization]
+    \label{lem:hastings_selected_ranks}
+    \lean{TNLean.MPS.AreaLaw.exists_normalized_of_isOpenMPS_approximation,
+        TNLean.MPS.AreaLaw.norm_sequentialTruncation_sub_sq_le_sum,
+        TNLean.MPS.AreaLaw.selectedTruncation_rank_error}
+    \leanok
+    \uses{def:hastings_selected_cuts}
+    At each $j\in U$, $\Phi_U$ has cut rank at most $K$, and
+    $\|\Phi_U-\Omega\|^2\le\sum_{j\in U}w_j(K)$.
+    More generally, the squared error of an ordered product of arbitrary
+    prefix projections is bounded by the sum of their discarded
+    probabilities. If an open MPS of bond dimension $D\ge1$ has squared
+    error at most $\epsilon$, there is a normalized one $\chi$ of the
+    same bond bound with $1-|\langle\chi,\Omega\rangle|^2\le\epsilon$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_sequential_truncation,thm:chain_sequential_truncation_sq}
+    At each cut the remaining projections act only on its left.
+    Apply the Pythagorean estimate for the ordered product, dropping the
+    identity terms. For $\epsilon<1$ normalize the nonzero approximation.
+    The squared distance to its span is the infidelity. Otherwise any
+    unit product state suffices.
+\end{proof}
+
+\begin{lemma}[A residue class of small total weight]
+    \label{lem:hastings_light_cuts}
+    \lean{Finset.exists_cover_sum_le, Nat.exists_residue_in_window}
+    \leanok
+    For a finite $T\subset\N$, real weights $w_j$ and integer $b\ge0$,
+    there is $U\subseteq T$ of weight at most
+    $\sum_{j\in T}w_j/(2b+1)$ meeting every interval of $2b+1$
+    consecutive integers contained in $T$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Partition by residues modulo $2b+1$ and take a class of minimum
+    weight. Every interval of this length contains each residue once.
+\end{proof}
+
+\begin{theorem}[Sparse truncation of a pure state]
+    \label{thm:hastings_sparse_truncation}
+    \lean{TNLean.MPS.AreaLaw.rank_cutMatrix_le_of_near,
+        TNLean.MPS.AreaLaw.exists_selectedTruncation,
+        TNLean.MPS.AreaLaw.exists_isOpenMPS_of_spaced_tails}
+    \leanok
+    \uses{def:hastings_selected_cuts}
+    Suppose $q^a\le K$ and $q^b K\le D$ for nonnegative integers $a,b$.
+    There exists $U\subseteq T=\{a+1,\ldots,L-a-1\}$ such that $\Phi_U$
+    is an open MPS of bond dimension at most $D$ and
+    \begin{align}
+        \|\Phi_U-\Omega\|^2&\le\frac{1}{2b+1}\sum_{j\in T}w_j(K).
+        \label{eq:hastings_spaced_error}
+    \end{align}
+    A normalized open MPS of the same bond bound attains this bound on
+    infidelity as well.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:hastings_light_cuts,lem:hastings_selected_ranks,thm:chain_cut_rank_growth,
+        thm:chain_mps_of_cut_rank}
+    Take $U$ from Lemma~\ref{lem:hastings_light_cuts}. Within $a+b$
+    sites of an end the cut rank is at most $q^{a+b}$. Every remaining
+    cut is within $b$ sites of a selected cut. Moving one site multiplies
+    the rank by at most $q$ in either direction. The internal ranks are
+    therefore at most $q^b K$, and Lemma~\ref{lem:hastings_selected_ranks}
+    gives both errors.
+\end{proof}
+
+\begin{theorem}[Spacing at the decay length]
+    \label{thm:hastings_spacing}
+    \lean{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_of_factorization_spacing,
+        TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_of_spaced_factorization,
+        TNLean.MPS.AreaLaw.Hastings.schmidtTailBound_spaced_le}
+    \leanok
+    \uses{def:hastings_tail_bound,def:hastings_factorization_at}
+    In the setting of Theorem~\ref{thm:hastings_mps_gapped_chain},
+    a normalized MPS of bond dimension at most $D$ has infidelity
+    at most $(L-2a-1)_+ T(K,S)/(2b+1)$ whenever $q^a\le K$ and $q^bK\le D$.
+    For $\tau\ge48$ and $D\ge q^{\lfloor\tau\rfloor+a}$ one may achieve
+    \begin{align}
+        1-|\langle\chi,\Omega\rangle|^2
+            &\le (L-2a-1)_+\frac{4 C^2}{\tau}(\beta e^S/D)^\beta .
+        \label{eq:hastings_spacing}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_sparse_truncation,thm:hastings_adaptive_tail,lem:hastings_tail_rank}
+    Apply the single-cut estimate in (\ref{eq:hastings_spaced_error}).
+    Take $b=\lfloor\tau\rfloor$ and $K=\lfloor D/q^b\rfloor$. For
+    $q\ge2$ one has $D\le q^{b+1}K$, so replacing $D$ by $K$ costs
+    at most $e^{(b+1)/\tau}$ in the power law.
+    The coefficient is bounded using
+    $e^{2+3/\tau}/(2b+1)\le (79/10)/(2\tau-1)\le4/\tau$.
+    For $q=1$ all tails vanish.
+\end{proof}
+
+\begin{theorem}[Normalized MPS approximation at the source length]
+    \label{thm:hastings_mps_source}
+    \lean{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_infidelity_le_of_isGapped}
+    \leanok
+    \uses{def:hastings_chain_rates,def:hastings_area_law_bound,def:hastings_tail_bound}
+    Use the assumptions of Theorem~\ref{thm:hastings_area_law_source} and
+    $\tau=6\xi$, $C=C_1=3\xi/\rho$. At every $D\ge1$ there is a unit
+    open MPS $\chi$ of bond dimension at most $D$ such that
+    \begin{align}
+        1-|\langle\chi,\Omega\rangle|^2
+          &\le (L-1)_+ \frac{4 C^2}{\tau}(\beta e^{S_*}/D)^\beta .
+        \label{eq:hastings_mps_source_error}
+    \end{align}
+    In particular $4C^2/\tau=6\xi/\rho^2$.
+    This strengthens the approximation of
+    \cite[lines 505--557]{Hastings2007AreaLaw}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_spacing,thm:hastings_area_law,thm:hastings_lemma1_endpoint,
+        thm:hastings_sparse_truncation}
+    Use (\ref{eq:hastings_spacing}) with $a=0$ when $D\ge q^{\lfloor\tau\rfloor}$.
+    For smaller $D$ we have $q\ge2$. In (\ref{eq:hastings_area_law_bound})
+    the leaf width is at least $2\tau$ and $2^m\ge\tau/2$.
+    Thus $S_*\ge\tau^2\ln q$, giving
+    $\ln(\tau\ln q)\le\tau\ln q$ implies
+    $(\beta e^{S_*}/D)^\beta\ge e^{\tau-2}\ge\tau/2$.
+    The asserted per-cut bound now dominates one. Use $a=b=0$ and $K=D$.
+\end{proof}
+
+\begin{theorem}[Bond dimension for a prescribed infidelity]
+    \label{thm:hastings_mps_bond}
+    \lean{TNLean.MPS.AreaLaw.Hastings.openMPSBondBound,
+        TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_of_isGapped_of_infidelity}
+    \leanok
+    \uses{thm:hastings_mps_source}
+    Under the same hypotheses, a sufficient bond dimension for
+    infidelity at most $\epsilon>0$ is
+    \begin{align*}
+        \min\left(q^{\lfloor L/2\rfloor},
+          \max\left(1,\left\lceil \beta e^{S_*}
+          \left(\frac{4(L-1)_+C^2}{\tau\epsilon}\right)^{\tau\ln q}
+          \right\rceil\right)\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_mps_source,thm:hastings_sparse_truncation}
+    At the first rank use $a=\lfloor L/2\rfloor$, $b=0$ in
+    (\ref{eq:hastings_spaced_error}) to make the sum empty.
+    Otherwise $q,L\ge2$, so taking logarithms in
+    (\ref{eq:hastings_mps_source_error}) gives the second rank.
+\end{proof}

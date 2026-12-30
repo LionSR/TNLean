@@ -431,9 +431,9 @@ theorem not_forall_mpv_timeReversal_eq_smul_of_isNormal [NeZero D] {d : ℕ}
   obtain ⟨L, hL, hinj⟩ := id hA
   obtain ⟨ζ, -, X, hX⟩ := exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal hA
     (fun N hN ↦ (hinv N hN).imp fun _ h ↦ h.2) (by
-      obtain ⟨c, hc, h⟩ := hinv (L + 1) L.succ_pos
+      obtain ⟨c, hc, h⟩ := hinv L hL
       obtain ⟨σ, hσ⟩ := Function.ne_iff.1 (mpv_ne_zero_of_isNBlkInjective hinj hL le_rfl)
-      exact ⟨L + 1, L.succ_pos, σ, by rw [h]; exact mul_ne_zero hc hσ⟩)
+      exact ⟨L, hL, σ, by rw [h]; exact mul_ne_zero hc hσ⟩)
   exact not_timeReversal_gauge_of_mul_map_star_eq_neg_one hA hP X⁻¹ ζ
     (fun i => by simpa using hX i)
 

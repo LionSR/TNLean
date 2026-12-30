@@ -1,10 +1,19 @@
 # New results
 
+## Quantum Wielandt indices, finite rings and spectral gaps
+
+[Exact quantum Wielandt indices and finite-size scaling](sharp-index-and-scaling.md)
+gives the maxima $D(D-1)+1$ for both indices at every $D\ge2$ and
+a trace-preserving two-letter witness. It links the proofs of the
+period-dependent spanning bound, the all-ring ground-state dichotomy,
+the optimal $L^3/N^2$ law for W, finite-size Dicke gaps and the
+entanglement estimates from projector decay.
+
 ## Periodic representations of translation-invariant chains
 
 [The cost of closing a translation-invariant chain](periodic-bond/README.md)
 proves that the minimum exact homogeneous periodic bond of a cyclic state
-with middle Schmidt rank $R$ is at most $R$ or lies between $\sqrt{N/12}$
+with middle Schmidt rank $R$ is at most $R$ or lies between $\sqrt{N/2}$
 and $(2R^6+R^4)D_W(N)$, where $D_W(N)\sim\sqrt N$ is the minimum for W.
 It gives a conversion from site-dependent open chains, characterizes the
 bounded case when every bipartition has bounded rank, and treats tangent
@@ -40,9 +49,9 @@ for the finite packing checks.
 
 [Two steps to the peripheral dynamics of a quantum channel](peripheral-refinement.md)
 gives a common fine tensor for every projected transfer power from step two.
-For $D\ge8$ and each $p\ge2$, the worst minimum Kraus rank of a channel
+For $D\ge7$ and each $p\ge2$, the worst minimum Kraus rank of a channel
 $p$th root among divisible targets with peripheral range is exactly
-$\lfloor D^2/4\rfloor$. For the periodic states, $2D-1$ letters suffice
+$\lfloor D^2/4\rfloor$. For the periodic states, $\max\{D,2D-2\}$ letters suffice
 even with transient inputs. A graph of logical transitions with local
 resets gives a finite-time extension that preserves decaying modes.
 The note gives the proofs, links to the Lean
@@ -517,3 +526,11 @@ The [weighted approximation theorem](../../TNLean/MPS/AreaLaw/MixedProjector/Wei
 also admits independent approximants, as required for the frustrated
 chain. Compile either note twice with `pdflatex` and run
 [`python3 ground-projector-check.py`](ground-projector-check.py) with NumPy.
+
+## Exact refinement of rank-two tensors and independent layers
+
+[When does a single quantum channel step admit a finer lattice?](layer-refinement/README.md)
+gives an existence test at Choi rank two in arbitrary bond dimension,
+a linear criterion for a cut into two nonunitary channels, and a rank
+product law on a grid of physical qubits. For primitive reflection–shift
+layers it gives all CP roots, physical encodings and repeated refinements.

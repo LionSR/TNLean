@@ -240,12 +240,32 @@ private theorem cost_for_sector (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
   omega
 
 omit [DecidableEq κ] in
+/-- The Fourier construction can exceed `2D-2` only for a single
+scalar sector with full support. Such a projection is a reset. -/
+theorem scalar_sector_of_excess {t : ℕ} (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
+    (hπ : Function.Bijective π) (he : (∑ i, m i * d i) + t = D)
+    (hex : D + (D - 2) < ∑ i, (m i + m (π i) - 1)) :
+    2 ≤ D ∧ t = 0 ∧ (∃ i : κ, ∀ j, j = i) ∧ ∀ i, d i = 1 := by
+  have hsum : ∑ i, m i ≤ ∑ i, m i * d i :=
+    sum_le_sum fun i _ ↦ Nat.le_mul_of_pos_right _ (hd i)
+  have hc := linear_cost hm hπ
+  have hk : Nonempty κ := by
+    by_contra! h
+    simp at hex
+  have := Fintype.card_pos (α := κ)
+  refine ⟨by omega, by omega, Fintype.card_eq_one_iff.mp (by omega), fun i ↦ ?_⟩
+  have := cost_for_sector hd hm hπ i
+  have := hd i
+  omega
+
+omit [DecidableEq κ] in
 /-- Sharing all transient labels can exceed the general bound only if the
 recurrent part costs a single Kraus operator. -/
 theorem cost_excess {t : ℕ} (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
     (hπ : Function.Bijective π) (he : (∑ i, m i * d i) + t = D)
     {r : κ → ℕ} (hr : ∀ i, r i ≤ t * d i)
-    (hex : max (2 * D - 1) (D ^ 2 / 4) <
+    (hlin : (∑ i, (m i + m (π i) - 1)) ≤ D + (D - 2))
+    (hex : max (D + (D - 2)) (D ^ 2 / 4) <
       (∑ i, (m i + m (π i) - 1)) + univ.sup r) :
     2 ≤ t ∧ ∑ i, (m i + m (π i) - 1) ≤ 1 := by
   by_cases hk : Nonempty κ
@@ -264,8 +284,7 @@ theorem cost_excess {t : ℕ} (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
   have hD := hd i
   have ht : 2 ≤ t := by
     by_contra! ha
-    have hh : t * d i + 2 ≤ 2 * d i + 2 * t := by nlinarith
-    omega
+    interval_cases t <;> simp only [zero_mul, one_mul] at hr' <;> omega
   refine ⟨ht, ?_⟩
   by_contra! hl
   have hh : d i < h := by omega

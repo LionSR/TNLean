@@ -9,7 +9,8 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCycli
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Tensor.Gauge.WordTupleSeparation
 import QICLean.Algebra.Matrix.TraceFormDuality
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import QICLean.Algebra.Word.OrderedProduct
@@ -17,26 +18,20 @@ import QICLean.Algebra.Word.OrderedProduct
 /-!
 # Pairwise and multi-block periodic word-span separation without LCM blocking
 
-Given a family of \(b\) pairwise gauge-phase-inequivalent periodic blocks \(A_j\) of bond
-dimensions \(d_j \le D\), blocking all blocks by \(\operatorname{lcm}(m_1, \dots, m_b)\) loses a
-superpolynomial Landau factor. This module avoids common-LCM blocking altogether by proving
-simultaneous surjectivity directly into the product of cyclic matrix subspaces
-\(\prod_j \mathcal{C}(Q^{(j)}, L)\) at an explicit cubic-in-\(D\) length
-\(L_{\mathrm{sep}}(D, b) = 6 D^2 + (b - 1)(18 D^2 + D + 1)\):
+At a fixed period each letter shifts the cyclic sectors, so a word has a
+well-defined cyclic degree. Distinct blocks can be separated at one length,
+with no common multiple of the periods. See `QuadraticSeparation` for the
+total-dimension estimate.
 
-1. **Sector-shift propagation:** left-canonical normalization shifts the cyclic sector left by
-   one step, while a right inverse \(\sum_i A^i C_i = 1\) of the letters, built from a
-   positive-definite eigenvector of the transfer map, shifts the word length down at fixed sector.
-2. **Pairwise periodic trace separation:** for \(j \ne k\) and \(S = 18 D^2 + D + 1\), any
-   vanishing trace combination \(\operatorname{tr}(X A_j(w)) + \operatorname{tr}(Y A_k(w)) = 0\)
-   with \(X \in \mathcal{C}^*(Q^{(j)}, S)\) and \(Y \in \mathcal{C}^*(Q^{(k)}, S)\) forces
-   \(X = 0\) and \(Y = 0\). Otherwise sector-shifting and the open-chain intersection property
-   include the ground space of \(A_j\) in that of \(A_k\) at every large length, contradicting
-   the decay of their overlap. By trace duality,
-   length-\(S\) words span \(\mathcal{C}(Q^{(j)}, S) \times \mathcal{C}(Q^{(k)}, S)\).
-3. **Multi-block simultaneous periodic span:** multiplying \(b - 1\) pairwise separating words
-   by a length-\(\ge 6 D^2\) single-block tail spans \(\prod_j \mathcal{C}(Q^{(j)}, L)\) for
-   every \(L \ge L_{\mathrm{sep}}(D, b)\).
+For a pair with cyclic span thresholds \(L,M\), a trace relation on \(2L+M+m\)
+sites would put an entire sector of the first tensor in the local space of the
+second. The \(m-1\) shifts needed to reach the other sectors leave \(M+1\) sites.
+The open-chain intersection property then contradicts the decay of the overlap.
+Here \(m\) is the first tensor's period.
+
+With the common dimension bound \(D\), write \(K=D(D-1)+1\). A pair
+can be separated at length \(3K+D\). For a family of \(b\) blocks,
+\(\max(K,(b-1)(3K+D))\) suffices by a product of pair selectors.
 
 ## References
 
@@ -53,13 +48,13 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D + 1 = 18 D^2 + D + 1\). -/
+/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D = 3D(D-1) + 3 + D\). -/
 def periodicPairSeparationLength (D : ℕ) : ℕ :=
-  3 * periodicWordSpanBound D + D + 1
+  3 * periodicWordSpanBound D + D
 
-/-- Multi-block simultaneous periodic span length \(L_0(D) + (b - 1) S(D)\). -/
+/-- Multi-block simultaneous periodic span length \(\max(L_0(D), (b - 1) S(D))\). -/
 def periodicMultiBlockSpanLength (D b : ℕ) : ℕ :=
-  periodicWordSpanBound D + (b - 1) * periodicPairSeparationLength D
+  max (periodicWordSpanBound D) ((b - 1) * periodicPairSeparationLength D)
 
 private lemma ofFn_comp_finCongr {α : Type*} {n m : ℕ} (h : n = m) (f : Fin m → α) :
     List.ofFn (f ∘ finCongr h) = List.ofFn f := by
@@ -164,27 +159,25 @@ private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D�
     ← Matrix.mul_assoc (A i), ← hShift]
   simp only [Matrix.mul_assoc]
 
-/-! ### Pairwise periodic trace separation at \(S = 18 D^2 + D + 1\) -/
+/-! ### Pairwise periodic trace separation at unequal lengths -/
 
-/-- Step 4 of `periodic_pairwise_trace_vanish`: shifting one sector inclusion across `m₁ ≤ D`
-sectors gives the inclusion of the whole ground spaces at length `L₀ + 1`. -/
+/-- Starting from one sector, at most `m₁ - 1` shifts suffice to obtain the inclusion
+of the whole local spaces at length `M + 1`. -/
 private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintype α]
-    {D D₁ D₂ m₁ : ℕ} [NeZero m₁]
+    {L M T D₁ D₂ m₁ : ℕ} [NeZero m₁]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    (hA : IsPeriodic m₁ A) (hD₁ : D₁ ≤ D) (hm₁ : m₁ ≤ D₁)
-    (CA : PeriodicCyclicSpanData A m₁ (periodicWordSpanBound D)) (u₀ : ZMod m₁)
-    (hSec : sectorGroundSpace A CA.Q (u₀ + (periodicWordSpanBound D : ZMod m₁))
-        (periodicWordSpanBound D + D + 1) ≤ groundSpace B (periodicWordSpanBound D + D + 1)) :
-    groundSpace A (periodicWordSpanBound D + 1) ≤
-      groundSpace B (periodicWordSpanBound D + 1) := by
+    (hA : IsPeriodic m₁ A) (hm₁ : m₁ ≤ T)
+    (CA : PeriodicCyclicSpanData A m₁ L) (u₀ : ZMod m₁)
+    (hSec : sectorGroundSpace A CA.Q u₀ (M + T) ≤ groundSpace B (M + T)) :
+    groundSpace A (M + 1) ≤ groundSpace B (M + 1) := by
   have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
-  let L₀ := periodicWordSpanBound D
-  let L₂ := L₀ + D + 1
-  have hshift_all : ∀ k : ℕ, k ≤ D →
-      sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁) + (k : ZMod m₁)) (L₀ + 1) ≤
-        groundSpace B (L₀ + 1) := by
-    have hstep : ∀ s t : ℕ, s + t ≤ D →
-        sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁) + (s : ZMod m₁)) (L₂ - (s + t)) ≤
+  have hm := NeZero.pos m₁
+  let L₂ := M + T
+  have hshift_all : ∀ k : ℕ, k < T →
+      sectorGroundSpace A CA.Q (u₀ + (k : ZMod m₁)) (M + 1) ≤
+        groundSpace B (M + 1) := by
+    have hstep : ∀ s t : ℕ, s + t < T →
+        sectorGroundSpace A CA.Q (u₀ + (s : ZMod m₁)) (L₂ - (s + t)) ≤
           groundSpace B (L₂ - (s + t)) := by
       intro s
       induction s with
@@ -207,15 +200,15 @@ private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintyp
         have hls := leftShift_sectorGroundSpace hA.leftCanonical CA.shift hprev
         simpa only [Nat.cast_add, Nat.cast_one, add_assoc, ge_iff_le] using hls
     intro k hk
-    have h := hstep k (D - k) (by omega)
-    have hlen : L₂ - (k + (D - k)) = L₀ + 1 := by dsimp only [L₂]; omega
+    have h := hstep k (T - 1 - k) (by omega)
+    have hlen : L₂ - (k + (T - 1 - k)) = M + 1 := by dsimp only [L₂]; omega
     rwa [hlen] at h
   rintro _ ⟨Z, rfl⟩
-  have hZ : groundSpaceMap A (L₀ + 1) Z =
-      ∑ u : ZMod m₁, groundSpaceMap A (L₀ + 1)
-        (CA.Q (u + ((L₀ + 1 : ℕ) : ZMod m₁)) * Z * CA.Q u) := by
+  have hZ : groundSpaceMap A (M + 1) Z =
+      ∑ u : ZMod m₁, groundSpaceMap A (M + 1)
+        (CA.Q (u + ((M + 1 : ℕ) : ZMod m₁)) * Z * CA.Q u) := by
     funext σ
-    have hmem_σ : Kraus.evalWord A (List.ofFn σ) ∈ cyclicMatrixSubspace CA.Q (L₀ + 1) := by
+    have hmem_σ : Kraus.evalWord A (List.ofFn σ) ∈ cyclicMatrixSubspace CA.Q (M + 1) := by
       simpa [List.length_ofFn] using evalWord_mem_cyclicMatrixSubspace A CA.Q CA.shift
         (List.ofFn σ)
     rw [Finset.sum_apply, groundSpaceMap_apply, Matrix.trace_mul_comm,
@@ -225,10 +218,10 @@ private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintyp
     rw [groundSpaceMap_apply, Matrix.trace_mul_comm]
   rw [hZ]
   refine Submodule.sum_mem _ fun u _ ↦ ?_
-  let k : ℕ := (u - (u₀ + (L₀ : ZMod m₁))).val
+  let k : ℕ := (u - u₀).val
   have hk_lt : k < m₁ := ZMod.val_lt _
-  have hk_le : k ≤ D := by omega
-  have hu_eq : u₀ + (L₀ : ZMod m₁) + (k : ZMod m₁) = u := by
+  have hk_le : k < T := by omega
+  have hu_eq : u₀ + (k : ZMod m₁) = u := by
     dsimp only [k]; rw [ZMod.natCast_zmod_val]; ring
   rw [← hu_eq]
   exact hshift_all k hk_le (Submodule.subset_span ⟨Z, rfl⟩)
@@ -264,26 +257,25 @@ theorem PeriodicCyclicSpanData.proj_mul_mul_proj_mem {α : Type*} [Fintype α]
   · simp [h, Ne.symm h]
 
 private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
-    {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
+    {L₀ M T D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hA : IsPeriodic m₁ A) (hB : IsPeriodic m₂ B)
-    (hD₁ : D₁ ≤ D) (hm₁ : m₁ ≤ D₁)
-    (CA : PeriodicCyclicSpanData A m₁ (periodicWordSpanBound D))
-    (CB : PeriodicCyclicSpanData B m₂ (periodicWordSpanBound D))
+    (hm₁ : m₁ ≤ T)
+    (CA : PeriodicCyclicSpanData A m₁ L₀)
+    (CB : PeriodicCyclicSpanData B m₂ M)
     (hNe : ∀ hdim : D₁ = D₂,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
     (X : Matrix (Fin D₁) (Fin D₁) ℂ) (Y : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (hX : X ∈ cyclicBoundarySpace CA.Q (periodicPairSeparationLength D))
-    (hzero : ∀ σ : Fin (periodicPairSeparationLength D) → α,
+    (hX : X ∈ cyclicBoundarySpace CA.Q (2 * L₀ + M + T))
+    (hzero : ∀ σ : Fin (2 * L₀ + M + T) → α,
       Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) :
     X = 0 := by
   classical
   have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
-  let L₀ := periodicWordSpanBound D
-  let S := periodicPairSeparationLength D
-  let L₂ := L₀ + D + 1
-  have hS_split : S = L₀ + L₂ + L₀ := by dsimp only [S, L₂, periodicPairSeparationLength]; omega
+  let S := 2 * L₀ + M + T
+  let L₂ := M + T
+  have hS_split : S = L₀ + L₂ + L₀ := by dsimp only [S, L₂]; omega
   by_contra hXne
   -- Step 1: pick a nonzero sector corner `X₀ = Q(u₀ + S) * X * Q(u₀)`.
   have hX_sum : X = ∑ u : ZMod m₁, CA.Q (u + (S : ZMod m₁)) * X * CA.Q u := by
@@ -368,37 +360,35 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
     rw [← hZ, Matrix.mul_sum, Matrix.sum_mul, map_sum]
     exact sum_mem fun b _ ↦ hcol b
   exact not_groundSpace_le_of_not_gaugePhaseEquiv hA hB CB hNe
-    (groundSpace_succ_le_of_sectorGroundSpace_le hA hD₁ hm₁ CA u₀ hSec)
+    (groundSpace_succ_le_of_sectorGroundSpace_le hA hm₁ CA _ hSec)
 
-/-- **Pairwise periodic trace separation:**
-for two gauge-phase-inequivalent periodic blocks \(A, B\) of bond dimensions at most \(D\) with
-cyclic span data at \(L_0 = 6 D^2\), at length \(S = 18 D^2 + D + 1\), the joint word span equals
-the full product \(\mathcal{C}(Q_A, S) \times \mathcal{C}(Q_B, S)\). -/
+/-- **Separation of periodic blocks at unequal lengths.** If the cyclic spans
+stabilize at `L₀` and `M`, then `2 * L₀ + M + T` sites suffice for the product
+of these spaces whenever `T` bounds the period of the first tensor. -/
 theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
-    {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
+    {L₀ M T D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hA : IsPeriodic m₁ A) (hB : IsPeriodic m₂ B)
-    (hD₁ : D₁ ≤ D) (hm₁ : m₁ ≤ D₁)
-    (CA : PeriodicCyclicSpanData A m₁ (periodicWordSpanBound D))
-    (CB : PeriodicCyclicSpanData B m₂ (periodicWordSpanBound D))
+    (hm₁ : m₁ ≤ T)
+    (CA : PeriodicCyclicSpanData A m₁ L₀)
+    (CB : PeriodicCyclicSpanData B m₂ M)
     (hNe : ∀ hdim : D₁ = D₂,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
-    Submodule.span ℂ (Set.range fun σ : Fin (periodicPairSeparationLength D) → α ↦
+    Submodule.span ℂ (Set.range fun σ : Fin (2 * L₀ + M + T) → α ↦
       (Kraus.evalWord A (List.ofFn σ), Kraus.evalWord B (List.ofFn σ))) =
-      Submodule.prod (cyclicMatrixSubspace CA.Q (periodicPairSeparationLength D))
-        (cyclicMatrixSubspace CB.Q (periodicPairSeparationLength D)) := by
+      Submodule.prod (cyclicMatrixSubspace CA.Q (2 * L₀ + M + T))
+        (cyclicMatrixSubspace CB.Q (2 * L₀ + M + T)) := by
   classical
-  let L₀ := periodicWordSpanBound D
-  let S := periodicPairSeparationLength D
+  let S := 2 * L₀ + M + T
   have hvanish_symm : ∀ (X : Matrix (Fin D₁) (Fin D₁) ℂ) (Y : Matrix (Fin D₂) (Fin D₂) ℂ),
       X ∈ cyclicBoundarySpace CA.Q S → Y ∈ cyclicBoundarySpace CB.Q S →
       (∀ σ : Fin S → α, Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) → X = 0 ∧ Y = 0 := by
     intro X Y hX hY hzero
-    have hX0 := periodic_pairwise_trace_vanish hA hB hD₁ hm₁ CA CB hNe X Y hX hzero
+    have hX0 := periodic_pairwise_trace_vanish hA hB hm₁ CA CB hNe X Y hX hzero
     rw [hX0] at hzero
     refine ⟨hX0, eq_zero_of_trace_mul_evalWord_eq_zero CB
-      (by dsimp only [S, L₀, periodicPairSeparationLength]; omega) hY ?_⟩
+      (by dsimp only [S]; omega) hY ?_⟩
     intro σ
     simpa only [zero_mul, Matrix.trace_zero, zero_add] using hzero σ
   -- Conclude equality of submodules by finite-dimensional Hilbert/Frobenius orthogonal complement.
@@ -434,15 +424,32 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
   rw [hX0, hY0]
   simp
 
-/-! ### Multi-block simultaneous periodic span at \(L_{\mathrm{sep}} = L_0 + (b - 1) S\) -/
+/-! ### Simultaneous span at one length -/
+
+variable {α : Type*} [Fintype α] {b : ℕ} {dim period : Fin b → ℕ}
+
+private theorem mem_span_wordTuple_of_cyclic_lengths [∀ j, NeZero (period j)]
+    (A : (j : Fin b) → MPTensor α (Fin (dim j)))
+    (hPer : ∀ j, IsPeriodic (period j) (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A)
+    (w T : Fin b → ℕ) (hT : ∀ j, period j ≤ T j)
+    {q : Fin b → ℕ} (C : ∀ j, PeriodicCyclicSpanData (A j) (period j) (q j))
+    {L : ℕ} (hL : ∀ i (s : Finset (Fin b)), i ∉ s → (∀ j ∈ s, w i ≤ w j) →
+      ∑ j ∈ s, (2 * q i + q j + T i) ≤ L)
+    (X : ∀ j : Fin b, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hX : ∀ j, X j ∈ Kraus.wordSpan (A j) L) :
+    X ∈ Submodule.span ℂ (Set.range (wordTuple A L)) := by
+  refine mem_span_wordTuple_of_pairwise A w (fun i j ↦ 2 * q i + q j + T i) ?_ hL X hX
+  intro i j hij _ Z hZ
+  rw [(C i).wordSpan_eq _ (by omega)] at hZ
+  exact (periodic_pairwise_span_of_not_gaugePhaseEquiv (hPer i) (hPer j) (hT i)
+    (C i) (C j) (hDistinct i j hij)).ge ⟨hZ, Submodule.zero_mem _⟩
 
 /-- **Multi-block simultaneous periodic span:**
 for any \(b\) pairwise gauge-phase-inequivalent periodic blocks \(A_j\) of bond dimensions
-\(d_j \le D\) with cyclic span data at \(L_0 = 6 D^2\), the tuple word evaluations of length
+\(d_j \le D\) with cyclic span data at \(L_0 = D(D-1)+1\), the tuple word evaluations of length
 \(L \ge L_{\mathrm{sep}}(D, b)\) span the full product of cyclic matrix subspaces
 \(\prod_j \mathcal{C}(Q^{(j)}, L)\). -/
-theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : ℕ}
-    {dim period : Fin b → ℕ} [∀ j, NeZero (period j)]
+theorem periodic_multiblock_simultaneous_span {D : ℕ} [∀ j, NeZero (period j)]
     (A : (j : Fin b) → MPTensor α (Fin (dim j)))
     (hPer : ∀ j, IsPeriodic (period j) (A j))
     (hDim : ∀ j, dim j ≤ D) (hPer_le : ∀ j, period j ≤ dim j)
@@ -453,65 +460,18 @@ theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : �
     (hX : ∀ j, X j ∈ cyclicMatrixSubspace (C j).Q L) :
     X ∈ Submodule.span ℂ (Set.range fun σ : Fin L → α ↦
       fun j : Fin b ↦ Kraus.evalWord (A j) (List.ofFn σ)) := by
-  classical
-  let S := periodicPairSeparationLength D
-  let spanTuple (n : ℕ) : Submodule ℂ (∀ j : Fin b, Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :=
-    Submodule.span ℂ (Set.range (wordTuple A n))
-  -- Every element of a single cyclic subspace extends to a tuple vanishing on a list of blocks.
-  have hchain : ∀ (j : Fin b) (ls : List (Fin b)), (∀ k ∈ ls, k ≠ j) →
-      ∀ M : ℕ, periodicWordSpanBound D + ls.length * S ≤ M →
-      ∀ Z ∈ Kraus.wordSpan (A j) M, ∃ T ∈ spanTuple M, T j = Z ∧ ∀ k ∈ ls, T k = 0 := by
-    intro j ls
-    induction ls with
-    | nil =>
-      intro _ M _ Z hZ
-      have hlift : Kraus.wordSpan (A j) M ≤ (spanTuple M).map (LinearMap.proj j) :=
-        Submodule.span_le.mpr <| by
-          rintro _ ⟨σ, rfl⟩
-          exact ⟨_, Submodule.subset_span ⟨σ, rfl⟩, rfl⟩
-      obtain ⟨T, hT, hTj⟩ := hlift hZ
-      exact ⟨T, hT, hTj, by simp⟩
-    | cons k ls ih =>
-      intro hls M hM Z hZ
-      have hkj : k ≠ j := hls k List.mem_cons_self
-      rw [List.length_cons, Nat.add_mul, one_mul] at hM
-      obtain ⟨M', rfl⟩ := Nat.exists_eq_add_of_le (show S ≤ M by omega)
-      have hpair := periodic_pairwise_span_of_not_gaugePhaseEquiv
-        (hPer j) (hPer k) (hDim j) (hPer_le j) (C j) (C k)
-        (fun hdim hGP ↦ hDistinct j k hkj.symm hdim (by simpa [eqRec_eq_cast] using hGP))
-      have hlift : Submodule.span ℂ (Set.range fun σ : Fin S → α ↦
-          (Kraus.evalWord (A j) (List.ofFn σ), Kraus.evalWord (A k) (List.ofFn σ))) ≤
-          (spanTuple S).map ((LinearMap.proj j).prod (LinearMap.proj k)) :=
-        Submodule.span_le.mpr <| by
-          rintro _ ⟨σ, rfl⟩
-          exact ⟨_, Submodule.subset_span ⟨σ, rfl⟩, rfl⟩
-      rw [Kraus.wordSpan_add] at hZ
-      refine Submodule.mul_induction_on hZ (fun P hP R hR ↦ ?_) ?_
-      · rw [(C j).wordSpan_eq S (by dsimp only [S, periodicPairSeparationLength]; omega)] at hP
-        obtain ⟨T₁, hT₁, hT₁jk⟩ := hlift (x := (P, 0)) (hpair.ge ⟨hP, Submodule.zero_mem _⟩)
-        obtain ⟨hT₁j, hT₁k⟩ := Prod.ext_iff.mp hT₁jk
-        obtain ⟨T₂, hT₂, hT₂j, hT₂ls⟩ :=
-          ih (fun t ht ↦ hls t (List.mem_cons_of_mem k ht)) M' (by omega) R hR
-        refine ⟨_, pointwise_mul_mem_span_wordTuple_add A hT₁ hT₂, congrArg₂ _ hT₁j hT₂j, ?_⟩
-        intro t ht
-        rcases List.mem_cons.mp ht with rfl | ht
-        · exact (congrArg (· * T₂ t) hT₁k).trans (Matrix.zero_mul _)
-        · exact (congrArg (T₁ t * ·) (hT₂ls t ht)).trans (Matrix.mul_zero _)
-      · rintro Z₁ Z₂ ⟨T₁, hT₁, hj₁, hls₁⟩ ⟨T₂, hT₂, hj₂, hls₂⟩
-        exact ⟨T₁ + T₂, Submodule.add_mem _ hT₁ hT₂, congrArg₂ (· + ·) hj₁ hj₂,
-          fun t ht ↦ by rw [Pi.add_apply, hls₁ t ht, hls₂ t ht, add_zero]⟩
-  rw [← Finset.univ_sum_single X]
-  refine Submodule.sum_mem _ fun j _ ↦ ?_
-  have hlen : (Finset.univ.erase j).toList.length = b - 1 := by
-    simp [Finset.card_erase_of_mem (Finset.mem_univ j)]
-  obtain ⟨T, hT, hTj, hT0⟩ := hchain j (Finset.univ.erase j).toList (by simp) L
-    (by rw [hlen]; exact hL) (X j) (by
-      rw [(C j).wordSpan_eq L ((Nat.le_add_right _ _).trans hL)]; exact hX j)
-  have hTeq : T = Pi.single j (X j) := by
-    funext k
-    by_cases hkj : k = j
-    · subst hkj; simpa using hTj
-    · rw [Pi.single_eq_of_ne hkj, hT0 k (by simp [hkj])]
-  exact hTeq ▸ hT
+  obtain ⟨h₁, h₂⟩ := max_le_iff.mp hL
+  refine mem_span_wordTuple_of_cyclic_lengths A hPer hDistinct dim (fun _ ↦ D)
+    (fun j ↦ (hPer_le j).trans (hDim j)) (q := fun _ ↦ periodicWordSpanBound D) C ?_ X ?_
+  · intro i s hi _
+    have hcard := Finset.card_le_univ (insert i s)
+    rw [Finset.card_insert_of_notMem hi, Fintype.card_fin] at hcard
+    rw [Finset.sum_const, smul_eq_mul]
+    exact (Nat.mul_le_mul (show s.card ≤ b - 1 by omega)
+      (show _ ≤ periodicPairSeparationLength D by
+        unfold periodicPairSeparationLength; omega)).trans h₂
+  · intro j
+    rw [(C j).wordSpan_eq _ h₁]
+    exact hX j
 
 end MPSTensor

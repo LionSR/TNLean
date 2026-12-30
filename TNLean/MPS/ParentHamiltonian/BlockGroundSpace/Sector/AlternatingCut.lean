@@ -140,10 +140,10 @@ theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZer
     (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
     (j : Fin b) (u : ZMod (m j)) (hdvd : m j ∣ n)
     {c : Fin b → ℂ} (hc : c j ≠ 0)
-    (hdiv : m j ∣ L) (hL : 6 * D ^ 2 ≤ L ∨
-      ∃ k, L = k * m j ∧ finrank ℂ (projRange ((C j).Q u)) ^ 2 +
-        2 * finrank ℂ (projRange ((C j).Q u)) - 3 ≤ k)
-    (hfit : 2 * q * L + 6 * D ^ 2 ≤ n) :
+    (hdiv : m j ∣ L) (hL : periodicWordSpanBound D ≤ L ∨
+      ∃ k, L = k * m j ∧ (wordSpanBound (finrank ℂ (projRange ((C j).Q u))) ≤ k ∨
+        ∃ v, wordSpanBound (finrank ℂ (projRange ((C j).Q v))) + 1 ≤ k))
+    (hfit : 2 * q * L + periodicWordSpanBound D ≤ n) :
     ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
       cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
   classical
@@ -154,7 +154,7 @@ theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZer
   have hT (i k a l : Fin r) : T i k * T a l = if k = a then T i l else 0 := by
     simp only [T, ← Pi.single_mul, hmul]
     split <;> simp
-  have hspan (L : ℕ) (hl : 6 * D ^ 2 ≤ L) (hpL : m j ∣ L) (i k : Fin r) :
+  have hspan (L : ℕ) (hl : periodicWordSpanBound D ≤ L) (hpL : m j ∣ L) (i k : Fin r) :
       T i k ∈ Submodule.span ℂ (Set.range (wordTuple B L)) := by
     refine periodic_multiblock_simultaneous_span_quadratic hp C hne hD hl _ fun t ↦ ?_
     by_cases ht : t = j
@@ -167,7 +167,11 @@ theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZer
       ∀ a l : Fin r, U * T a l = if k = a then T i l else 0 := by
     rcases hL with hl | ⟨s, rfl, hs⟩
     · exact ⟨T i k, hspan L hl hdiv i k, hT i k⟩
-    obtain ⟨W, hW, hw⟩ := (C j).exists_word_mul_proj u (r := r) rfl hs (hE i k)
+    obtain ⟨W, hW, hw⟩ : ∃ W ∈ Kraus.wordSpan (B j) (s * m j),
+        W * (C j).Q u = E i k := by
+      rcases hs with h | ⟨v, h⟩
+      · exact (C j).exists_word_mul_proj u rfl h (hE i k)
+      · exact (C j).exists_word_mul_proj_via u v rfl h (hE i k)
     have hmap : Kraus.wordSpan (B j) (s * m j) ≤
         (Submodule.span ℂ (Set.range (wordTuple B (s * m j)))).map (LinearMap.proj j) := by
       refine Submodule.span_le.mpr ?_
@@ -204,30 +208,64 @@ theorem exists_cutRank_ge_sector_pow_of_length {m : Fin b → ℕ} [∀ j, NeZer
   exact exists_cutRank_ge_of_matrix_units T F hFT hF
     (hspan R (by omega) hdiv') τ hτ hR.symm
 
-/-- A uniform alternating-cut bound depending only on the total bond. -/
+/-- Route each of the short blocks through a sector of rank `s`. One
+period suffices for rank one. -/
+theorem exists_cutRank_ge_sector_pow_via {m : Fin b → ℕ} [∀ j, NeZero (m j)]
+    (hp : ∀ j, IsPeriodic (m j) (B j))
+    (C : ∀ j, PeriodicCyclicSpanData (B j) (m j) (periodicWordSpanBound (dim j)))
+    (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
+    (j : Fin b) (u v : ZMod (m j)) (hdvd : m j ∣ n)
+    {c : Fin b → ℂ} (hc : c j ≠ 0)
+    (hn : 2 * q * (finrank ℂ (projRange ((C j).Q v)) ^ 2 * m j) +
+      periodicWordSpanBound D ≤ n) :
+    ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
+      cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
+  let s := finrank ℂ (projRange ((C j).Q v))
+  refine exists_cutRank_ge_sector_pow_of_length hp C hne hD j u hdvd hc
+    (dvd_mul_left _ _) (Or.inr ⟨s ^ 2, rfl, Or.inr ⟨v, ?_⟩⟩) hn
+  change wordSpanBound s + 1 ≤ s ^ 2
+  have hpos : 0 < s := finrank_projRange_pos ((C j).ne_zero v)
+  have h := blockInjectivityBound_add s
+  unfold wordSpanBound
+  split
+  · exact Nat.pow_pos hpos
+  · omega
+
+/-- A smallest sector has rank `s ≤ d/m`. At every cut its contribution
+to the total rank can be counted at least `m` times at cost `s²`. -/
+theorem PeriodicCyclicSpanData.exists_small_sector {m L₀ : ℕ} [NeZero m]
+    {A : MPSTensor d D} (C : PeriodicCyclicSpanData A m L₀) :
+    ∃ v, let s := finrank ℂ (projRange (C.Q v))
+         s * m ≤ D ∧ (∀ u, s ≤ finrank ℂ (projRange (C.Q u))) ∧
+           ∀ k, s ^ 2 * m ≤ finrank ℂ (cyclicBoundarySpace C.Q k) := by
+  let f (u : ZMod m) := finrank ℂ (projRange (C.Q u))
+  obtain ⟨v, _, hv⟩ := Finset.exists_min_image Finset.univ f Finset.univ_nonempty
+  have h (u) := hv u (Finset.mem_univ u)
+  refine ⟨v, ?_, h, fun k ↦ ?_⟩
+  · simpa only [Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul, mul_comm] using
+      (Finset.sum_le_sum (s := Finset.univ) (f := fun _ ↦ f v) (g := f)
+        (fun u _ ↦ h u)).trans_eq (sum_finrank_projRange_eq C.proj C.sum_eq_one)
+  · rw [finrank_cyclicBoundarySpace C.proj C.ortho C.sum_eq_one]
+    have he : f v ^ 2 * m = ∑ _ : ZMod m, f v * f v := by simp [pow_two, ZMod.card, mul_comm]
+    rw [he]
+    exact Finset.sum_le_sum fun u _ ↦ Nat.mul_le_mul (h u) (h _)
+
+/-- At period `m` and block dimension `d`, the cost per repeated segment is
+at most `⌊d²/m⌋`. The final segment isolates the block once. -/
 theorem exists_cutRank_ge_sector_pow {m : Fin b → ℕ} [∀ j, NeZero (m j)]
     (hp : ∀ j, IsPeriodic (m j) (B j))
     (C : ∀ j, PeriodicCyclicSpanData (B j) (m j) (periodicWordSpanBound (dim j)))
     (hne : BlocksNotGaugePhaseEquiv B) (hD : ∑ j, dim j ≤ D)
     (j : Fin b) (u : ZMod (m j)) (hdvd : m j ∣ n)
     {c : Fin b → ℂ} (hc : c j ≠ 0)
-    (hn : 2 * q * (6 * D ^ 2 + D) + 6 * D ^ 2 ≤ n) :
+    (hn : 2 * q * (dim j ^ 2 / m j) + periodicWordSpanBound D ≤ n) :
     ∃ S : Finset (Fin n), finrank ℂ (projRange ((C j).Q u)) ^ (2 * q) ≤
       cutRank S (fun σ : Fin n → Fin d ↦ ∑ i, c i * mpv (B i) σ) := by
-  let K := 6 * D ^ 2
-  let L := m j * (K / m j + 1)
-  have hj : dim j ≤ D := (Finset.single_le_sum (f := dim)
-    (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hD
-  have hm : m j ≤ D := (exists_cyclic_wordSpan_eq_of_isPeriodic (B j) (hp j) hj).1.trans hj
-  have hL : K ≤ L ∧ L ≤ K + D := by
-    have := Nat.mod_add_div K (m j)
-    have := Nat.mod_lt K (hp j).period_pos
-    dsimp only [L]
-    rw [Nat.mul_add, Nat.mul_one]
-    omega
-  have hdiv : m j ∣ L := dvd_mul_right _ _
-  have hfit : 2 * q * L + K ≤ n := (Nat.add_le_add_right (Nat.mul_le_mul_left _
-    hL.2) _).trans hn
-  exact exists_cutRank_ge_sector_pow_of_length hp C hne hD j u hdvd hc hdiv (Or.inl hL.1) hfit
+  obtain ⟨v, hv, _, _⟩ := (C j).exists_small_sector
+  refine exists_cutRank_ge_sector_pow_via hp C hne hD j u v hdvd hc
+    ((Nat.add_le_add_right (Nat.mul_le_mul_left _ ?_) _).trans hn)
+  apply (Nat.le_div_iff_mul_le (hp j).period_pos).mpr
+  rw [mul_assoc, ← pow_two, ← mul_pow]
+  exact Nat.pow_le_pow_left hv 2
 
 end MPSTensor

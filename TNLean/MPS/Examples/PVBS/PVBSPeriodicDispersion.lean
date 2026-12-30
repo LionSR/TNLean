@@ -12,6 +12,7 @@ public import TNLean.MPS.Examples.PVBS.PVBS
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
+import TNLean.Algebra.CosineGrid
 import TNLean.Algebra.InstanceShortcuts
 
 /-!
@@ -172,15 +173,13 @@ theorem exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one (μ θ : ℝ) {N : �
   obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp hres
   have hθ : (N : ℝ) * θ = k * (2 * Real.pi) := by
     simpa [mul_assoc, mul_comm, mul_left_comm] using congrArg Complex.im hk
-  let m : Fin N := ⟨((-k : ZMod N).val), ZMod.val_lt _⟩
-  refine ⟨m, ?_⟩
-  obtain ⟨r, hr⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ((m.val : ℤ) + k) N).mp (by simp [m])
-  have hangle : 2 * Real.pi * (m.val : ℝ) / (N : ℝ) + θ = 0 + (r : ℝ) * (2 * Real.pi) := by
-    have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
-    have hmk : (m.val : ℝ) + (k : ℝ) = (N : ℝ) * (r : ℝ) := by exact_mod_cast hr
-    field_simp [hN0]; linear_combination 2 * Real.pi * hmk + hθ
-  rw [pvbsPeriodicDispersion, hangle, Real.cos_add_int_mul_two_pi, Real.cos_zero, mul_one,
-    pvbsBulkGap_eq_one_sub]
+  obtain ⟨m, hm⟩ := Real.exists_cos_grid_shift hN (-k)
+  have hangle : 2 * Real.pi * ((-k : ℤ) : ℝ) / N + θ = 0 := by
+    push_cast
+    field_simp
+    linarith only [hθ]
+  exact ⟨m, by rw [pvbsPeriodicDispersion, hm, hangle, Real.cos_zero, mul_one,
+    pvbsBulkGap_eq_one_sub]⟩
 
 private theorem gap_le_pvbsPeriodicDispersion (q : ℂ) {N : ℕ} (hN : 2 ≤ N) (m : Fin N)
     (hpos : 0 < pvbsPeriodicDispersion ‖q‖ q.arg N m) {γ : ℝ}
@@ -248,13 +247,8 @@ theorem pvbsPeriodicMinDispersion_bounds (μ : ℝ) (hμ : 0 ≤ μ) (θ : ℝ) 
   · rw [Finset.le_inf'_iff]; intro m _; rw [pvbsBulkGap_eq_one_sub, pvbsPeriodicDispersion]
     nlinarith only [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + θ), ha]
   · let k : ℤ := round (-(N : ℝ) * θ / (2 * Real.pi))
-    let m : Fin N := ⟨(k : ZMod N).val, ZMod.val_lt _⟩
+    obtain ⟨m, hm⟩ := Real.exists_cos_grid_shift hN k
     refine (Finset.inf'_le (pvbsPeriodicDispersion μ θ N) (Finset.mem_univ m)).trans ?_
-    obtain ⟨r, hr⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ((m.val : ℤ) - k) N).mp (by simp [m])
-    have hshift : 2 * Real.pi * (m.val : ℝ) / (N : ℝ) + θ =
-        (2 * Real.pi * (k : ℝ) / (N : ℝ) + θ) + (r : ℝ) * (2 * Real.pi) := by
-      have hmk : (m.val : ℝ) - (k : ℝ) = (N : ℝ) * (r : ℝ) := by exact_mod_cast hr
-      field_simp [hNpos.ne']; linear_combination 2 * Real.pi * hmk
     have habs : |2 * Real.pi * (k : ℝ) / (N : ℝ) + θ| ≤ Real.pi / (N : ℝ) := by
       rw [show 2 * Real.pi * (k : ℝ) / (N : ℝ) + θ =
           -(2 * Real.pi / (N : ℝ)) * (-(N : ℝ) * θ / (2 * Real.pi) - (k : ℝ)) by
@@ -264,7 +258,7 @@ theorem pvbsPeriodicMinDispersion_bounds (μ : ℝ) (hμ : 0 ≤ μ) (θ : ℝ) 
         (div_pos Real.two_pi_pos hNpos).le).trans_eq (by ring)
     have hcos_ge : Real.cos (Real.pi / (N : ℝ)) ≤
         Real.cos (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + θ) := by
-      rw [hshift, Real.cos_add_int_mul_two_pi, ← Real.cos_abs (2 * Real.pi * (k : ℝ) / (N : ℝ) + θ)]
+      rw [hm, ← Real.cos_abs (2 * Real.pi * (k : ℝ) / (N : ℝ) + θ)]
       exact Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _)
         (div_le_self Real.pi_pos.le (by exact_mod_cast (show 1 ≤ N by omega))) habs
     rw [pvbsPeriodicDispersion]; nlinarith only [ha, hcos_ge]
@@ -327,13 +321,7 @@ theorem exists_pvbsPeriodicDispersion_one_pos_le (θ : ℝ) {N : ℕ} (hN : 2 �
   have h2pi : 2 * Real.pi / N ≤ Real.pi := by
     rw [div_le_iff₀ hNpos]
     nlinarith only [Real.pi_pos, show (2 : ℝ) ≤ N by exact_mod_cast hN]
-  let m : Fin N := ⟨(k : ZMod N).val, ZMod.val_lt _⟩
-  have hcos : Real.cos (2 * Real.pi * m.val / N + θ) = Real.cos φ := by
-    obtain ⟨r, hr⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ((m.val : ℤ) - k) N).mp (by simp [m])
-    have hmk : (m.val : ℝ) - k = (N : ℝ) * r := by exact_mod_cast hr
-    rw [show 2 * Real.pi * m.val / N + θ = φ + r * (2 * Real.pi) by
-      dsimp only [φ]; field_simp [hNpos.ne']; linear_combination 2 * Real.pi * hmk,
-      Real.cos_add_int_mul_two_pi]
+  obtain ⟨m, hcos⟩ := Real.exists_cos_grid_shift (by omega : 0 < N) k
   have hlt1 : Real.cos φ < 1 := by
     simpa only [Real.cos_zero] using
       Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl (hφ.2.trans h2pi) hφ.1

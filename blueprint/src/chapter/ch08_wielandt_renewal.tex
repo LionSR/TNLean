@@ -1,0 +1,235 @@
+\subsection{Rank and return times in the quantum Wielandt problem}
+\label{sec:renewal_indices}
+
+We first refine the singular case of \cite[Theorem~1]{Sanz2010Quantum}.
+Then we compute both indices for a class of two-letter examples.
+All rank-dependent estimates use the rank of one matrix in the
+one-letter span. This differs from the Kraus rank of the map.
+
+\begin{lemma}[Recovering the remaining columns]
+    \label{lem:observed_columns}
+    \lean{MPSTensor.WordGrowth.eq_top_of_invariant, MPSTensor.WordGrowth.full_of_observation}
+    \leanok
+    \uses{def:growth_observation}
+    In the setting of Section~\ref{sec:projected_growth}, let
+    $0\ne P\in S^m$ have rank $r$. If $P S^n=P\operatorname{End}_F(V)$,
+    then $S^{m+n+k}$ is full for $k\ge D-r$.
+\end{lemma}
+\begin{proof}\leanok
+    The spaces $\sum_{t=0}^j S^t\operatorname{im}P$ start with
+    dimension $r$. Equality at any step makes the space invariant
+    under $S$ and hence under $S^N=\operatorname{End}_F(V)$. A nonzero
+    subspace invariant under all endomorphisms is $V$.
+    Thus at $j=k$ these column spaces span $V$. For $X\in S^t$,
+    $t\le k$, every map into $\operatorname{im}(XP)$ belongs to
+    $XPS^{n+k-t}$, since the full observation persists under padding.
+    Summing over $X$ gives the result.
+\end{proof}
+
+\begin{theorem}[A rank-dependent bound]
+    \label{thm:wielandt_by_rank}
+    \lean{MPSTensor.WordGrowth.Follows.self_full, MPSTensor.WordGrowth.exists_stable_power,
+        MPSTensor.WordGrowth.follows_power, MPSTensor.WordGrowth.full_of_rank,
+        MPSTensor.WordGrowth.full_of_self_transition, MPSTensor.WordGrowth.full_of_singular,
+        MPSTensor.indices_le_of_rank, MPSTensor.indices_le_of_singular,
+        MPSTensor.indices_le_of_trace_ne_zero, MPSTensor.indices_le_two_mul_sub_one}
+    \leanok
+    \uses{def:growth_observation,def:wielandt_q_index,def:wielandt_i_index}
+    Suppose $S$ contains a non-nilpotent $X$ of rank $R$. Every length
+    at least $D+(D-1)R$ gives full span. If $\operatorname{im}X^m=
+    \operatorname{im}X^{m+1}$ has dimension $r$, then already
+    $m+Dr-1+D-r$ letters suffice.
+    In particular, for a normal tensor of positive bond dimension $D$,
+    \begin{align*}
+        q(\E_A)\le\iota(A)&\le D+(D-1)R .
+    \end{align*}
+    This is at most $D(D-1)+1$ for a singular combination with a nonzero
+    eigenvalue, and $2D-1$ for rank one with nonzero trace.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:observed_columns,lem:growth_saturation,thm:q_index_le_i_index}
+    Set $P=X^m$. The rank stabilization and $PX=XP$ give a transition
+    from $P$ to itself, so $Dr-1$ steps fill the observation by
+    Lemma~\ref{lem:growth_saturation}. This argument applies to any
+    self-transition with $P\in S^m$. Lemma~\ref{lem:observed_columns}
+    finishes the count. Starting at $m=1$, every step before stabilization
+    loses at least one dimension, so we can take $m+r\le R+1$.
+    This gives $m+Dr-1+D-r\le D+R+(D-2)r\le D+(D-1)R$.
+    For $D=1$ the positive index of a normal tensor is one.
+\end{proof}
+
+\begin{definition}[Shift and reset]
+    \label{def:renewal_tensor}
+    \lean{MPSTensor.Renewal.last, MPSTensor.Renewal.reset, MPSTensor.Renewal.returns,
+        MPSTensor.Renewal.step, MPSTensor.Renewal.tensor, MPSTensor.Renewal.tensor_one,
+        MPSTensor.Renewal.tensor_zero, MPSTensor.Renewal.last_val, MPSTensor.Renewal.profile}
+    \leanok
+    In zero-based coordinates, let $J e_j=e_{j+1}$ for $0\le j<D-1$
+    and $J e_{D-1}=0$. Choose $u\in\C^D$ and put $P=u e_{D-1}^{\mathsf T}$.
+    The two letters $J,P$ form the renewal tensor with return set
+    $T=\{D-j:u_j\ne0\}$. For $T\subseteq\{1,\ldots,D\}$ its indicator
+    profile is $u_j=\mathbf1_{D-j\in T}$.
+\end{definition}
+
+\begin{lemma}[A triangular frame]
+    \label{lem:renewal_frame}
+    \lean{MPSTensor.Renewal.frame, MPSTensor.Renewal.frame_isUnit,
+        MPSTensor.Renewal.reset_step_reset, MPSTensor.Renewal.return_bounds,
+        MPSTensor.Renewal.return_iff, MPSTensor.Renewal.sandwich, MPSTensor.Renewal.step_pow,
+        MPSTensor.Renewal.step_pow_eq_zero, MPSTensor.Renewal.step_pow_mulVec,
+        MPSTensor.Renewal.profile_zero, MPSTensor.Renewal.returns_profile,
+        MPSTensor.Renewal.rank_one_witness}
+    \leanok
+    \uses{def:renewal_tensor}
+    The indicator profile has the prescribed returns and $u_0=1$
+    if $D\in T$. Each return lies between $1$ and $D$ and
+    \begin{align*}
+        PJ^kP&=(J^k u)_{D-1}P,&
+        (J^k u)_{D-1}\ne0&\ \Longleftrightarrow\ k+1\in T.
+    \end{align*}
+    For $C=[u,Ju,\ldots,J^{D-1}u]$ one has $J^i P J^{D-1-j}=C E_{ij}$.
+    If $u_0\ne0$ then $C$ is invertible. If $1\in T$ the reset
+    has rank one and nonzero trace.
+\end{lemma}
+\begin{proof}\leanok
+    Induction gives $(J^k)_{ij}=\mathbf1_{i=j+k}$, in particular
+    $J^D=0$. Thus $C$ is lower triangular with diagonal $u_0$.
+    Multiply the two rank-one factors and use $\operatorname{tr}P=u_{D-1}$.
+\end{proof}
+
+\begin{theorem}[The exact word space]
+    \label{thm:renewal_word_space}
+    \lean{MPSTensor.Renewal.admissible, MPSTensor.Renewal.evalWord_normalForm,
+        MPSTensor.Renewal.finrank_wordSpan, MPSTensor.Renewal.reset_mem_wordSpan,
+        MPSTensor.Renewal.unit_mem_wordSpan, MPSTensor.Renewal.units,
+        MPSTensor.Renewal.units_linearIndependent, MPSTensor.Renewal.wordSpan_eq}
+    \leanok
+    \uses{def:renewal_tensor,def:word_span}
+    Let $M$ be the additive monoid generated by $T$.
+    Call $(i,j)$ admissible at $n$ when $n=i+D-j+t$ for some $t\in M$.
+    At $n\ge D$ the word space equals
+    \begin{align*}
+      \spn\{C E_{ij}:(i,j)\text{ admissible at }n\}.
+    \end{align*}
+    If $u_0\ne0$, its dimension is the number of admissible pairs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:renewal_frame}
+    Each return inserts a shift run and a reset at the cost of a
+    nonzero scalar, so every admissible coordinate occurs. Conversely
+    a nonzero word is a pure shift or reduces to a scalar times $J^i P J^l$
+    with length $i+1+l+t$ and $t\in M$ by collapsing consecutive
+    resets. At $n\ge D$ the pure shift vanishes. Use $j=D-1-l$
+    and the invertibility of $C$ for independence.
+\end{proof}
+
+\begin{definition}[Conductor]
+    \label{def:renewal_conductor}
+    \lean{MPSTensor.Renewal.conductor}
+    \leanok
+    When $\gcd T=1$, let $c(T)$ be the least integer $c\ge0$ such that
+    all $t\ge c$ lie in the additive monoid $M$ generated by $T$.
+    Use zero by convention if $\gcd T\ne1$.
+\end{definition}
+
+\begin{theorem}[The two indices from the return times]
+    \label{thm:renewal_indices}
+    \lean{MPSTensor.Renewal.admissible_of_spread, MPSTensor.Renewal.first_ne_zero_of_spread,
+        MPSTensor.Renewal.full_iff_spreading, MPSTensor.Renewal.normal_iff,
+        MPSTensor.Renewal.spreading_iff, MPSTensor.Renewal.wordSpan_eq_top_of_admissible,
+        MPSTensor.Renewal.conductor_eq_zero, MPSTensor.Renewal.conductor_eq_succ,
+        MPSTensor.Renewal.mem_closure_of_conductor_le, MPSTensor.Renewal.indices_eq,
+        MPSTensor.Renewal.indices_eq_of_pair}
+    \leanok
+    \uses{def:renewal_conductor,def:renewal_tensor,def:normal,def:wielandt_q_index,def:wielandt_i_index}
+    For every $n>0$, full span and vector spreading from every nonzero
+    input are equivalent for this family. They hold exactly when
+    $u_0\ne0$, $n\ge 2D-1$ and $[n-(2D-1),\infty)\cap\N\subseteq M$.
+    Normality is equivalent to $u_0\ne0$ and $\gcd T=1$, and then
+    \begin{align}
+      q(\E_A)=\iota(A)&=2D-1+c(T).
+      \label{eq:renewal_conductor}
+    \end{align}
+    In particular $T=\{D,R\}$ with $\gcd(D,R)=1$ gives $D+(D-1)R$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:renewal_word_space,lem:companion_indices}
+    Spreading persists at every later length. At $n\ge D$, if $u_0=0$
+    every output has first coordinate zero. Otherwise the output from
+    $e_j$ cannot reach $C e_i$ if $(i,j)$ is missing. Hence all pairs
+    must be admissible. Apply this at $\max(n,D)$ to $(D-1,0)$ to get
+    $n\ge2D-1$, and again at all larger lengths to obtain the tail
+    condition. Conversely that condition supplies every pair. Two
+    consecutive sums force gcd one, and for gcd one the elementary
+    numerical semigroup theorem gives a conductor. If $1\in T$ the
+    conductor is zero, and otherwise it is one more than the largest
+    missing integer. For a coprime pair $D,R>1$, this integer is
+    $DR-D-R$ by the two-generator Frobenius theorem.
+\end{proof}
+\begin{lemma}[Conductor bound and extremal support]
+    \label{lem:renewal_maximal}
+    \lean{MPSTensor.Renewal.conductor_le, MPSTensor.Renewal.indices_le_of_return,
+        MPSTensor.Renewal.maximal_iff}
+    \leanok
+    \uses{def:renewal_conductor,def:renewal_tensor}
+    If $\gcd T=1$ and $R\in T\subseteq\{1,\ldots,D\}$,
+    then $c(T)\le (D-1)(R-1)$. Thus for normal renewal tensors any
+    return $R$ gives $q(\E_A)=\iota(A)\le D+(D-1)R$.
+    For $D\ge2$, equality with $D(D-1)+1$ requires and suffices that
+    $T=\{D-1,D\}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:renewal_indices}
+    If $1\notin T$, let $g$ be the largest gap and write $g+R$ as a sum
+    of generators. Include the empty partial sum. No two partial sums
+    have the same residue modulo $R$, since removing the terms between
+    them and adding back copies of $R$ would give $g$. There are
+    at most $R-1$ terms and $g+R\le (R-1)D$. If $1\in T$ the bound is immediate.
+    Now use \eqref{eq:renewal_conductor}. A normal tensor has $D\in T$
+    and for $D>1$ at least one smaller return. Any return below $D-1$
+    forces strict inequality.
+\end{proof}
+
+\begin{theorem}[Trace classification of nilpotent and rank-one pairs]
+    \label{thm:renewal_trace}
+    \lean{MPSTensor.Renewal.gaugeEquiv_traceProfile, MPSTensor.Renewal.traceProfile,
+        MPSTensor.Renewal.indices_eq_trace, MPSTensor.Renewal.indices_le,
+        MPSTensor.Renewal.maximal_iff_trace, MPSTensor.Renewal.normal_iff_trace,
+        MPSTensor.Renewal.returns_traceProfile, MPSTensor.Renewal.traceSupport}
+    \leanok
+    \uses{def:renewal_tensor,def:renewal_conductor,def:normal}
+    Let $X$ be nilpotent and $Y$ have rank one. Put
+    $u_i=\operatorname{tr}(X^{D-1-i}Y)$ and
+    $T=\{r\in\{1,\ldots,D\}:\operatorname{tr}(X^{r-1}Y)\ne0\}$.
+    The pair is normal exactly when $D\in T$ and $\gcd T=1$.
+    In that case \eqref{eq:renewal_conductor} holds, and
+    $q(\E_A)=\iota(A)\le D(D-1)+1$. For $D\ge2$ equality holds
+    exactly for $T=\{D-1,D\}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:renewal_indices,lem:renewal_maximal,lem:companion_gauge}
+    Factor $Y=wv^{\mathsf T}$. The matrix $H$ with rows
+    $v^{\mathsf T}X^{D-1-i}$ has last row $v^{\mathsf T}\ne0$.
+    By Cayley--Hamilton $X^D=0$, giving $HX=JH$ and $HY=PH$.
+    Normality of the source forces $\ker H=0$, and normality of the target
+    forces $\operatorname{im}H=\C^D$. In either case $H$ is invertible.
+    The return set is $T$, and similarity preserves both indices.
+\end{proof}
+
+\begin{theorem}[Sharpness among trace-preserving families]
+    \label{thm:renewal_channel}
+    \lean{MPSTensor.Renewal.exists_channel, MPSTensor.Renewal.exists_channel_two_mul_sub_one}
+    \leanok
+    \uses{def:renewal_conductor,def:wielandt_q_index,def:wielandt_i_index}
+    For $D\ge2$, every coprime $T\subseteq\{1,\ldots,D\}$ containing $D$
+    gives a binary trace-preserving normal family with both indices
+    $2D-1+c(T)$. For $T=\{1,D\}$ this attains $2D-1$ in
+    Theorem~\ref{thm:wielandt_by_rank} with a rank-one combination of
+    nonzero trace.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:renewal_frame,thm:renewal_indices,lem:companion_gauge}
+    Normalize the indicator profile by a common nonzero scalar and
+    similarity. The unscaled conjugate of $P$ remains in the one-letter
+    span and has the original rank and trace.
+\end{proof}

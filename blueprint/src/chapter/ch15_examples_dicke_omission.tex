@@ -1,0 +1,276 @@
+\subsection{Optimal gaps with one site omitted}
+\label{sec:dicke_omission}
+
+Consider the most permissive proper interval length, $L=N-1$.
+The linear necessary conditions of Theorem~\ref{thm:dicke_total}
+are sharp in this case. To see why, we compute the full action
+on a fixed particle sector, including modes orthogonal to the
+Dicke vector. We use $P_k$ for the orthogonal projection onto
+the Dicke line.
+
+\begin{lemma}[Particle-hole symmetry]
+    \label{lem:dicke_complement}
+    \lean{ManyBody.GapBounds.submatrix_equiv, MPSTensor.Dicke.AdmitsGap.complement,
+        MPSTensor.Dicke.maximumGap_complement, MPSTensor.Dicke.stateProjection_onSitePerm_rev,
+        MPSTensor.Dicke.weight_onSitePerm_rev,
+        ManyBody.hamiltonian_translationInvariant_onSitePerm, ManyBody.onSitePerm,
+        MPSTensor.Dicke.maximumGap_le, MPSTensor.Dicke.maximumGap_nonneg}
+    \leanok
+    \uses{def:fixed_projection_bounds,lem:dicke_admissible,thm:dicke_maximum}
+    The feasible gaps for $k$ and $N-k$ are identical when
+    $k,L\le N$. Thus $G(N,k,L)=G(N,N-k,L)$. The optimum is
+    nonnegative and bounded by any nonnegative upper bound on
+    the feasible set.
+\end{lemma}
+\begin{proof}\leanok
+    Conjugate a translated realization and its ground projection
+    by a simultaneous basis permutation at all sites. This commutes
+    with placement on each window and preserves both the eigenvalue
+    equation and the matrix inequality. Bit reversal exchanges the
+    two particle counts, preserving the normalization since
+    $\binom{N}{k}=\binom{N}{N-k}$. Use the same involution for the
+    converse and apply Theorem~\ref{thm:dicke_maximum}.
+\end{proof}
+
+\begin{lemma}[Upper bounds from adjacent trials]
+    \label{lem:dicke_long_upper}
+    \lean{Hypergeometric.omit_one_bound, Hypergeometric.single_mark_bound,
+        Hypergeometric.total_pred, MPSTensor.Dicke.AdmitsGap.single_mark,
+        MPSTensor.WState.maximumGap_le_rational, MPSTensor.Dicke.maximumGap_pred_le}
+    \leanok
+    \uses{thm:dicke_total,thm:dicke_maximum}
+    For $N\ge2$ and $0\le L\le N$,
+    \begin{align*}
+      G(N,1,L)&\le\frac{L(L-1)}{2N-L-1}.
+    \end{align*}
+    For $0<k<N$, put $m=\min(k,N-k)$. Then
+    \begin{align*}
+      G(N,k,N-1)&\le N-2m-1+\frac{m(m+1)}{N-m+1}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Use Theorem~\ref{thm:dicke_total} with $W=N$ and put
+    $d=N-L$. For one particle $Ne=d x_0+L x_1$. The vacuum
+    and two-particle inequalities give
+    \begin{align*}
+      N\delta&\le L(x_1-x_0),\\
+      N(N-1)\delta&\le L(L-1)x_1-Ld(x_1-x_0).
+    \end{align*}
+    Here we dropped the nonnegative $x_2$ contribution. Add
+    $d$ times the first inequality to the second and use $x_1\le N$.
+
+    For $L=N-1$ the normalized trial reward at layer $j$ is
+    $(j x_{j-1}+(N-j)x_j)/N$, omitting the first term at $j=0$.
+    Write $u_i=x_i/N$. The target has
+    $e=m u_{m-1}+(N-m)u_m$ while
+    \begin{align*}
+       (N-m+1)u_{m-1}&\le e-\delta, &
+       (m+1)u_m&\le e-\delta.
+    \end{align*}
+    Multiply by $m$ and $N-2m+1$ respectively and add.
+    Substitute $e$ and use $u_m\le1$. The resulting coefficient
+    of $u_m$ is nonnegative since
+    $(N-2m)(N-m)+m^2-1\ge0$.
+\end{proof}
+
+\begin{definition}[Local Dicke rewards]
+    \label{def:dicke_reward}
+    \lean{MPSTensor.Dicke.layerReward, MPSTensor.Dicke.windowScore}
+    \leanok
+    \uses{lem:w_symmetry}
+    For a real sequence $a$, give local weight $j$ the operator
+    $a_j P_j$ on its number block. Let $A$ be the sum of all
+    translates of this local reward, and write
+    $S(\sigma)=\sum_i a_{j_i}$ where $j_i$ counts the particles
+    of $\sigma$ in the window starting at $i$.
+\end{definition}
+
+\begin{lemma}[Scalar tests outside the target block]
+    \label{lem:dicke_reward}
+    \lean{MPSTensor.Dicke.le_of_numberSector_reward, MPSTensor.Dicke.realizesGap_of_reward,
+        MPSTensor.Dicke.layerReward_bounds, MPSTensor.Dicke.layerReward_entry_nonneg,
+        MPSTensor.Dicke.layerReward_mul_stateProjection, MPSTensor.Dicke.layerReward_row,
+        MPSTensor.Dicke.layerReward_weight, MPSTensor.Dicke.numberSector_layerReward,
+        MPSTensor.Dicke.numberSector_layerReward_le, MPSTensor.Dicke.realizesGap_of_windowScore,
+        MPSTensor.Dicke.sum_layerReward, MPSTensor.Dicke.sum_weight_ringWindow,
+        MPSTensor.Dicke.weight_comp_embedding_le, MPSTensor.Dicke.windowScore_affine,
+        MPSTensor.Dicke.windowScore_mul_le}
+    \leanok
+    \uses{def:dicke_reward,lem:dicke_admissible}
+    If $0\le a_j\le1$, the local reward is a positive contraction
+    with nonnegative entries. Its translated sum $A$ has row sums
+    $S(\sigma)$. Suppose $S=c+\delta$ throughout weight $k$,
+    $S\le c$ elsewhere and $\delta>0$. If $A\le cI+\delta P_k$
+    on the $k$-particle block, then $NI-A$ realizes gap $\delta$
+    above $N-c-\delta$ with unique ground line $P_k$.
+
+    For $s=|\sigma|$ one has $j_i\le s$ and $\sum_i j_i=Ls$.
+    Hence $a_j=u+vj$ for $j\le s$ gives $S=Nu+vLs$.
+    Likewise $a_j b\le s-j$ for $j\le s$ gives
+    $S b\le(N-L)s$.
+\end{lemma}
+\begin{proof}\leanok
+    Each local row sums over the whole weight block, canceling
+    its binomial normalization. The constant row sum at the target
+    gives the eigenvalue. A nonnegative Hermitian block with row
+    sums at most $c$ is bounded by $cI$, as follows by testing the
+    all-ones vector in the weighted row estimate. The blocks
+    therefore assemble to $A\le cI+\delta P_k$. Subtract from $NI$.
+    Each particle is counted by exactly $L$ windows.
+\end{proof}
+
+\begin{theorem}[Polarized endpoints]
+    \label{thm:dicke_polarized}
+    \lean{MPSTensor.Dicke.maximumGap_full_filling, MPSTensor.Dicke.maximumGap_zero_filling,
+        MPSTensor.Dicke.numberSector_stateProjection_zero, MPSTensor.Dicke.realizesGap_polarized}
+    \leanok
+    \uses{lem:dicke_admissible,lem:dicke_reward,lem:dicke_complement}
+    For $L\le N$ one has $G(N,0,L)=G(N,N,L)=L$.
+\end{theorem}
+\begin{proof}\leanok
+    The upper bound is Lemma~\ref{lem:dicke_admissible}. Reward
+    only the vacuum with unit weight. Its one-dimensional block
+    scores $N$. Every configuration of weight $s>0$ scores at
+    most $N-L$ by Lemma~\ref{lem:dicke_reward} with $b=s$.
+    Use Lemma~\ref{lem:dicke_complement} for full filling.
+\end{proof}
+
+\begin{lemma}[Centered occupations]
+    \label{lem:dicke_centered_projection}
+    \lean{Matrix.centered_gram, Matrix.columnProjection,
+        Matrix.isStarProjection_columnProjection, Matrix.trace_columnProjection,
+        MPSTensor.Dicke.centeredOccupation, MPSTensor.Dicke.fluctuationProjection,
+        MPSTensor.Dicke.isStarProjection_fluctuationProjection,
+        MPSTensor.Dicke.occupationColumns, MPSTensor.Dicke.occupationColumns_apply,
+        MPSTensor.Dicke.occupationColumns_gram,
+        MPSTensor.Dicke.stateProjection_mul_fluctuationProjection,
+        MPSTensor.Dicke.state_inner_centeredOccupation, MPSTensor.Dicke.sum_centeredOccupation,
+        MPSTensor.Dicke.sum_occupationColumns, MPSTensor.Dicke.trace_fluctuationProjection}
+    \leanok
+    \uses{lem:dicke_fluctuations}
+    At $0<k<N$ form the matrix $X$ with columns
+    $(n_i-k/N)D_{N,k}$, with $n_i$ the occupation at $i$.
+    Put $g=\binom{N-2}{k-1}$. Then
+    \begin{align*}
+       X^\dagger X&=g(I-\mathbf1\mathbf1^\dagger/N),&
+       Q_k&=XX^\dagger/g
+    \end{align*}
+    gives an orthogonal projection of trace $N-1$ satisfying $P_k Q_k=0$.
+\end{lemma}
+\begin{proof}\leanok
+    The columns sum to zero. In every row of the Gram matrix the
+    diagonal entry exceeds every other entry by $g$ by
+    Lemma~\ref{lem:dicke_fluctuations}. These two properties
+    determine the Gram matrix. Multiply by $X$ on the left
+    and $X^\dagger$ on the right to prove idempotence and use
+    cyclicity to compute the trace. Permutation symmetry makes all
+    columns pair equally with $D_{N,k}$, so these pairings vanish.
+\end{proof}
+
+\begin{theorem}[Blocks with one site omitted]
+    \label{thm:dicke_omission_blocks}
+    \lean{MPSTensor.Dicke.lastOffset, MPSTensor.Dicke.ringWindow_pred_outside,
+        MPSTensor.Dicke.weight_ringWindow_pred, MPSTensor.Dicke.windowScore_pred,
+        MPSTensor.Dicke.occupied_kernel, MPSTensor.Dicke.omissionCoeff,
+        MPSTensor.Dicke.omission_kernel, MPSTensor.Dicke.vacant_kernel,
+        MPSTensor.Dicke.omissionCoeff_fluctuation, MPSTensor.Dicke.omissionCoeff_score,
+        MPSTensor.Dicke.omissionFluctuation, MPSTensor.Dicke.omissionFluctuation_le,
+        MPSTensor.Dicke.omissionScore, MPSTensor.Dicke.numberSector_omission,
+        MPSTensor.Dicke.numberSector_omission_le, MPSTensor.Dicke.realizesGap_of_omission}
+    \leanok
+    \uses{lem:dicke_reward,lem:dicke_centered_projection}
+    For $L=N-1$, arbitrary real local scores and $0<k<N$,
+    the restriction of $A$ to weight $k$ is
+    \begin{align*}
+       A_k&=r_k P_k+s_k Q_k,\\
+       r_k&=k a_{k-1}+(N-k)a_k, &
+       s_k&=\frac{(N-k)a_{k-1}+ka_k}{N-1}.
+    \end{align*}
+    The row sum $r_k$ also holds at the endpoints, omitting terms
+    with zero coefficients. Unit-interval local scores satisfy
+    $s_k\le N/(N-1)$. In that case, if $r_k=c+\delta$,
+    $s_k\le c$ and $r_j\le c$ for $j\ne k$, with $c\ge0$ and
+    $\delta>0$, then the complement interaction realizes gap
+    $\delta$ at weight $k$.
+\end{theorem}
+\begin{proof}\leanok
+    A translate omits the site just before its start. The score
+    on a configuration of weight $k$ is $a_{k-1}$ for $k$ choices
+    of omitted site and $a_k$ otherwise. Between configurations
+    $\sigma,\tau$ of weight $k$, the omitted bits must agree.
+    Write $b_j=a_j/\binom{N-1}{j}$. The matrix entry is
+    \begin{align*}
+       b_{k-1}\sum_i\sigma_i\tau_i+
+       b_k\sum_i(1-\sigma_i)(1-\tau_i).
+    \end{align*}
+    Subtract the uniform parts $k^2/N$ and $(N-k)^2/N$ from
+    the respective sums. Both remainders equal the entry of
+    $XX^\dagger$. The constant part is $r_k/\binom Nk$, and
+    $g(b_k+b_{k-1})=s_k$ by canceling binomial factors.
+    Use orthogonality and Lemma~\ref{lem:dicke_reward}.
+\end{proof}
+
+\begin{theorem}[Exact optimum at every filling]
+    \label{thm:dicke_omission}
+    \lean{MPSTensor.Dicke.maximumGap_pred, MPSTensor.Dicke.omissionScore_of_ne,
+        MPSTensor.Dicke.omissionScore_self, MPSTensor.Dicke.omitOneProfile,
+        MPSTensor.Dicke.omitOneProfile_mem, MPSTensor.Dicke.realizesGap_omitOne,
+        MPSTensor.Dicke.omitOneGap, MPSTensor.Dicke.omitOneGap_mul,
+        MPSTensor.Dicke.omitOneGap_nonneg, MPSTensor.Dicke.omitOneGap_pos,
+        MPSTensor.Dicke.omitOneWeight, MPSTensor.Dicke.omitOneWeight_mem,
+        MPSTensor.Dicke.omitOneWeight_mul}
+    \leanok
+    \uses{lem:dicke_long_upper,thm:dicke_omission_blocks,lem:dicke_complement,
+        thm:dicke_polarized}
+    For $N\ge1$, $0\le k\le N$ and $m=\min(k,N-k)$,
+    \begin{align*}
+       G(N,k,N-1)&=N-2m-1+\frac{m(m+1)}{N-m+1}.
+    \end{align*}
+    For $N\ge3$ and $m>0$, an optimizer rewards only the two local
+    Dicke lines with $m$ and $m-1$ minority spins, with respective
+    weights $1$ and $(m+1)/(N-m+1)$.
+\end{theorem}
+\begin{proof}\leanok
+    Use Lemma~\ref{lem:dicke_complement} to mark the minority
+    sites and Theorem~\ref{thm:dicke_polarized} when $m=0$.
+    At positive minority count both adjacent scores equal $m+1$,
+    while all others outside the target vanish. The fluctuation
+    reward is at most $N/(N-1)\le m+1$. The difference
+    $r_m-(m+1)$ equals the displayed expression and is positive
+    for $N\ge3$. Apply Theorem~\ref{thm:dicke_omission_blocks}.
+    Lemma~\ref{lem:dicke_long_upper} gives the matching upper
+    bound, including the zero optimum at $(N,k)=(2,1)$.
+\end{proof}
+
+\begin{theorem}[Sharp uniform density limit]
+    \label{thm:dicke_omission_rate}
+    \lean{MPSTensor.Dicke.maximumGap_pred_error, MPSTensor.Dicke.maximumGap_pred_lower,
+        MPSTensor.Dicke.omissionRate, MPSTensor.Dicke.omissionRate_min,
+        MPSTensor.Dicke.omissionRate_min_iff, MPSTensor.Dicke.omissionRate_sub,
+        MPSTensor.Dicke.tendsto_maximumGap_pred, MPSTensor.Dicke.tendsto_worstFillingGap_pred,
+        MPSTensor.Dicke.worstFillingGap, MPSTensor.Dicke.worstFillingGap_le,
+        MPSTensor.Dicke.worstFillingGap_pred_lower}
+    \leanok
+    \uses{thm:dicke_omission}
+    For $x=m/N$ put $f(x)=1/(1-x)-3x$. Then
+    \begin{align*}
+       \tfrac34&\le N f(x)-G(N,k,N-1)\le1,\\
+       G(N,k,N-1)&\ge(2\sqrt3-3)N-1 .
+    \end{align*}
+    Along any sequence with $N\to\infty$ and $m/N\to x_0$,
+    the optimized gap per site converges to $f(x_0)$. The minimum
+    over fillings of the optimized gap per site converges to
+    $2\sqrt3-3$. The unique minimizing minority fraction of $f$
+    is $1-1/\sqrt3$.
+\end{theorem}
+\begin{proof}\leanok
+    The difference in the first line is
+    $1-m(N-2m)/((N-m)(N-m+1))$. The fraction lies between zero
+    and $1/4$ since $(N-m)^2-4m(N-2m)=(N-3m)^2$. Moreover
+    \begin{align*}
+       f(x)-(2\sqrt3-3)&=\frac{((1-x)\sqrt3-1)^2}{1-x}.
+    \end{align*}
+    Divide the uniform error by $N$ and use continuity. For the
+    matching upper bound on the minimum take
+    $m=\lfloor(1-1/\sqrt3)N\rfloor$.
+\end{proof}

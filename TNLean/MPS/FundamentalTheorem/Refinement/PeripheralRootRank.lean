@@ -19,9 +19,9 @@ import TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension
 Given any channel, a second channel agrees with its reversible dynamics
 immediately and attains the prescribed asymptotic dynamics exactly from
 step two onwards. Its Choi rank is at most the rank of every prescribed
-positive step and at most the larger of twice the dimension minus one and
-one quarter of its square. If the peripheral space contains an invertible matrix,
-the rank is at most twice the ambient dimension minus one.
+positive step and at most the larger of \(\max(D,2D-2)\) and
+one quarter of the squared dimension. If the peripheral space contains
+an invertible matrix, the linear bound applies.
 
 Consequently every divisible channel with peripheral range has a root of
 no greater Choi rank. The original root may have larger rank.
@@ -62,7 +62,7 @@ theorem pow_eq_of_agree_on_peripheralSubspace {G : Module.End ℂ (Matrix (Fin D
 /-- **Two steps to the asymptotic dynamics.** The same channel realizes
 every prescribed power from the second onwards. Its rank is bounded by
 each projected power's rank, and is linear in the ambient dimension if
-the recurrent subspace has full support. For dimensions at least eight
+the recurrent subspace has full support. For dimensions at least seven
 the uniform bound is the integer part of one quarter of the squared
 dimension, including arbitrary transient inputs. -/
 theorem exists_channel_asymptotic_powers_choiRank_le (hF : IsChannel F) :
@@ -70,8 +70,8 @@ theorem exists_channel_asymptotic_powers_choiRank_le (hF : IsChannel F) :
       IsChannel G ∧ (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
       (∀ n, 2 ≤ n → G ^ n = F ^ n * F.peripheralProjection) ∧
       (∀ n, 0 < n → Channel.choiRank G ≤ Channel.choiRank (F ^ n * F.peripheralProjection)) ∧
-      ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → Channel.choiRank G ≤ 2 * D - 1) ∧
-      Channel.choiRank G ≤ max (2 * D - 1) (D ^ 2 / 4) := by
+      ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → Channel.choiRank G ≤ D + (D - 2)) ∧
+      Channel.choiRank G ≤ max (D + (D - 2)) (D ^ 2 / 4) := by
   obtain ⟨K, d, m, W, w, π, U, hW, hd, hm, hw, hw₁, hU, hmem, hact⟩ :=
     SectorTransport.exists_peripheral_coordinates hF
   have hfix X := F.peripheralProjection_apply_of_mem ((hmem _).2 ⟨X, rfl⟩)
@@ -108,8 +108,8 @@ theorem exists_replacement_root_choiRank_le_of_peripheralRange
     ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
       IsChannel G ∧ E = G ^ p ∧ Channel.choiRank G ≤ Channel.choiRank E ∧
       (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
-      (2 ≤ p → (∃ Y ∈ LinearMap.range E, IsUnit Y) → Channel.choiRank G ≤ 2 * D - 1) ∧
-      (2 ≤ p → Channel.choiRank G ≤ max (2 * D - 1) (D ^ 2 / 4)) := by
+      (2 ≤ p → (∃ Y ∈ LinearMap.range E, IsUnit Y) → Channel.choiRank G ≤ D + (D - 2)) ∧
+      (2 ≤ p → Channel.choiRank G ≤ max (D + (D - 2)) (D ^ 2 / 4)) := by
   subst E
   by_cases hp' : 2 ≤ p
   swap

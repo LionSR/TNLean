@@ -148,3 +148,21 @@ unit vector $\Omega$ on the chain of $L$ sites.
     Since $\lbrack j-m,j+m)\cap\lbrack0,L)\subseteq\lbrack0,j+m)\cap\lbrack0,L)$, support on
     $\lbrack j-m,j+m)\cap\lbrack0,L)$ implies support on $\lbrack0,j+m)\cap\lbrack0,L)$.
 \end{proof}
+
+\begin{lemma}[Positive factor with linear error]
+    \label{lem:hastings_positive_adjoint}
+    \lean{Matrix.norm_conjTranspose_mul_self_factor_le,
+        TNLean.MPS.AreaLaw.Hastings.IsFactorizationAt.positive_of_adjoint}
+    \leanok
+    \uses{def:hastings_factorization_at}
+    For a factorization of error $\epsilon$ assume in addition
+    $\|O_B^\dagger P_0-P_0\|\le\delta$. Then
+    $(O_B^\dagger O_B,O_L,O_R)$ is a positive factorization of error
+    $\epsilon+\delta$ on the same supports.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Decompose the difference as
+    $O_B^\dagger(O_BO_LO_R-P_0)+(O_B^\dagger P_0-P_0)$.
+    Since $O_B$ is a contraction, the first term costs at most $\epsilon$.
+\end{proof}

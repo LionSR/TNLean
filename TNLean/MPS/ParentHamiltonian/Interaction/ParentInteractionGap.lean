@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 public import TNLean.Algebra.HasGapAboveKernel
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
@@ -39,7 +39,7 @@ the usual window multiplicity, and the finitely many shorter chains have their o
 ## Main statements
 
 * `IsParentInteraction.exists_uniform_gap_of_canonical_gap`: the transfer on rings.
-* `MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le`:
+* `MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_blockInjectivityBound_lt`:
   the gap on rings for a canonical tensor.
 * `exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel`:
   the transfer on open chains.
@@ -54,7 +54,7 @@ the usual window multiplicity, and the finitely many shorter chains have their o
   lines 2593--2675.
 
 **Scope restriction (sufficient interaction range):** the statements for canonical tensors assume a
-range \(R\ge3D^5\). The gap theorem of arXiv:2011.12127,
+range \(R>Q(D)=D(D-1)+1\). The gap theorem of arXiv:2011.12127,
 lines 2183--2187, is stated without a range hypothesis and fails at some shorter ranges. Documented
 in `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex` and
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
@@ -113,16 +113,16 @@ theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
         (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive))
       hκ hC (hComp N).1 (hComp N).2 (hGap N)⟩
 
-/-- Every fixed positive parent interaction of a canonical tensor at range \(R\geq 3D^5\) has a
+/-- Every fixed positive parent interaction of a canonical tensor at range \(R>Q(D)\) has a
 uniform gap on rings. Source: arXiv:1606.00608, lines 317--345, and arXiv:2011.12127,
 Section IV.C, lines 2170--2187. -/
-theorem _root_.MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le
-    {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
-    (hR : 3 * D ^ 5 ≤ R) {h : Matrix (Fin R → α) (Fin R → α) ℂ}
+theorem _root_.MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_blockInjectivityBound_lt
+    {D : ℕ} {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
+    (hR : blockInjectivityBound D < R) {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
       (ManyBody.Interaction.translationInvariant N h).hamiltonian γ :=
-  have ⟨_, hγ, hGap⟩ := hA.exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le hR
+  have ⟨_, hγ, hGap⟩ := hA.exists_parentRingInteraction_gap_of_blockInjectivityBound_lt hR
   hh.exists_uniform_gap_of_canonical_gap hγ hGap
 
 end MPSTensor

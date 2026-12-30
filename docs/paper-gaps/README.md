@@ -33,6 +33,10 @@ notes, are in the QICLean repository and are published at
 - [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, resolved): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
 - [`pgvwc07_w_state_bond_dimension_two`](pgvwc07_w_state_bond_dimension_two.tex) (local correction, resolved): The W State and Translation-Invariant Matrices of Size Two
 
+## Cirac, Garre-Rubio, Pérez-García, *Mathematical open problems in Projected Entangled Pair States*, arXiv:1903.09439
+
+- [`cgp19_primitivity_schwarz`](cgp19_primitivity_schwarz.tex) (false source, resolved): The Schwarz Hypothesis in the Primitivity Bound
+
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization fixed points and boundary theories*, arXiv:1606.00608
 
 - [`cpgsv17_bicf_block_separation`](cpgsv17_bicf_block_separation.tex) (clarification, resolved): Block-Injective Canonical Form and Physical Blocking

@@ -41,11 +41,36 @@ private def gaugePhaseSetoid (α : Type*) : Setoid (Σ n, MPTensor α (Fin n)) w
         rintro ⟨_, B⟩ ⟨_, C⟩ ⟨_, E⟩ ⟨e, h⟩ ⟨e', h'⟩; cases e; cases e'; exact ⟨rfl, h.trans h'⟩ }
 
 omit [Finite α] in
-private theorem groundSpace_eq_of_gaugePhaseEquiv_cast {m n : ℕ} {B : MPTensor α (Fin m)}
+/-- A scalar-gauge identification preserves all local spaces after transporting the bond. -/
+theorem groundSpace_eq_of_gaugePhaseEquiv_cast {m n : ℕ} {B : MPTensor α (Fin m)}
     {C : MPTensor α (Fin n)} (e : m = n) (h : GaugePhaseEquiv (e ▸ B) C) (N : ℕ) :
     groundSpace B N = groundSpace C N := by
   subst e
   exact h.groundSpace_eq N
+
+omit [Finite α] in
+/-- Number the scalar-gauge classes of any finite family. The selected
+representatives form a right inverse to the class map, so their total
+dimension never exceeds that of the original family. -/
+theorem exists_gaugePhase_index {ι : Type*} [Finite ι] {d : ι → ℕ}
+    (A : ∀ i, MPTensor α (Fin (d i))) :
+    ∃ (b : ℕ) (sel : Fin b → ι) (cl : ι → Fin b), Function.LeftInverse cl sel ∧
+      ∀ i j, cl i = cl j ↔ ∃ e : d i = d j,
+        GaugePhaseEquiv (cast (congrArg (fun n ↦ MPTensor α (Fin n)) e) (A i)) (A j) := by
+  classical
+  let q : Setoid ι := (gaugePhaseSetoid α).comap fun i ↦ ⟨d i, A i⟩
+  have := Fintype.ofFinite (Quotient q)
+  let c := Fintype.equivFin (Quotient q)
+  refine ⟨_, fun k ↦ (c.symm k).out, fun i ↦ c (Quotient.mk q i), ?_, fun i j ↦ ?_⟩
+  · intro k
+    simp
+  · rw [c.injective.eq_iff]
+    constructor
+    · intro h
+      obtain ⟨e, h⟩ := Quotient.exact (s := q) h
+      exact ⟨e, by simpa only [eqRec_eq_cast] using h⟩
+    · rintro ⟨e, h⟩
+      exact Quotient.sound ⟨e, by simpa only [eqRec_eq_cast] using h⟩
 
 /-- A finite family of tensors contains a subfamily of pairwise gauge-phase inequivalent members
 such that every member of the family is gauge-phase equivalent to a selected one. The direct sum
@@ -59,17 +84,12 @@ theorem exists_gaugePhase_representatives
       ∀ N, groundSpace (toTensorFromBlocks μ A) N =
         groundSpace (toTensorFromBlocks (fun _ ↦ 1) (fun k ↦ A (sel k))) N := by
   classical
-  let q : Setoid (Fin r) := (gaugePhaseSetoid α).comap fun j ↦ ⟨dim j, A j⟩
-  let c := Fintype.equivFin (Quotient q)
-  let sel : Fin (Fintype.card (Quotient q)) → Fin r := fun k ↦ (c.symm k).out
-  have hsel (k) : c (Quotient.mk q (sel k)) = k := by simp [sel]
-  have hcover (j) : ∃ k, ∃ e : dim (sel k) = dim j, GaugePhaseEquiv (e ▸ A (sel k)) (A j) :=
-    ⟨c (Quotient.mk q j), Quotient.exact (s := q) (c.injective (hsel _))⟩
-  refine ⟨_, sel, fun k l h ↦ by rw [← hsel k, h, hsel l], fun k l hkl e h ↦ hkl ?_, hcover,
-    fun N ↦ ?_⟩
-  · have h' : Quotient.mk q (sel k) = Quotient.mk q (sel l) :=
-      Quotient.sound ⟨e, by simpa only [eqRec_eq_cast] using h⟩
-    rw [← hsel k, h', hsel l]
+  obtain ⟨g, sel, cl, hsel, hcl⟩ := exists_gaugePhase_index A
+  have hcover (j) : ∃ k, ∃ e : dim (sel k) = dim j, GaugePhaseEquiv (e ▸ A (sel k)) (A j) := by
+    obtain ⟨e, h⟩ := (hcl _ _).mp (hsel (cl j))
+    exact ⟨cl j, e, by simpa only [eqRec_eq_cast] using h⟩
+  refine ⟨g, sel, hsel.injective, fun k l hkl e h ↦ hkl ?_, hcover, fun N ↦ ?_⟩
+  · exact (hsel k).symm.trans (((hcl _ _).mpr ⟨e, h⟩).trans (hsel l))
   rw [groundSpace_toTensorFromBlocks_eq_iSup μ A hμ,
     groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero]
   refine le_antisymm (iSup_le fun j ↦ ?_)

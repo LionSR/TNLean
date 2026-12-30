@@ -190,9 +190,8 @@ theorem norm_eq_one_of_rotatePhysical_eq_smul [NeZero D] {A : MPSTensor d D}
     {χ : ℂ} {V : GL (Fin D) ℂ}
     (hu : rotatePhysical u A = fun i ↦ χ • ((V : Matrix (Fin D) (Fin D) ℂ) * A i * invMat V)) :
     ‖χ‖ = 1 := by
-  obtain ⟨S, hS, hA⟩ := hA
-  obtain ⟨n, hn⟩ : ∃ n, n = S + 1 := ⟨_, rfl⟩
-  have h0 : mpvState A n ≠ 0 := mpvState_ne_zero_of_isNBlkInjective hA hS hn.ge
+  obtain ⟨n, hn, hA⟩ := hA
+  have h0 : mpvState A n ≠ 0 := mpvState_ne_zero_of_isNBlkInjective hA hn le_rfl
   have h1 : (piKronecker fun _ : Fin n ↦ u) *ᵥ mpv A = χ ^ n • mpv A := by
     rw [← siteMpv_const, piKronecker_mulVec_siteMpv]
     simp only [hu]
@@ -217,10 +216,10 @@ variable {ι : Type*} {l : Filter ι} {N : ι → ℕ} {a b : ∀ n, Fin (N n)} 
 
 /-- The normalized periodic states of a normal tensor cluster between the balls of radius
 `r n` about the sites `a n` and `b n` when the distance of the balls tends to infinity. The states
-are nonzero on rings of more than `S` sites, where `S` is a length at which the tensor is
+are nonzero on rings of at least `S` sites, where `S` is a length at which the tensor is
 block-injective. -/
 theorem isClusteringFamily_normalizedMPVState [NeZero D] {A : MPSTensor d D} {S : ℕ} (hS : 0 < S)
-    (hA : Kraus.IsNBlkInjective A S) (hN : ∀ n, S < N n) (hℓ : Tendsto ℓ l atTop)
+    (hA : Kraus.IsNBlkInjective A S) (hN : ∀ n, S ≤ N n) (hℓ : Tendsto ℓ l atTop)
     (hℓ1 : ∀ n, 1 ≤ ℓ n)
     (hab : ∀ n, (a n).val + 1 + 2 * r n + ℓ n ≤ (b n).val)
     (hba : ∀ n, (b n).val + 1 + 2 * r n + ℓ n ≤ (a n).val + N n) :

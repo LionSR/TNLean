@@ -355,7 +355,7 @@ theorem akltHamiltonian_hasEigenvalue {N : ℕ} (hN3 : 3 ≤ N) :
   rw [Module.End.hasEigenvalue_iff, akltHamiltonian_eigenspace_eq_mpvSubmodule hN3,
     mpvSubmodule, Ne, Submodule.span_singleton_eq_bot]
   exact mpv_ne_zero_of_isNBlkInjective aklt_isNBlkInjective_two (by norm_num)
-    (show 2 + 1 ≤ N by omega)
+    (show 2 ≤ N by omega)
 
 end MPSTensor
 

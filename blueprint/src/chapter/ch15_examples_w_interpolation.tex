@@ -1,0 +1,75 @@
+\begin{definition}[Stiffness interpolation]
+    \label{def:w_interpolation}
+    \lean{MPSTensor.WState.continuumStiffness, MPSTensor.WState.latticeShift,
+        MPSTensor.WState.windowStiffness, MPSTensor.WState.gapDenominator}
+    \leanok
+    \uses{def:w_stiffness}
+    With $d=N-L$ put
+    \begin{align*}
+       a_0&=\pi^2(1+3/\sqrt5)/24,&w_L&=\pi^2\Gamma_L/L,\\
+       c&=(5-\sqrt5)/2,&D&=w_L+2a_0Ld+d^2.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Discrete shift in the stiffness]
+    \label{lem:w_shift}
+    \lean{MPSTensor.WState.continuumStiffness_bounds, MPSTensor.WState.latticeShift_bounds,
+        MPSTensor.WState.tendsto_latticeShift, MPSTensor.WState.windowStiffness_bounds,
+        MPSTensor.WState.windowStiffness_error, MPSTensor.WState.windowStiffness_lt,
+        MPSTensor.WState.windowStiffness_pos}
+    \leanok
+    \uses{def:w_interpolation}
+    For $L\ge2$, $0.962<a_0<0.963$ and $0<c<1.382$.
+    With $t=(L^2-5/3)/(4\sqrt5)$ and $q$ as in
+    Definition~\ref{def:w_stiffness},
+    \begin{align*}
+       (a_0(L^2-c)-w_L)(t+q)&=\pi^2/360,\\
+       0<a_0(L^2-36/25)&<w_L<a_0(L^2-c).
+    \end{align*}
+    In particular $L^2-w_L/a_0\to c$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_stiffness}
+    The bounds on the constants follow from
+    $3.1415<\pi<3.141593$ and $2.23606<\sqrt5<2.237$.
+    Compute $t^2-q^2=1/180$ and
+    $a_0(L^2-c)-w_L=\pi^2(t-q)/2$.
+    Both $t$ and $q$ are at least $1/4$ and $t$ diverges.
+    The identity now gives both the lower estimate and the limit.
+\end{proof}
+
+\begin{theorem}[Interpolation at every range]
+    \label{thm:w_interpolation}
+    \lean{MPSTensor.WState.gap_lt_rational_profile, MPSTensor.WState.gap_mul_denominator_lt,
+        MPSTensor.WState.maximumGap_interpolation, MPSTensor.WState.gapDenominator_pos,
+        MPSTensor.WState.gap_mul_denominator_of_test, MPSTensor.WState.gap_mul_denominator_short}
+    \leanok
+    \uses{def:w_interpolation,def:dicke_maximum}
+    For $2\le L\le N$ the denominator $D$ is positive and
+    \begin{align*}
+        G_W(N,L)D &\le Lw_L
+    \end{align*}
+    with equality precisely for $L=N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_array_test,lem:w_array_parabola,lem:w_array_capped,lem:w_shift,
+        thm:w_stiffness_upper,thm:dicke_maximum}
+    The full interval gives equality. Take a proper interval and
+    write $\delta$ for a feasible gap.
+    When $5L\ge N$, one of the two parabolic tests yields
+    $\delta s<Lp$ with $p=L^2-36/25$ and $s=N^2-36/25+d^2/25$.
+    Since $a_0>25/26$, we have $2a_0Ld+d^2\le a_0(s-p)$.
+    Multiply by $\delta$ and use $0\le\delta\le L$ and
+    $a_0p<w_L$ to get $\delta D<Lw_L$.
+
+    For $x=L/N\le1/5$ use the sine upper estimate
+    $\delta\le Lw_L(1+\pi^2x^3/6)/N^2$.
+    Since $w_L<a_0 L^2$,
+    \begin{align*}
+       D/N^2&\le a_0+(1-a_0)(1-x)^2
+               =1-(1-a_0)x(2-x).
+    \end{align*}
+    Now $\pi^2 x^2/6<(1-a_0)(2-x)$, so multiplying this last
+    bound by $1+\pi^2 x^3/6$ gives a number strictly below one.
+    Use attainment for the optimum.
+\end{proof}

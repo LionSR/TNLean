@@ -33,12 +33,11 @@ replacing $F(\xi',D)$.
 The formalized Rényi bootstrap lemma covers the orders $0<\alpha<1$ satisfying
 (\ref{eq:hastings07_renyi_bootstrap_orders_conv}), with the function
 $4\ln D-\ln\bigl(1-(D^2)^{1-\alpha}e^{-2\alpha/\xi'}\bigr)/(1-\alpha)$ in place
-of $F(\xi',D)$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source}
-    in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences}.}
-Both the factorization and the Rényi bounds use the common source
-length $s=\max(80c_RJ/\Delta E,80)$ and $\xi'=6s$, with velocity
-$40c_RJ$ and numerical decay length $80$; the constants depend only on
-the interaction range.
+of $F(\xi',D)$.\footnote{\leanid{TNLean.MPS.AreaLaw.renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isGapped}
+    in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/RenyiBootstrapLemma}.}
+Both the factorization and the R\'enyi bounds use $\xi'=6\xi$
+and $C_1=3\xi/\max(1,R)$ as in \path{hastings07_lemma1_decay_length.tex}.
+The overlap contribution is $\xi'\ln(C_1^2/P)\ln D$.
 Order $1$ is the von Neumann entropy, bounded by the formalized
 Lemma~2. Orders $\alpha>1$, for which
 (\ref{eq:hastings07_renyi_bootstrap_orders_conv}) always holds, are not covered
@@ -56,11 +55,46 @@ the eigenvalues of $\rho$ and the concavity of the logarithm,
 and dividing by $1-\alpha<0$ gives $S_\alpha(\rho)\le S(\rho)$. Applied to the
 formalized Lemma~2, this covers every order $\alpha>1$, with $F(\xi',D)$ itself
 as the function replacing $F(\xi',D)$, so the restriction is removed.\footnote{%
-    \leanid{TNLean.MPS.AreaLaw.exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt_source}
-    in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences}; the inequality
+    \leanid{TNLean.MPS.AreaLaw.renyiEntropy_le_of_overlap_schmidtRank_mixture_of_one_lt_of_isGapped}
+    in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/RenyiBootstrapLemma}; the inequality
     (\ref{eq:hastings07_renyi_bootstrap_orders_jensen}) is
     \leanid{Entropy.inv_one_sub_mul_log_sum_rpow_le_probabilityEntropy} in the
     companion library QICLean.}
+
+\section{An estimate through order one}
+
+There is a separate bound using the actual entropy $S$ of the cut.
+Consider any uniform projector estimate with length $\tau$ and
+prefactor $C\ge1$. Write $x=\tau\ln D\ge1$, $g=x+1$ and
+\begin{align*}
+    U &= x(1+2\ln C)+2\ln D+1/x .
+\end{align*}
+The convergence condition at $\xi'=\tau$ becomes $\alpha>x/(x+1)$.
+For these orders below one, $s=1-\alpha$ gives
+\begin{align*}
+    S_\alpha&\le S+U-\ln(1-sg)/s .
+\end{align*}
+On either side of one, when $|s|\le 1/(2(S+U+g))$, one has
+\begin{align*}
+    |S_\alpha-S|&\le 2|s|\bigl(g^2+(U+g)(S+U)\bigr).
+\end{align*}
+Thus one can take a common neighborhood and slope across all
+chain lengths by inserting the area-law bound in place of $S$ in the
+radius and upper estimate. This uses the leading-mass choice in
+\path{hastings07_mps_entropy_stage.tex} and subtracts the term $sS$
+before bounding the power sum.\footnote{%
+\leanid{TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.renyiAreaLaw}
+and \leanid{TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.abs_renyiEntropy_sub_areaLaw}
+in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/RenyiContinuity}.}
+
+The threshold is sharp for the rank-tail inference. Even with discarded
+mass at most $k^{-1/x}$, the power sum at the threshold can grow
+like the logarithm of the dimension.\footnote{%
+\leanid{Entropy.uniform_sum_rpow_iff} and \leanid{Entropy.criticalSpectrum_lower}
+in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/CriticalTail}.}
+These examples are probability vectors. Further structure of a particular
+ground state may permit lower orders.
+
 \bibliographystyle{unsrt}
 \bibliography{references}
 \end{document}

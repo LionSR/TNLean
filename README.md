@@ -63,7 +63,8 @@ theorem MPSTensor.fundamentalTheorem_singleBlock {A B : MPSTensor d D}
 ```
 
 - **General multi-block and canonical-form case:** decomposition of arbitrary MPS tensors into normal blocks, bases of normal tensors (BNT), uniqueness of canonical form, and the multi-block equal and proportional theorems (`fundamentalTheorem_equal_of_isBNTSectorPresentation`, `fundamentalTheorem_proportional_of_isBNTSectorPresentation`; for arbitrary tensors after blocking, `fundamentalTheorem_equal_afterBlocking` and `fundamentalTheorem_proportional_afterBlocking`), together with periodic-sector and fixed-length algebraic theorems.
-- **Sharp quantum Wielandt spanning bounds** (`TNLean/MPS/Tensor/Words/WordSpan.lean`, consuming QICLean's channel-generic Wielandt theory):
+- **Exact-length quantum Wielandt bounds**. For $D\ge 2$ the maximum positive injectivity index and the maximum primitivity index are both $D(D-1)+1$. A trace-preserving two-letter family realizes both at once. See the [proof guide and finite-size consequences](docs/new-results/sharp-index-and-scaling.md) for blocking lengths, optimal W gaps, Dicke gaps and the area law.
+- **Cumulative word spanning bounds** (`TNLean/MPS/Tensor/Words/WordSpan.lean`, consuming QICLean's channel-generic Wielandt theory):
 
 ```lean
 theorem MPSTensor.cumulativeSpan_eq_top_of_isNormal_sharp [NeZero D]

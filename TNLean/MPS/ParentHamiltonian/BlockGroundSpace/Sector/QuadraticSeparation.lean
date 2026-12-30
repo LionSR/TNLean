@@ -9,6 +9,7 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlock
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import QICLean.Algebra.Matrix.TraceFormDuality
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Simultaneous cyclic word spans at quadratic total length
@@ -18,7 +19,7 @@ kills a competing block and acts nontrivially on the designated one. Its length
 depends on the competitor alone. Insert a short connecting word before each such
 combination to keep the desired boundary matrix nonzero. This gives a bound by
 the sum of the individual span lengths plus at most the designated dimension
-per competitor. In particular the single-block threshold \(6D^2\) works also
+per competitor. In particular the single-block threshold \(D(D-1)+1\) works also
 for a direct sum of total dimension \(D\), with arbitrary periods.
 -/
 
@@ -240,11 +241,83 @@ theorem periodic_multiblock_simultaneous_span_of_lengths
     (fun i hi hi' ↦ False.elim (hi' (by simp [hi]))) hz
   rw [hj, zero_mul, Matrix.trace_zero]
 
-private lemma budget {a b c d e : ℕ} (h : a + b ≤ d) (hc : c ≤ b * a) (he : e ≤ b ^ 2) :
-    6 * a ^ 2 + (6 * e + c) ≤ 6 * d ^ 2 := by
-  nlinarith [Nat.pow_le_pow_left h 2]
+/-- Joint threshold retaining each block's period. Connectors cost the
+dimension of one designated block for each rival, so the largest
+dimension suffices. No least common multiple enters. -/
+def periodicTupleSpanBound (dim period : Fin b → ℕ) : ℕ :=
+  (∑ i, cyclicWordSpanBound (dim i) (period i)) + (b - 1) * Finset.univ.sup dim
 
-/-- **Quadratic simultaneous separation.** The same length \(6D^2\) as for one block
+private lemma tuple_cost (j : Fin b) :
+    length j + ∑ k ∈ Finset.univ.erase j, (length k + dim j) =
+      (∑ k, length k) + (b - 1) * dim j := by
+  rw [Finset.sum_add_distrib, ← add_assoc, Finset.add_sum_erase _ _ (Finset.mem_univ j),
+    Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ j),
+    Finset.card_univ, Fintype.card_fin]
+
+private lemma tuple_bound (a : ℕ) (ha : 0 < a) (s : Finset (Fin b))
+    (hd : ∀ j, 0 < dim j) :
+    blockInjectivityBound a + ∑ k ∈ s, (blockInjectivityBound (dim k) + a) ≤
+      blockInjectivityBound (a + ∑ k ∈ s, dim k) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert j s hj ih =>
+    rw [Finset.sum_insert hj, Finset.sum_insert hj, add_left_comm (blockInjectivityBound a)]
+    refine (Nat.add_le_add_left ih _).trans ?_
+    have h := hd j
+    generalize ∑ k ∈ s, dim k = u
+    have h₁ := blockInjectivityBound_add (dim j)
+    have h₂ := blockInjectivityBound_add (a + u)
+    have h₃ := blockInjectivityBound_add (a + (dim j + u))
+    nlinarith [Nat.le_mul_of_pos_right a h]
+
+/-- The joint bound is always at most the sharp uniform threshold at the
+sum of the dimensions. -/
+theorem periodicTupleSpanBound_le (hd : ∀ j, 0 < dim j) (hs : ∑ j, dim j ≤ D) :
+    periodicTupleSpanBound dim period ≤ periodicWordSpanBound D := by
+  have h : (∑ i, cyclicWordSpanBound (dim i) (period i)) ≤ ∑ i, blockInjectivityBound (dim i) :=
+    Finset.sum_le_sum fun i _ ↦ cyclicWordSpanBound_le _ _
+  unfold periodicTupleSpanBound
+  refine (Nat.add_le_add_right h _).trans ?_
+  by_cases hb : b = 0
+  · subst b
+    simp
+  obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin b))
+    ⟨⟨0, Nat.pos_of_ne_zero hb⟩, Finset.mem_univ _⟩ dim
+  rw [hi, ← tuple_cost (length := fun k ↦ blockInjectivityBound (dim k))]
+  refine (tuple_bound (dim i) (hd i) _ hd).trans (blockInjectivityBound_mono ?_)
+  rwa [Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+
+omit [∀ j, NeZero (period j)] in
+/-- Every constituent has filled its cyclic component by the joint threshold. -/
+theorem cyclicWordSpanBound_le_tuple (j : Fin b) :
+    cyclicWordSpanBound (dim j) (period j) ≤ periodicTupleSpanBound dim period :=
+  (Finset.single_le_sum (f := fun i ↦ cyclicWordSpanBound (dim i) (period i))
+    (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans (Nat.le_add_right _ _)
+
+omit [∀ j, NeZero (period j)] in
+/-- Use a bound on total dimension when the individual periods are unknown. -/
+theorem periodicTupleSpanBound_le_of_isPeriodic
+    (hper : ∀ j, IsPeriodic (period j) (A j)) (hsum : ∑ j, dim j ≤ D) :
+    periodicTupleSpanBound dim period ≤ periodicWordSpanBound D := by
+  have : ∀ j, NeZero (period j) := fun j ↦ ⟨(hper j).period_pos.ne'⟩
+  exact periodicTupleSpanBound_le (fun j ↦ Nat.pos_of_ne_zero (hper j).bondDim_ne_zero) hsum
+
+/-- **Period-sensitive simultaneous separation.** The given cyclic witnesses
+can start arbitrarily late. Sharpen each one before summing lengths. -/
+theorem periodic_multiblock_simultaneous_span_of_budget
+    (hPer : ∀ j, IsPeriodic (period j) (A j))
+    (C : ∀ j, PeriodicCyclicSpanData (A j) (period j) (length j))
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {n : ℕ} (hn : periodicTupleSpanBound dim period ≤ n)
+    (X : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hX : ∀ j, X j ∈ cyclicMatrixSubspace (C j).Q n) :
+    X ∈ Submodule.span ℂ (Set.range (wordTuple A n)) := by
+  let C' := fun j ↦ (C j).sharpen (Nat.pos_of_ne_zero (hPer j).bondDim_ne_zero)
+  refine periodic_multiblock_simultaneous_span_of_lengths hPer C' hDistinct (fun j ↦ ?_) X hX
+  rw [tuple_cost (dim := dim) (length := fun i ↦ cyclicWordSpanBound (dim i) (period i)) j]
+  exact (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Finset.le_sup (f := dim)
+    (Finset.mem_univ j))) _).trans hn
+
+/-- **Quadratic simultaneous separation.** The same length \(D(D-1)+1\) as for one block
 works for any number of inequivalent periodic blocks with total dimension at most \(D\).
 No divisibility or common-period condition on the length is needed. -/
 theorem periodic_multiblock_simultaneous_span_quadratic
@@ -255,18 +328,23 @@ theorem periodic_multiblock_simultaneous_span_quadratic
     (X : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hX : ∀ j, X j ∈ cyclicMatrixSubspace (C j).Q n) :
     X ∈ Submodule.span ℂ (Set.range (wordTuple A n)) := by
-  refine periodic_multiblock_simultaneous_span_of_lengths hPer C hDistinct (fun j ↦ ?_) X hX
-  let s := Finset.univ.erase j
-  have hj : dim j + ∑ k ∈ s, dim k ≤ D := by
-    rw [Finset.add_sum_erase _ _ (Finset.mem_univ j)]
-    exact hD
-  have h1 : ∑ k ∈ s, dim j ≤ (∑ k ∈ s, dim k) * dim j := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_le_sum fun k _ ↦ Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero
-      (hPer k).bondDim_ne_zero)
-  have h2 := Finset.sum_sq_le_sq_sum_of_nonneg (s := s) (f := dim) (fun _ _ ↦ Nat.zero_le _)
-  refine le_trans ?_ hn
-  simp only [periodicWordSpanBound, Finset.sum_add_distrib, ← Finset.mul_sum]
-  exact budget hj h1 h2
+  exact periodic_multiblock_simultaneous_span_of_budget hPer C hDistinct
+    ((periodicTupleSpanBound_le_of_isPeriodic hPer hD).trans hn)
+    X hX
+
+omit [∀ j, NeZero (period j)] in
+/-- At the joint threshold every tuple of individual word combinations
+is obtained by a single joint combination of the same length. -/
+theorem mem_span_wordTuple_of_isPeriodic
+    (A : (j : Fin b) → MPTensor α (Fin (dim j)))
+    (hPer : ∀ j, IsPeriodic (period j) (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A)
+    {L : ℕ} (hL : periodicTupleSpanBound dim period ≤ L)
+    (X : ∀ j : Fin b, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hX : ∀ j, X j ∈ Kraus.wordSpan (A j) L) :
+    X ∈ Submodule.span ℂ (Set.range (wordTuple A L)) := by
+  have : ∀ j, NeZero (period j) := fun j ↦ ⟨(hPer j).period_pos.ne'⟩
+  let C := fun j ↦ Classical.choice (hPer j).exists_cyclicSpanData.2
+  exact periodic_multiblock_simultaneous_span_of_budget hPer C hDistinct hL X
+    (fun j ↦ wordSpan_le_cyclicMatrixSubspace _ _ (C j).shift _ (hX j))
 
 end MPSTensor

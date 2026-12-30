@@ -1,0 +1,121 @@
+\section{The optimal gap as a function of interaction range}
+\label{sec:w_range}
+
+\begin{definition}[Extensive width budget]
+    \label{def:dicke_maximum}
+    \lean{MPSTensor.Dicke.AdmitsGap, MPSTensor.Dicke.maximumGap}
+    \leanok
+    \uses{def:dicke_finite,lem:local_width}
+    On $N$ qubits, call $\delta>0$ admissible at $(k,L)$ if
+    $D_{N,k}$ spans the ground space of a Hermitian sum
+    $H=\sum_i h_i$ with gap at least $\delta$, each support
+    fits in a cyclic interval of length $L$ and for some
+    complex scalars $c_i$,
+    \begin{align*}
+        2\sum_i\|h_i-c_iI\|&\le N .
+    \end{align*}
+    Let $G(N,k,L)$ be the supremum of the admissible gaps, with
+    value zero if there are none.
+\end{definition}
+
+\begin{lemma}[Reduction to a compact family]
+    \label{lem:dicke_admissible}
+    \lean{MPSTensor.Dicke.AdmitsGap.cubic, MPSTensor.Dicke.AdmitsGap.exists_symmetric,
+        MPSTensor.Dicke.AdmitsGap.le_range, MPSTensor.Dicke.AdmitsGap.mono,
+        MPSTensor.Dicke.AdmitsGap.range_mono, MPSTensor.Dicke.admitsGap_of_realizesGap,
+        MPSTensor.Dicke.admitsGap_of_translationInvariant, MPSTensor.Dicke.exists_admitsGap_iff,
+        ManyBody.Interaction.RealizesGap.energy_bounds}
+    \leanok
+    \uses{def:dicke_maximum,def:local_realize}
+    For $k,L\le N$, every admissible gap is realized by translates
+    of one reflection-symmetric number-conserving positive
+    contraction on $L$ sites. Its ground energy lies in $[0,N]$,
+    and the gap is at most $L$. A realization with $n$ terms can
+    be scaled by any $s>0$ with $sn\le N$. Admissibility persists
+    at larger ranges and smaller positive gaps.
+    For $0<k<N$ positive gaps are possible exactly when
+    $\min(k,N-k)<L$ and each satisfies
+    \begin{align*}
+       6\delta N^2&\le(1+\sqrt3)\pi^2L(L^2-1).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_symmetry,lem:local_width,lem:local_delete,thm:dicke_cubic,thm:dicke_range}
+    Apply Lemma~\ref{lem:w_symmetry}. Centre positive contractions
+    at $1/2$ for the converse. A sum of $n$ such terms lies between
+    $0$ and $nI$. For the periodic sum omit one site at cost $L$.
+    A larger gap would force the ground multiplicity to be even by
+    Lemma~\ref{lem:local_delete}. For general $n$, scaling by $s$
+    multiplies both the width and the gap by $s$. Thus the realization
+    of Theorem~\ref{thm:dicke_range} can be rescaled to fit, and the
+    impossibility direction still applies. Use
+    Theorem~\ref{thm:dicke_cubic} with centered budget $N/2$.
+\end{proof}
+
+\begin{theorem}[Attainment at every filling]
+    \label{thm:dicke_maximum}
+    \lean{MPSTensor.Dicke.AdmitsGap.isGreatest, MPSTensor.Dicke.AdmitsGap.le_maximumGap,
+        MPSTensor.Dicke.admitsGap_iff_le_maximumGap, MPSTensor.Dicke.exists_maximumGap,
+        MPSTensor.Dicke.maximumGap_full, MPSTensor.Dicke.maximumGap_mono,
+        MPSTensor.Dicke.maximumGap_pos_iff, ManyBody.GapBounds.exists_maximum}
+    \leanok
+    \uses{def:dicke_maximum,def:fixed_projection_bounds}
+    For $k,L\le N$ the admissible set is $(0,G(N,k,L)]$. When
+    nonempty its maximum is attained by an interaction as in
+    Lemma~\ref{lem:dicke_admissible}. The optimum is nondecreasing
+    in $L$ and $G(N,k,N)=N$. For $0<k<N$ one has
+    $G(N,k,L)>0$ exactly when $\min(k,N-k)<L$.
+    More generally the fixed-projection constraints of
+    Definition~\ref{def:fixed_projection_bounds} have a maximizing
+    gap on any nonempty compact parameter domain with continuous
+    Hamiltonian and compact allowed energy and gap sets.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_constraints,lem:dicke_admissible}
+    The eigenvalue equation and the matrix order constraint are
+    closed. Intersect with the product of the compact domains and
+    maximize the gap coordinate. For the periodic sum these domains
+    are the local positive contractions, $[0,N]$ and $[0,L]$.
+    The first is a closed subset of the unit ball in finite dimension
+    and the sum depends linearly on the local term.
+    Any available positive gap makes the maximizing gap positive.
+    The matrix constraints then give precisely the required unique
+    ground state. Apply Lemma~\ref{lem:dicke_admissible} once more.
+    At full range take $N$ times the projection onto the complement
+    of the Dicke line.
+\end{proof}
+
+\input{chapter/ch15_examples_dicke_counts}
+\input{chapter/ch15_examples_dicke_omission}
+
+\subsection{Block constructions and cubic bounds}
+
+\begin{theorem}[Scaling a W realization]
+    \label{thm:w_blocking}
+    \lean{MPSTensor.WState.admitsGap_of_blocks, MPSTensor.WState.maximumGap_admits,
+        MPSTensor.WState.maximumGap_blocks, MPSTensor.WState.maximumGap_ge_optimalGap,
+        MPSTensor.WState.maximumGap_mul, MPSTensor.WState.maximumGap_pos,
+        MPSTensor.WState.maximumGap_two}
+    \leanok
+    \uses{def:dicke_maximum,def:local_balanced}
+    Write $G_W(N,L)=G(N,1,L)$. For $2\le k\le n$, $L\le N$,
+    and dimensions fitting as in Definition~\ref{def:local_balanced},
+    \begin{align*}
+       G_W(N,L)&\ge (N/n)G_W(n,k),&
+       G_W(n,2)&=\Delta_n .
+    \end{align*}
+    In particular $G_W(nb,2b)\ge b\Delta_n$ for every $b\ge1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_balanced,lem:dicke_admissible,thm:dicke_maximum,thm:w_optimum}
+    The logical optimizer can use exactly $n$ positive contractions.
+    Apply Theorem~\ref{thm:local_balanced} and scale by $N/n$.
+    At range two use Theorem~\ref{thm:w_optimum}.
+\end{proof}
+
+\input{chapter/ch15_examples_w_stiffness}
+\input{chapter/ch15_examples_w_omissions}
+\input{chapter/ch15_examples_w_uniform}
+\input{chapter/ch15_examples_w_cubic}
+\input{chapter/ch15_examples_w_shape}
+\input{chapter/ch15_examples_w_saturation}

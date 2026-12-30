@@ -1,54 +1,86 @@
-\section{The boundary operator of Hastings' approximate factorization}
+\section{The boundary operator and its adjoint}
 \label{sec:hastings_boundary_factorization}
 
-% Hastings, arXiv:0705.2024v4, law16.tex, lines 881--901 (the last two steps
-% of the proof of Lemma 1).
+Let $G_\eta(K)=\int e^{itK}\,d\gamma_\eta(t)$ for a centered Gaussian of
+variance $\eta>0$. The approximation in
+\cite[lines 881--901]{Hastings2007AreaLaw} has a second useful property.
+Stationarity gives an estimate in the reverse time order as well.
 
-The last two steps of the proof of Lemma~1 of \cite{Hastings2007AreaLaw} turn
-the Gaussian time average of the Hamiltonian into an
-operator $O_B$ supported near the cut. Write $P_\eta(H)=\int e^{iHt}\,d\gamma_\eta(t)$
-for the Gaussian time average of variance $\eta$, and let $a$ and $v$ be the
-constants of the chain Lieb--Robinson bound for terms of range $R$ and norm at
-most $J$.
+\begin{lemma}[The adjoint on a stationary subspace]
+    \label{lem:hastings_stationary_adjoint}
+    \lean{Matrix.norm_gaussianAverage_mul_sub_le, Matrix.norm_mul_projection_sub_le,
+        Matrix.norm_interactionAverage_adjoint_le,
+        Matrix.norm_local_interactionAverage_adjoint_le}
+    \leanok
+    \uses{def:hastings_interaction_average}
+    Let $A,B$ be Hermitian, $P,X$ orthogonal projections, $(A+B)P=0$ and
+    $V=\int e^{it(A+B)}e^{-itA}\,d\gamma_\eta(t)$. Then
+    \begin{align*}
+        \|V^\dagger P-P\|
+            &\le 2\|G_\eta(A+B)X-P\|+\sqrt\eta\,\|AX\|.
+    \end{align*}
+    Replacing $V$ by a matrix within distance $\delta$ costs at most $\delta$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_interaction_average_last}
+    Reversing time order gives $V^\dagger P=G_\eta(A)P$.
+    Multiplication by $1-X$ on the right gives
+    $\|XP-P\|=\|PX-P\|\le\|G_\eta(A+B)X-P\|$.
+    Insert $XP$ in each term of $(G_\eta(A)-1)P$ and use
+    $\|(G_\eta(A)-1)X\|\le\sqrt\eta\,\|AX\|$ from the first absolute
+    moment of the Gaussian.
+\end{proof}
+
+\begin{lemma}[Localization of the boundary average]
+    \label{thm:hastings_boundary_localization}
+    \lean{TNLean.MPS.AreaLaw.Hastings.exists_supported_interactionAverage_approx}
+    \leanok
+    \uses{def:chain_range_budget,def:hastings_interaction_average}
+    Let $H$ have Hermitian terms and range budget $J$, with
+    $\rho=\max(1,R)$ and $g=2e\max(1,B_R)J$. Suppose $H-K$ is supported
+    on $Z$, a union of $r$ intervals. For arbitrary Hermitian $A,B,K$
+    and $p,T\ge0$ there is a contraction $U$ supported within distance
+    $\lfloor p\rfloor$ of $Z$ satisfying
+    \begin{align*}
+        \|V-U\|
+          &\le\sqrt\eta\bigl(\|A+B-H\|+\|A-K\|
+               +3r\|H-K\|e^{gT-p/\rho}\bigr)+4e^{-T^2/(2\eta)}.
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_cut_propagation,def:hastings_interaction_propagator}
+    Compare the two pairs of generators by Duhamel's formula.
+    On $[-T,T]$ project the evolved $H-K$ onto the indicated neighbourhood
+    and use Theorem~\ref{thm:chain_cut_propagation} at inverse length $1/\rho$.
+    The integrated generator error costs at most $\sqrt\eta$ times its
+    supremum. Bound the distance of two unitaries by two on the tails.
+\end{proof}
 
 \begin{lemma}[The boundary operator of Lemma~1]
     \label{thm:hastings_boundary_factorization}
     \lean{TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization}
     \leanok
-    \uses{def:chain_model}
-    Let $H$ be a chain Hamiltonian of range $R$ and term norm $J$ on $L$ sites
-    with local dimension $q\ge1$, let $E_0$ be real and $H'=H-E_0$, let $H_0$
-    be Hermitian with $H'-H_0$ supported on a set $Z$ of sites, let $O_L$ and
-    $O_R$ be orthogonal projections, and let $P$ be an operator on the chain.
-    Suppose
+    \uses{def:chain_range_budget,thm:hastings_boundary_localization}
+    Put $H'=H-E_0$, $X=O_LO_R$ for orthogonal projections $O_L,O_R$,
+    and let $H_0$ be Hermitian with $H'-H_0$ supported on $Z$.
+    If $\|H_0X\|\le\theta$ and $\|G_\eta(H')X-P\|\le\epsilon_0$,
+    the same neighbourhood admits a contraction $O_B$ satisfying
     \begin{align}
-        \|H_0O_LO_R\|          & \le\theta,        &
-        \|P_\eta(H')O_LO_R-P\| & \le\varepsilon_0.
-        \label{eq:hastings_boundary_factorization_hyp}
-    \end{align}
-    Then for every $\ell'\ge0$ there is an operator $O_B$ supported on the
-    sites within distance $\ell'$ of $Z$, with $\|O_B\|\le1$ and
-    \begin{align}
-        \|O_BO_LO_R-P\|
-         & \le\varepsilon_0+\sqrt\eta\,\theta
-        +\sqrt\eta\,a\,|Z|^2\,\|H'-H_0\|\,e^{-\ell'/4}
-        +4e^{-\ell'^2/(32v^2\eta)}.
+        \|O_BX-P\| &\le E=\epsilon_0+\sqrt\eta\,\theta+
+            3\sqrt\eta\,r\|H'-H_0\|e^{gT-p/\rho}+4e^{-T^2/(2\eta)}.
         \label{eq:hastings_boundary_factorization}
     \end{align}
-    With $E_0$ the ground energy, which the source sets to zero (line 767),
-    $H_0=M_L+M_R$ and the cut-offs of the localized parts, this is the
-    operator $O_B$ of Lemma~1 of \cite{Hastings2007AreaLaw}, constructed at
-    lines 881--901.
+    If the two projections commute, $P$ is an orthogonal projection
+    and $H'P=0$, then also $\|O_B^\dagger P-P\|\le 2E$.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{def:hastings_interaction_average,thm:hastings_interaction_average_last}
-    Let $P_B=\int e^{iH't}e^{-iH_0t}\,d\gamma_\eta(t)$; a shift of $H'$ and $H_0$ by $E_0$ does not change it.
-    Replacing $P_\eta(H')$ by $P_B$ in front of $O_LO_R$ costs at most $\sqrt\eta\,\|H_0O_LO_R\|$, so
-    $\|P_BO_LO_R-P\|\le\varepsilon_0+\sqrt\eta\,\theta$. The Lieb--Robinson bound for $H$ localizes the generator
-    $e^{iHs}(H'-H_0)e^{-iHs}$ onto the $\ell'$-neighbourhood of $Z$ and gives $O_B$ with $\|O_B\|\le1$ and
-    $\|P_B-O_B\|$ at most the last two terms of~(\ref{eq:hastings_boundary_factorization}). As $\|O_LO_R\|\le1$,
-    \begin{align}
-        \|O_BO_LO_R-P\| & \le\|O_B-P_B\|+\|P_BO_LO_R-P\|.
-        \notag
-    \end{align}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_interaction_average_last,lem:hastings_stationary_adjoint,
+        thm:hastings_boundary_localization}
+    Use $K=H_0+E_0$ and the pair $(K,H-K)$ for localization.
+    Shifting both Hamiltonians by $-E_0$ leaves the interaction average unchanged.
+    Its action on $X$ differs from $G_\eta(H')X$ by at most $\sqrt\eta\,\theta$.
+    Lemma~\ref{lem:hastings_stationary_adjoint} gives the second assertion.
 \end{proof}

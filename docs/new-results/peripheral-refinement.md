@@ -16,7 +16,7 @@ The projection is a channel, obtained as a subsequential limit of powers,
 and commutes with $F$. Put
 
 $$
-b_D=\max\{2D-1,\lfloor D^2/4\rfloor\}.
+a_D=\max\{D,2D-2\},\qquad b_D=\max\{a_D,\lfloor D^2/4\rfloor\}.
 $$
 
 **Fixed transfer map.** There is one channel $G$ on $M_D$ satisfying
@@ -27,7 +27,7 @@ G|_{X_F}=F|_{X_F},\qquad G^n=E_n\quad(n\ge2),\qquad
 \tag{1}
 $$
 
-If $X_F$ contains an invertible matrix, $\chi(G)\le 2D-1$. Thus a tensor
+If $X_F$ contains an invertible matrix, $\chi(G)\le a_D$. Thus a tensor
 with the same virtual space and a single fine physical alphabet works for
 all these scales. The restriction $n\ge2$ matters. For the uniform reset
 $F(Y)=\operatorname{tr}(Y)I/D$, $\chi(E_1)=D^2$, while the optimal
@@ -36,14 +36,14 @@ simultaneous realization uses exactly $D$ letters.
 **Divisible targets.** Suppose $E=F^p$, $p\ge1$, and
 $\operatorname{ran} E\subseteq X_E$. Then $E$ has a channel root of
 rank at most $\chi(E)$, agreeing with $F$ on $X_F$. For $p\ge2$ the
-root can also satisfy the bounds in (1). For each $D\ge8$ and **each**
+root can also satisfy the bounds in (1). For each $D\ge7$ and **each**
 $p\ge2$ the worst minimum rank on these targets is exactly
 $\lfloor D^2/4\rfloor$. The same uniform optimum holds for (1).
 The lower bound uses idempotents with transient inputs and holds even
 for roots assumed only completely positive.
 
 **Periodic states.** For all $F$, including those with transient inputs,
-there are $h\le D$, $r\le 2D-1$ and one left-canonical tensor
+there are $h\le D$, $r\le a_D$ and one left-canonical tensor
 $A=(A_a)_{a=1}^r$ on bond $h$. For every $n\ge2$ we have
 $r\le\chi(E_n)\le r^n$. For every tensor $B$ on bond $D$ with transfer
 map $E_n$ and $s\le r^n$ physical labels there is an isometry
@@ -144,6 +144,55 @@ For the uniform reset a permutation coupling in (4) gives just $D$
 operators. A square root with $r$ operators supplies at most $r^2$
 two-letter words. Since this reset has rank $D^2$, $r\ge D$.
 
+## A real measurement for arbitrary resets
+
+There is one case in which $\ell$ can exceed $a_D$. Equality
+$\ell=2D-1$ forces $t=0$, $K=1$ and $d_1=1$. The projected dynamics
+then simply sends $Y$ to $\operatorname{tr}(Y)\rho$ at every positive
+time, for some density matrix $\rho$. We show that **any** such reset,
+including a singular one, has a square root with at most $2D-2$ letters
+when $D\ge2$. This last saving makes the uniform cost sharp at $D=7$.
+
+In an eigenbasis $(e_i)$ of $\rho$ with eigenvalues $\lambda_i$, take
+the first $D$ rows of a real Hadamard matrix of order $N$, the smallest
+power of two at least $D$. Repeated tensor products of
+$\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$ suffice.
+The columns $f_b$ give a measurement with effects
+$f_b f_b^\dagger/N$ and $D\le N\le2D-2$. Each basis state makes this
+measurement uniform. The same holds for the two states
+
+$$
+u_\pm=\sqrt{1-y/2}\ e_i\ \pm\mathrm i\sqrt{y/2}\ e_j,\qquad
+0\le y\le 2,\quad i\ne j .
+$$
+
+Indeed every column has real entries of modulus one. The sum of the
+two projectors is $(2-y)e_i e_i^\dagger+y e_j e_j^\dagger$.
+
+**Packing the measurement outcomes.** Assign an ensemble of mass one
+to each outcome so that the sum of the ensemble density matrices is
+$N\rho$. Start with $n=D$ coordinates of mass $x_i=N\lambda_i$ and
+$m=N$ outcomes. Maintain $\sum_i x_i=m\le2n-2$. While $m\ge n$, choose
+distinct $i,j$ with $x_i+x_j\ge2$ and $x_j\le2$. If the largest mass is
+at least two, take the largest and smallest. Otherwise take the two
+largest, whose average is at least one. Assign $u_+$ and $u_-$ to two
+outcomes with $y=x_j$. Remove coordinate $j$ and replace $x_i$ by
+$x_i+x_j-2$. This removes two outcomes and one coordinate, preserving
+the inequality. If $0<m<n$, fill the remaining outcomes with basis
+states by a sparse coupling. This needs at most $m+n-1\le2n-2$ terms.
+Adding back the pairs proves the budget $2D-2$. An empty remainder
+requires no terms.
+
+For every ensemble member $u$ of weight $w$ at outcome $b$ use the
+Kraus operator $\sqrt{w/N}\,u f_b^\dagger$. The first step makes the
+next measurement uniform for every input state, so the second prepares
+$\rho$. This also fixes $\rho$ itself. For $D=7$, the eight outcomes
+use two pairs followed by at most eight residual terms. The paired
+construction draws on the two-coordinate mixing idea in
+[frame synthesis](https://arxiv.org/abs/1204.3306), with the relative
+phase chosen here to preserve measurement probabilities.
+
+
 ## A shared register for transient inputs
 
 Write $J:\mathbb C^t\to\mathbb C^D$ for an isometry onto $Q$. The
@@ -184,14 +233,17 @@ $$
 \tag{6}
 $$
 
-This proves (1) except possibly for the uniform bound. Full recurrent
-support already gives $\chi(G_0)\le2D-1$.
+This proves (1) except possibly for the uniform bound. For $t=0$ use the
+paired reset instead whenever $\ell>a_D$. It has rank at most $a_D<\ell$
+and still satisfies (6). Thus $\chi(G_0\operatorname{Ad}_R)\le a_D$
+in every case.
 
 ## How to save the last Kraus operator
 
 Choose $i$ attaining $c$ and let $d=d_i$. Counting the other sectors
-gives $\ell+2d\le2h+1$. For $t\le2$ this implies
-$\ell+td\le 2D-1$. If $t\ge3$ and $d\le h-1$, then
+gives $\ell+2d\le2h+1$. For $t=1$ this gives
+$\ell+d\le2h=2D-2$, and for $t=2$ we have $\ell+2d\le2D-3$.
+If $t\ge3$ and $d\le h-1$, then
 
 $$
 \ell+td\le 2h+1+(t-2)(h-1)\le ht\le\lfloor D^2/4\rfloor.
@@ -293,17 +345,17 @@ $p$th root satisfies this product identity by Kraus freedom. Trace
 preservation of the root is unnecessary.
 
 Taking $t=\lfloor D/2\rfloor$ and $h=D-t$ gives the obstruction
-$\lfloor D^2/4\rfloor$ for all $D\ge4$. It matches $b_D$ for $D\ge8$.
+$\lfloor D^2/4\rfloor$ for all $D\ge4$. It matches $b_D$ for $D\ge7$.
 As $E^2=E$, its second projected power is $E$ as well. This proves both
-optimality assertions. We do not determine all optima for $D<8$.
+optimality assertions. We do not determine all optima for $D<7$.
 
 ## Back to matrix product states
 
 **Discarding transient inputs.** Work with $G_0$ before the possible
 delayed path. Let $U:\mathbb C^h\to\mathbb C^D$ have $UU^\dagger=R$.
 The channel $\bar G=\operatorname{Ad}_{U^\dagger}G_0\operatorname{Ad}_U$
-has rank at most $\ell$ by (4) and at most $\chi(G_0)$ by compression.
-Set $r=\min\{2D-1,\chi(G_0)\}$ and pad a minimal family of $\bar G$ to
+has rank at most $a_D$ by the recurrent construction and at most $\chi(G_0)$ by compression.
+Set $r=\min\{a_D,\chi(G_0)\}$ and pad a minimal family of $\bar G$ to
 $r$ letters to obtain $A$. For $n\ge2$, (6) and word counting give
 
 $$
@@ -557,6 +609,8 @@ The principal declarations are in `MPSTensor` except for the `Matrix` lemmas.
 | Sharp uniform rank | `PeripheralExtremal` | `isLeast_root_choiRank_of_peripheralRange` and `isLeast_asymptotic_powers_choiRank` |
 | Exact state versus channel cost | `PeripheralExtremal` | `exists_idempotent_sharp_refinement_costs` |
 | One tensor at fixed bond | `PeripheralAlphabet` | `exists_tensor_for_asymptotic_powers` |
+| Packing the outcomes | `PairedPreparation` | `Reset.exists_paired_preparation` |
+| Reset with any spectrum | `ResetChannel` | `Reset.exists_channel_sq_reset` |
 | Optimal uniform reset | `UniformReset` | `exists_optimal_uniform_reset_tensor` |
 | One tensor for ring amplitudes | `PeripheralAlphabet` | `exists_tensor_for_asymptotic_mpv` |
 | Same-alphabet converse | `PeripheralRefinement` | `isPRefinable_of_isPDivisibleChannel_of_peripheralRange` |
@@ -573,10 +627,12 @@ base=TNLean.MPS.FundamentalTheorem.Refinement
 scripts/lake_build_locked.sh \
   "$base".{PeripheralRefinement,UniformReset,PeripheralExtremal,PeripheralAlphabet,SectorGraph}
 scripts/lake_build_locked.sh -- lake env lean --stdin <<'LEAN'
+import TNLean.MPS.FundamentalTheorem.Refinement.ResetChannel
 import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralExtremal
 import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralAlphabet
 import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.SectorGraph
+#print axioms MPSTensor.Reset.exists_channel_sq_reset
 #print axioms MPSTensor.SectorTransport.isPRefinable_of_graph_root
 #print axioms MPSTensor.isLeast_root_choiRank_of_peripheralRange
 #print axioms MPSTensor.isLeast_asymptotic_powers_choiRank
@@ -590,7 +646,10 @@ OPENBLAS_NUM_THREADS=1 python3 docs/new-results/check-peripheral-refinement.py
 The [independent check](check-peripheral-refinement.py) uses rational
 transport plans and double-precision matrix calculations. It compares
 superoperators on all matrix units, recovers local isometries from blocked
-products and checks ring amplitudes. The jump examples at $D=8,9$ reduce
+products and checks ring amplitudes. The sign-frame test covers 88 reset
+spectra in dimensions 2 through 12, including exact zero eigenvalues.
+In dimension seven the largest family in the test has 12 terms.
+The jump examples at $D=8,9$ reduce
 the cost from $17,21$ to $16,20$. The omitted-shift examples at these
 dimensions have ranks $16,20$. The primitive example at $D=24$ has
 supplied rank $108$, square rank $100$ and replacement rank $76$.

@@ -1,0 +1,265 @@
+\subsection{The macroscopic W gap and uniform relative scaling}
+\label{sec:w_shape}
+
+Write $g(N,L)=G_W(N,L)/N$. We prove that a continuous function
+of $L/N$ gives the thermodynamic limit of $g$. Retaining a single
+discrete stiffness correction gives a uniform relative asymptotic
+even where the gap vanishes. All results in this subsection are
+project results.
+
+\begin{lemma}[Capped occupation counts]
+    \label{lem:w_cap}
+    \lean{Equiv.Perm.cappedSum, Equiv.Perm.cappedSum_concave, Equiv.Perm.cappedSum_cross,
+        Equiv.Perm.cappedSum_loss, Equiv.Perm.cappedSum_mono,
+        MPSTensor.Dicke.card_capped_weight_loss}
+    \leanok
+    For a permutation $T$ of a finite set $S$, a marking
+    $a:S\to\mathbb N$ and a cap $m\ge0$, put
+    \begin{align*}
+       C(L)&=\sum_{s\in S}\min\left\{m,\sum_{j=0}^{L-1}a(T^j s)\right\}.
+    \end{align*}
+    Then $C$ is nondecreasing and discretely concave. In particular
+    for $0\le K\le L$ and $L>0$,
+    \begin{align*}
+       C(L)-C(K)&\le (1-K/L) C(L) \le (1-K/L)m|S|.
+    \end{align*}
+    On a binary ring the same upper bound applies to the number of
+    starts where shortening the window changes its capped occupation.
+\end{lemma}
+\begin{proof}\leanok
+    Compare the length $L+1$ window at $s$ to the length $L$ window
+    at $Ts$. The extra mark $a(s)$ contributes less as the latter
+    window grows. Summing and using bijectivity gives decreasing
+    first differences. Their initial averages decrease as well.
+    Each changed count contributes at least one to the loss.
+\end{proof}
+
+\begin{lemma}[Perturbations on exceptional coordinates]
+    \label{lem:w_sparse}
+    \lean{Matrix.sub_le_of_compression_eq, Matrix.sum_sub_le_of_sparse,
+        Matrix.topGap_of_perturbation}
+    \leanok
+    Let $U,V$ be positive contractions, $P$ an orthogonal projection,
+    $Q=I-P$ and $QUQ=QVQ$. Then for $t>0$,
+    \begin{align*}
+        \pm(U-V)&\le t I + t^{-1}P.
+    \end{align*}
+    For a family of such pairs with diagonal projections, if each
+    coordinate is exceptional in at most a fraction $r$ of the
+    terms, their mean difference is bounded between
+    $\pm(t+r/t)I$.
+    If a Hermitian perturbation in $[-cI,dI]$ preserves the
+    top eigenline as an eigenline, its separation from the
+    complement decreases by at most $c+d$.
+\end{lemma}
+\begin{proof}\leanok
+    Put $D=U-V$ and $X=D(I-P/2)$. Both factors are contractions.
+    From $QDQ=0$ one obtains $D=PX+X^\dagger P$.
+    Expand $(P-tX)^\dagger(P-tX)\ge0$ and use
+    $X^\dagger X\le I$. Interchange the effects and sum.
+    For the eigenvalue statement compress the lower bound
+    to the given line and the upper bound to its complement.
+\end{proof}
+
+\begin{lemma}[Shortening with a local occupation cutoff]
+    \label{lem:w_short}
+    \lean{MPSTensor.Dicke.hamiltonian_vacuumRestriction, MPSTensor.Dicke.padVacuum,
+        MPSTensor.Dicke.padVacuum_of_weight, MPSTensor.Dicke.placeAlong_vacuumRestriction,
+        MPSTensor.Dicke.vacuumRestriction, MPSTensor.Dicke.vacuumRestriction_bounds,
+        MPSTensor.Dicke.vacuumRestriction_weight, MPSTensor.Dicke.weight_padVacuum}
+    \leanok
+    \uses{lem:w_cap,lem:w_sparse}
+    Suppose a positive contraction $B$ on $L\le N$ spins vanishes
+    on local occupations at least $m$. Take its vacuum matrix element
+    $B'$ on the final $L-K$ spins. This is a positive contraction,
+    preserving the number symmetry if present. The two translated sums
+    satisfy
+    \begin{align*}
+       -N(t+r/t)I \le H(B)-H(B')&\le N(t+r/t)I,&
+       r&=m(L-K)/L
+    \end{align*}
+    for $L>0$, $K\le L$ and every $t>0$.
+\end{lemma}
+\begin{proof}\leanok
+    Embed configurations by padding with vacuum. This preserves
+    the charge, so the principal submatrix has the claimed properties.
+    At each start take as exceptional the configurations whose
+    capped count changes. For an unexceptional row and column,
+    either one count reaches the cap for both lengths, so both entries
+    vanish, or both discarded strings are vacuum. In the latter case
+    the matrix entries and the exterior matching conditions agree.
+    Apply Lemmas~\ref{lem:w_cap} and~\ref{lem:w_sparse}.
+\end{proof}
+
+\begin{theorem}[Finite-volume continuity in the range]
+    \label{thm:w_shortening}
+    \lean{MPSTensor.Dicke.truncateReward_nonneg, MPSTensor.WState.exists_reward,
+        MPSTensor.WState.mul_wave, MPSTensor.WState.waveProjection_pos,
+        MPSTensor.WState.admitsGap_of_shortening, MPSTensor.WState.exists_low_reward,
+        MPSTensor.WState.maximumGap_shortening}
+    \leanok
+    \uses{lem:dicke_admissible,lem:w_trial_bounds,lem:w_short}
+    For $2\le L\le N$ and $0\le K\le L$,
+    \begin{align*}
+       0\le g(N,L)-g(N,K)&\le 4\sqrt{2(L-K)/L}.
+    \end{align*}
+    More precisely a positive gap $\delta$ at range $L$ yields
+    a gap $\delta-2N(t+2(L-K)/(Lt))$ at range $K$ whenever
+    that expression is positive.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dicke_maximum,lem:w_sparse}
+    Use a translated number-preserving reward $B$. The nonzero W
+    projection reduces its sum, with eigenvalue
+    $(N-L)B_{00}+\sum_{i,j}B^{(1)}_{ij}$. Indeed the one-particle
+    block is circulant with this row sum. Drop the local blocks of
+    occupation at least two. This preserves the eigenvalue and
+    decreases the operator. Apply Lemma~\ref{lem:w_short} at $m=2$.
+    The shorter reward still has the W eigenline, so the two-sided
+    error controls its gap by Lemma~\ref{lem:w_sparse}. For $K<L$
+    choose $t=\sqrt{2(L-K)/L}$ and use attainment.
+\end{proof}
+
+\begin{definition}[Macroscopic W gap]
+    \label{def:w_shape}
+    \lean{MPSTensor.WState.gapShape}
+    \leanok
+    \uses{def:dicke_maximum}
+    For $x\in\mathbb R$ define
+    \begin{align*}
+      F(x)&=\sup\left(\{0\}\cup
+        \{g(n,k):2\le k\le n,\ k/n\le x\}\right).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Continuity of the envelope]
+    \label{thm:w_modulus}
+    \lean{MPSTensor.WState.continuous_gapShape, MPSTensor.WState.density_blocks,
+        MPSTensor.WState.density_le_gapShape, MPSTensor.WState.gapShape_le,
+        MPSTensor.WState.gapShape_le_cube, MPSTensor.WState.gapShape_le_one,
+        MPSTensor.WState.gapShape_modulus, MPSTensor.WState.gapShape_mono,
+        MPSTensor.WState.gapShape_mul, MPSTensor.WState.gapShape_nonneg,
+        MPSTensor.WState.gapShape_one, MPSTensor.WState.gapShape_zero,
+        MPSTensor.WState.le_gapShape, MPSTensor.WState.uniformContinuous_gapShape}
+    \leanok
+    \uses{def:w_shape,thm:w_cubic_maximum}
+    The function $F$ is nondecreasing, lies between zero and one
+    and majorizes each $g(N,L)$ at $x=L/N$. Also $F(0)=0$,
+    $F(1)=1$ and $F(x)\le x^3$ for $x\ge0$.
+    It is uniformly continuous. More precisely,
+    \begin{align*}
+       F(y)-F(ty)&\le4\sqrt{2(1-t)}
+           &&(y>0,\ 0<t\le1),\\
+       |F(y)-F(x)|^7&\le (32|y-x|)^3 &&(x,y\in\mathbb R).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_blocking,thm:w_shortening,thm:dicke_maximum}
+    The elementary bounds follow from the finite optima. Given
+    $k/n\le y$, block by an integer $q$ to obtain
+    $g(n,k)\le g(nq,kq)$. Shorten to $k\lfloor tq\rfloor$,
+    a range with fraction at most $ty$. Take $q\to\infty$
+    and then the supremum. For $0<x\le y$ the increase $D$ in
+    the envelope thus satisfies $yD^2\le32(y-x)$. Cube this
+    inequality and use $D\le y^3$. For $x\le0<y$ use
+    $D\le1$ in place of the first estimate.
+\end{proof}
+
+\begin{theorem}[Limit at arbitrary aspect ratio]
+    \label{thm:w_shape}
+    \lean{MPSTensor.WState.exists_density_lt_gapShape, MPSTensor.WState.gapShape_uniform,
+        MPSTensor.WState.tendsto_gapShape, MPSTensor.WState.tendsto_gapShape_floor,
+        MPSTensor.WState.uniform_of_aspect}
+    \leanok
+    \uses{def:w_shape}
+    As $N\to\infty$ with $0\le L\le N$ and $L/N\to x$,
+    \begin{align*}
+        g(N,L)&\longrightarrow F(x).
+    \end{align*}
+    In particular $L=\lfloor xN\rfloor$ realizes the limit, and
+    $\sup_{0\le L\le N}|g(N,L)-F(L/N)|\to0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_modulus,thm:w_blocking}
+    The envelope gives the upper limit. Given $0\le a<F(x)$,
+    continuity supplies a $y<x$ with $F(y)>a$ and hence a finite
+    example $k/n\le y$ with $g(n,k)>a$. Eventually
+    $N\ge2n$ and $L/N\ge k/n+2/N$. Balanced blocking transfers
+    the example at no loss of density. For uniformity, a failing
+    sequence would admit a subsequence of convergent fractions,
+    contradicting this limit and continuity.
+\end{proof}
+
+\begin{theorem}[Lower curves and full-range expansion]
+    \label{thm:w_shape_bounds}
+    \lean{MPSTensor.WState.gapShape_cubic_lower, MPSTensor.WState.gapShape_lower,
+        MPSTensor.WState.tendsto_uniformGap_density, MPSTensor.WState.gapShape_omission_error,
+        MPSTensor.WState.tendsto_gapShape_omission}
+    \leanok
+    \uses{thm:w_shape}
+    For $0\le x\le1$ one has
+    \begin{align*}
+       F(x)&\ge\max\{7x^3/10,\ x(2x-1),\
+          x(1-\operatorname{sinc}^2(\pi x/2))\}.
+    \end{align*}
+    For $0\le y\le1/4$,
+    \begin{align*}
+       |F(1-y)-(1-3y+8y^2/3)|&\le\frac{10y^3}{3(1-y)}.
+    \end{align*}
+    In particular the second-order coefficient is $8/3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_uniform,thm:w_long,thm:w_omissions}
+    Take integer parts of the target lengths and divide the
+    constructive estimates by $N$. In the sine expression
+    $\operatorname{sinc}(u)=\sin(u)/u$ extends continuously to
+    $1$ at zero. For the expansion take $\lfloor yN\rfloor$
+    omitted sites, divide the error estimate of
+    Theorem~\ref{thm:w_omissions} by $N^2$ and pass to the limit.
+\end{proof}
+
+\begin{definition}[Shape correction and gap scale]
+    \label{def:w_scale}
+    \lean{MPSTensor.WState.gapFactor, MPSTensor.WState.gapScale}
+    \leanok
+    \uses{def:w_stiffness,def:w_shape,def:w_interpolation}
+    Put $A=a_0=\pi^2(1+3/\sqrt5)/24$, $\psi(x)=F(x)/(Ax^3)$
+    for $x>0$ and $\psi(x)=1$ for $x\le0$. Define
+    $S(N,L)=\Gamma_L(\pi/N)^2\psi(L/N)$.
+\end{definition}
+
+\begin{theorem}[Uniform relative asymptotic]
+    \label{thm:w_relative}
+    \lean{MPSTensor.WState.continuous_gapFactor, MPSTensor.WState.continuumStiffness_pos,
+        MPSTensor.WState.exists_aspect_sequence, MPSTensor.WState.gapFactor_lower,
+        MPSTensor.WState.gapFactor_pos, MPSTensor.WState.gapFactor_small_le,
+        MPSTensor.WState.gapFactor_zero, MPSTensor.WState.gapShape_eq,
+        MPSTensor.WState.tendsto_gapFactor, MPSTensor.WState.tendsto_gapShape_cubic,
+        MPSTensor.WState.tendsto_range, MPSTensor.WState.tendsto_stiffness_density,
+        MPSTensor.WState.gapScale_pos, MPSTensor.WState.maximumGap_isEquivalent_scale,
+        MPSTensor.WState.maximumGap_isEquivalent_shape,
+        MPSTensor.WState.maximumGap_uniform_relative}
+    \leanok
+    \uses{def:w_scale,thm:w_shape}
+    The correction $\psi$ is continuous and strictly positive on
+    $[0,1]$. It is at least $(1+5x)^{-2}$ there and at most one
+    on $[0,1/16]$. Hence $F(x)\sim Ax^3$ at the origin. Moreover,
+    \begin{align*}
+      \sup_{2\le L\le N}\left|\frac{G_W(N,L)}{S(N,L)}-1\right|
+        &\longrightarrow 0.
+    \end{align*}
+    Whenever $L\to\infty$ and $L\le N$, one also has
+    $G_W(N,L)\sim N F(L/N)$ without assuming convergence of $L/N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_stiffness_limit,thm:w_stiffness_upper,thm:w_stiffness_lower}
+    If $L/N\to x>0$, then $L$ diverges and
+    $\Gamma_L(\pi/N)^2/N\to Ax^3$. Thus
+    $G_W(N,L)/(\Gamma_L(\pi/N)^2)\to\psi(x)$.
+    At zero this follows from Theorem~\ref{thm:w_stiffness_limit}.
+    Taking fractions approaching $x$ from below in the finite
+    estimates gives the two bounds on $\psi$, proving continuity
+    at zero. Apply compactness as in Theorem~\ref{thm:w_shape}
+    to the relative error. For diverging range insert
+    $\pi^2\Gamma_L/L^3\to A$.
+\end{proof}

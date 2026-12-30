@@ -9,9 +9,10 @@ public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 import QICLean.Kraus.Wielandt.QuantumWielandt
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+import TNLean.MPS.CanonicalForm.Periodic.ActiveBlocks
 import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
@@ -365,7 +366,7 @@ namespace MPSTensor
 /-- At a length with no divisor between two and the original bond dimension,
 there is an actual expansion into at most that many separated, canonically
 normalized blocks. Their coefficients are nonzero, their bond dimensions
-are positive and no larger, and every block is injective at `(D^2 + 1)^2`.
+are positive with sum at most `D`, and each block is injective at `D(D-1)+1`.
 No canonical decomposition, periodic decomposition or injectivity estimate
 is supplied as a hypothesis.
 Source: SPWC10, Theorem 5 proof, lines 858–880; PGVWC07, Theorem 5,
@@ -375,12 +376,12 @@ theorem exists_normal_blocks_of_no_small_divisor {d D N : ℕ}
     (hdiv : ∀ m : ℕ, 2 ≤ m → m ≤ D → ¬m ∣ N) :
     ∃ (r : ℕ) (dim : Fin r → ℕ)
       (B : (j : Fin r) → MPSTensor d (dim j)) (c : Fin r → ℂ),
-      (∀ j, 0 < dim j) ∧ (∀ j, dim j ≤ D) ∧ r ≤ D ∧
+      (∀ j, 0 < dim j) ∧ (∀ j, dim j ≤ D) ∧ r ≤ D ∧ (∑ j, dim j) ≤ D ∧
       (∀ j, ∑ i, B j i * (B j i)ᴴ = 1) ∧
       (∀ j, ∃ ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ, ρ.PosDef ∧
         Kraus.mapLM (fun i => (B j i)ᴴ) ρ = ρ) ∧
       (∀ j, Kraus.IsIrreducibleFamily (B j)) ∧
-      (∀ j, Kraus.IsNBlkInjective (B j) ((D ^ 2 + 1) ^ 2)) ∧
+      (∀ j, Kraus.IsNBlkInjective (B j) (blockInjectivityBound D)) ∧
       BlocksNotGaugePhaseEquiv (α := Fin d) B ∧ (∀ j, c j ≠ 0) ∧
       ∀ σ : Cfg d N, mpv A σ = ∑ j, c j * mpv (B j) σ := by
   classical
@@ -423,57 +424,17 @@ theorem exists_normal_blocks_of_no_small_divisor {d D N : ℕ}
     have h0 := pgvwc07_stateVector_eq_zero_of_not_dvd (Bp k) (hPer k) hndvd σ
     rw [hmpvB k N σ] at h0
     exact (mul_eq_zero.mp h0).resolve_left (pow_ne_zero _ (hζ k))
-  -- A block of period `1` satisfies condition C1 at `(D^2 + 1)^2`.
-  have hC1 : ∀ k, m k = 1 → Kraus.IsNBlkInjective (Blk k) ((D ^ 2 + 1) ^ 2) := fun k hk =>
+  -- A block of period `1` satisfies condition C1 at `D(D-1)+1`.
+  have hC1 : ∀ k, m k = 1 → Kraus.IsNBlkInjective (Blk k) (blockInjectivityBound D) := fun k hk =>
     (isNBlkInjective_smul_iff (hζ k) (Blk k) _).mp (isNBlkInjective_of_gaugeEquiv
       (IsPeriodic.isNBlkInjective_of_period_one (hk ▸ hPer k) (hdimD k)) (hGauge k).symm)
-  -- Group the blocks whose states agree up to a phase power.
-  let cls := mpvPhaseClassData Blk
-  have hphase : ∀ j q, ∃ ξ : ℂ, ξ ≠ 0 ∧ ∀ σ : Cfg d N,
-      mpv (Blk (cls.enum j q)) σ = ξ ^ N * mpv (Blk (cls.repr j)) σ := fun j q => by
-    obtain ⟨ξ, hξ, h⟩ := cls.enum_phase j q
-    exact ⟨ξ, hξ, h N hNpos⟩
-  choose ξ _ hξ using hphase
-  let γ : Fin cls.g → ℂ := fun j => ∑ q, μ (cls.enum j q) ^ N * ξ j q ^ N
-  have hdecomp : ∀ σ : Cfg d N, mpv A σ = ∑ j, γ j * mpv (Blk (cls.repr j)) σ := fun σ => by
-    rw [hSame N hNpos σ, mpv_toTensorFromBlocks_eq_sum]
-    simp only [smul_eq_mul]
-    rw [← cls.regroup (fun k => μ k ^ N * mpv (Blk k) σ)]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [γ, hξ, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun q _ => by ring
-  have hgr : cls.g ≤ r := by
-    have h1 := cls.regroup (fun _ => (1 : ℂ))
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      mul_one] at h1
-    have h2 : ∑ j, cls.copies j = r := by exact_mod_cast h1
-    calc cls.g = ∑ _j : Fin cls.g, 1 := by simp
-      _ ≤ ∑ j, cls.copies j := Finset.sum_le_sum fun j _ => cls.copies_pos j
-      _ = r := h2
-  -- Keep the classes with nonzero coefficient and period `1`.
-  let T : Finset (Fin cls.g) := Finset.univ.filter fun j => γ j ≠ 0 ∧ m (cls.repr j) = 1
-  have hsumT : ∀ σ : Cfg d N,
-      mpv A σ = ∑ j ∈ T, γ j * mpv (Blk (cls.repr j)) σ := fun σ => by
-    rw [hdecomp, Finset.sum_filter_of_ne]
-    intro j _ hj
-    refine ⟨left_ne_zero_of_mul hj, ?_⟩
-    by_contra hm
-    exact right_ne_zero_of_mul hj (hzero _ hm σ)
-  let e : Fin T.card ≃ T := T.equivFin.symm
-  let ι : Fin T.card → Fin cls.g := fun i => (e i : Fin cls.g)
-  have hι : Function.Injective ι := Subtype.val_injective.comp e.injective
-  have hιT : ∀ i, γ (ι i) ≠ 0 ∧ m (cls.repr (ι i)) = 1 := fun i =>
-    (Finset.mem_filter.mp (e i).property).2
-  have hTD : T.card ≤ D :=
-    (Finset.card_le_univ T).trans (by simpa using hgr.trans hrD)
-  refine ⟨T.card, (fun i => dim (cls.repr (ι i))),
-    (fun i => Blk (cls.repr (ι i))), (fun i => γ (ι i)),
-    (fun i => hdim _), (fun i => hdimD _), hTD,
-    (fun i => hunital _), (fun i => hDual _), (fun i => hIrr _),
-    (fun i => hC1 _ (hιT i).2), cls.blocks_not_equiv.comp hι,
-    (fun i => (hιT i).1), ?_⟩
-  intro σ
-  rw [hsumT, ← Finset.sum_coe_sort T]
-  exact (e.sum_comp (fun x : T => γ x * mpv (Blk (cls.repr x)) σ)).symm
+  obtain ⟨b, ι, c, hi, hsum, hι, hsep, hc, hdecomp⟩ :=
+    exists_subfamily_of_mpv_eq_sum A Blk (fun j ↦ μ j ^ N) hNpos
+      (fun σ ↦ by rw [hSame N hNpos σ, mpv_toTensorFromBlocks_eq_sum]; rfl)
+      (fun j ↦ m j = 1) hzero
+  exact ⟨b, dim ∘ ι, fun j ↦ Blk (ι j), c, fun j ↦ hdim _, fun j ↦ hdimD _,
+    (show b ≤ r by simpa using Fintype.card_le_of_injective _ hi).trans hrD,
+    hsum.trans hsumdim, fun _ ↦ hunital _,
+    fun _ ↦ hDual _, fun _ ↦ hIrr _, fun j ↦ hC1 _ (hι j), hsep, hc, hdecomp⟩
 
 end MPSTensor

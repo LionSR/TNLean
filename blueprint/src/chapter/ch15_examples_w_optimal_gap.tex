@@ -1,0 +1,566 @@
+\subsection{The optimal nearest-neighbour W gap}
+\label{sec:w_optimal_gap}
+
+The following project results optimize over all finite families of
+nearest-neighbour terms on an $N$-site qubit ring, $N\ge2$. We count
+both orientations when $N=2$. The unit-parameter parent in
+Lemma~\ref{lem:pvbs_local_projector} supplies the kinetic operator.
+The optimizing interaction also charges an empty bond.
+
+\begin{definition}[Attainable gap]
+    \label{def:w_achievable}
+    \lean{MPSTensor.WState.Achievable}
+    \leanok
+    \uses{def:w_indicator}
+    Let $H=\sum_i h_i$ be Hermitian, each support contained in a
+    cyclic interval of length two. The terms may be non-Hermitian.
+    Write
+    \begin{align*}
+        J(c)&=2\sum_i\|h_i-c_i I\|, & c_i&\in\mathbb C.
+    \end{align*}
+    A positive $\delta$ is attainable if some such family with
+    $J(c)\le N$ has the W line as its ground space with gap at
+    least $\delta$.
+\end{definition}
+
+\begin{definition}[Bounds for a prescribed projection]
+    \label{def:fixed_projection_bounds}
+    \lean{ManyBody.GapBounds}
+    \leanok
+    For a fixed orthogonal projection $P$ write
+    \begin{align*}
+        \mathcal G_P(H,E,\delta)
+        \quad\Longleftrightarrow\quad
+        HP&=EP,\qquad H\ge E I+\delta(I-P).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Order and coordinate blocks]
+    \label{lem:w_blocks}
+    \lean{Matrix.PosSemidef.coordinateBlockPinch, Matrix.coordinateBlockPinch_add,
+        Matrix.coordinateBlockPinch_mono, Matrix.coordinateBlockPinch_mul,
+        Matrix.coordinateBlockPinch_one, Matrix.coordinateBlockPinch_smul,
+        Matrix.coordinateBlockPinch_submatrix, Matrix.coordinateBlockPinch_sum,
+        Matrix.le_iff_toSquareBlock, Matrix.mul_projection_le,
+        Matrix.posSemidef_coordinateBlockPinch_of_blocks, Matrix.sub_mul_projection_eq,
+        Matrix.sub_mul_projection_le, Matrix.submatrix_mono,
+        ManyBody.Fermion.le_iff_numberSector, ManyBody.Fermion.numberSector_add,
+        ManyBody.Fermion.numberSector_mono, ManyBody.Fermion.numberSector_one,
+        ManyBody.Fermion.numberSector_quadratic_one, ManyBody.Fermion.numberSector_smul,
+        ManyBody.Fermion.numberSector_sub}
+    \leanok
+    Deleting entries between distinct coordinate blocks is a unital
+    positive linear map. It commutes with restriction and with right
+    multiplication by a block diagonal matrix. If $A,B$ agree off the
+    diagonal blocks, $A\le B$ holds exactly when it holds on each
+    block. On qubit configurations one may use the blocks of fixed
+    weight $0\le k\le N$, where the number operator becomes $kI$.
+
+    For an orthogonal projection $P$ and Hermitian $A$ with $AP$
+    Hermitian,
+    \begin{align*}
+        A-AP&=(I-P)A(I-P).
+    \end{align*}
+    Thus $A\ge0$ implies $AP\le A$, and $A\le I$ implies
+    $A-AP\le I-P$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:fermion_number_sector}
+    Compress to each block and sum the resulting operators extended
+    by zero. Apply this to $B-A$. For the final identity use $AP=PA$.
+\end{proof}
+
+\begin{lemma}[Linear gap constraints]
+    \label{lem:w_constraints}
+    \lean{ManyBody.GapBounds.add, ManyBody.GapBounds.average, ManyBody.GapBounds.of_le,
+        ManyBody.GapBounds.pinch, ManyBody.GapBounds.shift, ManyBody.GapBounds.smul,
+        ManyBody.GapBounds.submatrix, ManyBody.gapBounds_subtype_of_finrank_one,
+        ManyBody.gapBounds_vecMulVec_iff, ManyBody.GapBounds.permuteSites}
+    \leanok
+    \uses{def:fixed_projection_bounds}
+    The bounds are preserved under addition of triples, nonnegative
+    scaling, averaging, conjugation by a coordinate permutation fixing
+    $P$, and deletion of off-block entries when $P$ is block diagonal.
+    Scalar shifts change only $E$. Increasing $H$ while retaining
+    $HP=EP$ preserves the bounds.
+
+    For $P=|v\rangle\langle v|$, $\|v\|=1$ and $\delta>0$ they
+    characterize a Hermitian operator with unique ground line
+    $\mathbb C v$, energy $E$ and gap at least $\delta$. The same
+    characterization holds on a compression containing $v$. There,
+    simplicity of the eigenvalue and the gap suffice if $Hv=Ev$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_blocks}
+    Both equations are linear at fixed $P$. Use positivity in
+    Lemma~\ref{lem:w_blocks}. For rank one, decompose the space
+    into the line through $v$ and its orthogonal complement.
+\end{proof}
+
+\begin{lemma}[Cyclic averaging]
+    \label{lem:w_average}
+    \lean{ManyBody.Interaction.exists_reversalInvariant_of_gapBounds,
+        ManyBody.Interaction.exists_translationInvariant_of_gapBounds,
+        ManyBody.Interaction.hamiltonian_translationInvariant_real_smul,
+        ManyBody.Interaction.hamiltonian_translationInvariant_sum, ManyBody.permuteSites,
+        ManyBody.permuteSites_mono, ManyBody.permuteSites_neg_translationInvariant,
+        ManyBody.permuteSites_one, ManyBody.sum_permuteSites_placeAlong,
+        ManyBody.Interaction.centered_budget_of_contractions}
+    \leanok
+    \uses{def:w_achievable,def:fixed_projection_bounds}
+    Suppose $H$ satisfies $\mathcal G_P(H,E,\delta)$, its supports
+    lie in windows of length $R\le N$, and $J(c)\le Nb$. If $P$ is
+    translation invariant, one can replace the family by translates
+    of one term $0\le A\le b I$ with the same $P,\delta$, possibly
+    changing $E$. If $P$ is also invariant under reflection, one
+    may take $A$ invariant under reversal. Conversely at most $N$
+    positive contractions satisfy $J(1/2)\le N$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_constraints,lem:local_width}
+    Put $r_i=\|h_i-c_iI\|$. Replace $h_i$ by
+    $\operatorname{Re}(h_i-c_i I)+r_i I$, where the real part is
+    the Hermitian part. Their sum differs from $H$ by a scalar.
+    Move each window term $B_i$ to the origin. Translation averaging
+    gives the translates of $A=N^{-1}\sum_i B_i$. Use
+    $0\le B_i\le2r_i I$. Reflection reverses the window, so average
+    with its reversal. The converse follows from
+    $-rI\le A-rI\le rI$ for $0\le A\le 2rI$.
+\end{proof}
+
+\begin{lemma}[Dicke symmetry reduction]
+    \label{lem:w_symmetry}
+    \lean{MPSTensor.Dicke.coordinateBlockPinch_weight_placeAlong,
+        MPSTensor.Dicke.coordinateBlockPinch_weight_translationInvariant,
+        MPSTensor.Dicke.exists_mul_stateProjection_of_symmetric,
+        MPSTensor.Dicke.exists_symmetric_of_gapBounds,
+        MPSTensor.Dicke.fitsCyclicInterval_iff_ringWindow,
+        MPSTensor.Dicke.gapBounds_stateProjection_iff,
+        MPSTensor.Dicke.isStarProjection_stateProjection,
+        MPSTensor.Dicke.le_of_mul_stateProjection,
+        MPSTensor.Dicke.mul_stateProjection_of_mem_groundSpace,
+        MPSTensor.Dicke.permuteSites_stateProjection, MPSTensor.Dicke.stateProjection,
+        MPSTensor.Dicke.stateProjection_apply, MPSTensor.Dicke.stateProjection_mul_ne,
+        MPSTensor.Dicke.trace_stateProjection, MPSTensor.Dicke.weight_eq_iff_comp}
+    \leanok
+    \uses{def:dicke_finite,def:fixed_projection_bounds}
+    Write $D_k$ for the projection onto the normalized weight-$k$
+    Dicke line. Its entries on the weight-$k$ square are
+    $\binom{N}{k}^{-1}$ and vanish elsewhere. It has trace one on
+    nonempty layers, is invariant under site permutations, and
+    $D_j D_k=0$ when $j\ne k$. Ordered operators with a common
+    Dicke eigenvector have ordered eigenvalues there.
+
+    For $P=D_k$ in Lemma~\ref{lem:w_average}, one may also require
+    $A$ to conserve the excitation count. On any finite set a positive
+    operator invariant under all site permutations and conserving
+    the count has every Dicke vector as an eigenvector.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dicke_count,lem:w_average,lem:w_constraints,lem:w_blocks}
+    Pinch by weight. A placed term has zero entries unless the
+    two strings agree outside its window. Then their weight difference
+    is the weight difference inside the window. Hence pinching
+    commutes with placement. For the last assertion use transitivity
+    on each layer to see that its row sums are constant.
+\end{proof}
+
+\begin{definition}[Candidate bond]
+    \label{def:w_bond}
+    \lean{MPSTensor.WState.bond, MPSTensor.WState.referenceEnergy, MPSTensor.WState.Feasible}
+    \leanok
+    \uses{lem:w_symmetry,lem:pvbs_local_projector,def:fixed_projection_bounds}
+    Denote the unit-parameter two-site PVBS parent projection by $p$.
+    Let $A,Q,B$ be the two-site Dicke projections at weights $0,1,2$.
+    Write $\mathcal T$ for the sum over all translates and put
+    \begin{align*}
+        H_0&=\mathcal T(p),&
+        h(\alpha)&=p+\tfrac{\alpha}{2}A,&
+        H(\alpha)&=\mathcal T(h(\alpha)),&
+        E(\alpha)&=\tfrac{\alpha}{2}(N-2).
+    \end{align*}
+    Call $\delta$ feasible if
+    $\mathcal G_{D_1}(H(\delta),E(\delta),\delta)$ holds.
+\end{definition}
+
+\begin{lemma}[Two-site domination]
+    \label{lem:w_two_site}
+    \lean{MPSTensor.WState.bond_bounds, MPSTensor.WState.exists_comparison,
+        MPSTensor.WState.pair_le_parent, MPSTensor.WState.parent_eq}
+    \leanok
+    \uses{def:w_bond}
+    One has $p=I-A-Q$, $B\le p$, and $0\le h(\alpha)\le I$ for
+    $0\le\alpha\le2$. If a positive contraction $K$ conserves
+    particle count and is invariant under reversal, there exist
+    $v,s\in[0,1]$ with
+    \begin{align*}
+        vA+sQ\le K\le vA+sQ+p .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:pvbs_local_projector,lem:w_symmetry,lem:w_blocks}
+    The local formula gives $p$. Reversal exchanges the two sites,
+    so $A,Q$ are eigenprojections. The remaining compression lies
+    between $0$ and $p$.
+\end{proof}
+
+\begin{lemma}[Counting bonds]
+    \label{lem:w_counts}
+    \lean{MPSTensor.Dicke.stateProjection_zero, MPSTensor.Dicke.weight_eq_sum_val,
+        MPSTensor.Dicke.weight_eq_zero_iff, MPSTensor.WState.adjacentCount,
+        MPSTensor.WState.adjacentCount_eq_zero, MPSTensor.WState.adjacentCount_le,
+        MPSTensor.WState.emptyBonds, MPSTensor.WState.emptyBonds_le,
+        MPSTensor.WState.emptyBonds_mul_stateProjection, MPSTensor.WState.hamiltonian_bond,
+        MPSTensor.WState.hamiltonian_pair, MPSTensor.WState.hamiltonian_vacuum,
+        MPSTensor.WState.parent_mul_one, MPSTensor.WState.parent_mul_zero,
+        MPSTensor.WState.repulsion, MPSTensor.WState.repulsion_le_parent,
+        MPSTensor.WState.repulsion_nonneg, MPSTensor.WState.emptyBonds_eq,
+        MPSTensor.WState.bond_mul_one, MPSTensor.WState.bond_mul_zero,
+        MPSTensor.WState.repulsion_le_number}
+    \leanok
+    \uses{def:w_bond}
+    Let $\mathcal N$ count particles. Then $U=\mathcal T(A)$ and
+    $V=\mathcal T(B)$ count empty and doubly occupied bonds,
+    respectively. They satisfy
+    \begin{align*}
+        U &= NI-2\mathcal N+V,&
+        0&\le V\le H_0,& V&\le\mathcal N,&
+        U&\le(N-2)I+2D_0 .
+    \end{align*}
+    The operators $H_0,V$ annihilate the vacuum and W lines.
+    Consequently the W and vacuum energies of $H(\alpha)$ are
+    $E(\alpha)$ and $E(\alpha)+\alpha$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_two_site,thm:w_field}
+    Sum $(1-n_i)(1-n_{i+1})$ and $n_i n_{i+1}$, with $n_i$ the
+    occupation at site $i$. Every particle starts at most one occupied
+    bond. The one-particle layer has none. The estimate $V\le H_0$
+    follows from $B\le p$. The parent annihilates the vacuum termwise
+    and the W vector by Theorem~\ref{thm:w_field}.
+\end{proof}
+
+\begin{theorem}[Reduction to the candidate bond]
+    \label{thm:w_bond_reduction}
+    \lean{MPSTensor.WState.feasible_of_gapBounds, MPSTensor.WState.feasible_of_symmetric,
+        MPSTensor.WState.feasible_of_unique, MPSTensor.WState.gap_le_charge}
+    \leanok
+    \uses{def:w_achievable,def:w_bond}
+    Every attainable gap $\delta$ is feasible and satisfies
+    $\delta\le2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_symmetry,lem:w_two_site,lem:w_counts,lem:w_constraints,lem:w_blocks}
+    Take $K,v,s$ from Lemmas~\ref{lem:w_symmetry} and
+    \ref{lem:w_two_site}. Put $\alpha=2(v-s)$ and
+    $L=H(\alpha)+NsI$. Summing the local inequalities gives
+    \begin{align*}
+        L-(1+s)H_0\le\mathcal T(K)\le L .
+    \end{align*}
+    Both endpoints agree on W. Shift by $-NsI$ to obtain
+    $\mathcal G_{D_1}(H(\alpha),E(\alpha),\delta)$. Testing the
+    vacuum gives $\delta\le\alpha\le2$.
+
+    The positive slack $S=H(\alpha)-E(\alpha)I-\delta(I-D_1)$
+    satisfies $SD_0=(\alpha-\delta)D_0$. By
+    Lemma~\ref{lem:w_blocks}, $S\ge(\alpha-\delta)D_0$. Hence
+    \begin{align*}
+        H(\delta)-E(\delta)I-\delta(I-D_1)
+        &= S+\tfrac{\alpha-\delta}{2}\big((N-2)I-U\big)\ge0
+    \end{align*}
+    by Lemma~\ref{lem:w_counts}.
+\end{proof}
+
+\begin{lemma}[Positive vector criterion]
+    \label{lem:w_positive}
+    \lean{Matrix.IsHermitian.isLeast_of_positive_eigenvector,
+        Matrix.IsHermitian.smul_one_le_of_positive_vector,
+        Matrix.IsHermitian.smul_one_le_of_weighted_rows,
+        Matrix.le_of_smul_one_le_of_hasEigenvalue, Matrix.smul_one_le_iff_of_isLeast}
+    \leanok
+    For Hermitian $M$ the inequality $M\ge cI$ is equivalent to
+    every eigenvalue being at least $c$. It holds if there are
+    $f_i>0$ with
+    \begin{align*}
+        \sum_{j\ne i}|M_{ij}|f_j\le (M_{ii}-c)f_i .
+    \end{align*}
+    If $M_{ij}\le0$ for $i\ne j$, it suffices that
+    $\operatorname{Re}(Mf)_i\ge cf_i$. In particular, if $Mf=cf$
+    in positive dimension, then $c$ is the least eigenvalue.
+\end{lemma}
+\begin{proof}\leanok
+    For an eigenpair $(\lambda,x)$ maximize $|x_i|/f_i$. Then
+    \begin{align*}
+        (M_{ii}-\lambda)|x_i|
+        &\le\sum_{j\ne i}|M_{ij}|\,|x_j|
+        \le (M_{ii}-c)|x_i| .
+    \end{align*}
+    Apply the spectral theorem.
+\end{proof}
+
+\begin{definition}[Two-particle test]
+    \label{def:w_pair_test}
+    \lean{MPSTensor.WState.kinetic, MPSTensor.WState.PairTest}
+    \leanok
+    \uses{lem:w_counts}
+    Write $[M]_k$ for compression to weight $k$. Put
+    $K(\delta)=H_0+\delta V/2$. The test is
+    \begin{align*}
+        [K(\delta)]_2\ge 2\delta I .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Exact two-particle criterion]
+    \label{thm:w_pair_test}
+    \lean{MPSTensor.WState.Feasible.pairTest, MPSTensor.WState.PairTest.le_sector,
+        MPSTensor.WState.PairTest.le_two_mul, MPSTensor.WState.PairTest.mul_bound,
+        MPSTensor.WState.eta_le_half, MPSTensor.WState.feasible_iff_le,
+        MPSTensor.WState.feasible_iff_pairTest,
+        MPSTensor.WState.numberSector_stateProjection_of_ne, MPSTensor.WState.sector_lower,
+        MPSTensor.WState.Achievable.mono, MPSTensor.WState.Achievable.upper,
+        MPSTensor.WState.Feasible.achievable, MPSTensor.WState.Feasible.exact_gap,
+        MPSTensor.WState.Feasible.term_bounds, MPSTensor.WState.PairTest.le_two,
+        MPSTensor.WState.achievable_iff, MPSTensor.WState.achievable_openGap,
+        MPSTensor.WState.feasible_openGap}
+    \leanok
+    \uses{def:w_achievable,def:w_bond,def:w_pair_test}
+    For $\delta>0$, attainability, feasibility and the two-particle
+    test are equivalent. The bond $h(\delta)$ then gives a positive
+    contraction on every edge with exact gap $\delta$.
+    Writing $\eta_N=1-\cos(\pi/N)$, one has
+    \begin{align*}
+        (0,\eta_N]\ \subseteq\
+        \{\delta:\delta\text{ attainable}\}
+        \ \subseteq\ (0,\eta_N/(1-\eta_N/2)].
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_bond_reduction,lem:w_counts,lem:w_blocks,thm:w_field,
+        thm:pvbs_number_ground,thm:pvbs_thresholds,lem:w_positive,
+        thm:pvbs_number_multiplicity,thm:pvbs_number_gap,lem:w_constraints,
+        lem:w_two_site,lem:w_average}
+    By Lemma~\ref{lem:w_counts}, feasibility amounts to
+    \begin{align*}
+        \delta(\mathcal N-D_1)&\le K(\delta).
+    \end{align*}
+    Its weight-two block is the test. The two-particle minimum of
+    $H_0$ is $2\eta_N$, and $0\le V\le H_0$. Hence $\eta_N$ passes
+    and every passing $\delta$ satisfies
+    $\delta(1-\eta_N/2)\le\eta_N$.
+
+    At weight zero the inequality is automatic. At weight one the
+    bottom is simple with excitation gap $2\sin^2(\pi/N)\ge2\eta_N$.
+    Use Lemma~\ref{lem:w_constraints} on this compression. For
+    $3\le k\le N$, $\eta_N\le1/2$, so a passing gap satisfies
+    $\delta\le4\eta_N/3$. The monotone addition energies of
+    Theorem~\ref{thm:pvbs_thresholds} give
+    \begin{align*}
+        \min\operatorname{spec}[H_0]_k
+        &\ge2(k-1)\eta_N\ge k\delta .
+    \end{align*}
+    This proves sufficiency by Lemma~\ref{lem:w_blocks}.
+    Now $\delta\le2$ and Lemma~\ref{lem:w_average} gives the
+    budget. The vacuum realizes the gap. Use
+    Theorem~\ref{thm:w_bond_reduction} for necessity.
+\end{proof}
+
+\begin{lemma}[Two-body coordinates]
+    \label{lem:w_coordinates}
+    \lean{ManyBody.Fermion.exists_pairConfig, ManyBody.Fermion.numberSector_mulVec,
+        ManyBody.Fermion.occupied_pairConfig, ManyBody.Fermion.pairAmplitude,
+        ManyBody.Fermion.pairAmplitude_eq_zero, ManyBody.Fermion.pairAmplitude_pairConfig,
+        ManyBody.Fermion.pairAmplitude_swap, ManyBody.Fermion.pairConfig,
+        ManyBody.Fermion.pairConfig_apply, ManyBody.Fermion.pairConfig_comm,
+        ManyBody.Fermion.pairConfig_comp_swap, MPSTensor.WState.adjacentCount_pairConfig,
+        MPSTensor.WState.kinetic_isHermitian, MPSTensor.WState.kinetic_nonpos_off_diagonal,
+        MPSTensor.WState.kinetic_pairAmplitude, MPSTensor.WState.parent_mulVec}
+    \leanok
+    \uses{def:w_pair_test}
+    For $a\ne b$ let $x(a,b)=x(b,a)$ denote the amplitude at the
+    configuration with particles at $a,b$. Set $x(a,a)=0$ and put
+    $p(a,b)=\mathbf{1}_{a+1=b}+\mathbf{1}_{b+1=a}$. Then
+    \begin{align*}
+        ([K(\delta)]_2 x)(a,b)
+        &=\big(2+\tfrac{\delta}{2}p(a,b)\big)x(a,b)\\
+        &\quad-\tfrac12\sum_{e=\pm1}
+          \big(x(a+e,b)+x(a,b+e)\big).
+    \end{align*}
+    This operator is Hermitian with nonpositive off-diagonal entries.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:pvbs_local_projector,lem:w_counts}
+    Restrict after extending by zero outside the second layer.
+    Each occupied site contributes one to the diagonal and hops to
+    either empty neighbour with coefficient $-1/2$. Count both
+    directions even when the destinations coincide.
+\end{proof}
+
+\begin{lemma}[Relative coordinate]
+    \label{lem:w_radial}
+    \lean{MPSTensor.WState.isLeast_of_radial, MPSTensor.WState.radial_eigenvector}
+    \leanok
+    \uses{def:w_pair_test}
+    Suppose $f$ is even on $\mathbb Z/N$, positive away from zero,
+    and satisfies the recurrence at every $d\ne0$ and the contact
+    condition
+    \begin{align*}
+        2f(d)-f(d-1)-f(d+1)&=E f(d),&
+        f(0)+\tfrac\delta2 f(1)&=0 .
+    \end{align*}
+    Then $E$ is the least eigenvalue of $[K(\delta)]_2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_coordinates,lem:w_positive}
+    Take $x(a,b)=f(b-a)$ for distinct sites. At contact the omitted
+    hops in Lemma~\ref{lem:w_coordinates} contribute the correction
+    $p(a,b)f(0)$, cancelling the potential. The eigenvector is
+    strictly positive. Apply Lemma~\ref{lem:w_positive}.
+\end{proof}
+
+\begin{theorem}[Contact quantization]
+    \label{thm:w_quantization}
+    \lean{MPSTensor.WState.endpoint_le_pi, MPSTensor.WState.existsUnique_quantization,
+        MPSTensor.WState.exists_quantization_of_continuous, MPSTensor.WState.isLeast_kinetic,
+        MPSTensor.WState.quantization, MPSTensor.WState.quantization_endpoint,
+        MPSTensor.WState.quantization_free, MPSTensor.WState.relativeWave,
+        MPSTensor.WState.relativeWave_neg, MPSTensor.WState.relativeWave_pos,
+        MPSTensor.WState.relativeWave_step}
+    \leanok
+    \uses{def:w_pair_test}
+    For $-2\le\delta\le2$ the least energy of $[K(\delta)]_2$ is
+    $2(1-\cos\theta)$, where $\theta$ is the unique root in
+    $[0,\pi/(N-1)]$ of
+    \begin{align*}
+        F_N(\delta,\theta)
+        &=\cos(N\theta/2)+\tfrac{\delta}{2}\cos((N/2-1)\theta)=0 .
+    \end{align*}
+    If $g$ is continuous with $g(\pi/N)\ge0$ and
+    $g(\pi/(N-1))\le2$, then $F_N(g(\theta),\theta)$ has a zero in
+    $[\pi/N,\pi/(N-1)]$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_radial}
+    The residual at zero is $1+\delta/2$, at $\pi/N$ it is
+    $\tfrac\delta2\sin(\pi/N)$, and at $\pi/(N-1)$ its sign is that
+    of $\delta-2$. Apply continuity. At any root use
+    $f(d)=\cos((N/2-d)\theta)$ with $0\le d<N$. This solves
+    Lemma~\ref{lem:w_radial} by cosine addition. Strict monotonicity
+    of $1-\cos\theta$ gives uniqueness for a fixed coupling.
+\end{proof}
+
+\begin{theorem}[Optimal nearest-neighbour W gap]
+    \label{thm:w_optimum}
+    \lean{MPSTensor.WState.IsOptimalAngle, MPSTensor.WState.IsOptimalAngle.isGreatest,
+        MPSTensor.WState.IsOptimalAngle.lt, MPSTensor.WState.IsOptimalAngle.lt_gap,
+        MPSTensor.WState.achievable_iff_le, MPSTensor.WState.exists_optimalAngle,
+        MPSTensor.WState.gap_le_optimalGap, MPSTensor.WState.gap_mul_le,
+        MPSTensor.WState.isGreatest_optimalGap, MPSTensor.WState.isOptimalAngle_iff,
+        MPSTensor.WState.openGap_lt_optimalGap, MPSTensor.WState.optimalAngle,
+        MPSTensor.WState.optimalAngle_spec, MPSTensor.WState.optimalGap,
+        MPSTensor.WState.optimalGap_pos, MPSTensor.WState.optimal_centered_cost,
+        MPSTensor.WState.optimal_interaction, MPSTensor.WState.pair_increment_le}
+    \leanok
+    \uses{def:w_achievable,def:w_bond,thm:w_quantization}
+    There is a unique $\theta_N\in[\pi/N,\pi/(N-1)]$ satisfying
+    \begin{align*}
+        F_N(1-\cos\theta_N,\theta_N)&=0 .
+    \end{align*}
+    Put $\Delta_N=1-\cos\theta_N$. The attainable set is exactly
+    $(0,\Delta_N]$, and $\Delta_N>\eta_N$. For any strength and any
+    scalar shifts a Hermitian nearest-neighbour sum with unique W
+    ground line and gap $\delta$ satisfies
+    \begin{align*}
+        N\delta &\le J(c)\Delta_N .
+    \end{align*}
+    The translates of $h(\Delta_N)$ attain equality and have
+    $\min_c J(c)=N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_quantization,thm:w_pair_test,lem:w_counts,lem:w_average}
+    Theorem~\ref{thm:w_quantization} gives a root strictly above
+    $\pi/N$. The test of Theorem~\ref{thm:w_pair_test} holds at
+    equality. For $\beta>\Delta_N$, $V\le\mathcal N$ implies
+    \begin{align*}
+        [K(\beta)]_2&\le [K(\Delta_N)]_2+(\beta-\Delta_N)I .
+    \end{align*}
+    Its least eigenvalue is therefore less than $2\beta$. Every root
+    gives the same maximum, hence the same angle. Rescale by any
+    $b>J(c)/N$ and let $b$ decrease to $J(c)/N$. For the maximizing
+    family, centring each term at $1/2$ gives the reverse cost bound.
+\end{proof}
+
+
+\begin{lemma}[Finite-size advantage]
+    \label{lem:w_advantage}
+    \lean{MPSTensor.WState.advantage_eq, MPSTensor.WState.advantage_upper,
+        MPSTensor.WState.angle_sub, MPSTensor.WState.optimalAngle_pos,
+        MPSTensor.WState.optimalGap_four, MPSTensor.WState.optimalGap_three,
+        MPSTensor.WState.optimalGap_two, MPSTensor.WState.shift, MPSTensor.WState.shift_bounds,
+        MPSTensor.WState.shift_eq, MPSTensor.WState.shift_le_cube, MPSTensor.WState.shift_mul_le}
+    \leanok
+    \uses{thm:w_optimum}
+    The first three optima are $\Delta_2=2$, $\Delta_3=2/3$,
+    $\Delta_4=1/3$. For all $N\ge2$,
+    \begin{align*}
+        0<N^5(\Delta_N-\eta_N)&\le\pi^4/2 .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:w_optimum,thm:w_quantization}
+    Write $\theta=\theta_N$, $\Delta=\Delta_N$, $h=\pi/N$ and
+    $t=(N\theta-\pi)/2$. The root equation becomes
+    \begin{align*}
+        \sin t &=\tfrac{\Delta}{2}\sin(\theta-t),&
+        0<t&\le\theta/2,& \theta-h&=2t/N .
+    \end{align*}
+    For $N=2,3,4$ cosine addition gives the displayed values and
+    the bound directly. For $N\ge5$, $\theta\le1$.
+    Concavity of sine gives $t(2+\Delta)\le\theta\Delta$, whence
+    $t\le\theta^3/4$. The Taylor bounds for sine and cosine give
+    $\sin\theta\le\theta(1-3\Delta/10)$. Thus
+    \begin{align*}
+        N(\Delta-\eta_N)(2+\Delta)
+        &\le 2t\sin\theta(2+\Delta) \\
+        &\le \theta^4(1-3\Delta/10)
+         \le h^4(1+\Delta/2).
+    \end{align*}
+    The last step uses $h^4\ge\theta^4-4\theta^3(\theta-h)$
+    and $t(2+\Delta)\le\theta\Delta$.
+\end{proof}
+
+\begin{theorem}[Scaling of the optimal gap]
+    \label{thm:w_scaling}
+    \lean{MPSTensor.WState.advantage_error, MPSTensor.WState.shift_error,
+        MPSTensor.WState.tendsto_advantage, MPSTensor.WState.tendsto_optimalGap_correction,
+        MPSTensor.WState.tendsto_sq_mul_optimalGap}
+    \leanok
+    \uses{thm:w_optimum}
+    For $N\ge2$ the finite-size correction satisfies
+    \begin{align*}
+        0\le\tfrac{\pi^4}{2}-N^5(\Delta_N-\eta_N)
+        &\le\left(\tfrac13+\tfrac1{8N}\right)
+          N^4\left(\tfrac{\pi}{N-1}\right)^6 .
+    \end{align*}
+    In particular $N^2\Delta_N\to\pi^2/2$, and
+    \begin{align*}
+        N^5(\Delta_N-\eta_N)&\longrightarrow\pi^4/2,\\
+        N^5\left(\Delta_N-\tfrac{\pi^2}{2N^2}
+             +\tfrac{\pi^4}{24N^4}\right)&\longrightarrow\pi^4/2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_advantage}
+    In the notation of Lemma~\ref{lem:w_advantage}, use
+    $\sin x\ge x-x^3/6$ for $x\ge0$ in the contact equation to get
+    $0\le\theta^3/4-t\le\theta^5/8$. Put $x=\theta-t/N$, $y=t/N$.
+    Then $\Delta_N-\eta_N=2\sin x\sin y$. Use
+    $xy-\sin x\sin y\le xy(x+y)^2/6$ to obtain
+    \begin{align*}
+        \tfrac{\theta^4}{2}-N(\Delta_N-\eta_N)
+        &\le\left(\tfrac13+\tfrac1{8N}\right)\theta^6 .
+    \end{align*}
+    Apply the interval bounds on $\theta$, then expand
+    $1-\cos(\pi/N)$ to fourth order with sixth-order remainder.
+\end{proof}
+
+\input{chapter/ch15_examples_w_range}

@@ -11,6 +11,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # A uniform normal MPS has integer filling
@@ -57,11 +58,9 @@ private theorem mpv_zpow_smul (A : MPTensor α (Fin D)) (n : α → ℤ) {ζ : �
 /-- The matrix product vector of a normal tensor is nonzero on all long rings. -/
 theorem exists_mpv_ne_zero_of_isNormal [Finite α] [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) : ∃ N₀, ∀ N > N₀, ∃ w : Fin N → α, mpv A w ≠ 0 := by
-  obtain ⟨N₀, h⟩ := exists_eventually_linearIndependent_of_isNormal
-    (fun _ : Unit => A) (fun _ => hA) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
-  refine ⟨N₀, fun N hN => ?_⟩
-  by_contra! h0
-  exact (h N hN).ne_zero () (by ext w; exact h0 w)
+  obtain ⟨L, hL, hInj⟩ := hA
+  exact ⟨L - 1, fun N hN ↦ Function.ne_iff.mp
+    (mpv_ne_zero_of_isNBlkInjective hInj hL (N := N) (by omega))⟩
 
 /-- **Integer filling.** Let the letters carry integer charges, and let the matrix product vector of
 a normal tensor have total charge `p M` on every ring of `q M` sites. Then `q ∣ p`.

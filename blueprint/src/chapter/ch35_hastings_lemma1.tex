@@ -1,109 +1,186 @@
 \section{Hastings' approximate factorization of the ground-state projector}
 \label{sec:hastings_lemma1}
 
-% Hastings, arXiv:0705.2024v4, law16.tex: statement of Lemma 1 at lines 246--267,
-% proof in the appendix at lines 763--910, note added on positivity at lines 912--1003.
-
-With the three-way splitting of
-Section~\ref{sec:hastings_three_way_splitting}, let $H=H^\dagger$ have ground
-energy $E_0$, spectral gap $\Delta E>0$ and ground-state projector $P_0$, with operator
-norm $\|\cdot\|$.
-Under the index shift $\{1,\dots,N\}\mapsto\{0,\dots,L-1\}$ ($N=L$) of
-Section~\ref{sec:hastings_three_way_splitting}, $X_{1,j}=\{0,\dots,j-1\}$ and
-$X_{j+1,N}=\{j,\dots,L-1\}$. For the Lieb--Robinson parameters $(v,\xi_C)$ of
-\cite[lines 96--112]{Hastings2007AreaLaw}, \cite[lines 124--144]{Hastings2007AreaLaw} sets
-\begin{align}
-    \xi & =\max(2v/\Delta E,\xi_C)
-    \label{eq:hastings_lemma1_xi}
-\end{align}
-and $\xi'=6\xi$. The argument of the appendix gives an error with a polynomial factor in
-$l$, which a rate $\xi'>6\xi$ absorbs; enlarging the Lieb--Robinson
-length gives $\xi'=6\xi$ in Theorem~\ref{lem:hastings_lemma1}.
-
-Henceforth $H_L,H_B,H_R$ denote the centered parts
-$H_\bullet-\langle\Psi_0,H_\bullet\Psi_0\rangle$ of
-Section~\ref{sec:hastings_three_way_splitting}
-\cite[lines 781--782]{Hastings2007AreaLaw}. Since scalar multiples of $1$
-commute with $H$ and are fixed by the Gaussian filter, centering leaves
-$[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
-% Lean: ManyBody.gaussianFilteredTerm_sub_smul_one and
-% ManyBody.gaussianFilteredTerm_sub_smul_one_sub (filtering fixes scalars).
+Assume a chain of $L$ sites, Hermitian interaction terms and range budget
+$J$ as in Definition~\ref{def:chain_range_budget}. Let the ground space be
+spanned by a unit vector $\Psi_0$, with energy $E_0$, gap $\Delta E>0$
+and projection $P_0$. All supports below are intersected with $[0,L)$.
+The following choice realizes the length convention of
+\cite[lines 96--144]{Hastings2007AreaLaw} with the same constants in
+both the factorization and the entropy bound.
 
 \subsection*{Velocity, length and energy units}
 
-\begin{lemma}[The chain commutator bound with a numerical prefactor]
+\begin{definition}[Physical and dimensionless rates]
+    \label{def:hastings_chain_rates}
+    \lean{TNLean.MPS.AreaLaw.chainTimeRate, TNLean.MPS.AreaLaw.chainLRVelocity,
+        TNLean.MPS.AreaLaw.chainScale, TNLean.MPS.AreaLaw.lemmaOneLength,
+        TNLean.MPS.AreaLaw.lemmaOneConst}
+    \leanok
+    \uses{thm:chain_site_bond_counts}
+    Write $\rho=\max(1,R)$ and set
+    \begin{align*}
+        g(x)&=2e\max(1,B_R)|x|,& v_0(x)&=\rho g(x),\\
+        Q&=\max(2,g(J/\Delta E)),& \xi&=4\rho Q,\\
+        C_1&=12 Q,& \xi'&=6\xi .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[The chain time cone]
     \label{thm:hastings_chain_lieb_robinson}
     \lean{ManyBody.ChainSupport.edist_le,
         ManyBody.ChainInteraction.norm_heisenberg_commutator_le_numeric,
         ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings,
-        TNLean.MPS.AreaLaw.chainLRVelocity_sub_one_pos}
+        ManyBody.ChainInteraction.norm_commutator_le_of_cone, TNLean.MPS.AreaLaw.cut_rate_le,
+        ManyBody.ChainInteraction.HasRangeBudget.norm_sub_regionExpectation_le,
+        TNLean.MPS.AreaLaw.chainLRVelocity_pos, TNLean.MPS.AreaLaw.chainLRVelocity_nonneg,
+        TNLean.MPS.AreaLaw.chainTimeRate_nonneg}
     \leanok
-    \uses{def:chain_model}
-    Let $H$ be a range-$R$ chain Hamiltonian with term norms at most $J\ge0$.
-    Put $c_R=2(R+1)2^{2R+1}e^{2R}$. Let $A$ and $B$ act on finite sets
-    $X$ and $Y$, and let the integer $d\ge0$ be a lower bound for every
-    distance between a site in $X$ and a site in $Y$. Then
+    \uses{def:hastings_chain_rates,def:chain_range_budget}
+    For $A,B$ supported on $X,Y$ with all pairs of sites at distance at
+    least $d$, and $r(X)$ the number of component intervals, one has
     \begin{align}
         \|[e^{itH}Ae^{-itH},B]\|
-         & \le4|X|\,\|A\|\,\|B\|e^{2c_RJ|t|-d}.
+          &\le 3r(X)\|A\|\|B\| e^{g(J)|t|-d/\rho}.
         \label{eq:hastings_numeric_chain_bound}
     \end{align}
-    Consequently, every positive $v\ge8c_RJ$ and every $\xi_C\ge8$ satisfy
-    \begin{align}
-        \|[e^{itH}Ae^{-itH},B]\|
-         & \le4|X|\,\|A\|\,\|B\|e^{-d/\xi_C}
-        \label{eq:hastings_chain_time_cone}
-    \end{align}
-    whenever $|t|\le d/v$. The distance condition is vacuous for an empty
-    support. These are the velocity and length estimates used in
-    \cite[lines 96--112]{Hastings2007AreaLaw}, with the reciprocal-length
-    convention of~\cite{gap:hastings07_lemma1_decay_length}.
+    Projecting the evolved $A$ onto the $d$-neighbourhood of $X$ costs at
+    most the same expression without $\|B\|$. For $v,\xi_C>0$ satisfying
+    $g(J)/v+1/\xi_C\le 1/\rho$ the exponential is at most $e^{-d/\xi_C}$
+    when $|t|\le d/v$. In particular this holds for $v\ge2v_0(J)$ and
+    $\xi_C\ge2\rho$.
 \end{lemma}
-\begin{proof}\leanok
-    Each interaction support has at most $R+1$ sites and diameter at most $R$, and the norms at a site add up to at
-    most $2^{2R+1}J$. Insert this and $\mu=1$ in~\cite[``Lieb--Robinson bound in graph
-    distance'']{QICLean2026Blueprint}. If $|t|\le d/v$, then $2c_RJ|t|\le d/4$ and $d/\xi_C\le d/8$, so
-    $2c_RJ|t|-d\le-d/\xi_C$.
+\begin{proof}
+    \leanok
+    \uses{thm:chain_cut_propagation}
+    Each interaction support has diameter at most $R$.
+    In Theorem~\ref{thm:chain_cut_propagation} take inverse length $1/\rho$
+    and cut strength $B_RJ$. The time exponent is at most $g(J)|t|$.
 \end{proof}
 
-\begin{lemma}[The factorization lengths and admissible velocities]
-    \label{thm:hastings_source_lengths}
-    \lean{TNLean.MPS.AreaLaw.lemmaOneLength_eq_sourceLength,
-        TNLean.MPS.AreaLaw.lemmaOneEndpointLength_eq_sourceLength,
-        TNLean.MPS.AreaLaw.chainLRVelocity_gapRescaling,
-        ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_rescaled,
-        TNLean.MPS.AreaLaw.two_mul_lemmaOneEndpointLength_le_sourceLength}
+\begin{lemma}[The physical Lieb--Robinson pair]
+    \label{thm:hastings_source_pair}
+    \lean{ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_source}
+    \leanok
+    \uses{def:hastings_chain_rates}
+    For $J>0$ the velocity $v=2v_0(J)$ and length $\xi_C=8\rho$
+    give the time-cone estimate of
+    \cite[lines 96--112]{Hastings2007AreaLaw} with prefactor $3r(X)$
+    and the convention of \cite{gap:hastings07_lemma1_decay_length}.
+\end{lemma}
+\begin{proof}
     \leanok
     \uses{thm:hastings_chain_lieb_robinson}
-    For $\Delta E>0$ and $J\ge0$, put $u_0=1+c_RJ/\Delta E$, with $c_R$ as
-    in Lemma~\ref{thm:hastings_chain_lieb_robinson}. For every $\kappa\ge8$,
-    the pair $(\kappa\Delta E\,u_0,8)$ satisfies
-    (\ref{eq:hastings_chain_time_cone}). The two lengths of the
-    factorization are therefore
-    \begin{align}
-        \hat\xi   & =16u_0=\max\{2(8\Delta E\,u_0)/\Delta E,8\},
-        \label{eq:hastings_source_length_normalized}              \\
-        \tilde\xi & =20u_0=\max\{2(10\Delta E\,u_0)/\Delta E,8\}.
-        \label{eq:hastings_source_length_enlarged}
-    \end{align}
-    For $J>0$ the gap-independent pair $(v_*,\xi_{C,*})=(40c_RJ,80)$ is
-    also admissible. Its source length satisfies
-    \begin{align}
-        \max\{2v_*/\Delta E,80\}\ge2\tilde\xi.
-        \label{eq:hastings_source_length_comparison}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_chain_lieb_robinson}
-    As $\Delta E(u_0-1)=c_RJ$, $\kappa\Delta E\,u_0\ge8c_RJ$; apply
-    Lemma~\ref{thm:hastings_chain_lieb_robinson}. The maximum in (\ref{eq:hastings_source_length_comparison}) is at
-    least the average $40(1+c_RJ/\Delta E)=2\tilde\xi$ of $80c_RJ/\Delta E$ and $80$.
+    Apply Lemma~\ref{thm:hastings_chain_lieb_robinson}.
 \end{proof}
 
-\subsection*{The localized parts and the cut-offs}
+\begin{lemma}[Source length and prefactor]
+    \label{thm:hastings_source_lengths}
+    \lean{TNLean.MPS.AreaLaw.lemmaOneLength_eq_sourceLength,
+        ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_rescaled,
+        TNLean.MPS.AreaLaw.chainLRVelocity_div, TNLean.MPS.AreaLaw.one_le_rangeStep_cast,
+        TNLean.MPS.AreaLaw.rangeStep_pos, TNLean.MPS.AreaLaw.two_le_chainScale,
+        TNLean.MPS.AreaLaw.one_le_chainScale, TNLean.MPS.AreaLaw.chainScale_pos,
+        TNLean.MPS.AreaLaw.chainTimeRate_le, TNLean.MPS.AreaLaw.eight_le_lemmaOneLength,
+        TNLean.MPS.AreaLaw.lemmaOneLength_pos, TNLean.MPS.AreaLaw.lemmaOneConst_mul_rangeStep,
+        TNLean.MPS.AreaLaw.lemmaOneConst_pos, TNLean.MPS.AreaLaw.lemmaOneConst_le,
+        TNLean.MPS.AreaLaw.one_le_lemmaOneConst, TNLean.MPS.AreaLaw.log_lemmaOneConst_le}
+    \leanok
+    \uses{def:hastings_chain_rates}
+    The velocity scales as $v_0(J/\Delta E)=v_0(J)/\Delta E$.
+    With the preceding pair, including $v=0$ for $J=0$,
+    \begin{align}
+        \xi&=\max(2v/\Delta E,\xi_C)\ge 8,&
+        C_1&=3\xi/\rho\le \xi'/2.
+        \label{eq:hastings_lemma1_xi}
+    \end{align}
+    In particular $1\le C_1$ and $\ln C_1\le\ln \xi'$.
+    For every $\kappa\ge2$ one may also use the time cone with velocity
+    $\kappa\Delta E\,v_0(J/\Delta E)$ and length $2\rho$ when $J>0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_chain_lieb_robinson}
+    Expand the maximum defining $Q$, using $\Delta E>0$ and $\rho\ge1$.
+\end{proof}
 
-% The source prints the bound J^2 (line 794), which fails already for
-% nearest-neighbour terms; the entry states the corrected constant.
+\begin{lemma}[Strip weights in gap units]
+    \label{lem:hastings_strip_weights}
+    \lean{TNLean.MPS.AreaLaw.rangeStep_mul_pow_le, TNLean.MPS.AreaLaw.strip_weight_le,
+        TNLean.MPS.AreaLaw.commutator_weight_le}
+    \leanok
+    \uses{def:hastings_chain_rates,lem:chain_range_budget}
+    With $x=J/\Delta E$ and $D_R=2 B_R R2^R$,
+    $\rho 2^Rx\le3Q/8$ and $D_Rx^2\le Q^2/7$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_site_bond_counts}
+    The closed form for $B_R$ gives $\rho 2^R\le2\max(1,B_R)$.
+    Also $B_Rx\le3Q/16$. Multiply the two estimates.
+\end{proof}
+
+\subsection*{An independent time cone}
+
+\begin{definition}[Localization parameters]
+    \label{def:hastings_time_cone}
+    \lean{ManyBody.ChainInteraction.HasTimeCone}
+    \leanok
+    \uses{lem:chain_interval_number,def:hastings_chain_rates}
+    For $1\le \sigma\le\rho$ and $a,\lambda\ge0$, suppose that for every
+    observable $A$ on a union $X$ of at most $m$ intervals,
+    \begin{align*}
+        \|\tau_t(A)-\mathbb E_{X^{(\lfloor\ell\rfloor)}}\tau_t(A)\|
+          &\le a m\|A\|e^{\lambda |t|-\ell/\sigma}.
+    \end{align*}
+    We call $(a,\lambda,\sigma)$ a time cone. For $\ell<0$ take radius zero.
+\end{definition}
+
+\begin{lemma}[Energy units and the error amplitude]
+    \label{lem:hastings_cone_scales}
+    \lean{ManyBody.ChainInteraction.HasTimeCone.div,
+        ManyBody.ChainInteraction.HasRangeBudget.timeCone,
+        ManyBody.ChainInteraction.HasCutBound.timeCone, TNLean.MPS.AreaLaw.coneAmplitude,
+        TNLean.MPS.AreaLaw.coneAmplitude_cut, TNLean.MPS.AreaLaw.coneAmplitude_sq,
+        TNLean.MPS.AreaLaw.coneConst, TNLean.MPS.AreaLaw.coneConst_mul_exp,
+        TNLean.MPS.AreaLaw.coneLength, TNLean.MPS.AreaLaw.coneLength_pos,
+        TNLean.MPS.AreaLaw.coneOffset, TNLean.MPS.AreaLaw.eight_le_coneLength,
+        TNLean.MPS.AreaLaw.max_le_coneAmplitude, TNLean.MPS.AreaLaw.one_le_coneConst,
+        TNLean.MPS.AreaLaw.one_le_error_of_le_eighteen, TNLean.MPS.AreaLaw.two_le_coneAmplitude}
+    \leanok
+    \uses{def:hastings_time_cone,def:hastings_chain_rates}
+    A cut strength $b$ gives $(3,2b e^{\rho/\sigma},\sigma)$.
+    The range budget gives $(3,g(J),\rho)$. Changing to gap units
+    replaces $\lambda$ by $w=\lambda/\Delta E$.
+    With $x=J/\Delta E$ put
+    \begin{align*}
+        U&=\max(2,w),& T&=\max(Q,U),& W&=\sqrt{\max(1,a/3)}\, T,\\
+        d_0&=3(\rho-\sigma),& \zeta&=4\sigma U,&
+        C&=12W e^{d_0/(6\zeta)} .
+    \end{align*}
+    Then $\zeta\ge8$, $W\ge T\ge2$, $aT^2\le3W^2$, and
+    \begin{align*}
+        C e^{-l/(6\zeta)}&=12W e^{-s/6},&
+        s&=(l-d_0)/\zeta .
+    \end{align*}
+    In particular $C\ge1$ and the error is at least one if $s\le18$.
+    The range-budget choice gives $\zeta=\xi$ and $C=C_1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_cut_propagation,thm:hastings_chain_lieb_robinson}
+    The evolved observable at time $t$ after rescaling is the original
+    one at $t/\Delta E$. Use $e^3<24$ and the definitions.
+\end{proof}
+
+\subsection*{The cutoffs and their supports}
+
+From here on $H_L,H_B,H_R$ denote the centered parts of
+Section~\ref{sec:hastings_three_way_splitting}. Subtracting a scalar
+changes neither the commutators nor the difference between a filtered
+operator and its input.
+
+
 \begin{lemma}[Commutators of the parts with the Hamiltonian]
     \label{thm:hastings_part_commutators}
     \lean{
@@ -115,15 +192,14 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
         ManyBody.ChainInteraction.isSupportedOn_commutator_partialHamiltonian_cutRightSupports
     }
     \leanok
-    \uses{def:hastings_three_way_splitting}
-    Let $H$ have range $R$ and term norm bound $J$ on $L$ sites, with
-    three-way splitting $H_L,H_B,H_R$ at cut $j$ and buffer width $m$. With
-    $c_R=2N_R(R+1)2^{2R+1}$, where $N_R$ bounds the number of terms crossing a
-    cut,
+    \uses{def:hastings_three_way_splitting,lem:chain_range_budget}
+    With range budget $J$ use $D_R$ from Lemma~\ref{lem:chain_range_budget}.
+    The termwise estimate also holds with the coarser counting constant
+    $2N_R(R+1)2^{2R+1}$, where $N_R$ bounds the number of terms crossing a cut.
     \begin{align}
-        \|[H,H_L]\|,\ \|[H,H_R]\| & \le c_RJ^2,          &
+        \|[H,H_L]\|,\ \|[H,H_R]\| & \le D_R J^2,          &
         [H,H_B]                   & =-([H,H_L]+[H,H_R]), &
-        \|[H,H_B]\|               & \le2c_RJ^2.
+        \|[H,H_B]\|               & \le2D_R J^2.
         \label{eq:hastings_part_commutators}
     \end{align}
     Moreover, $[H,H_L]$ is supported on
@@ -139,15 +215,15 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
                 H_B : span, label=above \on (3,3)..(10,3) \\
                 j : cut \on (6.5,.4)..(6.5,1.6) } \]
     \end{tnmath}
-    The factor $c_R$
+    The factor $D_R$
     corrects the printed bound $\|[H,H_L]\|\le J^2$ of
     \cite[line 794]{Hastings2007AreaLaw}; see
     \cite{gap:hastings07_commutator_constant}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Interaction terms on disjoint supports commute. Each other pair at a cut contains a crossing term and lies in
-    the window; count these pairs and use $\|[A,B]\|\leq2\|A\|\|B\|$. For the buffer use $H_L+H_B+H_R=H$.
+    Interaction terms on disjoint supports commute. Each remaining pair at a cut contains a crossing term and lies in
+    the window. Count these pairs and use $\|[A,B]\|\leq2\|A\|\|B\|$. For the buffer use $H_L+H_B+H_R=H$.
 \end{proof}
 
 \begin{lemma}[Localized filtered parts]
@@ -158,34 +234,37 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
         TNLean.MPS.AreaLaw.isHermitian_partialHamiltonian_cutLeftSupports_localized,
         TNLean.MPS.AreaLaw.isHermitian_partialHamiltonian_cutRightSupports_localized,
         TNLean.MPS.AreaLaw.isHermitian_partialHamiltonian_cutBufferSupports_localized,
-        TNLean.MPS.AreaLaw.isSupportedOn_localized_sub_self}
+        TNLean.MPS.AreaLaw.isSupportedOn_localized_sub_self,
+        TNLean.MPS.AreaLaw.norm_gaussianFilteredTerm_sub_localized_le_of_commutator,
+        TNLean.MPS.AreaLaw.isHermitian_localized,
+        TNLean.MPS.AreaLaw.localizedPart_isHermitian}
     \leanok
-    \uses{thm:hastings_part_commutators,thm:chain_lieb_robinson,thm:hastings_three_way_splitting_sum}
-    In the setting of Lemma~\ref{thm:hastings_part_commutators}, let $q>0$,
-    $h=q/\Delta E^2$, $S_B=S_L\cup S_R$, and for real $\ell$ let $K_\bullet$ be
-    the neighbourhood $N_\ell(S_\bullet)$ of Lemma~\ref{thm:chain_lieb_robinson}
+    \uses{thm:hastings_part_commutators,def:hastings_time_cone,thm:hastings_three_way_splitting_sum}
+    In the setting of Lemma~\ref{thm:hastings_part_commutators}, let $s>0$,
+    $h=s/\Delta E^2$, $S_B=S_L\cup S_R$, and for $\ell\ge0$ let $K_\bullet$ be
+    the neighbourhood $N_{\lfloor\ell\rfloor}(S_\bullet)$
     ($\bullet\in\{L,B,R\}$). Define
     \begin{align}
         M_\bullet & =H_\bullet+\mathbb E_{K_\bullet}(\widetilde H_\bullet-H_\bullet).
         \label{eq:hastings_localized_part_def}
     \end{align}
     Then $M_\bullet=M_\bullet^\dagger$ and $M_\bullet-H_\bullet$ is supported
-    on $K_\bullet$. With $(C',v)$ from Lemma~\ref{thm:chain_lieb_robinson} at
-    $b_0=2^{2R+1}J$ and $c_R$ from Lemma~\ref{thm:hastings_part_commutators},
-    for all $T\ge0$,
+    on $K_\bullet$. For all $T\ge0$,
     \begin{align}
         \|\widetilde H_L-M_L\|,\ \|\widetilde H_R-M_R\|
-         & \le T\,C'(3R)^2c_RJ^2e^{vT-\ell/2}
-        +2c_RJ^2\sqrt{2h/\pi}\,e^{-T^2/(2h)},
+         & \le 3T D_R J^2e^{g(J)T-\ell/\rho}
+        +2D_R J^2\sqrt{2h/\pi}\,e^{-T^2/(2h)},
         \label{eq:hastings_localized_parts_lr}   \\
         \|\widetilde H_B-M_B\|
-         & \le T\,C'(6R)^2\,2c_RJ^2e^{vT-\ell/2}
-        +4c_RJ^2\sqrt{2h/\pi}\,e^{-T^2/(2h)},
+         & \le 12T D_R J^2e^{g(J)T-\ell/\rho}
+        +4D_R J^2\sqrt{2h/\pi}\,e^{-T^2/(2h)},
         \label{eq:hastings_localized_parts_b}
     \end{align}
-    independently of $L$. This is
-    \cite[lines 816--828]{Hastings2007AreaLaw} measured from
-    $\widetilde H_\bullet$ rather than $H_\bullet$
+    independently of $L$. For any other time cone
+    $(a,\lambda,\sigma)$ one may replace $3,12$ by $a,4a$
+    and $g(J)T-\ell/\rho$ by $\lambda T-\ell/\sigma$ in the first
+    term of each bound. This is
+    \cite[lines 816--828]{Hastings2007AreaLaw} with the error measured from the filtered part
     \cite{gap:hastings07_filtered_part_localization}. Since
     $\widetilde H_L+\widetilde H_B+\widetilde H_R=H-E_0$, the sum
     $M=M_L+M_B+M_R$ satisfies
@@ -195,7 +274,7 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
 
 \begin{proof}\leanok
     The change under Heisenberg evolution is the integral of the evolved commutator. For $|t|\le T$ use the
-    Lieb--Robinson bound outside $K_\bullet$, in the Gaussian tail the norm of the commutator; for the buffer the two
+    Lieb--Robinson bound outside $K_\bullet$, in the Gaussian tail the norm of the commutator. For the buffer the two
     windows add.
 \end{proof}
 
@@ -204,10 +283,10 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     \lean{TNLean.MPS.AreaLaw.spectralCutoff_pair_of_disjoint}
     \leanok
     \uses{def:hastings_spectral_cutoff,thm:hastings_spectral_cutoff_obd,thm:hastings_spectral_cutoff_norm,thm:hastings_spectral_cutoff_support,thm:hastings_spectral_cutoff_commute}
-    For $\theta>0$ and Hermitian $M_L,M_R$ supported on $X_{1,j}$ and
-    $X_{j+1,N}$, let $O_L=1_{[-\theta,\theta]}(M_L)$ and
+    For $\theta>0$ and Hermitian $M_L,M_R$ supported on $[0,j)$ and
+    $[j,L)$, let $O_L=1_{[-\theta,\theta]}(M_L)$ and
     $O_R=1_{[-\theta,\theta]}(M_R)$. Then $O_L,O_R$ are commuting orthogonal
-    projections supported on $X_{1,j}$ and $X_{j+1,N}$, and
+    projections supported on $[0,j)$ and $[j,L)$, and
     \begin{align}
         \|(O_L-1)\Psi_0\|       & \le\frac{\|M_L\Psi_0\|}{\theta}, &
         \|(O_R-1)\Psi_0\|       & \le\frac{\|M_R\Psi_0\|}{\theta}, &
@@ -218,14 +297,13 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
 \begin{proof}
     \leanok
     Spectral projections of Hermitian operators on disjoint supports are
-    commuting orthogonal projections on those supports;
+    commuting orthogonal projections on those supports.
     Lemmas~\ref{thm:hastings_spectral_cutoff_obd}
     and~\ref{thm:hastings_spectral_cutoff_norm} give
     (\ref{eq:hastings_cutoffs_bounds}).
 \end{proof}
 
-The choice $q=(l/3)\Delta E/v$ with buffer width and localization radius
-proportional to $l$ is used in the decay estimates below. The absolute
+The absolute
 threshold $|\lambda|\leq\theta$ gives the bound on $\|M_\bullet O_\bullet\|$
 needed for the evolution estimate in
 \cite[lines 879--880]{Hastings2007AreaLaw}. The threshold correction is
@@ -244,16 +322,16 @@ recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
         ManyBody.norm_gaussianFilteredTerm_sub_self_le}
     \leanok
     \uses{thm:hastings_localized_parts,thm:hastings_cutoffs,thm:hastings_part_commutators}
-    Let $\Psi_0$ be a gapped ground vector of $H$ (range $R$, term norm bound
+    Let $\Psi_0$ be a gapped ground vector of $H$ (range $R$, range budget
     $J\ge0$, ground energy $E_0$, gap $\Delta E>0$). For cut $j$, buffer width
-    $m$, filter parameter $q\ge0$, and localization radius $k$ with
+    $m$, filter parameter $s\ge0$, and localization radius $k$ with
     $R+k\le m$, let $M_L,M_R$ be the localized centered parts of
     Lemma~\ref{thm:hastings_localized_parts} ($\ell=k$), $O_L,O_R$ their
-    cut-offs at $\theta>0$, and $H_0=M_L+M_R$. Then $M_L,O_L$ act on $X_{1,j}$,
-    $M_R,O_R$ act on $X_{j+1,N}$, and for every $T\ge0$,
+    cut-offs at $\theta>0$, and $H_0=M_L+M_R$. Then $M_L,O_L$ act on $[0,j)$,
+    $M_R,O_R$ act on $[j,L)$, and for every $T\ge0$,
     \begin{align}
         \|\Psi_0-O_LO_R\Psi_0\|
-         & \le\frac2\theta\bigl(\Delta E^{-1}e^{-q/2}c_RJ^2+\delta\bigr), &
+         & \le\frac2\theta\bigl(\Delta E^{-1}e^{-s/2}D_R J^2+\delta\bigr), &
         \|H_0O_LO_R\|
          & \le2\theta,
         \label{eq:hastings_cutoff_pair}
@@ -263,8 +341,8 @@ recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
     $H-E_0-H_0$ is supported within distance $m+2R+k$ of $j$ and satisfies,
     uniformly in $L$,
     \begin{align}
-        \|H-E_0-H_0\| & \le4(m+R)2^{2R+1}J+2\sqrt{2h/\pi}\,c_RJ^2,
-        \qquad h=q/\Delta E^2
+        \|H-E_0-H_0\| & \le2(2m+R)2^RJ+2\sqrt{2h/\pi}\,D_R J^2,
+        \qquad h=s/\Delta E^2
         \label{eq:hastings_cutoff_pair_remainder}
     \end{align}
     \cite[lines 766--842]{Hastings2007AreaLaw}.
@@ -274,251 +352,191 @@ recorded in \cite{gap:hastings07_spectral_cutoff_threshold}.
     \cite[``Filtered operators without ground components'']{QICLean2026Blueprint}
     and Lemma~\ref{thm:hastings_localized_parts},
     $\|M_\bullet\Psi_0\|\le\|\widetilde H_\bullet\Psi_0\|
-        +\|\widetilde H_\bullet-M_\bullet\|\le\Delta E^{-1}e^{-q/2}c_RJ^2+\delta$,
+        +\|\widetilde H_\bullet-M_\bullet\|\le\Delta E^{-1}e^{-s/2}D_R J^2+\delta$,
     so Lemma~\ref{thm:hastings_cutoffs} gives (\ref{eq:hastings_cutoff_pair}).
     Since $H-E_0-H_0=H_B-\sum_{\bullet\in\{L,R\}}\mathbb E_{K_\bullet}(\widetilde H_\bullet-H_\bullet)$,
-    using $\|H_B\|\le4(m+R)2^{2R+1}J$ and the Duhamel bound
+    using $\|H_B\|\le2(2m+R)2^RJ$ and the Duhamel bound
     $\|\widetilde H_\bullet-H_\bullet\|\le\sqrt{2h/\pi}\,\|[H,H_\bullet]\|$
     yields (\ref{eq:hastings_cutoff_pair_remainder}).
 \end{proof}
 
-\subsection*{The Gaussian time average and the boundary operator}
+\subsection*{The endpoint estimate}
 
-For $q>0$, the Gaussian time average $P_q$ of
-Definition~\ref{def:hastings_gaussian_time_average} with $E_0=0$ and
-$M=M_L+M_B+M_R=M^\dagger$ satisfies $\|P_q(H)-P_0\|\le e^{-q/2}$ and
-$\|P_q(M)-P_q(H)\|\le\sqrt q\,\Delta E^{-1}\|M-H\|$ by
-Lemmas~\ref{thm:hastings_gaussian_time_average_gap}
-and~\ref{thm:hastings_gaussian_time_average_stability}
-\cite[lines 843--864]{Hastings2007AreaLaw}. If $\|M-H\|\le\delta$ and
-$\|\Psi_0-O_LO_R\Psi_0\|\le\eta$, Lemma~\ref{thm:hastings_moved_estimate}
-gives $\|P_q(M)O_LO_R-P_0\|\le e^{-q/2}+\sqrt q\,\Delta E^{-1}\delta+\eta$
-\cite[lines 865--876]{Hastings2007AreaLaw}. Writing
-$e^{i(A+B)t}=U(t)e^{iAt}$ and averaging $U(t)$ to $P_B$
-(Definitions~\ref{def:hastings_interaction_propagator}
-and~\ref{def:hastings_interaction_average}) with $A=M_L+M_R$, $B=M_B$, and
-$X=O_LO_R$, Lemma~\ref{thm:hastings_interaction_average_last} bounds
-$\|P_BX-P_0\|$ \cite[lines 877--905]{Hastings2007AreaLaw}.
-
-\begin{lemma}[Localization of the boundary average]
-    \label{thm:hastings_boundary_localization}
-    \lean{TNLean.MPS.AreaLaw.Hastings.exists_supported_interactionAverage_approx,
-        TNLean.MPS.AreaLaw.Hastings.exists_supported_interactionAverage_approx_exp}
+\begin{lemma}[Choice of the three localization distances]
+    \label{lem:hastings_distance_thirds}
+    \lean{TNLean.MPS.AreaLaw.Hastings.errorBudget_cutoffs_le,
+        TNLean.MPS.AreaLaw.Hastings.errorBudget_boundary_le,
+        TNLean.MPS.AreaLaw.Hastings.lemmaOne_errorBudget}
     \leanok
-    \uses{def:hastings_interaction_average,thm:chain_lieb_robinson}
-    Let $H$ have range $R$, local dimension $d\ge1$, and term norm bound $J$ on
-    $L$ sites. Let $H_0,A,B$ be Hermitian with $H-H_0$ supported on $Z$, and let
-    $P_B$ be the interaction average of
-    Definition~\ref{def:hastings_interaction_average} for $(A,B,h)$ with $h>0$.
-    With $(C',v)$ from Lemma~\ref{thm:chain_lieb_robinson} at
-    $b_0=2^{2R+1}J$, for every real $\ell$ and every $T\ge0$ there exists $O_B$
-    supported on the neighbourhood $N_\ell(Z)$ of Lemma~\ref{thm:chain_lieb_robinson}
-    such that $\|O_B\|\le1$ and
-    \begin{align}
-        \|P_B-O_B\| & \le\sqrt h\,\bigl(\|A+B-H\|+\|A-H_0\|
-        +C'|Z|^2\|H-H_0\|e^{vT-\ell/2}\bigr)+4e^{-T^2/(2h)}.
-        \label{eq:hastings_boundary_localization}
-    \end{align}
-    For $\ell\ge0$ and $T=\ell/(4v)$, the last two terms become
-    $\sqrt h\,C'|Z|^2\|H-H_0\|e^{-\ell/4}+4e^{-\ell^2/(32v^2h)}$.
-    The operator $O_B$ need not be positive \cite[note added]{Hastings2007AreaLaw}.
+    \uses{lem:hastings_cone_scales,thm:hastings_cutoff_pair}
+    In gap units suppose $12W e^{-s/6}<1$. Put $\theta=We^{-s/4}$,
+    $c=D_R x^2$ and $r=\sqrt{2s/\pi}$.
+    Let $l\le3k+3R+2$, $l\le3p+3R+2$ and $2m+R\le l$.
+    Use variance and time cutoff both equal to $s$ and set
+    \begin{align*}
+        y_i &=ws-i/\sigma,\\
+        \delta&=asc e^{y_k}+2cr e^{-s/2},&
+        \nu &=2(2m+R)2^Rx+2rc .
+    \end{align*}
+    The contributions from the cutoffs, the boundary and the Gaussian
+    tails satisfy
+    \begin{align*}
+        2(c e^{-s/2}+\delta)/\theta+2\sqrt{s}\,\theta
+          &\le 8W e^{-s/6},\\
+        a\sqrt{s}\,\nu e^{y_p}&\le 2W e^{-s/6},\\
+        5e^{-s/2}&\le W e^{-s/6}.
+    \end{align*}
+    Their sum is at most $C e^{-l/(6\zeta)}$.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{def:qc_projected_relative_evolution}
-    The generator $e^{iHs}(H-H_0)e^{-iHs}$ of $V(t)=e^{iHt}e^{-iH_0t}$ is approximated within distance $\ell$ of $Z$
-    up to $C'|Z|^2\|H-H_0\|e^{v|s|-\ell/2}$ (Lemma~\ref{thm:chain_lieb_robinson}). By
-    Definition~\ref{def:qc_projected_relative_evolution} the projected generator integrates to a unitary
-    $\widetilde V(t)$ supported there with $\|V(t)-\widetilde V(t)\|\le|t|C'|Z|^2\|H-H_0\|e^{vT-\ell/2}$ for
-    $|t|\le T$, while $\|U(t)-V(t)\|\le|t|(\|A+B-H\|+\|A-H_0\|)$. Take
-    $O_B=\int\widetilde V(t)\,d\gamma_h(t)$, with $\int|t|\,d\gamma_h\le\sqrt h$ on $[-T,T]$ and
-    $\|U(t)-\widetilde V(t)\|\le2$ on the tail, of mass $2e^{-T^2/(2h)}$.
+\begin{proof}
+    \leanok
+    \uses{lem:hastings_strip_weights,lem:hastings_cone_scales}
+    Here $s>18$. For $i=k,p$ one has
+    $3i\ge4\sigma Us-3\sigma-2$, so $i/\sigma\ge9Us/7$ and
+    $y_i\le-4s/7$. By Lemma~\ref{lem:hastings_strip_weights},
+    $c\le T^2/7$ and $ac\le3W^2/7$. For the cutoff terms use
+    $\sqrt{s}\,e^{-s/12}\le2$ and $s e^{-13s/84}\le5/2$.
+    Also $l\le4\rho Us$, hence
+    $\nu\le(3s+2\sqrt s/7)T^2$ and $a\nu\le10sW^2$.
+    By $\sqrt s\le s/4$ and $s^2e^{-5s/21}\le(42/(5e))^2<48/5$,
+    \begin{align*}
+        a\sqrt{s}\,\nu e^{y_p}
+        &\le 24 W^2e^{-s/3}
+        =2W e^{-s/6}\bigl(12W e^{-s/6}\bigr).
+    \end{align*}
+    The hypothesis absorbs the second factor.
 \end{proof}
 
-With $A=H_0+E_0$ and $B=H-E_0-H_0$ (which leaves $P_B$ unchanged since
-$e^{\pm iE_0t}$ cancel), $\|A-H_0\|=\|A+B-H\|=0$, $|Z|=\mathcal O(l)$, and
-$h=q/\Delta E^2$ with $q,\ell\propto l$, so
-(\ref{eq:hastings_boundary_localization}) yields the
-$\mathcal O(\Delta E^{-1}J\sqrt q\,e^{-l/(6\xi)})$ bound of
-\cite[lines 896--905]{Hastings2007AreaLaw} with $O_B$ supported on
-$X_{j-l+1,j+l}$.
-
-\subsection*{The factorization and its positive version}
-
-\begin{lemma}[Approximate factorization without positivity]
+\begin{theorem}[Three contractions at unit gap]
     \label{thm:hastings_projector_factorization}
-    \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization,
-        TNLean.MPS.AreaLaw.exists_projectorFactorization_posSemidef,
-        TNLean.MPS.AreaLaw.exists_isFactorizationAt_sqrt_decay,
-        TNLean.MPS.AreaLaw.lemmaOneLength,
-        TNLean.MPS.AreaLaw.Hastings.lemmaOne_errorBudget,
-        TNLean.MPS.AreaLaw.Hastings.lemmaOneBudgetA,
-        TNLean.MPS.AreaLaw.Hastings.lemmaOneBudgetB,
-        TNLean.MPS.AreaLaw.lemmaOneSqrtA,
-        TNLean.MPS.AreaLaw.lemmaOneSqrtB,
-        TNLean.MPS.AreaLaw.lemmaOneConst,
-        TNLean.MPS.AreaLaw.lemmaOneConst_nonneg,
-        TNLean.MPS.AreaLaw.exists_isFactorizationAt_lemmaOneConst,
-        TNLean.MPS.AreaLaw.isFactorizationAt_zero_one_one,
-        ManyBody.IsGapped.sub_smul_one_self,
+    \lean{TNLean.MPS.AreaLaw.exists_isFactorizationAt_unitGap,
+        TNLean.MPS.AreaLaw.isFactorizationAt_zero_one_one, ManyBody.IsGapped.sub_smul_one_self,
         ManyBody.groundSpace_sub_smul_one_self}
     \leanok
-    \uses{thm:hastings_three_way_splitting_sum,thm:hastings_three_way_splitting_supports,thm:hastings_part_commutators,thm:hastings_localized_parts,thm:hastings_cutoffs,thm:hastings_gaussian_time_average_stability,thm:hastings_moved_estimate,thm:hastings_interaction_average_last,thm:hastings_boundary_localization}
-    Let $H$ have range $R$, term norm bound $J$, unique ground state $\Psi_0$,
-    gap $\Delta E>0$, and ground projector
-    $P_0=|\Psi_0\rangle\langle\Psi_0|$. Set $\xi=8\max(2v_0/\Delta E,1)$, where
-    $v_0$ is the chain localization velocity, and choose
-    \begin{align}
-        q & =\frac{2l}{3\xi},
-        \label{eq:hastings_lemma1_q}
-    \end{align}
-    which doubles the printed value of \cite[line 792]{Hastings2007AreaLaw} so
-    that $e^{-q/2}=e^{-l/(3\xi)}$ as used in
-    \cite[line 848]{Hastings2007AreaLaw}
-    \cite{gap:hastings07_gaussian_average_exponent}. For every $\xi'>6\xi$
-    there exists $C_1=C_1(R,J,\Delta E,\xi'-6\xi)\ge0$, independent of $L$, the
-    local dimension, and $\Psi_0$, such that for every cut $j$ and every $l$
-    there exist $O_B,O_L,O_R$ satisfying:
-    \begin{enumerate}
-        \item $O_L,O_R$ are commuting orthogonal projections supported on
-              $X_{1,j}$ and $X_{j+1,N}$;
-        \item $\|O_B\|\le1$ and $O_B$ is supported on $X_{j-l+1,j+l}$;
-        \item $\|O_BO_LO_R-P_0\|\le C_1e^{-l/\xi'}$.
-    \end{enumerate}
-    The argument of the appendix gives the error
-    $\mathcal O(\Delta E^{-2}J^2\sqrt q\,e^{-l/(6\xi)})$
-    \cite[lines 903--907]{Hastings2007AreaLaw}, a polynomial in $l$ times
-    $e^{-l/(6\xi)}$, since the localization of the boundary average carries
-    the factor $\sqrt q$, proportional to $\sqrt l$. This is why $\xi'>6\xi$ stands in
-    place of the $\xi'=6\xi$ of
-    \cite[lines 124--144]{Hastings2007AreaLaw}
-    \cite{gap:hastings07_gaussian_average_exponent}. The $O_B$ constructed here need not be
-    positive, as the note added to \cite{Hastings2007AreaLaw} (lines 912--913) observes.
-    By Lemma~\ref{thm:hastings_chain_lieb_robinson} the physical
-    pair $(8v_0,8)$ is admissible.
-    Replacing $O_B$ by $O_B^\dagger O_B$ gives the positive version at the rate
-    $e^{-l/(2\xi')}$, as in Lemma~\ref{thm:hastings_positive_factorization}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_cutoff_pair,thm:hastings_moved_estimate,thm:hastings_boundary_factorization,thm:hastings_decay_slack,thm:hastings_positive_factorization,thm:hastings_factorization_rate,thm:hastings_positive_factorization_rate}
-    Shift $H$ so that $E_0=0$. For $l\ge12R+8$ take $s=2l/(3\xi)$, $\theta=e^{-s/4}$, $T=s/\Delta E$,
-    $k=\lceil l/4\rceil$, $m=R+k$ and $\ell'=l-3R-2k$. Lemmas~\ref{thm:hastings_cutoff_pair},
-    \ref{thm:hastings_moved_estimate} and~\ref{thm:hastings_boundary_factorization} give $O_L,O_R$ and $O_B$,
-    supported within $m+2R+k+\ell'=l$ of $j$, with error at most $(a+b\sqrt l)e^{-l/(6\xi)}$ for $a,b$ depending only
-    on $(R,J,\Delta E)$. For $l<12R+8$ take $O_B=0$ and $O_L=O_R=1$. Lemma~\ref{thm:hastings_decay_slack} absorbs
-    $\sqrt l$.
-\end{proof}
-
-\begin{lemma}[Approximate factorization in units of the gap]
-    \label{thm:hastings_projector_factorization_scaled}
-    \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_div,
-        TNLean.MPS.AreaLaw.lemmaOneLength_div,
-        ManyBody.LocalInteraction.hamiltonian_smul,
-        ManyBody.LocalInteraction.isHermitian_smul_term,
-        ManyBody.LocalInteraction.norm_smul_term,
-        ManyBody.IsGapped.smul,
-        ManyBody.groundSpace_smul}
+    \uses{def:hastings_factorization_at,lem:hastings_cone_scales}
+    At unit gap every cut $j$ and width $l\ge0$ admit an approximate
+    factorization with error $E=C e^{-l/(6\zeta)}$ and with
+    $\|O_B^\dagger P_0-P_0\|\le2E$.
+\end{theorem}
+\begin{proof}
     \leanok
-    \uses{thm:hastings_projector_factorization}
-    Under the assumptions of Lemma~\ref{thm:hastings_projector_factorization},
-    set $c_R=2(R+1)2^{2R+1}e^{2R}$, $v=8c_RJ$, and
-    \begin{align}
-        \hat\xi & =16\Bigl(1+\frac{c_RJ}{\Delta E}\Bigr)
-        \le2\max\Bigl(\frac{2v}{\Delta E},16\Bigr).
-        \label{eq:hastings_lemma1_hat_xi}
-    \end{align}
-    For every $\xi'>6\hat\xi$ there exists $C_1=C_1(R,J/\Delta E,\xi')\ge0$
-    such that for every $j$ and $l$ there exist $O_B,O_L,O_R$ satisfying items
-    1--2 of Lemma~\ref{thm:hastings_projector_factorization} and
-    $\|O_BO_LO_R-P_0\|\le C_1e^{-l/\xi'}$
-    \cite[lines 96--112, 139--142]{Hastings2007AreaLaw},
-    \cite{gap:hastings07_lemma1_decay_length}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_projector_factorization}
-    Apply Lemma~\ref{thm:hastings_projector_factorization} to $H/\Delta E$,
-    which has range $R$, term norm bound $J/\Delta E$, gap $1$, and length
-    $8\max(2(1+c_RJ/\Delta E),1)=\hat\xi$.
+    \uses{thm:hastings_cutoff_pair,thm:hastings_moved_estimate,
+        thm:hastings_boundary_factorization,lem:hastings_distance_thirds}
+    If $E\ge1$, use $(0,1,1)$.
+    Otherwise take $k=\lfloor(l-3R)/3\rfloor$, $m=R+k$ and
+    $p=l-3R-2k$. The cutoffs leave a residual supported within
+    $m+2R+k=l-p$ sites of the cut. Apply the Gaussian estimate directly
+    to $H'=H-E_0$. With $X=O_LO_R$ this gives
+    \begin{align*}
+        \|G_s(H')X-P_0\|
+             &\le e^{-s/2}+2(c e^{-s/2}+\delta)/\theta .
+    \end{align*}
+    Localize the interaction average a further distance $p$ by
+    Lemma~\ref{thm:hastings_boundary_factorization}. The residual
+    occupies one interval, and $H'P_0=0$. The forward and adjoint
+    bounds now follow from Lemma~\ref{lem:hastings_distance_thirds}.
 \end{proof}
 
-\begin{lemma}[A polynomial bound on the constant of the factorization]
+\begin{lemma}[Changing energy units]
+    \label{thm:hastings_projector_factorization_scaled}
+    \lean{TNLean.MPS.AreaLaw.lemmaOneLength_div, ManyBody.LocalInteraction.hamiltonian_smul,
+        ManyBody.LocalInteraction.isHermitian_smul_term,
+        ManyBody.LocalInteraction.norm_smul_term, ManyBody.IsGapped.smul,
+        ManyBody.groundSpace_smul, ManyBody.ChainInteraction.HasRangeBudget.div,
+        TNLean.MPS.AreaLaw.exists_isFactorizationAt_timeCone,
+        TNLean.MPS.AreaLaw.exists_isFactorizationAt_adjoint}
+    \leanok
+    \uses{def:chain_range_budget,def:hastings_chain_rates,def:hastings_factorization_at}
+    The conclusion of Theorem~\ref{thm:hastings_projector_factorization}
+    holds at every gap $\Delta E>0$ with the parameters of
+    Lemma~\ref{lem:hastings_cone_scales}. In particular one may take
+    $E=C_1e^{-l/\xi'}$ with $\xi$ as in (\ref{eq:hastings_lemma1_xi}).
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_projector_factorization,thm:hastings_source_lengths}
+    Divide every interaction by $\Delta E$. This preserves the ground
+    space, changes the range budget to $J/\Delta E$ and sets the gap
+    to one without changing $Q$ or $w$.
+\end{proof}
+
+\begin{theorem}[Positive boundary factor at the source length]
+    \label{thm:hastings_source_factorization}
+    \lean{TNLean.MPS.AreaLaw.exists_isFactorizationAt_lemmaOneConst}
+    \leanok
+    \uses{def:hastings_factorization_at,def:hastings_chain_rates}
+    Under the above assumptions one choice of $O_B,O_L,O_R$ satisfies
+    \begin{align}
+        \|O_BO_LO_R-P_0\| &\le C_1 e^{-l/\xi'},&
+        \|O_B^\dagger O_BO_LO_R-P_0\| &\le 3 C_1 e^{-l/\xi'} .
+        \label{eq:hastings_positive_source_factorization}
+    \end{align}
+    Both boundary operators are contractions on the same $2l$ sites.
+    The second is positive semidefinite.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_projector_factorization_scaled,lem:hastings_positive_adjoint}
+    Apply Lemma~\ref{lem:hastings_positive_adjoint} to the adjoint estimate.
+    This use of stationarity is specific to the construction
+    \cite{gap:hastings07_lemma1_positivity_rate}.
+\end{proof}
+
+\begin{lemma}[Interpolation at longer lengths]
     \label{thm:hastings_lemma1_polynomial_constant}
     \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_pow,
         TNLean.MPS.AreaLaw.exists_projectorFactorization_posSemidef_pow,
-        TNLean.MPS.AreaLaw.lemmaOneConst_le_pow,
-        TNLean.MPS.AreaLaw.sixteen_le_lemmaOneLength_and_le}
+        TNLean.MPS.AreaLaw.factorization_error_interpolate}
     \leanok
-    \uses{thm:hastings_projector_factorization_scaled,thm:hastings_positive_factorization}
-    Let $\kappa>6$. There is a constant $K\ge0$, depending only on $R$ and
-    $\kappa$, with the following property. Under the assumptions of
-    Lemma~\ref{thm:hastings_projector_factorization}, with $\hat\xi$ the
-    length of Lemma~\ref{thm:hastings_projector_factorization_scaled}, for
-    every cut $j$ and every $l$ there are operators $O_B$, $O_L$, $O_R$ with
-    the properties of Lemma~\ref{thm:hastings_projector_factorization} and
-    \begin{align}
-        \|O_BO_LO_R-P_0\|\le K\hat\xi^3e^{-l/(\kappa\hat\xi)}.
-        \label{eq:hastings_lemma1_polynomial_constant}
-    \end{align}
-    The same holds with $O_B$ positive semidefinite, with another such constant
-    and the rate $e^{-l/(2\kappa\hat\xi)}$, as in
-    Lemma~\ref{thm:hastings_positive_factorization}
-    and~\cite{gap:hastings07_lemma1_positivity_rate}.
-    The polynomial bound on the constant is the one
-    of~\cite[lines 258--262]{Hastings2007AreaLaw}. For the source's
-    nearest-neighbour terms ($R=1$) the constant $K$ depends only on
-    $\kappa$. The rate $\xi'=6\hat\xi$ is not reached at $\hat\xi$
-    itself~\cite{gap:hastings07_gaussian_average_exponent};
-    Lemma~\ref{thm:hastings_source_lengths} gives the physical pair of $\hat\xi$.
+    \uses{def:hastings_chain_rates,def:hastings_factorization_at}
+    For every $\kappa\ge6$, the errors at decay length $\kappa\xi$
+    can be taken to be $C_1^{6/\kappa}e^{-l/(\kappa\xi)}$ in the general case
+    and $(3C_1)^{6/\kappa}e^{-l/(\kappa\xi)}$ for a positive factorization.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_projector_factorization_scaled,thm:hastings_projector_factorization,thm:hastings_positive_factorization_rate,thm:hastings_factorization_mono}
-    In Lemma~\ref{thm:hastings_projector_factorization} applied to
-    $H/\Delta E$ at $\xi'=\kappa\hat\xi$ with $x=J/\Delta E\le\hat\xi$ and
-    $\hat\xi\ge16$, the budget parameters satisfy $a=\mathcal O_R(\hat\xi^3)$,
-    $b=\mathcal O_R(\hat\xi^2)$, and
-    $\bigl(2e(1/(6\hat\xi)-1/(\kappa\hat\xi))\bigr)^{-1/2}
-        =\sqrt{\hat\xi/\beta}\le\hat\xi/\sqrt\beta$ for
-    $\beta=2e(\kappa-6)/(6\kappa)$, giving
-    $C_1=a+b\sqrt{\hat\xi/\beta}\le K\hat\xi^3$.
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_source_factorization,thm:hastings_factorization_mono}
+    The zero boundary contraction gives error one with either positivity
+    requirement. Use $\min(1,t)\le t^{6/\kappa}$ for $t\ge0$.
 \end{proof}
 
-\begin{lemma}[The factorization at the printed rate, for a raised velocity]
+\begin{lemma}[Endpoint and termwise bounds]
     \label{thm:hastings_lemma1_endpoint}
     \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_endpoint,
         TNLean.MPS.AreaLaw.exists_projectorFactorization_posSemidef_endpoint,
-        TNLean.MPS.AreaLaw.lemmaOneEndpointLength,
-        TNLean.MPS.AreaLaw.lemmaOneEndpointLength_eq}
+        TNLean.MPS.AreaLaw.exists_projectorFactorization,
+        TNLean.MPS.AreaLaw.exists_projectorFactorization_posSemidef,
+        TNLean.MPS.AreaLaw.factorization_decay_mono}
     \leanok
-    \uses{thm:hastings_lemma1_polynomial_constant}
-    In units of the gap let $v_0=1+c_RJ/\Delta E$ be the velocity of the
-    chain estimate, so that $\hat\xi=8\max(2v_0,1)$, and let
-    $\tilde\xi=8\max(2v',1)$ be the length for the raised velocity
-    $v'=\tfrac54v_0$; thus $\tilde\xi=\tfrac54\hat\xi$. There is a constant
-    $K\ge0$, depending only on $R$, with the following property. Under the
-    assumptions of Lemma~\ref{thm:hastings_projector_factorization}, for
-    every cut $j$ and every $l$ there are operators $O_B$, $O_L$, $O_R$ with
-    the properties of Lemma~\ref{thm:hastings_projector_factorization} and
-    \begin{align}
-        \|O_BO_LO_R-P_0\|\le K\tilde\xi^3e^{-l/(6\tilde\xi)}.
-        \label{eq:hastings_lemma1_endpoint}
-    \end{align}
-    The same holds with $O_B$ positive semidefinite, with another such
-    constant and the rate $e^{-l/(12\tilde\xi)}$. This is the printed rate
-    $\xi'=6\xi$ of \cite[lines 141--142]{Hastings2007AreaLaw} for the length
-    $\xi=\tilde\xi$, reached by choosing the length anew and not at
-    $\hat\xi$. The choice is admissible because the source fixes
-    $\xi=\max(2v/\Delta E,\xi_C)$ only through some Lieb--Robinson pair
-    $(v,\xi_C)$ \cite[lines 96--112]{Hastings2007AreaLaw}, and a bound valid
-    for $|t|\le l/v$ remains valid for $|t|\le l/v'$ when
-    $v'\ge v$. Lemma~\ref{thm:hastings_source_lengths} identifies the
-    physical pair for $\tilde\xi$ as
-    $(10\Delta E(1+c_RJ/\Delta E),8)$, with the length convention of
-    \cite{gap:hastings07_lemma1_decay_length}.
+    \uses{def:hastings_factorization_at,def:hastings_chain_rates}
+    The two conclusions of (\ref{eq:hastings_positive_source_factorization})
+    may be used separately at $\xi'=6\xi$. In particular if
+    $\|h_X\|\le J$, the constants $C_1$ and $3C_1$ are uniform over
+    chain length, cut and width and work at every longer decay length.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_lemma1_polynomial_constant}
-    Apply Lemma~\ref{thm:hastings_lemma1_polynomial_constant} at
-    $\kappa=15/2$, using $6\tilde\xi=\tfrac{15}2\hat\xi$ and
-    $\hat\xi^3\le\tilde\xi^3$.
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_lemma1_polynomial_constant,lem:chain_range_budget}
+    Take $\kappa=6$, use the termwise criterion for a range budget
+    and enlarge the length in the exponential.
+\end{proof}
+
+\begin{theorem}[Hastings' Lemma~1 with strictly positive factors]
+    \label{lem:hastings_lemma1}
+    \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_posDef_source}
+    \leanok
+    \uses{def:hastings_chain_rates}
+    For any $\eta>0$, any cut and width there are positive definite
+    contractions on the three prescribed supports with
+    $\|O_BO_LO_R-P_0\|\le(3C_1+\eta)e^{-l/\xi'}$
+    \cite[lines 246--267]{Hastings2007AreaLaw}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_lemma1_endpoint}
+    Replace each positive semidefinite contraction $A$ by
+    $(1-t)A+t1$ with $t=\min(1,\eta e^{-l/\xi'}/6)$.
+    This preserves support and costs at most $2t$ per factor.
 \end{proof}
 
 \begin{lemma}[An effect operator from an approximate factorization]
@@ -537,97 +555,4 @@ $X_{j-l+1,j+l}$.
     Put $E=BQ-P$. Since $Q=Q^\dagger$ and $P^2=P=P^\dagger$,
     $QB^\dagger BQ-P=(P+E^\dagger)(P+E)-P=E^\dagger P+PE+E^\dagger E$, and
     $\|P\|\le1$ gives (\ref{eq:hastings_effect_from_factorization}).
-\end{proof}
-
-By Lemma~\ref{thm:hastings_effect_from_factorization} with $B=O_B$, $P=P_0$,
-and $Q=O_LO_R$, the positive operator $O_B^\dagger O_B$ suffices for all
-ground-state and marginal expectation estimates in the area-law proof at rate
-$e^{-l/\xi'}$ ($\xi'>6\xi$), whereas the direct factorization with
-$O_B^+=O_B^\dagger O_B\ge0$ has error $\mathcal O(\sqrt{\varepsilon(l)})$ and
-rate $e^{-l/(2\xi')}$ by Lemma~\ref{thm:hastings_positive_repair}
-\cite[lines 932--940]{Hastings2007AreaLaw}.
-
-\begin{theorem}[Approximate factorization of the ground-state projector]
-    \label{lem:hastings_lemma1}
-    \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_posDef_source}
-    \leanok
-    \uses{thm:hastings_source_pair,thm:hastings_source_factorization}
-    Let $H$ satisfy the finite-range, finite-strength, and gap conditions of
-    \cite[Lemma~1, lines 246--267]{Hastings2007AreaLaw}, with range $R$, term
-    norm bound $J$, and gap $\Delta E$. Choose the admissible pair
-    $v=40c_RJ$, $\xi_C=80$, where $c_R=2(R+1)2^{2R+1}e^{2R}$, and set
-    $\xi=\max\{2v/\Delta E,\xi_C\}$. For any $j$ and $l$ there exist
-    Hermitian positive definite $O_B(j,l),O_L(j,l),O_R(j,l)$ of
-    norm at most $1$, supported on $X_{j-l+1,j+l}$, $X_{1,j}$, and
-    $X_{j+1,N}$. For $P_0=|\Psi_0\rangle\langle\Psi_0|$, they satisfy
-    \begin{align}
-        \|O_B(j,l)O_L(j,l)O_R(j,l)-P_0\| & \le K\xi^3e^{-l/\xi'},\qquad\xi'=6\xi,
-        \notag
-    \end{align}
-    where $K$ depends only on $R$.
-\end{theorem}
-\begin{proof}\leanok
-    Theorem~\ref{thm:hastings_source_factorization} gives positive semidefinite contractions with these supports and
-    error at most $K_0\xi^3t$, $t=e^{-l/\xi'}$. Replace each factor $A$ by $(1-t)A+tI$, a positive definite contraction
-    within $2t$ of it. The product changes by at most $6t\le6\xi^3t$.
-\end{proof}
-
-\begin{lemma}[An interaction-proportional Lieb--Robinson velocity]
-    \label{thm:hastings_source_pair}
-    \lean{ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_source}
-    \leanok
-    \uses{thm:hastings_chain_lieb_robinson}
-    Let $H$ be a range-$R$ chain Hamiltonian with interaction norms at most
-    $J>0$, and put $c_R=2(R+1)2^{2R+1}e^{2R}$. Then $v=40c_RJ$ and
-    $\xi_C=80$ form a Lieb--Robinson pair: for operators $A,B$ supported on
-    finite sets $X,Y$ whose mutual distances are at least the integer
-    $d\ge0$, and for $|t|\le d/v$,
-    \begin{align}
-        \|[e^{itH}Ae^{-itH},B]\|
-        \le4|X|\,\|A\|\,\|B\|e^{-d/80}.
-        \label{eq:hastings_interaction_proportional_pair}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:hastings_chain_lieb_robinson}
-    The coefficient $c_RJ$ is positive. Apply
-    Lemma~\ref{thm:hastings_chain_lieb_robinson} with $v=40c_RJ\ge8c_RJ$
-    and $\xi_C=80\ge8$.
-\end{proof}
-
-\begin{theorem}[Positive factorization at the source length]
-    \label{thm:hastings_source_factorization}
-    \lean{TNLean.MPS.AreaLaw.exists_projectorFactorization_posSemidef_source,
-        TNLean.MPS.AreaLaw.exists_projectorFactorization_source}
-    \leanok
-    \uses{thm:hastings_lemma1_endpoint,thm:hastings_source_pair}
-    For each range $R$ there is a constant $K\ge0$, depending only on $R$,
-    with the following property. Let $H$ be a range-$R$ chain Hamiltonian
-    with interaction norms at most $J\ge0$ and a unit ground vector
-    $\Omega$ separated from the remaining spectrum by $\Delta E>0$.
-    Set $v=40c_RJ$, $s=\max\{2v/\Delta E,80\}$ and $\xi'=6s$. At every
-    cut $j$ and length $l$ there are operators $O_B,O_L,O_R$ satisfying
-    support in the boundary window, the left region and the right region,
-    respectively, such that
-    $O_B$ is a positive semidefinite contraction, $O_L,O_R$ are commuting
-    orthogonal projections, and
-    \begin{align}
-        \|O_BO_LO_R-|\Omega\rangle\langle\Omega|\|
-        \le Ks^3e^{-l/\xi'}.
-        \label{eq:hastings_positive_source_factorization}
-    \end{align}
-    At a fixed length the rate of the positive factors is
-    halved~\cite{gap:hastings07_lemma1_positivity_rate}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:hastings_lemma1_endpoint,thm:hastings_factorization_mono}
-    The source length satisfies $s\ge2\zeta$, where
-    $\zeta=20(1+c_RJ/\Delta E)$. The positive form of
-    Lemma~\ref{thm:hastings_lemma1_endpoint} supplies the required
-    operators with error at most $K\zeta^3e^{-l/(12\zeta)}$. Since
-    $\zeta\le s$ and $12\zeta\le6s$,
-    \begin{align}
-        K\zeta^3e^{-l/(12\zeta)}\le Ks^3e^{-l/(6s)}.
-        \label{eq:hastings_positive_source_comparison}
-    \end{align}
 \end{proof}

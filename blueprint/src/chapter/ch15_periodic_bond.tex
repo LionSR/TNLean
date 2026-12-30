@@ -446,7 +446,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
 
 \begin{lemma}[Active periodic blocks]
     \label{lem:periodic_active}
-    \lean{MPSTensor.exists_active_periodic_blocks, MPSTensor.exists_bondMinimalAt,
+    \lean{MPSTensor.exists_bondMinimalAt,
         MPSTensor.exists_mpv_eq_weighted_sum, MPSTensor.IsBondMinimalAt.exists_active_periodic_blocks}
     \leanok
     \uses{def:periodic_minimum,def:periodic_tensor,def:blocks_not_gauge_phase_equiv}
@@ -501,7 +501,10 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
 \begin{lemma}[Quadratic simultaneous cyclic spanning]
     \label{lem:periodic_quadratic}
     \lean{MPSTensor.periodic_multiblock_simultaneous_span_of_lengths,
-        MPSTensor.periodic_multiblock_simultaneous_span_quadratic}
+        MPSTensor.periodic_multiblock_simultaneous_span_quadratic,
+        MPSTensor.periodicTupleSpanBound, MPSTensor.cyclicWordSpanBound_le_tuple,
+        MPSTensor.periodicTupleSpanBound_le, MPSTensor.periodicTupleSpanBound_le_of_isPeriodic,
+        MPSTensor.periodic_multiblock_simultaneous_span_of_budget}
     \leanok
     \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
     For pairwise inequivalent periodic blocks, the length-$n$ word tuples span the
@@ -509,7 +512,13 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \begin{align*}
         n&\ge L_j+\sum_{k\ne j}(L_k+d_j).
     \end{align*}
-    In particular $n\ge6D^2$ suffices when $\sum_jd_j\le D$.
+    Put $W(d)=d(d-1)+1$ and take $L_j=\ell(d_j,p_j)$ from
+    Lemma~\ref{lem:periodic_cyclic_word_span}. For $b$ blocks of total dimension
+    at most $D$ it suffices that $n\ge T$, where
+    \begin{align*}
+        T&=\sum_j L_j+(b-1)\max_j d_j\le W(D).
+    \end{align*}
+    For the empty family take $T=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_short_word,lem:periodic_eliminate,lem:periodic_cyclic_word_span}
@@ -517,7 +526,10 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     For each $k\ne j$ choose $T$ by Lemma~\ref{lem:periodic_eliminate} and
     $|w|<d_j$ with $Z_j B_j^w T_j\ne0$ by Lemma~\ref{lem:periodic_short_word}.
     This eliminates $k$. Finish by Lemma~\ref{lem:periodic_cyclic_word_span}
-    with $L_j=6d_j^2$.
+    on the remaining interval. For the uniform bound choose $j$ of largest dimension.
+    Use $L_k\le W(d_k)$ and combine the other blocks one at a time.
+    Each step uses $W(a)+W(b)+a\le W(a+b)$ for positive integers $a,b$,
+    since $2ab-1\ge a$.
 \end{proof}
 
 \begin{lemma}[Dimension of a cyclic boundary space]
@@ -541,12 +553,12 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
 \begin{lemma}[Exact Schmidt rank across two long intervals]
     \label{lem:periodic_cut}
     \lean{MPSTensor.finrank_span_periodic_cut, MPSTensor.cutRank_eq_sum_finrank_cyclicBoundarySpace,
-        MPSTensor.IsBondMinimalAt.le_cutRank}
+        MPSTensor.cutRank_eq_sum_of_periods, MPSTensor.IsBondMinimalAt.le_cutRank}
     \leanok
     \uses{lem:periodic_active,lem:periodic_rows_cut}
     Suppose the active blocks of total dimension at most $D$ span their cyclic
     matrix spaces simultaneously at $k$ and $N-k$, in particular if
-    $\min(k,N-k)\ge6D^2$. Then
+    $\min(k,N-k)\ge T$ or, more conservatively, $\min(k,N-k)\ge W(D)$. Then
     \begin{align*}
         R_k(\psi)&=\sum_j\sum_{u\in\Z/p_j\Z} r_{j,u}r_{j,u+k}
         \ge\sum_j d_j.
@@ -566,9 +578,9 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
         MPSTensor.IsBondMinimalAt.le_open_bond_or_length_lt}
     \leanok
     \uses{def:periodic_minimum,lem:periodic_rows_cut}
-    For minimum bond $D$ and middle rank $R$, either $D\le R$ or $N<12D^2$.
+    For minimum bond $D$ and middle rank $R$, either $D\le R$ or $N<2W(D)$.
     The middle open bond of any open representation can replace $R$.
-    In particular any representation of bond $d$ with $N\ge12d^2$ can be replaced
+    In particular any representation of bond $d$ with $N\ge2W(d)$ can be replaced
     by one of bond at most $R$.
 \end{corollary}
 \begin{proof}\leanok
@@ -586,7 +598,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     Every cyclic state has minimum periodic bond $D$ satisfying
     \begin{align*}
         D&\le (2R^6+R^4)D_W(N),\\
-        D&\le R\quad\text{or}\quad D>\sqrt{N/12}.
+        D&\le R\quad\text{or}\quad D>\sqrt{N/2}.
     \end{align*}
     If $R_j(\psi)\le K$ for $j\le\min(N,K^2+2K)$ then also
     $D\le(2K^3+K^2)D_W(N)$. This bound applies to site-dependent
@@ -648,9 +660,11 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \lean{MPSTensor.ProductRank.tests_mul, MPSTensor.ProductRank.exists_small_readings}
     \leanok
     \uses{def:periodic_tests}
-    For any $U$ there exists $A\subseteq U$ with $|A|\le r$ and $E_A=E_U$.
+    For any $U$ there exists $A\subseteq U$ with $|A|\le\max(r-1,0)$ and $E_A=E_U$.
 \end{lemma}
 \begin{proof}\leanok
+    The empty product already gives the constant vector when $r>0$ and there is
+    a configuration. With no configurations all readings are zero.
     Add one site at a time while the dimension grows. Once it stops, $E_A$ is
     preserved by multiplication by each coordinate from $U\setminus A$.
     Products on disjoint supports are tests on the union.
@@ -666,7 +680,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \leanok
     \uses{def:periodic_product_rank,def:periodic_tests}
     In a shortest expansion all coefficients are nonzero, a sum of two or more terms
-    cannot be a product, and some $A$ of size at most $r$ separates the terms.
+    cannot be a product, and some $A$ of size at most $\max(r-1,0)$ separates the terms.
     One can normalize every factor so $\ell(v_i(t))=1$ for one common covector $\ell$.
 \end{lemma}
 \begin{proof}\leanok
@@ -679,7 +693,8 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
 \begin{lemma}[Matching normalized expansions]
     \label{lem:periodic_matching}
     \lean{MPSTensor.ProductRank.Agree, MPSTensor.ProductRank.agree_of_normalized,
-        MPSTensor.ProductRank.Agree.condition, MPSTensor.ProductRank.Agree.matching}
+        MPSTensor.ProductRank.Agree.condition, MPSTensor.ProductRank.Agree.separates,
+        MPSTensor.ProductRank.Agree.matching}
     \leanok
     \uses{def:periodic_tests,lem:periodic_normalized}
     Two commonly normalized expansions with the same coefficients have equal
@@ -687,6 +702,8 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     Suppose the first is shortest and $A$ separates it. Choose $B\subseteq A^c$ with
     $E_B=E_{A^c}$ for this expansion. If $C$ disjoint from $A\cup B$ separates
     the second, the expansions agree up to permutation, including coefficients.
+    Also, if disjoint $A,C$ both separate the first expansion, then $C$
+    separates the second.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_normalized}
@@ -694,6 +711,10 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     selector on $A$ and a coordinate on $B$. Terms surviving $g$ agree on $B$,
     hence on $A^c$. Their sum is a product by testing $A$ against $g$, hence
     one term by Lemma~\ref{lem:periodic_normalized}. Selectors on $A$ ensure surjectivity.
+    For the last assertion evaluate the $C$-selectors of the first expansion
+    on the second. If a combination vanishes there, pair it with each
+    $A$-selector of the first. Agreement and the nonzero weights force each
+    coefficient to vanish. Thus the square evaluation matrix is invertible.
 \end{proof}
 
 \begin{lemma}[Translation permutes short expansions]
@@ -701,30 +722,36 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \lean{MPSTensor.ProductRank.Shortest.exists_translation}
     \leanok
     \uses{lem:periodic_normalized}
-    For cyclic $\psi$ and $N>4r^2$, each normalized shortest expansion admits a permutation
+    For cyclic $\psi$ and $N>2\max(r-1,0)^2$, each normalized shortest expansion admits a permutation
     $e$ with $c_{e(i)}=c_i$ and $v_{e(i)}(t)=v_i(t+1)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_readings,lem:periodic_matching,lem:periodic_normalized}
-    Choose $A,B$ of size at most $r$ by Lemmas~\ref{lem:periodic_normalized}
-    and~\ref{lem:periodic_readings}. At most $2r^2$ translates of $A$ meet $A\cup B$.
-    Compose the matchings from Lemma~\ref{lem:periodic_matching} for two consecutive
-    good shifts, inverting one.
+    Choose $A,B$ as in Lemma~\ref{lem:periodic_matching}, both of size at most
+    $\max(r-1,0)$. At most $2\max(r-1,0)^2$ translates of $A$ meet $A\cup B$,
+    counting shifts with multiplicity. Choose one disjoint translate $C$.
+    It separates the corresponding shift of the expansion, so the matching
+    lemma gives a permutation. Thus $C$ separates the original expansion too.
+    The last assertion of the same lemma now transfers separation to the unit
+    shift. Match once more.
 \end{proof}
 
 \begin{corollary}[A periodic tensor on the product terms]
     \label{cor:periodic_product_sum}
     \lean{MPSTensor.ProductRank.Shortest.exists_mpv_eq, MPSTensor.HasTensorRankLE.exists_mpv_eq,
-        MPSTensor.HasTensorRankLE.exists_minimal_periodic_eq}
+        MPSTensor.HasTensorRankLE.exists_minimal_periodic_eq,
+        MPSTensor.pred_sq_lt_periodicWordSpanBound}
     \leanok
     \uses{def:periodic_product_rank,def:periodic_minimum}
-    For cyclic $\psi$ and $N>4r^2$ one has $D\le r$. For $N\ge12r^2$, $D=R=r$.
+    For cyclic $\psi$ and $N>2\max(r-1,0)^2$ one has $D\le r$. For $N\ge 2W(r)$, $D=R=r$.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{lem:periodic_translation,lem:periodic_normalized,lem:periodic_product_cut,cor:periodic_gap}
+    \uses{lem:periodic_translation,lem:periodic_normalized,lem:periodic_product_cut,lem:periodic_ranks}
     In Lemma~\ref{lem:periodic_translation}, distinctness gives $e^N=1$.
     Choose $\alpha(c)^N=c$ and take $A^a_{ij}=\delta_{e(i),j}\alpha(c_i)v_i(0)_a$.
-    Apply Corollary~\ref{cor:periodic_gap} and Lemma~\ref{lem:periodic_product_cut}.
+    Since $W(r)>\max(r-1,0)^2$, the second length condition implies the first.
+    Every cut has rank at most $r$ by Lemma~\ref{lem:periodic_product_cut}.
+    Apply Lemma~\ref{lem:periodic_ranks} below with $K=r$.
 \end{proof}
 
 \subsection{All bipartitions and exact matrix product states under permutations}
@@ -774,21 +801,36 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
 \begin{lemma}[Controlling one sector]
     \label{lem:periodic_sector_control}
     \lean{MPSTensor.PeriodicCyclicSpanData.exists_word_mul_proj,
-        MPSTensor.exists_cutRank_ge_sector_pow_of_length, MPSTensor.exists_cutRank_ge_sector_pow}
+        MPSTensor.PeriodicCyclicSpanData.exists_word_mul_proj_via,
+        MPSTensor.PeriodicCyclicSpanData.exists_small_sector,
+        MPSTensor.exists_cutRank_ge_sector_pow_of_length, MPSTensor.exists_cutRank_ge_sector_pow_via,
+        MPSTensor.exists_cutRank_ge_sector_pow}
     \leanok
     \uses{lem:periodic_active,lem:periodic_cyclic_dimension}
-    For a sector of dimension $s$ and period $p$ in an active block, words of
-    length $L=pk$ can induce any endomorphism there if $k\ge s^2+2s-3$.
-    If $2qL+6D^2\le N$, some cut has rank at least $s^{2q}$.
-    The same holds for any multiple $L\ge6D^2$ of $p$.
+    Consider a sector of size $s$ in an active block of dimension $d$ and
+    period $p$. Put $W_0(1)=0$ and $W_0(a)=W(a)$ for $a>1$.
+    Linear combinations of words of length $L=pk$ can induce any endomorphism
+    on this sector if $k\ge W_0(s)$, or if $k\ge 1+W_0(a)$ for another
+    sector of size $a$ in the same block. The latter permits $k=a^2$.
+    It also suffices to have $L\ge W(D)$ with $p\mid L$.
+    In each case, if $2qL+W(D)\le N$, some cut has rank at least $s^{2q}$.
+    A smallest sector gives $L=pa^2\le\lfloor d^2/p\rfloor$ and
+    $pa^2$ is at most the dimension of every cyclic boundary space of this block.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:periodic_cyclic_dimension,lem:periodic_cyclic_word_span,cor:shitov_quadratic_block_injectivity,lem:periodic_quadratic,lem:periodic_alternating}
-    Compress the $p$-site products to this sector. Eventual spanning gives
-    $k\ge s^2+2s-3$ as a sufficient threshold by
-    Corollary~\ref{cor:shitov_quadratic_block_injectivity}.
-    Isolate the sector on the last interval by Lemma~\ref{lem:periodic_quadratic}.
-    Apply Lemma~\ref{lem:periodic_alternating}.
+    \uses{lem:periodic_cyclic_dimension,lem:periodic_cyclic_word_span,cor:projected_block_injectivity,lem:periodic_quadratic,lem:periodic_alternating}
+    Compress $p$-site products to a sector. Eventual spanning and
+    Corollary~\ref{cor:projected_block_injectivity} give the first claim.
+    For the second, express the target endomorphism at a sufficiently long
+    multiple of $p$. Keep the rightmost $t$ letters carrying the target sector
+    to the auxiliary one, and the leftmost $p-t$ letters returning to the target.
+    The middle acts within the auxiliary sector. Replace its action there by a
+    combination of words of length $p(k-1)$ by the first claim.
+    The direct $W(D)$ criterion follows from Lemma~\ref{lem:periodic_cyclic_word_span}.
+    Isolate the target sector on the remaining $N-2qL$ sites by
+    Lemma~\ref{lem:periodic_quadratic} and apply Lemma~\ref{lem:periodic_alternating}.
+    For a smallest sector $pa\le d$ and each of the $p$ summands in
+    Lemma~\ref{lem:periodic_cyclic_dimension} is at least $a^2$.
 \end{proof}
 
 \begin{lemma}[One-dimensional sectors or a large cut]
@@ -799,34 +841,52 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \uses{def:periodic_product_rank,lem:periodic_active}
     A block of period $p$ with one-dimensional sectors is a sum of $p$ translated
     products whenever $p\mid N$. For any periodic representation of bond $D$,
-    if $2q(6D^2+D)+6D^2\le N$, then $r\le D$ or some cut has rank at least $4^q$.
+    if $2qD^2+W(D)\le N$, then $r\le D$ or some cut has rank at least $4^q$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_active,lem:periodic_sector_control}
     Each starting sector contributes a product of scalars. Otherwise use
-    Lemma~\ref{lem:periodic_sector_control} with $s\ge2$ and a multiple of $p$
-    between $6D^2$ and $6D^2+D$.
+    Lemma~\ref{lem:periodic_sector_control} with $s\ge2$ and
+    $L=pa^2\le d^2/p\le D^2$ for a smallest sector of size $a$.
 \end{proof}
 
 \begin{lemma}[Coincidence of the three ranks]
     \label{lem:periodic_ranks}
     \lean{MPSTensor.IsBondMinimalAt.hasTensorRankLE_of_all_cuts,
         MPSTensor.IsBondMinimalAt.ranks_eq_of_all_cuts,
-        MPSTensor.length_lt_twelve_mul_sq_of_not_tensorRankLE,
-        MPSTensor.eventually_length_lt_twelve_mul_sq}
+        MPSTensor.rankRigidityLength, MPSTensor.rankRigidityLength_le,
+        MPSTensor.rankRigidityLength_mono, MPSTensor.exists_alternating_length,
+        MPSTensor.length_lt_rankRigidityLength_of_not_tensorRankLE,
+        MPSTensor.length_lt_twice_wordSpanBound_of_not_tensorRankLE,
+        MPSTensor.eventually_length_lt_twice_wordSpanBound}
     \leanok
     \uses{def:periodic_minimum,def:periodic_product_rank,def:seqanc_cut_matrix}
-    Suppose every cut has rank at most $K$. If $D\le K$ is minimal and
-    $N\ge6D^2+6DK$, then $r=R=D$. Consequently for $N\ge12K^2$ and $r>K$ every
-    periodic representation has bond greater than $\sqrt{N/12}$. This also holds
-    eventually along any family satisfying the rank hypotheses eventually.
+    Suppose every cut has rank at most $K$. Write
+    \begin{align*}
+        H(D,K)&=\max\{2W(D),\,\min\{2W(K),\, W(D)+6K\}\}.
+    \end{align*}
+    At minimum bond $D$, if $N\ge H(D,K)$, then $r=R=D\le K$.
+    Consequently $r>K$ implies $N<H(E,K)$ for every representing bond $E$.
+    If also $N\ge 2W(K)$, then $N<2W(E)$ and $E>\sqrt{N/2}$.
+    This applies eventually along families satisfying these hypotheses eventually.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_cut,lem:periodic_sector_control,lem:periodic_product_alternative,lem:periodic_product_cut,cor:periodic_gap}
-    A sector of size $s\ge2$ gives $D<K$ by Lemma~\ref{lem:periodic_cut}, allowing
-    a cut at a period multiple, hence $s^2\le K$. Take $q=\lfloor K/s^2\rfloor+1$
-    and $L=p(s^2+2s-3)$. Then $2qL\le6DK$, contradicting $s^{2q}>K$ by
-    Lemma~\ref{lem:periodic_sector_control}. Thus $r\le D\le R\le r$.
+    Suppose some sector has size $s\ge2$, and take a smallest sector of size
+    $a$ in the same block of period $p$. The cut at $W(D)$ gives $D<K$ and
+    $pa^2\le K$ by Lemma~\ref{lem:periodic_cut}. Indeed, at least one
+    summand $r_u r_{u+k}$ strictly exceeds $r_u$. Take the least $q$ with
+    $s^{2q}>K$ and set $C=2qpa^2$.
+    If $2q<p$, then $C\le pa(pa-1)\le W(D)$. Otherwise $p\le2q$.
+    For $q\le3$ this gives $C\le6K$ directly. For $q\ge4$ induction gives
+    $(2q)^2\le6(s^2)^{q-2}$, so $C\le(2q)^2s^2\le6K$ by minimality.
+    In the case $p\le2q$ we also have $C\le K^2$. For $K\ge6$ this follows from
+    the linear bound, and for $2\le K<6$ we have $q\le2$ with $q=1$ if $K<4$.
+    Since $D<K$, $W(D)+K^2\le2W(K)$.
+    Thus in both cases $W(D)+C\le H(D,K)$, contradicting the cut bound by
+    Lemma~\ref{lem:periodic_sector_control}. All sectors have size one,
+    so $r\le D\le R\le r$. Finally $H$ is increasing in its first argument
+    and $H(D,K)\le2W(K)$ when $D\le K$.
 \end{proof}
 
 \begin{theorem}[Exact periodic cost under permutations]
@@ -834,11 +894,11 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \lean{MPSTensor.exists_minimal_mpv_of_all_cuts}
     \leanok
     \uses{def:periodic_minimum,def:periodic_product_rank,def:seqanc_cut_matrix}
-    Suppose $\psi$ is cyclic, all its Schmidt ranks are at most $K$, and $N\ge12K^2$.
+    Suppose $\psi$ is cyclic, all its Schmidt ranks are at most $K$, and $N\ge 2W(K)$.
     Then either $D=R=r\le K$, or
     \begin{align*}
         r&>K,\\
-        \sqrt{N/12}&<D\le (2K^3+K^2)D_W(N).
+        \sqrt{N/2}&<D\le (2K^3+K^2)D_W(N).
     \end{align*}
     For fixed $K$ this gives the square-root scale in the growing-rank regime of
     \cite[Section~VIII]{Florido2025Product}.

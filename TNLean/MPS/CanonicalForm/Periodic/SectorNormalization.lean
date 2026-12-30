@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.KrausMap.KrausGauge
 public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.Transfer.Primitivity.Growth.Blocking
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Kraus.Wielandt.QuantumWielandt
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
@@ -51,7 +52,7 @@ vectors of a direct sum of left-canonical periodic blocks with positive weights.
   `gcd (M * g) D! = g`.
 * `MPSTensor.exists_primitive_blocks_at_gcd_factorial`: at every positive represented length,
   blocking by `gcd N D!` gives primitive sectors of total bond dimension at most `D`,
-  with common injectivity length `(D² + 1)²` in the blocked alphabet. Phase grouping
+  with injectivity length `D(D-1)+1` in the blocked alphabet. Phase grouping
   and the polynomial W-state bound remain separate.
 
 ## Reference
@@ -393,21 +394,21 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-/-- A tensor of period one and bond dimension at most `D` is injective after `(D² + 1)²` blocked
-sites, by the general quantum Wielandt bound of arXiv:0909.5347, Theorem 1. -/
-theorem IsPeriodic.isNBlkInjective_of_period_one {α : Type*} [Fintype α] {n D : ℕ}
-    {B : MPTensor α (Fin n)} (hB : IsPeriodic 1 B) (hn : n ≤ D) :
-    Kraus.IsNBlkInjective B ((D ^ 2 + 1) ^ 2) := by
+/-- Every period-one tensor is normal. The primitive transfer map is
+irreducible because its Kraus family is irreducible. -/
+theorem IsPeriodic.isNormal_of_period_one {α : Type*} [Fintype α] {n : ℕ}
+    {B : MPTensor α (Fin n)} (hB : IsPeriodic 1 B) : Kraus.IsNormal B := by
   have : NeZero n := ⟨hB.bondDim_ne_zero⟩
   obtain ⟨hIrr, hTP, hPrim⟩ := (IsPeriodic.one_iff_primitive B).mp hB
-  have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr
-  refine Kraus.hasFullWordSpanFrom_wielandtIndex B
-    (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive B hTP hIrrMap hPrim) _
-    ((Kraus.wielandtIndex_le_general B hTP hIrrMap hPrim).trans ?_)
-  have hn2 := Nat.pow_le_pow_left hn 2
-  calc (n ^ 2 - Kraus.krausRank B + 1) * n ^ 2 ≤ (D ^ 2 + 1) * D ^ 2 :=
-        Nat.mul_le_mul (by omega) hn2
-    _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
+  exact Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive B hTP
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr) hPrim
+
+/-- A period-one tensor of bond dimension at most `D` becomes injective
+after the positive blocking length `D(D-1)+1`. -/
+theorem IsPeriodic.isNBlkInjective_of_period_one {α : Type*} [Fintype α] {n D : ℕ}
+    {B : MPTensor α (Fin n)} (hB : IsPeriodic 1 B) (hn : n ≤ D) :
+    Kraus.IsNBlkInjective B (blockInjectivityBound D) :=
+  isNBlkInjective_of_blockInjectivityBound_le B hB.isNormal_of_period_one hn le_rfl
 
 /-- After blocking `g` sites, an arbitrary tensor is a combination of primitive tensors at every
 chain length `M * g` with `(M * g).gcd D.factorial = g`. The primitive tensors and the weights do
@@ -474,11 +475,11 @@ theorem exists_primitive_blocks_of_gcd_factorial_eq {d D g : ℕ} (A : MPSTensor
 /-- At every positive chain length, an arbitrary tensor has a derived expansion into
 primitive sectors after blocking by `gcd N D!`. The sectors have total bond dimension at
 most `D`, have nonzero coefficients at the represented length, and are all injective after
-`(D² + 1)²` blocked sites. Equality is only asserted at the original represented length,
+`D(D-1)+1` blocked sites. Equality is only asserted at the original represented length,
 not at all lengths after deleting the noncontributing periodic blocks.
 
 Source: PGVWC07, Theorem 5 and lines 2090–2097; arXiv:1708.00029,
-`lem:blocking-arbitrary`, with the general bound of arXiv:0909.5347, Theorem 1. -/
+`lem:blocking-arbitrary`, with the projected dimension bound. -/
 theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
     (A : MPSTensor d D) (hN : 0 < N) :
     let p := N.gcd D.factorial
@@ -487,7 +488,7 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
       (B : (j : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim j))) (c : Fin r → ℂ),
       (∀ j, 0 < dim j) ∧ (∑ j, dim j) ≤ D ∧
       (∀ j, IsPeriodic 1 (B j)) ∧
-      (∀ j, Kraus.IsNBlkInjective (B j) ((D ^ 2 + 1) ^ 2)) ∧
+      (∀ j, Kraus.IsNBlkInjective (B j) (blockInjectivityBound D)) ∧
       (∀ j, c j ≠ 0) ∧
       ∀ σ : Fin (N / p) → Fin p → Fin d,
         mpv (Kraus.block A p) σ = ∑ j, c j * mpv (B j) σ := by

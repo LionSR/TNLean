@@ -125,7 +125,7 @@ theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
       mpvState A N ≠ 0 := by
   have hNormal : Kraus.IsNormal A := ⟨L₀, hL₀, hInj⟩
   have hNlarge : L₀ + 1 ≤ N := by omega
-  refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective hInj hL₀ hNlarge⟩
+  refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective hInj hL₀ (Nat.le_of_succ_le hNlarge)⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A hLN,
     chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ hL hLN,
     mpvSubmodule, Submodule.map_span, Set.image_singleton]

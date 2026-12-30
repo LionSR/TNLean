@@ -97,19 +97,21 @@ scalar.
 
 \begin{lemma}[Periodic MPS vector nonvanishing for block-injective tensors]%
     \label{thm:mpv_ne_zero_blk_injective}
-    \lean{MPSTensor.mpv_ne_zero_of_isNBlkInjective}
+    \lean{MPSTensor.mpv_ne_zero_of_one_mem_wordSpan,
+        MPSTensor.mpv_ne_zero_of_wordSpan_eq_top,
+        MPSTensor.mpv_ne_zero_of_isNBlkInjective}
     \lean{MPSTensor.mpvState_ne_zero_of_isNBlkInjective}
     \leanok
     \uses{def:mpv,def:l_blk_injective}
-    If $A$ is $L_0$-block-injective with $L_0>0$, $D\ge1$, and
-    $N\ge L_0+1$, then $V^{(N)}(A)\ne0$ in the $N$-site space, and likewise
-    as a vector of the Hilbert space $\ell^2(\{0,\ldots,d-1\}^N)$.
+    For $D>0$, if $\Id_D$ belongs to the span of length-$N$ words,
+    in particular if they span $\MN{D}$, then $V^{(N)}(A)\ne0$,
+    also as a vector of the Hilbert space $\ell^2(\{0,\ldots,d-1\}^N)$.
+    This holds for every $N\ge L_0$ when $A$ is injective at $L_0>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\tr(A^\sigma)=0$ whenever $|\sigma|=N$. As the products of length $L_0$ span $\MN{D}$, nondegeneracy of
-    the trace pairing gives $A^w=0$ for $|w|=N-L_0$. Stripping suffixes of length $L_0$ in this way, all
-    products of some length $r<L_0$ vanish, hence all of length $L_0$, a contradiction.
+    If all length-$N$ words had zero trace, so would their span, which
+    contains $\Id_D$. Injectivity persists at all larger lengths.
 \end{proof}
 
 \begin{lemma}[Change of cut on the full ring]

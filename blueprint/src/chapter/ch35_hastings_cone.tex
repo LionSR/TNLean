@@ -1,0 +1,124 @@
+\section{Entropy and approximation from local strengths}
+\label{sec:hastings_cone_consequences}
+
+\begin{theorem}[Consequences of uniform projector decay]
+    \label{thm:hastings_projector_decay}
+    \lean{TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_isGapped,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_timeCone,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.mono,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.entropy,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.exists_isOpenMPS_infidelity_le,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.exists_isOpenMPS_of_infidelity}
+    \leanok
+    \uses{def:hastings_factorization_at,def:hastings_area_law_bound,def:hastings_tail_bound}
+    Let $\Omega$ be a unit vector on the chain. For $\tau>0$, $C\ge1$,
+    suppose every cut $j$ and width $l$ with $j+l\le L$ admit a
+    factorization with error $Ce^{-l/\tau}$. Larger $\tau,C$ work as well.
+    Then every prefix entropy is bounded by $S_*(\tau,C,q)$ of
+    (\ref{eq:hastings_area_law_bound}). If $\tau\ge48$ the normalized
+    approximation (\ref{eq:hastings_mps_source_error}) and the bond bound
+    of Theorem~\ref{thm:hastings_mps_bond} hold with these same parameters.
+    In particular one can use $\tau=6\zeta$ and $C$ from
+    Lemma~\ref{lem:hastings_cone_scales} for any time cone of a chain
+    satisfying the hypotheses of Section~\ref{sec:hastings_lemma1}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_projector_factorization_scaled,thm:hastings_area_law_from_factorization,
+        thm:hastings_spacing,thm:hastings_sparse_truncation}
+    Monotonicity follows since $l\ge0$. Apply
+    Theorem~\ref{thm:hastings_area_law_from_factorization}, then use
+    (\ref{eq:hastings_spacing}) and the same small-rank argument as in
+    Theorem~\ref{thm:hastings_mps_source}. The estimate at fixed
+    infidelity follows by inversion and the exact finite-chain bound.
+    Lemma~\ref{thm:hastings_projector_factorization_scaled} supplies
+    the hypothesis for the last assertion.
+\end{proof}
+
+\begin{lemma}[From endpoint sums to an energy bound]
+    \label{lem:hastings_endpoint_energy}
+    \lean{ManyBody.ChainInteraction.hasCutBound_of_start,
+        ManyBody.ChainInteraction.sum_norm_of_endpoint_le, ManyBody.rangeBudget_mul_count_le}
+    \leanok
+    \uses{def:chain_range_budget,thm:chain_order_length}
+    Let $A\ge0$ bound the sum of norms of terms with a given first
+    site and also the sum with a given last site. Restricting either
+    endpoint to a window of $n$ sites costs at most $n A$. In particular
+    the cut strength is at most $R A$. For $b\le R A$ the budget
+    $J=\max(b/B_R,A/2^R)$ satisfies $\max(1,B_R)J\le\rho A$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_site_bond_counts}
+    Group by the chosen endpoint. Crossing supports start in the last
+    $R$ sites before the cut. Use $B_R\le R2^R$ and at $R=0$ discard
+    the first quotient.
+\end{proof}
+
+\begin{theorem}[Length determined by multi-site interactions]
+    \label{thm:hastings_site_length}
+    \lean{ManyBody.ChainInteraction.HasSiteMoment.timeCone,
+        TNLean.MPS.AreaLaw.Hastings.siteLength, TNLean.MPS.AreaLaw.Hastings.siteConst,
+        TNLean.MPS.AreaLaw.Hastings.fortyEight_le_siteLength,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_endpoint_moment,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_site_strengths}
+    \leanok
+    \uses{thm:chain_site_moment,lem:hastings_endpoint_energy,thm:hastings_projector_decay}
+    For a unique gapped ground state as above take the endpoint allowance
+    $A$ of Lemma~\ref{lem:hastings_endpoint_energy}. Suppose
+    $\sum_j K_{ij} e^{|i-j|/\rho}\le b$ at every site, $b\ge0$.
+    Then the conclusions of Theorem~\ref{thm:hastings_projector_decay}
+    hold with
+    \begin{align}
+        \tau&=24\rho\max(2,2b/\Delta E)\ge48,\nonumber\\
+        C&=12\sqrt{4(\rho+1)/3}
+              \max(2e\rho A/\Delta E,2,2b/\Delta E).
+        \label{eq:hastings_site_parameters}
+    \end{align}
+    One may use the maximum incident weight for $A$ and $b=e p$
+    if $\sum_{X\ni i,\,|X|\ge2}|X|\|h_X\|\le p$ at every site.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:hastings_cone_scales,cor:chain_order_moment}
+    For $1\le\sigma\le\rho$ a moment bound $b$ at $1/\sigma$ gives
+    $(4(\sigma+1),2b,\sigma)$ by Theorem~\ref{thm:chain_site_moment}.
+    At $\sigma=\rho$ the offset vanishes, and
+    $g(J/\Delta E)\le2e\rho A/\Delta E$ by
+    Lemma~\ref{lem:hastings_endpoint_energy}. Both endpoints belong
+    to the support. For the moment use $|i-j|\le R\le\rho$.
+\end{proof}
+
+\begin{corollary}[Fixed and unbounded interaction order]
+    \label{cor:hastings_site_profiles}
+    \lean{ManyBody.orderEndpointStrength_geometric_le,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_order_moment,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_fieldAndBody,
+        TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.of_geometric}
+    \leanok
+    \uses{thm:hastings_site_length,lem:chain_order_strength,cor:chain_order_moment}
+    Given a nonnegative order profile $f$, one may use any $A\ge A_f$
+    and $b\ge b_f(1/\rho)$ in (\ref{eq:hastings_site_parameters}).
+    For fields bounded by $a$ and order $m\ge2$ terms of strength $J$
+    as the only other interactions, take
+    \begin{align*}
+        A&=a+\binom R{m-1}J,&
+        b&=m\binom R{m-1}(1+(m-1)e)J .
+    \end{align*}
+    For $f_{k+1}\le J(u/R)^k$ at $0\le k\le R$ and $J,u\ge0$ take
+    \begin{align*}
+        A&=Je^u,& b&=uJe^u(2+(2+u)e).
+    \end{align*}
+    At fixed positive gap and fixed strengths, the length in the
+    area law and the exponent $\tau\ln q$ of the sufficient bond
+    dimension thus grow at most as $R^m$ in the first case and as
+    $R$ in the second, for fixed local dimension.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{lem:chain_order_examples}
+    Insert the order sums with $e^{R/\rho}\le e$.
+    The geometric endpoint sum is at most $J(1+u/R)^R\le Je^u$
+    for positive $R$. At zero range it is at most $J$.
+\end{proof}

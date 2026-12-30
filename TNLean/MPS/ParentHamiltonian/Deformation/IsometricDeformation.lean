@@ -5,18 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import QICLean.Analysis.FunctionalCalculus.LeftPolar
 public import TNLean.MPS.ParentHamiltonian.Deformation.PositivePhysicalDeformationGap
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
 import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # The isometric deformation of a jointly injective block tensor
+
+We write \(Q(D)=D(D-1)+1\) for the simultaneous injectivity bound.
 
 The physical map \(P\) has one column for each matrix coordinate of each
 block. Its left polar decomposition produces \(P=QW\), with \(Q>0\)
@@ -209,27 +211,27 @@ theorem exists_uniform_isometricDeformation_interaction_gap
 omit [DecidableEq α] in
 omit [Fintype α] in
 /-- Pairwise inequivalent normal blocks become simultaneously injective after blocking \(L>0\)
-sites, with \(L+1\leq3\max(\sum_jD_j,1)^5\).
+sites, with \(L\leq Q(\sum_jD_j)\).
 Source: arXiv:1606.00608, lines 317--345. -/
 theorem exists_block_wordTupleSpanTop_one_of_isNormal [Finite α]
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
-    ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
+    ∃ L : ℕ, 0 < L ∧ L ≤ blockInjectivityBound (∑ j, dim j) ∧
       WordTupleSpanTop (fun j => Kraus.block (A j) L) 1 := by
-  obtain ⟨L, hL, hBound, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five A hNormal
-    (fun j ↦ NeZero.pos _) hDistinct (lt_max_of_lt_right one_pos) (le_max_left _ _)
-  exact ⟨L, hL, hBound, wordTupleSpanTop_block_one A hSpan⟩
+  exact ⟨_, blockInjectivityBound_pos _, le_rfl, wordTupleSpanTop_block_one A
+    (wordTupleSpanTop_of_isNormal_of_sum_le A hNormal (fun j ↦ NeZero.pos _) hDistinct
+      le_rfl le_rfl)⟩
 
 /-- Pairwise inequivalent normal blocks have a finite initial blocking
 after which their constructed isometric deformation has a uniform positive
 parent-Hamiltonian gap. The blocking length satisfies
-\(L+1\leq3\max(\sum_jD_j,1)^5\).
+\(L\leq Q(\sum_jD_j)\).
 Source: arXiv:1010.3732, lines 575--625 and Appendix A; the dimension bound
-is the blocking estimate of arXiv:1606.00608, lines 317--345. -/
+sharpens the blocking estimate of arXiv:1606.00608, lines 317--345. -/
 theorem exists_blocked_isometricDeformation_parent_gap_of_isNormal
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
-    ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
+    ∃ L : ℕ, 0 < L ∧ L ≤ blockInjectivityBound (∑ j, dim j) ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
         HasGapAboveKernel
           (parentRingInteraction (toTensorFromBlocks (fun _ => 1)

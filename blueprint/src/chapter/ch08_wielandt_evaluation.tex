@@ -1,0 +1,185 @@
+\subsection{Minimal growth and square-zero generators}
+\label{sec:growth_eval}
+
+We continue over an algebraically closed field of characteristic zero.
+Assume failure at $K=D(D-1)+1$ and choose a common separating unit
+$B$ as in Theorem~\ref{thm:growth_hyperplane}.
+
+\begin{lemma}[Evaluation at one eigenvector]
+    \label{lem:growth_eval}
+    \lean{MPSTensor.WordGrowth.Long.commute_of_kill, MPSTensor.WordGrowth.Long.eval_bound,
+        MPSTensor.WordGrowth.Long.eval_lower, MPSTensor.WordGrowth.Long.eval_mem,
+        MPSTensor.WordGrowth.Long.eval_step, MPSTensor.WordGrowth.Long.zero_of_eval,
+        MPSTensor.WordGrowth.Long.early, MPSTensor.WordGrowth.Long.eigen_in,
+        MPSTensor.WordGrowth.Long.kill, MPSTensor.WordGrowth.Long.zero_of_commute}
+    \leanok
+    \uses{def:growth_flag}
+    Fix a nonzero vector $v$ with $Bv=\mu v$. Then $\dim S^jv=j+1$
+    for $j<D$. Every $Z\in S^j$ killing $v$ commutes with $B$.
+    In fact for $j\le D-2$ such a $Z$ must vanish, so
+    $\dim S^j=j+1$ throughout this range.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_flag,lem:growth_pair,lem:growth_cyclic}
+    Since $\mu\ne0$ the spaces $U_j=S^jv$ are nested. A plateau
+    forces invariance under $S$, hence saturation. Thus
+    $\dim U_j\ge j+1$ for $j<D$. Put $W_j=[B,S^j]$.
+    Regularity bounds the nullity of $B-\mu I$ by one, so
+    \begin{align*}
+        j\le\dim U_j-1\le\dim (B-\mu I)U_j
+          =\dim W_jv\le\dim W_j\le j .
+    \end{align*}
+    Evaluation is therefore injective on $W_j$. If $Zv=0$ then
+    $[B,Z]v=0$ and $[B,Z]=0$.
+
+    For $j\le D-2$ each $YZ$ with $Y\in S$ also commutes with $B$.
+    If $Z\ne0$ its image is invariant under $B$, so contains a
+    nonzero eigenvector $w$. Then $Yw$ is in the same one-dimensional
+    eigenspace for every $Y\in S$. This contradicts $S^N=E$.
+\end{proof}
+
+\begin{lemma}[Factoring the quadratic relation]
+    \label{lem:growth_factored}
+    \lean{MPSTensor.WordGrowth.Long.factor, MPSTensor.WordGrowth.Long.outside,
+        MPSTensor.WordGrowth.Long.plane, MPSTensor.WordGrowth.Long.two,
+        MPSTensor.WordGrowth.Long.Determined, MPSTensor.WordGrowth.Long.dependent_of_zero,
+        MPSTensor.WordGrowth.Long.determined, MPSTensor.WordGrowth.Long.next,
+        MPSTensor.WordGrowth.Long.no_orbit, MPSTensor.WordGrowth.Long.zero_scalar}
+    \leanok
+    \uses{def:growth_flag}
+    The letter space is two-dimensional. For any $X\in S$ independent
+    of $B$ there are scalars $a,b$ such that
+    $(X-aB)(X-bB)=0$. The two factors are proportional.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_eval,thm:growth_three_values}
+    The first two dimensions are $2,3$. Separation puts $XB$ outside
+    $BS$, so $B^2,BX,XB$ span $S^2$. Express $X^2$ in this basis and
+    complete the product to get $UY=cB^2$, where $U=X-aB$ and
+    $Y=X-bB$.
+
+    Suppose $c\ne0$. Start at a nonzero eigenvector $v$ of $B^{-1}U$.
+    Then $Sv$ lies on the line through $Bv$. Whenever this holds,
+    write $Yv=tBv$. The identity $tUBv=cB^2v$ forces $t\ne0$
+    and the same line property at $Bv$. Thus $S^Nv$ lies on a
+    line, which is impossible. Hence $UY=0$. If the factors were
+    independent, $\ker U$ would be nonzero, proper and invariant
+    under both generators, another contradiction.
+\end{proof}
+
+\begin{corollary}[A high-rank square-zero letter]
+    \label{cor:growth_square_zero}
+    \lean{MPSTensor.WordGrowth.Long.Pair, MPSTensor.WordGrowth.Long.Pair.double,
+        MPSTensor.WordGrowth.Long.Pair.eight, MPSTensor.WordGrowth.Long.Pair.nonzero,
+        MPSTensor.WordGrowth.Long.pair, MPSTensor.WordGrowth.Long.square_zero,
+        MPSTensor.WordGrowth.Long.translate_three}
+    \leanok
+    \uses{def:growth_failure}
+    Under failure there are a separating unit $B$ and a relative
+    letter $R\in B^{-1}S$ with at least three spectral values and
+    $(BR)^2=0$. In particular $4\le\operatorname{rank}R\le D/2$
+    and $D\ge8$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:growth_hyperplane,thm:growth_three_values,lem:growth_factored}
+    Choose a relative letter with three spectral values and translate
+    it by the scalar from the factored relation. This preserves the
+    number of eigenvalues and the rank lower bound. The image of
+    $BR$ lies in its kernel.
+\end{proof}
+
+
+\begin{definition}[First return]
+    \label{def:growth_return}
+    \lean{MPSTensor.WordGrowth.Long.atPos, MPSTensor.WordGrowth.Long.First}
+    \leanok
+    \uses{cor:growth_square_zero}
+    Write $X=BR$, $R_i=B^{-i}RB^i$. The first return is the
+    smallest $m>0$ such that $R_m R\ne0$.
+\end{definition}
+
+\begin{lemma}[Packing translated ranges]
+    \label{lem:growth_packing}
+    \lean{MPSTensor.WordGrowth.Long.Pair.adjacent, MPSTensor.WordGrowth.Long.Pair.failure,
+        MPSTensor.WordGrowth.Long.Pair.transverse, MPSTensor.WordGrowth.Long.atPos_add,
+        MPSTensor.WordGrowth.Long.atPos_apply, MPSTensor.WordGrowth.Long.atPos_rank,
+        MPSTensor.WordGrowth.Long.atPos_slide, MPSTensor.WordGrowth.Long.atPos_zero,
+        MPSTensor.WordGrowth.Long.pair_add, MPSTensor.WordGrowth.Long.translate_mul,
+        MPSTensor.WordGrowth.Long.First.four, MPSTensor.WordGrowth.Long.First.small,
+        MPSTensor.WordGrowth.Long.First.two_le, MPSTensor.WordGrowth.Long.Pair.first,
+        MPSTensor.WordGrowth.Long.Pair.pack, MPSTensor.WordGrowth.Long.vanish_between}
+    \leanok
+    \uses{def:growth_return}
+    The first return exists and satisfies
+    $2\le m$ and $4m\le m\operatorname{rank}R\le D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_diagonal,cor:growth_square_zero}
+    The square-zero relation gives $R_1R=0$. If all positive
+    distances below $n$ give zero, then $R_j R_i=0$ for
+    $0\le i<j<n$ by conjugation. Each $R_j$ is injective on
+    its own image by diagonalizability. Hence the first $n$
+    ranges form a direct sum of dimension $n\operatorname{rank}R$.
+    This bounds $n$ and also proves existence.
+\end{proof}
+
+\begin{lemma}[Expansion at the first return]
+    \label{lem:growth_insertions}
+    \lean{MPSTensor.WordGrowth.Long.First.expansion, MPSTensor.WordGrowth.Long.Pair.available,
+        MPSTensor.WordGrowth.Long.Pair.independent, MPSTensor.WordGrowth.Long.Pair.single,
+        MPSTensor.WordGrowth.Long.Pair.span}
+    \leanok
+    \uses{def:growth_return}
+    For $j\le D-2$, $F_j$ is spanned by $I,R_0,\ldots,R_{j-1}$.
+    In particular there are coefficients with
+    \begin{align*}
+        R_m R = cI + \sum_{i=0}^m b_i R_i .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_eval,lem:growth_packing,lem:growth_flag}
+    The two generators are independent. Induct on $j$, starting with
+    the identity. If $R_j\in F_j$ for $j>0$, the expansion implies
+    $\Delta F_j\subseteq F_j$, contradicting separation. Thus the
+    next position supplies the single missing dimension. Finally
+    $R_mR\in F_{m+1}$ and $m+1\le D-2$.
+\end{proof}
+
+\begin{lemma}[Nonvanishing of the reference term]
+    \label{lem:growth_constant}
+    \lean{MPSTensor.WordGrowth.Long.First.gap, MPSTensor.WordGrowth.Long.First.no_cycle,
+        MPSTensor.WordGrowth.Long.First.no_tail, MPSTensor.WordGrowth.Long.First.no_trajectory,
+        MPSTensor.WordGrowth.Long.choose_value, MPSTensor.WordGrowth.Long.First.coefficients,
+        MPSTensor.WordGrowth.Long.First.endpoint, MPSTensor.WordGrowth.Long.First.endpoint_zero,
+        MPSTensor.WordGrowth.Long.First.reference, MPSTensor.WordGrowth.Long.First.relation,
+        MPSTensor.WordGrowth.Long.First.short_word, MPSTensor.WordGrowth.Long.restore_one,
+        MPSTensor.WordGrowth.Long.restore_two}
+    \leanok
+    \uses{def:growth_return}
+    In the expansion above $c\ne0$. In the original coordinates,
+    $XB^{j-1}X=0$ for $0<j<m$ and
+    \begin{align*}
+        X B^{m-1} X
+          = c B^{m+1} + \sum_{i=0}^m b_i B^{m-i} X B^i .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:growth_insertions,lem:growth_factored,lem:growth_packing}
+    Suppose $c=0$. For $Rv=\lambda v$ with $v\ne0$ and $\lambda\ne0$,
+    every $R_i$ with $0<i<m$ kills $v$. Hence
+    \begin{align*}
+        (\lambda-b_m)R_m v = b_0\lambda v .
+    \end{align*}
+    If $b_0\ne0$ then $B^m v$ is again an eigenvector of $R$ with
+    nonzero eigenvalue. Repeat in steps of $m$, filling each gap
+    with eigenvectors at zero. This forces $S^jv$ to lie in the
+    line through $B^jv$ for every $j$, a contradiction.
+
+    If $b_0=0$ then $R_m(R-b_m I)$ has image in both the image
+    and the kernel of $R_m$, so $R_mR=b_m R_m$ with $b_m\ne0$.
+    Choose $\lambda\ne0,b_m$ among the three spectral values.
+    Now $R_m v=0$ and the translated equations
+    $R_{i+m}R_i=b_m R_{i+m}$ give $R_i v=0$ for all $i>0$.
+    The same line contradiction follows. Restore the reference
+    powers to obtain the word identities.
+\end{proof}

@@ -1,0 +1,490 @@
+\subsection{Sharp W dispersion at sublinear range}
+\label{sec:w_stiffness}
+
+The leading term in the optimization of Definition~\ref{def:dicke_maximum}
+is determined by a scalar kernel on the interaction window. We use
+$2\le L\le N$ throughout. All results in this subsection are project
+results. In particular the lower bound controls all particle numbers,
+even when the range grows with the circumference.
+
+\begin{definition}[Window moments and stiffness]
+    \label{def:w_stiffness}
+    \lean{IntervalDispersion.coord, IntervalDispersion.variance, IntervalDispersion.rms,
+        IntervalDispersion.stiffness, IntervalDispersion.mass, IntervalDispersion.profile,
+        IntervalDispersion.loss}
+    \leanok
+    Number positions in the window from $0$ to $L-1$ and put
+    \begin{align*}
+        x_i&=i-(L-1)/2,&
+        v&=(L^2-1)/12,&
+        q&=\sqrt{(L^2-1)(3L^2-7)/240},\\
+        \Gamma_L&=L(v+q)/2,& M&=\sqrt{\Gamma_L/q},&
+        g_i&=(x_i^2+q)/(2qM).
+    \end{align*}
+    The loss of Fourier intensity at frequency $t$ is
+    \begin{align*}
+        K(t)&=\sum_{i,j}g_i g_j(1-\cos(t(x_j-x_i))).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[The positive eigenvector]
+    \label{lem:w_stiffness}
+    \lean{IntervalDispersion.abs_coord_sub_le, IntervalDispersion.coord_rev,
+        IntervalDispersion.coord_sub, IntervalDispersion.rms_pos, IntervalDispersion.rms_sq,
+        IntervalDispersion.stiffness_pos, IntervalDispersion.sum_centered_diff,
+        IntervalDispersion.sum_coord, IntervalDispersion.sum_fourth_coord,
+        IntervalDispersion.sum_sq_coord, IntervalDispersion.sum_sq_coord_sub,
+        IntervalDispersion.sum_sq_le_stiffness, IntervalDispersion.variance_le_rms,
+        IntervalDispersion.variance_mul_le_rms, IntervalDispersion.variance_pos,
+        IntervalDispersion.half_le_mul_mass, IntervalDispersion.mass_pos,
+        IntervalDispersion.mass_sq, IntervalDispersion.mass_sq_le,
+        IntervalDispersion.mass_sq_le_eleven_twelfths, IntervalDispersion.mass_sq_mul,
+        IntervalDispersion.profile_mul_lower, IntervalDispersion.profile_pos,
+        IntervalDispersion.profile_rev, IntervalDispersion.sum_profile,
+        IntervalDispersion.sum_profile_mul_coord, IntervalDispersion.sum_profile_mul_sq,
+        IntervalDispersion.sum_sq_profile, IntervalDispersion.sum_sq_sub_mul_profile,
+        IntervalDispersion.sum_sq_sub_profile, IntervalDispersion.rms_le_sq_div_eight}
+    \leanok
+    \uses{def:w_stiffness}
+    The position has mean zero, second moment $v$ and fourth
+    moment $q^2$. In particular $0<v\le q\le L^2/8$.
+    The symmetric vector $g$ has positive entries, norm one and
+    sum $M$. It satisfies
+    \begin{align*}
+       \sum_j (x_i-x_j)^2g_j&=2\Gamma_L g_i,&
+       Mg_i&\ge1/2,& Lg_i g_j&\ge1/4 .
+    \end{align*}
+    One has $M^2\le L$ and $M^2\le11L/12$ for $L\ge3$.
+\end{lemma}
+\begin{proof}\leanok
+    Sum $P(x_i+1/2)-P(x_i-1/2)$ by telescoping. For the second
+    and fourth powers use $P(x)=x^3/3-x/12$ and
+    $P(x)=x^5/5-x^3/6+7x/240$, respectively. Reflection at
+    the midpoint cancels the odd sums. Substitution gives the
+    norm, sum and $\sum_i g_ix_i^2=qM$, hence the eigenvector
+    identity. The remaining bounds follow from $M^2=L(v+q)/(2q)$,
+    $Mg_i=(1+x_i^2/q)/2$ and $q\ge6v/5$ for $L\ge3$.
+\end{proof}
+
+\begin{lemma}[Control of the whole Fourier band]
+    \label{lem:w_symbol}
+    \lean{IntervalDispersion.loss_le, IntervalDispersion.loss_le_mass_sq,
+        IntervalDispersion.loss_le_of_le, IntervalDispersion.loss_lower,
+        IntervalDispersion.loss_nonneg, IntervalDispersion.loss_pos,
+        IntervalDispersion.loss_tail, IntervalDispersion.mass_sq_sub_loss,
+        IntervalDispersion.sum_sin_eq_zero, IntervalDispersion.sum_cos_mul_sin,
+        IntervalDispersion.sum_cos_sub_mul_sq_sin, IntervalDispersion.sum_one_sub_cos_lower}
+    \leanok
+    \uses{def:w_stiffness}
+    At any frequency,
+    \begin{align*}
+       (1-(tL)^2/12)\Gamma_L t^2&\le K(t)\le\Gamma_L t^2 .
+    \end{align*}
+    If $0\le tL\le1$, then $K(t)\le M^2/8$ and
+    $K(t)\le K(\theta)$ for $t\le\theta\le\pi$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_stiffness}
+    Taylor bounds for $1-\cos z$ with remainder between $-z^4/24$
+    and zero give the first assertion by Lemma~\ref{lem:w_stiffness}.
+    Use $\Gamma_L=M^2q$. Each summand is nondecreasing up to
+    $\pi/L$. For $\pi/L\le\theta\le\pi$, sum the sine differences
+    at half steps to obtain
+    \begin{align*}
+      \sin(\theta/2)\sum_i\cos(a+\theta x_i)
+        &=\cos(a)\sin(L\theta/2).
+    \end{align*}
+    Consequently $\sum_{i,j}\cos(\theta(x_i-x_j))\le1/\sin^2(\theta/2)$.
+    The chord on $[0,\pi/4]$ gives $L\sin(\theta/2)\ge\sqrt2$.
+    Since $g_ig_j\ge1/(4L)$ this yields $K(\theta)\ge L/8$.
+\end{proof}
+
+\begin{definition}[Reward and shifted sine]
+    \label{def:w_reward}
+    \lean{IntervalDispersion.frequency, IntervalDispersion.phase, IntervalDispersion.drift,
+        IntervalDispersion.vacuumWeight, IntervalDispersion.tilted,
+        MPSTensor.WState.windowReward}
+    \leanok
+    \uses{def:w_stiffness}
+    Put $t=\pi/(N+4L)$, $\delta=K(t)$, $w=(M^2-\delta)/L$.
+    Denote the local vacuum by $\Omega$ and view $g$ as a
+    one-particle vector on the window. Set
+    \begin{align*}
+        B&=w|\Omega\rangle\langle\Omega|+|g\rangle\langle g|,&
+        H&=\sum_a(I-B_a).
+    \end{align*}
+    Here $a$ ranges over the ring and $B_a$ is the translate
+    starting at $a$. At distance $d\in[0,N]$ from a cut write
+    $z(d)=t(d+2L)$ and $b(d)=\cot z(d)$. Define
+    \begin{align*}
+      T_i(b)&=g_i\sum_j g_j
+        \big(\cos(t(x_j-x_i))+b\sin(t(x_j-x_i))\big).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Uniform row estimate]
+    \label{lem:w_drift}
+    \lean{IntervalDispersion.sum_tilted, IntervalDispersion.tilted_lower,
+        IntervalDispersion.cost_le_half, IntervalDispersion.drift_bound,
+        IntervalDispersion.frequency_le, IntervalDispersion.frequency_pos,
+        IntervalDispersion.loss_frequency_lower, IntervalDispersion.loss_frequency_pos,
+        IntervalDispersion.phase_symm, IntervalDispersion.sin_phase_eq,
+        IntervalDispersion.sin_phase_lower, IntervalDispersion.sin_phase_pos,
+        IntervalDispersion.sum_cost_eq_zero, IntervalDispersion.vacuumWeight_mem,
+        IntervalDispersion.vacuumWeight_mul, MPSTensor.WState.windowReward_bounds,
+        MPSTensor.WState.windowReward_entry_nonneg, MPSTensor.WState.windowReward_singleDown,
+        MPSTensor.WState.windowReward_vacuum, MPSTensor.WState.windowReward_vanishes,
+        MPSTensor.WState.windowReward_weight}
+    \leanok
+    \uses{def:w_reward}
+    The local reward is a positive contraction with nonnegative
+    entries and preserves the particle count. Moreover,
+    \begin{align*}
+        \delta&\ge\Gamma_L\pi^2/(N+5L)^2>0, &
+        \sum_i(w-T_i(b))&=0,& w-T_i(b(d))&\le w/2.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_symbol,lem:w_stiffness}
+    One has $tL\le2/3$ and $(tL)^2/12\le L/(N+5L)$.
+    Apply Lemma~\ref{lem:w_symbol}, which also gives $0\le w\le1$.
+    The two projections in $B$ have orthogonal ranges.
+    Odd terms cancel in the double sum. For the row estimate,
+    the chord bound at the nearer end gives
+    $\sin z(d)\ge4tL/\pi$, hence $|b(d)|tL\le4/5$.
+    Symmetry of $g$ reduces the row to
+    \begin{align*}
+        T_i(b)&=g_i\big(\cos(tx_i)-b\sin(tx_i)\big)
+                         \sum_jg_j\cos(tx_j).
+    \end{align*}
+    The last sum is at least $M(1-t^2q/2)\ge35M/36$.
+    For $u=|x_i|/L\le1/2$ the middle factor is at least
+    $p=1-2u^2/9-4u/5\ge1/2$. Now
+    $(1+8u^2)35p/36\ge11/12$ by completing the square.
+    Hence $2T_i(b(d))\ge11/12\ge M^2/L$ when $L\ge3$.
+    For $L=2$ substitute $u=1/4$ and $x_i^2=q=1/4$ in the
+    same factor bounds. Use $w\le M^2/L$.
+\end{proof}
+
+\begin{lemma}[Independent positive test vectors]
+    \label{lem:w_local_positive}
+    \lean{Matrix.IsHermitian.submatrix_le_diagonal_of_positive_vector,
+        Matrix.sum_submatrix_le_of_positive_vectors}
+    \leanok
+    For entrywise nonnegative Hermitian matrices $A_a$ and
+    a set of coordinates $S$, suppose $f_a>0$ and
+    $(A_a f_a)_i\le d_{ai} f_{ai}$ for $i\in S$. Then
+    the principal matrix of $A_a$ on $S$ is at most
+    $\operatorname{diag}(d_{ai})_{i\in S}$. If
+    $\sum_a d_{ai}\le c$ on $S$, the compression of the sum
+    is at most $cI$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_positive}
+    Restriction can only reduce the row sums. Subtract the
+    principal matrix from the proposed diagonal majorant
+    and apply Lemma~\ref{lem:w_positive} with the restricted
+    positive vector. Then add the inequalities.
+\end{proof}
+
+\begin{lemma}[Isolated sites and cuts]
+    \label{lem:w_isolated}
+    \lean{ManyBody.WindowIsolated, ManyBody.card_windowIsolated_le_two,
+        ManyBody.ringWindow_bracket, ManyBody.sum_ringWindow_offsets,
+        ManyBody.val_ringWindow_sub}
+    \leanok
+    Call a particle isolated if it is the only occupied site of
+    some length-$L$ window. Each such window, translated arbitrarily,
+    contains at most two isolated particles. Relative to an exterior
+    point, clockwise coordinates increase by one at each step in a
+    window, even when the window wraps around the ring.
+\end{lemma}
+\begin{proof}\leanok
+    If $l<i<r$ are occupied offsets, a window containing $i$ at
+    offset at least $i$ also contains $l$. One with smaller offset
+    also contains $r$. Only the two extremes can be isolated.
+    After cutting at an exterior point, the window begins no
+    later than position $N-L$, which proves the last assertion.
+\end{proof}
+
+\begin{lemma}[Bound in all other particle sectors]
+    \label{lem:w_pinned}
+    \lean{MPSTensor.WState.pin, MPSTensor.WState.pinnedOffset, MPSTensor.WState.pinnedOffset_mem,
+        MPSTensor.WState.pinnedOffset_sub, MPSTensor.WState.pinnedTest,
+        MPSTensor.WState.pinnedTest_apply, MPSTensor.WState.pinnedTest_pos,
+        MPSTensor.WState.sum_pinnedTest, MPSTensor.WState.offsetCost,
+        MPSTensor.WState.sum_windowCost, MPSTensor.WState.windowCost,
+        MPSTensor.WState.windowCost_le, MPSTensor.WState.windowCost_singleDown,
+        MPSTensor.WState.windowCost_vacuum, MPSTensor.Dicke.extend_restrict,
+        MPSTensor.Dicke.extend_singleDown, MPSTensor.Dicke.placeAlong_singleDown,
+        MPSTensor.Dicke.placeAlong_vacuum, MPSTensor.Dicke.restrict_extend,
+        MPSTensor.Dicke.singleDown_restrict, MPSTensor.Dicke.singleDown_restrict_of_outside,
+        MPSTensor.Dicke.weight_placeAlong, MPSTensor.Dicke.weight_singleDown,
+        MPSTensor.Dicke.weight_translationInvariant,
+        MPSTensor.WState.numberSector_windowReward_le}
+    \leanok
+    \uses{def:w_reward,lem:w_isolated}
+    On each sector of particle number different from one,
+    $\sum_a B_a\le NwI$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_local_positive,lem:w_drift}
+    Fix an isolated particle $x$. Pin the first remaining particle
+    in the site order. This choice is possible whenever a particle
+    is present in the sectors under consideration. Write $d_x$ for
+    the clockwise offset from this pin. Charge every window
+    containing $x$ the amount $w-T_i(b(d_x))$ where $i$ is the
+    offset of $x$ in that window. These charges sum to zero by
+    Lemma~\ref{lem:w_drift}, since each offset occurs once.
+    Denote the total in window $a$ by $C_a$.
+
+    Apply Lemma~\ref{lem:w_local_positive} to the windows with
+    row bounds $w-C_a$. For the test vector of a window take the
+    value $\sin z(d_x)$ on configurations with a sole particle
+    $x$ in the window, and one otherwise. The empty row has
+    reward $w$. On a multiply occupied window the row vanishes
+    and $C_a\le w$ by Lemmas~\ref{lem:w_isolated} and~\ref{lem:w_drift}.
+    On a singly occupied window the pin lies outside. A move of
+    the particle from $i$ to $j$ changes its distance by $j-i$
+    and leaves the pin fixed. The sine addition formula gives
+    weighted row ratio $T_i(b(d_x))=w-C_a$ exactly. Summing
+    gives the claim.
+\end{proof}
+
+\begin{lemma}[One-particle dispersion at any range]
+    \label{lem:w_window_wave}
+    \lean{MPSTensor.Dicke.mulVec_oneMagnon,
+        MPSTensor.Dicke.mul_stateProjection_one_of_siteMatrix,
+        MPSTensor.Dicke.numberSector_one_le_of_siteMatrix, MPSTensor.Dicke.siteMatrix,
+        MPSTensor.Dicke.siteMatrix_mulVec,
+        MPSTensor.Dicke.siteMatrix_translationInvariant_mulVec,
+        MPSTensor.Dicke.siteMatrix_translationInvariant_one,
+        MPSTensor.Dicke.siteMatrix_stateProjection_wave,
+        MPSTensor.Dicke.siteMatrix_translationInvariant_wave,
+        MPSTensor.WState.loss_frequency_le_momentum, MPSTensor.pvbsSiteWave_add,
+        MPSTensor.ringMomentum, MPSTensor.sum_pvbsSiteWave,
+        MPSTensor.WState.numberSector_one_windowReward_le,
+        MPSTensor.WState.siteMatrix_windowReward_wave,
+        MPSTensor.WState.windowReward_mul_stateProjection}
+    \leanok
+    \uses{def:w_reward}
+    Write $A_0$ for the vacuum entry and $X$ for the site matrix
+    of a number-conserving window operator $A$. On the Fourier
+    wave of momentum $\theta=2\pi m/N$, the eigenvalue of
+    $\sum_a A_a$ is
+    \begin{align*}
+        (N-L)A_0+\sum_{i,j} X_{ij}\exp(-\mathrm i\theta(j-i)).
+    \end{align*}
+    For $A=B$ this is $Nw+\delta-K(\theta)$.
+    It is at most $Nw$ unless $m=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:pvbs_ring_modes,lem:w_symbol}
+    A site belongs to $L$ translated windows, once at each
+    possible offset. In each, the hop from $i$ to $j$ changes
+    the argument by $j-i$ modulo $N$. For $X_{ij}=g_i g_j$
+    the imaginary parts cancel. Reflect the frequency into
+    $[0,\pi]$ and use Lemma~\ref{lem:w_symbol}. The Fourier
+    waves form a basis, and only the zero mode has nonzero
+    projection on the W line.
+\end{proof}
+
+\begin{theorem}[Constructive lower bound]
+    \label{thm:w_stiffness_lower}
+    \lean{MPSTensor.WState.hamiltonian_windowReward_le, MPSTensor.WState.maximumGap_lower,
+        MPSTensor.WState.realizesGap_windowReward,
+        ManyBody.Interaction.hamiltonian_translationInvariant_one_sub,
+        ManyBody.gapBounds_sub_iff}
+    \leanok
+    \uses{def:w_reward,def:dicke_maximum}
+    The Hamiltonian $H$ selects the W line at energy
+    $N-Nw-\delta$ with gap $\delta$. In particular
+    \begin{align*}
+        G_W(N,L)&\ge\Gamma_L\pi^2/(N+5L)^2.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_pinned,lem:w_window_wave,lem:w_constraints,lem:w_drift,lem:dicke_admissible}
+    With $P$ the W projector, the two sector bounds give
+    $\sum_a B_a\le NwI+\delta P$, with equality on the W line
+    and on the vacuum. Subtract from $NI$ and apply
+    Lemma~\ref{lem:w_constraints}. Each term fits in the
+    width budget by Lemma~\ref{lem:w_drift}.
+\end{proof}
+
+\begin{lemma}[Rank-one comparison]
+    \label{lem:w_even}
+    \lean{Matrix.realForm, Matrix.realForm_add, Matrix.realForm_eq_sum, Matrix.realForm_mono,
+        Matrix.realForm_nonneg, Matrix.realForm_one, Matrix.realForm_rows, Matrix.realForm_smul,
+        Matrix.realForm_sub, Matrix.realForm_sub_le, Matrix.realForm_sum,
+        IntervalDispersion.evenError, IntervalDispersion.evenError_le,
+        IntervalDispersion.evenError_nonneg, IntervalDispersion.oddMass_add_evenError_le,
+        IntervalDispersion.oddMass_sq_le_error,
+        IntervalDispersion.realForm_const_sub_evenWave_le}
+    \leanok
+    \uses{def:w_stiffness}
+    For $s_i=\sin(tx_i)$, $c_i=\cos(tx_i)$, $t>0$, put
+    $u=\|s\|^2$, $e=\|\mathbf1-c\|^2$. If $0\le X\le I$ on
+    the window site space, write $Q(f)=f^*Xf$. Then
+    \begin{align*}
+       Q(\mathbf1)-Q(c)+e/2&\le \Gamma_L t^2, &
+       u^2&\le4Le .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_stiffness}
+    For real $f,g$ and $r>0$, subtract the two forms on
+    $f+g\pm r(f-g)$ to find
+    \begin{align*}
+       4r(Q(f)-Q(g))&\le\|f+g\|^2+2r(\|f\|^2-\|g\|^2)+r^2\|f-g\|^2.
+    \end{align*}
+    Use $f=\mathbf1$, $g=c$, $r=4/(t^2q)$ and
+    $\|\mathbf1+c\|^2\le4L$. The cosine bound gives
+    $e\le t^4Lq^2/4$ and $u+e=2\sum_i(1-c_i)\le t^2Lv$ by
+    Lemma~\ref{lem:w_stiffness}. Finally
+    $(u+e)^2\le4Le$ by Cauchy--Schwarz.
+\end{proof}
+
+\begin{lemma}[A test on unordered pairs]
+    \label{lem:w_sine_trial}
+    \lean{MPSTensor.WState.pairSine, MPSTensor.WState.pairSine_comm,
+        MPSTensor.WState.pairSine_self, MPSTensor.WState.realForm_stateProjection_sineTrial,
+        MPSTensor.WState.sineTrial, MPSTensor.WState.sineTrial_pairConfig,
+        MPSTensor.WState.sum_pairSine_sq, MPSTensor.WState.sum_sineTrial_mul,
+        MPSTensor.WState.sum_sineTrial_sq, ManyBody.Fermion.sum_pairAmplitude_mul,
+        IntervalDispersion.sum_sin_mul_sin, IntervalDispersion.evenMass,
+        IntervalDispersion.evenMass_le_half, IntervalDispersion.evenMass_nonneg,
+        IntervalDispersion.evenWave, IntervalDispersion.oddMass,
+        IntervalDispersion.oddMass_add_evenMass, IntervalDispersion.oddMass_le,
+        IntervalDispersion.oddMass_nonneg, IntervalDispersion.oddWave,
+        IntervalDispersion.odd_even_orthogonal, IntervalDispersion.sum_sin_sq,
+        IntervalDispersion.sum_sin_sub_mul_sin_sub, MPSTensor.WState.exterior_pairSine_gram,
+        MPSTensor.WState.exterior_pairSine_sq, MPSTensor.WState.exterior_realForm}
+    \leanok
+    \uses{def:w_stiffness}
+    Now take $t=\pi/N$ and put $v_c=\|c\|^2=L-u$. The pair
+    vector $\psi$ with value $\sin(td)$ at clockwise separation
+    $d$ is symmetric, has squared norm $N^2/4$ and is orthogonal
+    to the W line. Fix a window $S$. Let $\psi_y$ be the vector
+    of amplitudes for one particle in $S$ and one at $y\notin S$.
+    Then
+    \begin{align*}
+        \sum_{y\notin S}\psi_y\psi_y^*
+          &=(N/2-u)cc^*+(N/2-v_c)ss^*,\\
+        \sum_{\{x,y\}\subset S^c}|\psi(\{x,y\})|^2
+          &=N(N-2L)/4+uv_c .
+    \end{align*}
+    Both matrix coefficients are nonnegative.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:w_symbol,lem:w_isolated}
+    Each unordered pair occurs twice in the sum over ordered
+    labels. Products of two signed sine translates summed over a
+    full period give $N\cos(t(i-j))/2$ by the cosine formula of
+    Lemma~\ref{lem:w_symbol}. This gives the norm. Relative to
+    the start of $S$, the exterior translates have one common
+    sign on the window by Lemma~\ref{lem:w_isolated}. Subtract
+    the signed interior translates using
+    $\sin(t(i-j))=s_i c_j-c_i s_j$ and $\sum_i s_ic_i=0$.
+    The norms of both restricted profiles are bounded by the
+    full squared norm $N/2$. Subtract the trace of the Gram
+    matrix from $(N-L)N/2$ and divide by two for the last formula.
+\end{proof}
+
+\begin{lemma}[Vacuum and pair constraints]
+    \label{lem:w_trial_bounds}
+    \lean{MPSTensor.Dicke.extend_pairConfig, MPSTensor.Dicke.pairConfig_restrict_one,
+        MPSTensor.Dicke.pairConfig_restrict_zero, MPSTensor.Dicke.placeAlong_pairConfig_one,
+        MPSTensor.Dicke.placeAlong_pairConfig_two, MPSTensor.Dicke.placeAlong_truncateReward_le,
+        MPSTensor.Dicke.truncateReward, MPSTensor.Dicke.truncateReward_le,
+        MPSTensor.Dicke.truncateReward_weight, MPSTensor.WState.realForm_pair_lower,
+        MPSTensor.WState.realForm_translationInvariant_pair_lower,
+        MPSTensor.WState.exists_trial_bounds}
+    \leanok
+    \uses{def:dicke_maximum,lem:w_sine_trial}
+    For every admissible gap $\delta$ there are a contraction
+    $0\le X\le I$ and a real $w$ such that, writing
+    $S=Q(\mathbf1)$, $C=Q(c)$ and $D=Q(s)$,
+    \begin{align*}
+       Lw+\delta &\le S,\\
+       (uv_c-NL/4)w+(N/2-u)C+(N/2-v_c)D
+          &\le N(S-\delta)/4 .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dicke_admissible,lem:w_window_wave,lem:w_even}
+    By Lemma~\ref{lem:dicke_admissible} take the complement of
+    the repeated contraction as local reward. Write $w$ for
+    its vacuum value and $X$ for its site matrix. The W reward
+    is $(N-L)w+S$ by Lemma~\ref{lem:w_window_wave}, giving
+    the first constraint by the vacuum test. In the pair
+    expectation drop the positive local blocks of weight at
+    least two. With both particles outside the reward equals
+    $w$, and with one inside the matrix $X$ acts at fixed
+    exterior particle. Use Lemma~\ref{lem:w_sine_trial} and
+    bound the expectation by the W reward less $\delta$ times
+    the squared norm of the trial vector.
+\end{proof}
+
+\begin{theorem}[Upper bound at the sharp coefficient]
+    \label{thm:w_stiffness_upper}
+    \lean{MPSTensor.WState.exists_contraction_bound, MPSTensor.WState.gap_add_evenError_le,
+        MPSTensor.WState.gap_le_stiffness, MPSTensor.WState.gap_le_stiffness_mul,
+        MPSTensor.WState.maximumGap_ratio, MPSTensor.WState.maximumGap_stiffness}
+    \leanok
+    \uses{def:dicke_maximum,def:w_stiffness}
+    The optimum over arbitrary interactions satisfies
+    \begin{align*}
+       G_W(N,L)&\le\frac{\pi^2\Gamma_L}{N^2}
+           \left(1+\frac{\pi^2}{6}\left(\frac L N\right)^3\right).
+    \end{align*}
+    At $N\ge16L$ one has
+    \begin{align*}
+       (1+5L/N)^{-2}&\le\frac{N^2G_W(N,L)}{\pi^2\Gamma_L}\le1 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:w_trial_bounds,lem:w_even,thm:w_stiffness_lower,thm:dicke_maximum}
+    Apply Lemma~\ref{lem:w_trial_bounds} at the attained optimum.
+    Put $A=NL/2-uv_c$. Since $uv_c\le L^2/4\le NL/4$, we may
+    substitute $w\le(S-\delta)/L$ in the pair constraint.
+    Dropping the term in $D$ leaves
+    \begin{align*}
+       A(\delta-S+C)&\le u^2C .
+    \end{align*}
+    Here $C\le v_c$ and $2A\ge Nv_c$ since $v_c\le N/2$.
+    Lemma~\ref{lem:w_even} gives
+    $\delta+e/2\le\Gamma_L t^2+2u^2/N$.
+    Use $u\le t^2Lv$, $Lv\le\min(\Gamma_L,L^3/12)$ for the
+    uniform estimate. At $N\ge16L$, $2u^2/N\le e/2$, so the
+    correction drops out. Use Theorem~\ref{thm:w_stiffness_lower}
+    for the other inequality.
+\end{proof}
+
+\begin{theorem}[Sharp sublinear and critical scaling]
+    \label{thm:w_stiffness_limit}
+    \lean{IntervalDispersion.tendsto_stiffness, MPSTensor.WState.maximumGap_isEquivalent,
+        MPSTensor.WState.tendsto_maximumGap_critical, MPSTensor.WState.tendsto_maximumGap_cubic,
+        MPSTensor.WState.tendsto_maximumGap_fixed}
+    \leanok
+    \uses{def:dicke_maximum,def:w_stiffness}
+    Whenever $L/N\to0$ and eventually $L\ge2$,
+    \begin{align*}
+         G_W(N,L)&\sim\pi^2\Gamma_L/N^2.
+    \end{align*}
+    In particular the limit of $N^2G_W(N,L)$ at fixed $L$
+    is $\pi^2\Gamma_L$. If $L$ also tends to infinity,
+    \begin{align*}
+        \frac{N^2G_W(N,L)}{L^3}&\longrightarrow
+        C_*=\frac{\pi^2}{24}\left(1+\frac3{\sqrt5}\right).
+    \end{align*}
+    Consequently, if $L\to\infty$ and $L^3/N^2\to a<\infty$,
+    then $G_W(N,L)\to C_*a$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:w_stiffness_upper}
+    Squeeze the ratio by Theorem~\ref{thm:w_stiffness_upper}.
+    Divide the moment formulas by $L^2$ to obtain
+    $\Gamma_L/L^3\to(1+3/\sqrt5)/24$. In the last assertion
+    $(L/N)^2=(L^3/N^2)/L\to0$.
+\end{proof}
