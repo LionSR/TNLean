@@ -324,8 +324,35 @@ def check_robust():
     print("Triangular pencil with compatible sectors accepted", stats)
 
 
+def check_stacks():
+    """All ordered pairs of nonzero two-by-two coordinate supports."""
+    small = null([], 4)
+    large = null([], 16)
+    layers = {}
+    for mask in range(1, 16):
+        support = [s for s in range(4) if mask >> s & 1]
+        kernel = [e for s, e in enumerate(small) if s not in support]
+        exact = eliminate(kernel, 2, 2)[0]
+        robust = average_test([small[s] for s in support], 2, 1, 2)[0]
+        layers[mask] = (support, exact, robust)
+    accepted = 0
+    for a, b in product(layers, repeat=2):
+        x, ix, rx = layers[a]
+        y, iy, ry = layers[b]
+        # Flatten the two left labels before the two right labels.
+        keep = {4*(2*(u//2) + v//2) + 2*(u % 2) + v % 2 for u in x for v in y}
+        k = [shear(e, 4, 4) for s, e in enumerate(large) if s not in keep]
+        actual = eliminate(k, 4, 4)[0]
+        assert actual == (ix and iy and (rx or ry)), (a, b)
+        if a == b:
+            assert actual == rx
+        accepted += int(actual)
+    print("All 225 nonzero ordered stacks passed,", accepted, "with exact intersection.")
+
+
 if __name__ == "__main__":
     check()
     check_robust()
+    check_stacks()
     for dims in [(1, 2), (2, 1), (2, 2), (7, 1), (3, 4), (9, 2), (4, 6)]:
         check_height(*dims)

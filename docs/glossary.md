@@ -5968,18 +5968,22 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
   columns `f`.
 - **Source:** characterization of robust PEPS separators (blueprint
   `def:peps_robust_average`, `thm:peps_robust_gluing`, `thm:peps_robust_sectors`,
-  `thm:peps_robust_mask`, `thm:peps_tensor_stable`, `thm:peps_sections`).
+  `thm:peps_robust_mask`, `thm:peps_tensor_stable`, `thm:peps_sections`,
+  `lem:peps_couple`, `thm:peps_square`).
 - **Sanctioned bridge:** `TNLean.PEPS.Overlap.Robust.robust_iff`,
   `TNLean.PEPS.Overlap.Robust.robust_iff_sectors`,
   `TNLean.PEPS.Overlap.Robust.robust_iff_binary`,
-  `TNLean.PEPS.Overlap.Robust.robust_iff_stable`, and
+  `TNLean.PEPS.Overlap.Robust.robust_iff_stable`,
+  `TNLean.PEPS.Overlap.Robust.robust_iff_square`, and
   `TNLean.PEPS.Overlap.Robust.robust_iff_sections` establish full equivalence
   between `∃ ε < 1, Uniform M ε`, `HasAverage` on the effective pencil,
-  semisimple `Sectors`, `BinaryGlues`, stacking stability of `GluesAll`, and
-  existence of three-column sections on one right tensor.
+  semisimple `Sectors`, `BinaryGlues`, stacking stability of `GluesAll`,
+  `GluesAll (stack M M)` in physical coordinates, and existence of sections
+  on three nested sets of columns of one right tensor.
 - **Caveat:** `GluesAll M` alone does **not** imply `∃ ε < 1, Uniform M ε`;
-  equivalence requires either stability under tensor stacking (`robust_iff_stable`)
-  or coordinate projections (`robust_iff_binary`).
+  on two copies the exteriors may couple the two layers arbitrarily.
+  `TNLean.PEPS.Overlap.Robust.Reduction.square_tests` reduces the square
+  criterion to three specified exterior pairs.
 
 ### `TNLean.PEPS.Overlap.Triplet.Separates`, `PairBound`, and `StripCover` gap predicates
 

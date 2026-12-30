@@ -4192,6 +4192,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHami
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryAveraging
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryContraction
+public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryCoupling
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryExpansion
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFactorization
 public import TNLean.PEPS.ParentHamiltonian.Gap.BoundaryFilter

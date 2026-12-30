@@ -1371,6 +1371,101 @@ images see \cite[Proposition~2.3]{Davidson2006Nest}.
     Conversely such readouts contradict the section equations.
 \end{proof}
 
+\begin{lemma}[Coupling two failed section tests]%
+    \label{lem:peps_couple}
+    \lean{TNLean.PEPS.Overlap.Robust.Joint,TNLean.PEPS.Overlap.Robust.couple,
+        TNLean.PEPS.Overlap.Robust.GluesAll.splits,
+        TNLean.PEPS.Overlap.Robust.section_or_section,
+        TNLean.PEPS.Overlap.Robust.not_glues_couple}
+    \leanok
+    \uses{thm:peps_sections,thm:peps_kernel_test}
+    Take right attachments for $M,N$ with row spaces $Y,Z$ and
+    selections $F,G$ of physical columns, respectively. Pair the
+    attachments and keep the union of the selected rows and columns
+    of the product grid. If neither section exists, the resulting
+    attachment and the single left kernel probe fail exact intersection
+    for $M\otimes N$. The right dimensions are the products of the
+    corresponding input dimensions.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_sections_dual,thm:peps_kernel_test}
+    If the probe succeeds, obtain a kernel-preserving projection $P$
+    onto the coupled constraint. In particular $P$ fixes
+    \[
+         Fx\otimes y+(1-F)x\otimes Gy,\qquad x\in Y,\ y\in Z .
+    \]
+    At a selected column $v$ of the second attachment, contracting
+    the second layer of the range of $P$ leaves a row in $Y$.
+    Likewise at a selected first column $u$ the other slice lies in $Z$.
+
+    Write $a=\phi M_u$, $b=\psi N_v$ for physical readouts and use
+    $x,y$ now for tuples of constrained rows. Define
+    \[
+      T(w)=(1\otimes b)P(w\otimes y),\qquad
+      S(z)=(a\otimes 1)P((1-F)x\otimes z).
+    \]
+    Here $P$ acts on each pair of rows. Both maps are admissible.
+    In fact an input in either kernel tensored with any input of the
+    other layer belongs to the joint kernel. Apply $P$ and contract
+    the other layer by its physical readout. The result is still in
+    the first kernel. Evaluating the fixed vector above gives
+    \[
+         a(TFx)+b(SGy)=a(x)b(y).
+    \]
+    If the first section fails, sum over its separating readouts
+    $(x_t,a_t)$ from Lemma~\ref{lem:peps_sections_dual}. The first
+    term vanishes since $T$ is independent of $t$. The right side
+    sums to $b(y)$. Thus $\sum_t S_t$ is one section for the second
+    layer, valid for every $y,v,\psi$.
+\end{proof}
+
+\begin{theorem}[Classification of two-layer intersection]%
+    \label{thm:peps_square}
+    \lean{TNLean.PEPS.Overlap.Robust.robust_or_robust,
+        TNLean.PEPS.Overlap.Robust.gluesAll_of_robust,
+        TNLean.PEPS.Overlap.Robust.robust_iff_square,
+        TNLean.PEPS.Overlap.Robust.SquareTest,
+        TNLean.PEPS.Overlap.Robust.Reduction.square_tests,
+        TNLean.PEPS.Overlap.Robust.GluesAll.left_of_stack,
+        TNLean.PEPS.Overlap.Robust.GluesAll.swap,
+        TNLean.PEPS.Overlap.Robust.gluesAll_stack_iff,
+        TNLean.PEPS.Overlap.Robust.triangle_not_glues_square}
+    \leanok
+    \uses{thm:peps_tensor_stable,thm:peps_sections}
+    For nonzero separators $M,N$, the stack $M\otimes N$ has exact
+    intersection for every coupled exterior pair if and only if
+    both factors have universal exact intersection and at least one
+    has a uniform strict angle bound. For every $M$, including zero,
+    universal exact intersection on $M\otimes M$ is equivalent to
+    robustness of $M$. Three specified exterior pairs on this square
+    suffice. Universal exact intersection on one copy is insufficient.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_couple,thm:peps_sections,thm:peps_tensor_stable,
+        thm:peps_triangle,thm:peps_nest}
+    Two nonrobust factors have failed section tests by
+    Theorem~\ref{thm:peps_sections}, contradicting universal
+    intersection by Lemma~\ref{lem:peps_couple}. To recover intersection
+    on one factor, pair its right attachment with a free right
+    constraint on the other and keep all columns. Slice the joint
+    projection with an input and physical readout of the other tensor
+    whose pairing is one. This gives a projection onto the first
+    constraint preserving its kernel. Swapping the layers merely
+    permutes coordinates. Theorem~\ref{thm:peps_tensor_stable} proves
+    sufficiency.
+
+    On the square, pair each of the three tests of
+    Theorem~\ref{thm:peps_sections} with itself and use
+    Lemma~\ref{lem:peps_couple}. Conversely a uniform strict angle
+    implies exact intersection, hence also on the square by stacking.
+    The triangular tensor of Theorem~\ref{thm:peps_triangle} glues
+    universally. On its square the kernel fibres through $01$ and
+    $10$ are incomparable, since each matched pair is killed and
+    each crossed pair survives. Apply Theorem~\ref{thm:peps_nest}.
+\end{proof}
+
 \subsection{Interactions on a single virtual boundary}%
 \label{sec:peps_one_boundary_locality}
 
