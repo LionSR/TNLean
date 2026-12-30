@@ -40,9 +40,9 @@ for the finite packing checks.
 
 [Two steps to the peripheral dynamics of a quantum channel](peripheral-refinement.md)
 gives a common fine tensor for every projected transfer power from step two.
-For $D\ge8$ and each $p\ge2$, the worst minimum Kraus rank of a channel
+For $D\ge7$ and each $p\ge2$, the worst minimum Kraus rank of a channel
 $p$th root among divisible targets with peripheral range is exactly
-$\lfloor D^2/4\rfloor$. For the periodic states, $2D-1$ letters suffice
+$\lfloor D^2/4\rfloor$. For the periodic states, $\max\{D,2D-2\}$ letters suffice
 even with transient inputs. A graph of logical transitions with local
 resets gives a finite-time extension that preserves decaying modes.
 The note gives the proofs, links to the Lean

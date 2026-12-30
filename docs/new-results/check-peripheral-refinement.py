@@ -319,6 +319,70 @@ def check_dynamics(name, weights, logical, perm, transient=0, branch_counts=None
     return r
 
 
+def paired_reset(weights, rng):
+    """Real sign measurement with paired imaginary superpositions in the eigenbasis."""
+    d = len(weights)
+    n = 1 << (d-1).bit_length()
+    assert d <= n <= 2*d-2
+    signs = np.ones((1, 1))
+    while len(signs) < n:
+        signs = np.block([[signs, signs], [signs, -signs]])
+    change = frame(rng, d, d)
+    measurement = change @ signs[:d] / np.sqrt(n)
+    close(measurement @ adj(measurement), np.eye(d))
+    target = np.array(weights, dtype=float) / sum(weights)
+    rho = (change * target) @ adj(change)
+    mass = {j: Fraction(n*v, sum(weights)) for j, v in enumerate(weights)}
+    family = []
+    rows = [Fraction(0)]*n
+
+    def prepare(outcome, weight, state):
+        rows[outcome] += weight
+        close(abs(adj(measurement) @ state)**2, np.ones(n)/n)
+        family.append(np.sqrt(float(weight))*np.outer(state, measurement[:, outcome].conj()))
+
+    remaining = n
+    while remaining >= len(mass):
+        ordered = sorted(mass, key=mass.get)
+        i = ordered[-1]
+        j = ordered[0] if mass[i] >= 2 else ordered[-2]
+        y = mass.pop(j)
+        assert 0 <= y <= 2 and mass[i] + y >= 2
+        mass[i] -= 2 - y
+        a, b = np.sqrt(1-float(y/2)), np.sqrt(float(y/2))
+        for sign in (1j, -1j):
+            remaining -= 1
+            prepare(remaining, Fraction(1), a*change[:, i]+sign*b*change[:, j])
+        assert sum(mass.values()) == remaining <= 2*len(mass)-2
+
+    if remaining:
+        active = [i for i in mass if mass[i]]
+        for row, col, t in coupling(remaining, [mass[i]/remaining for i in active]):
+            prepare(row, remaining*t, change[:, active[col]])
+    assert rows == [1]*n and len(family) <= 2*d-2
+    close(sum(adj(x) @ x for x in family), np.eye(d))
+    g = superoperator(family)
+    close(g @ rho.ravel(), rho.ravel())
+    close(g @ g, np.outer(rho.ravel(), np.eye(d).ravel()))
+    return len(family)
+
+
+def check_paired_resets():
+    """Exercise both pair choices, exact zeros, degenerate spectra and residual coupling."""
+    rng = np.random.default_rng(7022026)
+    counts = []
+    for d in range(2, 13):
+        cases = [[1]*d, [1]+[0]*(d-1), [10**6]+[1]*(d-1), [2**j for j in range(d)]]
+        cases += [rng.integers(1, 100, size=d).tolist() for _ in range(4)]
+        for weights in cases:
+            count = paired_reset(weights, rng)
+            if d == 7:
+                counts.append(count)
+    assert max(counts) <= 12
+    print(f"paired resets          D=2..12  spectra=88  D=7 max labels={max(counts)}")
+
+
+
 def check_jump(h, t):
     """Reduce the full-rank coherent corner without changing its powers from time two."""
     rng = np.random.default_rng(12192026)
@@ -400,9 +464,10 @@ if __name__ == "__main__":
     check_dynamics("logical rotations", [[1, 2], [1], [1, 2, 6], [1]], [2, 2, 2, 3], [1, 2, 0, 3])
     check_dynamics("transient instrument", [[1], [2, 1], [1, 2, 4]],
                    [2, 2, 2], [1, 2, 0], transient=2, branch_counts=[3, 1, 2])
+    check_paired_resets()
     check_decaying_graph(3)
     check_singular_graph(5)
     for shape in ((4, 4), (5, 4), (2, 3)):
         check_jump(*shape)
-    for size in (4, 5, 8, 9, 12, 15):
+    for size in (4, 5, 7, 8, 9, 12, 15):
         check_obstruction(size)
