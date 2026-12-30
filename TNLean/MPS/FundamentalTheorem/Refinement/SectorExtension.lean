@@ -10,13 +10,15 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.SectorInstrument
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.KrausRectangular
 import QICLean.Channel.Schwarz.Closure
+import TNLean.MPS.FundamentalTheorem.Refinement.ScalarSector
 import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
 import TNLean.MPS.FundamentalTheorem.Refinement.TransientCompression
 
 /-!
 # A two-step realization on the entire input space
 
-On the supporting corner, use a sparse Fourier ensemble. On the complementary
+On the supporting corner, use a sparse Fourier ensemble or, for a
+single full reset, a paired sign ensemble. On the complementary
 inputs, share one list of Kraus labels between all logical outputs. The first
 output already has the correct measured blocks. The next transition depends
 only on those blocks, so every later step is exact.
@@ -50,13 +52,25 @@ theorem exists_supported_realization (hF : IsChannel F) (hP : IsChannel P)
     ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
       IsChannel G ∧ (∀ X, G (embed W w X) = F (embed W w X)) ∧ G ^ 2 = F ^ 2 * P ∧
       (∀ p : ℕ, 0 < p → Channel.choiRank G ≤ Channel.choiRank (F ^ p * P)) ∧
-      Channel.choiRank (G * singleKrausMap (sectorProj W)) ≤
-        (∑ i, (m i + m (π i) - 1)) ∧
+      Channel.choiRank (G * singleKrausMap (sectorProj W)) ≤ D + (D - 2) ∧
       (∀ Y, sectorProj W * G Y = G Y) ∧
-      (max (2 * D - 1) (D ^ 2 / 4) < Channel.choiRank G →
+      (max (D + (D - 2)) (D ^ 2 / 4) < Channel.choiRank G →
         2 ≤ t ∧ Channel.choiRank (G * singleKrausMap (sectorProj W)) ≤ 1 ∧
           ∀ Y, G Y = G (sectorProj W * Y * sectorProj W) +
             G ((1 - sectorProj W) * Y * (1 - sectorProj W))) := by
+  by_cases hbudget : (∑ i, (m i + m (π i) - 1)) ≤ D + (D - 2)
+  swap
+  · obtain ⟨rfl, G, hg, ha, he, hp, hr⟩ := exists_paired_transition hF hP hW hd hm hw hw₁
+      hfix hran hU hact hD (lt_of_not_ge hbudget)
+    have hfull : sectorProj W = 1 := by
+      have hz : J * Jᴴ = 0 := by ext; simp [Matrix.mul_apply]
+      exact (sub_eq_zero.mp (hq.symm.trans hz)).symm
+    have hg' : G * singleKrausMap (sectorProj W) = G := by
+      apply LinearMap.ext
+      intro Y
+      simp [mul_apply_eq_comp, hfull]
+    exact ⟨G, hg, ha, he, hp, by rwa [hg'], fun Y ↦ by rw [hfull, Matrix.one_mul],
+      fun h ↦ (not_lt_of_ge (hr.trans (le_max_left _ _)) h).elim⟩
   obtain ⟨T, hT, hrank, hsup, hdep, hread, hstep⟩ := exists_transition hW hm hw hw₁ π U
   obtain ⟨B, hB, heB, hcost⟩ :=
     exists_logical_instrument hF hP hW hm hw hj hq hran hU hact
@@ -119,10 +133,11 @@ theorem exists_supported_realization (hF : IsChannel F) (hP : IsChannel P)
     rw [choiRank_pow_projection hF hP hW hd hw hw₁ hfix hran hU hact]
     exact hle.trans (Nat.add_le_add
       (linear_cost_le_reset hm π.bijective (π.bijective.iterate p)) (htrans p hp))
-  · rwa [hgt]
+  · rw [hgt]
+    exact hrank.trans hbudget
   · intro hex
     obtain ⟨ht, hsmall⟩ := cost_excess hd hm π.bijective hD
-      (fun i ↦ ChoiRectangular.choiRank_le_mul (B i)) (hex.trans_le hle)
+      (fun i ↦ ChoiRectangular.choiRank_le_mul (B i)) hbudget (hex.trans_le hle)
     refine ⟨ht, by rw [hgt]; exact hrank.trans hsmall, fun Y ↦ ?_⟩
     have hz : T ((1 - sectorProj W) * Y * (1 - sectorProj W)) = 0 := by
       rw [← map_zero T]
@@ -150,25 +165,25 @@ theorem exists_two_step_realization (hF : IsChannel F) (hP : IsChannel P)
     ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
       IsChannel G ∧ (∀ X, G (embed W w X) = F (embed W w X)) ∧ G ^ 2 = F ^ 2 * P ∧
       (∀ p : ℕ, 0 < p → Channel.choiRank G ≤ Channel.choiRank (F ^ p * P)) ∧
-      (sectorProj W = 1 → Channel.choiRank G ≤ 2 * D - 1) ∧
-      Channel.choiRank G ≤ max (2 * D - 1) (D ^ 2 / 4) := by
+      (sectorProj W = 1 → Channel.choiRank G ≤ D + (D - 2)) ∧
+      Channel.choiRank G ≤ max (D + (D - 2)) (D ^ 2 / 4) := by
   obtain ⟨t, hD, J, hj, hq⟩ := exists_transient_coordinates hW
   obtain ⟨G, hg, ha, he, hle, hlin, hout, hex⟩ := exists_supported_realization
     hF hP hW hd hm hw hw₁ hfix hran hU hact hD hj hq
-  have hfull (he : sectorProj W = 1) : Channel.choiRank G ≤ 2 * D - 1 := by
+  have hfull (he : sectorProj W = 1) : Channel.choiRank G ≤ D + (D - 2) := by
     have hid : G * singleKrausMap (sectorProj W) = G := by
       apply LinearMap.ext
       intro Y
       simp [mul_apply_eq_comp, he]
     rw [hid] at hlin
-    exact hlin.trans (linear_cost_bound hW hd hm π.bijective)
-  rcases le_or_gt (Channel.choiRank G) (max (2 * D - 1) (D ^ 2 / 4)) with hb | hb
+    exact hlin
+  rcases le_or_gt (Channel.choiRank G) (max (D + (D - 2)) (D ^ 2 / 4)) with hb | hb
   · exact ⟨G, hg, ha, he, hle, hfull, hb⟩
   obtain ⟨ht, hr, hs⟩ := hex hb
   obtain ⟨H, hH, hh, hl, hagr⟩ :=
     Transient.exists_compressed_square ht hD hj hq hg hout hr hs
   have hc := hl.trans ((corner_product_bound ((add_comm _ _).trans hD)).trans
-    (le_max_right (2 * D - 1) _))
+    (le_max_right (D + (D - 2)) _))
   have hle' := hc.trans hb.le
   refine ⟨H, hH, fun X ↦ ?_, hh.trans he, fun p hp ↦ hle'.trans (hle p hp),
     fun h ↦ hle'.trans (hfull h), hc⟩

@@ -6,10 +6,10 @@
 For a channel $F$ on $\MD$, let $X_F$ be the span of its eigenmatrices of
 eigenvalue modulus one, $P$ the spectral projection onto $X_F$, and
 $E_n=F^nP$. Write $\chi$ for Choi rank, $\operatorname{Ad}_A(Y)=AYA^\dagger$
-and $b_D=\max\{2D-1,\lfloor D^2/4\rfloor\}$.
+and $a_D=\max\{D,2D-2\}$. Put $b_D=\max\{a_D,\lfloor D^2/4\rfloor\}$.
 Theorem~\ref{thm:periodic_projected_powers} gives a single channel realizing
 every $E_n$ from time two. Theorem~\ref{thm:periodic_optimal_rank} gives the
-optimal uniform cost for $D\ge8$.
+optimal uniform cost for $D\ge7$.
 
 \subsection{The recurrent and transient inputs}
 
@@ -117,6 +117,51 @@ optimal uniform cost for $D\ge8$.
     orthogonality give the full output on $\iota(X)$.
 \end{proof}
 
+\begin{lemma}[Pairing two preparations at a time]
+    \label{lem:periodic_paired_preparation}
+    \lean{MPSTensor.Reset.exists_paired_preparation}
+    \leanok
+    Let $e_i$ be $n$ admissible states in a real vector space, $n\ge1$.
+    Suppose every convex combination of two of them is the midpoint
+    of two admissible states. For $x_i\ge0$ with
+    $\sum_i x_i=m\in\mathbb N$ and $m\le2n-2$, the sum $\sum_i x_i e_i$
+    splits into $m$ ensembles of mass one using at most $2n-2$ terms in total.
+\end{lemma}
+\begin{proof}\leanok
+    For $0<m<n$ couple the masses to the $m$ ensembles with at most
+    $m+n-1$ terms. For $m=0$ there is nothing to assign. If $m\ge n$,
+    take distinct $i,j$ with $x_i+x_j\ge2$ and $x_j\le2$. Use the
+    largest and smallest masses if the largest is at least two, and the
+    two largest otherwise. Assign $(2-x_j)e_i+x_j e_j$ as two individual
+    states. Replacing $x_i$ by $x_i+x_j-2$ and removing $j$ reduces
+    $(m,n)$ to $(m-2,n-1)$, preserving the hypothesis.
+\end{proof}
+
+\begin{lemma}[A two-step reset with arbitrary spectrum]
+    \label{lem:periodic_paired_reset}
+    \lean{MPSTensor.Reset.exists_sign_frame,MPSTensor.Reset.frame_value,
+        MPSTensor.Reset.exists_flat_pair,MPSTensor.Reset.exists_channel_sq_reset}
+    \leanok
+    If $D\ge2$ and $\rho$ is a density matrix, the channel
+    $Y\mapsto\tr(Y)\rho$ has a square root of rank at most $2D-2$ fixing $\rho$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:periodic_paired_preparation}
+    Use the first $D$ rows of a real Hadamard matrix of order $N$,
+    the least power of two at least $D$. In the eigenbasis of $\rho$
+    its columns $f_b$ give measurement effects $f_bf_b^\dagger/N$.
+    The admissible pure states are those with uniform outcomes. These
+    include the eigenbasis and
+    $\sqrt{1-y/2}\ket{i}\pm\mathrm{i}\sqrt{y/2}\ket{j}$ for
+    $0\le y\le2$ and $i\ne j$. Their two projectors sum to
+    $(2-y)\ketbra{i}{i}+y\ketbra{j}{j}$.
+    Apply Lemma~\ref{lem:periodic_paired_preparation} to $N\rho$
+    with $m=N\le2D-2$ and $n=D$. At outcome $b$ prepare the
+    corresponding ensemble. Each term costs one Kraus matrix, and
+    the second measurement is uniform, giving $\rho$.
+\end{proof}
+
+
 \begin{lemma}[Sharing Kraus labels across output sectors]
     \label{lem:periodic_shared_labels}
     \lean{MPSTensor.SectorTransport.exists_transient_coordinates,
@@ -141,18 +186,25 @@ optimal uniform cost for $D\ge8$.
 
 \begin{lemma}[A realization supported on the recurrent space]
     \label{lem:periodic_supported_channel}
-    \lean{MPSTensor.SectorTransport.exists_supported_realization,
+    \lean{MPSTensor.SectorTransport.scalar_sector_of_excess,
+        MPSTensor.SectorTransport.exists_paired_transition,
+        MPSTensor.SectorTransport.exists_supported_realization,
         MPSTensor.pow_eq_of_agree_on_peripheralSubspace}
     \leanok
     \uses{def:periodic_recurrent_coordinates}
     A channel $G_0$ with outputs supported on $R$ agrees with $F$ on $X_F$,
     realizes $G_0^n=E_n$ for every $n\ge2$ and has
-    $\chi(G_0\operatorname{Ad}_R)\le\ell$ and
+    $\chi(G_0\operatorname{Ad}_R)\le a_D$ and
     $\chi(G_0)\le\chi(E_n)$ for every $n\ge1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_sparse_preparation,lem:periodic_shared_labels,
-        lem:periodic_projected_rank,lem:periodic_projection_split}
+        lem:periodic_projected_rank,lem:periodic_projection_split,
+        lem:periodic_paired_reset}
+    If $\ell>a_D$ then $D\ge2$, $t=0$, $K=1$ and $d_1=1$.
+    Trace preservation on this one-dimensional range forces all $E_n$
+    to be the same reset. Apply Lemma~\ref{lem:periodic_paired_reset}.
+    Otherwise $\ell\le a_D$.
     Combine $T$ from Lemma~\ref{lem:periodic_sparse_preparation} with
     $\sum_k\operatorname{Ad}_{H_k J^\dagger}$ from Lemma~\ref{lem:periodic_shared_labels}.
     By Lemma~\ref{lem:periodic_projection_split} the measured blocks agree with
@@ -197,13 +249,14 @@ optimal uniform cost for $D\ge8$.
         G^n&=E_n\quad(n\ge2),&
         \chi(G)&\le\min\{b_D,\min_{n\ge1}\chi(E_n)\}.
     \end{align*}
-    If $X_F$ contains an invertible matrix then $\chi(G)\le2D-1$.
+    If $X_F$ contains an invertible matrix then $\chi(G)\le a_D$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:periodic_supported_channel,lem:periodic_square_zero_jump}
     In Lemma~\ref{lem:periodic_supported_channel}, take $d=d_i$ maximizing
     $\chi(B_i)$. Then $\chi(G_0)\le\ell+td$ and $\ell+2d\le2h+1$.
-    For $t\le2$ this costs at most $2D-1$. For $t\ge3$ and $d<h$,
+    For $t=0$ use the recurrent estimate. For $t=1,2$ the cost is
+    at most $2D-2$. For $t\ge3$ and $d<h$,
     $\ell+td\le ht+3-t\le\lfloor D^2/4\rfloor$.
     If $d=h$, Lemma~\ref{lem:periodic_square_zero_jump} removes any excess.
     An invertible output in $X_F$ forces $t=0$.
@@ -219,7 +272,7 @@ optimal uniform cost for $D\ge8$.
     If $\E=F^p$, $p\ge1$, and $\operatorname{ran}\E\subseteq X_{\E}$,
     then $\E=G^p$ for a channel $G$ agreeing with $F$ on $X_F$ with
     $\chi(G)\le\chi(\E)$. For $p\ge2$ also $\chi(G)\le b_D$, and
-    $\chi(G)\le2D-1$ if $\E$ has an invertible output.
+    $\chi(G)\le a_D$ if $\E$ has an invertible output.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:periodic_projected_powers}
@@ -342,13 +395,13 @@ optimal uniform cost for $D\ge8$.
     Apply Lemma~\ref{lem:periodic_rigid_root} and take $t=\lfloor D/2\rfloor$.
 \end{proof}
 
-\begin{theorem}[Optimal uniform rank in dimension at least eight]
+\begin{theorem}[Optimal uniform rank in dimension at least seven]
     \label{thm:periodic_optimal_rank}
     \lean{MPSTensor.isLeast_root_choiRank_of_peripheralRange,
         MPSTensor.isLeast_asymptotic_powers_choiRank}
     \leanok
     \uses{def:p_divisible_channel}
-    Let $D\ge8$ and $p\ge2$. The least uniform rank bound on a channel
+    Let $D\ge7$ and $p\ge2$. The least uniform rank bound on a channel
     $p$th root of a $p$-divisible $\E$ with $\operatorname{ran}\E\subseteq X_{\E}$
     is $\lfloor D^2/4\rfloor$, even with the requirement $\chi(G)\le\chi(\E)$.
     The least uniform bound for a channel agreeing with $F$ on $X_F$
@@ -372,7 +425,7 @@ optimal uniform cost for $D\ge8$.
     \leanok
     \uses{def:blocked_tensor,def:transfer_map,def:left_canonical_tensor}
     There is a left-canonical tensor $A$ on bond $D$ with $r\le b_D$
-    letters, with $r\le2D-1$ if $X_F$ contains an invertible matrix.
+    letters, with $r\le a_D$ if $X_F$ contains an invertible matrix.
     For each $n\ge2$, $\E_{A^{[n]}}=E_n$. For any representation $B$ of
     $E_n$ with $s=\chi(E_n)$ letters, $r\le s$ and an isometry
     $V:\C^s\to(\C^r)^{\otimes n}$ satisfies
@@ -428,7 +481,7 @@ optimal uniform cost for $D\ge8$.
     \lean{MPSTensor.exists_tensor_for_asymptotic_mpv}
     \leanok
     \uses{def:transfer_map,def:mpv,def:left_canonical_tensor}
-    For any $F$ there is one left-canonical $A$ with $r\le2D-1$ letters
+    For any $F$ there is one left-canonical $A$ with $r\le a_D$ letters
     on bond $h\le D$. For every $n\ge2$, $r\le\chi(E_n)\le r^n$, and
     every $s$-letter representation $B$ of $E_n$ with $s\le r^n$
     admits an isometry satisfying (\ref{eq:periodic_compressed_ring}).
@@ -436,7 +489,7 @@ optimal uniform cost for $D\ge8$.
 \begin{proof}\leanok
     \uses{lem:periodic_supported_channel,lem:periodic_output_compression}
     For $G_0$ of Lemma~\ref{lem:periodic_supported_channel}, put
-    $r=\min\{\chi(G_0),2D-1\}$. Then
+    $r=\min\{\chi(G_0),a_D\}$. Then
     $\chi(E_n)\le\min\{D^2,\chi(G_0)^n\}\le r^n$.
     Apply Lemma~\ref{lem:periodic_output_compression}.
 \end{proof}
