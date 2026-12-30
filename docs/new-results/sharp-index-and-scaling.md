@@ -104,6 +104,10 @@ requires a Hermitian sum, terms supported inside cyclic intervals of at
 most $L$ sites and $2\sum_t\|\Phi_t-c_t I\|\le N$ for some scalars $c_t$.
 It permits different terms at different sites. Put $G_W=G(N,1,L)$.
 
+* For $L=2$ and $N\ge2$, the [exact gap](../../TNLean/MPS/Examples/PVBS/WStateOptimalGap.lean)
+  is $1-\cos\theta$, where the unique root in
+  $[\pi/N,\pi/(N-1)]$ satisfies
+  $\cos(N\theta/2)+\tfrac12(1-\cos\theta)\cos((N/2-1)\theta)=0$.
 * For $2\le L\le N$,
   [`WState.maximumGap_cubic`](../../TNLean/MPS/Examples/PVBS/WStateCubicScaling.lean)
   gives $c_* L^3/N^2\le G_W\le L^3/N^2$.
@@ -148,3 +152,31 @@ The optimality statements above concern the index maxima and the specified
 gap problems. The other sufficient lengths and entropy bounds need not be
 optimal. See the [API migration table](../audits/2026-12-30_stronger_tn_bounds.md)
 for changes to existing proofs.
+
+## Checking the results in Lean
+
+From the repository root, use the pinned toolchain. The example specializes
+the injectivity maximum to bond dimension four. The remaining commands
+show the hypotheses of the general results and the axiom dependencies of
+the two index maxima.
+
+```sh
+scripts/lake_build_locked.sh
+scripts/lake_build_locked.sh -- lake env lean --stdin <<'LEAN'
+import TNLean.MPS.Examples.Wielandt.CompanionChannel
+import TNLean.MPS.Examples.Dicke.PeriodicCost
+import TNLean.MPS.Examples.PVBS.WStateCubicScaling
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiContinuity
+
+example : IsGreatest {n | ∃ d, ∃ A : MPSTensor d 4,
+    Kraus.IsNormal A ∧ MPSTensor.iIndex A = n} 13 :=
+  MPSTensor.isGreatest_iIndex (D := 4) (by decide)
+
+#check MPSTensor.isGreatest_positivityImprovingIndex
+#check MPSTensor.IsBondMinimalAt.ranks_eq_of_all_cuts
+#check MPSTensor.WState.maximumGap_cubic
+#check TNLean.MPS.AreaLaw.Hastings.HasProjectorDecay.renyiAreaLaw
+#print axioms MPSTensor.isGreatest_iIndex
+#print axioms MPSTensor.isGreatest_positivityImprovingIndex
+LEAN
+```
