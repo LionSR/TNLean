@@ -4,7 +4,7 @@
 
 [The cost of closing a translation-invariant chain](periodic-bond/README.md)
 proves that the minimum exact homogeneous periodic bond of a cyclic state
-with middle Schmidt rank $R$ is at most $R$ or lies between $\sqrt{N/12}$
+with middle Schmidt rank $R$ is at most $R$ or lies between $\sqrt{N/10}$
 and $(2R^6+R^4)D_W(N)$, where $D_W(N)\sim\sqrt N$ is the minimum for W.
 It gives a conversion from site-dependent open chains, characterizes the
 bounded case when every bipartition has bounded rank, and treats tangent

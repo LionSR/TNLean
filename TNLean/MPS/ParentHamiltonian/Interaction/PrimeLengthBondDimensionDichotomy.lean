@@ -177,7 +177,7 @@ theorem exists_normal_local_kernel_of_no_small_divisor
         LinearMap.ker (Matrix.toEuclideanLin h) := by
   obtain ⟨r, dim, B, c, hdim, hdimD, -, hsum, -, -, -, hinj, hsep, hc, heq⟩ :=
     exists_normal_blocks_of_no_small_divisor A hN hdiv
-  have hstate := mpvState_eq_sum_of_decomp A B c (fun σ ↦ (heq σ).symm)
+  have hstate := mpvState_eq_sum_of_decomp A B c heq
   have hn (j) : Kraus.IsNormal (B j) := ⟨_, blockInjectivityBound_pos D, hinj j⟩
   have hspan : WordTupleSpanTop B (N - L) :=
     wordTupleSpanTop_of_isNormal_of_sum_le B hn hdim hsep hsum (by omega)

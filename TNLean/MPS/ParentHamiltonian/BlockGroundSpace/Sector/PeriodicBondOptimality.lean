@@ -108,7 +108,7 @@ theorem sum_dim_le_of_mpv_eq_periodic_sum
     (hL : periodicWordSpanBound K ≤ N)
     (hT : mpv T (N := N) = ∑ i, c i • mpv (A i) (N := N)) :
     ∑ i, d i ≤ D := by
-  obtain ⟨b, dim, C, period, μ, hdim, hC, hdvd, hsepC, hμ, hsum⟩ :=
+  obtain ⟨b, dim, period, C, μ, hC, hdvd, hμ, hsepC, hdim, hsum⟩ :=
     exists_active_periodic_blocks T hN
   have hsum' : (∑ i, c i • mpv (A i) (N := N)) = ∑ j, μ j • mpv (C j) (N := N) := by
     rw [← hT]

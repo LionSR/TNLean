@@ -30,11 +30,11 @@ may differ. Write $D_W(N)$ for the minimum periodic bond of the W state.
 | Information about the ring | Conclusion |
 |---|---|
 | One excitation with equal amplitudes | $\sqrt N\le D_W(N)\le\sqrt N+N^{1/4+o(1)}$, hence $D_W(N)/\sqrt N\to1$ |
-| Only the middle rank $R$ | Either $D\le R$ or $\sqrt{N/12}<D\le(2R^6+R^4)D_W(N)$ |
+| Only the middle rank $R$ | Either $D\le R$ or $\sqrt{N/10}<D\le(2R^6+R^4)D_W(N)$ |
 | $R_k\le K$ for $k\le\min(N,K^2+2K)$ | $D\le(2K^3+K^2)D_W(N)$, with the same lower alternative |
 | An arbitrary site-dependent open chain of bond at most $K$ | The preceding bound applies, even with rectangular matrices |
 | $N>4r^2$ | Translation permutes the terms of a shortest commonly normalized product sum and $D\le r$ |
-| Every bipartition has Schmidt rank at most $K$ and $N\ge12K^2$ | Either $D=R=r\le K$, or $r>K$ and $\sqrt{N/12}<D\le(2K^3+K^2)D_W(N)$ |
+| Every bipartition has Schmidt rank at most $K$ and $N\ge12K^2$ | Either $D=R=r\le K$, or $r>K$ and $\sqrt{N/10}<D\le(2K^3+K^2)D_W(N)$ |
 
 Thus for fixed $K$ the worst-case dependence on length in the open-to-periodic
 conversion is of square-root order as soon as $K\ge2$. The W family witnesses
@@ -275,15 +275,15 @@ the sum is $D$, since each coefficient can be absorbed by an $N$th root.
 
 For one block let $L_j$ be a length from which its word space equals the
 full space of maps with the corresponding cyclic shift. The library gives
-$L_j=6d_j^2$. We claim that at length $n$ all blocks can be controlled
+$L_j=5d_j^2$. We claim that at length $n$ all blocks can be controlled
 simultaneously whenever for each target $j$,
 
 $$
 n\ \ge\ L_j+\sum_{k\ne j}(L_k+d_j).
 $$
 
-In particular $n\ge6D^2$ suffices. Indeed $d_k\ge1$, and the cross terms
-of $6(\sum_j d_j)^2$ cover the extra connecting lengths.
+In particular $n\ge5D^2$ suffices. Indeed $d_k\ge1$, and the cross terms
+of $5(\sum_j d_j)^2$ cover the extra connecting lengths.
 
 Test the joint word space by a tuple of dual cyclic boundaries $Z_i$.
 Suppose the trace pairing vanishes on every word, yet $Z_j\ne0$.
@@ -305,7 +305,7 @@ After eliminating all competitors, $L_j$ sites remain, a contradiction.
 
 ### Measure the sectors with an actual cut
 
-If $k,N-k\ge6D^2$, apply simultaneous spanning on both sides. The physical
+If $k,N-k\ge5D^2$, apply simultaneous spanning on both sides. The physical
 cut matrix now pairs the two complementary cyclic matrix spaces with
 nonzero weights $c_j$. The pairing is nondegenerate, giving exactly
 
@@ -315,20 +315,20 @@ R_k=\sum_j\sum_{u\in\mathbb Z/p_j}
 $$
 
 No common multiple of the periods was used. At the middle cut either
-$D\le R$ or $N<12D^2$. Combined with Section 2 this proves the two
+$D\le R$ or $N<10D^2$. Combined with Section 2 this proves the two
 pointwise bounds on $D$.
 
 ### Amplification on alternating intervals
 
 Assume now that **all** bipartitions have rank at most $K$. Suppose
-$D\le K$ and $N\ge6D^2+6DK$. If one active sector has rank $s\ge2$
+$D\le K$ and $N\ge5D^2+6DK$. If one active sector has rank $s\ge2$
 and period $p$, the preceding sum is strictly greater than $D$.
 In this argument the cut formula is first applied in the regime
-$N\ge12D^2$, guaranteed by $D\le K$. Thus $D<K$. The extra length
-allows a cut at a multiple of $p$ between $6D^2$ and $N-6D^2$,
+$N\ge10D^2$, guaranteed by $D\le K$. Thus $D<K$. The extra length
+allows a cut at a multiple of $p$ between $5D^2$ and $N-5D^2$,
 which gives $s^2\le K$.
 
-Use one final block of length at least $6D^2$ to isolate that sector
+Use one final block of length at least $5D^2$ to isolate that sector
 and realize any desired matrix unit there. Earlier intervals only have to
 act correctly on the chosen sector. Compress to its $s$ dimensions after
 $p$ sites. Its products eventually span the full algebra, so the quadratic

@@ -225,7 +225,7 @@ theorem IsBondMinimalAt.ranks_eq_of_all_cuts {T : MPSTensor d D}
     cutRank (interval N 0 (N / 2)) (mpv T (N := N)) = D ∧
       ∀ r, HasTensorRankLE (mpv T (N := N)) r ↔ D ≤ r := by
   have h := hT.hasTensorRankLE_of_all_cuts hN hDK hcuts hn
-  have hl : 12 * D ^ 2 ≤ N := by nlinarith
+  have hl : 10 * D ^ 2 ≤ N := by nlinarith
   have hm := (hT.le_cutRank_or_length_lt hN).resolve_right hl.not_gt
   refine ⟨le_antisymm (h.cutRank_le _) hm, fun r ↦ ⟨fun hr ↦ hm.trans (hr.cutRank_le _), ?_⟩⟩
   intro hr
@@ -263,7 +263,7 @@ theorem length_lt_twelve_mul_sq_of_not_tensorRankLE (T : MPSTensor d D)
   have hEK : E ≤ K := by
     rcases hA.le_cutRank_or_length_lt hN with h | h
     · exact h.trans (hcuts _)
-    · exact False.elim (h.not_ge ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hE 2)).trans hl))
+    · exact False.elim (h.not_ge (by nlinarith [Nat.pow_le_pow_left hE 2]))
   have hfit : 5 * E ^ 2 + 6 * E * K ≤ N := by nlinarith [Nat.pow_le_pow_left hEK 2]
   obtain ⟨I, inst, c, v, hcard, hh⟩ := hA.hasTensorRankLE_of_all_cuts hN hEK hcuts hfit
   exact hrank ⟨I, inst, c, v, hcard.trans hEK, hh⟩

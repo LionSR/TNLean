@@ -23,7 +23,7 @@ More generally, if the middle Schmidt rank is \(R\), the least periodic bond
 \(D\) satisfies
 \[
   D\le R\quad\text{or}\quad
-  \sqrt{N/12}<D\le (2R^6+R^4)D_W(N).
+  \sqrt{N/10}<D\le (2R^6+R^4)D_W(N).
 \]
 No uniformity across lengths is assumed. All statements concern exact equality.
 -/
@@ -47,7 +47,7 @@ private lemma minimum_of_boundary (hN : 0 < N)
     (he : ∀ σ, (C * Kraus.evalWord A (List.ofFn σ)).trace = ψ σ) :
     ∃ E ≤ periodicWBond N * D, ∃ T : MPSTensor d E,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      (E ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 12 * E ^ 2) := by
+      (E ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 10 * E ^ 2) := by
   obtain ⟨W, hW⟩ := exists_isPeriodicWState_periodicWBond hN
   have h (w : List (Fin d)) (hw : w.length = N) :
       (C * Kraus.evalWord A w).trace = ofState ψ w := by
@@ -68,7 +68,7 @@ theorem exists_minimal_mpv_of_short_cuts (hN : 0 < N)
     (hr : ∀ k ≤ N, k ≤ K ^ 2 + 2 * K → cutRank (interval N 0 k) ψ ≤ K) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 12 * D ^ 2) := by
+      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 10 * D ^ 2) := by
   obtain ⟨R, hr, A, C, _, he⟩ := exists_boundary_of_short_cuts hti hr
   obtain ⟨D, hd, h⟩ := minimum_of_boundary hN hti A C he
   exact ⟨D, hd.trans (Nat.mul_le_mul_left _ hr), h⟩
@@ -80,7 +80,7 @@ theorem exists_minimal_mpv_of_middle_cut (hN : 0 < N)
     (hr : cutRank (interval N 0 (N / 2)) ψ ≤ K) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 6 + K ^ 4), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
-      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 12 * D ^ 2) := by
+      (D ≤ cutRank (interval N 0 (N / 2)) ψ ∨ N < 10 * D ^ 2) := by
   obtain ⟨R, hr, A, C, _, he⟩ := exists_boundary_of_middle_cut hti hr
   obtain ⟨D, hd, h⟩ := minimum_of_boundary hN hti A C he
   exact ⟨D, hd.trans (Nat.mul_le_mul_left _ hr), h⟩
@@ -95,7 +95,7 @@ theorem exists_minimal_mpv_of_all_cuts (hN : 0 < N)
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = ψ σ) ∧
       ((D ≤ K ∧ cutRank (interval N 0 (N / 2)) ψ = D ∧
-        ∀ r, HasTensorRankLE ψ r ↔ D ≤ r) ∨ (¬ HasTensorRankLE ψ K ∧ N < 12 * D ^ 2)) := by
+        ∀ r, HasTensorRankLE ψ r ↔ D ≤ r) ∨ (¬ HasTensorRankLE ψ K ∧ N < 10 * D ^ 2)) := by
   obtain ⟨D, hd, T, hT, he, ha⟩ := exists_minimal_mpv_of_short_cuts (K := K) hN hti
     (fun _ _ _ ↦ hr _)
   refine ⟨D, hd, T, hT, he, ?_⟩
@@ -117,7 +117,7 @@ theorem OBCChainTensor.exists_periodic_mpv_sqrt {d K N : ℕ} (B : OBCChainTenso
     (hN : 0 < N) (hti : B.IsTranslationInvariantState) :
     ∃ D ≤ periodicWBond N * (2 * K ^ 3 + K ^ 2), ∃ T : MPSTensor d D,
       IsBondMinimalAt T N ∧ (∀ σ, mpv T σ = B.coeff σ) ∧
-      (D ≤ B.bondDim ⟨N / 2, by omega⟩ ∨ N < 12 * D ^ 2) := by
+      (D ≤ B.bondDim ⟨N / 2, by omega⟩ ∨ N < 10 * D ^ 2) := by
   obtain ⟨D, hd, T, hT, he, ha⟩ :=
     exists_minimal_mpv_of_short_cuts (K := K) (ψ := B.coeff) hN hti
     (fun k hk _ ↦ (B.cutRank_coeff_le ⟨k, by omega⟩).trans (B.bondDim_le _))

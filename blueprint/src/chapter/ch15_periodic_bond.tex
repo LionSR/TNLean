@@ -509,7 +509,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \begin{align*}
         n&\ge L_j+\sum_{k\ne j}(L_k+d_j).
     \end{align*}
-    In particular $n\ge6D^2$ suffices when $\sum_jd_j\le D$.
+    In particular $n\ge5D^2$ suffices when $\sum_jd_j\le D$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_short_word,lem:periodic_eliminate,lem:periodic_cyclic_word_span}
@@ -517,7 +517,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     For each $k\ne j$ choose $T$ by Lemma~\ref{lem:periodic_eliminate} and
     $|w|<d_j$ with $Z_j B_j^w T_j\ne0$ by Lemma~\ref{lem:periodic_short_word}.
     This eliminates $k$. Finish by Lemma~\ref{lem:periodic_cyclic_word_span}
-    with $L_j=6d_j^2$.
+    with $L_j=5d_j^2$.
 \end{proof}
 
 \begin{lemma}[Dimension of a cyclic boundary space]
@@ -546,7 +546,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \uses{lem:periodic_active,lem:periodic_rows_cut}
     Suppose the active blocks of total dimension at most $D$ span their cyclic
     matrix spaces simultaneously at $k$ and $N-k$, in particular if
-    $\min(k,N-k)\ge6D^2$. Then
+    $\min(k,N-k)\ge5D^2$. Then
     \begin{align*}
         R_k(\psi)&=\sum_j\sum_{u\in\Z/p_j\Z} r_{j,u}r_{j,u+k}
         \ge\sum_j d_j.
@@ -566,9 +566,9 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
         MPSTensor.IsBondMinimalAt.le_open_bond_or_length_lt}
     \leanok
     \uses{def:periodic_minimum,lem:periodic_rows_cut}
-    For minimum bond $D$ and middle rank $R$, either $D\le R$ or $N<12D^2$.
+    For minimum bond $D$ and middle rank $R$, either $D\le R$ or $N<10D^2$.
     The middle open bond of any open representation can replace $R$.
-    In particular any representation of bond $d$ with $N\ge12d^2$ can be replaced
+    In particular any representation of bond $d$ with $N\ge10d^2$ can be replaced
     by one of bond at most $R$.
 \end{corollary}
 \begin{proof}\leanok
@@ -586,7 +586,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     Every cyclic state has minimum periodic bond $D$ satisfying
     \begin{align*}
         D&\le (2R^6+R^4)D_W(N),\\
-        D&\le R\quad\text{or}\quad D>\sqrt{N/12}.
+        D&\le R\quad\text{or}\quad D>\sqrt{N/10}.
     \end{align*}
     If $R_j(\psi)\le K$ for $j\le\min(N,K^2+2K)$ then also
     $D\le(2K^3+K^2)D_W(N)$. This bound applies to site-dependent
@@ -779,8 +779,8 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \uses{lem:periodic_active,lem:periodic_cyclic_dimension}
     For a sector of dimension $s$ and period $p$ in an active block, words of
     length $L=pk$ can induce any endomorphism there if $k\ge s^2+2s-3$.
-    If $2qL+6D^2\le N$, some cut has rank at least $s^{2q}$.
-    The same holds for any multiple $L\ge6D^2$ of $p$.
+    If $2qL+5D^2\le N$, some cut has rank at least $s^{2q}$.
+    The same holds for any multiple $L\ge5D^2$ of $p$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_cyclic_dimension,lem:periodic_cyclic_word_span,cor:shitov_quadratic_block_injectivity,lem:periodic_quadratic,lem:periodic_alternating}
@@ -799,13 +799,13 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \uses{def:periodic_product_rank,lem:periodic_active}
     A block of period $p$ with one-dimensional sectors is a sum of $p$ translated
     products whenever $p\mid N$. For any periodic representation of bond $D$,
-    if $2q(6D^2+D)+6D^2\le N$, then $r\le D$ or some cut has rank at least $4^q$.
+    if $2q(5D^2+D)+5D^2\le N$, then $r\le D$ or some cut has rank at least $4^q$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:periodic_active,lem:periodic_sector_control}
     Each starting sector contributes a product of scalars. Otherwise use
     Lemma~\ref{lem:periodic_sector_control} with $s\ge2$ and a multiple of $p$
-    between $6D^2$ and $6D^2+D$.
+    between $5D^2$ and $5D^2+D$.
 \end{proof}
 
 \begin{lemma}[Coincidence of the three ranks]
@@ -817,7 +817,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     \leanok
     \uses{def:periodic_minimum,def:periodic_product_rank,def:seqanc_cut_matrix}
     Suppose every cut has rank at most $K$. If $D\le K$ is minimal and
-    $N\ge6D^2+6DK$, then $r=R=D$. Consequently for $N\ge12K^2$ and $r>K$ every
+    $N\ge5D^2+6DK$, then $r=R=D$. Consequently for $N\ge12K^2$ and $r>K$ every
     periodic representation has bond greater than $\sqrt{N/12}$. This also holds
     eventually along any family satisfying the rank hypotheses eventually.
 \end{lemma}
@@ -838,7 +838,7 @@ is characterized by ordinary tensor rank (Theorem~\ref{thm:periodic_all_cuts}).
     Then either $D=R=r\le K$, or
     \begin{align*}
         r&>K,\\
-        \sqrt{N/12}&<D\le (2K^3+K^2)D_W(N).
+        \sqrt{N/10}&<D\le (2K^3+K^2)D_W(N).
     \end{align*}
     For fixed $K$ this gives the square-root scale in the growing-rank regime of
     \cite[Section~VIII]{Florido2025Product}.

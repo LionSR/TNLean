@@ -16,7 +16,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.ActiveBlocks
 Let a ring of length \(N\) have minimum exact periodic bond \(D\). At a cut with
 both sides of length at least \(5D^2\), the physical Schmidt rank is at least
 \(D\). In particular either the middle cut already has rank at least \(D\) or
-\(N < 12D^2\). The comparison with an open chain allows fully site-dependent
+\(N < 10D^2\). The comparison with an open chain allows fully site-dependent
 letters and rectangular internal bonds. The periodic tensor can depend on \(N\).
 -/
 
@@ -71,18 +71,18 @@ theorem IsBondMinimalAt.le_cutRank {T : MPSTensor d D} (hT : IsBondMinimalAt T N
     (C i).bond_le_finrank_cyclicBoundarySpace k)
 
 /-- **Periodic bond gap.** Either the middle Schmidt rank is at least the minimum
-periodic bond, or that bond is strictly larger than \(\sqrt{N/12}\). -/
+periodic bond, or that bond is strictly larger than \(\sqrt{N/10}\). -/
 theorem IsBondMinimalAt.le_cutRank_or_length_lt {T : MPSTensor d D}
     (hT : IsBondMinimalAt T N) (hN : 0 < N) :
-    D ≤ cutRank (interval N 0 (N / 2)) (mpv T (N := N)) ∨ N < 12 * D ^ 2 := by
-  by_cases h : N < 12 * D ^ 2
+    D ≤ cutRank (interval N 0 (N / 2)) (mpv T (N := N)) ∨ N < 10 * D ^ 2 := by
+  by_cases h : N < 10 * D ^ 2
   · exact Or.inr h
   exact Or.inl (hT.le_cutRank hN (by omega) (by omega))
 
 /-- A periodic representation with a long ring admits an exact compression to
 at most the middle Schmidt rank. The input tensor need not be minimal. -/
 theorem exists_mpv_eq_le_middle_cutRank (T : MPSTensor d D)
-    (hN : 0 < N) (hlong : 12 * D ^ 2 ≤ N) :
+    (hN : 0 < N) (hlong : 10 * D ^ 2 ≤ N) :
     ∃ (E : ℕ) (S : MPSTensor d E), E ≤ cutRank (interval N 0 (N / 2)) (mpv T (N := N)) ∧
       ∀ σ : Fin N → Fin d, mpv S σ = mpv T σ := by
   obtain ⟨E, S, hE, hS, he⟩ := exists_bondMinimalAt T N
@@ -96,7 +96,7 @@ internal bond sizes need not agree with one another. -/
 theorem IsBondMinimalAt.le_open_bond_or_length_lt {T : MPSTensor d D}
     (hT : IsBondMinimalAt T N) (hN : 0 < N) {E : ℕ} (B : OBCChainTensor d E N)
     (he : ∀ σ, mpv T σ = B.coeff σ) :
-    D ≤ B.bondDim ⟨N / 2, by omega⟩ ∨ N < 12 * D ^ 2 := by
+    D ≤ B.bondDim ⟨N / 2, by omega⟩ ∨ N < 10 * D ^ 2 := by
   refine (hT.le_cutRank_or_length_lt hN).imp_left fun h ↦ ?_
   rw [funext he] at h
   exact h.trans (B.cutRank_coeff_le ⟨N / 2, by omega⟩)
