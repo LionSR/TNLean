@@ -1,0 +1,16 @@
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 9227 file(s)
+✔ [8491/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.PairedPreparation (15s)
+✔ [8493/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.ResetFrame (16s)
+✔ [8495/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorCosts (20s)
+✔ [8497/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.ResetChannel (7.9s)
+✔ [8499/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.ScalarSector (3.1s)
+✔ [8501/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension (4.4s)
+✔ [8503/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank (3.9s)
+✔ [8505/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRefinement (4.4s)
+✔ [8507/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralAlphabet (6.6s)
+✔ [8509/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralExtremal (6.5s)
+✔ [8511/8512] Built TNLean.MPS.FundamentalTheorem.Refinement.UniformReset (5.4s)
+Build completed successfully (8512 jobs).

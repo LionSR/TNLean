@@ -1,0 +1,183 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.OrthogonalInputRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorFilter
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorProjection
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorRank
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+
+/-!
+# Extending a root from the recurrent subspace
+
+Let the target split as a power of a channel on a supporting corner plus
+a map acting on the complementary input corner. A right inverse to the
+remaining steps, implemented by a single output filter, transfers the
+second summand to the root. It contributes at most its original Choi rank.
+The resulting root uses one channel at every step.
+
+The application to peripheral ranges addresses the physical dimension in
+the converse of arXiv:1708.00029, Theorem 4.1, lines 812--818.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix
+
+namespace MPSTensor.SectorTransport
+
+open SparseTransport
+
+variable {D : ℕ} {A E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+
+/-- Lift a root from a supporting corner without losing the Choi-rank bound.
+A transient input takes a single step into the corner and stays there. -/
+theorem exists_root_of_corner {n : ℕ} (hE : IsChannel E) (hA : IsCPMap A)
+    {R L : Matrix (Fin D) (Fin D) ℂ} (hR : R * R = R)
+    (hout : ∀ Y, R * A Y = A Y) (hin : A * singleKrausMap R = A)
+    (ht : ∀ Y, R * Y = Y → (A Y).trace = Y.trace)
+    (hrank : Channel.choiRank A ≤ Channel.choiRank (A ^ (n + 1)))
+    (hsplit : E = A ^ (n + 1) + E * singleKrausMap (1 - R))
+    (hL : R * L = L) (hinv : ∀ Y, (A ^ n) (L * E Y * Lᴴ) = E Y) :
+    ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
+      IsChannel G ∧ G ^ (n + 1) = E ∧ Channel.choiRank G ≤ Channel.choiRank E ∧
+      ∀ Y, R * Y = Y → G Y = A Y := by
+  let B := E * singleKrausMap (1 - R)
+  let G := A + singleKrausMap L * B
+  have hB : IsCPMap B := hE.cp.comp (singleKrausMap_isCPMap _)
+  have hLB : IsCPMap (singleKrausMap L * B) := (singleKrausMap_isCPMap _).comp hB
+  have hG (Y) : R * G Y = G Y := by
+    simp only [G, LinearMap.add_apply, Matrix.mul_add, hout, mul_apply_eq_comp,
+      singleKrausMap_apply, ← Matrix.mul_assoc, hL]
+  have hGA (Y) (hY : R * Y = Y) : G Y = A Y := by
+    simp only [G, B, LinearMap.add_apply, mul_apply_eq_comp, singleKrausMap_apply, Matrix.sub_mul,
+      Matrix.one_mul, hY, sub_self, Matrix.zero_mul, map_zero, add_zero]
+  have hstep : G * G = A * G := LinearMap.ext fun Y ↦ hGA _ (hG Y)
+  have hpow (k : ℕ) : G ^ (k + 1) = A ^ k * G := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [pow_succ, ih, mul_assoc, hstep, ← mul_assoc, ← pow_succ]
+  have hroot : G ^ (n + 1) = E := by
+    have he : A ^ n * (singleKrausMap L * B) = B := LinearMap.ext fun Y ↦ hinv _
+    rw [hpow, show G = A + singleKrausMap L * B from rfl, mul_add, he, ← pow_succ]
+    exact hsplit.symm
+  have htp (Y) : (G Y).trace = Y.trace := by
+    have htr (k : ℕ) : ((G ^ (k + 1)) Y).trace = (G Y).trace := by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        have hs : R * (G ^ (k + 1)) Y = (G ^ (k + 1)) Y := by
+          rw [pow_succ', mul_apply_eq_comp]
+          exact hG _
+        rw [pow_succ', mul_apply_eq_comp, hGA _ hs, ht _ hs, ih]
+    have h := htr n
+    rw [hroot, hE.tp] at h
+    exact h.symm
+  refine ⟨G, ⟨hA.add hLB, htp⟩, hroot, ?_, hGA⟩
+  have hin' : A ^ (n + 1) * singleKrausMap R = A ^ (n + 1) := by
+    rw [pow_succ, mul_assoc, hin]
+  have he := choiRank_add_complementary_inputs (hA.pow (n + 1)) hE.cp hR
+  rw [hin', ← hsplit] at he
+  rw [he]
+  exact (choiRank_add_le hA hLB).trans (Nat.add_le_add hrank
+    (choiRank_singleKrausMap_mul_le hB _))
+
+variable {κ : Type} [Fintype κ] [DecidableEq κ] {m d : κ → ℕ}
+  {W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ}
+  {w : ∀ i, Fin (m i) → ℝ}
+  {π : Equiv.Perm κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+  {Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ}
+  {P F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+
+private theorem pow_embed_eq (hW : W.IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    (p : ℕ) (X : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) :
+    (F ^ p) (embed W w X) = (transition W π U Q ^ p) (embed W w X) := by
+  induction p generalizing X with
+  | zero => simp
+  | succ p ih =>
+    rw [pow_succ, pow_succ (transition W π U Q), mul_apply_eq_comp, mul_apply_eq_comp,
+      transition_embed hW hQ, hact, ih]
+
+private theorem pow_partial_trace (hW : W.IsIsometry) (hw₁ : ∀ i, ∑ a, w i a = 1)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    {p : ℕ} (hp : 0 < p) (hr : ∀ i, pathProduct π Q p i = reset (w i))
+    (Y : Matrix (Fin D) (Fin D) ℂ) :
+    (transition W π U Q ^ p) Y = (F ^ p) (embed W w (noiseless W Y)) := by
+  rw [pow_embed_eq hW hQ hact, transition_pow hW hQ hp]
+  have ht (i) : ∑ a, read W (embed W w (noiseless W Y)) i a = ∑ a, read W Y i a :=
+    congrFun (noiseless_embed hW hw₁ (noiseless W Y)) i
+  simp only [transition_apply_of_reset (transports_pathProduct hQ p) hr, ht]
+
+private theorem pow_range (hW : W.IsIsometry) (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    {p : ℕ} (hp : 0 < p) (hr : ∀ i, pathProduct π Q p i = reset (w i))
+    (hran : ∀ Y, ∃ X, P Y = embed W w X) (hpow : E = F ^ p * P)
+    (Y : Matrix (Fin D) (Fin D) ℂ) : ∃ Z, E Y = embed W w Z := by
+  obtain ⟨X, hX⟩ := hran Y
+  rw [hpow, mul_apply_eq_comp, hX, pow_embed_eq hW hQ hact, transition_pow hW hQ hp,
+    transition_apply_of_reset (transports_pathProduct hQ p) hr]
+  exact ⟨_, rfl⟩
+
+/-- Given the dynamics on the image of a channel projection, its positive
+power after projection has a homogeneous root of no greater Choi rank.
+Only the action of the supplied linear map on the image matters. -/
+theorem exists_root_of_sector_dynamics (hP : IsChannel P) (hW : W.IsIsometry)
+    (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
+    (hw : ∀ i a, 0 < w i a) (hw₁ : ∀ i, ∑ a, w i a = 1)
+    (hfix : ∀ X, P (embed W w X) = embed W w X)
+    (hran : ∀ Y, ∃ X, P Y = embed W w X)
+    (hU : ∀ i, (U i).IsUnitaryBetween)
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    {p : ℕ} (hp : 0 < p) (hE : IsChannel E) (hpow : E = F ^ p * P) :
+    ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
+      IsChannel G ∧ G ^ p = E ∧ Channel.choiRank G ≤ Channel.choiRank E ∧
+      ∀ X, G (embed W w X) = F (embed W w X) := by
+  obtain _ | n := p
+  · omega
+  by_cases hn : n = 0
+  · subst n
+    refine ⟨E, hE, pow_one _, le_rfl, fun X ↦ ?_⟩
+    rw [hpow, pow_one, mul_apply_eq_comp, hfix]
+  have hn' : 0 < n := Nat.pos_of_ne_zero hn
+  obtain ⟨Q, hQ, hr, hs⟩ := exists_sparse_resets π hp hm hw hw₁
+  let T := transition W π U Q
+  have hT : IsCPMap T := Kraus.isCPMap_mapLM _
+  have hrank := choiRank_transition_le_pow hW hd hw (fun i ↦ (hU i).1) hQ hp hr hs
+  have hpowT := pow_partial_trace hW hw₁ hQ hact hp hr
+  have he : E = T ^ (n + 1) + E * singleKrausMap (1 - sectorProj W) := by
+    apply LinearMap.ext
+    intro Y
+    unfold T
+    rw [LinearMap.add_apply, hpowT, hpow, mul_apply_eq_comp,
+      projection_split hP hW hw hw₁ hfix hran, map_add, mul_apply_eq_comp,
+      mul_apply_eq_comp, singleKrausMap_apply, conjTranspose_sub, conjTranspose_one,
+      sectorProj_hermitian]
+  obtain ⟨L, hL, hinv⟩ := exists_right_inverse_filter hW hm hw (π.injective.iterate n)
+    (fun i ↦ (isUnitaryBetween_pathProduct hU n i).2) (transports_pathProduct hQ n)
+  have hright (Y) : (T ^ n) (L * E Y * Lᴴ) = E Y := by
+    obtain ⟨Z, hZ⟩ := pow_range hW hQ hact hp hr hran hpow Y
+    rw [hZ]
+    unfold T
+    rw [transition_pow hW hQ hn', hinv]
+  have hin : T * singleKrausMap (sectorProj W) = T := by
+    apply LinearMap.ext
+    intro Y
+    rw [mul_apply_eq_comp, singleKrausMap_apply]
+    exact transition_mul_sectorProj (U := U) hW hQ Y
+  obtain ⟨G, hG, hroot, hle, hagree⟩ := exists_root_of_corner hE hT (sectorProj_sq hW)
+    (sectorProj_mul_transition (U := U) hW hQ) hin
+    (fun _ h ↦ trace_transition hW (fun i ↦ (hU i).1) hQ h) hrank he hL hright
+  refine ⟨G, hG, hroot, hle, fun X ↦ ?_⟩
+  rw [hagree (embed W w X) (by unfold embed; rw [sectorProj_mul_assemble hW]), hact]
+  exact transition_embed hW hQ X
+
+end MPSTensor.SectorTransport

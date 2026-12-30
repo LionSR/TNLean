@@ -1,0 +1,8 @@
+'MPSTensor.exists_channel_asymptotic_powers_choiRank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.range_le_peripheralSubspace_of_pow_succ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

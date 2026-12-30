@@ -1,0 +1,81 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank
+public import QICLean.Kraus.BlockingTransfer
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
+
+/-!
+# A common fine tensor for every asymptotic power
+
+The physical alphabet can be chosen once, independently of the blocking
+length. For every length at least two, a local isometry relates the blocked
+tensor to any minimal Kraus representation of the corresponding projected
+power. The construction is valid for arbitrary channels, including ones
+with transient input states.
+
+This concerns the projected transfer powers. It gives a refinement of the
+original powers only at lengths where projection leaves the power unchanged.
+-/
+
+@[expose] public section
+
+open MPTensor
+open scoped Matrix
+
+namespace MPSTensor
+
+variable {d D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+
+/-- The words of length `n` on the fine alphabet give a Kraus family for the
+`n`-th transfer power. -/
+theorem choiRank_transferMap_pow_le (A : MPSTensor d D) (n : ℕ) :
+    Channel.choiRank (Kraus.mapLM A ^ n) ≤ d ^ n := by
+  rw [← Kraus.transferMap_block, Channel.choiRank_mapLM_eq_finrank_span]
+  refine (finrank_range_le_card (R := ℂ) (Kraus.block A n)).trans ?_
+  simp
+
+/-- The Choi rank of the square is at most the square of the Choi rank.
+In particular a square root of a full Choi rank map needs at least `D` letters. -/
+theorem le_choiRank_of_sq_full (hF : IsCPMap F)
+    (hfull : Channel.choiRank (F ^ 2) = D ^ 2) : D ≤ Channel.choiRank F := by
+  obtain ⟨A, hA⟩ := Channel.hasKrausCard_choiRank_of_cp hF
+  have ha : F = Kraus.mapLM A := LinearMap.ext hA
+  rw [ha] at hfull
+  exact (Nat.pow_le_pow_iff_left two_ne_zero).mp
+    (hfull.symm.trans_le (choiRank_transferMap_pow_le A 2))
+
+/-- One left-canonical tensor simultaneously refines minimal tensors for
+every projected power of length at least two. The common fine alphabet is
+no larger than *each* coarse alphabet. For full peripheral support it has at
+most `2 * D - 1` letters. -/
+theorem exists_tensor_for_asymptotic_powers (hF : IsChannel F) :
+    ∃ (r : ℕ) (A : MPSTensor r D), IsLeftCanonical A ∧
+      ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → r ≤ 2 * D - 1) ∧
+      ∀ n, 2 ≤ n →
+        Kraus.mapLM (Kraus.block A n) = F ^ n * F.peripheralProjection ∧
+        ∀ {s : ℕ} (B : MPSTensor s D), Kraus.mapLM B = F ^ n * F.peripheralProjection →
+          Channel.choiRank (Kraus.mapLM B) = s →
+          r ≤ s ∧ ∃ V : Matrix (Fin n → Fin r) (Fin s) ℂ, Vᴴ * V = 1 ∧
+            ∀ α, Kraus.block A n α = ∑ j, V α j • B j := by
+  obtain ⟨G, hG, -, hpow, hle, hlin⟩ := exists_channel_asymptotic_powers_choiRank_le hF
+  obtain ⟨A, hA⟩ := Channel.hasKrausCard_choiRank_of_cp hG.cp
+  have ha : G = Kraus.mapLM A := LinearMap.ext hA
+  refine ⟨_, A, kraus_sum_conjTranspose_mul_of_tp A G hA hG.tp, hlin, fun n hn ↦ ?_⟩
+  have hb : Kraus.mapLM (Kraus.block A n) = F ^ n * F.peripheralProjection := by
+    rw [Kraus.transferMap_block, ← ha, hpow n hn]
+  refine ⟨hb, fun {s} B hB hs ↦ ⟨?_, kraus_rectangular_freedom' _ _ (fun Y ↦ ?_) ?_⟩⟩
+  · rw [← hs, hB]
+    exact hle n (by omega)
+  · rw [← Kraus.transferMap_apply, ← Kraus.transferMap_apply, hb, hB]
+  · simp only [Fintype.card_fin, Fintype.card_fun]
+    rw [← hs, hB, ← hb, Kraus.transferMap_block]
+    exact choiRank_transferMap_pow_le A n
+
+end MPSTensor

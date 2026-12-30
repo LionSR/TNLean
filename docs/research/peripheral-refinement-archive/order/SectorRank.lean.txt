@@ -1,0 +1,128 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorProjection
+public import QICLean.Channel.KrausMap.KrausRank
+
+/-!
+# Kraus cost of transmitting a noiseless subsystem
+
+A full reset uses one independent Kraus operator for each pair of
+noisy coordinates on an edge, irrespective of the dimension of the
+quantum state carried along that edge. The resulting quadratic cost
+dominates the linear cost of the two-step construction. This gives the
+rank comparison needed for the reverse direction of
+arXiv:1708.00029, Theorem 4.1, lines 812--818, on the recurrent subspace.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset
+
+namespace MPSTensor.SectorTransport
+
+variable {κ : Type} {D : ℕ} {m d : κ → ℕ}
+  {W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ}
+  {π : κ → κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+  {w : ∀ i, Fin (m i) → ℝ}
+
+private def resetKraus (W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ)
+    (w : ∀ i, Fin (m i) → ℝ) (π : κ → κ)
+    (U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ)
+    (x : (i : κ) × (Fin (m i) × Fin (m (π i)))) : Matrix (Fin D) (Fin D) ℂ :=
+  let ⟨i, a, b⟩ := x
+  (Real.sqrt (w i a) : ℂ) • (slice W i a * U i * (slice W (π i) b)ᴴ)
+
+variable [DecidableEq κ]
+
+private theorem linearIndependent_resetKraus [Finite κ] (hW : W.IsIsometry)
+    (hd : ∀ i, 0 < d i) (hw : ∀ i a, 0 < w i a) (hU : ∀ i, (U i).IsIsometry) :
+    LinearIndependent ℂ (resetKraus W w π U) := by
+  let := Fintype.ofFinite κ
+  rw [Fintype.linearIndependent_iff]
+  rintro c hc ⟨i, a, b⟩
+  have h := congrArg (fun M ↦ (slice W i a)ᴴ * M * slice W (π i) b) hc
+  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_zero, Matrix.zero_mul,
+    Matrix.mul_smul, Matrix.smul_mul] at h
+  rw [sum_eq_single (⟨i, a, b⟩ : (k : κ) × (Fin (m k) × Fin (m (π k))))] at h
+  · have ha : (slice W i a)ᴴ * slice W i a = 1 := slice_isIsometry hW _ _
+    have hb : (slice W (π i) b)ᴴ * slice W (π i) b = 1 := slice_isIsometry hW _ _
+    have hr : (Real.sqrt (w i a) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 (hw i a)).ne'
+    have hu : U i ≠ 0 := by
+      have := NeZero.of_pos (hd (π i))
+      intro h0
+      have he : (U i)ᴴ * U i = 1 := hU i
+      simp [h0] at he
+    simp only [resetKraus, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc, ha,
+      Matrix.one_mul] at h
+    rw [Matrix.mul_assoc, hb, Matrix.mul_one] at h
+    exact (smul_eq_zero.mp h).resolve_right (smul_ne_zero hr hu)
+  · rintro ⟨j, u, v⟩ _ hne
+    simp only [resetKraus, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc]
+    by_cases hij : i = j
+    · subst j
+      by_cases hau : a = u
+      · subst u
+        have hvb : v ≠ b := by
+          rintro rfl
+          exact hne rfl
+        rw [Matrix.mul_assoc _ (slice W (π i) v)ᴴ, slice_orthogonal_of_ne hW hvb]
+        simp
+      · rw [slice_orthogonal_of_ne hW hau]
+        simp
+    · rw [slice_orthogonal hW hij]
+      simp
+  · simp
+
+variable [Fintype κ]
+
+/-- The exact Choi rank for a reset followed by a permutation of the
+noiseless registers. -/
+theorem choiRank_of_reset (hW : W.IsIsometry) (hd : ∀ i, 0 < d i)
+    (hw : ∀ i a, 0 < w i a) (hU : ∀ i, (U i).IsIsometry)
+    {E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (he : ∀ Y, E Y = embed W w fun i ↦ U i * noiseless W Y (π i) * (U i)ᴴ) :
+    Channel.choiRank E = ∑ i, m i * m (π i) := by
+  have heq : E = Kraus.mapLM (resetKraus W w π U) := by
+    apply LinearMap.ext
+    intro Y
+    simp only [he, Kraus.mapLM_apply, Kraus.map_apply, Fintype.sum_sigma,
+      Fintype.sum_prod_type, embed, assemble, noiseless, Matrix.mul_sum, Matrix.sum_mul,
+      Finset.smul_sum]
+    refine sum_congr rfl fun i _ ↦ sum_congr rfl fun a _ ↦ sum_congr rfl fun b _ ↦ ?_
+    simp only [resetKraus, read, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+      Matrix.mul_smul, Matrix.smul_mul, smul_smul, ← Complex.ofReal_mul,
+      Real.mul_self_sqrt (hw i a).le, conjTranspose_mul, conjTranspose_conjTranspose,
+      Matrix.mul_assoc]
+  rw [heq, Channel.choiRank_mapLM_eq_finrank_span,
+    finrank_span_eq_card (linearIndependent_resetKraus hW hd hw hU)]
+  simp only [Fintype.card_sigma, Fintype.card_prod, Fintype.card_fin]
+
+omit [DecidableEq κ] in
+theorem linear_cost (hm : ∀ i, 0 < m i) (hπ : Function.Bijective π) :
+    (∑ i, (m i + m (π i) - 1)) + Fintype.card κ = 2 * ∑ i, m i := by
+  calc
+    _ = ∑ i, (m i + m (π i) - 1 + 1) := by simp [sum_add_distrib]
+    _ = ∑ i, (m i + m (π i)) := sum_congr rfl fun i _ ↦ Nat.sub_add_cancel (by have := hm i; omega)
+    _ = _ := by
+      rw [sum_add_distrib, two_mul]
+      exact congrArg _ (Equiv.sum_comp (Equiv.ofBijective π hπ) m)
+
+omit [DecidableEq κ] in
+theorem linear_cost_le_reset (hm : ∀ i, 0 < m i) (hπ : Function.Bijective π)
+    {τ : κ → κ} (hτ : Function.Bijective τ) :
+    ∑ i, (m i + m (π i) - 1) ≤ ∑ i, m i * m (τ i) := by
+  have he := Nat.add_right_cancel ((linear_cost hm hπ).trans (linear_cost hm hτ).symm)
+  rw [he]
+  refine sum_le_sum fun i _ ↦ ?_
+  rw [Nat.sub_le_iff_le_add]
+  nlinarith [hm i, hm (τ i)]
+
+end MPSTensor.SectorTransport

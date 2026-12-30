@@ -1,0 +1,7 @@
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 9227 file(s)
+✔ [8445/8448] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRefinement (2.6s)
+✔ [8446/8448] Built TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility (2.6s)
+Build completed successfully (8448 jobs).

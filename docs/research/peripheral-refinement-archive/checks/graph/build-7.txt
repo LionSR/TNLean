@@ -1,0 +1,6 @@
+✔ [8483/8502] Built TNLean.MPS.FundamentalTheorem.Refinement.StableCorner (3.8s)
+✔ [8485/8502] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel (3.9s)
+✔ [8487/8502] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorGraph (2.2s)
+✔ [8489/8502] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension (3.1s)
+✔ [8501/8502] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorGraphRank (3.5s)
+Build completed successfully (8502 jobs).

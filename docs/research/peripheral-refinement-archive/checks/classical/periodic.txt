@@ -1,0 +1,6 @@
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 9227 file(s)
+✔ [8449/8450] Built TNLean.MPS.FundamentalTheorem.Refinement.PeriodicRefinementOrder (3.8s)
+Build completed successfully (8450 jobs).

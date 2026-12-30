@@ -1,0 +1,267 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.SparseTransport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.Bilinear
+import Mathlib.Data.Finset.Sigma
+
+/-!
+# Sparse roots of simultaneous resets along cycles
+
+On a finite set of sectors, let the transition at \(i\) carry the state of \(π i\)
+to that of \(i\). We require every product of \(p\) transitions to forget its input.
+The total number of nonzero entries needed is at most the number in the prescribed
+\(p\)-step transitions. The proof pays for each constraint once, when its last
+undetermined transition is chosen.
+
+This is the classical part of the physical dimension bound for the reverse implication
+of arXiv:1708.00029, Theorem 4.1, for transfer maps with peripheral range.
+-/
+
+@[expose] public section
+
+open Matrix Finset Function
+
+namespace MPSTensor.SparseTransport
+
+variable {κ : Type} {m : κ → ℕ} {π : κ → κ}
+
+/-- Ordered product of rectangular matrices, following \(π\) from the output
+sector toward the input. -/
+def pathProduct {R : Type*} [Semiring R]
+    (π : κ → κ) (Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) R) :
+    (k : ℕ) → (i : κ) → Matrix (Fin (m i)) (Fin (m (π^[k] i))) R
+  | 0, i => (1 : Matrix (Fin (m i)) (Fin (m i)) R)
+  | k + 1, i => pathProduct π Q k i * Q (π^[k] i)
+
+variable {Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ} {w : ∀ i, Fin (m i) → ℝ}
+
+theorem transports_pathProduct (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) (k : ℕ)
+    (i : κ) : Transports (w i) (w (π^[k] i)) (pathProduct π Q k i) := by
+  induction k with
+  | zero =>
+    change Transports (w i) (w i) 1
+    refine ⟨fun u v ↦ ?_, fun v ↦ ?_, Matrix.one_mulVec _⟩
+    · rw [Matrix.one_apply]
+      split <;> simp
+    · simp [Matrix.one_apply]
+  | succ k ih => exact ih.mul (hQ (π^[k] i))
+
+private theorem pathProduct_reset_of_le (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    {k l : ℕ} (h : k ≤ l) {i : κ} (hr : pathProduct π Q k i = reset (w i)) :
+    pathProduct π Q l i = reset (w i) := by
+  induction l, h using Nat.le_induction with
+  | base => exact hr
+  | succ l _ ih =>
+    rw [pathProduct, ih]
+    exact (hQ _).reset_mul _
+
+variable [DecidableEq κ]
+
+private def edges (π : κ → κ) (k : ℕ) (i : κ) : Finset κ :=
+  (Finset.range k).image (fun s ↦ π^[s] i)
+
+private theorem edges_succ (π : κ → κ) (k : ℕ) (i : κ) :
+    edges π (k + 1) i = insert (π^[k] i) (edges π k i) := by
+  rw [edges, Finset.range_add_one, image_insert]
+  rfl
+
+private def Simple (π : κ → κ) (k : ℕ) (i : κ) : Prop :=
+  ∀ a b : ℕ, a < b → b < k → π^[a] i ≠ π^[b] i
+
+omit [DecidableEq κ] in
+private theorem exists_short_path (π : κ → κ) {p : ℕ} (hp : 0 < p) (i : κ) :
+    ∃ k, 0 < k ∧ k ≤ p ∧ π^[k] i = π^[p] i ∧ Simple π k i := by
+  classical
+  have hex : ∃ k, 0 < k ∧ π^[k] i = π^[p] i := ⟨p, hp, rfl⟩
+  let k := Nat.find hex
+  obtain ⟨hk, he⟩ := Nat.find_spec hex
+  refine ⟨k, hk, Nat.find_min' hex ⟨hp, rfl⟩, he, ?_⟩
+  intro a b hab hbk hab'
+  apply Nat.find_min hex (show k - b + a < k by omega)
+  refine ⟨by omega, ?_⟩
+  rw [iterate_add_apply, hab', ← iterate_add_apply, Nat.sub_add_cancel hbk.le]
+  exact he
+
+private theorem pathProduct_congr {Q' : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ}
+    {k : ℕ} {i : κ} (h : ∀ j ∈ edges π k i, Q j = Q' j) :
+    pathProduct π Q k i = pathProduct π Q' k i := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [edges_succ] at h
+    rw [pathProduct, pathProduct, h _ (mem_insert_self ..),
+      ih fun j hj ↦ h j (mem_insert_of_mem hj)]
+
+private theorem pathProduct_reset_of_mem (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    {k : ℕ} {i j : κ} (hj : j ∈ edges π k i) (hr : Q j = reset (w j)) :
+    pathProduct π Q k i = reset (w i) := by
+  induction k with
+  | zero => simp [edges] at hj
+  | succ k ih =>
+    rw [edges_succ, mem_insert] at hj
+    rw [pathProduct]
+    rcases hj with rfl | hj
+    · rw [hr]
+      exact (transports_pathProduct hQ k i).mul_reset
+    · rw [ih hj]
+      exact (hQ _).reset_mul _
+
+private theorem linear_update (Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ)
+    {k : ℕ} {i j : κ} (hs : Simple π k i) (hj : j ∈ edges π k i) :
+    ∃ L : Matrix (Fin (m j)) (Fin (m (π j))) ℝ →ₗ[ℝ]
+        Matrix (Fin (m i)) (Fin (m (π^[k] i))) ℝ,
+      ∀ R, L R = pathProduct π (update Q j R) k i := by
+  induction k with
+  | zero => simp [edges] at hj
+  | succ k ih =>
+    rw [edges_succ, mem_insert] at hj
+    by_cases he : π^[k] i = j
+    · subst j
+      have hnot : π^[k] i ∉ edges π k i := by
+        rintro h
+        obtain ⟨s, hs', he⟩ := mem_image.mp h
+        exact hs s k (mem_range.mp hs') (Nat.lt_succ_self _) he
+      refine ⟨mulLeftLinearMap _ ℝ (pathProduct π Q k i), fun R ↦ ?_⟩
+      rw [pathProduct, update_self]
+      exact congrArg (· * R) (pathProduct_congr fun t ht ↦
+        (update_of_ne (show t ≠ π^[k] i from fun h ↦ hnot (h ▸ ht)) R Q).symm)
+    · have ht : Simple π k i := fun a b hab hb ↦ hs a b hab (Nat.lt_succ_of_lt hb)
+      obtain ⟨L, hL⟩ := ih ht (hj.resolve_left (Ne.symm he))
+      refine ⟨mulRightLinearMap _ ℝ (Q (π^[k] i)) ∘ₗ L, fun R ↦ ?_⟩
+      rw [pathProduct, update_of_ne he]
+      exact congrArg (· * Q _) (hL R)
+
+
+private theorem update_transports (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    {j : κ} {R : Matrix (Fin (m j)) (Fin (m (π j))) ℝ} (hR : Transports (w j) (w (π j)) R)
+    (i : κ) : Transports (w i) (w (π i)) (update Q j R i) := by
+  by_cases he : i = j
+  · subst i
+    rwa [update_self]
+  · rw [update_of_ne he]
+    exact hQ i
+
+private theorem choose_edge (u : ∀ i, Fin (m i)) (hw : ∀ i a, 0 < w i a)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) (k : κ → ℕ)
+    (hs : ∀ i, Simple π (k i) i) (j : κ) (J : Finset κ)
+    (hj : ∀ i ∈ J, j ∈ edges π (k i) i) :
+    ∃ R, Transports (w j) (w (π j)) R ∧
+      (∀ i ∈ J, pathProduct π (update Q j R) (k i) i = pathProduct π Q (k i) i) ∧
+      (support R).card ≤ (m j - 1) + m (π j) +
+        ∑ i ∈ J, (m i - 1) * (m (π^[k i] i) - 1) := by
+  choose L hL using fun i : J ↦ linear_update Q (hs i.val) (hj i.val i.property)
+  let C (i : κ) := {a // a ≠ u i}
+  let E (i : J) := Matrix (C i.val) (C (π^[k i.val] i.val)) ℝ
+  let T : Matrix (Fin (m j)) (Fin (m (π j))) ℝ →ₗ[ℝ] (∀ i : J, E i) :=
+    { toFun := fun R i ↦ (L i R).submatrix Subtype.val Subtype.val
+      map_add' := by intro A B; simp only [map_add]; rfl
+      map_smul' := by intro c A; simp only [map_smul]; rfl }
+  obtain ⟨R, hR, hT, hc⟩ := (hQ j).exists_sparse (u j) (u (π j)) T
+  refine ⟨R, hR, ?_, hc.trans ?_⟩
+  · intro i hi
+    apply (transports_pathProduct (update_transports hQ hR) (k i) i).ext_of_corner
+      (transports_pathProduct hQ _ _) (u i) (u _) (hw _ _).ne'
+    intro a b ha hb
+    have h : (L ⟨i, hi⟩ R) a b = (L ⟨i, hi⟩ (Q j)) a b :=
+      congrArg (fun x ↦ x ⟨i, hi⟩ ⟨a, ha⟩ ⟨b, hb⟩) hT
+    rwa [hL, hL, update_eq_self] at h
+  · apply Nat.add_le_add_left
+    simp only [Module.finrank_pi_fintype, E, C, Module.finrank_matrix, card_except,
+      Module.finrank_self, mul_one]
+    exact (Finset.sum_coe_sort J (fun i ↦ (m i - 1) * (m (π^[k i] i) - 1))).le
+
+variable [Fintype κ]
+
+private def covered (π : κ → κ) (k : κ → ℕ) (s : Finset κ) : Finset κ :=
+  univ.filter fun i ↦ edges π (k i) i ⊆ s
+
+private theorem mem_covered {k : κ → ℕ} {s : Finset κ} {i : κ} :
+    i ∈ covered π k s ↔ edges π (k i) i ⊆ s := by
+  simp [covered]
+
+private theorem sparse_subset (π : κ → κ) (u : ∀ i, Fin (m i)) (hw : ∀ i a, 0 < w i a)
+    (hw₁ : ∀ i, ∑ a, w i a = 1) (k : κ → ℕ) (hk : ∀ i, 0 < k i)
+    (hs : ∀ i, Simple π (k i) i) (s : Finset κ) :
+    ∃ Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ,
+      (∀ i, Transports (w i) (w (π i)) (Q i)) ∧
+      (∀ i ∉ s, Q i = reset (w i)) ∧
+      (∀ i ∈ covered π k s, pathProduct π Q (k i) i = reset (w i)) ∧
+      ∑ j ∈ s, (support (Q j)).card ≤
+        ∑ j ∈ s, ((m j - 1) + m (π j)) +
+        ∑ i ∈ covered π k s, (m i - 1) * (m (π^[k i] i) - 1) := by
+  induction s using Finset.induction_on with
+  | empty =>
+    refine ⟨fun i ↦ reset (w i), fun i ↦ transports_reset (fun t ↦ (hw i t).le)
+      (hw₁ _) (hw₁ _), fun _ _ ↦ rfl, fun i hi ↦ ?_, by simp⟩
+    exact False.elim (notMem_empty _ (mem_covered.mp hi
+      (mem_image.mpr ⟨0, mem_range.mpr (hk i), rfl⟩)))
+  | @insert j s hj ih =>
+    obtain ⟨Q, hQ, hrest, hreset, hbound⟩ := ih
+    let J := covered π k (insert j s) \ covered π k s
+    have hJ (i) (hi : i ∈ J) : j ∈ edges π (k i) i := by
+      obtain ⟨hc, hn⟩ := mem_sdiff.mp hi
+      by_contra h
+      apply hn
+      exact mem_covered.mpr fun t ht ↦ (mem_insert.mp (mem_covered.mp hc ht)).resolve_left
+        fun h' ↦ h (h' ▸ ht)
+    obtain ⟨R, hR, hprod, hcard⟩ := choose_edge u hw hQ k hs j J hJ
+    refine ⟨update Q j R, update_transports hQ hR, ?_, ?_, ?_⟩
+    · intro t ht
+      rw [mem_insert, not_or] at ht
+      obtain ⟨he, hs⟩ := ht
+      rw [update_of_ne he, hrest t hs]
+    · intro i hi
+      by_cases hc : i ∈ covered π k s
+      · refine (pathProduct_congr ?_).trans (hreset i hc)
+        intro t ht
+        exact update_of_ne (show t ≠ j from fun e ↦ hj (e ▸ mem_covered.mp hc ht)) _ _
+      · have hn := mem_sdiff.mpr ⟨hi, hc⟩
+        exact (hprod i hn).trans (pathProduct_reset_of_mem hQ (hJ i hn) (hrest j hj))
+    · have hsub : covered π k s ⊆ covered π k (insert j s) :=
+        fun i hi ↦ mem_covered.mpr (fun _ ht ↦ mem_insert_of_mem (mem_covered.mp hi ht))
+      have hsum := sum_sdiff hsub (f := fun i ↦ (m i - 1) * (m (π^[k i] i) - 1))
+      have hsame : ∑ t ∈ s, (support (update Q j R t)).card =
+          ∑ t ∈ s, (support (Q t)).card := by
+        exact sum_congr rfl fun t ht ↦ by rw [update_of_ne (ne_of_mem_of_not_mem ht hj)]
+      rw [sum_insert hj, sum_insert hj, update_self, hsame, ← hsum]
+      dsimp only [J] at hcard
+      omega
+
+private theorem count_identity {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
+    (a - 1 + b) + (a - 1) * (b - 1) = a * b := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha.ne'
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hb.ne'
+  simp only [Nat.succ_sub_one, Nat.succ_mul, Nat.mul_succ]
+  omega
+
+omit [DecidableEq κ] in
+/-- **Simultaneous sparse resets.** Given a permutation of the sectors and a
+positive probability distribution on each sector, one can choose transitions
+carrying the distributions along the permutation so that every \(p\)-step
+transition forgets its input. The total number of nonzero entries is at most
+that of the family of \(p\)-step transitions. The length \(p\) can exceed
+the lengths of the cycles. -/
+theorem exists_sparse_resets (π : Equiv.Perm κ) {p : ℕ} (hp : 0 < p)
+    (hm : ∀ i, 0 < m i) (hw : ∀ i a, 0 < w i a) (hw₁ : ∀ i, ∑ a, w i a = 1) :
+    ∃ Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ,
+      (∀ i, Transports (w i) (w (π i)) (Q i)) ∧
+      (∀ i, pathProduct π Q p i = reset (w i)) ∧
+      ∑ i, (support (Q i)).card ≤ ∑ i, m i * m (π^[p] i) := by
+  classical
+  choose k hk hle he hs using exists_short_path π hp
+  obtain ⟨Q, hQ, -, hr, hc⟩ := sparse_subset π (fun i ↦ ⟨0, hm i⟩) hw hw₁ k hk hs univ
+  have htop : covered π k univ = univ := by simp [covered]
+  rw [htop] at hr hc
+  refine ⟨Q, hQ, fun i ↦ pathProduct_reset_of_le hQ (hle i) (hr i (mem_univ _)), hc.trans ?_⟩
+  have hsum : ∑ i, m (π i) = ∑ i, m (π^[p] i) :=
+    (Equiv.sum_comp π m).trans ((Equiv.ofBijective _ (π.bijective.iterate p)).sum_comp m).symm
+  rw [sum_add_distrib, hsum, ← sum_add_distrib, ← sum_add_distrib]
+  exact le_of_eq (sum_congr rfl fun i _ ↦ by rw [he i, count_identity (hm _) (hm _)])
+
+end MPSTensor.SparseTransport

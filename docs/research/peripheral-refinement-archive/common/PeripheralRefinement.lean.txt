@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Kraus.BlockingTransfer
+import Mathlib.Data.Int.GCD
+
+/-!
+# Refinement of matrix product states with peripheral transfer range
+
+A transfer channel whose outputs lie in its peripheral space is divisible
+only if there is a root that fits the original physical alphabet. The
+refining tensor can keep the same bond dimension and be left canonical.
+The reverse implication for normalized periodic blocks gives an equivalence.
+As a concrete consequence, if the transfer powers repeat from their first
+step, every refinement order coprime to the repetition period is possible.
+
+**Scope restriction (peripheral range):** These results address the converse
+of arXiv:1708.00029, Theorem 4.1, lines 812--818, under a hypothesis on the
+transfer range. The forward implication for block sums also requires weights
+of modulus one, as in `DivisibleOfRefinable`. The unrestricted reverse
+implication remains open. See
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+-/
+
+@[expose] public section
+
+open MPTensor
+open scoped Matrix
+
+namespace MPSTensor
+
+variable {d D p : ℕ}
+
+/-- A root of the transfer map on the same physical and virtual spaces.
+Its Kraus rank is at most that of the target, even if the given physical
+alphabet is redundant. -/
+theorem exists_isLeftCanonical_root_of_peripheralRange (B : MPSTensor d D) (hp : 0 < p)
+    (hran : LinearMap.range (Kraus.mapLM B) ≤ Module.End.peripheralSubspace (Kraus.mapLM B))
+    (hdiv : IsPDivisibleChannel (Kraus.mapLM B) p) :
+    ∃ A : MPSTensor d D, IsLeftCanonical A ∧ Kraus.mapLM B = Kraus.mapLM A ^ p ∧
+      Channel.choiRank (Kraus.mapLM A) ≤ Channel.choiRank (Kraus.mapLM B) := by
+  obtain ⟨G, hG, hpow, hle⟩ := exists_channel_root_choiRank_le_of_peripheralRange hp hdiv hran
+  have hb : Channel.choiRank G ≤ d :=
+    hle.trans (Channel.choiRank_le_of_hasKrausCard ⟨B, fun _ ↦ rfl⟩)
+  obtain ⟨A, ha⟩ := exists_tensor_of_hasKrausRankLE
+    ⟨Channel.choiRank G, hb, Channel.hasKrausCard_choiRank_of_cp hG.cp⟩
+  refine ⟨A, ?_, by rwa [ha], by rwa [ha]⟩
+  exact kraus_sum_conjTranspose_mul_of_tp A G (fun X ↦ LinearMap.congr_fun ha.symm X) hG.tp
+
+/-- **Theorem 4.1, converse for transfer maps with peripheral range.**
+One translationally invariant tensor on the same physical alphabet works
+simultaneously for every positive chain length. -/
+theorem isPRefinable_of_isPDivisibleChannel_of_peripheralRange
+    (B : MPSTensor d D) (hp : 0 < p)
+    (hran : LinearMap.range (Kraus.mapLM B) ≤ Module.End.peripheralSubspace (Kraus.mapLM B))
+    (hdiv : IsPDivisibleChannel (Kraus.mapLM B) p) : IsPRefinable B p := by
+  obtain ⟨A, -, hpow, -⟩ := exists_isLeftCanonical_root_of_peripheralRange B hp hran hdiv
+  apply isPRefinable_of_transferMap_eq_block B A hp
+  rwa [Kraus.transferMap_block]
+
+/-- Theorem 4.1 for a single periodic block with peripheral transfer range. -/
+theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange
+    {m : ℕ} (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p)
+    (hran : LinearMap.range (Kraus.mapLM B) ≤ Module.End.peripheralSubspace (Kraus.mapLM B)) :
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
+  ⟨isPRefinable_of_isPDivisibleChannel_of_peripheralRange B hp hran,
+    isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
+
+/-- The corrected Theorem 4.1 equivalence for a sum of periodic blocks
+with weights of modulus one and peripheral transfer range. -/
+theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_peripheralRange
+    {r : ℕ} {dim : Fin r → ℕ}
+    (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
+    (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hp : 0 < p)
+    (hran : LinearMap.range (Kraus.mapLM (toTensorFromBlocks μ B)) ≤
+      Module.End.peripheralSubspace (Kraus.mapLM (toTensorFromBlocks μ B))) :
+    IsPDivisibleChannel (Kraus.mapLM (toTensorFromBlocks μ B)) p ↔
+      IsPRefinable (toTensorFromBlocks μ B) p :=
+  ⟨isPRefinable_of_isPDivisibleChannel_of_peripheralRange _ hp hran,
+    isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks B μ hμ period hPer hp⟩
+
+/-- A return time for the first transfer step gives refinements of every
+coprime order, with no root supplied. The return time need not be minimal. -/
+theorem isPRefinable_of_coprime_of_transferMap_pow_succ_eq (B : MPSTensor d D)
+    (hB : IsChannel (Kraus.mapLM B)) {q : ℕ} (hp : 0 < p) (hq : 0 < q)
+    (hc : p.Coprime q) (he : Kraus.mapLM B ^ (q + 1) = Kraus.mapLM B) :
+    IsPRefinable B p := by
+  obtain ⟨r, k, hr⟩ : ∃ r k : ℕ, r * p = q * k + 1 := by
+    by_cases hq' : q = 1
+    · exact ⟨1, p - 1, by rw [hq', one_mul, one_mul]; omega⟩
+    obtain ⟨r, -, hr⟩ := Nat.exists_mul_mod_eq_one_of_coprime hc (by omega)
+    refine ⟨r, p * r / q, ?_⟩
+    rw [mul_comm, add_comm, ← hr, Nat.mod_add_div]
+  have hrep (k : ℕ) : Kraus.mapLM B ^ (q * k + 1) = Kraus.mapLM B := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [Nat.mul_succ, add_assoc, pow_add, he, ← pow_succ, ih]
+  apply isPRefinable_of_isPDivisibleChannel_of_peripheralRange B hp
+    (range_le_peripheralSubspace_of_pow_succ_eq hB hq he)
+  exact ⟨Kraus.mapLM B ^ r, ⟨hB.cp.pow r, hB.tp.pow r⟩, by rw [← pow_mul, hr, hrep]⟩
+
+end MPSTensor

@@ -1,0 +1,2 @@
+✔ [8499/8502] Built TNLean.MPS.FundamentalTheorem.Refinement.StableCorner (5.9s)
+Build completed successfully (8502 jobs).

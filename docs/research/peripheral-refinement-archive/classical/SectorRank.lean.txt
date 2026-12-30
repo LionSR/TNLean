@@ -1,0 +1,124 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
+public import QICLean.Channel.KrausMap.KrausRank
+
+/-!
+# Kraus cost of transmitting a noiseless subsystem
+
+Each nonzero classical transition uses one independent Kraus operator,
+irrespective of the dimension of the quantum state carried along the edge.
+This is the rank comparison needed for the reverse direction of
+arXiv:1708.00029, Theorem 4.1, lines 812--818, on the recurrent subspace.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset
+
+namespace MPSTensor.SectorTransport
+
+open SparseTransport
+
+variable {κ : Type} {D : ℕ} {m d : κ → ℕ}
+  {W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ}
+  {π : κ → κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+  {Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ}
+  {w : ∀ i, Fin (m i) → ℝ}
+
+private def active (W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ)
+    (π : κ → κ) (U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ)
+    (Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ)
+    (x : (i : κ) × ↥(support (Q i))) : Matrix (Fin D) (Fin D) ℂ :=
+  kraus W π U Q ⟨x.1, x.2.val⟩
+
+private theorem span_active :
+    Submodule.span ℂ (Set.range (kraus W π U Q)) =
+      Submodule.span ℂ (Set.range (active W π U Q)) := by
+  refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_mono ?_)
+  · rintro _ ⟨⟨i, a, b⟩, rfl⟩
+    by_cases h : Q i a b = 0
+    · simp [kraus, h]
+    · have hx : (a, b) ∈ support (Q i) := by simp [support, h]
+      exact Submodule.subset_span ⟨⟨i, ⟨(a, b), hx⟩⟩, rfl⟩
+  · rintro _ ⟨⟨i, x⟩, rfl⟩
+    exact ⟨⟨i, x.val⟩, rfl⟩
+
+variable [DecidableEq κ]
+
+private theorem linearIndependent_active [Finite κ] (hW : W.IsIsometry)
+    (hd : ∀ i, 0 < d i)
+    (hU : ∀ i, (U i).IsIsometry) (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) :
+    LinearIndependent ℂ (active W π U Q) := by
+  let := Fintype.ofFinite κ
+  rw [Fintype.linearIndependent_iff]
+  rintro c hc ⟨i, ⟨⟨a, b⟩, hx⟩⟩
+  have h := congrArg (fun M ↦ (slice W i a)ᴴ * M * slice W (π i) b) hc
+  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_zero, Matrix.zero_mul,
+    Matrix.mul_smul, Matrix.smul_mul] at h
+  rw [sum_eq_single (⟨i, ⟨(a, b), hx⟩⟩ : (k : κ) × ↥(support (Q k)))] at h
+  · have ha : (slice W i a)ᴴ * slice W i a = 1 := slice_isIsometry hW _ _
+    have hb : (slice W (π i) b)ᴴ * slice W (π i) b = 1 := slice_isIsometry hW _ _
+    have hq : Q i a b ≠ 0 := (mem_filter.mp hx).2
+    have hr : (Real.sqrt (Q i a b) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2
+        (lt_of_le_of_ne ((hQ i).nonneg a b) (Ne.symm hq))).ne'
+    have hu : U i ≠ 0 := by
+      have := NeZero.of_pos (hd (π i))
+      intro h0
+      have he : (U i)ᴴ * U i = 1 := hU i
+      simp [h0] at he
+    simp only [active, kraus, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc, ha,
+      Matrix.one_mul] at h
+    rw [Matrix.mul_assoc, hb, Matrix.mul_one] at h
+    exact (smul_eq_zero.mp h).resolve_right (smul_ne_zero hr hu)
+  · rintro ⟨j, ⟨⟨u, v⟩, hy⟩⟩ _ hne
+    simp only [active, kraus, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc]
+    by_cases hij : i = j
+    · subst j
+      by_cases hau : a = u
+      · subst u
+        have hvb : v ≠ b := by
+          rintro rfl
+          exact hne rfl
+        rw [Matrix.mul_assoc _ (slice W (π i) v)ᴴ, slice_orthogonal_of_ne hW hvb]
+        simp
+      · rw [slice_orthogonal_of_ne hW hau]
+        simp
+    · rw [slice_orthogonal hW hij]
+      simp
+  · simp
+
+variable [Fintype κ]
+
+/-- The exact Choi rank is the total number of occupied entries of the classical
+kernels. It does not depend on the noiseless dimensions, provided they are positive. -/
+theorem choiRank_transition (hW : W.IsIsometry) (hd : ∀ i, 0 < d i)
+    (hU : ∀ i, (U i).IsIsometry) (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) :
+    Channel.choiRank (transition W π U Q) = ∑ i, (support (Q i)).card := by
+  rw [transition, Channel.choiRank_mapLM_eq_finrank_span, span_active,
+    finrank_span_eq_card (linearIndependent_active hW hd hU hQ)]
+  simp only [Fintype.card_sigma, Fintype.card_coe]
+
+/-- The same bound on support controls the ratio between the Kraus costs of a
+channel and of its reset power. -/
+theorem choiRank_transition_le_pow (hW : W.IsIsometry) (hd : ∀ i, 0 < d i)
+    (hw : ∀ i a, 0 < w i a) (hU : ∀ i, (U i).IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    {p : ℕ} (hp : 0 < p) (hr : ∀ i, pathProduct π Q p i = reset (w i))
+    (hs : ∑ i, (support (Q i)).card ≤ ∑ i, m i * m (π^[p] i)) :
+    Channel.choiRank (transition W π U Q) ≤ Channel.choiRank (transition W π U Q ^ p) := by
+  rw [choiRank_transition hW hd hU hQ, transition_pow hW hQ hp,
+    choiRank_transition hW hd (isIsometry_pathProduct hU p) (transports_pathProduct hQ p)]
+  refine hs.trans_eq (sum_congr rfl fun i _ ↦ ?_)
+  rw [hr]
+  simp [support, reset, fun a ↦ (hw i a).ne']
+
+end MPSTensor.SectorTransport

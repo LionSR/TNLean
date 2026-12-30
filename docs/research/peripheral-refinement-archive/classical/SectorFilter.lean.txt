@@ -1,0 +1,113 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
+
+/-!
+# A single filter for inputs outside the recurrent subspace
+
+To take a root on the whole space, one can send the output from a transient
+input back along the sector permutation. Preparing the entire mixed noisy
+state there could increase the Kraus rank. Instead we prepare a pure vector
+whose squared coordinates equal the desired probabilities. The next transition
+measures this vector, so its coherences disappear. One matrix implements
+this operation simultaneously on all sectors.
+
+This removes a full-support hypothesis in the application to the converse of
+arXiv:1708.00029, Theorem 4.1, lines 812--818.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset
+
+namespace MPSTensor.SectorTransport
+
+open SparseTransport
+
+variable {κ : Type} {D : ℕ} {m d : κ → ℕ}
+  {W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ}
+  {π : κ → κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+  {Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ}
+  {w : ∀ i, Fin (m i) → ℝ}
+
+theorem isUnitaryBetween_pathProduct (hU : ∀ i, (U i).IsUnitaryBetween) (p : ℕ) (i : κ) :
+    (pathProduct π U p i).IsUnitaryBetween := by
+  induction p with
+  | zero =>
+    change (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ).IsUnitaryBetween
+    simp [IsUnitaryBetween, IsIsometry, IsCoisometry]
+  | succ p ih => exact IsUnitaryBetween.mul _ _ ih (hU (π^[p] i))
+
+variable [Fintype κ] [DecidableEq κ]
+
+private theorem exists_rows (hW : W.IsIsometry) (hπ : Function.Injective π)
+    (B : ∀ i, Fin (m (π i)) → Matrix (Fin (d (π i))) (Fin D) ℂ) :
+    ∃ L : Matrix (Fin D) (Fin D) ℂ, sectorProj W * L = L ∧
+      ∀ i b, (slice W (π i) b)ᴴ * L = B i b := by
+  refine ⟨∑ i, ∑ b, slice W (π i) b * B i b, ?_, ?_⟩
+  · simp only [Matrix.mul_sum, ← Matrix.mul_assoc, sectorProj_mul_slice hW]
+  · intro i b
+    have h : (slice W (π i) b)ᴴ * slice W (π i) b = 1 := slice_isIsometry hW _ _
+    simp only [Matrix.mul_sum, ← Matrix.mul_assoc]
+    rw [sum_eq_single i, sum_eq_single b]
+    · rw [h, Matrix.one_mul]
+    · intro a _ ha
+      rw [slice_orthogonal_of_ne hW (Ne.symm ha), Matrix.zero_mul]
+    · simp
+    · intro j _ hj
+      exact sum_eq_zero fun a _ ↦ by
+        rw [slice_orthogonal hW (hπ.ne (Ne.symm hj)), Matrix.zero_mul]
+    · simp
+
+private theorem read_filter (hW : W.IsIsometry) (hw : ∀ i a, 0 < w i a)
+    {L : Matrix (Fin D) (Fin D) ℂ} {i : κ} {a : Fin (m i)} {b : Fin (m (π i))}
+    (hL : (slice W (π i) b)ᴴ * L =
+      (Real.sqrt (w (π i) b / w i a) : ℂ) • ((U i)ᴴ * (slice W i a)ᴴ))
+    (X : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) :
+    read W (L * embed W w X * Lᴴ) (π i) b =
+      (w (π i) b : ℂ) • ((U i)ᴴ * X i * U i) := by
+  have h₀ : (slice W i a)ᴴ * embed W w X * slice W i a = (w i a : ℂ) • X i :=
+    read_assemble hW _ _ _
+  have h₁ : (w i a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hw i a).ne'
+  have h₂ : 0 ≤ w (π i) b / w i a := (div_pos (hw _ _) (hw _ _)).le
+  rw [read, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc _ Lᴴ,
+    ← conjTranspose_conjTranspose (slice W (π i) b), ← conjTranspose_mul,
+    conjTranspose_conjTranspose,
+    hL]
+  simp only [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, conjTranspose_mul,
+    conjTranspose_conjTranspose, Matrix.mul_smul, Matrix.smul_mul, smul_smul, ← Complex.ofReal_mul,
+    Real.mul_self_sqrt h₂]
+  rw [Matrix.mul_assoc (U i)ᴴ, ← Matrix.mul_assoc _ (slice W i a), Matrix.mul_assoc (U i)ᴴ, h₀,
+    Matrix.mul_smul, Matrix.smul_mul, smul_smul, Complex.ofReal_div, div_mul_cancel₀ _ h₁]
+
+/-- On prescribed density blocks, a positive number of transitions admits a
+right inverse implemented by one matrix, with output in the recurrent subspace. -/
+theorem exists_right_inverse_filter (hW : W.IsIsometry) (hm : ∀ i, 0 < m i)
+    (hw : ∀ i a, 0 < w i a) (hπ : Function.Injective π)
+    (hU : ∀ i, (U i).IsCoisometry) (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) :
+    ∃ L : Matrix (Fin D) (Fin D) ℂ, sectorProj W * L = L ∧
+      ∀ X, transition W π U Q (L * embed W w X * Lᴴ) = embed W w X := by
+  let a (i) : Fin (m i) := ⟨0, hm i⟩
+  obtain ⟨L, hs, hL⟩ := exists_rows hW hπ fun i b ↦
+    (Real.sqrt (w (π i) b / w i (a i)) : ℂ) • ((U i)ᴴ * (slice W i (a i))ᴴ)
+  refine ⟨L, hs, fun X ↦ ?_⟩
+  rw [transition_apply hQ]
+  conv_rhs => unfold embed
+  congr 1
+  funext i b
+  simp only [read_filter hW hw (hL _ _), smul_smul, ← Finset.sum_smul, ← Complex.ofReal_mul,
+    ← Complex.ofReal_sum]
+  have h : ∑ c, Q i b c * w (π i) c = w i b := congrFun (hQ i).push b
+  have hu : U i * (U i)ᴴ = 1 := hU i
+  rw [h, Matrix.mul_smul, Matrix.smul_mul]
+  simp only [hu, Matrix.mul_assoc, Matrix.mul_one]
+  rw [← Matrix.mul_assoc, hu, Matrix.one_mul]
+
+end MPSTensor.SectorTransport

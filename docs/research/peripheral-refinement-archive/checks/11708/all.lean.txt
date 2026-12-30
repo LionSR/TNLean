@@ -1,0 +1,145 @@
+import TNLean.MPS.FundamentalTheorem.Refinement.OrthogonalInputRank
+import TNLean.MPS.FundamentalTheorem.Refinement.OutputCompression
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralAlphabet
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralExtremal
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRefinement
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorCoordinates
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorCosts
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorDynamics
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorEnsemble
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorGraph
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorInstrument
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorProjection
+import TNLean.MPS.FundamentalTheorem.Refinement.StableCorner
+import TNLean.MPS.FundamentalTheorem.Refinement.TransientChannelRoot
+import TNLean.MPS.FundamentalTheorem.Refinement.TransientCompression
+import TNLean.MPS.FundamentalTheorem.Refinement.TransientExample
+import TNLean.MPS.FundamentalTheorem.Refinement.TransientLift
+import TNLean.MPS.FundamentalTheorem.Refinement.TransientRigidity
+import TNLean.MPS.FundamentalTheorem.Refinement.UniformReset
+open MPSTensor
+#check exists_channel_asymptotic_powers_choiRank_le
+#check exists_replacement_root_choiRank_le_of_peripheralRange
+#check isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange
+#check exists_tensor_for_asymptotic_powers
+#check IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange
+#check Transient.exists_idempotent_all_roots_quadratic
+#check isLeast_root_choiRank_of_peripheralRange
+#check isLeast_asymptotic_powers_choiRank
+#check exists_tensor_for_asymptotic_mpv
+#check MPSTensor.exists_idempotent_sharp_refinement_costs
+#check MPSTensor.SectorTransport.isPRefinable_of_graph_root
+#check Matrix.finrank_le_pow_of_corner
+#print axioms MPSTensor.exists_orthogonal_embeddings
+#print axioms MPSTensor.exists_orthogonal_complement
+#print axioms MPSTensor.choiRank_sandwich_le
+#print axioms MPSTensor.choiRank_add_le
+#print axioms MPSTensor.choiRank_add_complementary_inputs
+#print axioms MPSTensor.sameMPV₂Pos_of_output_compression
+#print axioms MPSTensor.exists_isometry_of_output_compression
+#print axioms MPSTensor.exists_tensor_for_compressed_powers
+#print axioms MPSTensor.choiRank_transferMap_pow_le
+#print axioms MPSTensor.choiRank_pow_le
+#print axioms MPSTensor.le_choiRank_of_sq_full
+#print axioms MPSTensor.exists_tensor_for_asymptotic_powers
+#print axioms MPSTensor.exists_tensor_for_asymptotic_mpv
+#print axioms MPSTensor.isLeast_root_choiRank_of_peripheralRange
+#print axioms MPSTensor.isLeast_asymptotic_powers_choiRank
+#print axioms MPSTensor.exists_idempotent_sharp_refinement_costs
+#print axioms MPSTensor.exists_isLeftCanonical_root_of_peripheralRange
+#print axioms MPSTensor.isPRefinable_of_isPDivisibleChannel_of_peripheralRange
+#print axioms MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange
+#print axioms MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_peripheralRange
+#print axioms MPSTensor.isPRefinable_of_coprime_of_transferMap_pow_succ_eq
+#print axioms MPSTensor.IsPeriodic.coprime_of_isPDivisibleChannel
+#print axioms MPSTensor.IsPeriodic.transferMap_pow_succ_eq_of_peripheralRange
+#print axioms MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange
+#print axioms MPSTensor.IsPeriodic.period_le_finrank_range
+#print axioms MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_finrank_range_le
+#print axioms MPSTensor.pow_eq_of_agree_on_peripheralSubspace
+#print axioms MPSTensor.exists_channel_asymptotic_powers_choiRank_le
+#print axioms MPSTensor.peripheralSubspace_pow_le
+#print axioms MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange
+#print axioms MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange
+#print axioms MPSTensor.range_le_peripheralSubspace_of_pow_succ_eq
+#print axioms MPSTensor.SectorTransport.exists_transitions
+#print axioms MPSTensor.SectorTransport.exists_transition
+#print axioms MPSTensor.SectorTransport.slice
+#print axioms MPSTensor.SectorTransport.read
+#print axioms MPSTensor.SectorTransport.slice_isIsometry
+#print axioms MPSTensor.SectorTransport.slice_orthogonal
+#print axioms MPSTensor.SectorTransport.slice_orthogonal_of_ne
+#print axioms MPSTensor.SectorTransport.assemble
+#print axioms MPSTensor.SectorTransport.embed
+#print axioms MPSTensor.SectorTransport.assemble_mul_slice
+#print axioms MPSTensor.SectorTransport.read_assemble
+#print axioms MPSTensor.SectorTransport.assemble_mul
+#print axioms MPSTensor.SectorTransport.assemble_conjTranspose
+#print axioms MPSTensor.SectorTransport.sectorProj
+#print axioms MPSTensor.SectorTransport.sectorProj_hermitian
+#print axioms MPSTensor.SectorTransport.sectorProj_sq
+#print axioms MPSTensor.SectorTransport.sectorProj_mul_slice
+#print axioms MPSTensor.SectorTransport.conjTranspose_slice_mul_sectorProj
+#print axioms MPSTensor.SectorTransport.sectorProj_mul_assemble
+#print axioms MPSTensor.SectorTransport.sum_trace_read_mul
+#print axioms MPSTensor.SectorTransport.trace_eq_of_read_eq
+#print axioms MPSTensor.SectorTransport.choiRank_of_reset
+#print axioms MPSTensor.SectorTransport.linear_cost
+#print axioms MPSTensor.SectorTransport.linear_cost_le_reset
+#print axioms MPSTensor.SectorTransport.choiRank_pow_projection
+#print axioms MPSTensor.SectorTransport.linear_cost_bound
+#print axioms MPSTensor.SectorTransport.sectorProj_eq_one_of_isUnit
+#print axioms MPSTensor.SectorTransport.corner_product_bound
+#print axioms MPSTensor.SectorTransport.cost_excess
+#print axioms MPSTensor.SectorTransport.exists_peripheral_coordinates
+#print axioms MPSTensor.SectorTransport.pathProduct
+#print axioms MPSTensor.SectorTransport.isUnitaryBetween_pathProduct
+#print axioms MPSTensor.SectorTransport.pow_embed
+#print axioms MPSTensor.SectorTransport.exists_sector_filter
+#print axioms MPSTensor.SectorTransport.exists_phases
+#print axioms MPSTensor.SectorTransport.exists_amplitudes
+#print axioms MPSTensor.SectorTransport.exists_equal_diagonal_ensemble
+#print axioms MPSTensor.SectorTransport.exists_supported_realization
+#print axioms MPSTensor.SectorTransport.exists_two_step_realization
+#print axioms MPSTensor.SectorTransport.graphKraus
+#print axioms MPSTensor.SectorTransport.mapLM_graphKraus
+#print axioms MPSTensor.SectorTransport.exists_channel_graph_powers
+#print axioms MPSTensor.SectorTransport.oneCopy
+#print axioms MPSTensor.SectorTransport.cost_le_choiRank_graph_pow
+#print axioms MPSTensor.SectorTransport.isPRefinable_of_graph_root
+#print axioms MPSTensor.SectorTransport.sectorProj_eq_mul_adjoint
+#print axioms MPSTensor.SectorTransport.exists_transient_coordinates
+#print axioms MPSTensor.SectorTransport.exists_logical_instrument
+#print axioms MPSTensor.SectorTransport.exists_shared_output
+#print axioms MPSTensor.SectorTransport.traceAdjointMap_mul_eq_of_fixed
+#print axioms MPSTensor.SectorTransport.noiseless
+#print axioms MPSTensor.SectorTransport.noiseless_embed
+#print axioms MPSTensor.SectorTransport.projection_sectorProj_mul
+#print axioms MPSTensor.SectorTransport.projection_split
+#print axioms Matrix.finrank_le_wordExpand_of_commute_rank_sq
+#print axioms Matrix.finrank_le_wordExpand_of_rank_sq
+#print axioms Matrix.hasWordExpansion_of_maximal_rank_sq
+#print axioms Matrix.cornerExtension
+#print axioms Matrix.finrank_le_map₂_of_isUnit_mem
+#print axioms Matrix.finrank_le_pow_of_corner
+#print axioms Matrix.card_le_finrank_pow_of_corner
+#print axioms MPSTensor.span_eq_of_mapLM_eq
+#print axioms MPSTensor.Transient.IsHyperplaneCorner.choiRank_eq_of_pow
+#print axioms MPSTensor.Transient.compress_channel
+#print axioms MPSTensor.Transient.recover_output
+#print axioms MPSTensor.Transient.choiRank_compression_le
+#print axioms MPSTensor.Transient.exists_compressed_square
+#print axioms MPSTensor.Transient.exists_rectangular_basis
+#print axioms MPSTensor.Transient.annihilator_of_missing_isometry
+#print axioms MPSTensor.Transient.exists_idempotent_all_roots_mul
+#print axioms MPSTensor.Transient.exists_idempotent_all_roots_quadratic
+#print axioms MPSTensor.Transient.exists_sub_choiRank_lt
+#print axioms MPSTensor.Transient.exists_jump
+#print axioms MPSTensor.Transient.exists_step_replacement
+#print axioms MPSTensor.Transient.IsHyperplaneCorner
+#print axioms MPSTensor.Transient.IsHyperplaneCorner.output_of_pow
+#print axioms MPSTensor.Transient.IsHyperplaneCorner.finrank_eq_of_pow
+#print axioms MPSTensor.exists_optimal_uniform_reset_tensor

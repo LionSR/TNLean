@@ -1,0 +1,197 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+
+/-!
+# Rigidity of roots of a matrix space with a transient corner
+
+Let a matrix space `S` have the form of a scalar on a fixed output
+subspace and arbitrary members of a space `C` from the complementary
+input subspace to that output. Suppose the operators in `C` have no
+common kernel and every nonzero member has rank greater than half
+the input dimension of `C`.
+
+Every matrix space `V` with `V ^ p = S` has the same dimension as `S`.
+Indeed, the last nonzero transient corner in the word powers would be
+square-zero. Sandwiching it between words and members of `C` would
+produce a nonzero member of `C` of at most half rank.
+
+This is a statement about linear spaces of operators. It requires no
+positivity assumption on a map representing a root.
+-/
+
+@[expose] public section
+
+open Matrix Submodule Module
+
+namespace MPSTensor.Transient
+
+variable {D n p : ℕ}
+
+local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
+
+variable {S V : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
+  {P : Matrix (Fin D) (Fin D) ℂ} {J : Matrix (Fin D) (Fin n) ℂ}
+
+/-- The output corner is a full matrix algebra on which the Kraus space
+acts by scalars. The complement has no common right kernel and every
+nonzero map out of it has rank strictly greater than half its dimension. -/
+structure RankGap (S : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) (P : Mat)
+    (J : Matrix (Fin D) (Fin n) ℂ) : Prop where
+  mem : P ∈ S
+  ne : P ≠ 0
+  output : ∀ X ∈ S, P * X = X
+  scalar : ∀ X ∈ S, ∃ c : ℂ, X * P = c • P
+  separates : ∀ Z : Mat, (∀ X ∈ S, X * Z = 0) → Z = 0
+  complement : J * Jᴴ = 1 - P
+  orthogonal : Jᴴ * P = 0
+  high : ∀ X ∈ S, X * P = 0 → X ≠ 0 → n < X.rank + X.rank
+
+private theorem support_mul {A B : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (hs : ∀ X ∈ A, P * X = X) (Y : Mat) (hY : Y ∈ A * B) : P * Y = Y := by
+  refine Submodule.mul_induction_on hY ?_ ?_
+  · intro X hX Z _
+    rw [← Matrix.mul_assoc, hs X hX]
+  · intro X Z hX hZ
+    rw [Matrix.mul_add, hX, hZ]
+
+private theorem RankGap.right_stable (h : RankGap S P J) (he : V ^ p = S)
+    {k : ℕ} {X : Mat} (hx : X ∈ V ^ k) : P * (X * P) = X * P := by
+  have hs : V ^ k * S = S * V ^ k := by rw [← he, ← pow_add, ← pow_add, add_comm]
+  exact support_mul h.output _ (hs ▸ mul_mem_mul hx h.mem : X * P ∈ S * V ^ k)
+
+private theorem RankGap.closed (h : RankGap S P J) : S * S ≤ S := by
+  refine Submodule.mul_le.mpr fun X hx Y hy ↦ ?_
+  obtain ⟨c, hc⟩ := h.scalar X hx
+  rw [← h.output Y hy, ← Matrix.mul_assoc, hc, Matrix.smul_mul, h.output Y hy]
+  exact S.smul_mem _ hy
+
+private theorem RankGap.cancel_right (h : RankGap S P J)
+    {A B : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)} (he : A * B = S) {Z : Mat}
+    (hz : ∀ X ∈ B, X * Z = 0) : Z = 0 := by
+  refine h.separates Z fun Y hY ↦ ?_
+  rw [← he] at hY
+  refine Submodule.mul_induction_on hY ?_ ?_
+  · intro X _ T hT
+    rw [Matrix.mul_assoc, hz T hT, Matrix.mul_zero]
+  · intro X T hX hT
+    rw [Matrix.add_mul, hX, hT, add_zero]
+
+private theorem RankGap.transient_rank (h : RankGap S P J)
+    {W : Mat} (hr : P * (W * P) = W * P) (hs : P * (W * W) = W * W)
+    {X : Mat} (hx : X * P = 0) :
+    (X * W).rank + (X * W).rank ≤ n := by
+  let L := Jᴴ * W * J
+  have hwp : Jᴴ * W * P = 0 := by
+    rw [Matrix.mul_assoc, ← hr, ← Matrix.mul_assoc, h.orthogonal, Matrix.zero_mul]
+  have hw2 : Jᴴ * W * W = 0 := by
+    rw [Matrix.mul_assoc, ← hs, ← Matrix.mul_assoc, h.orthogonal, Matrix.zero_mul]
+  have hL : L * L = 0 := by
+    unfold L
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc _ J Jᴴ, h.complement,
+      Matrix.mul_sub, Matrix.mul_one, hwp, sub_zero, hw2, Matrix.zero_mul]
+  have he : X * W = X * J * L * Jᴴ := by
+    unfold L
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc X J Jᴴ, h.complement,
+      Matrix.mul_sub, Matrix.mul_one, hx, sub_zero, Matrix.mul_assoc _ J Jᴴ, h.complement,
+      Matrix.mul_sub, Matrix.mul_one, Matrix.mul_assoc X W P, ← hr, ← Matrix.mul_assoc,
+      hx, Matrix.zero_mul, sub_zero]
+  have hb : (X * W).rank ≤ L.rank := by
+    rw [he]
+    exact (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
+  exact (Nat.add_le_add hb hb).trans (by simpa using rank_add_rank_le_card_of_mul_eq_zero hL)
+
+private theorem RankGap.support_step (h : RankGap S P J) (he : V ^ p = S)
+    {k : ℕ} (hk : k < p) (hk₀ : 1 ≤ k)
+    (hs : ∀ W ∈ V ^ (k + 1), P * W = W) (W : Mat) (hw : W ∈ V ^ k) : P * W = W := by
+  have hr := h.right_stable he hw
+  have hw2 : P * (W * W) = W * W := by
+    apply support_mul (B := V ^ (k - 1)) hs
+    rw [← pow_add, show k + 1 + (k - 1) = k + k by omega, pow_add]
+    exact mul_mem_mul hw hw
+  have hw0 (X : Mat) (hx : X ∈ S) (hxp : X * P = 0) : X * W = 0 := by
+    have hprod : V ^ k * V ^ (p - k) = S := by rw [← pow_add, Nat.add_sub_of_le hk.le, he]
+    refine h.cancel_right hprod fun Y hy ↦ ?_
+    have hm : Y * (X * W) ∈ S := by
+      have heq : V ^ (p - k) * (S * V ^ k) = S * S := by
+        rw [← he, ← pow_add, ← pow_add, ← pow_add, show p - k + (p + k) = p + p by omega]
+      apply h.closed
+      exact heq ▸ mul_mem_mul hy (mul_mem_mul hx hw)
+    have hm0 : Y * (X * W) * P = 0 := by
+      rw [Matrix.mul_assoc, Matrix.mul_assoc, ← hr, ← Matrix.mul_assoc X, hxp,
+        Matrix.zero_mul, Matrix.mul_zero]
+    by_contra hne
+    have hlo := h.high _ hm hm0 hne
+    have hhi := h.transient_rank hr hw2 hxp
+    have := rank_mul_le_right Y (X * W)
+    omega
+  have hz : W - P * W = 0 := by
+    apply h.separates
+    intro X hx
+    obtain ⟨c, hc⟩ := h.scalar X hx
+    rw [Matrix.mul_sub, ← Matrix.mul_assoc, ← Matrix.sub_mul]
+    refine hw0 _ (S.sub_mem hx (hc ▸ S.smul_mem c h.mem)) ?_
+    rw [Matrix.sub_mul, Matrix.mul_assoc, h.output _ h.mem, sub_self]
+  exact (sub_eq_zero.mp hz).symm
+
+/-- A root cannot retain any transient output. The proof descends through
+the word lengths, starting at the prescribed power. -/
+theorem RankGap.output_of_pow (h : RankGap S P J) (hp : 0 < p) (he : V ^ p = S) :
+    ∀ W ∈ V, P * W = W := by
+  have hs : ∀ W ∈ V ^ 1, P * W = W :=
+    Nat.decreasingInduction' (motive := fun k ↦ ∀ W ∈ V ^ k, P * W = W)
+      (fun _ hk hk₀ ↦ h.support_step he hk hk₀) hp (by rw [he]; exact h.output)
+  rwa [pow_one] at hs
+
+private theorem RankGap.left_factor (h : RankGap S P J)
+    {A B : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)} (he : A * B = S) :
+    ∃ X ∈ A, ∃ Y ∈ B, X * Y * P = P := by
+  have hm : P ∈ A * B := he.symm ▸ h.mem
+  obtain ⟨X, hx, Y, hy, hne⟩ : ∃ X ∈ A, ∃ Y ∈ B, X * Y * P ≠ 0 := by
+    by_contra! hz
+    apply h.ne
+    rw [← h.output P h.mem]
+    refine Submodule.mul_induction_on (C := fun X ↦ X * P = 0) hm hz ?_
+    intro X Y hX hY
+    rw [Matrix.add_mul, hX, hY, add_zero]
+  obtain ⟨c, hc⟩ := h.scalar _ (he ▸ mul_mem_mul hx hy)
+  have hc₀ : c ≠ 0 := fun h0 ↦ hne (by rw [hc, h0, zero_smul])
+  exact ⟨_, A.smul_mem c⁻¹ hx, Y, hy, by
+    rw [Matrix.smul_mul, Matrix.smul_mul, hc, inv_smul_smul₀ hc₀]⟩
+
+private theorem RankGap.dim_le (h : RankGap S P J)
+    {A B U T : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (he : A * B = S) (hu : ∀ Z ∈ U, P * Z = Z) (hb : B * U ≤ T) :
+    finrank ℂ U ≤ finrank ℂ T := by
+  obtain ⟨X, -, Y, hy, hxy⟩ := h.left_factor he
+  have hle : U ≤ T.map (LinearMap.mulLeft ℂ X) := by
+    intro Z hz
+    refine ⟨_, hb (mul_mem_mul hy hz), ?_⟩
+    rw [LinearMap.mulLeft_apply, ← Matrix.mul_assoc, ← hu Z hz, ← Matrix.mul_assoc,
+      hxy, hu Z hz]
+  exact (finrank_mono hle).trans (Submodule.finrank_map_le _ _)
+
+/-- Every positive-order root of a space with a rank gap has exactly its
+dimension. The result applies to any root space, including nonminimal
+representations of channels. -/
+theorem RankGap.finrank_eq_of_pow (h : RankGap S P J) (hp : 0 < p) (he : V ^ p = S) :
+    finrank ℂ V = finrank ℂ S := by
+  have hs := h.output_of_pow hp he
+  have ha : V ^ (p - 1) * V = S := by rw [← pow_succ, Nat.sub_add_cancel hp, he]
+  have hb : V * V ^ (p - 1) = S := by rw [← pow_succ', Nat.sub_add_cancel hp, he]
+  refine le_antisymm (h.dim_le hb hs ha.le) (h.dim_le ha h.output ?_)
+  rw [show V * S = S * V by rw [← he, ← pow_succ', ← pow_succ]]
+  refine Submodule.mul_le.mpr fun X hx Y hy ↦ ?_
+  obtain ⟨c, hc⟩ := h.scalar _ hx
+  rw [← hs Y hy, ← Matrix.mul_assoc, hc, Matrix.smul_mul, hs Y hy]
+  exact V.smul_mem _ hy
+
+end MPSTensor.Transient

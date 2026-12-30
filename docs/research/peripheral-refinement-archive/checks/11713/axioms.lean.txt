@@ -1,0 +1,40 @@
+import TNLean.MPS.FundamentalTheorem.Refinement.PairedPreparation
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralAlphabet
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralExtremal
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.ResetChannel
+import TNLean.MPS.FundamentalTheorem.Refinement.ResetFrame
+import TNLean.MPS.FundamentalTheorem.Refinement.ScalarSector
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorCosts
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension
+#print axioms MPSTensor.Reset.exists_paired_preparation
+#print axioms MPSTensor.choiRank_transferMap_pow_le
+#print axioms MPSTensor.choiRank_pow_le
+#print axioms MPSTensor.le_choiRank_of_sq_full
+#print axioms MPSTensor.exists_tensor_for_asymptotic_powers
+#print axioms MPSTensor.exists_tensor_for_asymptotic_mpv
+#print axioms MPSTensor.isLeast_root_choiRank_of_peripheralRange
+#print axioms MPSTensor.isLeast_asymptotic_powers_choiRank
+#print axioms MPSTensor.exists_idempotent_sharp_refinement_costs
+#print axioms MPSTensor.pow_eq_of_agree_on_peripheralSubspace
+#print axioms MPSTensor.exists_channel_asymptotic_powers_choiRank_le
+#print axioms MPSTensor.peripheralSubspace_pow_le
+#print axioms MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange
+#print axioms MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange
+#print axioms MPSTensor.range_le_peripheralSubspace_of_pow_succ_eq
+#print axioms MPSTensor.Reset.exists_channel_sq_reset
+#print axioms MPSTensor.Reset.exists_sign_frame
+#print axioms MPSTensor.Reset.frame_value
+#print axioms MPSTensor.Reset.exists_flat_pair
+#print axioms MPSTensor.SectorTransport.exists_paired_transition
+#print axioms MPSTensor.SectorTransport.choiRank_of_reset
+#print axioms MPSTensor.SectorTransport.linear_cost
+#print axioms MPSTensor.SectorTransport.linear_cost_le_reset
+#print axioms MPSTensor.SectorTransport.choiRank_pow_projection
+#print axioms MPSTensor.SectorTransport.linear_cost_bound
+#print axioms MPSTensor.SectorTransport.sectorProj_eq_one_of_isUnit
+#print axioms MPSTensor.SectorTransport.corner_product_bound
+#print axioms MPSTensor.SectorTransport.scalar_sector_of_excess
+#print axioms MPSTensor.SectorTransport.cost_excess
+#print axioms MPSTensor.SectorTransport.exists_supported_realization
+#print axioms MPSTensor.SectorTransport.exists_two_step_realization

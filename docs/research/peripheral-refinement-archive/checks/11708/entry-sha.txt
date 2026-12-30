@@ -1,0 +1,30 @@
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 9227 file(s)
+Build completed successfully (8502 jobs).
+'MPSTensor.SectorTransport.isPRefinable_of_graph_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.isLeast_root_choiRank_of_peripheralRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.isLeast_asymptotic_powers_choiRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_idempotent_sharp_refinement_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_tensor_for_asymptotic_mpv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+uniform reset          D= 4  fine= 4  square= 16  labels shared=0
+nonuniform reset       D= 4  fine= 7  square= 16  labels shared=0
+five sectors           D= 7  fine= 9  square=  9  labels shared=0
+six sectors            D=13  fine=18  square= 24  labels shared=0
+logical rotations      D=15  fine= 9  square= 12  labels shared=0
+transient instrument   D=14  fine=12  square= 22  labels shared=3
+decaying graph         D=24  supplied=108  fine=76  square=100  mode=1/2
+singular logical span  D=54  supplied=65  fine=33  square=63  mode=0.907089
+transient jump         D= 8  initial=17  final=16
+transient jump         D= 9  initial=21  final=20
+transient jump         D= 5  initial= 7  final= 6
+transient obstruction  D= 4  rank= 4  ring letters=2
+transient obstruction  D= 5  rank= 6  ring letters=3
+transient obstruction  D= 8  rank=16  ring letters=4
+transient obstruction  D= 9  rank=20  ring letters=5
+transient obstruction  D=12  rank=36  ring letters=6
+transient obstruction  D=15  rank=56  ring letters=8

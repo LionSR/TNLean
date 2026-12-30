@@ -1,0 +1,4 @@
+✔ [8477/8492] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorEnsemble (4.8s)
+✔ [8479/8492] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel (3.9s)
+✔ [8491/8492] Built TNLean.MPS.FundamentalTheorem.Refinement.UniformReset (3.9s)
+Build completed successfully (8492 jobs).

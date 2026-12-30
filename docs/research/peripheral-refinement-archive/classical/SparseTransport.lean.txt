@@ -1,0 +1,191 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Analysis.Convex.Caratheodory
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Data.Matrix.Basis
+
+/-!
+# Sparse transitions under linear constraints
+
+A transition with prescribed input and output distributions of lengths \(n,m\) and
+\(r\) additional linear constraints needs at most \(n+m-1+r\) nonzero entries.
+For a product of transitions, the prescribed marginals determine the omitted row and
+column from the remaining \((m-1)(n-1)\) entries. These two counts will control the
+physical dimension of a refinement in arXiv:1708.00029, Theorem 4.1.
+-/
+
+@[expose] public section
+
+open Matrix Finset Module
+
+namespace MPSTensor.SparseTransport
+
+variable {m n l : ℕ}
+
+/-- A column-stochastic matrix carrying the distribution \(b\) to \(a\). -/
+structure Transports (a : Fin m → ℝ) (b : Fin n → ℝ) (P : Matrix (Fin m) (Fin n) ℝ) : Prop where
+  nonneg : ∀ i j, 0 ≤ P i j
+  col : ∀ j, ∑ i, P i j = 1
+  push : P *ᵥ b = a
+
+/-- The transition that forgets the input and prepares \(a\). -/
+def reset (a : Fin m → ℝ) : Matrix (Fin m) (Fin n) ℝ := .of fun i _ ↦ a i
+
+/-- The pairs of states that communicate in one step. -/
+noncomputable def support (P : Matrix (Fin m) (Fin n) ℝ) : Finset (Fin m × Fin n) :=
+  univ.filter fun x ↦ P x.1 x.2 ≠ 0
+
+variable {a : Fin m → ℝ} {b : Fin n → ℝ} {c : Fin l → ℝ}
+  {P : Matrix (Fin m) (Fin n) ℝ} {Q : Matrix (Fin n) (Fin l) ℝ}
+
+theorem transports_reset (ha : ∀ i, 0 ≤ a i) (ha₁ : ∑ i, a i = 1) (hb₁ : ∑ j, b j = 1) :
+    Transports a b (reset a) := by
+  refine ⟨fun i _ ↦ ha i, fun _ ↦ ha₁, ?_⟩
+  ext i
+  simp [mulVec, dotProduct, reset, ← Finset.mul_sum, hb₁]
+
+theorem Transports.mul (hP : Transports a b P) (hQ : Transports b c Q) :
+    Transports a c (P * Q) := by
+  refine ⟨fun i j ↦ ?_, fun j ↦ ?_, ?_⟩
+  · rw [Matrix.mul_apply]
+    exact sum_nonneg fun k _ ↦ mul_nonneg (hP.nonneg i k) (hQ.nonneg k j)
+  · simp only [Matrix.mul_apply]
+    rw [sum_comm]
+    simp only [← Finset.sum_mul, hP.col, one_mul, hQ.col]
+  · rw [← Matrix.mulVec_mulVec, hQ.push, hP.push]
+
+theorem Transports.mul_reset (hP : Transports a b P) :
+    P * (reset b : Matrix (Fin n) (Fin l) ℝ) = reset a := by
+  ext i j
+  exact congrFun hP.push i
+
+theorem Transports.reset_mul (hQ : Transports b c Q) (a : Fin m → ℝ) :
+    (reset a : Matrix (Fin m) (Fin n) ℝ) * Q = reset a := by
+  ext i j
+  simp [reset, Matrix.mul_apply, ← Finset.mul_sum, hQ.col]
+
+private theorem eq_of_sum_eq {ι : Type*} [Fintype ι] {f g : ι → ℝ} (i : ι)
+    (h : ∑ j, f j = ∑ j, g j) (hrest : ∀ j, j ≠ i → f j = g j) : f = g := by
+  classical
+  funext j
+  by_cases hj : j = i
+  · subst j
+    have he : ∑ j ∈ univ.erase i, f j = ∑ j ∈ univ.erase i, g j :=
+      sum_congr rfl fun j hj ↦ hrest j (mem_erase.mp hj).1
+    rw [sum_erase_eq_sub (mem_univ i), sum_erase_eq_sub (mem_univ i), h] at he
+    exact sub_right_injective he
+  · exact hrest j hj
+
+/-- A prescribed input with a nonzero distinguished weight allows us to recover
+one column of a transition. Conservation of mass then recovers one row. -/
+theorem Transports.ext_of_corner {R : Matrix (Fin m) (Fin n) ℝ}
+    (hP : Transports a b P) (hR : Transports a b R) (i : Fin m) (j : Fin n)
+    (hb : b j ≠ 0) (h : ∀ u v, u ≠ i → v ≠ j → P u v = R u v) : P = R := by
+  have hrow (u : Fin m) (hu : u ≠ i) (v : Fin n) : P u v = R u v := by
+    by_cases hv : v = j
+    · subst v
+      have he := eq_of_sum_eq (f := fun k ↦ P u k * b k) (g := fun k ↦ R u k * b k) j
+        (congrFun (hP.push.trans hR.push.symm) u) (fun k hk ↦ by rw [h u k hu hk])
+      exact mul_right_cancel₀ hb (congrFun he j)
+    · exact h u v hu hv
+  ext u v
+  exact congrFun (eq_of_sum_eq i ((hP.col v).trans (hR.col v).symm)
+    (fun k hk ↦ hrow k hk v)) u
+
+variable {E : Type} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
+
+private theorem sparse_of_total_pos (L : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] E)
+    (hP : ∀ i j, 0 ≤ P i j) (ht : 0 < ∑ j, ∑ i, P i j) :
+    ∃ R : Matrix (Fin m) (Fin n) ℝ, (∀ i j, 0 ≤ R i j) ∧
+      (∑ j, ∑ i, R i j) = ∑ j, ∑ i, P i j ∧ L R = L P ∧
+      (support R).card ≤ finrank ℝ E + 1 := by
+  let t := ∑ j, ∑ i, P i j
+  let atom (x : Fin m × Fin n) := Matrix.single x.1 x.2 t
+  have ht' : t ≠ 0 := ht.ne'
+  have hx : L P ∈ convexHull ℝ (Set.range (L ∘ atom)) := by
+    refine mem_convexHull_of_exists_fintype (fun x : Fin m × Fin n ↦ P x.1 x.2 / t)
+      (L ∘ atom) (fun x ↦ div_nonneg (hP _ _) ht.le) ?_ (fun _ ↦ Set.mem_range_self _) ?_
+    · rw [Fintype.sum_prod_type, sum_comm]
+      simp only [div_eq_mul_inv, ← Finset.sum_mul]
+      exact mul_inv_cancel₀ ht'
+    · simp only [Function.comp_apply, ← map_smul, ← map_sum, Fintype.sum_prod_type, atom,
+        Matrix.smul_single, smul_eq_mul, div_mul_cancel₀ _ ht']
+      exact congrArg L (Matrix.matrix_eq_sum_single P).symm
+  obtain ⟨ι, _, z, w, hz, hInd, hw, hw₁, hwz⟩ := eq_pos_convex_span_of_mem_convexHull hx
+  choose f hf using fun i ↦ hz (Set.mem_range_self i)
+  let R := ∑ i, w i • atom (f i)
+  refine ⟨R, fun i j ↦ ?_, ?_, ?_, ?_⟩
+  · dsimp only [R]
+    rw [Matrix.sum_apply]
+    apply sum_nonneg
+    intro k _
+    simp only [atom, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply]
+    exact mul_nonneg (hw _).le (by split <;> first | exact ht.le | exact le_rfl)
+  · simp only [R, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    simp_rw [Finset.sum_comm (s := univ) (t := (univ : Finset ι))]
+    simp [atom, Matrix.single_apply, ite_and, ← Finset.sum_mul, hw₁, t]
+  · simp only [R, map_sum, map_smul, ← hwz]
+    exact sum_congr rfl fun i _ ↦ congrArg (w i • ·) (hf i)
+  · have hsub : support R ⊆ univ.image f := by
+      intro x hx
+      by_contra h
+      refine (mem_filter.mp hx).2 ?_
+      dsimp only [R]
+      rw [Matrix.sum_apply]
+      refine sum_eq_zero fun i _ ↦ ?_
+      have hne : f i ≠ x := fun e ↦ h (mem_image.mpr ⟨i, mem_univ _, e⟩)
+      simp [atom, ← Prod.ext_iff, hne]
+    exact (card_le_card hsub).trans (card_image_le.trans
+      ((card_univ.trans_le hInd.card_le_finrank_succ).trans
+        (Nat.add_le_add_right (Submodule.finrank_le _) _)))
+
+
+/-- The number of coordinates remaining after one is omitted. -/
+theorem card_except (i : Fin m) : Fintype.card {u // u ≠ i} = m - 1 := by
+  simpa only [Fintype.card_fin, Fintype.card_subtype_eq] using
+    Fintype.card_subtype_compl (fun u ↦ u = i)
+
+/-- A transition with prescribed marginals and prescribed linear observations
+admits a sparse replacement. Carathéodory costs one entry for the normalization.
+We can omit one coordinate from each marginal. -/
+theorem Transports.exists_sparse (hP : Transports a b P) (i : Fin m) (j : Fin n)
+    (L : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] E) :
+    ∃ R, Transports a b R ∧ L R = L P ∧
+      (support R).card ≤ (m - 1) + n + finrank ℝ E := by
+  let T : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ]
+      ({u // u ≠ i} → ℝ) × ({v // v ≠ j} → ℝ) × E :=
+    { toFun := fun M ↦ (fun u ↦ (M *ᵥ b) u.val, fun v ↦ ∑ t, M t v.val, L M)
+      map_add' := by
+        intro M N
+        simp only [add_mulVec, Matrix.add_apply, Pi.add_apply, sum_add_distrib, map_add]
+        rfl
+      map_smul' := by
+        intro r M
+        simp only [smul_mulVec, Pi.smul_apply, Matrix.smul_apply, ← Finset.smul_sum, map_smul]
+        rfl }
+  have hn : 0 < n := j.pos
+  have ht : 0 < ∑ j, ∑ i, P i j := by simpa [hP.col] using (Nat.cast_pos (α := ℝ)).mpr hn
+  obtain ⟨R, hr, ht', hT, hcard⟩ := sparse_of_total_pos T hP.nonneg ht
+  have hcol : (fun v ↦ ∑ u, R u v) = fun v ↦ ∑ u, P u v :=
+    eq_of_sum_eq j ht' fun v hv ↦ congrArg (fun x ↦ x.2.1 ⟨v, hv⟩) hT
+  have htotal : ∑ u, (R *ᵥ b) u = ∑ u, (P *ᵥ b) u := by
+    simp only [mulVec, dotProduct]
+    rw [sum_comm, sum_comm (f := fun u v ↦ P u v * b v)]
+    simp only [← Finset.sum_mul, congrFun hcol]
+  have hpush : R *ᵥ b = P *ᵥ b :=
+    eq_of_sum_eq i htotal fun u hu ↦ congrArg (fun x ↦ x.1 ⟨u, hu⟩) hT
+  refine ⟨R, ⟨hr, fun v ↦ (congrFun hcol v).trans (hP.col v), hpush.trans hP.push⟩,
+    congrArg (fun x ↦ x.2.2) hT, hcard.trans ?_⟩
+  rw [finrank_prod, finrank_prod, finrank_pi, finrank_pi, card_except, card_except]
+  omega
+
+end MPSTensor.SparseTransport

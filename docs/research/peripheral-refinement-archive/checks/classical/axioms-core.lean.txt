@@ -1,0 +1,5 @@
+import TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank
+#print axioms MPSTensor.exists_channel_asymptotic_powers_choiRank_le
+#print axioms MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange
+#print axioms MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange
+#print axioms MPSTensor.range_le_peripheralSubspace_of_pow_succ_eq

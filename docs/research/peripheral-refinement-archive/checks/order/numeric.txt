@@ -1,0 +1,9 @@
+uniform reset          D= 4  fine= 4  square= 16  filter time=1
+nonuniform reset       D= 4  fine= 7  square= 16  filter time=1
+five sectors           D= 7  fine= 9  square=  9  filter time=1
+six sectors            D=13  fine=18  square= 24  filter time=1
+logical rotations      D=15  fine= 9  square= 12  filter time=1
+transient instrument   D=14  fine=15  square= 22  filter time=2
+transient obstruction  D= 8  rank= 5  minimum=2
+transient obstruction  D=16  rank=17  minimum=3
+transient obstruction  D=24  rank=37  minimum=4

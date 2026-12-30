@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.OrthogonalInputRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorFilter
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorProjection
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorRank
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+
+/-!
+# Cost of the asymptotic dynamics at each time
+
+The Choi rank of the projected dynamics is the sum of a known recurrent
+contribution and the rank on the remaining input corner. The recurrent
+part always dominates the linear budget for one step, even when the
+multiplicities change around cycles.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset
+
+namespace MPSTensor.SectorTransport
+
+variable {κ : Type} {m d : κ → ℕ} {D : ℕ}
+  {W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ}
+  {w : ∀ i, Fin (m i) → ℝ}
+  {π : κ → κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+  {P F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+  [Fintype κ]
+
+theorem pow_embed (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    (n : ℕ) (X : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) :
+    (F ^ n) (embed W w X) = embed W w fun i ↦
+      pathProduct π U n i * X (π^[n] i) * (pathProduct π U n i)ᴴ := by
+  induction n generalizing X with
+  | zero =>
+    change embed W w X = embed W w fun i ↦
+      (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ) * X i * (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ)ᴴ
+    simp
+  | succ n ih =>
+    rw [pow_succ, mul_apply_eq_comp, hact, ih]
+    congr 1
+    funext i
+    change _ = pathProduct π U n i * U (π^[n] i) * X (π (π^[n] i)) *
+      (pathProduct π U n i * U (π^[n] i))ᴴ
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+
+variable [DecidableEq κ]
+
+/-- The rank contribution of recurrent inputs is exact. The other summand
+only describes inputs in the orthogonal complement. -/
+theorem choiRank_pow_projection (hF : IsChannel F) (hP : IsChannel P)
+    (hW : W.IsIsometry) (hd : ∀ i, 0 < d i)
+    (hw : ∀ i a, 0 < w i a) (hw₁ : ∀ i, ∑ a, w i a = 1)
+    (hfix : ∀ X, P (embed W w X) = embed W w X)
+    (hran : ∀ Y, ∃ X, P Y = embed W w X) (hU : ∀ i, (U i).IsUnitaryBetween)
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    (n : ℕ) :
+    Channel.choiRank (F ^ n * P) = (∑ i, m i * m (π^[n] i)) +
+      Channel.choiRank (F ^ n * P * singleKrausMap (1 - sectorProj W)) := by
+  have hcorner Y : P (singleKrausMap (sectorProj W) Y) = embed W w (noiseless W Y) := by
+    rw [singleKrausMap_apply, sectorProj_hermitian, Matrix.mul_assoc,
+      projection_sectorProj_mul hP hW hw hw₁ hfix hran]
+    congr 1
+    funext i
+    simp only [noiseless, read, Matrix.mul_assoc, sectorProj_mul_slice hW]
+  have hs : F ^ n * P * singleKrausMap (sectorProj W) +
+      F ^ n * P * singleKrausMap (1 - sectorProj W) = F ^ n * P := by
+    apply LinearMap.ext
+    intro Y
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, hcorner]
+    rw [singleKrausMap_apply, conjTranspose_sub, conjTranspose_one, sectorProj_hermitian]
+    rw [← map_add, ← projection_split hP hW hw hw₁ hfix hran]
+  have hcp : IsCPMap (F ^ n * P) := (hF.cp.pow n).comp hP.cp
+  have he := choiRank_add_complementary_inputs hcp hcp (sectorProj_sq hW)
+  rw [hs] at he
+  rw [he]
+  congr 1
+  apply choiRank_of_reset hW hd hw (fun i ↦ (isUnitaryBetween_pathProduct hU n i).1)
+  intro Y
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hcorner, pow_embed hact]
+
+/-- Each sector uses at least as many ambient dimensions as noisy basis states. -/
+theorem linear_cost_bound (hW : W.IsIsometry) (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
+    (hπ : Function.Bijective π) :
+    ∑ i, (m i + m (π i) - 1) ≤ 2 * D - 1 := by
+  have hcard := hW.card_le W
+  simp only [Fintype.card_sigma, Fintype.card_prod, Fintype.card_fin] at hcard
+  have hsum : ∑ i, m i ≤ D := (sum_le_sum fun i _ ↦ Nat.le_mul_of_pos_right _ (hd i)).trans hcard
+  by_cases h : Nonempty κ
+  · have := linear_cost hm hπ
+    have := Fintype.card_pos (α := κ)
+    omega
+  · have := not_nonempty_iff.mp h
+    simp
+
+/-- A faithful output supported on this corner forces it to be the whole space. -/
+theorem sectorProj_eq_one_of_isUnit (hW : W.IsIsometry)
+    {Y : Matrix (Fin D) (Fin D) ℂ} (hY : IsUnit Y) (h : ∃ X, Y = embed W w X) :
+    sectorProj W = 1 := by
+  obtain ⟨X, rfl⟩ := h
+  apply hY.mul_right_cancel
+  rw [Matrix.one_mul, embed, sectorProj_mul_assemble hW]
+
+end MPSTensor.SectorTransport

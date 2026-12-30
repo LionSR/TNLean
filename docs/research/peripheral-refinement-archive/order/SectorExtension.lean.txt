@@ -1,0 +1,136 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorCosts
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
+import TNLean.MPS.FundamentalTheorem.Refinement.SectorRank
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.Schwarz.Closure
+
+/-!
+# A two-step realization on the entire input space
+
+On the supporting corner we use the sparse Fourier ensemble. For the
+remaining inputs, choose one future time, apply its prescribed dynamics,
+and use a single matrix to bring back the right noisy diagonal. Every
+output then has the same measured blocks as the first asymptotic step.
+The next transition depends only on these blocks, so every later step
+is exact.
+
+We are free to choose a time minimizing the rank on the remaining inputs.
+This yields one channel whose Choi rank is bounded by that of the prescribed
+dynamics at every positive time.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix
+
+namespace MPSTensor.SectorTransport
+
+variable {κ : Type} [Fintype κ] [DecidableEq κ] {m d : κ → ℕ} {D : ℕ}
+  {W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ}
+  {w : ∀ i, Fin (m i) → ℝ}
+  {π : Equiv.Perm κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+  {P F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+
+private theorem exists_filter_for_time (hW : W.IsIsometry) (hm : ∀ i, 0 < m i)
+    (hw : ∀ i a, 0 < w i a) (hran : ∀ Y, ∃ X, P Y = embed W w X)
+    (hU : ∀ i, (U i).IsUnitaryBetween)
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    (n : ℕ) :
+    ∃ L : Matrix (Fin D) (Fin D) ℂ, sectorProj W * L = L ∧
+      ∀ Y, read W (L * (F ^ (n + 1)) (P Y) * Lᴴ) = read W (F (P Y)) := by
+  obtain ⟨L, hs, hL⟩ := exists_inverse_filter hW hm hw (π.bijective.iterate n)
+    (fun i ↦ (isUnitaryBetween_pathProduct hU n i).1)
+  refine ⟨L, hs, fun Y ↦ ?_⟩
+  obtain ⟨X, hX⟩ := hran Y
+  rw [pow_succ, mul_apply_eq_comp, hX, hact, pow_embed hact]
+  exact hL fun i ↦ U i * X (π i) * (U i)ᴴ
+
+private theorem exists_lift_at_time (hF : IsChannel F) (hP : IsChannel P)
+    (hW : W.IsIsometry) (hm : ∀ i, 0 < m i)
+    (hw : ∀ i a, 0 < w i a) (hw₁ : ∀ i, ∑ a, w i a = 1)
+    (hfix : ∀ X, P (embed W w X) = embed W w X)
+    (hran : ∀ Y, ∃ X, P Y = embed W w X) (hU : ∀ i, (U i).IsUnitaryBetween)
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ)
+    (n : ℕ) :
+    ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
+      IsChannel G ∧ (∀ X, G (embed W w X) = F (embed W w X)) ∧ G ^ 2 = F ^ 2 * P ∧
+      Channel.choiRank G ≤ (∑ i, (m i + m (π i) - 1)) +
+        Channel.choiRank (F ^ (n + 1) * P * singleKrausMap (1 - sectorProj W)) := by
+  obtain ⟨T, hT, hrank, hsup, hdep, hread, hstep⟩ := exists_transition hW hm hw hw₁ π U
+  obtain ⟨L, hL, hret⟩ := exists_filter_for_time hW hm hw hran hU hact n
+  let B := F ^ (n + 1) * P * singleKrausMap (1 - sectorProj W)
+  let G := T + singleKrausMap L * B
+  have hB : IsCPMap B := ((hF.cp.pow _).comp hP.cp).comp (singleKrausMap_isCPMap _)
+  have hLB : IsCPMap (singleKrausMap L * B) := (singleKrausMap_isCPMap _).comp hB
+  have hs (Y) : sectorProj W * G Y = G Y := by
+    simp only [G, LinearMap.add_apply, Matrix.mul_add, hsup, mul_apply_eq_comp,
+      singleKrausMap_apply, ← Matrix.mul_assoc, hL]
+  have he (Y) (hY : sectorProj W * Y = Y) : G Y = T Y := by
+    simp only [G, B, LinearMap.add_apply, mul_apply_eq_comp, singleKrausMap_apply, Matrix.sub_mul,
+      Matrix.one_mul, hY, sub_self, Matrix.zero_mul, map_zero, add_zero]
+  have hmixed (Y) : read W (G Y) = read W (F (P Y)) := by
+    have ha (Y Z) : read W (Y + Z) = read W Y + read W Z := by
+      funext i a
+      simp only [read, Matrix.mul_add, Matrix.add_mul, Pi.add_apply]
+    unfold G B
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, singleKrausMap_apply,
+      conjTranspose_sub, conjTranspose_one, sectorProj_hermitian, ha, hret, hread]
+    conv_rhs => rw [projection_split hP hW hw hw₁ hfix hran, map_add, hact, ha]
+  have htp (Y) : (G Y).trace = Y.trace := by
+    have h : sectorProj W * F (P Y) = F (P Y) := by
+      obtain ⟨X, hX⟩ := hran Y
+      rw [hX, hact, embed, sectorProj_mul_assemble hW]
+    rw [trace_eq_of_read_eq (hs Y) h (hmixed Y), hF.tp, hP.tp]
+  refine ⟨G, ⟨hT.add hLB, htp⟩, fun X ↦ ?_, ?_,
+    (choiRank_add_le hT hLB).trans (Nat.add_le_add hrank
+      (choiRank_singleKrausMap_mul_le hB L))⟩
+  · rw [he (embed W w X) (by unfold embed; rw [sectorProj_mul_assemble hW]), hstep, hact]
+  · apply LinearMap.ext
+    intro Y
+    obtain ⟨X, hX⟩ := hran Y
+    rw [pow_two, pow_two F, mul_apply_eq_comp, he _ (hs Y), hdep _ _ (hmixed Y),
+      mul_apply_eq_comp, mul_apply_eq_comp, hX, hact, hstep, hact]
+
+/-- One realization suffices at every time. The cost on a full supporting
+corner is at most the sum of the two endpoint dimensions minus one per edge. -/
+theorem exists_two_step_realization (hF : IsChannel F) (hP : IsChannel P)
+    (hW : W.IsIsometry) (hd : ∀ i, 0 < d i) (hm : ∀ i, 0 < m i)
+    (hw : ∀ i a, 0 < w i a) (hw₁ : ∀ i, ∑ a, w i a = 1)
+    (hfix : ∀ X, P (embed W w X) = embed W w X)
+    (hran : ∀ Y, ∃ X, P Y = embed W w X) (hU : ∀ i, (U i).IsUnitaryBetween)
+    (hact : ∀ X, F (embed W w X) = embed W w fun i ↦ U i * X (π i) * (U i)ᴴ) :
+    ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
+      IsChannel G ∧ (∀ X, G (embed W w X) = F (embed W w X)) ∧ G ^ 2 = F ^ 2 * P ∧
+      (∀ p : ℕ, 0 < p → Channel.choiRank G ≤ Channel.choiRank (F ^ p * P)) ∧
+      (sectorProj W = 1 → Channel.choiRank G + Fintype.card κ ≤ 2 * ∑ i, m i) := by
+  classical
+  let cost (j : ℕ) := Channel.choiRank (F ^ (j + 1) * P * singleKrausMap (1 - sectorProj W))
+  have hex : ∃ k, ∃ j, cost j = k := ⟨_, 0, rfl⟩
+  obtain ⟨n, hn⟩ := Nat.find_spec hex
+  have hmin (j) : cost n ≤ cost j := hn.trans_le (Nat.find_min' hex ⟨j, rfl⟩)
+  obtain ⟨G, hG, ha, he, hle⟩ := exists_lift_at_time hF hP hW hm hw hw₁ hfix hran hU hact n
+  refine ⟨G, hG, ha, he, ?_, ?_⟩
+  · rintro (_ | j) hp
+    · omega
+    rw [choiRank_pow_projection hF hP hW hd hw hw₁ hfix hran hU hact]
+    exact hle.trans (Nat.add_le_add
+      (linear_cost_le_reset hm π.bijective (π.bijective.iterate _)) (hmin j))
+  · intro hfull
+    have hz : cost n ≤ 0 := by
+      apply Channel.choiRank_le_of_hasKrausCard
+      refine ⟨fun _ ↦ 0, fun Y ↦ ?_⟩
+      simp [mul_apply_eq_comp, hfull]
+    rw [← linear_cost hm π.bijective]
+    change Channel.choiRank G ≤ (∑ i, (m i + m (π i) - 1)) + cost n at hle
+    omega
+
+end MPSTensor.SectorTransport

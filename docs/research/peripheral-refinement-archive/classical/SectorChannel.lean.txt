@@ -1,0 +1,175 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import QICLean.Channel.KrausMap.KrausMap
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorCoordinates
+public import TNLean.MPS.FundamentalTheorem.Refinement.SparseCycles
+
+/-!
+# Quantum channels from classical transitions along cycles
+
+Following a permutation of sectors, measure the noisy coordinate, apply a
+stochastic transition, and carry the noiseless state by a unitary. Powers of
+the resulting channel compose both the stochastic matrices and the unitaries.
+If the classical products are resets, the channel power depends only on the
+partial traces over the noisy factors.
+
+This supplies a homogeneous candidate root in the converse of arXiv:1708.00029,
+Theorem 4.1, lines 812--818.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset
+
+namespace MPSTensor.SectorTransport
+
+open SparseTransport
+
+variable {κ : Type} {D : ℕ} {m d : κ → ℕ}
+  (W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ)
+  (π : κ → κ) (U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ)
+  (Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ)
+
+/-- One Kraus operator for each pair of noisy coordinates on each edge. -/
+def kraus (x : (i : κ) × (Fin (m i) × Fin (m (π i)))) : Matrix (Fin D) (Fin D) ℂ :=
+  let ⟨i, a, b⟩ := x
+  (Real.sqrt (Q i a b) : ℂ) • (slice W i a * U i * (slice W (π i) b)ᴴ)
+
+variable [Fintype κ]
+
+/-- Measure the noisy coordinates and transfer the quantum state within a sector. -/
+def transition : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
+  Kraus.mapLM (kraus W π U Q)
+
+variable {W π U Q} {w : ∀ i, Fin (m i) → ℝ}
+
+theorem transition_apply (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    (Y : Matrix (Fin D) (Fin D) ℂ) :
+    transition W π U Q Y =
+      assemble W fun i a ↦ U i * (∑ b, (Q i a b : ℂ) • read W Y (π i) b) * (U i)ᴴ := by
+  simp only [transition, Kraus.mapLM_apply, Kraus.map_apply, Fintype.sum_sigma,
+    Fintype.sum_prod_type, assemble, Matrix.mul_sum, Matrix.sum_mul]
+  refine sum_congr rfl fun i _ ↦ sum_congr rfl fun a _ ↦ sum_congr rfl fun b _ ↦ ?_
+  simp only [kraus, read, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+    Matrix.mul_smul, Matrix.smul_mul, smul_smul, ← Complex.ofReal_mul,
+    Real.mul_self_sqrt ((hQ i).nonneg a b), conjTranspose_mul, conjTranspose_conjTranspose,
+    Matrix.mul_assoc]
+
+/-- On the supporting corner, the transition preserves trace even when the
+sectors do not exhaust the ambient space. -/
+theorem trace_transition [DecidableEq κ] (hW : W.IsIsometry)
+    {π : Equiv.Perm κ} {U : ∀ i, Matrix (Fin (d i)) (Fin (d (π i))) ℂ}
+    {Q : ∀ i, Matrix (Fin (m i)) (Fin (m (π i))) ℝ} (hU : ∀ i, (U i).IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    {Y : Matrix (Fin D) (Fin D) ℂ} (hY : sectorProj W * Y = Y) :
+    (transition W π U Q Y).trace = Y.trace := by
+  have ht : ∑ i, ∑ a, (read W Y i a).trace = Y.trace := by
+    have h := sum_trace_read_mul (W := W) Y (fun _ _ ↦ 1)
+    simp only [Matrix.mul_one] at h
+    exact h.trans ((trace_mul_comm Y (sectorProj W)).trans (congrArg Matrix.trace hY))
+  have hu (i) : (U i)ᴴ * U i = 1 := hU i
+  rw [transition_apply hQ, trace_assemble hW, ← ht,
+    ← Equiv.sum_comp π (fun i ↦ ∑ a, (read W Y i a).trace)]
+  refine sum_congr rfl fun i _ ↦ ?_
+  simp only [trace_mul_comm _ (U i)ᴴ, ← Matrix.mul_assoc, hu, Matrix.one_mul, trace_sum,
+    trace_smul, smul_eq_mul]
+  rw [sum_comm]
+  simp only [← Finset.sum_mul, ← Complex.ofReal_sum, (hQ i).col, Complex.ofReal_one, one_mul]
+
+theorem sectorProj_mul_transition [DecidableEq κ] (hW : W.IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) (Y : Matrix (Fin D) (Fin D) ℂ) :
+    sectorProj W * transition W π U Q Y = transition W π U Q Y := by
+  rw [transition_apply hQ, sectorProj_mul_assemble hW]
+
+theorem transition_mul_sectorProj [DecidableEq κ] (hW : W.IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) (Y : Matrix (Fin D) (Fin D) ℂ) :
+    transition W π U Q (sectorProj W * Y * (sectorProj W)ᴴ) = transition W π U Q Y := by
+  have h (i a) : read W (sectorProj W * Y * (sectorProj W)ᴴ) i a = read W Y i a := by
+    rw [read, sectorProj_hermitian, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      conjTranspose_slice_mul_sectorProj hW, Matrix.mul_assoc, sectorProj_mul_slice hW, read]
+  simp only [transition_apply hQ, h]
+
+/-- On the embedded states, the stochastic matrices disappear from the formula. -/
+theorem transition_embed [DecidableEq κ] (hW : W.IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    (X : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) :
+    transition W π U Q (embed W w X) =
+      embed W w fun i ↦ U i * X (π i) * (U i)ᴴ := by
+  rw [transition_apply hQ]
+  unfold embed
+  congr 1
+  funext i a
+  simp only [read_assemble hW, smul_smul, ← Finset.sum_smul, ← Complex.ofReal_mul,
+    ← Complex.ofReal_sum]
+  have h : ∑ b, Q i a b * w (π i) b = w i a := congrFun (hQ i).push a
+  rw [h, Matrix.mul_smul, Matrix.smul_mul]
+
+private theorem mix_comp {r s t a b c : ℕ}
+    (U : Matrix (Fin a) (Fin b) ℂ) (V : Matrix (Fin b) (Fin c) ℂ)
+    (P : Matrix (Fin r) (Fin s) ℝ) (R : Matrix (Fin s) (Fin t) ℝ)
+    (X : Fin t → Matrix (Fin c) (Fin c) ℂ) (i : Fin r) :
+    U * (∑ j, (P i j : ℂ) • (V * (∑ k, (R j k : ℂ) • X k) * Vᴴ)) * Uᴴ =
+      U * V * (∑ k, ((P * R) i k : ℂ) • X k) * (U * V)ᴴ := by
+  simp only [conjTranspose_mul, Matrix.mul_apply, Complex.ofReal_sum, Complex.ofReal_mul,
+    Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum, Finset.sum_smul, Matrix.mul_smul,
+    Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
+  rw [sum_comm]
+
+/-- Composition follows the sector labels and multiplies the two kinds of matrices. -/
+theorem transition_mul [DecidableEq κ] (hW : W.IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    {τ : κ → κ} {V : ∀ i, Matrix (Fin (d i)) (Fin (d (τ i))) ℂ}
+    {R : ∀ i, Matrix (Fin (m i)) (Fin (m (τ i))) ℝ}
+    (hR : ∀ i, Transports (w i) (w (τ i)) (R i)) :
+    transition W π U Q * transition W τ V R =
+      transition W (τ ∘ π) (fun i ↦ U i * V (π i)) (fun i ↦ Q i * R (π i)) := by
+  apply LinearMap.ext
+  intro Y
+  rw [mul_apply_eq_comp, transition_apply hQ, transition_apply hR,
+    transition_apply (π := τ ∘ π) (fun i ↦ (hQ i).mul (hR (π i)))]
+  simp only [read_assemble hW]
+  congr 1
+  funext i a
+  exact mix_comp _ _ _ _ (read W Y (τ (π i))) a
+
+/-- A positive power is another sector transition, with the same Kraus ansatz. -/
+theorem transition_pow [DecidableEq κ] (hW : W.IsIsometry)
+    (hQ : ∀ i, Transports (w i) (w (π i)) (Q i)) {p : ℕ} (hp : 0 < p) :
+    transition W π U Q ^ p =
+      transition W π^[p] (pathProduct π U p) (pathProduct π Q p) := by
+  induction p, hp using Nat.le_induction with
+  | base =>
+    rw [pow_one]
+    change transition W π U Q =
+      transition W π (fun i ↦ (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ) * U i)
+        (fun i ↦ (1 : Matrix (Fin (m i)) (Fin (m i)) ℝ) * Q i)
+    simp
+  | succ p hp ih =>
+    rw [pow_succ, ih]
+    exact transition_mul hW (transports_pathProduct hQ p) hQ
+
+omit [Fintype κ] in
+theorem isIsometry_pathProduct (hU : ∀ i, (U i).IsIsometry) (p : ℕ) (i : κ) :
+    (pathProduct π U p i).IsIsometry := by
+  induction p with
+  | zero =>
+    change (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ).IsIsometry
+    simp [IsIsometry]
+  | succ p ih => exact IsIsometry.mul _ _ ih (hU (π^[p] i))
+
+/-- After an exact reset, only the partial traces over noisy factors matter. -/
+theorem transition_apply_of_reset (hQ : ∀ i, Transports (w i) (w (π i)) (Q i))
+    (hr : ∀ i, Q i = reset (w i)) (Y : Matrix (Fin D) (Fin D) ℂ) :
+    transition W π U Q Y =
+      embed W w fun i ↦ U i * (∑ b, read W Y (π i) b) * (U i)ᴴ := by
+  rw [transition_apply hQ]
+  simp only [embed, hr, reset, of_apply, ← Finset.smul_sum, Matrix.mul_smul, Matrix.smul_mul]
+
+end MPSTensor.SectorTransport

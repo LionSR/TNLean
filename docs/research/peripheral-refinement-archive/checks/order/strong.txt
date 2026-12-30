@@ -1,0 +1,22 @@
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 9227 file(s)
+✔ [8457/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorCoordinates (9.1s)
+✔ [8459/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.TransientShifts (13s)
+✔ [8460/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.TransientRigidity (23s)
+✔ [8461/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorEnsemble (29s)
+✔ [8465/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorProjection (29s)
+✔ [8467/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorFilter (23s)
+✔ [8468/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorDynamics (15s)
+✔ [8471/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.TransientChannelRoot (4.4s)
+✔ [8473/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel (6.5s)
+✔ [8475/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorRank (7.1s)
+✔ [8477/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.TransientExample (5.5s)
+✔ [8479/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorCosts (5.1s)
+✔ [8481/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension (4.1s)
+✔ [8483/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRootRank (4.4s)
+✔ [8485/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralAlphabet (4.1s)
+✔ [8487/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.PeripheralRefinement (4.1s)
+✔ [8489/8490] Built TNLean.MPS.FundamentalTheorem.Refinement.PeriodicRefinementOrder (2.5s)
+Build completed successfully (8490 jobs).

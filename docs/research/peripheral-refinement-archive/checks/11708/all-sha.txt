@@ -1,0 +1,268 @@
+MPSTensor.exists_channel_asymptotic_powers_choiRank_le {D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+  (hF : IsChannel F) :
+  ∃ G,
+    IsChannel G ∧
+      (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
+        (∀ (n : ℕ), 2 ≤ n → G ^ n = F ^ n * F.peripheralProjection) ∧
+          (∀ (n : ℕ), 0 < n → Channel.choiRank G ≤ Channel.choiRank (F ^ n * F.peripheralProjection)) ∧
+            ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → Channel.choiRank G ≤ 2 * D - 1) ∧
+              Channel.choiRank G ≤ max (2 * D - 1) (D ^ 2 / 4)
+MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange {D p : ℕ}
+  {F E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p) (hpow : E = F ^ p)
+  (hran : LinearMap.range E ≤ E.peripheralSubspace) :
+  ∃ G,
+    IsChannel G ∧
+      E = G ^ p ∧
+        Channel.choiRank G ≤ Channel.choiRank E ∧
+          (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
+            (2 ≤ p → (∃ Y ∈ LinearMap.range E, IsUnit Y) → Channel.choiRank G ≤ 2 * D - 1) ∧
+              (2 ≤ p → Channel.choiRank G ≤ max (2 * D - 1) (D ^ 2 / 4))
+MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange {d D p m : ℕ} (B : MPSTensor d D)
+  (hPer : IsPeriodic m B) (hp : 0 < p) (hran : (Kraus.mapLM B).range ≤ Module.End.peripheralSubspace (Kraus.mapLM B)) :
+  IsPDivisibleChannel (Kraus.mapLM B) p ↔ B.IsPRefinable p
+MPSTensor.exists_tensor_for_asymptotic_powers {D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) :
+  ∃ r A,
+    MPTensor.IsLeftCanonical A ∧
+      r ≤ max (2 * D - 1) (D ^ 2 / 4) ∧
+        ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → r ≤ 2 * D - 1) ∧
+          ∀ (n : ℕ),
+            2 ≤ n →
+              Kraus.mapLM (Kraus.block A n) = F ^ n * F.peripheralProjection ∧
+                ∀ {s : ℕ} (B : MPSTensor s D),
+                  Kraus.mapLM B = F ^ n * F.peripheralProjection →
+                    Channel.choiRank (Kraus.mapLM B) = s →
+                      r ≤ s ∧ ∃ V, V.conjTranspose * V = 1 ∧ ∀ (α : Fin n → Fin r), Kraus.block A n α = ∑ j, V α j • B j
+MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange {d D m p : ℕ} {B : MPSTensor d D} (hB : IsPeriodic m B)
+  (hp : 0 < p) (hran : (Kraus.mapLM B).range ≤ Module.End.peripheralSubspace (Kraus.mapLM B)) :
+  B.IsPRefinable p ↔ p.Coprime m
+MPSTensor.Transient.exists_idempotent_all_roots_quadratic {D : ℕ} (hd : 4 ≤ D) :
+  ∃ E,
+    IsChannel E ∧
+      E ^ 2 = E ∧
+        (∀ Y ∈ LinearMap.range E, ¬IsUnit Y) ∧
+          Channel.choiRank E = D ^ 2 / 4 ∧
+            (∃ U,
+                U.conjTranspose * U = 1 ∧
+                  (∀ (Y : Matrix (Fin D) (Fin D) ℂ), U * U.conjTranspose * E Y = E Y) ∧
+                    Channel.choiRank (E * singleKrausMap (U * U.conjTranspose)) ≤ 1) ∧
+              ∀ (p : ℕ),
+                0 < p →
+                  ∀ (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+                    IsCPMap F → F ^ p = E → Channel.choiRank F = Channel.choiRank E
+MPSTensor.isLeast_root_choiRank_of_peripheralRange {D p : ℕ} (hd : 8 ≤ D) (hp : 2 ≤ p) :
+  IsLeast
+    {r |
+      ∀ (E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+        IsPDivisibleChannel E p →
+          LinearMap.range E ≤ E.peripheralSubspace →
+            ∃ G, IsChannel G ∧ E = G ^ p ∧ Channel.choiRank G ≤ Channel.choiRank E ∧ Channel.choiRank G ≤ r}
+    (D ^ 2 / 4)
+MPSTensor.isLeast_asymptotic_powers_choiRank {D : ℕ} (hd : 8 ≤ D) :
+  IsLeast
+    {r |
+      ∀ (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+        IsChannel F →
+          ∃ G,
+            IsChannel G ∧
+              (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
+                (∀ (n : ℕ), 2 ≤ n → G ^ n = F ^ n * F.peripheralProjection) ∧ Channel.choiRank G ≤ r}
+    (D ^ 2 / 4)
+MPSTensor.exists_tensor_for_asymptotic_mpv {D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) :
+  ∃ r h,
+    r ≤ 2 * D - 1 ∧
+      h ≤ D ∧
+        ∃ A,
+          MPTensor.IsLeftCanonical A ∧
+            ∀ (n : ℕ),
+              2 ≤ n →
+                (r ≤ Channel.choiRank (F ^ n * F.peripheralProjection) ∧
+                    Channel.choiRank (F ^ n * F.peripheralProjection) ≤ r ^ n) ∧
+                  ∀ {s : ℕ} (B : MPSTensor s D),
+                    Kraus.mapLM B = F ^ n * F.peripheralProjection →
+                      s ≤ r ^ n →
+                        ∃ V,
+                          V.conjTranspose * V = 1 ∧
+                            ∀ (N : ℕ),
+                              0 < N →
+                                ∀ (τ : Fin N → Fin n → Fin r),
+                                  MPTensor.coeff (Kraus.block A n) (List.ofFn τ) =
+                                    ∑ σ, (∏ k, V (τ k) (σ k)) * MPTensor.coeff B (List.ofFn σ)
+MPSTensor.exists_idempotent_sharp_refinement_costs {D : ℕ} (hd : 4 ≤ D) :
+  ∃ E,
+    IsChannel E ∧
+      E ^ 2 = E ∧
+        Channel.choiRank E = D ^ 2 / 4 ∧
+          (∀ (p : ℕ),
+              0 < p →
+                ∀ (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+                  IsCPMap F → F ^ p = E → Channel.choiRank F = D ^ 2 / 4) ∧
+            ∀ (r : ℕ),
+              0 < r →
+                ∃ A,
+                  MPTensor.IsLeftCanonical A ∧
+                    ∀ (p : ℕ),
+                      0 < p →
+                        ∀ {s : ℕ} (B : MPSTensor s D),
+                          Kraus.mapLM B = E →
+                            ((∃ V,
+                                V.conjTranspose * V = 1 ∧
+                                  ∀ (N : ℕ),
+                                    0 < N →
+                                      ∀ (τ : Fin N → Fin p → Fin r),
+                                        MPTensor.coeff (Kraus.block A p) (List.ofFn τ) =
+                                          ∑ σ, (∏ k, V (τ k) (σ k)) * MPTensor.coeff B (List.ofFn σ)) ↔
+                              s ≤ r ^ p)
+MPSTensor.SectorTransport.isPRefinable_of_graph_root {κ : Type} {m d : κ → ℕ} {D p : ℕ} {ε : κ → Type} [Fintype κ]
+  {W : Matrix (Fin D) ((i : κ) × Fin (m i) × Fin (d i)) ℂ} {z : (i : κ) → Fin (m i)} [DecidableEq κ]
+  {w : (i : κ) → Fin (m i) → ℝ} {s : (i : κ) → ε i → κ}
+  {A : (i : κ) → (k : ε i) → Matrix (Fin (d i)) (Fin (d (s i k))) ℂ} [(i : κ) → Fintype (ε i)] {b : ℕ}
+  (B : MPSTensor b D) (hp : 0 < p) (hW : W.IsIsometry) (hw : ∀ (i : κ) (a : Fin (m i)), 0 < w i a)
+  (hw₁ : ∀ (i : κ), ∑ a, w i a = 1) (hF : IsChannel (Kraus.mapLM (SectorTransport.graphKraus W w s A)))
+  (hpow : Kraus.mapLM B = Kraus.mapLM (SectorTransport.graphKraus W w s A) ^ p)
+  (hli : LinearIndependent ℂ (SectorTransport.graphKraus W w s A))
+  (hn :
+    ∀ (U : Submodule ℂ (Fin D → ℂ)),
+      Module.finrank ℂ ↥U ≤
+        Module.finrank ℂ
+          ↥(Submodule.map₂ (Matrix.mulVecBilin ℂ ℂ)
+              (Matrix.cornerExtension (Submodule.span ℂ (Set.range (SectorTransport.graphKraus W w s A)))
+                (SectorTransport.oneCopy W z))
+              U)) :
+  B.IsPRefinable p
+Matrix.finrank_le_pow_of_corner {D p : ℕ} {S K : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)} {P : Matrix (Fin D) (Fin D) ℂ}
+  (hP : P * P = P)
+  (hn :
+    ∀ (U : Submodule ℂ (Fin D → ℂ)),
+      Module.finrank ℂ ↥U ≤ Module.finrank ℂ ↥(Submodule.map₂ (Matrix.mulVecBilin ℂ ℂ) (Matrix.cornerExtension S P) U))
+  (hKS : K ≤ S) (hK : ∀ Y ∈ K, Y * P = 0 → P * Y = 0 → Y = 0) (hp : 0 < p) :
+  Module.finrank ℂ ↥K ≤ Module.finrank ℂ ↥(S ^ p)
+'MPSTensor.exists_orthogonal_embeddings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_orthogonal_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.choiRank_sandwich_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.choiRank_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.choiRank_add_complementary_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.sameMPV₂Pos_of_output_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_isometry_of_output_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_tensor_for_compressed_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.choiRank_transferMap_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.choiRank_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.le_choiRank_of_sq_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_tensor_for_asymptotic_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_tensor_for_asymptotic_mpv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.isLeast_root_choiRank_of_peripheralRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.isLeast_asymptotic_powers_choiRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_idempotent_sharp_refinement_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_isLeftCanonical_root_of_peripheralRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.isPRefinable_of_isPDivisibleChannel_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.isPRefinable_of_coprime_of_transferMap_pow_succ_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.IsPeriodic.coprime_of_isPDivisibleChannel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.IsPeriodic.transferMap_pow_succ_eq_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.IsPeriodic.period_le_finrank_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_finrank_range_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.pow_eq_of_agree_on_peripheralSubspace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_channel_asymptotic_powers_choiRank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.peripheralSubspace_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.range_le_peripheralSubspace_of_pow_succ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_transitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.slice_isIsometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.slice_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.slice_orthogonal_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.assemble_mul_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.read_assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.assemble_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.assemble_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sectorProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sectorProj_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sectorProj_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sectorProj_mul_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.conjTranspose_slice_mul_sectorProj' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.SectorTransport.sectorProj_mul_assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sum_trace_read_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.trace_eq_of_read_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.choiRank_of_reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.linear_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.linear_cost_le_reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.choiRank_pow_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.linear_cost_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sectorProj_eq_one_of_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.corner_product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.cost_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_peripheral_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.pathProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.isUnitaryBetween_pathProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.pow_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_sector_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_amplitudes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_equal_diagonal_ensemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_supported_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_two_step_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.graphKraus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.mapLM_graphKraus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_channel_graph_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.oneCopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.cost_le_choiRank_graph_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.isPRefinable_of_graph_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.sectorProj_eq_mul_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_transient_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_logical_instrument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.exists_shared_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.traceAdjointMap_mul_eq_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.noiseless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.noiseless_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.projection_sectorProj_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.SectorTransport.projection_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.finrank_le_wordExpand_of_commute_rank_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.finrank_le_wordExpand_of_rank_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.hasWordExpansion_of_maximal_rank_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.cornerExtension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.finrank_le_map₂_of_isUnit_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.finrank_le_pow_of_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Matrix.card_le_finrank_pow_of_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.span_eq_of_mapLM_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.IsHyperplaneCorner.choiRank_eq_of_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.compress_channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.recover_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.choiRank_compression_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_compressed_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_rectangular_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.annihilator_of_missing_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_idempotent_all_roots_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_idempotent_all_roots_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_sub_choiRank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_step_replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.IsHyperplaneCorner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.IsHyperplaneCorner.output_of_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.IsHyperplaneCorner.finrank_eq_of_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_optimal_uniform_reset_tensor' depends on axioms: [propext, Classical.choice, Quot.sound]

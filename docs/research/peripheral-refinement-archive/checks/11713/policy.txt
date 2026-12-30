@@ -1,0 +1,6 @@
+145eb30a6d63d218bce29799b6bc868f457eb8a7
+3962 modules, 0 import violations
+tenkz-lint: 106 file(s) scanned, 0 finding(s), 0 unescaped
+1157 files, 0 remarks
+36922 cited declarations, 0 problems
+## astra/paired-reset

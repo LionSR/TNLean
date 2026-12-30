@@ -1,0 +1,91 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.SectorChannel
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Closure
+
+/-!
+# Sparse realizations with arbitrary logical dynamics
+
+Each edge of a directed graph carries one rectangular Kraus operator
+between logical systems. The dense channel traces out the source noisy
+coordinate and prepares a fixed noisy state at the target. One sparse
+channel realizes every power from two onwards, even when the dynamics
+on the logical systems exhibit genuine decay.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset
+
+namespace MPSTensor.SectorTransport
+
+variable {κ : Type} {m d : κ → ℕ} {D : ℕ} {ε : κ → Type}
+  (W : Matrix (Fin D) ((i : κ) × (Fin (m i) × Fin (d i))) ℂ)
+  (w : ∀ i, Fin (m i) → ℝ)
+  (s : ∀ i, ε i → κ) (A : ∀ i k, Matrix (Fin (d i)) (Fin (d (s i k))) ℂ)
+
+/-- Kraus operators for a graph of logical transitions with local resets.
+The edge `k` ends at `i` and starts at `s i k`. -/
+def graphKraus (x : (i : κ) × (k : ε i) × (Fin (m i) × Fin (m (s i k)))) :
+    Matrix (Fin D) (Fin D) ℂ :=
+  (Real.sqrt (w x.1 x.2.2.1) : ℂ) • (slice W x.1 x.2.2.1 * A x.1 x.2.1 *
+    (slice W (s x.1 x.2.1) x.2.2.2)ᴴ)
+
+variable {W w s A} [Fintype κ] [∀ i, Fintype (ε i)]
+  {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+
+/-- Trace out the noisy coordinates, apply the logical operations,
+and prepare the prescribed noisy states. -/
+theorem mapLM_graphKraus (hw : ∀ i a, 0 < w i a)
+    (s : ∀ i, ε i → κ) (A : ∀ i k, Matrix (Fin (d i)) (Fin (d (s i k))) ℂ)
+    (Y : Matrix (Fin D) (Fin D) ℂ) :
+    Kraus.mapLM (graphKraus W w s A) Y =
+      embed W w fun i ↦ ∑ k, A i k * noiseless W Y (s i k) * (A i k)ᴴ := by
+  simp only [Kraus.mapLM_apply, Kraus.map_apply, Fintype.sum_sigma, Fintype.sum_prod_type,
+    graphKraus, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+    Matrix.mul_smul, Matrix.smul_mul, smul_smul, ← Complex.ofReal_mul,
+    Real.mul_self_sqrt (hw _ _).le, conjTranspose_mul, conjTranspose_conjTranspose,
+    embed, assemble, noiseless, read, Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum,
+    Matrix.mul_assoc]
+  exact sum_congr rfl fun i _ ↦ sum_comm
+
+/-- Sparse realization of every power from order two, preserving the
+entire embedded logical system. No condition on the logical spectrum
+or the number of edges between any two sectors is needed. -/
+theorem exists_channel_graph_powers [DecidableEq κ] (hW : W.IsIsometry)
+    (hm : ∀ i, 0 < m i) (hw : ∀ i a, 0 < w i a) (hw₁ : ∀ i, ∑ a, w i a = 1)
+    (s : ∀ i, ε i → κ) (A : ∀ i k, Matrix (Fin (d i)) (Fin (d (s i k))) ℂ)
+    (hF : IsChannel F)
+    (hact : ∀ Y, F Y = embed W w fun i ↦ ∑ k, A i k * noiseless W Y (s i k) * (A i k)ᴴ) :
+    ∃ G : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
+      IsChannel G ∧ Channel.choiRank G ≤ ∑ i, ∑ k, (m i + m (s i k) - 1) ∧
+      (∀ X, G (embed W w X) = F (embed W w X)) ∧ ∀ p : ℕ, 2 ≤ p → G ^ p = F ^ p := by
+  obtain ⟨G, hG, hc, hs, hdep, hd, ha⟩ := exists_transitions hW hm hw hw₁ s A
+  have he (Y) : read W (G Y) = read W (F Y) := by rw [hact, hd]
+  have htp (Y) : (G Y).trace = Y.trace := by
+    have h : sectorProj W * F Y = F Y := by rw [hact, embed, sectorProj_mul_assemble hW]
+    rw [trace_eq_of_read_eq (hs Y) h (he Y), hF.tp]
+  have hGF (X) : G (embed W w X) = F (embed W w X) := by
+    rw [ha, hact, noiseless_embed hW hw₁]
+  have hmul : G * F = F * F := by
+    apply LinearMap.ext
+    intro Y
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hact Y, hGF]
+  refine ⟨G, ⟨hG, htp⟩, hc, hGF, fun p hp ↦ ?_⟩
+  induction p, hp using Nat.le_induction with
+  | base =>
+    rw [pow_two, pow_two, ← hmul]
+    exact LinearMap.ext fun Y ↦ hdep _ _ (he Y)
+  | succ n hn ih =>
+    rw [pow_succ', ih, pow_succ' F, ← Nat.sub_add_cancel (show 1 ≤ n by omega),
+      pow_succ' F, ← mul_assoc, hmul, mul_assoc]
+
+end MPSTensor.SectorTransport

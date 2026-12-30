@@ -1,0 +1,67 @@
+MPSTensor.exists_channel_asymptotic_powers_choiRank_le {D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+  (hF : IsChannel F) :
+  ∃ G,
+    IsChannel G ∧
+      (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
+        (∀ (n : ℕ), 2 ≤ n → G ^ n = F ^ n * F.peripheralProjection) ∧
+          (∀ (n : ℕ), 0 < n → Channel.choiRank G ≤ Channel.choiRank (F ^ n * F.peripheralProjection)) ∧
+            ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → Channel.choiRank G ≤ 2 * D - 1)
+MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange {D p : ℕ}
+  {F E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p) (hpow : E = F ^ p)
+  (hran : LinearMap.range E ≤ E.peripheralSubspace) :
+  ∃ G,
+    IsChannel G ∧
+      E = G ^ p ∧
+        Channel.choiRank G ≤ Channel.choiRank E ∧
+          (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
+            (2 ≤ p → (∃ Y ∈ LinearMap.range E, IsUnit Y) → Channel.choiRank G ≤ 2 * D - 1)
+MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange {d D p m : ℕ} (B : MPSTensor d D)
+  (hPer : IsPeriodic m B) (hp : 0 < p) (hran : (Kraus.mapLM B).range ≤ Module.End.peripheralSubspace (Kraus.mapLM B)) :
+  IsPDivisibleChannel (Kraus.mapLM B) p ↔ B.IsPRefinable p
+MPSTensor.exists_tensor_for_asymptotic_powers {D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) :
+  ∃ r A,
+    MPTensor.IsLeftCanonical A ∧
+      ((∃ Y ∈ F.peripheralSubspace, IsUnit Y) → r ≤ 2 * D - 1) ∧
+        ∀ (n : ℕ),
+          2 ≤ n →
+            Kraus.mapLM (Kraus.block A n) = F ^ n * F.peripheralProjection ∧
+              ∀ {s : ℕ} (B : MPSTensor s D),
+                Kraus.mapLM B = F ^ n * F.peripheralProjection →
+                  Channel.choiRank (Kraus.mapLM B) = s →
+                    r ≤ s ∧ ∃ V, V.conjTranspose * V = 1 ∧ ∀ (α : Fin n → Fin r), Kraus.block A n α = ∑ j, V α j • B j
+MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange {d D m p : ℕ} {B : MPSTensor d D} (hB : IsPeriodic m B)
+  (hp : 0 < p) (hran : (Kraus.mapLM B).range ≤ Module.End.peripheralSubspace (Kraus.mapLM B)) :
+  B.IsPRefinable p ↔ p.Coprime m
+MPSTensor.Transient.exists_idempotent_all_roots_quadratic {D k : ℕ} (hk : 0 < k) (hd : 8 * k ≤ D) :
+  ∃ E,
+    IsChannel E ∧
+      E ^ 2 = E ∧
+        (∀ Y ∈ LinearMap.range E, ¬IsUnit Y) ∧
+          Channel.choiRank E = 4 * k ^ 2 + 1 ∧
+            ∀ (p : ℕ),
+              0 < p →
+                ∀ (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+                  IsCPMap F → F ^ p = E → Channel.choiRank F = Channel.choiRank E
+'MPSTensor.exists_channel_asymptotic_powers_choiRank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_replacement_root_choiRank_le_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.exists_channel_root_choiRank_le_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_peripheralRange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.IsPeriodic.isPRefinable_iff_coprime_of_finrank_range_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MPSTensor.exists_tensor_for_asymptotic_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.exists_optimal_uniform_reset_tensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.RankGap.choiRank_eq_of_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MPSTensor.Transient.exists_idempotent_all_roots_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]

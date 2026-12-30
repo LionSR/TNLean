@@ -1,0 +1,164 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.Finset.Sort
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Channel.Twirl.WeylTwirl
+
+/-!
+# A high-minimum-rank space spanned by isometries
+
+Cubitt, Montanaro and Winter, arXiv:0706.0705, Proposition 10, use
+independent codes along diagonals to obtain subspaces of large minimum
+Schmidt rank. Here we use only diagonals of full column length. Evaluating
+monomials on the unit circle makes every spanning matrix an isometry.
+A uniform mixture therefore preserves trace without a change of basis.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Matrix Finset Submodule
+
+namespace MPSTensor.Transient
+
+variable {m n s k : ℕ}
+
+private theorem many_nonzero {z : Fin n → ℂ} (hz : Function.Injective z)
+    {f : Fin k → ℂ} (hf : f ≠ 0) :
+    n < k + #{b : Fin n | ∑ j, f j * z b ^ j.val ≠ 0} := by
+  classical
+  let g (b : Fin n) := ∑ j, f j * z b ^ j.val
+  have hlt : #{b : Fin n | g b = 0} < k := by
+    by_contra! h
+    obtain ⟨t, ht, hk⟩ := Finset.exists_subset_card_eq h
+    let e := t.orderEmbOfFin hk
+    have hu : IsUnit (vandermonde (z ∘ e)) := by
+      rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, det_vandermonde_ne_zero_iff]
+      exact hz.comp e.injective
+    apply hf
+    apply Matrix.mulVec_injective_of_isUnit hu
+    rw [Matrix.mulVec_zero]
+    funext b
+    have hzero := (mem_filter.mp (ht (t.orderEmbOfFin_mem hk b))).2
+    simpa only [Matrix.mulVec, dotProduct, vandermonde_apply, Function.comp_apply,
+      Pi.zero_apply, mul_comm, g, e] using hzero
+  have hc := card_filter_add_card_filter_not (s := univ) (fun b ↦ g b = 0)
+  rw [card_univ, Fintype.card_fin] at hc
+  exact hc.symm.trans_lt (Nat.add_lt_add_right hlt _)
+
+private def pos (hm : s + n ≤ m) (u : Fin s) (b : Fin n) : Fin m :=
+  ⟨u.val + b.val, by omega⟩
+
+private def shift (m : ℕ) (z : Fin n → ℂ) (i : Fin s × Fin k) :
+    Matrix (Fin m) (Fin n) ℂ :=
+  Matrix.of fun a b ↦ if a.val = i.1.val + b.val then z b ^ i.2.val else 0
+
+private theorem shift_isometry (hm : s + n ≤ m) {z : Fin n → ℂ}
+    (hz : ∀ b, star (z b) * z b = 1) (i : Fin s × Fin k) :
+    (shift m z i)ᴴ * shift m z i = 1 := by
+  ext b c
+  rw [Matrix.mul_apply, Finset.sum_eq_single (pos hm i.1 b)]
+  · simp only [conjTranspose_apply, shift, of_apply, pos, ite_true, add_right_inj,
+      Fin.val_inj, Matrix.one_apply]
+    split_ifs with he
+    · subst c
+      rw [star_pow, ← mul_pow, hz, one_pow]
+    · rw [mul_zero]
+  · intro a _ ha
+    have h : a.val ≠ i.1.val + b.val := fun h ↦ ha (Fin.ext h)
+    simp [shift, h]
+  · simp
+
+private theorem entry_on_diag (hm : s + n ≤ m) (z : Fin n → ℂ) (c : Fin s × Fin k → ℂ)
+    (u : Fin s) (b : Fin n) :
+    (∑ i, c i • shift m z i) (pos hm u b) b = ∑ j, c (u, j) * z b ^ j.val := by
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, shift, Matrix.of_apply,
+    pos, add_left_inj, Fin.val_inj, Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single u]
+  · simp
+  · intro v _ hv
+    simp [Ne.symm hv]
+  · simp
+
+private theorem entry_above_diag (hm : s + n ≤ m) (z : Fin n → ℂ)
+    {c : Fin s × Fin k → ℂ} {u : Fin s} (hu : ∀ v < u, ∀ j, c (v, j) = 0)
+    {a b : Fin n} (hab : a < b) :
+    (∑ i, c i • shift m z i) (pos hm u a) b = 0 := by
+  rw [Matrix.sum_apply]
+  refine Finset.sum_eq_zero fun ⟨v, j⟩ _ ↦ ?_
+  simp only [Matrix.smul_apply, smul_eq_mul, shift, Matrix.of_apply, pos]
+  split_ifs with h
+  · rw [hu v (by omega), zero_mul]
+  · rw [mul_zero]
+
+private theorem shift_rank (hm : s + n ≤ m) (hk : 2 * k ≤ n) {z : Fin n → ℂ}
+    (hz : Function.Injective z) {c : Fin s × Fin k → ℂ} (hc : c ≠ 0) :
+    n < (∑ i, c i • shift m z i).rank + (∑ i, c i • shift m z i).rank := by
+  classical
+  let t : Finset (Fin s) := {u : Fin s | (fun j ↦ c (u, j)) ≠ 0}
+  have ht : t.Nonempty := by
+    obtain ⟨⟨u, j⟩, hu⟩ := Function.ne_iff.mp hc
+    exact ⟨u, mem_filter.mpr ⟨mem_univ _, fun h ↦ hu (congrFun h j)⟩⟩
+  let u := t.min' ht
+  have hu : ∀ v < u, ∀ j, c (v, j) = 0 := by
+    intro v hv j
+    by_contra h
+    exact hv.not_ge (t.min'_le v (mem_filter.mpr
+      ⟨mem_univ _, fun he ↦ h (congrFun he j)⟩))
+  let g : Finset (Fin n) := {b : Fin n | ∑ j, c (u, j) * z b ^ j.val ≠ 0}
+  have hg : n < k + g.card := many_nonzero hz (mem_filter.mp (t.min'_mem ht)).2
+  let A := ∑ i, c i • shift m z i
+  let B := A.submatrix (fun b : g ↦ pos hm u b.val) (fun b : g ↦ b.val)
+  have hl : B.IsLowerTriangular := by
+    intro a b hab
+    exact entry_above_diag hm z hu (show a.val < b.val from hab)
+  have hdet : IsUnit B := by
+    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_of_isLowerTriangular B hl]
+    apply Finset.prod_ne_zero_iff.mpr
+    intro b _
+    unfold B A
+    rw [Matrix.submatrix_apply, entry_on_diag]
+    exact (mem_filter.mp b.property).2
+  have hr : g.card ≤ A.rank := by
+    rw [← Fintype.card_coe, ← Matrix.rank_of_isUnit B hdet]
+    exact Matrix.rank_submatrix_le_of_finite_width _ _ _
+  change n < A.rank + A.rank
+  omega
+
+/-- For an input of dimension `n`, one may use `s` disjoint diagonals with
+`k` phases on each. Every nonzero linear combination has rank greater than
+half the input dimension, and all `s * k` matrices are isometries. -/
+theorem exists_high_rank_isometries (hn : 0 < n) (hm : s + n ≤ m) (hk : 2 * k ≤ n) :
+    ∃ A : Fin s × Fin k → Matrix (Fin m) (Fin n) ℂ,
+      (∀ i, (A i)ᴴ * A i = 1) ∧ LinearIndependent ℂ A ∧
+      ∀ X ∈ span ℂ (Set.range A), X ≠ 0 → n < X.rank + X.rank := by
+  let : NeZero n := ⟨hn.ne'⟩
+  let ζ := Complex.exp (2 * Real.pi * Complex.I / n)
+  have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
+  let z (b : Fin n) := ζ ^ b.val
+  have hz : Function.Injective z := fun _ _ h ↦ Fin.ext (hζ.pow_inj (Fin.isLt _) (Fin.isLt _) h)
+  have he (b) : star (z b) * z b = 1 := by
+    unfold z
+    rw [Complex.star_def, map_pow,
+      starRingEnd_eq_inv_of_isPrimitiveRoot hζ, inv_pow]
+    exact inv_mul_cancel₀ (pow_ne_zero _ (hζ.ne_zero hn.ne'))
+  refine ⟨shift m z, shift_isometry hm he, Fintype.linearIndependent_iff.mpr ?_, ?_⟩
+  · intro c hc i
+    by_contra h
+    have hr := shift_rank hm hk hz (show c ≠ 0 from fun h0 ↦ h (congrFun h0 i))
+    rw [hc, Matrix.rank_zero] at hr
+    omega
+  · intro X hx hne
+    obtain ⟨c, rfl⟩ := (mem_span_range_iff_exists_fun ℂ).mp hx
+    exact shift_rank hm hk hz fun he ↦ hne (by simp [he])
+
+end MPSTensor.Transient
