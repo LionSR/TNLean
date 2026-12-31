@@ -138,6 +138,10 @@ before working in that area:
   tactics that replace proof patterns already met; use them.
 - When the same block turns up a third time, state it once as a lemma (a simp set or a
   tactic only if no lemma does it), rewrite the call sites, and add it to the list.
+- After a build, `lake env lean --run ../QICLean/scripts/redundant.lean TNLean` (with QICLean
+  checked out next to this repository, about 11 GB of memory) lists the statements that have
+  several proofs and those that QICLean already proves. Keep the proof in the lowest layer,
+  make it public, and delete the others.
 
 ### Blueprint Updates
 
