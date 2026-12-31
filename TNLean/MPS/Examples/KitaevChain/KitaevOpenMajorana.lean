@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Circuit.Gate.TwoLevel
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.Real.ComplexSqrt
 import Mathlib.Algebra.Order.Star.Real
@@ -64,12 +67,9 @@ private lemma prod_flipBit_erase {N : ℕ} (S : Finset (Fin N)) (j : Fin N) (σ 
 /-- Single-site Pauli \(X_j\) on an `N`-qubit chain. -/
 def kitaevSiteX {N : ℕ} (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
   Matrix.of fun σ τ => if τ = flipBit j σ then 1 else 0
-/-- Single-site Pauli \(Z_j\) on an `N`-qubit chain. -/
-def kitaevSiteZ {N : ℕ} (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  diagonal fun σ => (-1 : ℂ) ^ (σ j).val
 /-- Single-site Pauli \(Y_j = -i Z_j X_j\) on an `N`-qubit chain. -/
 def kitaevSiteY {N : ℕ} (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  (-Complex.I) • (kitaevSiteZ j * kitaevSiteX j)
+  (-Complex.I) • (Matrix.siteZ j * kitaevSiteX j)
 /-- Jordan--Wigner Pauli-\(Z\) string \(\prod_{k \in S} Z_k\) on a subset `S` of sites. -/
 def kitaevZString {N : ℕ} (S : Finset (Fin N)) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
   diagonal fun σ => ∏ k ∈ S, (-1 : ℂ) ^ (σ k).val
@@ -89,8 +89,8 @@ private lemma siteX_comm {N : ℕ} (j k : Fin N) :
   ext σ τ; rw [siteX_mul_apply, siteX_mul_apply]; simp only [kitaevSiteX, of_apply, flipBit_comm]
 private lemma zString_bot {N : ℕ} : kitaevZString (⊥ : Finset (Fin N)) = 1 := by
   ext σ τ; simp [kitaevZString, diagonal_apply, Matrix.one_apply]
-private lemma zString_singleton {N : ℕ} (j : Fin N) : kitaevZString {j} = kitaevSiteZ j := by
-  ext σ τ; simp [kitaevZString, kitaevSiteZ]
+private lemma zString_singleton {N : ℕ} (j : Fin N) : kitaevZString {j} = Matrix.siteZ j := by
+  ext σ τ; simp [kitaevZString, Matrix.siteZ]
 private lemma zString_herm {N : ℕ} (S : Finset (Fin N)) : (kitaevZString S).IsHermitian := by
   rw [kitaevZString, isHermitian_diagonal_iff]; intro σ; simp [IsSelfAdjoint]
 private lemma zString_mul {N : ℕ} (S T : Finset (Fin N)) :
@@ -204,20 +204,21 @@ theorem kitaevFermionParity_props (N : ℕ) :
   refine ⟨zString_herm _, by rw [kitaevFermionParity, zString_mul, symmDiff_self, zString_bot],
     fun ψ => by ext σ; rw [kitaevFermionParity, kitaevZString, mulVec_diagonal,
       physicalParityAction_kitaevParity_eq_prod_pauliZ]; exact congrArg (· * ψ σ) <|
-      prod_congr rfl fun k _ => by generalize σ k = a; fin_cases a <;> simp [pauliZ], ?_,
+      prod_congr rfl fun k _ => by generalize σ k = a; fin_cases a <;> simp [SpinCover.pauli_two],
+          ?_,
     fun a => by
       rw [kitaevFermionParity, majorana_eq_zString_siteX, Matrix.mul_smul, Matrix.smul_mul,
         mul_assoc, siteX_mul_zString, Matrix.mul_smul, ← mul_assoc, ← mul_assoc, zString_mul,
         zString_mul, symmDiff_comm univ]
       simp only [mem_univ, ↓reduceIte, neg_one_smul, smul_neg, add_neg_cancel]⟩
   have hsite : ∀ j : Fin N, (-Complex.I) • (kitaevMajorana N ⟨2 * j.val, by omega⟩ *
-      kitaevMajorana N ⟨2 * j.val + 1, by omega⟩) = kitaevSiteZ j := fun j => by
+      kitaevMajorana N ⟨2 * j.val + 1, by omega⟩) = Matrix.siteZ j := fun j => by
     rw [(kitaevMajorana_even_odd N j).1, (kitaevMajorana_even_odd N j).2, kitaevSiteY,
       Matrix.mul_smul, Matrix.mul_smul, smul_smul, ← mul_assoc (kitaevZString _),
       ← zString_singleton j, zString_mul, zString_siteX_mul, symmDiff_symmDiff_cancel_left,
       zString_singleton, siteX_sq, mul_one]; simp [Finset.mem_symmDiff]
   have hlist : ∀ l : List (Fin N), l.Nodup →
-      (l.map kitaevSiteZ).prod = kitaevZString l.toFinset := fun l hl => by
+      (l.map Matrix.siteZ).prod = kitaevZString l.toFinset := fun l hl => by
     induction l with
     | nil => exact zString_bot.symm
     | cons a l ih =>
@@ -494,7 +495,7 @@ and diagonalizing \(H_{\mathrm{open}, N}^{\mathrm{FF}}\) and \(H_{\mathrm{open},
 theorem kitaevHadamard_diag (N : ℕ) :
     (kitaevHadamard N).IsHermitian ∧ kitaevHadamard N * kitaevHadamard N = 1 ∧
       kitaevHadamard N ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
-      (∀ j : Fin N, kitaevHadamard N * kitaevSiteX j * kitaevHadamard N = kitaevSiteZ j) ∧
+      (∀ j : Fin N, kitaevHadamard N * kitaevSiteX j * kitaevHadamard N = Matrix.siteZ j) ∧
       kitaevHadamard N * kitaevOpenFFHamiltonian N * kitaevHadamard N =
         diagonal (fun s => (2 : ℂ) * ((kitaevOpenDomainWalls s).card : ℂ)) ∧
       kitaevHadamard N * kitaevOpenHamiltonian N * kitaevHadamard N =
@@ -522,9 +523,9 @@ theorem kitaevHadamard_diag (N : ℕ) :
     · rw [one_apply_ne h]; obtain ⟨j, hj⟩ := Function.ne_iff.mp h
       exact prod_eq_zero (mem_univ j) (by simp [hj])
   have hconjX : ∀ j : Fin N,
-      kitaevHadamard N * kitaevSiteX j * kitaevHadamard N = kitaevSiteZ j := fun j => by
-    have hcomm : kitaevSiteX j * kitaevHadamard N = kitaevHadamard N * kitaevSiteZ j := by
-      ext σ s; rw [siteX_mul_apply, kitaevSiteZ, mul_diagonal]
+      kitaevHadamard N * kitaevSiteX j * kitaevHadamard N = Matrix.siteZ j := fun j => by
+    have hcomm : kitaevSiteX j * kitaevHadamard N = kitaevHadamard N * Matrix.siteZ j := by
+      ext σ s; rw [siteX_mul_apply, Matrix.siteZ, mul_diagonal]
       simp only [kitaevHadamard, of_apply]; rw [mul_assoc]; congr 1
       rw [← mul_prod_erase univ _ (mem_univ j), ← mul_prod_erase univ _ (mem_univ j),
         prod_flipBit_erase univ j σ (fun k b => (-1 : ℂ) ^ (b.val * (s k).val)), flipBit,
@@ -536,13 +537,13 @@ theorem kitaevHadamard_diag (N : ℕ) :
     rw [(kitaevOpenHamiltonian_forms_and_posSemidef N).2.2.2.2.1, mul_sum, sum_mul]
     simp_rw [show ∀ j : Fin (N - 1), kitaevHadamard N *
         (1 - kitaevSiteX ⟨j.val, by omega⟩ * kitaevSiteX ⟨j.val + 1, by omega⟩) *
-        kitaevHadamard N = 1 - kitaevSiteZ ⟨j.val, by omega⟩ * kitaevSiteZ ⟨j.val + 1, by omega⟩
+        kitaevHadamard N = 1 - Matrix.siteZ ⟨j.val, by omega⟩ * Matrix.siteZ ⟨j.val + 1, by omega⟩
       from fun j => by
         rw [mul_sub, sub_mul, mul_one, hsq, ← hconjX ⟨j.val, by omega⟩,
           ← hconjX ⟨j.val + 1, by omega⟩]; simp only [mul_assoc]
         rw [← mul_assoc (kitaevHadamard N) (kitaevHadamard N), hsq, one_mul]]
     ext s t; by_cases hst : s = t
-    · subst hst; simp only [Matrix.sum_apply, Matrix.sub_apply, one_apply_eq, kitaevSiteZ,
+    · subst hst; simp only [Matrix.sum_apply, Matrix.sub_apply, one_apply_eq, Matrix.siteZ,
         diagonal_mul_diagonal, diagonal_apply_eq, kitaevOpenDomainWalls]
       rw [show (∑ j : Fin (N - 1), (1 - (-1 : ℂ) ^ (s ⟨j.val, by omega⟩).val *
           (-1 : ℂ) ^ (s ⟨j.val + 1, by omega⟩).val)) = ∑ j : Fin (N - 1),
@@ -551,7 +552,7 @@ theorem kitaevHadamard_diag (N : ℕ) :
           generalize s ⟨j.val, by omega⟩ = a; generalize s ⟨j.val + 1, by omega⟩ = b
           fin_cases a <;> fin_cases b <;> norm_num]
       simp [sum_ite]; ring
-    · simp [Matrix.sum_apply, Matrix.sub_apply, one_apply_ne hst, kitaevSiteZ,
+    · simp [Matrix.sum_apply, Matrix.sub_apply, one_apply_ne hst, Matrix.siteZ,
         diagonal_mul_diagonal, diagonal_apply_ne _ hst]
   refine ⟨hH, hsq, mem_unitaryGroup_iff.mpr (show _ * _ᴴ = 1 by rw [hH.eq, hsq]), hconjX, hFF, ?_⟩
   rw [show kitaevOpenHamiltonian N = kitaevOpenFFHamiltonian N - ((N - 1 : ℕ) : ℂ) • 1 by
@@ -657,10 +658,10 @@ theorem kitaevGroundStates_props {N : ℕ} (hN : 2 ≤ N) :
       toEuclideanLin (kitaevSiteX j) (kitaevXBasisKet (fun _ => a)) =
         ((-1 : ℂ) ^ a.val) • kitaevXBasisKet (fun _ => a) := fun j a => by
     rw [xBasisKet_eq_hadamard_single, ← toEuclideanLin_mul_apply,
-      show kitaevSiteX j * kitaevHadamard N = kitaevHadamard N * kitaevSiteZ j by
+      show kitaevSiteX j * kitaevHadamard N = kitaevHadamard N * Matrix.siteZ j by
         rw [← (kitaevHadamard_diag N).2.2.2.1 j, ← mul_assoc, ← mul_assoc,
           (kitaevHadamard_diag N).2.1, one_mul],
-      toEuclideanLin_mul_apply, kitaevSiteZ, toEuclideanLin_diag_single, map_smul]
+      toEuclideanLin_mul_apply, Matrix.siteZ, toEuclideanLin_diag_single, map_smul]
   have hL0 : toEuclideanLin (kitaevLeftEdgeMode hN1) (kitaevGroundEven N) = kitaevGroundOdd N := by
     rw [(kitaevEdgeModes_forms_and_algebra hN1).1, kitaevGroundEven, kitaevGroundOdd, map_smul,
       map_add, hXsite, hXsite]; simp [sub_eq_add_neg]
@@ -792,20 +793,24 @@ theorem openState_kitaevTensor_groundSpace_bridge {N : ℕ} (hN : 2 ≤ N) :
   have hsingle : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 2),
       (Pi.single a (1 : ℂ)) ⬝ᵥ M *ᵥ (Pi.single b (1 : ℂ)) = M a b := fun M a b => by
     fin_cases a <;> fin_cases b <;> simp [mulVec, dotProduct, Fin.sum_univ_two]
-  have htwist : ∀ m : ℕ, kitaevTwist ^ (2 * m) = (-1 : ℂ) ^ m • 1 := fun m => by
-    rw [pow_mul, show kitaevTwist ^ 2 = (-1 : ℂ) • 1 by
+  have htwist : ∀ m : ℕ, QuantumCircuit.quarterTwo ^ (2 * m) = (-1 : ℂ) ^ m • 1 := fun m => by
+    rw [pow_mul, show QuantumCircuit.quarterTwo ^ 2 = (-1 : ℂ) • 1 by
       rw [sq]; ext a b; fin_cases a <;> fin_cases b <;>
-        simp [kitaevTwist], smul_pow, one_pow]
-  have hval : ∀ c : ℕ, (kitaevTwist ^ c) 0 0 = Complex.I ^ c * ((1 + (-1 : ℂ) ^ c) / 2) ∧
-      (kitaevTwist ^ c) 0 1 = (-Complex.I) * Complex.I ^ c * ((1 - (-1 : ℂ) ^ c) / 2) := fun c => by
+        simp [QuantumCircuit.quarterTwo], smul_pow, one_pow]
+  have hval : ∀ c : ℕ, (QuantumCircuit.quarterTwo ^ c) 0 0 =
+      Complex.I ^ c * ((1 + (-1 : ℂ) ^ c) / 2) ∧
+      (QuantumCircuit.quarterTwo ^ c) 0 1 = (-Complex.I) * Complex.I ^ c * ((1 - (-1 : ℂ) ^ c) / 2)
+          :=
+          fun c => by
     obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' c
     · rw [htwist]; simp [pow_mul, Complex.I_sq]
     · rw [pow_succ, htwist, Matrix.smul_mul, one_mul,
         show Complex.I ^ (2 * m + 1) = (-1 : ℂ) ^ m * Complex.I by
           rw [pow_succ, pow_mul, Complex.I_sq],
         show (-1 : ℂ) ^ (2 * m + 1) = -1 by rw [pow_succ, pow_mul]; norm_num]
-      exact ⟨by simp [kitaevTwist], by simp [kitaevTwist]; linear_combination ((-1 : ℂ) ^ m) *
-        Complex.I_mul_I⟩
+      exact ⟨by simp [QuantumCircuit.quarterTwo], by
+        simp [QuantumCircuit.quarterTwo]
+        linear_combination ((-1 : ℂ) ^ m) * Complex.I_mul_I⟩
   have hcancel : (Real.sqrt 2 : ℂ) ^ (N - 1) * ((Real.sqrt 2 : ℂ)⁻¹ *
       ((Real.sqrt 2 : ℂ)⁻¹) ^ N) = 1 / 2 := by
     rw [inv_pow, show (Real.sqrt 2 : ℂ) ^ N = (Real.sqrt 2 : ℂ) ^ (N - 1) * (Real.sqrt 2 : ℂ) by

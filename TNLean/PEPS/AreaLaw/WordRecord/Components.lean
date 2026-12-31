@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.WordRecord.Placement
 public import Mathlib.GroupTheory.FreeGroup.Reduce
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import TNLean.Algebra.ReachableInvariant
 
 /-!
 # Connected components of configurations with column words
@@ -42,13 +43,6 @@ theorem reachable_of_raw_eq_of_placements {R : ℕ} (raw : X → β)
   rw [← ha, ← hb]
   exact (Placement.preconnected_moves E R a b).map f
 
-private theorem eq_of_reachable (f : X → β) (h : ∀ x y, G.Adj x y → f x = f y)
-    {x y : X} (hxy : G.Reachable x y) : f x = f y := by
-  rw [SimpleGraph.reachable_iff_reflTransGen] at hxy
-  induction hxy with
-  | refl => rfl
-  | tail _ huv ih => exact ih.trans (h _ _ huv)
-
 /-- Reduce each column independently by cancelling consecutive inverse pairs. -/
 def reduced [DecidableEq α] (raw : X → I → List (α × Bool)) (x : X) : I → List (α × Bool) :=
   reduce ∘ raw x
@@ -62,14 +56,14 @@ theorem reachable_iff_reduced_eq [Finite I] [DecidableEq α] (raw : X → I → 
     (hstep : ∀ x i w, Red.Step (raw x i) w →
       ∃ y z, raw y = raw x ∧ G.Reachable y z ∧ raw z i = w ∧ ∀ j, j ≠ i → raw z j = raw x j)
     (x y : X) : G.Reachable x y ↔ reduced raw x = reduced raw y := by
-  refine ⟨eq_of_reachable _ hmove, fun h ↦ ?_⟩
+  refine ⟨fun h ↦ h.apply_eq fun u v h ↦ hmove u v h, fun h ↦ ?_⟩
   let := Fintype.ofFinite I
   let size (z : X) := ∑ i, (raw z i).length
   have hex (u : X) : ∃ z, G.Reachable u z ∧ raw z = reduced raw u := by
     obtain ⟨z, huz, hmin⟩ := (measure size).wf.has_min {z | G.Reachable u z} ⟨u, .rfl⟩
     change G.Reachable u z at huz
     refine ⟨z, huz, ?_⟩
-    rw [eq_of_reachable _ hmove huz]
+    rw [huz.apply_eq fun u v h ↦ hmove u v h]
     funext i
     apply Eq.symm
     apply IsReduced.reduce_eq
@@ -98,8 +92,8 @@ theorem move_equations_iff_factorization (record : X → β)
   · intro hm
     have hf : Function.FactorsThrough (fun x ↦ ψ x / w x) record := by
       intro x y heq
-      exact eq_of_reachable _ (fun u v huv ↦ (div_eq_div_iff (hw u) (hw v)).mpr (hm u v huv))
-        ((h x y).mpr heq)
+      exact ((h x y).mpr heq).apply_eq (f := fun z ↦ ψ z / w z)
+        fun u v huv ↦ (div_eq_div_iff (hw u) (hw v)).mpr (hm u v huv)
     obtain ⟨c, hc⟩ := (Function.factorsThrough_iff _).mp hf
     exact ⟨c, fun x ↦ ((div_eq_iff (hw x)).mp (congrFun hc x)).trans (mul_comm _ _)⟩
   · rintro ⟨c, hc⟩ x y hxy

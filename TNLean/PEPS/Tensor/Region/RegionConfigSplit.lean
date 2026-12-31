@@ -122,5 +122,13 @@ def regionSliceMap (R : Finset V)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- Equality of every complementary slice determines a full physical vector. -/
+theorem regionSliceMap_ext (R : Finset V) {ψ φ : (V → Fin d) → ℂ}
+    (h : ∀ τ : RegionPhysicalConfig (d := d) (Finset.univ \ R),
+      regionSliceMap R τ ψ = regionSliceMap R τ φ) : ψ = φ := by
+  funext ξ
+  obtain ⟨⟨σ, τ⟩, rfl⟩ := (regionConfigEquiv R).symm.surjective ξ
+  exact congrFun (h τ) σ
+
 end PEPS
 end TNLean

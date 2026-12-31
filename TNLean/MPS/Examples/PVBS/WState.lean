@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.OpenBoundary
 public import TNLean.MPS.Tensor.Overlap
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Algebra.Kronecker.JordanWigner
 
 /-!
 # W state: the open-boundary Matrix Product State
@@ -25,7 +27,7 @@ every `N`. The review's remark that this representation is not translationally i
 
 ## Main definitions
 
-* `wTensor` — the open-boundary W tensor `A^0 = I`, `A^1 = wRaising`.
+* `wTensor` — the open-boundary W tensor `A^0 = I`, `A^1 = Matrix.qubitLowering`.
 * `wLeftBoundary`, `wRightBoundary` — the covectors `(0|` and `|1)`.
 * `weightIndicator` — the indicator of a fixed number of excitations.
 * `wIndicator` — the configuration amplitude of `\ket{W_N}`: `1` on
@@ -33,7 +35,7 @@ every `N`. The review's remark that this representation is not translationally i
 
 ## Main results
 
-* `evalWord_wTensor` — the word product is `1`, `wRaising`, or `0` according to the
+* `evalWord_wTensor` — the word product is `1`, `Matrix.qubitLowering`, or `0` according to the
   number of excitations.
 * `wTensor_openState_eq_wIndicator` — the open-boundary contraction of `wTensor`
   reproduces the W state: `openState wLeftBoundary wRightBoundary wTensor N`
@@ -70,15 +72,6 @@ def wLeftBoundary : Fin 2 → ℂ := Pi.single 0 1
 /-- The right boundary vector `|r) = |1)`. Source: arXiv:2011.12127, line 2357. -/
 def wRightBoundary : Fin 2 → ℂ := Pi.single 1 1
 
-/-- The single raising matrix `A^1 = !![0,1;0,0]`, sending `|1)` to `|0)`.
-Source: arXiv:2011.12127, line 2355. -/
-def wRaising : Matrix (Fin 2) (Fin 2) ℂ := !![(0 : ℂ), 1; 0, 0]
-
-/-- `A^1` squares to zero: two excitations annihilate the chain. -/
-lemma wRaising_mul_wRaising : wRaising * wRaising = 0 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [wRaising, Matrix.mul_apply, Fin.sum_univ_two]
-
 /-! ### The W-state amplitude
 
 We classify the ordered product `Kraus.evalWord wTensor w` by the number of excitations
@@ -94,7 +87,7 @@ lemma evalWord_wTensor (w : List (Fin 2)) :
     Kraus.evalWord wTensor w =
       match w.count 1 with
       | 0 => 1
-      | 1 => wRaising
+      | 1 => Matrix.qubitLowering
       | _ => 0 := by
   induction w with
   | nil => simp
@@ -106,12 +99,12 @@ lemma evalWord_wTensor (w : List (Fin 2)) :
       simp
     | 1 =>
       -- head is `1`: `A^1 = raising`, the count increases by one.
-      rw [show wTensor 1 = wRaising from rfl]
+      rw [show wTensor 1 = Matrix.qubitLowering from rfl]
       simp only [Fin.isValue, beq_self_eq_true, ite_true]
       rcases hc : w.count 1 with _ | _ | k
-      · exact mul_one wRaising
-      · exact wRaising_mul_wRaising
-      · exact mul_zero wRaising
+      · exact mul_one Matrix.qubitLowering
+      · exact Matrix.qubitLowering_mul_self
+      · exact mul_zero Matrix.qubitLowering
 
 /-- The boundary contraction reads off the `(0,1)` entry: identity gives `0`,
 the raising matrix gives `1`, and the zero matrix gives `0`. -/
@@ -129,7 +122,7 @@ lemma openCoeff_wTensor (w : List (Fin 2)) :
   rw [openCoeff_wTensor_entry, evalWord_wTensor]
   rcases hc : w.count 1 with _ | _ | k
   · simp
-  · simp [wRaising]
+  · simp [Matrix.qubitLowering]
   · simp
 
 /-! ### The W-state identification -/

@@ -10,6 +10,7 @@ public import QICLean.Circuit.Model.Unitary
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.Algebra.FinWindow
 import QICLean.Circuit.Model.UnitaryRing
 import TNLean.MPS.Tensor.VarianceOfAverages
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
@@ -50,22 +51,18 @@ open MPSTensor
 
 variable {d N : ℕ}
 
-/-- The sites `a, …, a + w - 1` of the ring, as a set of sites. -/
-def window (N a w : ℕ) : Finset (Fin N) := Finset.univ.filter fun k : Fin N ↦
-    a ≤ k.val ∧ k.val < a + w
-
 /-- A window of length `L` has at most `L` sites. -/
-theorem card_window_le (N a L : ℕ) : (window N a L).card ≤ L := by
+theorem card_window_le (N a L : ℕ) : (Fin.window N a L).card ≤ L := by
   have hMaps : Set.MapsTo (fun k : Fin N ↦ k.val - a)
-      (window N a L) (Finset.range L) := by
+      (Fin.window N a L) (Finset.range L) := by
     intro k hk
-    simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
+    simp only [Fin.window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
       true_and] at hk
     simp only [Finset.mem_coe, Finset.mem_range]
     omega
-  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (window N a L) := by
+  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (Fin.window N a L) := by
     intro i hi j hj heq
-    simp only [window, Finset.mem_coe, Finset.mem_filter,
+    simp only [Fin.window, Finset.mem_coe, Finset.mem_filter,
       Finset.mem_univ, true_and] at hi hj
     have heq' : (i : ℕ) - a = (j : ℕ) - a := heq
     exact Fin.ext (by omega)
@@ -76,7 +73,7 @@ theorem card_window_le (N a L : ℕ) : (window N a L).card ≤ L := by
 theorem placeAlong_chainWindow_mem_supportedOperators_window {L a : ℕ}
     (haL : a + L ≤ N) (X : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :
     ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow a haL) X ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin d) (window N a L) :=
+      ManyBody.supportedOperators (fun _ ↦ Fin d) (Fin.window N a L) :=
   MPSTensor.placeAlong_chainWindow_mem_supportedOperators haL X
 
 section Ring
@@ -95,7 +92,8 @@ the ring"; arXiv:2307.01696, Supplemental Material, proof of Theorem 1, "operato
 distance larger than `2T`"). -/
 theorem isGraphSeparated_window {a w b w' s : ℕ} (hab : a + w + s ≤ b)
     (hba : b + w' + s ≤ a + N) :
-    ManyBody.IsGraphSeparated (SimpleGraph.cycleGraph N) (window N a w) (window N b w') s := by
+    ManyBody.IsGraphSeparated (SimpleGraph.cycleGraph N) (Fin.window N a w) (Fin.window N b w') s
+        := by
   exact ManyBody.isGraphSeparated_cycleGraph_of_val_bounds
     (fun _ h => (Finset.mem_filter.mp h).2) (fun _ h => (Finset.mem_filter.mp h).2) hab hba
 
@@ -190,8 +188,8 @@ theorem norm_sub_inner_smul_sq_le_of_isPreparedInDepth {T w Δ n : ℕ} (hw : 0 
       (ManyBody.isHermitian_placeAlong _ hX)) hχ c hc f hf
     (fun k ↦ by simpa [f] using norm_inner_sq_sub_le (Xk k) (hnorm k) hχ)
     (fun k l hkl ↦ by
-      have hsep : ManyBody.IsGraphSeparated (SimpleGraph.cycleGraph N) (window N (k.val * Δ) w)
-          (window N (l.val * Δ) w) (2 * T) := by
+      have hsep : ManyBody.IsGraphSeparated (SimpleGraph.cycleGraph N) (Fin.window N (k.val * Δ) w)
+          (Fin.window N (l.val * Δ) w) (2 * T) := by
         have h1 : (k.val + 1) * Δ ≤ l.val * Δ := Nat.mul_le_mul_right _ hkl
         have h2 : (l.val + 1) * Δ ≤ n * Δ := Nat.mul_le_mul_right _ l.isLt
         rw [Nat.succ_mul] at h1 h2

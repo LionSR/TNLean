@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
+public import TNLean.Algebra.ComplexOfInt
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import Mathlib.Algebra.Order.Ring.Star
@@ -306,37 +307,35 @@ noncomputable def redGt : MultiBlockCompression tensorB labels blocks' :=
       fin_cases s <;> fin_cases i <;> intro p q <;> fin_cases p <;> fin_cases q <;> decide +kernel)
     (by decide +kernel)
 
-/-- An integer matrix read in `ℂ`. -/
-noncomputable abbrev toC {m n : Type*} (M : Matrix m n ℤ) : Matrix m n ℂ :=
-  Matrix.complexOfRing (Int.castRingHom ℂ) M
-
-theorem gauge_redG : redG.gauge = gaugeOfMatrix tauG (toC g0Int) (toC g0InvInt)
+theorem gauge_redG : redG.gauge = gaugeOfMatrix tauG (complexOfInt g0Int)
+    (complexOfInt g0InvInt)
     (Matrix.complexOfRing_mul_eq_one _ (by decide +kernel))
     (Matrix.complexOfRing_mul_eq_one _ (by decide +kernel)) :=
   rfl
 
-theorem gauge_redGt : redGt.gauge = gaugeOfMatrix tauGt (toC gtInt) (toC gtInvInt)
+theorem gauge_redGt : redGt.gauge = gaugeOfMatrix tauGt (complexOfInt gtInt)
+    (complexOfInt gtInvInt)
     (Matrix.complexOfRing_mul_eq_one _ (by decide +kernel))
     (Matrix.complexOfRing_mul_eq_one _ (by decide +kernel)) :=
   rfl
 
 theorem leftRow_redG (b : BlockIndex labels 1) :
-    redG.leftRow b = toC (g0Int.submatrix (fun i => tauG ⟨b, i⟩) id) := by
+    redG.leftRow b = complexOfInt (g0Int.submatrix (fun i => tauG ⟨b, i⟩) id) := by
   rw [leftRow_gaugeOfMatrix redG gauge_redG b]
   rfl
 
 theorem rightCol_redG (b : BlockIndex labels 1) :
-    redG.rightCol b = toC (g0InvInt.submatrix id fun j => tauG ⟨b, j⟩) := by
+    redG.rightCol b = complexOfInt (g0InvInt.submatrix id fun j => tauG ⟨b, j⟩) := by
   rw [rightCol_gaugeOfMatrix redG gauge_redG b]
   rfl
 
 theorem leftRow_redGt (b : BlockIndex labels 1) :
-    redGt.leftRow b = toC (gtInt.submatrix (fun i => tauGt ⟨b, i⟩) id) := by
+    redGt.leftRow b = complexOfInt (gtInt.submatrix (fun i => tauGt ⟨b, i⟩) id) := by
   rw [leftRow_gaugeOfMatrix redGt gauge_redGt b]
   rfl
 
 theorem rightCol_redGt (b : BlockIndex labels 1) :
-    redGt.rightCol b = toC (gtInvInt.submatrix id fun j => tauGt ⟨b, j⟩) := by
+    redGt.rightCol b = complexOfInt (gtInvInt.submatrix id fun j => tauGt ⟨b, j⟩) := by
   rw [rightCol_gaugeOfMatrix redGt gauge_redGt b]
   rfl
 
@@ -348,26 +347,27 @@ abbrev zeroSlot : BlockIndex labels 1 := Sum.inr ⟨0, Nat.one_pos⟩
 reading maps and injections are the row blocks of `g₀` and the column blocks of `g₀⁻¹`. -/
 theorem redG_spec : redG.z = 1 ∧ (redG.ord (Sum.inl slotC1)).val = 0 ∧
     (redG.ord zeroSlot).val = 1 ∧ (redG.ord (Sum.inl slotC2)).val = 2 ∧
-    g0Int * g0InvInt = 1 ∧ (∀ i, toC g0Int * tensorB i * toC g0InvInt = toC (conjG i)) ∧
-    redG.leftRow (Sum.inl slotC1) = toC !![2, 2, 1, 1; 0, 0, 0, 1] ∧
-    redG.leftRow zeroSlot = toC !![1, 1, 1, 1] ∧
-    redG.leftRow (Sum.inl slotC2) = toC !![0, -1, 0, 1] ∧
-    redG.rightCol (Sum.inl slotC1) = toC !![1, -1; 0, 1; -1, -1; 0, 1] ∧
-    redG.rightCol zeroSlot = toC !![-1; 0; 2; 0] ∧
-    redG.rightCol (Sum.inl slotC2) = toC !![1; -1; 0; 0] := by
+    g0Int * g0InvInt = 1 ∧ (∀ i, complexOfInt g0Int * tensorB i * complexOfInt
+        g0InvInt = complexOfInt (conjG i)) ∧
+    redG.leftRow (Sum.inl slotC1) = complexOfInt !![2, 2, 1, 1; 0, 0, 0, 1] ∧
+    redG.leftRow zeroSlot = complexOfInt !![1, 1, 1, 1] ∧
+    redG.leftRow (Sum.inl slotC2) = complexOfInt !![0, -1, 0, 1] ∧
+    redG.rightCol (Sum.inl slotC1) = complexOfInt !![1, -1; 0, 1; -1, -1; 0, 1] ∧
+    redG.rightCol zeroSlot = complexOfInt !![-1; 0; 2; 0] ∧
+    redG.rightCol (Sum.inl slotC2) = complexOfInt !![1; -1; 0; 0] := by
   refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, fun i => ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [tensorB_eq_complexOfRing, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, conjG_eq]
-  · exact (leftRow_redG (Sum.inl slotC1)).trans (congrArg toC
+  · exact (leftRow_redG (Sum.inl slotC1)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
-  · exact (leftRow_redG zeroSlot).trans (congrArg toC
+  · exact (leftRow_redG zeroSlot).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i; fin_cases j <;> decide))
-  · exact (leftRow_redG (Sum.inl slotC2)).trans (congrArg toC
+  · exact (leftRow_redG (Sum.inl slotC2)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i; fin_cases j <;> decide))
-  · exact (rightCol_redG (Sum.inl slotC1)).trans (congrArg toC
+  · exact (rightCol_redG (Sum.inl slotC1)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
-  · exact (rightCol_redG zeroSlot).trans (congrArg toC
+  · exact (rightCol_redG zeroSlot).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
-  · exact (rightCol_redG (Sum.inl slotC2)).trans (congrArg toC
+  · exact (rightCol_redG (Sum.inl slotC2)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
 
 /-- **The second reduction** (*The asymmetric fundamental theorem of matrix product states*, Example
@@ -377,43 +377,47 @@ are the row blocks of `g_tilde` and the column blocks of `g_tilde⁻¹`. -/
 theorem redGt_spec : redGt.z = 1 ∧ (redGt.ord zeroSlot).val = 0 ∧
     (redGt.ord (Sum.inl slotC2)).val = 1 ∧ (redGt.ord (Sum.inl slotC1)).val = 2 ∧
     hInt * permInt * g0Int = gtInt ∧ gtInt * gtInvInt = 1 ∧
-    (∀ i, toC gtInt * tensorB i * toC gtInvInt = toC (conjGt i)) ∧
-    redGt.leftRow zeroSlot = toC !![3, 2, 2, 3] ∧
-    redGt.leftRow (Sum.inl slotC2) = toC !![-2, -3, -1, 1] ∧
-    redGt.leftRow (Sum.inl slotC1) = toC !![2, 2, 1, 2; 0, 0, 0, 1] ∧
-    redGt.rightCol zeroSlot = toC !![-1; 0; 2; 0] ∧
-    redGt.rightCol (Sum.inl slotC2) = toC !![2; -1; -2; 0] ∧
-    redGt.rightCol (Sum.inl slotC1) = toC !![4, -7; -1, 3; -5, 6; 0, 1] := by
+    (∀ i, complexOfInt gtInt * tensorB i * complexOfInt gtInvInt =
+        complexOfInt (conjGt i)) ∧
+    redGt.leftRow zeroSlot = complexOfInt !![3, 2, 2, 3] ∧
+    redGt.leftRow (Sum.inl slotC2) = complexOfInt !![-2, -3, -1, 1] ∧
+    redGt.leftRow (Sum.inl slotC1) = complexOfInt !![2, 2, 1, 2; 0, 0, 0, 1] ∧
+    redGt.rightCol zeroSlot = complexOfInt !![-1; 0; 2; 0] ∧
+    redGt.rightCol (Sum.inl slotC2) = complexOfInt !![2; -1; -2; 0] ∧
+    redGt.rightCol (Sum.inl slotC1) = complexOfInt !![4, -7; -1, 3; -5, 6; 0, 1] := by
   refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, fun i => ?_, ?_, ?_, ?_, ?_,
     ?_, ?_⟩
   · rw [tensorB_eq_complexOfRing, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, conjGt_eq]
-  · exact (leftRow_redGt zeroSlot).trans (congrArg toC
+  · exact (leftRow_redGt zeroSlot).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i; fin_cases j <;> decide))
-  · exact (leftRow_redGt (Sum.inl slotC2)).trans (congrArg toC
+  · exact (leftRow_redGt (Sum.inl slotC2)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i; fin_cases j <;> decide))
-  · exact (leftRow_redGt (Sum.inl slotC1)).trans (congrArg toC
+  · exact (leftRow_redGt (Sum.inl slotC1)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
-  · exact (rightCol_redGt zeroSlot).trans (congrArg toC
+  · exact (rightCol_redGt zeroSlot).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
-  · exact (rightCol_redGt (Sum.inl slotC2)).trans (congrArg toC
+  · exact (rightCol_redGt (Sum.inl slotC2)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
-  · exact (rightCol_redGt (Sum.inl slotC1)).trans (congrArg toC
+  · exact (rightCol_redGt (Sum.inl slotC1)).trans (congrArg complexOfInt
       (Matrix.ext fun i j => by fin_cases i <;> fin_cases j <;> decide))
 
 /-- **The reading maps of `C₂` are not proportional** (*The asymmetric fundamental theorem of matrix
 product states*, Example 6.16): `W_tilde_{C₂} = (-2, -3, -1, 1)` and `W_{C₂} = (0, -1, 0, 1)` are
 not proportional. -/
-theorem not_exists_left_redGt_eq_smul_left_redG : redGt.left slotC2 = toC !![-2, -3, -1, 1] ∧
-    redG.left slotC2 = toC !![0, -1, 0, 1] ∧
+theorem not_exists_left_redGt_eq_smul_left_redG : redGt.left slotC2 =
+    complexOfInt !![-2, -3, -1, 1] ∧
+    redG.left slotC2 = complexOfInt !![0, -1, 0, 1] ∧
     ¬ ∃ c : ℂ, redGt.left slotC2 = c • redG.left slotC2 := by
-  have h1 : redGt.left slotC2 = toC !![-2, -3, -1, 1] := redGt_spec.2.2.2.2.2.2.2.2.1
-  have h2 : redG.left slotC2 = toC !![0, -1, 0, 1] := redG_spec.2.2.2.2.2.2.2.2.1
+  have h1 : redGt.left slotC2 = complexOfInt !![-2, -3, -1, 1] :=
+      redGt_spec.2.2.2.2.2.2.2.2.1
+  have h2 : redG.left slotC2 = complexOfInt !![0, -1, 0, 1] := redG_spec.2.2.2.2.2.2.2.2.1
   refine ⟨h1, h2, ?_⟩
   rintro ⟨c, hc⟩
   rw [h1, h2] at hc
-  have h00 : toC !![(-2 : ℤ), -3, -1, 1] 0 0 = c * toC !![(0 : ℤ), -1, 0, 1] 0 0 := by
+  have h00 : complexOfInt !![(-2 : ℤ), -3, -1, 1] 0 0 =
+      c * complexOfInt !![(0 : ℤ), -1, 0, 1] 0 0 := by
     rw [hc]; rfl
-  simp [toC, Matrix.complexOfRing_apply] at h00
+  simp [complexOfInt, Matrix.complexOfRing_apply] at h00
 
 /-- **The word traces** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.16): `tr B^w = tr C₁^w + tr C₂^w` for every nonempty word, and `tr B^∅ = 4`. -/
@@ -461,30 +465,36 @@ theorem dims_pos : ∀ s ∈ labels, 0 < dims s := by
   fin_cases s <;> decide
 
 theorem toC_g0Int_mulVec (v : Fin 4 → ℂ) :
-    toC g0Int *ᵥ v = ![2 * v 0 + 2 * v 1 + v 2 + v 3, v 3, v 0 + v 1 + v 2 + v 3, -v 1 + v 3] := by
+    complexOfInt g0Int *ᵥ v = ![2 * v 0 + 2 * v 1 + v 2 + v 3, v 3,
+        v 0 + v 1 + v 2 + v 3, -v 1 + v 3] := by
   ext i
   fin_cases i <;>
-    simp [g0Int, toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    simp [g0Int, complexOfInt, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_four]
 
 theorem toC_gtInt_mulVec (v : Fin 4 → ℂ) :
-    toC gtInt *ᵥ v = ![3 * v 0 + 2 * v 1 + 2 * v 2 + 3 * v 3, -2 * v 0 - 3 * v 1 - v 2 + v 3,
+    complexOfInt gtInt *ᵥ v = ![3 * v 0 + 2 * v 1 + 2 * v 2 + 3 * v 3,
+        -2 * v 0 - 3 * v 1 - v 2 + v 3,
       2 * v 0 + 2 * v 1 + v 2 + 2 * v 3, v 3] := by
   ext i
   fin_cases i <;>
-    simp [gtInt, toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    simp [gtInt, complexOfInt, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_four]
   ring
 
 /-- Membership in the flag of `g`: the coordinates `g₀ v` at the positions `≥ k` vanish. -/
 theorem mem_flagVec_redG (k : Fin (labels.card + redG.z + 1)) (v : Fin 4 → ℂ) :
     v ∈ flagVec redG k ↔
-      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 2] : Fin 4 → ℕ) n → (toC g0Int *ᵥ v) n = 0 :=
+      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 2] : Fin 4 → ℕ) n → (complexOfInt g0Int *ᵥ v) n =
+          0 :=
   mem_flagVec_gaugeOfMatrix redG gauge_redG _ (by decide) k v
 
 /-- Membership in the flag of `g_tilde`: the coordinates `g_tilde v` at the positions `≥ k` vanish.
 -/
 theorem mem_flagVec_redGt (k : Fin (labels.card + redGt.z + 1)) (v : Fin 4 → ℂ) :
     v ∈ flagVec redGt k ↔
-      ∀ n : Fin 4, k.val ≤ (![0, 1, 2, 2] : Fin 4 → ℕ) n → (toC gtInt *ᵥ v) n = 0 :=
+      ∀ n : Fin 4, k.val ≤ (![0, 1, 2, 2] : Fin 4 → ℕ) n → (complexOfInt gtInt *ᵥ v) n =
+          0 :=
   mem_flagVec_gaugeOfMatrix redGt gauge_redGt _ (by decide) k v
 
 theorem mem_flagVec_redG_one (k : Fin (labels.card + redG.z + 1)) (hk : k.val = 1) (v : Fin 4 → ℂ) :
@@ -680,8 +690,8 @@ theorem inf_sup_intertwiner_redG_redGt :
     (∀ i, matY * tensorC₁ i = tensorC₁' i * matY) ∧
     @id (Matrix (Fin 4) (Fin 2) ℂ) (redGt.right slotC1) -
         @id (Matrix (Fin 4) (Fin 2) ℂ) (redG.right slotC1) * !![(1 : ℂ), -1; 0, 1] =
-      toC !![3, -5; -1, 2; -4, 6; 0, 0] ∧
-    (∀ j, (fun i => (toC !![(3 : ℤ), -5; -1, 2; -4, 6; 0, 0]) i j) ∈
+      complexOfInt !![3, -5; -1, 2; -4, 6; 0, 0] ∧
+    (∀ j, (fun i => (complexOfInt !![(3 : ℤ), -5; -1, 2; -4, 6; 0, 0]) i j) ∈
       subspaceN (redG.ord (Sum.inl slotC1))) ∧
     (∀ v ∈ subspaceU (redG.ord zeroSlot),
       redGt.leftRow zeroSlot *ᵥ v = redG.leftRow zeroSlot *ᵥ v) ∧
@@ -720,17 +730,22 @@ theorem inf_sup_intertwiner_redG_redGt :
       flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ := by
     rw [subspaceK, positionMatching_ord_slotC2, map_toVec_inf]
     rfl
-  have hWG1 : redG.left slotC1 = toC !![2, 2, 1, 1; 0, 0, 0, 1] := redG_spec.2.2.2.2.2.2.1
-  have hWGt1 : redGt.left slotC1 = toC !![2, 2, 1, 2; 0, 0, 0, 1] :=
+  have hWG1 : redG.left slotC1 = complexOfInt !![2, 2, 1, 1; 0, 0, 0, 1] :=
+      redG_spec.2.2.2.2.2.2.1
+  have hWGt1 : redGt.left slotC1 = complexOfInt !![2, 2, 1, 2; 0, 0, 0, 1] :=
     redGt_spec.2.2.2.2.2.2.2.2.2.1
-  have hVG1 : redG.right slotC1 = toC !![1, -1; 0, 1; -1, -1; 0, 1] :=
+  have hVG1 : redG.right slotC1 = complexOfInt !![1, -1; 0, 1; -1, -1; 0, 1] :=
     redG_spec.2.2.2.2.2.2.2.2.2.1
-  have hVGt1 : redGt.right slotC1 = toC !![4, -7; -1, 3; -5, 6; 0, 1] :=
+  have hVGt1 : redGt.right slotC1 = complexOfInt !![4, -7; -1, 3; -5, 6; 0, 1] :=
     redGt_spec.2.2.2.2.2.2.2.2.2.2.2.2
-  have hWG0 : redG.leftRow zeroSlot = toC !![1, 1, 1, 1] := redG_spec.2.2.2.2.2.2.2.1
-  have hWGt0 : redGt.leftRow zeroSlot = toC !![3, 2, 2, 3] := redGt_spec.2.2.2.2.2.2.2.1
-  have hWG2 : redG.left slotC2 = toC !![0, -1, 0, 1] := redG_spec.2.2.2.2.2.2.2.2.1
-  have hWGt2 : redGt.left slotC2 = toC !![-2, -3, -1, 1] := redGt_spec.2.2.2.2.2.2.2.2.1
+  have hWG0 : redG.leftRow zeroSlot = complexOfInt !![1, 1, 1, 1] :=
+      redG_spec.2.2.2.2.2.2.2.1
+  have hWGt0 : redGt.leftRow zeroSlot = complexOfInt !![3, 2, 2, 3] :=
+      redGt_spec.2.2.2.2.2.2.2.1
+  have hWG2 : redG.left slotC2 = complexOfInt !![0, -1, 0, 1] :=
+      redG_spec.2.2.2.2.2.2.2.2.1
+  have hWGt2 : redGt.left slotC2 = complexOfInt !![-2, -3, -1, 1] :=
+      redGt_spec.2.2.2.2.2.2.2.2.1
   refine ⟨?_, hK1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hU1]
     ext v
@@ -747,7 +762,8 @@ theorem inf_sup_intertwiner_redG_redGt :
   · intro v _
     rw [hWGt1, hWG1]
     ext i; fin_cases i <;>
-      simp [toC, Matrix.complexOfRing_apply, matY, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+      simp [complexOfInt, Matrix.complexOfRing_apply, matY, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_four]
     ring
   · intro i
     have hYi : !![(1 : ℂ), -1; 0, 1] * matY = 1 := by simp [matY, Matrix.one_fin_two]
@@ -755,24 +771,27 @@ theorem inf_sup_intertwiner_redG_redGt :
   · rw [hVGt1, hVG1]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [toC, Matrix.complexOfRing_apply, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+      simp [complexOfInt, Matrix.complexOfRing_apply, Matrix.mul_apply,
+          Fin.sum_univ_two] <;> norm_num
   · intro j
     rw [hN1, mem_flagVec_redGt_two _ rfl]
-    fin_cases j <;> simp [toC, Matrix.complexOfRing_apply] <;> norm_num
+    fin_cases j <;> simp [complexOfInt, Matrix.complexOfRing_apply] <;> norm_num
   · intro v hv
     rw [hU0] at hv
     obtain ⟨hv1, -⟩ := Submodule.mem_inf.1 hv
     rw [mem_flagVec_redGt_one _ rfl] at hv1
     rw [hWGt0, hWG0]
     ext i; fin_cases i
-    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    simp [complexOfInt, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_four]
     grind
   · rw [hK0, flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
   · intro v hv
     rw [hU2, mem_flagVec_redGt_two _ rfl] at hv
     rw [hWGt2, hWG2]
     ext i; fin_cases i
-    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    simp [complexOfInt, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_four]
     grind
   · rw [hK2, flagVec_redG_two_inf_flagVec_redGt_two, finrank_span_singleton]
     intro h

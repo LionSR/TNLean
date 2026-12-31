@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # Closed-operator factorization and local diagonalization for `R`
@@ -36,11 +37,12 @@ where `B N` is the boundary partial isometry (`B_transpose_mul_B`:
 `(B N)ᵀ * B N = 1`) sending a chain of first bits `a : Fin N → Fin 2` to the
 unique chain-OK physical-index string `chainEmbed N a` reading `a` back
 under `φ N`.  The local factor `wMat` of this factorization is diagonalized
-exactly by the Walsh–Hadamard change of basis `hadamard2 = !![1, 1; 1, -1]`
+exactly by the Walsh–Hadamard change of basis `Matrix.walshHadamard = !![1, 1; 1, -1]`
 (`hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2`,
 `wMat_eq_conj_diagonal_oneLabelChi`):
 ```
-hadamard2 * χ * hadamard2 = 2 • wMat,     χ = Matrix.diagonal (oneLabelChi.entry 0 0 0)
+Matrix.walshHadamard * χ * Matrix.walshHadamard = 2 • wMat,     χ =
+Matrix.diagonal (oneLabelChi.entry 0 0 0)
 ```
 so the hand-defined matrix `oneLabelChi` diagonalizes the local factor of the
 closed-operator formula. This calculation alone does not construct the tensor-attached BNT
@@ -73,19 +75,19 @@ two-sided inverse `chainEmbed N` of `φ N` on chain-OK strings.  This is the
 
 Project example; not from CPSV16. -/
 
-/-- A bond label is `bondEquiv` applied to its own pair of bits. -/
-lemma bondEquiv_bondBit1_bondBit2 (k : Fin 4) : bondEquiv (bondBit1 k, bondBit2 k) = k := by
+/-- A bond label is `Fin.twoProdEquiv` applied to its own pair of bits. -/
+lemma bondEquiv_bondBit1_bondBit2 (k : Fin 4) : Fin.twoProdEquiv (bondBit1 k, bondBit2 k) = k := by
   fin_cases k <;> rfl
 
 /-- The boundary embedding reconstructing a physical-index string from a
-chain of first bits: `chainEmbed N a n = bondEquiv (a n, a (n + 1))`, indices
+chain of first bits: `chainEmbed N a n = Fin.twoProdEquiv (a n, a (n + 1))`, indices
 taken cyclically via `finRotate N`.  This is a two-sided inverse of `φ N` on
 chain-OK strings (`φ_chainEmbed`, `chainEmbed_φ_of_chainOK`); it builds the
 boundary partial isometry `B` of `mpo_R_eq_B_mul_wN_mul_transpose`.
 
 Project example; not from CPSV16. -/
 def chainEmbed (N : ℕ) (a : Fin N → Fin 2) : Fin N → Fin 4 :=
-  fun n => bondEquiv (a n, a (finRotate N n))
+  fun n => Fin.twoProdEquiv (a n, a (finRotate N n))
 
 /-- `φ N` recovers the bit string `a` from its embedding `chainEmbed N a`. -/
 @[simp] lemma φ_chainEmbed (N : ℕ) (a : Fin N → Fin 2) : φ N (chainEmbed N a) = a := by
@@ -229,24 +231,9 @@ tensor-attached BNT clause.
 
 Project example; not from CPSV16. -/
 
-/-- The Walsh–Hadamard change of basis diagonalizing `wMat` (its columns are
-the eigenvectors `![1, 1]` and `![1, -1]`, with eigenvalues `1` and `7/25`). -/
-def hadamard2 : Matrix (Fin 2) (Fin 2) ℂ := !![1, 1; 1, -1]
-
-/-- `hadamard2` is (twice) its own inverse:
-`hadamard2 * hadamard2 = 2 • 1`. -/
-lemma hadamard2_mul_self :
-    hadamard2 * hadamard2 = (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul, hadamard2,
-      Matrix.one_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.empty_val'] <;>
-    norm_num
-
 /-- **The local factor `wMat` is diagonalized by `oneLabelChi`.** Conjugating
-`wMat` by the Walsh–Hadamard basis `hadamard2` gives
-`hadamard2 * χ * hadamard2 = 2 • wMat`, with
+`wMat` by the Walsh–Hadamard basis `Matrix.walshHadamard` gives
+`Matrix.walshHadamard * χ * Matrix.walshHadamard = 2 • wMat`, with
 `χ = Matrix.diagonal (oneLabelChi.entry 0 0 0) = diag(1, 7/25)`. Here `wMat`
 is the local factor of the closed-operator formula
 `mpo R N = (25/32)^N • (B N * wN N * (B N)ᵀ)`. No identification with the
@@ -254,20 +241,23 @@ coefficient or diagonal data of a tensor-attached BNT clause is asserted.
 
 Source: arXiv:1606.00608, lines 995--1010 (project example). -/
 theorem hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2 :
-    hadamard2 * Matrix.diagonal (fun k : Fin 2 => oneLabelChi.entry 0 0 0 k) * hadamard2 =
+    Matrix.walshHadamard * Matrix.diagonal (fun k : Fin 2 => oneLabelChi.entry 0 0 0 k) *
+        Matrix.walshHadamard =
       (2 : ℂ) • wMat := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul, hadamard2,
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul,
+        Matrix.walshHadamard,
       wMat, oneLabelChi, lambda, Matrix.diagonal_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.empty_val'] <;>
     norm_num
 
 /-- Equivalent form of `hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2`
-solved for `wMat`, using `hadamard2 * hadamard2 = 2 • 1`. -/
+solved for `wMat`, using `Matrix.walshHadamard * Matrix.walshHadamard = 2 • 1`. -/
 theorem wMat_eq_conj_diagonal_oneLabelChi :
     wMat = (1/2 : ℂ) •
-      (hadamard2 * Matrix.diagonal (fun k : Fin 2 => oneLabelChi.entry 0 0 0 k) * hadamard2) := by
+      (Matrix.walshHadamard * Matrix.diagonal (fun k : Fin 2 => oneLabelChi.entry 0 0 0 k) *
+          Matrix.walshHadamard) := by
   rw [hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2]
   module
 

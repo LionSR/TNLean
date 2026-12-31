@@ -25,24 +25,12 @@ open Polynomial Polynomial.Chebyshev
 
 namespace TNLean.MPS.AreaLaw.MixedProjector
 
-private theorem chebyshev_increasing (n : ℕ) {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
-    (T ℝ (n : ℤ)).eval x ≤ (T ℝ (n : ℤ)).eval y := by
-  have eval (z : ℝ) (hz : 1 ≤ z) :
-      (T ℝ (n : ℤ)).eval z = Real.cosh (n * Real.arcosh z) := by
-    simpa only [T_real_cosh, Int.cast_natCast] using
-      (congrArg (fun t : ℝ ↦ (T ℝ (n : ℤ)).eval t) (Real.cosh_arcosh hz)).symm
-  rw [eval x hx, eval y (hx.trans hxy), Real.cosh_le_cosh,
-    abs_of_nonneg (mul_nonneg n.cast_nonneg (Real.arcosh_nonneg hx)),
-    abs_of_nonneg (mul_nonneg n.cast_nonneg (Real.arcosh_nonneg (hx.trans hxy)))]
-  exact mul_le_mul_of_nonneg_left
-    ((Real.arcosh_le_arcosh (by linarith) (by linarith)).mpr hxy) n.cast_nonneg
-
 private theorem low_error (n : ℕ) {x y : ℝ} (hx : 1 ≤ x) (hy : 1 < y) (hxy : x ≤ y) :
     |1 - (T ℝ (n : ℤ)).eval x / (T ℝ (n : ℤ)).eval y| ≤
       n * (y - x) / (y - 1) := by
   have hT : 0 < (T ℝ (n : ℤ)).eval y :=
     zero_lt_one.trans_le (one_le_eval_T_real _ hy.le)
-  have hm := chebyshev_increasing n hx hxy
+  have hm := Polynomial.Chebyshev.eval_T_le_eval_T n hx hxy
   have hs : y - 1 ≤ √(y ^ 2 - 1) :=
     Real.le_sqrt_of_sq_le (by nlinarith)
   have h := (mul_le_mul_of_nonneg_right hs (sub_nonneg.mpr hm)).trans

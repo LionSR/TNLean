@@ -39,9 +39,6 @@ open Matrix MPTensor
 
 namespace MPSTensor
 
-/-- The two ground states `|0⋯0⟩` and `|1⋯1⟩` of `-∑ Z_i Z_{i+1}`, with bond dimension one. -/
-def isingZBlocks (x : Fin 2) : MPSTensor 2 1 := fun i ↦ if i = x then 1 else 0
-
 /-- The two ground states `|+⋯+⟩` and `|-⋯-⟩` of `-∑ X_i X_{i+1}`, up to a factor, with bond
 dimension one. -/
 def isingXBlocks (x : Fin 2) : MPSTensor 2 1 := fun i ↦ ((-1 : ℂ) ^ (x.val * i.val)) • 1
@@ -81,7 +78,7 @@ private theorem mem_groundSpace_blocks_iff {A : Fin 2 → MPSTensor 2 1}
 
 /-- The parent interaction of the first pair of ground states is `(1 - Z ⊗ Z) / 2`. -/
 theorem parentInteraction_isingZBlocks :
-    parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1) isingZBlocks) 2 =
+    parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1) ghzSectorTensor) 2 =
       (1 / 2 : ℂ) • (LinearMap.id - isingZZ) := by
   refine parentInteraction_eq_of_isHermitian_involution isingZZ_toMatrix'_isHermitian
     isingZZ_comp_self ?_
@@ -93,12 +90,12 @@ theorem parentInteraction_isingZBlocks :
     rw [isingZZ_apply, Matrix.eq_vecCons_fin_two σ, hc]
     generalize σ 0 = a
     generalize σ 1 = b
-    fin_cases a <;> fin_cases b <;> simp [isingZBlocks]
+    fin_cases a <;> fin_cases b <;> simp [ghzSectorTensor]
   · intro h
     refine ⟨fun x ↦ v ![x, x], fun a b ↦ ?_⟩
     have := congrFun h ![a, b]
     rw [isingZZ_apply] at this
-    fin_cases a <;> fin_cases b <;> simp_all [isingZBlocks, neg_eq_self]
+    fin_cases a <;> fin_cases b <;> simp_all [ghzSectorTensor, neg_eq_self]
 
 /-- The parent interaction of the second pair of ground states is `(1 - X ⊗ X) / 2`. -/
 theorem parentInteraction_isingXBlocks :
@@ -135,7 +132,7 @@ theorem parentInteraction_isingXBlocks :
 which acts by `X` on every site. Source: arXiv:1010.3732, lines 1207–1212. -/
 theorem not_isSameDegenerateGappedPhase_ising {G : Type} [Group G]
     (U : G →* unitaryGroup (Fin 2) ℂ) {g : G} (hg : (U g).val = !![0, 1; 1, 0]) :
-    ¬ IsSameDegenerateGappedPhase isingXBlocks isingZBlocks U U := by
+    ¬ IsSameDegenerateGappedPhase isingXBlocks ghzSectorTensor U U := by
   intro h
   obtain ⟨k, hk, h⟩ := h.exists_scalar_action two_pos two_pos (fun _ ↦ one_pos) (fun _ ↦ one_pos) g
   rw [hg] at h
@@ -148,13 +145,13 @@ theorem not_isSameDegenerateGappedPhase_ising {G : Type} [Group G]
     funext σ
     rw [mpv_smul, ← pow_mul, show x.val * (2 * k) = 2 * (x.val * k) by ring, pow_mul]
     simp⟩
-  have hx : rotatePhysical !![0, 1; 1, 0] (isingZBlocks 0) = isingZBlocks 1 := by
+  have hx : rotatePhysical !![0, 1; 1, 0] (ghzSectorTensor 0) = ghzSectorTensor 1 := by
     funext i
-    fin_cases i <;> simp [rotatePhysical, isingZBlocks]
+    fin_cases i <;> simp [rotatePhysical, ghzSectorTensor]
   have h0 := congrFun (hc 0) fun _ ↦ 1
-  have h1 (x : Fin 2) : mpv (isingZBlocks x) (fun _ : Fin (2 * k) ↦ (1 : Fin 2)) =
+  have h1 (x : Fin 2) : mpv (ghzSectorTensor x) (fun _ : Fin (2 * k) ↦ (1 : Fin 2)) =
       if x = 1 then 1 else 0 := by
-    have hw (n : ℕ) : Kraus.evalWord (isingZBlocks x) (List.replicate n 1) =
+    have hw (n : ℕ) : Kraus.evalWord (ghzSectorTensor x) (List.replicate n 1) =
         (if (1 : Fin 2) = x then 1 else 0) ^ n := by
       induction n with
       | zero => rfl

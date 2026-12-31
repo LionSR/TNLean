@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Locality.Averaging
+import QICLean.ManyBody.Sites.RegionProjection
 
 /-!
 # Hilbert–Schmidt influence of a region
@@ -36,7 +37,7 @@ theorem hsNorm_sq_sub_eq_add_regionExpectation (A : Matrix (Config X) (Config X)
       hsNorm (regionExpectation D A - B) ^ 2 := by
   have hm := sub_mem hB (regionExpectation_mem_supportedOperators D A)
   have he := hsNorm_sq_sub (A - regionExpectation D A) (B - regionExpectation D A)
-  rw [sub_sub_sub_cancel_right, trace_sub_regionExpectation_mul A hm, Complex.zero_re,
+  rw [sub_sub_sub_cancel_right, trace_conjTranspose_sub_regionExpectation_mul A hm, Complex.zero_re,
     mul_zero, sub_zero, hsNorm_sq (B - _), ← frobeniusNormSq_neg,
     neg_sub, ← hsNorm_sq] at he
   exact he
@@ -54,14 +55,6 @@ theorem regionExpectation_of_subset (h : D ⊆ S) (A : Matrix (Config X) (Config
   intro C hc
   rw [trace_regionExpectation_mul _ hc, trace_regionExpectation_mul _
     (supportedOperators_mono h hc)]
-
-/-- Regional expectations commute, with product the expectation on
-the intersection. -/
-theorem regionExpectation_inter (D S : Finset V) (A : Matrix (Config X) (Config X) ℂ) :
-    regionExpectation D (regionExpectation S A) = regionExpectation (D ∩ S) A := by
-  have hm := regionExpectation_mem_inter (D := D) (regionExpectation_mem_supportedOperators S A)
-  rw [← regionExpectation_of_mem_supportedOperators hm,
-    regionExpectation_of_subset inter_subset_left, regionExpectation_of_subset inter_subset_right]
 
 /-- Hilbert–Schmidt influence of the sites `T`, measured by tracing them out. -/
 def influence (A : Matrix (Config X) (Config X) ℂ) (T : Finset V) : ℝ :=

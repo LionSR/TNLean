@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeMPSApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
@@ -164,13 +165,6 @@ private theorem exists_mul_rpow_le_add {C α β : ℝ} (hC : 0 ≤ C) (hα : 0 <
     mul_le_mul_of_nonneg_right hβ1.le (mul_nonneg hα.le hx)
   have h3 : (1 - β) * y ≤ 1 * y := mul_le_mul_of_nonneg_right (by linarith only [hβ0]) hy
   linarith only [h, h2, h3]
-
-/-- `1 ≤ log (L + 2)` for `L ≥ 2`. -/
-theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) : 1 ≤ Real.log ((L : ℝ) + 2) := by
-  have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-  rw [← Real.log_exp 1]
-  exact Real.log_le_log (Real.exp_pos 1)
-    ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
 
 /-- **The reference bond is subpolynomial for quasi-polynomial accuracies.** If
 `log (1 / ε) ≤ C_ε (log (L + 2)) ^ a` with `1 ≤ a < 3 / 2`, then the bond of the reference vector is

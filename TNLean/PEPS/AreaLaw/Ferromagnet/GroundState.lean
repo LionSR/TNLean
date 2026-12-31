@@ -39,9 +39,6 @@ theorem born_sum {ψ : EuclideanSpace ℂ Ω} (hψ : ‖ψ‖ = 1) : ∑ x, born
 variable [DistribLattice Ω] [DecidableEq Ω] {H : Matrix Ω Ω ℂ}
   {ψ : EuclideanSpace ℂ Ω} {E δ : ℝ}
 
-private theorem conj_mul (z : ℂ) : (starRingEnd ℂ) z * z = (‖z‖ : ℂ) ^ 2 :=
-  RCLike.conj_mul z
-
 /-- The diagonal of a simple ground projection is log-supermodular. -/
 theorem IsTransverseFerromagnet.born_mtp2 (h : IsTransverseFerromagnet H)
     (hH : H.IsHermitian) (hg : IsGapped H E δ) (hδ : 0 ≤ δ)
@@ -50,7 +47,7 @@ theorem IsTransverseFerromagnet.born_mtp2 (h : IsTransverseFerromagnet H)
   have he : born ψ = fun x ↦ (groundProjection H x x).re := by
     funext x
     rw [hg.groundProjection_eq_vecMulVec hH hδ hψ hl, vecMulVec_apply, Pi.star_apply,
-      mul_comm, Complex.star_def, conj_mul]
+      mul_comm, Complex.star_def, Complex.conj_mul']
     simp [born, ← Complex.ofReal_pow]
   rw [he]
   exact h.ground_mtp2 hH
@@ -111,7 +108,7 @@ private theorem exp_diagonal (ψ : EuclideanSpace ℂ Ω) (d : Ω → ℂ) :
   change ⟪ψ i, (diagonal d *ᵥ ψ.ofLp) i⟫_ℂ = _
   rw [Matrix.mulVec_diagonal, RCLike.inner_apply]
   simp only [born, Complex.ofReal_pow]
-  rw [← conj_mul]
+  rw [← Complex.conj_mul']
   ring
 
 omit [DecidableEq α] [DecidableEq β] [DistribLattice Ω] in

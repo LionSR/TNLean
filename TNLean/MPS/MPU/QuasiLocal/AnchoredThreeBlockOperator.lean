@@ -141,11 +141,8 @@ end MPOTensor
 
 namespace MPOTensor
 
-/-- Configurations of a half block of `k` sites. -/
-abbrev HalfBlockConfig (d k : ℕ) := Fin k → Fin d
-
 /-- Configurations of a pair of half blocks. -/
-abbrev HalfBlockPairConfig (d k : ℕ) := HalfBlockConfig d k × HalfBlockConfig d k
+abbrev HalfBlockPairConfig (d k : ℕ) := MPSTensor.Cfg d k × MPSTensor.Cfg d k
 
 /-- Configurations of four half blocks. -/
 abbrev HalfBlockQuadConfig (d k : ℕ) := HalfBlockPairConfig d k × HalfBlockPairConfig d k
@@ -153,7 +150,7 @@ abbrev HalfBlockQuadConfig (d k : ℕ) := HalfBlockPairConfig d k × HalfBlockPa
 /-- Configurations of two neighbouring blocks of `k` sites. -/
 abbrev PairLabel (d k : ℕ) := Fin 2 → Fin k → Fin d
 abbrev AnchoredOutputExterior (d k p s : ℕ) :=
-  (((Fin p → Fin d) × (HalfBlockConfig d k × HalfBlockConfig d k)) × (Fin s → Fin d))
+  (((Fin p → Fin d) × (MPSTensor.Cfg d k × MPSTensor.Cfg d k)) × (Fin s → Fin d))
 abbrev AnchoredInputExterior (d k p s : ℕ) :=
   (((Fin p → Fin d) × (PairLabel d k × PairLabel d k)) × (Fin s → Fin d))
 
@@ -162,7 +159,7 @@ half-blocks, followed by those four half-blocks. -/
 noncomputable def threeBlockOutputConfigEquiv (d k p s : ℕ) (a : ℤ) :
     (AnchoredOutputExterior d k p s × HalfBlockQuadConfig d k) ≃
       SpinChain.Config (Fin d) (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
-  let e₁ := outerShuffle (Fin p → Fin d) (HalfBlockConfig d k × HalfBlockConfig d k)
+  let e₁ := outerShuffle (Fin p → Fin d) (MPSTensor.Cfg d k × MPSTensor.Cfg d k)
     (Fin s → Fin d) (HalfBlockQuadConfig d k)
   let e₂ := (Equiv.refl (Fin p → Fin d)).prodCongr
     (threeBlockOutputEquiv d k)
@@ -188,7 +185,7 @@ noncomputable def threeBlockInputConfigEquiv (d k p s : ℕ) (a : ℤ) :
 /-- The output configuration equivalence preserves the original-site prefix,
 the four local output half-blocks, and the original-site suffix in order. -/
 theorem threeBlockOutputConfigEquiv_apply (d k p s : ℕ) (a : ℤ)
-    (pre : Fin p → Fin d) (edges : HalfBlockConfig d k × HalfBlockConfig d k)
+    (pre : Fin p → Fin d) (edges : MPSTensor.Cfg d k × MPSTensor.Cfg d k)
     (suf : Fin s → Fin d) (x : HalfBlockQuadConfig d k) :
     threeBlockOutputConfigEquiv d k p s a (((pre, edges), suf), x) =
       SpinChain.anchoredResidualConfig d (p + (3 * (2 * k) + s))
@@ -235,7 +232,7 @@ theorem threeBlockFiniteChainMatrix_slice
     {v : Matrix (HalfBlockPairConfig d k) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (preI preJ : Fin p → Fin d) (sufI sufJ : Fin s → Fin d)
-    (eL eR : HalfBlockConfig d k) (j₀ j₂ : PairLabel d k) :
+    (eL eR : MPSTensor.Cfg d k) (j₀ j₂ : PairLabel d k) :
     (show Matrix (HalfBlockQuadConfig d k) (HalfBlockPairConfig d k) ℂ from
       fun x j => threeBlockFiniteChainMatrix U k p s a
         (((preI, (eL, eR)), sufI), x)
@@ -247,15 +244,15 @@ theorem threeBlockFiniteChainMatrix_slice
   ext x j
   have hI : (fun t => twoSiteDirectBlockEquiv (Fin d) k
       (threeBlockOutputEquiv d k ((eL, eR), x) t)) =
-      ![(finTwoArrowEquiv (HalfBlockConfig d k)).symm (eL, x.1.1),
-        (finTwoArrowEquiv (HalfBlockConfig d k)).symm (x.1.2, x.2.1),
-        (finTwoArrowEquiv (HalfBlockConfig d k)).symm (x.2.2, eR)] := by
+      ![(finTwoArrowEquiv (MPSTensor.Cfg d k)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (MPSTensor.Cfg d k)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (MPSTensor.Cfg d k)).symm (x.2.2, eR)] := by
     funext t
     rw [threeBlockOutputEquiv_apply]
     simp
   have hJ : (fun t => twoSiteDirectBlockEquiv (Fin d) k
       (threeBlockInputEquiv d k ((j₀, j₂), j) t)) =
-      ![j₀, (finTwoArrowEquiv (HalfBlockConfig d k)).symm j, j₂] := by
+      ![j₀, (finTwoArrowEquiv (MPSTensor.Cfg d k)).symm j, j₂] := by
     funext t
     rw [threeBlockInputEquiv_apply]
     simp

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Algebra.QubitBasics
 
 /-!
 # The single-block `L`-symbols of `Rep(S₃)` form one gauge orbit
@@ -124,7 +125,6 @@ private theorem repS3PentInt_spec (a b c e f : Fin 3) (i j k l' : Fin 2)
 private theorem repS3M_le_two : ∀ a : Fin 3, repS3M a ≤ 2 := by decide
 private theorem repS3M_pos : ∀ a : Fin 3, 0 < repS3M a := by decide
 theorem fin3_eq : ∀ a : Fin 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
-theorem fin2_eq : ∀ a : Fin 2, a = 0 ∨ a = 1 := by decide
 theorem repS3Fusion_le_one (a b c : Fin 3) : repS3Fusion a b c ≤ 1 := by
   have h : ((List.finRange 3).all fun a ↦ (List.finRange 3).all fun b ↦
       (List.finRange 3).all fun c ↦ decide (repS3Fusion a b c ≤ 1)) = true := by decide
@@ -253,22 +253,21 @@ private def i2 : Fin (repS3M 2) := ⟨0, by decide⟩
 private def i1 (x : Fin 2) : Fin (repS3M 1) := ⟨x.val, x.isLt⟩
 private abbrev f0 (a b c : Fin 3) (h : 0 < repS3Fusion a b c := by exact Nat.one_pos) :
     Fin (repS3Fusion a b c) := ⟨0, h⟩
-private abbrev gM {n : ℕ} (g : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ := g.val
-private abbrev gI {n : ℕ} (g : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ := (g⁻¹ : GL (Fin n) ℂ).val
 private def sgn2 (i : Fin 2) : ℂ := if i = 0 then 1 else -1
 private theorem sgn2_zero : sgn2 0 = 1 := rfl
 private theorem sgn2_one : sgn2 1 = -1 := rfl
 private theorem sgn2_ne_zero (x : Fin 2) : sgn2 x ≠ 0 := by
-  rcases fin2_eq x with rfl | rfl <;> norm_num [sgn2]
+  rcases Fin.two_eq_zero_or_one x with rfl | rfl <;> norm_num [sgn2]
 private def diagPM : Matrix (Fin 2) (Fin 2) ℂ := fun i j ↦ if i = j then sgn2 i else 0
 private theorem diagPM_transpose : diagPMᵀ = diagPM := by
-  ext i j; rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;> simp [diagPM]
+  ext i j; rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j with
+      rfl | rfl <;> simp [diagPM]
 private theorem sum_mul_diagPM (f : Fin 2 → ℂ) (j : Fin 2) :
     (∑ l : Fin 2, f l * diagPM l j) = f j * sgn2 j := by
-  rcases fin2_eq j with rfl | rfl <;> simp [diagPM, sgn2]
+  rcases Fin.two_eq_zero_or_one j with rfl | rfl <;> simp [diagPM, sgn2]
 private theorem sum_diagPM_mul (j : Fin 2) (f : Fin 2 → ℂ) :
     (∑ l : Fin 2, diagPM j l * f l) = sgn2 j * f j := by
-  rcases fin2_eq j with rfl | rfl <;> simp [diagPM, sgn2]
+  rcases Fin.two_eq_zero_or_one j with rfl | rfl <;> simp [diagPM, sgn2]
 private theorem diagPM_mul_apply (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
     (diagPM * A) i j = sgn2 i * A i j := sum_diagPM_mul i (fun l ↦ A l j)
 private theorem mul_diagPM_apply (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
@@ -309,9 +308,11 @@ private def scalarGL' {n : ℕ} (w : ℂ) (hw : w ≠ 0) : GL (Fin n) ℂ :=
   ⟨w • 1, w⁻¹ • 1, by simp [hw], by simp [hw]⟩
 private def diag2GL (d₀ d₁ : ℂ) (hd₀ : d₀ ≠ 0) (hd₁ : d₁ ≠ 0) : GL (Fin 2) ℂ :=
   ⟨Matrix.diagonal ![d₀, d₁], Matrix.diagonal ![d₀⁻¹, d₁⁻¹],
-    by ext i j; rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
+    by ext i j; rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j
+        with rfl | rfl <;>
         simp [Matrix.mul_apply, hd₀, hd₁],
-    by ext i j; rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
+    by ext i j; rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j
+        with rfl | rfl <;>
         simp [Matrix.mul_apply, hd₀, hd₁]⟩
 private def mkRepS3Gauge (g0 : GL (Fin 1) ℂ) (g1 : GL (Fin 2) ℂ) (g2 : GL (Fin 1) ℂ) :
     ∀ a : Fin 3, GL (Fin (repS3M a)) ℂ | 0 => g0 | 1 => g1 | 2 => g2
@@ -425,19 +426,19 @@ private theorem regauge_unit_blocks {L : SingleBlockLSymbols repS3Fusion ![1, 2,
       regaugeSingleBlockLSymbols G L a 0 ⟨0, i, i0⟩ ⟨a, l', μ⟩ =
         if i = l' then g0 * c₀ else 0) := by
   intro G
-  have hG0 : gM (G 0) i0 i0 = g0 := by change (g0 • (1 : Matrix (Fin 1) (Fin 1) ℂ)) 0 0 = g0; simp
+  have hG0 : (G 0).val i0 i0 = g0 := by change (g0 • (1 : Matrix (Fin 1) (Fin 1) ℂ)) 0 0 = g0; simp
   have hfin (c : Fin 3) (k l' : Fin (repS3M c)) :
-      (g0 * c₀) * (∑ x, gM (G c) k x * gI (G c) x l') = if k = l' then g0 * c₀ else 0 := by
-    have h1 : gM (G c) * gI (G c) = 1 := by simp [gM, gI]
-    have h2 : (∑ x, gM (G c) k x * gI (G c) x l') = if k = l' then 1 else 0 := by
+      (g0 * c₀) * (∑ x, (G c).val k x * (G c)⁻¹.val x l') = if k = l' then g0 * c₀ else 0 := by
+    have h1 : (G c).val * (G c)⁻¹.val = 1 := by simp
+    have h2 : (∑ x, (G c).val k x * (G c)⁻¹.val x l') = if k = l' then 1 else 0 := by
       simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h1 k) l'
     rw [h2]; split_ifs <;> simp
   refine ⟨fun c k l' μ ↦ ?_, fun a i l' μ ↦ ?_⟩
-  · change ∑ i', ∑ j', ∑ k', gM (G 0) i0 i' * gM (G c) k j' * gI (G c) k' l' *
+  · change ∑ i', ∑ j', ∑ k', (G 0).val i0 i' * (G c).val k j' * (G c)⁻¹.val k' l' *
       L 0 c ⟨0, i', j'⟩ ⟨c, k', μ⟩ = _
     simp only [sum_m0, hG0, hL0 c _ _ μ, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
       ↓reduceIte]; rw [← hfin c k l', Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  · change ∑ i', ∑ j', ∑ k', gM (G a) i i' * gM (G 0) i0 j' * gI (G a) k' l' *
+  · change ∑ i', ∑ j', ∑ k', (G a).val i i' * (G 0).val i0 j' * (G a)⁻¹.val k' l' *
       L a 0 ⟨0, i', j'⟩ ⟨a, k', μ⟩ = _
     simp only [sum_m0, hG0, hR0 a _ _ μ, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
       ↓reduceIte]; rw [← hfin a i l', Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -471,7 +472,7 @@ private theorem exists_gauge_unit_and_psi2_norm {L : SingleBlockLSymbols repS3Fu
     coupledPentagon_regauge_invariant repS3FSymbols G₂ L₁ hL₁,
     SingleBlockLSymbolGaugeEquiv.trans ⟨G₂, rfl⟩ ⟨G₁, rfl⟩,
     isUnitNormalized_regauge_one0 hNorm₁ 1 (scalarGL' g₂ hg₂_ne), ?_⟩
-  change ∑ i', ∑ j', ∑ k', gM (G₂ 2) i2 i' * gM (G₂ 2) i2 j' * gI (G₂ 0) k' i0 *
+  change ∑ i', ∑ j', ∑ k', (G₂ 2).val i2 i' * (G₂ 2).val i2 j' * (G₂ 0)⁻¹.val k' i0 *
     L₁ 2 2 ⟨0, i', j'⟩ ⟨0, k', f0 2 2 0⟩ = 1
   rw [sum_m2, sum_m2, sum_m0]
   change (g₂ • (1 : Matrix (Fin 1) (Fin 1) ℂ)) 0 0 *
@@ -544,7 +545,7 @@ private theorem repS3_T_col_ne_zero {L : SingleBlockLSymbols repS3Fusion ![1, 2,
 
 private theorem exists_diag_involution_gl2 (P : Matrix (Fin 2) (Fin 2) ℂ)
     (hP2 : P * P = 1) (hP1 : P ≠ 1) (hPm1 : P ≠ -1) :
-    ∃ S : GL (Fin 2) ℂ, gM S * P * gI S = diagPM := by
+    ∃ S : GL (Fin 2) ℂ, S.val * P * (S)⁻¹.val = diagPM := by
   obtain ⟨i₀, j₀, hj₀⟩ : ∃ i₀ j₀ : Fin 2, (P + 1) i₀ j₀ ≠ 0 := by
     by_contra! h; exact hPm1 (eq_neg_of_add_eq_zero_left (by ext i j; exact h i j))
   obtain ⟨i₁, j₁, hj₁⟩ : ∃ i₁ j₁ : Fin 2, (P - 1) i₁ j₁ ≠ 0 := by
@@ -562,7 +563,8 @@ private theorem exists_diag_involution_gl2 (P : Matrix (Fin 2) (Fin 2) ℂ)
     have h0' : v₀ 0 * v₁ 1 - v₁ 0 * v₀ 1 = 0 := by simpa [M] using h0
     have hdep : v₁ i₁ • v₀ = v₀ i₁ • v₁ := by
       ext i; simp only [Pi.smul_apply, smul_eq_mul]
-      rcases fin2_eq i₁ with rfl | rfl <;> rcases fin2_eq i with rfl | rfl
+      rcases Fin.two_eq_zero_or_one i₁ with rfl | rfl <;> rcases Fin.two_eq_zero_or_one i with rfl
+          | rfl
       · ring
       · linear_combination -h0'
       · linear_combination h0'
@@ -576,11 +578,11 @@ private theorem exists_diag_involution_gl2 (P : Matrix (Fin 2) (Fin 2) ℂ)
   refine ⟨Mgl⁻¹, ?_⟩
   have hPM : P * M = M * diagPM := by
     ext i k; rw [mul_diagPM_apply, Matrix.mul_apply, Fin.sum_univ_two]
-    rcases fin2_eq k with rfl | rfl
+    rcases Fin.two_eq_zero_or_one k with rfl | rfl
     · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, M, sgn2] using congrFun hv₀ i
     · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, M, sgn2] using congrFun hv₁ i
-  have hMinv : gM Mgl⁻¹ * M = 1 := Units.inv_mul Mgl
-  rw [show gI Mgl⁻¹ = M by simp [gI, Mgl], Matrix.mul_assoc, hPM, ← Matrix.mul_assoc, hMinv,
+  have hMinv : (Mgl⁻¹).val * M = 1 := Units.inv_mul Mgl
+  rw [show (Mgl⁻¹)⁻¹.val = M by simp [Mgl], Matrix.mul_assoc, hPM, ← Matrix.mul_assoc, hMinv,
     Matrix.one_mul]
 
 private def diagScale (d₀ d₁ : ℂ) (a : Fin 3) (i : Fin (repS3M a)) : ℂ :=
@@ -596,19 +598,21 @@ private theorem regauge_diag2_entry {L : SingleBlockLSymbols repS3Fusion ![1, 2,
       L a b ⟨0, i, j⟩ ⟨c, k, μ⟩ := by
   let G := mkRepS3Gauge 1 (diag2GL d₀ d₁ hd₀ hd₁) 1
   have hG (x : Fin 3) (r s : Fin (repS3M x)) :
-      (gM (G x) r s = if r = s then diagScale d₀ d₁ x r else 0) ∧
-      (gI (G x) r s = if r = s then (diagScale d₀ d₁ x s)⁻¹ else 0) := by
+      ((G x).val r s = if r = s then diagScale d₀ d₁ x r else 0) ∧
+      ((G x)⁻¹.val r s = if r = s then (diagScale d₀ d₁ x s)⁻¹ else 0) := by
     rcases fin3_eq x with rfl | rfl | rfl
     · rw [eq_i0 r, eq_i0 s]; simp only [↓reduceIte]
       exact ⟨rfl, by change (1 : ℂ) = 1⁻¹; rw [inv_one]⟩
     · refine ⟨?_, ?_⟩
       · change (Matrix.diagonal ![d₀, d₁]) r s = _
-        rcases fin2_eq r with rfl | rfl <;> rcases fin2_eq s with rfl | rfl <;> simp [diagScale]
+        rcases Fin.two_eq_zero_or_one r with rfl | rfl <;> rcases Fin.two_eq_zero_or_one s with rfl
+            | rfl <;> simp [diagScale]
       · change (Matrix.diagonal ![d₀⁻¹, d₁⁻¹]) r s = _
-        rcases fin2_eq r with rfl | rfl <;> rcases fin2_eq s with rfl | rfl <;> simp [diagScale]
+        rcases Fin.two_eq_zero_or_one r with rfl | rfl <;> rcases Fin.two_eq_zero_or_one s with rfl
+            | rfl <;> simp [diagScale]
     · rw [eq_i2 r, eq_i2 s]; simp only [↓reduceIte]
       exact ⟨rfl, by change (1 : ℂ) = 1⁻¹; rw [inv_one]⟩
-  change ∑ i', ∑ j', ∑ k', gM (G a) i i' * gM (G b) j j' * gI (G c) k' k *
+  change ∑ i', ∑ j', ∑ k', (G a).val i i' * (G b).val j j' * (G c)⁻¹.val k' k *
     L a b ⟨0, i', j'⟩ ⟨c, k', μ⟩ = _
   simp only [fun x r s ↦ (hG x r s).1, fun x r s ↦ (hG x r s).2, ite_mul, zero_mul, mul_ite,
     mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -616,7 +620,8 @@ private theorem regauge_diag2_entry {L : SingleBlockLSymbols repS3Fusion ![1, 2,
 private theorem diag2_mat_eq_smul_diagPM {Q : Matrix (Fin 2) (Fin 2) ℂ} (c : ℂ)
     (h01 : Q 0 1 = 0) (h10 : Q 1 0 = 0) (h00 : Q 0 0 = c) (h11 : Q 1 1 = -c) :
     Q = c • diagPM := by
-  ext x y; rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
+  ext x y; rcases Fin.two_eq_zero_or_one x with rfl | rfl <;> rcases Fin.two_eq_zero_or_one y with
+      rfl | rfl <;>
     simp [diagPM, sgn2, h01, h10, h00, h11]
 
 /-- If the multiplicity-two matrix `P` of a normalized coupled-pentagon solution is
@@ -637,7 +642,8 @@ private theorem repS3Q_eq_diagPM {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]
   have hQ_ne_diag : repS3Q L 0 0 ≠ repS3Q L 1 1 := fun heq ↦
     repS3_B2_ne_smul_B0 hL.1 (-repS3Q L 0 0) (by
       have hQsc : repS3Q L = repS3Q L 0 0 • 1 := by
-        ext x y; rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
+        ext x y; rcases Fin.two_eq_zero_or_one x with rfl | rfl <;> rcases Fin.two_eq_zero_or_one y
+            with rfl | rfl <;>
           simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_one, mul_zero,
             ↓reduceIte, zero_ne_one, one_ne_zero, hQ_off.1, hQ_off.2, heq]
       rw [hQsc, Matrix.transpose_smul, Matrix.transpose_one, Matrix.mul_smul,
@@ -663,7 +669,8 @@ private theorem repS3Q_eq_diagPM {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]
       sum_diagPM_mul] at e2
     rw [hQneg] at e3; simp only [Matrix.neg_apply, mul_neg, neg_mul, Finset.sum_neg_distrib,
       neg_neg, sum_mul_diagPM, sum_diagPM_mul] at e3
-    rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl
+    rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j with rfl |
+        rfl
     · rw [sgn2_zero] at e1; linear_combination -e1 / 2
     · rw [sgn2_zero] at e1; linear_combination -e1 / 2
     · rw [sgn2_zero] at e3; linear_combination e3 / 2
@@ -684,13 +691,15 @@ private theorem repS3T_eq_zero {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
   · subst hil; exact (mul_eq_zero.mp (by linear_combination -e1 / 2 :
       sgn2 i * repS3T L i i j = 0)).resolve_left (sgn2_ne_zero i)
   · by_cases hij : i = j
-    · rcases fin2_eq l with rfl | rfl <;> rcases fin2_eq i with rfl | rfl <;> subst hij
+    · rcases Fin.two_eq_zero_or_one l with rfl | rfl <;> rcases Fin.two_eq_zero_or_one i with rfl |
+        rfl <;> subst hij
       · exact (hil rfl).elim
       · exact (h0 ⟨rfl, rfl, rfl⟩).elim
       · exact (h1 ⟨rfl, rfl, rfl⟩).elim
       · exact (hil rfl).elim
     · have hs : sgn2 j = -sgn2 i := by
-        rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
+        rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j with rfl
+            | rfl <;>
           first | exact (hij rfl).elim | rw [sgn2_zero, sgn2_one, neg_neg]
                 | rw [sgn2_zero, sgn2_one]
       rw [hs] at e2; exact (mul_eq_zero.mp (by linear_combination e2 / 2 :
@@ -738,7 +747,7 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
     coupledPentagon_regauge_invariant repS3FSymbols G₃ L₂ hL₂
   have hNorm₃ : IsUnitNormalized L₃ := isUnitNormalized_regauge_one0 hNorm₂ S 1
   have h22₃ : L₃ 2 2 ⟨0, i2, i2⟩ ⟨0, i0, f0 2 2 0⟩ = 1 := by
-    change ∑ x, ∑ y, ∑ z, gM (G₃ 2) i2 x * gM (G₃ 2) i2 y * gI (G₃ 0) z i0 *
+    change ∑ x, ∑ y, ∑ z, (G₃ 2).val i2 x * (G₃ 2).val i2 y * (G₃ 0)⁻¹.val z i0 *
       L₂ 2 2 ⟨0, x, y⟩ ⟨0, z, f0 2 2 0⟩ = 1
     rw [sum_m2, sum_m2, sum_m0]
     change (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 * (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 *
@@ -746,12 +755,12 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
     rw [h22₂, Matrix.one_apply_eq]; ring
   have hP₃_diag : repS3P L₃ = diagPM := by
     rw [← hSPS]; ext j n
-    change ∑ x, ∑ j', ∑ n', gM (G₃ 2) i2 x * gM (G₃ 1) (i1 j) j' * gI (G₃ 1) n' (i1 n) *
+    change ∑ x, ∑ j', ∑ n', (G₃ 2).val i2 x * (G₃ 1).val (i1 j) j' * (G₃ 1)⁻¹.val n' (i1 n) *
       L₂ 2 1 ⟨0, x, j'⟩ ⟨1, n', f0 2 1 1⟩ = _
     rw [sum_m2]
-    change ∑ j' : Fin 2, ∑ n' : Fin 2, (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 * gM S j j' *
-        gI S n' n * repS3P L₂ j' n' =
-      ∑ n' : Fin 2, (∑ j' : Fin 2, gM S j j' * repS3P L₂ j' n') * gI S n' n
+    change ∑ j' : Fin 2, ∑ n' : Fin 2, (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 * S.val j j' *
+        (S)⁻¹.val n' n * repS3P L₂ j' n' =
+      ∑ n' : Fin 2, (∑ j' : Fin 2, S.val j j' * repS3P L₂ j' n') * (S)⁻¹.val n' n
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun n' _ ↦ ?_
     rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun j' _ ↦ by rw [Matrix.one_apply_eq]; ring
   obtain ⟨_, _, _, hPB0, _, hQB0, _, _, _⟩ := repS3_matrix_relations hL₃ hNorm₃ h22₃
@@ -845,7 +854,8 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 0 i0)⁻¹ *
             repS3B0 L₃ i j = (repS3CanInt 1 1 i.val j.val 0 0 : ℂ)
           rw [repS3CanInt_110 i j]
-          rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
+          rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j with
+              rfl | rfl <;>
             simp only [hds0, hds10, hds11, inv_one, mul_one, hB0_diag.1, hB0_diag.2, hb01, hb10,
               hd01, hd10, mul_zero, ↓reduceIte, zero_ne_one, one_ne_zero, Int.cast_zero,
               Int.cast_one]
@@ -860,8 +870,9 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
           have h110 := hT_zero 1 1 0 (by decide) (by decide)
           have h111 := hT_zero 1 1 1 (by decide) (by decide)
           have ht₁ : repS3T L₃ 1 0 0 = t₁ := rfl; have ht₀ : repS3T L₃ 0 1 1 = t₀ := rfl
-          rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
-            rcases fin2_eq k with rfl | rfl <;>
+          rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j with
+              rfl | rfl <;>
+            rcases Fin.two_eq_zero_or_one k with rfl | rfl <;>
             simp only [hds10, hds11, h000, h001, h101, h010, h110, h111, ht₁, ht₀, hd001, hd110,
               mul_zero, ↓reduceIte, ne_eq, zero_ne_one, one_ne_zero, not_true_eq_false,
               not_false_eq_true, and_self, and_false, false_and, Int.cast_zero, Int.cast_one]
@@ -869,7 +880,8 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 2 i2)⁻¹ *
             repS3B2 L₃ i j = (repS3CanInt 1 1 i.val j.val 2 0 : ℂ)
           rw [repS3CanInt_112 i j]
-          rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
+          rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one j with
+              rfl | rfl <;>
             simp only [hds2, hds10, hds11, hB2_apply, sgn2_zero, sgn2_one, inv_one, mul_one,
               one_mul, neg_one_mul, mul_neg, hB0_diag.1, hB0_diag.2, hb01, hb10, hd01, hd10,
               mul_zero, ↓reduceIte, zero_ne_one, one_ne_zero, Int.cast_zero, Int.cast_one,
@@ -879,7 +891,8 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
         change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 2 i2 * (diagScale d₀ d₁ 1 k)⁻¹ *
           repS3Q L₃ i k = (repS3CanInt 1 2 i.val 0 1 k.val : ℂ)
         rw [hQ_eq_P, (repS3CanInt_sign_cast i k).1]
-        rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
+        rcases Fin.two_eq_zero_or_one i with rfl | rfl <;> rcases Fin.two_eq_zero_or_one k with rfl
+            | rfl <;>
           simp only [hds2, hds10, hds11, diagPM, sgn2_zero, sgn2_one, mul_one, mul_neg, mul_zero,
             mul_inv_cancel₀ hd₀_ne, mul_inv_cancel₀ hd₁_ne, ↓reduceIte, zero_ne_one, one_ne_zero]
     · rcases fin3_eq b with rfl | rfl | rfl
@@ -891,7 +904,8 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
         change diagScale d₀ d₁ 2 i2 * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 1 k)⁻¹ *
           repS3P L₃ j k = (repS3CanInt 2 1 0 j.val 1 k.val : ℂ)
         rw [hP₃_diag, (repS3CanInt_sign_cast j k).2]
-        rcases fin2_eq j with rfl | rfl <;> rcases fin2_eq k with rfl | rfl <;>
+        rcases Fin.two_eq_zero_or_one j with rfl | rfl <;> rcases Fin.two_eq_zero_or_one k with rfl
+            | rfl <;>
           simp only [hds2, hds10, hds11, diagPM, sgn2_zero, sgn2_one, one_mul, mul_one, mul_neg,
             mul_zero, mul_inv_cancel₀ hd₀_ne, mul_inv_cancel₀ hd₁_ne, ↓reduceIte, zero_ne_one,
             one_ne_zero]

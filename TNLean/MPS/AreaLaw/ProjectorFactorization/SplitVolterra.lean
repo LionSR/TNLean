@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.BoundaryRecursion
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
+import QICLean.ManyBody.Dynamics.WeightedCommutator
 
 /-!
 # A Volterra recursion with only split terms
@@ -61,7 +62,8 @@ theorem norm_sub_inside_le_integral (h : ChainInteraction L q R)
     unfold G
     rw [h.sub_inside_add_compl, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine norm_sum_le_of_le _ fun X _ ↦ ?_
-    rw [norm_sub_rev, norm_heisenberg_commutator_swap (LocalInteraction.isHermitian_hamiltonian hh)]
+    rw [norm_sub_rev, norm_commutator_heisenbergEvolution_neg
+      (LocalInteraction.isHermitian_hamiltonian hh)]
     unfold f
     rw [mul_comm]
     exact norm_heisenberg_commutator_le_heisenbergCommutatorNorm _ _ _ _ (h.mem X)
@@ -82,7 +84,8 @@ theorem commutatorNorm_le_integral_split (h : ChainInteraction L q R)
   rw [← Finset.mul_sum]
   refine heisenbergCommutatorNorm_le_of_forall _ _ _ _
     (mul_nonneg zero_le_two ((norm_nonneg _).trans hi)) (fun A hA ↦ ?_)
-  rw [norm_heisenberg_commutator_swap (LocalInteraction.isHermitian_hamiltonian hh), neg_neg]
+  rw [norm_commutator_heisenbergEvolution_neg
+      (LocalInteraction.isHermitian_hamiltonian hh), neg_neg]
   exact (h.norm_commutator_le_sub_inside hB' hA disjoint_compl_left t).trans
     ((mul_le_mul_of_nonneg_left hi (by positivity)).trans_eq (by ring))
 

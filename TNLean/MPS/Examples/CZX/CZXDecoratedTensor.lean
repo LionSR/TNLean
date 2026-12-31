@@ -194,7 +194,7 @@ construction for the generator of `ℤ₂` and the nontrivial three-cocycle.
 Source: arXiv:2203.12563, line 2224. -/
 theorem mpo_czxDecoratedTensor_eq_groupCocycle :
     MPOTensor.mpo czxDecoratedTensor N =
-      MPOTensor.mpo (MPOTensor.GroupCocycle.tensor MPOTensor.GroupCocycle.bitEquiv
+      MPOTensor.mpo (MPOTensor.GroupCocycle.tensor Multiplicative.zmodTwoEquivFin
         (ScalarCohomology.cyclicTwoCocycle 1)
         (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))) N := by
   rw [MPOTensor.GroupCocycle.mpo_tensor_cyclicTwo, mpo_czxDecoratedTensor]

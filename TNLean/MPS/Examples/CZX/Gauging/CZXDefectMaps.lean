@@ -7,8 +7,9 @@ module
 
 public import QICLean.Representation.UnitaryCompletionClass
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+public import TNLean.Algebra.QubitBasics
 import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # The CZX defect domains and prescribed defect maps
@@ -167,7 +168,7 @@ def siteDefect (a : Multiplicative (ZMod 2)) (x : ZMod 2) : Fin 4 → ℂ :=
 theorem siteDefect_one (x : ZMod 2) : siteDefect 1 x = identityDefect x := by
   simp [siteDefect]
 
-theorem siteDefect_gen (x : ZMod 2) : siteDefect gen x = flipDefect x := by
+theorem siteDefect_gen (x : ZMod 2) : siteDefect Multiplicative.zmodTwoGen x = flipDefect x := by
   simp +decide [siteDefect]
 
 /-! ### The two-site defect vectors -/
@@ -187,17 +188,20 @@ theorem defectVector_one_one (x : ZMod 2) :
 
 /-- $v(e,g,x)=e[1+x]\otimes g[x]$. -/
 theorem defectVector_one_gen (x : ZMod 2) :
-    defectVector 1 gen x = twoSiteTensor (identityDefect (1 + x)) (flipDefect x) := by
+    defectVector 1 Multiplicative.zmodTwoGen x = twoSiteTensor (identityDefect (1 + x)) (flipDefect
+        x) := by
   simp +decide [defectVector, siteDefect_one, siteDefect_gen]
 
 /-- $v(g,e,x)=g[x]\otimes e[x]$. -/
 theorem defectVector_gen_one (x : ZMod 2) :
-    defectVector gen 1 x = twoSiteTensor (flipDefect x) (identityDefect x) := by
+    defectVector Multiplicative.zmodTwoGen 1 x = twoSiteTensor (flipDefect x) (identityDefect x) :=
+        by
   simp +decide [defectVector, siteDefect_one, siteDefect_gen]
 
 /-- $v(g,g,x)=g[1+x]\otimes g[x]$. -/
 theorem defectVector_gen_gen (x : ZMod 2) :
-    defectVector gen gen x = twoSiteTensor (flipDefect (1 + x)) (flipDefect x) := by
+    defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen x =
+        twoSiteTensor (flipDefect (1 + x)) (flipDefect x) := by
   simp +decide [defectVector, siteDefect_gen]
 
 /-- $v(e,e,0)=\ket{0000}$. -/
@@ -209,32 +213,40 @@ theorem defectVector_one_one_one : defectVector 1 1 1 = matterKet ![1, 1, 1, 1] 
   rw [defectVector_one_one, identityDefect_one, twoSiteTensor_siteKet]
 
 /-- $v(e,g,0)=\ket{1100}$. -/
-theorem defectVector_one_gen_zero : defectVector 1 gen 0 = matterKet ![1, 1, 0, 0] := by
+theorem defectVector_one_gen_zero : defectVector 1 Multiplicative.zmodTwoGen 0 =
+    matterKet ![1, 1, 0, 0] := by
   rw [defectVector_one_gen, add_zero, identityDefect_one, flipDefect_zero,
     twoSiteTensor_siteKet]
 
 /-- $v(e,g,1)=-i\ket{0011}$. -/
-theorem defectVector_one_gen_one : defectVector 1 gen 1 = (-I) • matterKet ![0, 0, 1, 1] := by
-  rw [defectVector_one_gen, ZMod.zmod2_one_add_one, identityDefect_zero, flipDefect_one,
+theorem defectVector_one_gen_one : defectVector 1 Multiplicative.zmodTwoGen 1 =
+    (-I) • matterKet ![0, 0, 1, 1] := by
+  rw [defectVector_one_gen, (CharTwo.add_self_eq_zero (1 : ZMod 2)), identityDefect_zero,
+      flipDefect_one,
     twoSiteTensor_smul_right, twoSiteTensor_siteKet]
 
 /-- $v(g,e,0)=\ket{0000}$. -/
-theorem defectVector_gen_one_zero : defectVector gen 1 0 = matterKet ![0, 0, 0, 0] := by
+theorem defectVector_gen_one_zero : defectVector Multiplicative.zmodTwoGen 1 0 =
+    matterKet ![0, 0, 0, 0] := by
   rw [defectVector_gen_one, identityDefect_zero, flipDefect_zero, twoSiteTensor_siteKet]
 
 /-- $v(g,e,1)=-i\ket{1111}$. -/
-theorem defectVector_gen_one_one : defectVector gen 1 1 = (-I) • matterKet ![1, 1, 1, 1] := by
+theorem defectVector_gen_one_one : defectVector Multiplicative.zmodTwoGen 1 1 =
+    (-I) • matterKet ![1, 1, 1, 1] := by
   rw [defectVector_gen_one, identityDefect_one, flipDefect_one, twoSiteTensor_smul_left,
     twoSiteTensor_siteKet]
 
 /-- $v(g,g,0)=-i\ket{1100}$. -/
-theorem defectVector_gen_gen_zero : defectVector gen gen 0 = (-I) • matterKet ![1, 1, 0, 0] := by
+theorem defectVector_gen_gen_zero : defectVector Multiplicative.zmodTwoGen
+    Multiplicative.zmodTwoGen 0 = (-I) • matterKet ![1, 1, 0, 0] := by
   rw [defectVector_gen_gen, add_zero, flipDefect_one, flipDefect_zero, twoSiteTensor_smul_left,
     twoSiteTensor_siteKet]
 
 /-- $v(g,g,1)=-i\ket{0011}$. -/
-theorem defectVector_gen_gen_one : defectVector gen gen 1 = (-I) • matterKet ![0, 0, 1, 1] := by
-  rw [defectVector_gen_gen, ZMod.zmod2_one_add_one, flipDefect_zero, flipDefect_one,
+theorem defectVector_gen_gen_one : defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+    1 = (-I) • matterKet ![0, 0, 1, 1] := by
+  rw [defectVector_gen_gen, (CharTwo.add_self_eq_zero (1 : ZMod 2)), flipDefect_zero,
+      flipDefect_one,
     twoSiteTensor_smul_right, twoSiteTensor_siteKet]
 
 /-- For every label pair the two defect vectors form an orthonormal pair, the
@@ -245,8 +257,8 @@ theorem star_defectVector_dotProduct_defectVector (a b : Multiplicative (ZMod 2)
     star (defectVector a b y) ⬝ᵥ defectVector a b x = if x = y then 1 else 0 := by
   rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
     rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
-    rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl <;>
-      rcases Hypercube.zmod_two_eq_zero_or_one y with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one x with rfl | rfl <;>
+      rcases ZMod.eq_zero_or_one y with rfl | rfl <;>
         simp +decide [defectVector_one_one_zero, defectVector_one_one_one,
           defectVector_one_gen_zero, defectVector_one_gen_one, defectVector_gen_one_zero,
           defectVector_gen_one_one, defectVector_gen_gen_zero, defectVector_gen_gen_one,
@@ -297,17 +309,18 @@ theorem defectDomain_one_one : defectDomain 1 1 = evenTarget := by
   rw [defectDomain, defectVector_one_one_zero, defectVector_one_one_one, evenTarget]
 
 /-- $\mathcal K_{g,e}=\mathcal L_0$. -/
-theorem defectDomain_gen_one : defectDomain gen 1 = evenTarget := by
+theorem defectDomain_gen_one : defectDomain Multiplicative.zmodTwoGen 1 = evenTarget := by
   rw [defectDomain, defectVector_gen_one_zero, defectVector_gen_one_one,
     span_pair_smul_right (neg_ne_zero.mpr I_ne_zero), evenTarget]
 
 /-- $\mathcal K_{e,g}=\mathcal L_1$. -/
-theorem defectDomain_one_gen : defectDomain 1 gen = oddTarget := by
+theorem defectDomain_one_gen : defectDomain 1 Multiplicative.zmodTwoGen = oddTarget := by
   rw [defectDomain, defectVector_one_gen_zero, defectVector_one_gen_one,
     span_pair_smul_right (neg_ne_zero.mpr I_ne_zero), oddTarget]
 
 /-- $\mathcal K_{g,g}=\mathcal L_1$. -/
-theorem defectDomain_gen_gen : defectDomain gen gen = oddTarget := by
+theorem defectDomain_gen_gen : defectDomain Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen =
+    oddTarget := by
   have hI : (-I : ℂ) ≠ 0 := neg_ne_zero.mpr I_ne_zero
   rw [defectDomain, defectVector_gen_gen_zero, defectVector_gen_gen_one,
     span_pair_smul_left hI, span_pair_smul_right hI, oddTarget]
@@ -406,14 +419,14 @@ theorem prescribedMap_mulVec_defectVector (a b : Multiplicative (ZMod 2)) (x : Z
   rw [prescribedMap, add_mulVec, Matrix.vecMulVec_mulVec, Matrix.vecMulVec_mulVec,
     op_smul_eq_smul, op_smul_eq_smul,
     star_defectVector_dotProduct_defectVector, star_defectVector_dotProduct_defectVector]
-  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl <;> simp +decide
+  rcases ZMod.eq_zero_or_one x with rfl | rfl <;> simp +decide
 
 theorem star_prescribedMap_mulVec_defectVector (a b : Multiplicative (ZMod 2)) (x : ZMod 2) :
     star (prescribedMap a b) *ᵥ defectVector 1 (a * b) x = defectVector a b x := by
   rw [star_prescribedMap, add_mulVec, Matrix.vecMulVec_mulVec, Matrix.vecMulVec_mulVec,
     op_smul_eq_smul, op_smul_eq_smul,
     star_defectVector_dotProduct_defectVector, star_defectVector_dotProduct_defectVector]
-  rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl <;> simp +decide
+  rcases ZMod.eq_zero_or_one x with rfl | rfl <;> simp +decide
 
 theorem starMul_prescribedMap_mulVec_defectVector (a b : Multiplicative (ZMod 2))
     (x : ZMod 2) :
@@ -457,7 +470,7 @@ theorem prescribedMap_one_one_mulVec (ξ : (Fin 2 → Fin 4) → ℂ) (hξ : ξ 
 
 /-- $D_{e,g}$ is the identity on the odd target. -/
 theorem prescribedMap_one_gen_mulVec (ξ : (Fin 2 → Fin 4) → ℂ) (hξ : ξ ∈ oddTarget) :
-    prescribedMap 1 gen *ᵥ ξ = ξ := by
+    prescribedMap 1 Multiplicative.zmodTwoGen *ᵥ ξ = ξ := by
   rw [← defectDomain_one_gen, defectDomain, Submodule.mem_span_pair] at hξ
   obtain ⟨s, t, rfl⟩ := hξ
   rw [mulVec_add, mulVec_smul, mulVec_smul, prescribedMap_mulVec_defectVector,
@@ -465,30 +478,34 @@ theorem prescribedMap_one_gen_mulVec (ξ : (Fin 2 → Fin 4) → ℂ) (hξ : ξ 
 
 /-- $D_{g,e}\ket{0000}=\ket{1100}$. -/
 theorem prescribedMap_gen_one_mulVec_zero :
-    prescribedMap gen 1 *ᵥ matterKet ![0, 0, 0, 0] = matterKet ![1, 1, 0, 0] := by
-  have h := prescribedMap_mulVec_defectVector gen 1 0
+    prescribedMap Multiplicative.zmodTwoGen 1 *ᵥ matterKet ![0, 0, 0, 0] =
+        matterKet ![1, 1, 0, 0] := by
+  have h := prescribedMap_mulVec_defectVector Multiplicative.zmodTwoGen 1 0
   rwa [defectVector_gen_one_zero, mul_one, defectVector_one_gen_zero] at h
 
 /-- $D_{g,e}\ket{1111}=\ket{0011}$. -/
 theorem prescribedMap_gen_one_mulVec_one :
-    prescribedMap gen 1 *ᵥ matterKet ![1, 1, 1, 1] = matterKet ![0, 0, 1, 1] := by
-  have h := prescribedMap_mulVec_defectVector gen 1 1
+    prescribedMap Multiplicative.zmodTwoGen 1 *ᵥ matterKet ![1, 1, 1, 1] =
+        matterKet ![0, 0, 1, 1] := by
+  have h := prescribedMap_mulVec_defectVector Multiplicative.zmodTwoGen 1 1
   rw [defectVector_gen_one_one, mul_one, defectVector_one_gen_one, mulVec_smul] at h
   have h' := congrArg (fun v ↦ (I : ℂ) • v) h
   simpa [smul_smul, Complex.I_mul_I] using h'
 
 /-- $D_{g,g}\ket{1100}=i\ket{0000}$. -/
 theorem prescribedMap_gen_gen_mulVec_zero :
-    prescribedMap gen gen *ᵥ matterKet ![1, 1, 0, 0] = I • matterKet ![0, 0, 0, 0] := by
-  have h := prescribedMap_mulVec_defectVector gen gen 0
+    prescribedMap Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen *ᵥ matterKet ![1, 1, 0, 0] =
+        I • matterKet ![0, 0, 0, 0] := by
+  have h := prescribedMap_mulVec_defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 0
   rw [defectVector_gen_gen_zero, gen_mul_gen, defectVector_one_one_zero, mulVec_smul] at h
   have h' := congrArg (fun v ↦ (I : ℂ) • v) h
   simpa [smul_smul, Complex.I_mul_I] using h'
 
 /-- $D_{g,g}\ket{0011}=i\ket{1111}$. -/
 theorem prescribedMap_gen_gen_mulVec_one :
-    prescribedMap gen gen *ᵥ matterKet ![0, 0, 1, 1] = I • matterKet ![1, 1, 1, 1] := by
-  have h := prescribedMap_mulVec_defectVector gen gen 1
+    prescribedMap Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen *ᵥ matterKet ![0, 0, 1, 1] =
+        I • matterKet ![1, 1, 1, 1] := by
+  have h := prescribedMap_mulVec_defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 1
   rw [defectVector_gen_gen_one, gen_mul_gen, defectVector_one_one_one, mulVec_smul] at h
   have h' := congrArg (fun v ↦ (I : ℂ) • v) h
   simpa [smul_smul, Complex.I_mul_I] using h'

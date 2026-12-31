@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
 import QICLean.ManyBody.Sites.Lattice.Ring
 
@@ -374,7 +375,7 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
       simp only [S3, Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, h01, h02,
         h12, or_self, not_false_eq_true, Finset.prod_singleton, hs01, hs12, hs23,
         hσ0, hσ1v, hσ2v, hσ3, hτ0, hτ1v, hτ2v, hτ3]
-      simp only [splitLegPhase, czSign, zSign]
+      simp only [splitLegPhase, Fin.bitSign, zSign]
       split_ifs <;> norm_num
     · refine Finset.prod_congr rfl fun k hk ↦ ?_
       have hk' : k ≠ s0 ∧ k ≠ s1 ∧ k ≠ s2 := by

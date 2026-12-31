@@ -27,15 +27,6 @@ namespace TNLean.PEPS
 
 variable {Out In : Type*} [Fintype Out] [Fintype In] [DecidableEq In]
 
-omit [Fintype In] in
-private theorem entrywiseConjugate_isIsometry (Q : Matrix Out In ℂ)
-    (hQ : Matrix.IsIsometry Q) : Matrix.IsIsometry (Q.map star) := by
-  ext i j
-  have h := congrArg star (congr_fun (congr_fun hQ i) j)
-  simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.map_apply,
-    star_star, star_sum, star_mul, Matrix.one_apply, apply_ite, star_one, star_zero,
-    mul_comm] using h
-
 /-- Change both physical endpoints by a virtual isometry and its complex conjugate.
 Source: SCP10, Section 7, lines 2938–3019. -/
 noncomputable def bondCoordinateMatrix (Q : Matrix Out In ℂ) :
@@ -46,7 +37,7 @@ omit [Fintype In] in
 Source: SCP10, Section 7, lines 2938–3019. -/
 theorem bondCoordinateMatrix_isIsometry (Q : Matrix Out In ℂ)
     (hQ : Matrix.IsIsometry Q) : Matrix.IsIsometry (bondCoordinateMatrix Q) :=
-  hQ.kronecker Q (Q.map star) (entrywiseConjugate_isIsometry Q hQ)
+  hQ.kronecker Q (Q.map star) (hQ.map_star)
 
 omit [Fintype Out] [DecidableEq In] in
 /-- The physical coordinate map acts on the actual bond matrix by Q X Q†.

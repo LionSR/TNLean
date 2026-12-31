@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Analysis.Topology.OrthogonalGroupJoined
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
@@ -43,10 +44,6 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 /-- The phase `-i` on the diagonal and `1` off the diagonal. -/
 def rPhase (x y : Fin 2) : ℂ := if x = y then -Complex.I else 1
 
-private def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
-private def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
-
 /-- The unitary matrix whose columns are the normalized eigenvectors of `σ_y`. -/
 noncomputable def sigmaYUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) • !![1, 1; Complex.I, -Complex.I]
@@ -81,8 +78,8 @@ private theorem sigmaYUnitary_conj (a b c d : ℂ) :
 private theorem sigmaYUnitary_props :
     sigmaYUnitaryᴴ * sigmaYUnitary = 1 ∧
     sigmaYUnitary * sigmaYUnitaryᴴ = 1 ∧
-    sigmaYUnitaryᴴ * sigmaYUnitary.map (starRingEnd ℂ) = pauliX ∧
-    sigmaYUnitaryᴴ * pauliZ * sigmaYUnitary = pauliX ∧
+    sigmaYUnitaryᴴ * sigmaYUnitary.map (starRingEnd ℂ) = (SpinCover.pauli 0) ∧
+    sigmaYUnitaryᴴ * (SpinCover.pauli 2) * sigmaYUnitary = (SpinCover.pauli 0) ∧
     (sigmaYUnitary ⊗ₖ sigmaYUnitary)ᴴ * Matrix.symplecticOrthogonalR *
       (sigmaYUnitary ⊗ₖ sigmaYUnitary) = Matrix.diagonal (fun p : Fin 2 × Fin 2 ↦ rPhase p.1 p.2) ∧
     Matrix.swapMatrix 2 * (sigmaYUnitary ⊗ₖ sigmaYUnitary) =
@@ -98,12 +95,13 @@ private theorem sigmaYUnitary_props :
       Matrix.diagonal ![Complex.I, -Complex.I] := by
     rw [Matrix.symplecticY, sigmaYUnitary_conj, Matrix.diagonal_fin_two]
     exact fin_two_congr (by simp) (by simp) (by simp) (by simp)
-  have hUZ : sigmaYUnitaryᴴ * pauliZ * sigmaYUnitary = pauliX := by
-    rw [pauliZ, sigmaYUnitary_conj, pauliX]
+  have hUZ : sigmaYUnitaryᴴ * (SpinCover.pauli 2) * sigmaYUnitary = (SpinCover.pauli 0) := by
+    rw [SpinCover.pauli_two, sigmaYUnitary_conj, SpinCover.pauli_zero]
     exact fin_two_congr (by ring) (by ring) (by ring) (by ring)
-  have hstar : sigmaYUnitary.map (starRingEnd ℂ) = pauliZ * sigmaYUnitary := by
+  have hstar : sigmaYUnitary.map (starRingEnd ℂ) = (SpinCover.pauli 2) * sigmaYUnitary := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, inv_sqrt_two_props.1]
+      simp [sigmaYUnitary, SpinCover.pauli_two, Matrix.mul_apply, Fin.sum_univ_two,
+          inv_sqrt_two_props.1]
   have hswY := Matrix.swapMatrix_mul_kronecker Matrix.symplecticY Matrix.symplecticY
   refine ⟨hUU, mul_eq_one_comm.mp hUU, by rw [hstar, ← Matrix.mul_assoc, hUZ], hUZ, ?_,
     Matrix.swapMatrix_mul_kronecker sigmaYUnitary sigmaYUnitary, ?_, hswY⟩
@@ -206,7 +204,8 @@ noncomputable def Usite (hℓ : Even ℓ) (hr : Even r) :
   regroupLift hℓ hr (sigmaYUnitary ⊗ₖ sigmaYUnitary)
 
 private def caseIIM₁ (hℓ : Even ℓ) (hr : Even r) :
-    Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ := regroupLift hℓ hr (pauliZ ⊗ₖ pauliZ)
+    Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ := regroupLift hℓ hr ((SpinCover.pauli 2) ⊗ₖ
+        (SpinCover.pauli 2))
 
 private def flipPair (hℓ : Even ℓ) (hr : Even r) : Equiv.Perm (Fin ℓ × Fin r) :=
   ((Matrix.evenPairRegroupEquiv hℓ hr).trans ((Equiv.refl _).prodCongr
@@ -233,7 +232,8 @@ def caseIISwapV [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r) :
     Matrix (Fin r × Fin ℓ) (Fin r × Fin ℓ) ℂ := caseIISwapU hr hℓ
 
 private theorem regroupLift_pauliX (hℓ : Even ℓ) (hr : Even r) :
-    regroupLift hℓ hr (pauliX ⊗ₖ pauliX) = Equiv.Perm.permMatrix ℂ (flipPair hℓ hr) := by
+    regroupLift hℓ hr ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0)) =
+        Equiv.Perm.permMatrix ℂ (flipPair hℓ hr) := by
   let e := Matrix.evenPairRegroupEquiv hℓ hr
   ext p q
   obtain ⟨⟨p1, p21, p22⟩, hp⟩ : ∃ x, e p = x := ⟨e p, rfl⟩
@@ -245,8 +245,9 @@ private theorem regroupLift_pauliX (hℓ : Even ℓ) (hr : Even r) :
     Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
     Option.some.injEq, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply,
     Equiv.symm_apply_eq]
-  have hX : ∀ a b : Fin 2, pauliX a b = if Equiv.swap (0 : Fin 2) 1 a = b then 1 else 0 := by
-    intro a b; fin_cases a <;> fin_cases b <;> simp [pauliX]
+  have hX : ∀ a b : Fin 2, (SpinCover.pauli 0) a b = if Equiv.swap (0 : Fin 2) 1 a =
+      b then 1 else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero]
   simp only [hX, ← ite_and, ite_mul, one_mul, zero_mul, Prod.mk.injEq]
 
 private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
@@ -259,17 +260,22 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
     (caseIIM₁ hℓ hr).IsUnitaryBetween ∧ (caseIIM₁ hℓ hr).map (starRingEnd ℂ) = caseIIM₁ hℓ hr ∧
     (caseIIM₁ hℓ hr).det = 1 ∧ (caseIIM₁ hℓ hr)ᴴ = caseIIM₁ hℓ hr := by
   obtain ⟨hUU, hUU', hUs, hUZ, hUR, -, -, -⟩ := sigmaYUnitary_props
-  have hZZ : (pauliZ ⊗ₖ pauliZ) * (pauliZ ⊗ₖ pauliZ) = 1 := by
-    rw [← Matrix.mul_kronecker_mul]; have : pauliZ * pauliZ = 1 := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ, Matrix.mul_apply, Fin.sum_univ_two]
+  have hZZ : ((SpinCover.pauli 2) ⊗ₖ (SpinCover.pauli 2)) * ((SpinCover.pauli 2) ⊗ₖ
+      (SpinCover.pauli 2)) = 1 := by
+    rw [← Matrix.mul_kronecker_mul]; have : (SpinCover.pauli 2) * (SpinCover.pauli 2) = 1 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_two, Matrix.mul_apply,
+          Fin.sum_univ_two]
     rw [this, Matrix.one_kronecker_one]
-  have hZH : (pauliZ ⊗ₖ pauliZ)ᴴ = pauliZ ⊗ₖ pauliZ := by
-    rw [Matrix.conjTranspose_kronecker]; have : pauliZᴴ = pauliZ := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+  have hZH : ((SpinCover.pauli 2) ⊗ₖ (SpinCover.pauli 2))ᴴ =
+      (SpinCover.pauli 2) ⊗ₖ (SpinCover.pauli 2) := by
+    rw [Matrix.conjTranspose_kronecker]; have : (SpinCover.pauli 2)ᴴ = (SpinCover.pauli 2) := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_two]
     rw [this]
-  have hZr : (pauliZ ⊗ₖ pauliZ).map (starRingEnd ℂ) = pauliZ ⊗ₖ pauliZ := by
-    rw [Matrix.map_star_kronecker]; have : pauliZ.map (starRingEnd ℂ) = pauliZ := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+  have hZr : ((SpinCover.pauli 2) ⊗ₖ (SpinCover.pauli 2)).map (starRingEnd ℂ) =
+      (SpinCover.pauli 2) ⊗ₖ (SpinCover.pauli 2) := by
+    rw [Matrix.map_star_kronecker]; have : (SpinCover.pauli 2).map (starRingEnd ℂ) =
+        (SpinCover.pauli 2) := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_two]
     rw [this]
   refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
   · rw [Matrix.IsIsometry, Usite, regroupLift_conjTranspose, regroupLift_mul,
@@ -304,7 +310,7 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
   · rw [caseIIM₁, regroupLift_map_star, hZr]
   · rw [caseIIM₁, regroupLift, Matrix.det_reindex_self, Matrix.det_kronecker, Matrix.det_one,
       one_pow, one_mul, Matrix.det_kronecker,
-      show pauliZ.det = -1 by simp [pauliZ, Matrix.det_fin_two]]
+      show (SpinCover.pauli 2).det = -1 by simp [SpinCover.pauli_two, Matrix.det_fin_two]]
     simp
   · rw [caseIIM₁, regroupLift_conjTranspose, hZH]
 

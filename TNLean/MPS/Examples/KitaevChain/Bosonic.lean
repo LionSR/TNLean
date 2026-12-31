@@ -7,6 +7,9 @@ module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Circuit.Gate.TwoLevel
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction
@@ -41,7 +44,7 @@ parity mixing of the bosonic summands, and the even-type graded-injective reduct
 stacked Kitaev chains; see `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 
 ## Main definitions
-* `MPSTensor.kitaevTwist` : the twist `Y = !![0, 1; -1, 0]`
+* `QuantumCircuit.quarterTwo` : the twist `Y = !![0, 1; -1, 0]`
 * `MPSTensor.kitaevTensor` : the tensor `A⁰ = 1`, `A¹ = !![0, 1; -1, 0]`
 * `MPSTensor.kitaevTwistedCoeff` : the twisted periodic amplitude `tr(Y A^{i₁} ⋯ A^{i_N})`
 * `MPSTensor.kitaevSectorTensor` : the bond-dimension-one tensor `(1, c)`
@@ -79,11 +82,6 @@ namespace MPSTensor
 
 /-! ### Definitions -/
 
-/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2531–2532 and
-line 477; arXiv:1610.07849, `FermionicMPS.tex` line 280. The boundary twist
-`Y = !![0, 1; -1, 0]`. -/
-def kitaevTwist : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]
-
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2531–2532;
 arXiv:1610.07849, `FermionicMPS.tex` lines 278–281. The Kitaev-chain tensor with
 `A⁰ = !![1, 0; 0, 1]` and `A¹ = !![0, 1; -1, 0]`, as printed. -/
@@ -93,7 +91,7 @@ def kitaevTensor : MPSTensor 2 2 := ![!![1, 0; 0, 1], !![0, 1; -1, 0]]
 line 476. The twisted periodic amplitude `tr(Y A^{i₁} ⋯ A^{i_N})` of a word, the
 coefficient of `|i₁⟩ ⊗_g ⋯ ⊗_g |i_N⟩` in the Kitaev-chain state. -/
 def kitaevTwistedCoeff (w : List (Fin 2)) : ℂ :=
-  Matrix.trace (kitaevTwist * Kraus.evalWord kitaevTensor w)
+  Matrix.trace (QuantumCircuit.quarterTwo * Kraus.evalWord kitaevTensor w)
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` line 2531. `A⁰` is the
 identity. -/
@@ -102,27 +100,23 @@ identity. -/
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` line 2532 ("with a
 twist `Y = A¹`"). -/
-@[simp] lemma kitaevTensor_one : kitaevTensor 1 = kitaevTwist := rfl
-
-/-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 591 (`y² = -1`). -/
-theorem kitaevTwist_mul_self : kitaevTwist * kitaevTwist = -1 := by
-  simp [kitaevTwist, Matrix.one_fin_two]
+@[simp] lemma kitaevTensor_one : kitaevTensor 1 = QuantumCircuit.quarterTwo := rfl
 
 /-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 591. `(A¹)² = -1`. -/
 theorem kitaevTensor_one_mul_self : kitaevTensor 1 * kitaevTensor 1 = -1 :=
-  kitaevTwist_mul_self
+  QuantumCircuit.quarterTwo_mul_self
 
 /-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 289. The twist commutes with
 both matrices of the tensor. -/
 theorem kitaevTwist_mul_kitaevTensor (i : Fin 2) :
-    kitaevTwist * kitaevTensor i = kitaevTensor i * kitaevTwist := by
+    QuantumCircuit.quarterTwo * kitaevTensor i = kitaevTensor i * QuantumCircuit.quarterTwo := by
   fin_cases i <;> simp
 
 /-! ### Word evaluation -/
 
 /-- Project result: a word evaluates to the power of `Y` counting its letters `1`. -/
 theorem kitaevTensor_evalWord (w : List (Fin 2)) :
-    Kraus.evalWord kitaevTensor w = kitaevTwist ^ w.count 1 := by
+    Kraus.evalWord kitaevTensor w = QuantumCircuit.quarterTwo ^ w.count 1 := by
   induction w with
   | nil => simp
   | cons i w ih =>
@@ -132,18 +126,18 @@ theorem kitaevTensor_evalWord (w : List (Fin 2)) :
     · simp [pow_succ']
 
 private lemma kitaevTwist_pow_two_mul (m : ℕ) :
-    kitaevTwist ^ (2 * m) = ((-1 : ℂ) ^ m) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  rw [pow_mul, sq, kitaevTwist_mul_self]
+    QuantumCircuit.quarterTwo ^ (2 * m) = ((-1 : ℂ) ^ m) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  rw [pow_mul, sq, QuantumCircuit.quarterTwo_mul_self]
   induction m with
   | zero => simp
   | succ m ih => rw [pow_succ, ih, pow_succ]; simp
 
 private lemma kitaevTwist_pow_two_mul_add_one (m : ℕ) :
-    kitaevTwist ^ (2 * m + 1) = ((-1 : ℂ) ^ m) • kitaevTwist := by
+    QuantumCircuit.quarterTwo ^ (2 * m + 1) = ((-1 : ℂ) ^ m) • QuantumCircuit.quarterTwo := by
   rw [pow_succ, kitaevTwist_pow_two_mul, smul_mul_assoc, one_mul]
 
-private lemma trace_kitaevTwist : Matrix.trace kitaevTwist = 0 := by
-  simp [kitaevTwist, Matrix.trace_fin_two]
+private lemma trace_kitaevTwist : Matrix.trace QuantumCircuit.quarterTwo = 0 := by
+  simp [QuantumCircuit.quarterTwo, Matrix.trace_fin_two]
 
 /-! ### Periodic amplitudes -/
 
@@ -209,7 +203,7 @@ theorem kitaevTensor_evalWord_entries (w : List (Fin 2)) :
   rw [kitaevTensor_evalWord]
   obtain ⟨m, hm | hm⟩ := Nat.even_or_odd' (w.count 1) <;> rw [hm]
   · rw [kitaevTwist_pow_two_mul]; simp
-  · rw [kitaevTwist_pow_two_mul_add_one]; simp [kitaevTwist]
+  · rw [kitaevTwist_pow_two_mul_add_one]; simp [QuantumCircuit.quarterTwo]
 
 /-! ### Bosonic reducibility, non-injectivity and non-normality -/
 
@@ -219,7 +213,7 @@ common eigenvector of both matrices, with eigenvalues `1` and `i`. -/
 theorem kitaevTensor_mulVec_common_eigenvector (i : Fin 2) :
     kitaevTensor i *ᵥ ![1, Complex.I] = (![1, Complex.I] i) • ![1, Complex.I] := by
   ext a
-  fin_cases i <;> fin_cases a <;> simp [kitaevTwist, Matrix.mulVec, dotProduct]
+  fin_cases i <;> fin_cases a <;> simp [QuantumCircuit.quarterTwo, Matrix.mulVec, dotProduct]
 
 /-- The orthogonal projection onto the line spanned by `(1, i)`. -/
 private noncomputable def kitaevEigenProj : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -245,8 +239,9 @@ theorem kitaevTensor_not_isIrreducibleFamily : ¬ Kraus.IsIrreducibleFamily kita
   · intro h
     have := congrFun (congrFun h 0) 1
     simp [kitaevEigenProj] at this
-  · have hcomm : kitaevTwist * kitaevEigenProj = kitaevEigenProj * kitaevTwist := by
-      simp [kitaevEigenProj, kitaevTwist, neg_div]
+  · have hcomm : QuantumCircuit.quarterTwo * kitaevEigenProj =
+      kitaevEigenProj * QuantumCircuit.quarterTwo := by
+      simp [kitaevEigenProj, QuantumCircuit.quarterTwo, neg_div]
     intro i
     have hi : kitaevTensor i * kitaevEigenProj = kitaevEigenProj * kitaevTensor i := by
       fin_cases i
@@ -333,7 +328,7 @@ This generates the abelian group algebra `span{I, σx} ≅ ℂ[Z₂]` inside `M�
 On a periodic chain of `N` sites, `Tr(A^{s₁} ⋯ A^{sN}) ∝ δ(∑sᵢ ≡ 0 mod 2)`,
 giving the equal superposition of even-parity bit strings. -/
 noncomputable def evenParityTensor : MPSTensor 2 2 := fun i =>
-  (1 / Real.sqrt 2 : ℂ) • (if i = 0 then 1 else pauliX)
+  (1 / Real.sqrt 2 : ℂ) • (if i = 0 then 1 else (SpinCover.pauli 0))
 
 /-- Bridge: the diagonal gauge `diag(1, i)` relating the Kitaev tensor to the even-parity
 tensor. -/
@@ -356,6 +351,6 @@ theorem kitaevTensor_mul_kitaevGauge (i : Fin 2) :
     ext a b
     fin_cases a <;> fin_cases b <;> rfl
   rw [evenParityTensor, Matrix.mul_smul, smul_smul, mul_right_comm, h2, one_mul, hX]
-  fin_cases i <;> simp [kitaevTwist, pauliX_literal]
+  fin_cases i <;> simp [QuantumCircuit.quarterTwo, SpinCover.pauli_zero]
 
 end MPSTensor

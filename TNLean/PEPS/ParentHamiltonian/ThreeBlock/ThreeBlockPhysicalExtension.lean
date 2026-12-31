@@ -29,9 +29,6 @@ open scoped BigOperators
 namespace TNLean.PEPS.ThreeBlockDependent
 open DependentBondNetwork TNLean.Network.DependentBondNetwork
 
-/-- The three actual physical sites, with no exterior endpoint among them. -/
-abbrev Core := {v : Vertex // v ∈ coreVertices}
-
 variable (D : Bond → Type u) [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)]
 
 /-- Add virtual-coordinate physical alphabets only at the eight exterior endpoints. -/

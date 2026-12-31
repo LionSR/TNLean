@@ -52,7 +52,7 @@ section FlatTransport
 
 variable {width height : ℕ}
 local notation "X" => TorusVertex width height
-local instance flatTransportQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- Reversible fibre transports, flat on each square allowed by the swept
 support. All conditions are local and independent of the compared paths.
@@ -183,7 +183,7 @@ section PathPresentation
 
 variable {width height : ℕ}
 local notation "X" => TorusVertex width height
-local instance presentationQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- The free letter of a labelled native step: east and north use the two
 copies of the native vertex set, and reverse steps use inverse letters. -/
@@ -301,7 +301,7 @@ universe u
 variable {width height : ℕ}
 local notation "X" => TorusVertex width height
 local notation "FT" => TorusDualFlatTransport (width := width) (height := height)
-local instance presentationCompleteQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 variable {R : Set (TorusVertex width height)} {Y : TorusVertex width height → Type u}
 
 private def stepEquiv (F : FT R Y) {a b : X}
@@ -446,7 +446,7 @@ section EmptySupportNormalForm
 
 variable {width height : ℕ}
 local notation "X" => TorusVertex width height
-local instance emptySupportQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- A signed native edge letter, retaining its positive edge's actual base vertex. -/
 def torusDualStepLetter {a b : X} : TorusDualStep a b → (X ⊕ X) × Bool

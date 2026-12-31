@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
 public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
@@ -103,7 +104,7 @@ namespace MPSTensor
 /-- The two-site operator \(Z \otimes Z = \sigma^z_0 \sigma^z_1\) acting on
 two-qubit coefficient vectors. -/
 def isingZZ : NSiteSpace (Fin 2) 2 →ₗ[ℂ] NSiteSpace (Fin 2) 2 :=
-  siteOperator pauliZ 0 ∘ₗ siteOperator pauliZ 1
+  siteOperator (SpinCover.pauli 2) 0 ∘ₗ siteOperator (SpinCover.pauli 2) 1
 
 /-- The coordinate formula for \(Z \otimes Z\): it multiplies the amplitude of
 \(\ket{s_0 s_1}\) by \((-1)^{s_0 + s_1}\). -/
@@ -121,7 +122,7 @@ def isingZZ : NSiteSpace (Fin 2) 2 →ₗ[ℂ] NSiteSpace (Fin 2) 2 :=
     ext k; fin_cases k <;> rfl
   simp only [hup0 _ b, hup1, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   fin_cases a <;> fin_cases b <;>
-    simp [pauliZ]
+    simp [SpinCover.pauli_two]
 
 /-- The two-site ferromagnetic Ising interaction \(-(Z \otimes Z)\) of
 arXiv:2011.12127, lines 1194--1196. -/
@@ -490,7 +491,7 @@ theorem isingHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
 
 /-- The matrix of \(Z\) at site \(i\) is diagonal with entries \((-1)^{\sigma_i}\). -/
 private lemma siteOperator_pauliZ_toMatrix'_eq_diagonal {N : ℕ} (i : Fin N) :
-    LinearMap.toMatrix' (siteOperator (N := N) pauliZ i) =
+    LinearMap.toMatrix' (siteOperator (N := N) (SpinCover.pauli 2) i) =
       Matrix.diagonal fun σ : Fin N → Fin 2 => (-1 : ℂ) ^ (σ i).val := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => funext fun σ => ?_
@@ -499,14 +500,15 @@ private lemma siteOperator_pauliZ_toMatrix'_eq_diagonal {N : ℕ} (i : Fin N) :
   have h (a : Fin 2) (ha : σ i = a) : Function.update σ i a = σ := by
     rw [← ha, Function.update_eq_self]
   rcases Fin.exists_fin_two.mp ⟨σ i, rfl⟩ with h0 | h1
-  · simp [h0, h 0 h0, pauliZ]
-  · simp [h1, h 1 h1, pauliZ]
+  · simp [h0, h 0 h0, SpinCover.pauli_two]
+  · simp [h1, h 1 h1, SpinCover.pauli_two]
 
 /-- In a longitudinal field the Ising Hamiltonian is diagonal; the energy of \(\sigma\) exceeds
 that of \(1\cdots1\) by twice the number of domain walls plus \(2\varepsilon\) for each
 zero of \(\sigma\). -/
 private lemma isingHamiltonian_add_field_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) (ε : ℝ) :
-    isingHamiltonian N + (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i) =
+    isingHamiltonian N + (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N :=
+        N) (SpinCover.pauli 2) i) =
       Matrix.diagonal fun σ => ((-(N * (1 + ε)) + 2 * ((domainWalls σ).card : ℝ) +
         2 * ε * ((Finset.univ.filter fun i => σ i = 0).card : ℝ) : ℝ) : ℂ) := by
   simp_rw [isingHamiltonian_eq_diagonal_domainWalls hN, siteOperator_pauliZ_toMatrix'_eq_diagonal]
@@ -567,7 +569,7 @@ perturbations"). -/
 theorem isingHamiltonian_add_field_unstable {N : ℕ} [NeZero N] (hN : 2 ≤ N) {ε : ℝ}
     (hε : 0 < ε) :
     let H := isingHamiltonian N +
-      (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i)
+      (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) (SpinCover.pauli 2) i)
     let E₀ : ℝ := -(N * (1 + ε))
     (∀ Δ : ℝ, ManyBody.IsGapped H E₀ Δ ↔ Δ ≤ min (2 * ε * N) (4 + 2 * ε)) ∧
       ManyBody.groundSpace H E₀ = Submodule.span ℂ {WithLp.toLp 2 (constantKet 1 N)} ∧
@@ -679,7 +681,7 @@ theorem eventually_not_exists_isingHamiltonian_add_field_patch {ε : ℝ} (hε :
     (hγ : 0 < γ) {w : ℕ → ℝ} (hw : Filter.Tendsto w Filter.atTop (nhds 0)) :
     ∀ᶠ N : ℕ in Filter.atTop, ∀ [NeZero N],
       let H := isingHamiltonian N +
-        (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i)
+        (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) (SpinCover.pauli 2) i)
       ¬ ∃ (P : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) (e : ℝ), IsStarProjection P ∧
         Commute H P ∧ P.trace = 2 ∧ ‖(H - (e : ℂ) • 1) * P‖ ≤ w N ∧
         ((e + γ : ℝ) : ℂ) • (1 - P) ≤ H * (1 - P) := by

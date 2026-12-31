@@ -381,4 +381,9 @@ theorem fusionLeft_mul_fibStack (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots})
       fibTargets s.val i * fibonacci_compression.left s :=
   fibonacci_compression.left_mul_eq_mul_left (funext fibonacci_remainder_eq_zero) i s
 
+/-- The Fibonacci fusion matrix `N_τ = [[0, 1], [1, 1]]`: the matrix of multiplication by `τ`
+in the basis `1, τ` of the fusion ring `ℤ[τ]/(τ² - τ - 1)`. It is also the adjacency matrix of
+the Fibonacci chain, whose entry vanishes exactly for two neighbouring trivial labels. -/
+def fibFusionMatrix : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 1, 1]
+
 end FibonacciCompression

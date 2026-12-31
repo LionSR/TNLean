@@ -41,32 +41,30 @@ open scoped Matrix BigOperators Pointwise
 section QutritAllSingular
 namespace Matrix
 
-private abbrev QutritMat := Matrix (Fin 3) (Fin 3) ℂ
-private abbrev QutritVec := Fin 3 → ℂ
-private abbrev AllSingularCase (S : Submodule ℂ QutritMat) : Prop :=
-  (∃ x : QutritVec, x ≠ 0 ∧ ∀ M ∈ S, M *ᵥ x = 0) ∨
-  (∃ y : QutritVec, y ≠ 0 ∧ ∀ M ∈ S, Mᵀ *ᵥ y = 0) ∨
-  (∃ V W : Submodule ℂ QutritVec, Module.finrank ℂ V = 2 ∧ Module.finrank ℂ W = 1 ∧
+private abbrev AllSingularCase (S : Submodule ℂ Mat3) : Prop :=
+  (∃ x : Vec3, x ≠ 0 ∧ ∀ M ∈ S, M *ᵥ x = 0) ∨
+  (∃ y : Vec3, y ≠ 0 ∧ ∀ M ∈ S, Mᵀ *ᵥ y = 0) ∨
+  (∃ V W : Submodule ℂ Vec3, Module.finrank ℂ V = 2 ∧ Module.finrank ℂ W = 1 ∧
     ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W) ∨
-  (∃ P Q : QutritMat, IsUnit P ∧ IsUnit Q ∧ ∀ K : QutritMat, Kᵀ = -K ↔ ∃ M ∈ S, P * M * Q = K)
+  (∃ P Q : Mat3, IsUnit P ∧ IsUnit Q ∧ ∀ K : Mat3, Kᵀ = -K ↔ ∃ M ∈ S, P * M * Q = K)
 
 /-! ## Elementary helpers -/
 
-private def lrMap (P Q : QutritMat) : QutritMat →ₗ[ℂ] QutritMat :=
+private def lrMap (P Q : Mat3) : Mat3 →ₗ[ℂ] Mat3 :=
   ⟨⟨fun M => P * M * Q, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
-private def ent (S : Submodule ℂ QutritMat) (i j : Fin 3) : S →ₗ[ℂ] ℂ :=
+private def ent (S : Submodule ℂ Mat3) (i j : Fin 3) : S →ₗ[ℂ] ℂ :=
   ⟨⟨fun B => B.val i j, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-private def uMap (S : Submodule ℂ QutritMat) : S →ₗ[ℂ] (Fin 2 → ℂ) :=
+private def uMap (S : Submodule ℂ Mat3) : S →ₗ[ℂ] (Fin 2 → ℂ) :=
   ⟨⟨fun B i => B.val i.castSucc 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-private def vMap (S : Submodule ℂ QutritMat) : S →ₗ[ℂ] (Fin 2 → ℂ) :=
+private def vMap (S : Submodule ℂ Mat3) : S →ₗ[ℂ] (Fin 2 → ℂ) :=
   ⟨⟨fun B i => B.val 2 i.castSucc, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-private theorem single_ne_zero (i : Fin 3) : (Pi.single i (1 : ℂ) : QutritVec) ≠ 0 := fun h =>
+private theorem single_ne_zero (i : Fin 3) : (Pi.single i (1 : ℂ) : Vec3) ≠ 0 := fun h =>
   (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h i)
 private theorem eq_zero_of_two_mul {z : ℂ} (h : 2 * z = 0) : z = 0 :=
   (mul_eq_zero.mp h).resolve_left two_ne_zero
-private theorem isUnit_iff_det_ne_zero' {M : QutritMat} : IsUnit M ↔ M.det ≠ 0 := by
+private theorem isUnit_iff_det_ne_zero' {M : Mat3} : IsUnit M ↔ M.det ≠ 0 := by
   rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-private theorem mulVecLin_inj_of_left_inv {M Mi : QutritMat} (h : Mi * M = 1) :
+private theorem mulVecLin_inj_of_left_inv {M Mi : Mat3} (h : Mi * M = 1) :
     Function.Injective M.mulVecLin := fun _ _ hEq => by
   simpa [Matrix.mulVec_mulVec, h] using congrArg (Mi *ᵥ ·) hEq
 private theorem finrank_pos_of_ne_bot {V : Type*} [AddCommGroup V] [Module ℂ V]
@@ -75,13 +73,13 @@ private theorem finrank_pos_of_ne_bot {V : Type*} [AddCommGroup V] [Module ℂ V
 
 /-! ## Rank-one branch via `RectRankTwoCompression` -/
 
-private theorem allSingular_rank_le_one (S : Submodule ℂ QutritMat)
+private theorem allSingular_rank_le_one (S : Submodule ℂ Mat3)
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 1) :
-    (∃ x : QutritVec, x ≠ 0 ∧ ∀ M ∈ S, M *ᵥ x = 0) ∨
-    (∃ y : QutritVec, y ≠ 0 ∧ ∀ M ∈ S, Mᵀ *ᵥ y = 0) := by
+    (∃ x : Vec3, x ≠ 0 ∧ ∀ M ∈ S, M *ᵥ x = 0) ∨
+    (∃ y : Vec3, y ≠ 0 ∧ ∀ M ∈ S, Mᵀ *ᵥ y = 0) := by
   rcases rank_le_one_dichotomy_rect S hRank with ⟨a, _, hImg⟩ | ⟨V, hV, hKer⟩
   · right
-    obtain ⟨y, hy0, hya⟩ : ∃ y : QutritVec, y ≠ 0 ∧ y ⬝ᵥ a = 0 := by
+    obtain ⟨y, hy0, hya⟩ : ∃ y : Vec3, y ≠ 0 ∧ y ⬝ᵥ a = 0 := by
       by_cases h0 : a 0 = 0
       · exact ⟨![1, 0, 0], fun h => (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h 0),
           by simp [dotProduct, Fin.sum_univ_three, h0]⟩
@@ -99,7 +97,7 @@ private theorem allSingular_rank_le_one (S : Submodule ℂ QutritMat)
 
 /-! ## All-singular classification on `M_3(ℂ)` -/
 
-private theorem allSingular_pullback {S : Submodule ℂ QutritMat} {P Q : QutritMat}
+private theorem allSingular_pullback {S : Submodule ℂ Mat3} {P Q : Mat3}
     (hP : IsUnit P) (hQ : IsUnit Q) (hClass : AllSingularCase (S.map (lrMap P Q))) :
     AllSingularCase S := by
   obtain ⟨⟨P, Pi, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qi, hQQi, hQiQ⟩, rfl⟩ := hQ
@@ -144,14 +142,14 @@ private theorem coeff_eq_zero_of_cubic {k₁ k₂ k₃ a₁ a₂ a₃ b₁ b₂ 
     linear_combination ev 1 1 + ev 1 (-1) - 2 * h₁ - 2 * h₂ + 2 * h₃)
   exact ⟨⟨h₁, h₃, by linear_combination ev 1 1 - h₁ - h₂ - h₅ - h₆ + h₃ + h₄⟩, h₂, h₄, h₅, h₆⟩
 
-private theorem eta_skew_three {K : QutritMat} (hK : Kᵀ = -K) :
+private theorem eta_skew_three {K : Mat3} (hK : Kᵀ = -K) :
     K = !![0, K 0 1, K 0 2; -K 0 1, 0, K 1 2; -K 0 2, -K 1 2, 0] := by
   have hoff (i j : Fin 3) : K j i = -K i j := congrFun (congrFun hK i) j
   have hdiag (i : Fin 3) : K i i = 0 := self_eq_neg.mp (hoff i i)
   conv_lhs => rw [Matrix.eta_fin_three K, hoff 0 1, hoff 0 2, hoff 1 2, hdiag, hdiag, hdiag]
 
 private theorem transpose_skew_three (a b c : ℂ) :
-    (!![0, a, b; -a, 0, c; -b, -c, 0] : QutritMat)ᵀ = -!![0, a, b; -a, 0, c; -b, -c, 0] :=
+    (!![0, a, b; -a, 0, c; -b, -c, 0] : Mat3)ᵀ = -!![0, a, b; -a, 0, c; -b, -c, 0] :=
   Matrix.ext fun
     | 0, 0 | 1, 1 | 2, 2 => neg_zero.symm
     | 0, 1 | 0, 2 | 1, 2 => rfl
@@ -160,10 +158,10 @@ private theorem transpose_skew_three (a b c : ℂ) :
 /-- Left multiplication by an explicit matrix turns the span of `diag(1, 1, 0)` and two bordered
 matrices into the skew-symmetric matrices. -/
 private theorem mul_combination_eq_skew {κ : ℂ} (hκ : κ ≠ 0) (p q a b c : ℂ) :
-    (!![0, 1, p * κ⁻¹; -1, 0, -(q * κ⁻¹); 0, 0, κ⁻¹] : QutritMat) *
+    (!![0, 1, p * κ⁻¹; -1, 0, -(q * κ⁻¹); 0, 0, κ⁻¹] : Mat3) *
       (a • Matrix.diagonal ![1, 1, 0] + b • !![0, -q, 1; 0, -p, 0; 0, κ, 0] +
         c • !![q, 0, 0; p, 0, 1; -κ, 0, 0]) = !![0, a, c; -a, 0, -b; -c, b, 0] := by
-  have hsum : a • Matrix.diagonal ![1, 1, 0] + b • (!![0, -q, 1; 0, -p, 0; 0, κ, 0] : QutritMat) +
+  have hsum : a • Matrix.diagonal ![1, 1, 0] + b • (!![0, -q, 1; 0, -p, 0; 0, κ, 0] : Mat3) +
       c • !![q, 0, 0; p, 0, 1; -κ, 0, 0] =
       !![a + c * q, -(b * q), b; c * p, a - b * p, c; -(c * κ), b * κ, 0] :=
     Matrix.ext fun
@@ -189,10 +187,10 @@ private theorem mul_combination_eq_skew {κ : ℂ} (hκ : κ ≠ 0) (p q a b c :
     | 2, 1 => by change 0 * _ + 0 * _ + κ⁻¹ * _ = b; linear_combination b * hκ'
     | 2, 2 => by change 0 * _ + 0 * _ + κ⁻¹ * _ = 0; ring
 
-private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
+private theorem allSingular_with_diag110 (S : Submodule ℂ Mat3)
     (hE : Matrix.diagonal ![1, 1, 0] ∈ S) (hDet : ∀ M ∈ S, M.det = 0) : AllSingularCase S := by
-  let E : QutritMat := Matrix.diagonal ![1, 1, 0]
-  have hBasic (B : QutritMat) (hB : B ∈ S) : B 2 2 = 0 ∧ B 2 0 * B 0 2 + B 2 1 * B 1 2 = 0 ∧
+  let E : Mat3 := Matrix.diagonal ![1, 1, 0]
+  have hBasic (B : Mat3) (hB : B ∈ S) : B 2 2 = 0 ∧ B 2 0 * B 0 2 + B 2 1 * B 1 2 = 0 ∧
       B 2 0 * B 0 1 * B 1 2 - B 2 0 * B 1 1 * B 0 2 -
         B 2 1 * B 0 0 * B 1 2 + B 2 1 * B 1 0 * B 0 2 = 0 := by
     have h0 := hDet B hB; have h1 := hDet (E + B) (S.add_mem hE hB)
@@ -205,7 +203,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
     have hdot : B 2 0 * B 0 2 + B 2 1 * B 1 2 = 0 :=
       eq_zero_of_two_mul (by linear_combination -(h1 - hm1 - 2 * (B 0 0 + B 1 1) * hc))
     exact ⟨hc, hdot, by linear_combination h0 - (B 0 0 * B 1 1 - B 0 1 * B 1 0) * hc⟩
-  have hPolar (B₁ B₂ : QutritMat) (h1 : B₁ ∈ S) (h2 : B₂ ∈ S) :
+  have hPolar (B₁ B₂ : Mat3) (h1 : B₁ ∈ S) (h2 : B₂ ∈ S) :
       B₁ 2 0 * B₂ 0 2 + B₁ 2 1 * B₂ 1 2 + B₂ 2 0 * B₁ 0 2 + B₂ 2 1 * B₁ 1 2 = 0 := by
     have h12 := (hBasic (B₁ + B₂) (S.add_mem h1 h2)).2.1; simp only [Matrix.add_apply] at h12
     linear_combination h12 - (hBasic B₁ h1).2.1 - (hBasic B₂ h2).2.1
@@ -241,20 +239,20 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
       · have hd := (hBasic B.val B.property).2.1; rw [h0, h1] at hd
         exact (mul_eq_zero.mp (show c * (B.val 2 0 * u₀ + B.val 2 1 * u₁) = 0 by
           linear_combination hd)).resolve_left hc0
-    let P₂ : QutritMat := ![![s₀, s₁, 0], ![-u₁, u₀, 0], ![0, 0, 1]]
-    let Q₂ : QutritMat := ![![u₀, -s₁, 0], ![u₁, s₀, 0], ![0, 0, 1]]
+    let P₂ : Mat3 := ![![s₀, s₁, 0], ![-u₁, u₀, 0], ![0, 0, 1]]
+    let Q₂ : Mat3 := ![![u₀, -s₁, 0], ![u₁, s₀, 0], ![0, 0, 1]]
     have hP₂ : IsUnit P₂ := isUnit_iff_det_ne_zero'.mpr
       (by rwa [show P₂.det = s₀ * u₀ + s₁ * u₁ by rw [Matrix.det_fin_three]; simp [P₂]])
     have hQ₂ : IsUnit Q₂ := isUnit_iff_det_ne_zero'.mpr
       (by rwa [show Q₂.det = s₀ * u₀ + s₁ * u₁ by rw [Matrix.det_fin_three]; simp [Q₂]; ring])
-    have hEnt (B : QutritMat) : (P₂ * B * Q₂) 2 2 = B 2 2 ∧
+    have hEnt (B : Mat3) : (P₂ * B * Q₂) 2 2 = B 2 2 ∧
         (P₂ * B * Q₂) 0 2 = s₀ * B 0 2 + s₁ * B 1 2 ∧ (P₂ * B * Q₂) 1 2 = -u₁ * B 0 2 + u₀ * B 1 2 ∧
         (P₂ * B * Q₂) 2 0 = B 2 0 * u₀ + B 2 1 * u₁ ∧
         (P₂ * B * Q₂) 2 1 = -(B 2 0 * s₁) + B 2 1 * s₀ := by
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
         (simp only [Matrix.mul_apply, Fin.sum_univ_three]; simp [P₂, Q₂])
-    let S' : Submodule ℂ QutritMat := S.map (lrMap P₂ Q₂)
-    have hS'zero (M : QutritMat) (hM : M ∈ S') : M 2 2 = 0 ∧ M 1 2 = 0 ∧ M 2 0 = 0 := by
+    let S' : Submodule ℂ Mat3 := S.map (lrMap P₂ Q₂)
+    have hS'zero (M : Mat3) (hM : M ∈ S') : M 2 2 = 0 ∧ M 1 2 = 0 ∧ M 2 0 = 0 := by
       obtain ⟨B, hBS, rfl⟩ := Submodule.mem_map.mp hM; obtain ⟨c, h0, h1⟩ := hUmult ⟨B, hBS⟩
       obtain ⟨e22, _, e12, e20, _⟩ := hEnt B
       refine ⟨e22.trans (hBasic B hBS).1, ?_, e20.trans (hvOrtho ⟨B, hBS⟩)⟩
@@ -278,9 +276,9 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
               linear_combination s₀ * hvo - u₁ * h0)).resolve_left hδ
           | exact (mul_eq_zero.mp (show (s₀ * u₀ + s₁ * u₁) * Bv.val 2 1 = 0 by
               linear_combination s₁ * hvo + u₀ * h0)).resolve_left hδ)⟩ M
-    let pr : QutritVec →ₗ[ℂ] ℂ := LinearMap.proj 1
+    let pr : Vec3 →ₗ[ℂ] ℂ := LinearMap.proj 1
     refine allSingular_pullback hP₂ hQ₂ (Or.inr (Or.inr (Or.inl ⟨LinearMap.ker pr,
-      Submodule.span ℂ {(Pi.single (0 : Fin 3) (1 : ℂ) : QutritVec)}, ?_,
+      Submodule.span ℂ {(Pi.single (0 : Fin 3) (1 : ℂ) : Vec3)}, ?_,
       finrank_span_singleton (single_ne_zero 0), fun M hM v hv => ?_⟩)))
     · have hr := LinearMap.finrank_range_add_finrank_ker pr
       rw [LinearMap.range_eq_top.mpr fun c => ⟨Pi.single 1 c, by simp [pr]⟩,
@@ -301,7 +299,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
     have hA₁20 : A₁ 2 0 = -κ := by
       have h := hPolar A₀ A₁ hA₀S hA₁S; simp only [hA₀02, hA₀12, hA₁02, hA₁12] at h
       linear_combination h
-    have hvFormula (B : QutritMat) (hB : B ∈ S) : B 2 0 = -κ * B 1 2 ∧ B 2 1 = κ * B 0 2 := by
+    have hvFormula (B : Mat3) (hB : B ∈ S) : B 2 0 = -κ * B 1 2 ∧ B 2 1 = κ * B 0 2 := by
       have hp0 := hPolar B A₀ hB hA₀S; have hp1 := hPolar B A₁ hB hA₁S
       simp only [hA₀02, hA₀12, hA₀20, hA₁02, hA₁12, hA₁20, hA₁21] at hp0 hp1
       exact ⟨by linear_combination hp0, by linear_combination hp1⟩
@@ -309,17 +307,17 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
       obtain ⟨hv0, hv1⟩ := hvFormula B hB; rw [← hEq]; ext i; fin_cases i
       · change B 2 0 = 0; simp [hv0, h0]
       · change B 2 1 = 0; simp [hv1, h0])
-    have hCubic (B : QutritMat) (hB : B ∈ S) :
+    have hCubic (B : Mat3) (hB : B ∈ S) :
         B 1 0 * (B 0 2) ^ 2 + (B 1 1 - B 0 0) * B 0 2 * B 1 2 - B 0 1 * (B 1 2) ^ 2 = 0 := by
       have hd := (hBasic B hB).2.2; obtain ⟨hv0, hv1⟩ := hvFormula B hB; rw [hv0, hv1] at hd
       exact (mul_eq_zero.mp (show κ * (B 1 0 * (B 0 2) ^ 2 + (B 1 1 - B 0 0) * B 0 2 * B 1 2 -
         B 0 1 * (B 1 2) ^ 2) = 0 by linear_combination hd)).resolve_left hκ
-    let M₀ : QutritMat := A₀ - (A₀ 0 0) • E; let M₁ : QutritMat := A₁ - (A₁ 1 1) • E
+    let M₀ : Mat3 := A₀ - (A₀ 0 0) • E; let M₁ : Mat3 := A₁ - (A₁ 1 1) • E
     have hM₀S : M₀ ∈ S := S.sub_mem hA₀S (S.smul_mem _ hE)
     have hM₁S : M₁ ∈ S := S.sub_mem hA₁S (S.smul_mem _ hE)
     have hM₀u : M₀ 0 2 = 1 ∧ M₀ 1 2 = 0 ∧ M₀ 0 0 = 0 := by simp [M₀, E, hA₀02, hA₀12]
     have hM₁u : M₁ 0 2 = 0 ∧ M₁ 1 2 = 1 ∧ M₁ 1 1 = 0 := by simp [M₁, E, hA₁02, hA₁12]
-    have hKerAndGen (K : QutritMat) (hKS : K ∈ S) (hK02 : K 0 2 = 0) (hK12 : K 1 2 = 0) :
+    have hKerAndGen (K : Mat3) (hKS : K ∈ S) (hK02 : K 0 2 = 0) (hK12 : K 1 2 = 0) :
         (K 1 0 = 0 ∧ K 0 1 = 0 ∧ K 1 1 = K 0 0) ∧
         (M₀ 1 0 = 0 ∧ M₁ 0 1 = 0 ∧ M₁ 1 0 + M₀ 1 1 = 0 ∧ -M₁ 0 0 - M₀ 0 1 = 0) := by
       have ev (s t : ℂ) : (K 1 0 + s * M₀ 1 0 + t * M₁ 1 0) * s ^ 2 +
@@ -344,7 +342,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
       rw [hM₁u.2.1, mul_one] at hv0; rw [hM₁u.1, mul_zero] at hv1
       conv_lhs => rw [Matrix.eta_fin_three M₁, hM₁u.1, hM₁u.2.1, hM₁u.2.2, hM101, hv0, hv1,
         (hBasic M₁ hM₁S).1]
-    let P₁ : QutritMat := !![0, 1, p * κ⁻¹; -1, 0, -(q * κ⁻¹); 0, 0, κ⁻¹]
+    let P₁ : Mat3 := !![0, 1, p * κ⁻¹; -1, 0, -(q * κ⁻¹); 0, 0, κ⁻¹]
     have hP₁ : IsUnit P₁ := isUnit_iff_det_ne_zero'.mpr
       (by rw [show P₁.det = κ⁻¹ by rw [Matrix.det_fin_three]; simp [P₁]]; exact inv_ne_zero hκ)
     have hLinComb (a b c : ℂ) :
@@ -354,7 +352,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
     · refine ⟨K 0 1 • E + (-K 1 2) • M₀ + K 0 2 • M₁,
         S.add_mem (S.add_mem (S.smul_mem _ hE) (S.smul_mem _ hM₀S)) (S.smul_mem _ hM₁S), ?_⟩
       rw [Matrix.mul_one, hLinComb, neg_neg]; exact (eta_skew_three hK).symm
-    · rintro ⟨B, hBS, rfl⟩; let K₀ : QutritMat := B - B 0 2 • M₀ - B 1 2 • M₁
+    · rintro ⟨B, hBS, rfl⟩; let K₀ : Mat3 := B - B 0 2 • M₀ - B 1 2 • M₁
       have hK₀S : K₀ ∈ S := S.sub_mem (S.sub_mem hBS (S.smul_mem _ hM₀S)) (S.smul_mem _ hM₁S)
       have hK₀u : K₀ 0 2 = 0 ∧ K₀ 1 2 = 0 := by simp [K₀, hM₀u.1, hM₀u.2.1, hM₁u.1, hM₁u.2.1]
       obtain ⟨⟨h10, h01, h11⟩, _⟩ := hKerAndGen K₀ hK₀S hK₀u.1 hK₀u.2

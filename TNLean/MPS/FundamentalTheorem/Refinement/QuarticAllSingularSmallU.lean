@@ -10,6 +10,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Rank-3 all-singular subspaces of `M_4(ℂ)` with 1D border column or row
@@ -39,11 +40,6 @@ open Module (finrank)
 open scoped Matrix
 
 namespace Matrix
-
-private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
-private abbrev Vec4 := Fin 4 → ℂ
-private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
-private abbrev Vec3 := Fin 3 → ℂ
 
 /-- A subspace `S ⊆ M_4(ℂ)` is left-right equivalent to a surjective row-bordered
 `Skew_3(ℂ)` subspace: there exist invertible `P, Q ∈ GL_4(ℂ)` such that every `M ∈ S` maps
@@ -221,14 +217,6 @@ private theorem mul_apply_four (A B : Mat4) (i j : Fin 4) :
     (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j + A i 2 * B 2 j + A i 3 * B 3 j := by
   rw [Matrix.mul_apply, Fin.sum_univ_four]
 
-/-- The entries of a product `A * B = 1` of `2 × 2` matrices. -/
-private theorem entries_of_mul_eq_one {A B : Matrix (Fin 2) (Fin 2) ℂ} (h : A * B = 1) :
-    A 0 0 * B 0 0 + A 0 1 * B 1 0 = 1 ∧ A 0 0 * B 0 1 + A 0 1 * B 1 1 = 0 ∧
-      A 1 0 * B 0 0 + A 1 1 * B 1 0 = 0 ∧ A 1 0 * B 0 1 + A 1 1 * B 1 1 = 1 := by
-  have e (i j : Fin 2) : A i 0 * B 0 j + A i 1 * B 1 j = (1 : Matrix (Fin 2) (Fin 2) ℂ) i j := by
-    rw [← h, Matrix.mul_apply, Fin.sum_univ_two]
-  exact ⟨e 0 0, e 0 1, e 1 0, e 1 1⟩
-
 private theorem isUnit_midBlock {T : Matrix (Fin 2) (Fin 2) ℂ} (hT : IsUnit T) :
     IsUnit (Matrix.of ![![1, 0, 0, 0], ![0, T 0 0, T 0 1, 0], ![0, T 1 0, T 1 1, 0],
       ![0, 0, 0, 1]] : Mat4) := by
@@ -367,7 +355,7 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
   have hrow (B : Mat4) (j : Fin 4) := midBlock_mul_apply (T2 0 0) (T2 0 1) (T2 1 0) (T2 1 1) B j
   have hcol (B : Mat4) (i : Fin 4) :=
     mul_midBlock_apply (T2i 0 0) (T2i 0 1) (T2i 1 0) (T2i 1 1) (P2 * B) i
-  obtain ⟨-, -, h10, h11⟩ := entries_of_mul_eq_one hT2T2i
+  obtain ⟨-, -, h10, h11⟩ := mul_eq_one_entries_fin_two hT2T2i
   let S2 : Submodule ℂ Mat4 := S1.map ((LinearMap.mulRight ℂ Q2).comp (LinearMap.mulLeft ℂ P2))
   have hS2z (M : Mat4) (hM : M ∈ S2) :
       M 1 3 = 0 ∧ M 2 3 = 0 ∧ M 3 3 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0 ∧
@@ -393,7 +381,7 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
       linear_combination c * h10
     · rw [hM32, (hcol B 2).1, (hrow B 0).2.1]
       linear_combination hi3
-    · obtain ⟨e00, e01, e10, e11⟩ := entries_of_mul_eq_one hT2iT2
+    · obtain ⟨e00, e01, e10, e11⟩ := mul_eq_one_entries_fin_two hT2iT2
       rw [hM32, (hcol B 2).2.1, (hcol B 1).1, (hcol B 2).2.2.1, (hcol B 2).1, (hrow B 1).2.1,
         (hrow B 2).2.1, (hrow B 0).1, (hrow B 0).2.1]
       linear_combination hi4 + c * (T2 1 0 * B 1 1 + T2 1 1 * B 2 1) * B 1 0 * e00 +

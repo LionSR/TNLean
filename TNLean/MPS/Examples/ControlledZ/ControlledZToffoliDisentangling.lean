@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
@@ -374,8 +375,8 @@ private lemma mpv_disentangledSimpsMPS {D_S : ℕ}
     Matrix.mul_assoc, hTQP]
 
 private lemma zSign_ite_one (a c : Fin 2) :
-    zSign (if a = 1 ∧ c = 1 then 1 else 0) = czSign a c := by
-  rw [czSign, zSign]
+    zSign (if a = 1 ∧ c = 1 then 1 else 0) = Fin.bitSign a c := by
+  rw [Fin.bitSign, zSign]
   exact congrArg _ (by revert a c; decide +kernel)
 
 /-- **Virtual cohomology preservation under Toffoli disentangling:** for any split-index
@@ -464,9 +465,9 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [hKe, hCe, ite_eq_left rfl]; ring
     have hsign : q a c * z g a * splitLegPhase g a c = q a c * onsiteZ2SqDiag g y * z g c := by
       by_cases h : c = bit0 y ∧ bit1 y = (if a = 1 ∧ c = 1 then 1 else 0)
-      · have hcz : zSign (bit1 y) = czSign a c := by rw [h.2, zSign_ite_one]
+      · have hcz : zSign (bit1 y) = Fin.bitSign a c := by rw [h.2, zSign_ite_one]
         simp only [splitLegPhase, onsiteZ2SqDiag, ← h.1, hcz]
-        linear_combination q a c * (if g.toAdd.2 = 0 then 1 else czSign a c) *
+        linear_combination q a c * (if g.toAdd.2 = 0 then 1 else Fin.bitSign a c) *
           (hz_sq g a - hz_sq g c)
       · simp [q, h]
     rw [Matrix.smul_apply, h1, h2, show R * S a c = _ from hS g a c, Matrix.smul_apply,
@@ -760,7 +761,7 @@ theorem block_combined_intertwine_entry {L₀ : ℕ} (hL₀ : 0 < L₀)
         (∏ r : Fin L₀, if g.toAdd.1 = 0 then 1 else zSign ((blockFinEquiv 2 L₀).symm j r)) *
         (∏ r : Fin L₀, if hr : 0 < r.val then
           (if g.toAdd.2 = 0 then 1 else
-            czSign ((blockFinEquiv 2 L₀).symm j ⟨r.val - 1, by omega⟩)
+            Fin.bitSign ((blockFinEquiv 2 L₀).symm j ⟨r.val - 1, by omega⟩)
               ((blockFinEquiv 2 L₀).symm j r)) else 1) else 0) ∧
     (∀ k, E k j ≠ 0 →
       (blockQ₀ hL₀) k k =
@@ -804,7 +805,7 @@ theorem block_combined_intertwine_entry {L₀ : ℕ} (hL₀ : 0 < L₀)
         · simp only [hq, ite_false]
           generalize (blockFinEquiv 2 L₀).symm j ⟨r.val - 1, by omega⟩ = a
           generalize (blockFinEquiv 2 L₀).symm j r = b
-          fin_cases a <;> fin_cases b <;> simp [czSign, zSign]
+          fin_cases a <;> fin_cases b <;> simp [Fin.bitSign, zSign]
       · simp [hr, zSign]
     · simp [hiy]
   · obtain rfl : k = y₀ := by by_contra hne; exact hk (by simp [hE k, hne])

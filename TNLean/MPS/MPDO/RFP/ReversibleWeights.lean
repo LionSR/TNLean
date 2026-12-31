@@ -71,14 +71,14 @@ private theorem schwarz_eq (h : IsWeightPreserving G K A)
 private theorem cross_sum (h : IsWeightPreserving G K A)
     (k : IsWeightPreserving K G B) (ha : A X = Y) (hb : B Y = X) (Z : Matrix ι ι ℂ) :
     A (Xᴴ * Z) - Yᴴ * A Z + (A (Zᴴ * X) - (A Z)ᴴ * Y) = 0 := by
-  apply SchwarzMap.eq_zero_of_forall_quadratic_posSemidef
-    (D := A (Zᴴ * Z) - (A Z)ᴴ * A Z)
-  intro t
-  convert h.cp.kadison_schwarz_of_map_one_eq_one h.unital (X + (t : ℂ) • Z) using 1
-  simp only [map_add, map_smul, ha, Matrix.conjTranspose_add, Matrix.conjTranspose_smul,
-    Complex.star_def, Complex.conj_ofReal, Matrix.add_mul, Matrix.mul_add, Matrix.mul_smul,
-    Matrix.smul_mul, h.schwarz_eq k ha hb, Complex.ofReal_pow]
-  module
+  obtain ⟨hL, hR⟩ := SchwarzMap.eq_zero_of_forall_quadratic_posSemidef
+    (L := A (Xᴴ * Z) - Yᴴ * A Z) (R := A (Zᴴ * X) - (A Z)ᴴ * Y)
+    (Q := A (Zᴴ * Z) - (A Z)ᴴ * A Z) (fun c ↦ by
+      convert h.cp.kadison_schwarz_of_map_one_eq_one h.unital (X + c • Z) using 1
+      simp only [map_add, map_smul, ha, Matrix.conjTranspose_add, Matrix.conjTranspose_smul,
+        Matrix.add_mul, Matrix.mul_add, Matrix.mul_smul, Matrix.smul_mul, h.schwarz_eq k ha hb]
+      module)
+  rw [hL, hR, add_zero]
 
 /-- Rectangular multiplicative-domain identity on a reversible pair. -/
 theorem map_mul (h : IsWeightPreserving G K A)

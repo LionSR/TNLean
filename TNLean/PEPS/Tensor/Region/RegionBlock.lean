@@ -72,6 +72,11 @@ instance instFintypeRegionBoundaryConfig (A : Tensor G d) (R : Finset V) :
 abbrev RegionPhysicalConfig (R : Finset V) : Type _ :=
   (w : {w : V // w ∈ R}) → Fin d
 
+/-- The restriction of a global physical configuration `cfg` to the region `R`. -/
+def restrictRegionσ (R : Finset V) (cfg : V → Fin d) :
+    RegionPhysicalConfig (V := V) (d := d) R :=
+  fun w => cfg w.val
+
 omit [Fintype V] in
 /-- The vertex product over `R` reads a virtual configuration only through edges incident to
 `R`: two configurations agreeing on every `R`-incident edge give the same product. -/

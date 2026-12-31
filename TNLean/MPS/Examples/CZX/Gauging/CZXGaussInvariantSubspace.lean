@@ -9,10 +9,11 @@ public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
 public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
 public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 import TNLean.Algebra.CyclicSuccessor
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # The gauge-invariant subspace of the displayed CZX circuit tuple
@@ -288,7 +289,7 @@ theorem isTrivialHolonomy_fiberPhase_iff (hN : 3 ≤ N)
     rw [sub_add_cancel] at hk hhol
     rw [hhol, mul_comm, mul_eq_right₀ (mul_ne_zero (fiberPhase_ne_zero _ _)
       (fiberPhase_ne_zero _ _))] at hk
-    rcases Hypercube.zmod_two_eq_zero_or_one (pb.2 k) with h0 | h1
+    rcases ZMod.eq_zero_or_one (pb.2 k) with h0 | h1
     · exact h0
     · rw [h1, show ((1 : ZMod 2)).val = 1 from rfl] at hk
       exfalso
@@ -324,18 +325,19 @@ def placedGaussOperator (N : ℕ) (hN : 2 ≤ N) (j : Fin N) :
   ManyBody.placeAlong (X := fun _ ↦ Fin (Fintype.card (Fin 4 × Multiplicative (ZMod 2))))
     (ManyBody.ringWindow hN j)
     (Matrix.reindexAlgEquiv ℂ ℂ windowCoordinates
-      (GaussLaw.gaussOperator circuitTuple gen))
+      (GaussLaw.gaussOperator circuitTuple Multiplicative.zmodTwoGen))
 
 theorem sum_multiplicative_zmod_two {M : Type*} [AddCommMonoid M]
     (f : Multiplicative (ZMod 2) → M) :
-    ∑ g : Multiplicative (ZMod 2), f g = f 1 + f gen := by
-  have huniv : (Finset.univ : Finset (Multiplicative (ZMod 2))) = {1, gen} := by decide
+    ∑ g : Multiplicative (ZMod 2), f g = f 1 + f Multiplicative.zmodTwoGen := by
+  have huniv : (Finset.univ : Finset (Multiplicative (ZMod 2))) = {1, Multiplicative.zmodTwoGen} :=
+      by decide
   rw [huniv, Finset.sum_pair (by decide)]
 
 /-- For $\mathbb Z_2$ the local Gauss projector is $P=(\mathrm{id}+G)/2$. -/
 theorem gaussProjector_circuitTuple :
     GaussLaw.gaussProjector circuitTuple =
-      (2 : ℂ)⁻¹ • (1 + GaussLaw.gaussOperator circuitTuple gen) := by
+      (2 : ℂ)⁻¹ • (1 + GaussLaw.gaussOperator circuitTuple Multiplicative.zmodTwoGen) := by
   rw [GaussLaw.gaussProjector_eq_average, sum_multiplicative_zmod_two,
     GaussLaw.gaussOperator_one, show Fintype.card (Multiplicative (ZMod 2)) = 2 by decide]
   push_cast
@@ -401,12 +403,12 @@ theorem barFlip_apply_three (x : Fin 4 → ZMod 2) : barFlip x 3 = x 3 := by
   simp [barFlip_apply]
 
 theorem toAdd_mul_gen_inv (a : Multiplicative (ZMod 2)) :
-    Multiplicative.toAdd (a * gen⁻¹) = Multiplicative.toAdd a + 1 := by
+    Multiplicative.toAdd (a * Multiplicative.zmodTwoGen⁻¹) = Multiplicative.toAdd a + 1 := by
   rw [toAdd_mul, toAdd_inv, toAdd_ofAdd]
   rfl
 
 theorem toAdd_gen_mul (a : Multiplicative (ZMod 2)) :
-    Multiplicative.toAdd (gen * a) = Multiplicative.toAdd a + 1 := by
+    Multiplicative.toAdd (Multiplicative.zmodTwoGen * a) = Multiplicative.toAdd a + 1 := by
   rw [toAdd_mul, toAdd_ofAdd, add_comm]
 
 theorem gaussLegAction_fst {G : Type*} [Group G] (g : G) (l : G × G) :

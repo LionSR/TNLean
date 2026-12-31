@@ -43,18 +43,6 @@ namespace MPSTensor
 
 variable {N : ℕ}
 
-/-- The transposition of two sites on coefficient vectors. -/
-private def swapSites (j k : Fin N) (ψ : NSiteSpace (Fin 2) N) : NSiteSpace (Fin 2) N :=
-  fun σ ↦ ψ (σ ∘ Equiv.swap j k)
-
-private lemma swapSites_swapSites (j k : Fin N) (ψ : NSiteSpace (Fin 2) N) :
-    swapSites j k (swapSites j k ψ) = ψ := by
-  ext σ
-  simp only [swapSites, Function.comp_assoc]
-  congr 1
-  ext l
-  simp
-
 private lemma dotProduct_swapSites (j k : Fin N) (φ ψ : NSiteSpace (Fin 2) N) :
     star φ ⬝ᵥ swapSites j k ψ = star (swapSites j k φ) ⬝ᵥ ψ := by
   refine Fintype.sum_equiv ((Equiv.swap j k).arrowCongr (Equiv.refl _)) _ _ fun σ ↦ ?_

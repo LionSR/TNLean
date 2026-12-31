@@ -330,11 +330,6 @@ private noncomputable def twoLinkOutputSlice
     (a : α × α) : Matrix (Fin r) (Fin ℓ) ℂ :=
   fun s t => v a (s, t)
 
-private noncomputable def twoLinkInputSlice
-    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
-    (j : α × α) : Matrix (Fin ℓ) (Fin r) ℂ :=
-  fun t s => u (t, s) j
-
 omit [Fintype α] [DecidableEq α] in
 private theorem twoLink_open_coefficient
     (P : Matrix (Fin D) (Fin r) ℂ)
@@ -343,13 +338,13 @@ private theorem twoLink_open_coefficient
     (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (a b : α × α) (j : α × α)
     (c e : Fin D) :
-    (P * twoLinkOutputSlice v a * twoLinkInputSlice u j *
+    (P * twoLinkOutputSlice v a * gateSlice u j *
         twoLinkOutputSlice v b * Q) c e =
       (twoLinkOutputGate v *
         twoLinkBoundaryInput (fun s => P c s) (fun t => Q t e) u)
           (a, b) j := by
   simp only [Matrix.mul_apply, twoLinkOutputSlice,
-    twoLinkInputSlice, twoLinkOutputGate,
+    gateSlice, twoLinkOutputGate,
     Matrix.kronecker_apply, twoLinkBoundaryInput, Fintype.sum_prod_type]
   simp_rw [Finset.sum_mul]
   rw [Fintype.sum_last_first_four]
@@ -389,24 +384,8 @@ private theorem twoSite_threeBlock_open_coefficient
     (j₁ 0, j₁ 1) c e
   have hs₀ : twoLinkOutputSlice v (i₀ 1, i₁ 0) = twoSiteOutputLink v i₀ i₁ := rfl
   have hs₁ : twoLinkOutputSlice v (i₁ 1, i₂ 0) = twoSiteOutputLink v i₁ i₂ := rfl
-  have hu₁ : twoLinkInputSlice u (j₁ 0, j₁ 1) = twoSiteInputGate u j₁ := rfl
+  have hu₁ : gateSlice u (j₁ 0, j₁ 1) = twoSiteInputGate u j₁ := rfl
   simpa only [Matrix.mul_assoc, hs₀, hs₁, hu₁] using hcoeff
-
-private noncomputable def twoSiteLeftEdge
-    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
-    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
-    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (e : α) :
-    Matrix (Fin D) (Fin ℓ) ℂ :=
-  fun c t => S.X₂ (c, e) t
-
-private noncomputable def twoSiteRightEdge
-    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
-    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
-    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (e : α) :
-    Matrix (Fin r) (Fin D) ℂ :=
-  fun s c => S.X₁ (e, c) s
 
 /-- The open three-letter source word, regarded as a matrix from the middle
 input pair to the two neighboring output pairs. The exterior output
@@ -438,16 +417,16 @@ private theorem twoSiteThreeBlockOpen_eq
     twoSiteThreeBlockOpen S eL eR j₀ j₂ c e =
       twoLinkOutputGate v *
         twoLinkBoundaryInput
-          (fun s => (twoSiteLeftEdge S eL * twoSiteInputGate u j₀) c s)
-          (fun t => (twoSiteInputGate u j₂ * twoSiteRightEdge S eR) t e) u := by
+          (fun s => (S.halfLeft eL * twoSiteInputGate u j₀) c s)
+          (fun t => (twoSiteInputGate u j₂ * S.halfRight eR) t e) u := by
   ext x j₁
   rcases x with ⟨⟨a₀, a₁⟩, ⟨b₀, b₁⟩⟩
-  have hL : twoSiteLeftHalf S ![eL, a₀] = twoSiteLeftEdge S eL := by
+  have hL : twoSiteLeftHalf S ![eL, a₀] = S.halfLeft eL := by
     ext a t
-    simp [twoSiteLeftHalf, twoSiteLeftEdge]
-  have hR : twoSiteRightHalf S ![b₁, eR] = twoSiteRightEdge S eR := by
+    simp [twoSiteLeftHalf, TwoSiteStandardFormData.halfLeft]
+  have hR : twoSiteRightHalf S ![b₁, eR] = S.halfRight eR := by
     ext s a
-    simp [twoSiteRightHalf, twoSiteRightEdge]
+    simp [twoSiteRightHalf, TwoSiteStandardFormData.halfRight]
   simpa only [twoSiteThreeBlockOpen, finTwoArrowEquiv_symm_apply, hL, hR,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Prod.mk.eta] using
     (twoSite_threeBlock_open_coefficient S

@@ -9,6 +9,7 @@ public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
 public import QICLean.Algebra.Matrix.ComplexOfRing
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
@@ -76,19 +77,15 @@ theorem z4z2GHZClusterAction_unitary (g : Multiplicative (ZMod 4 × ZMod 2)) :
     z4z2GHZClusterAction g ∈ Matrix.unitaryGroup (Fin 8) ℂ :=
   monomial_mem_unitaryGroup _ _ (by simp)
 
-/-- The literal Pauli Y, including its imaginary phases, in the source table. -/
-noncomputable def z4z2GHZClusterPauliY : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![0, -Complex.I; Complex.I, 0]
-
 /-- The two rows of the action table of arXiv:2502.20257, lines 4483–4487.
 The inner columns are ordered `(0,0),(0,1),(1,0),(1,1),...,(3,1)`;
 this is the printed table reordered by the standard product coordinates. -/
 noncomputable def z4z2GHZClusterVirtual (g : ZMod 4 × ZMod 2) (x : Fin 2) :
     Matrix (Fin 2) (Fin 2) ℂ :=
-  (![![![1, pauliZ], ![pauliX, z4z2GHZClusterPauliY],
-        ![pauliX, z4z2GHZClusterPauliY], ![1, pauliZ]],
-      ![![1, pauliZ], ![1, pauliZ],
-        ![pauliX, z4z2GHZClusterPauliY], ![pauliX, z4z2GHZClusterPauliY]]]
+  (![![![1, (SpinCover.pauli 2)], ![(SpinCover.pauli 0), (SpinCover.pauli 1)],
+        ![(SpinCover.pauli 0), (SpinCover.pauli 1)], ![1, (SpinCover.pauli 2)]],
+      ![![1, (SpinCover.pauli 2)], ![1, (SpinCover.pauli 2)],
+        ![(SpinCover.pauli 0), (SpinCover.pauli 1)], ![(SpinCover.pauli 0), (SpinCover.pauli 1)]]]
       x) g.1 g.2
 
 /-- The action on block labels is parity of the first group coordinate. -/
@@ -115,24 +112,24 @@ private theorem complexOfGaussian_fin_two (a b c d : GaussianInt) :
   fin_cases i <;> fin_cases j <;> rfl
 
 /-- The Pauli `X` matrix over the Gaussian integers. -/
-theorem pauliX_eq_complexOfGaussian : pauliX = complexOfGaussian !![0, 1; 1, 0] := by
+theorem pauliX_eq_complexOfGaussian : (SpinCover.pauli 0) = complexOfGaussian !![0, 1; 1, 0] := by
   rw [complexOfGaussian_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
+  fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero]
 
 /-- The Pauli `Z` matrix over the Gaussian integers. -/
-theorem pauliZ_eq_complexOfGaussian : pauliZ = complexOfGaussian !![1, 0; 0, -1] := by
+theorem pauliZ_eq_complexOfGaussian : (SpinCover.pauli 2) = complexOfGaussian !![1, 0; 0, -1] := by
   rw [complexOfGaussian_fin_two]
-  simp [pauliZ]
+  simp [SpinCover.pauli_two]
 
 /-- The action tensors have Gaussian integer entries. -/
 theorem z4z2GHZClusterVirtual_eq_complexOfGaussian (g : ZMod 4 × ZMod 2) (x : Fin 2) :
     z4z2GHZClusterVirtual g x = complexOfGaussian (z4z2GHZClusterVirtualGaussian g x) := by
   have h1 : (1 : Matrix (Fin 2) (Fin 2) ℂ) = complexOfGaussian 1 :=
     (Matrix.complexOfRing_one _).symm
-  have hY : z4z2GHZClusterPauliY = complexOfGaussian !![0, ⟨0, -1⟩; ⟨0, 1⟩, 0] := by
+  have hY : (SpinCover.pauli 1) = complexOfGaussian !![0, ⟨0, -1⟩; ⟨0, 1⟩, 0] := by
     rw [complexOfGaussian_fin_two]
-    simp [z4z2GHZClusterPauliY, GaussianInt.toComplex_def]
+    simp [SpinCover.pauli_one, GaussianInt.toComplex_def]
   obtain ⟨a, b⟩ := g
   rw [z4z2GHZClusterVirtual, h1, pauliX_eq_complexOfGaussian, pauliZ_eq_complexOfGaussian, hY]
   fin_cases x <;> fin_cases a <;> fin_cases b <;> rfl
@@ -241,10 +238,10 @@ theorem z4z2GHZClusterVirtual_table :
       z4z2GHZClusterVirtual (2, 1) x, z4z2GHZClusterVirtual (1, 0) x,
       z4z2GHZClusterVirtual (3, 0) x, z4z2GHZClusterVirtual (1, 1) x,
       z4z2GHZClusterVirtual (3, 1) x]) =
-    ![![1, pauliX, pauliZ, z4z2GHZClusterPauliY, pauliX, 1,
-        z4z2GHZClusterPauliY, pauliZ],
-      ![1, pauliX, pauliZ, z4z2GHZClusterPauliY, 1, pauliX,
-        pauliZ, z4z2GHZClusterPauliY]] := by
+    ![![1, (SpinCover.pauli 0), (SpinCover.pauli 2), (SpinCover.pauli 1), (SpinCover.pauli 0), 1,
+        (SpinCover.pauli 1), (SpinCover.pauli 2)],
+      ![1, (SpinCover.pauli 0), (SpinCover.pauli 2), (SpinCover.pauli 1), 1, (SpinCover.pauli 0),
+        (SpinCover.pauli 2), (SpinCover.pauli 1)]] := by
   funext x
   fin_cases x <;> rfl
 
@@ -288,14 +285,14 @@ theorem z4z2GHZClusterVirtual_stabilizer (a b : ZMod 2) (x : Fin 2) :
         (clusterProjRep.X (.ofAdd (b, a)) : Matrix (Fin 2) (Fin 2) ℂ) := by
   have hv : ∀ (a b : ZMod 2) (x : Fin 2),
       z4z2GHZClusterVirtual (2 * (a.val : ZMod 4), b) x =
-        if a = 0 then (if b = 0 then 1 else pauliZ)
-        else (if b = 0 then pauliX else z4z2GHZClusterPauliY) := by
+        if a = 0 then (if b = 0 then 1 else (SpinCover.pauli 2))
+        else (if b = 0 then (SpinCover.pauli 0) else (SpinCover.pauli 1)) := by
     intro a b x
     fin_cases a <;> fin_cases b <;> fin_cases x <;> rfl
   rw [hv]
   have h : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
   rcases h a with rfl | rfl <;> rcases h b with rfl | rfl <;>
-    norm_num [z4z2GHZClusterPauliY, clusterProjRep, clusterRepX,
-      pauliX_literal, pauliZ, Matrix.one_fin_two]
+    norm_num [SpinCover.pauli_one, clusterProjRep, clusterRepX,
+      SpinCover.pauli_zero, SpinCover.pauli_two, Matrix.one_fin_two]
 
 end MPSTensor

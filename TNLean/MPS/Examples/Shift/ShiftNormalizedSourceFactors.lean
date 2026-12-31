@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Trace-normalized source factors for the two counterpropagating shifts
@@ -83,7 +84,7 @@ theorem shiftExampleU₂Paper_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
     (a b c e i j k l : Fin d) :
     SourceFactors.sourceU (shiftExampleU₂ d) (shiftExampleU₂PaperSourceFactors d)
         (shiftExampleU₂SourceURowEquiv d ((a, b), (c, e)))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       identitySwapIdentityMatrix d ((a, b), (c, e)) ((i, j), (k, l)) := by
   rw [shiftExampleU₂PaperSourceFactors, normalized_sourceU]
   change (d : ℂ)⁻¹ * _ = _
@@ -95,7 +96,7 @@ Source: CPSV17, equation `eq:uv2_U2`. -/
 theorem shiftExampleU₂Paper_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     (i j k l a b c e : Fin d) :
     SourceFactors.sourceV (shiftExampleU₂ d) (shiftExampleU₂PaperSourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleU₂SourceVColumnEquiv d ((a, b), (c, e))) =
       (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)
         ((i, j), (k, l)) ((a, b), (c, e)) := by
@@ -108,7 +109,7 @@ theorem shiftExampleU₃Paper_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
     (a b c e i j k l : Fin d) :
     SourceFactors.sourceU (shiftExampleU₃ d) (shiftExampleU₃PaperSourceFactors d)
         (shiftExampleU₃SourceURowEquiv d ((a, b), (c, e)))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       (identitySwapIdentityMatrix d * swapTensorSwapMatrix d)
         ((a, b), (c, e)) ((i, j), (k, l)) := by
   rw [shiftExampleU₃PaperSourceFactors, normalized_sourceU]
@@ -121,7 +122,7 @@ Source: CPSV17, equation `eq:uv2_U3`. -/
 theorem shiftExampleU₃Paper_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     (i j k l a b c e : Fin d) :
     SourceFactors.sourceV (shiftExampleU₃ d) (shiftExampleU₃PaperSourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleU₃SourceVColumnEquiv d ((a, b), (c, e))) =
       identitySwapIdentityMatrix d ((i, j), (k, l)) ((a, b), (c, e)) := by
   rw [shiftExampleU₃PaperSourceFactors, normalized_sourceV]

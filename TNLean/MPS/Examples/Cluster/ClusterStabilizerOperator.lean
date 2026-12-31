@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
@@ -30,7 +31,7 @@ eigenvalue \(-1\), giving \(H_{ZXZ} = +\sum_i Z_i X_{i+1} Z_{i+2}\).
 
 **Formalized here.**
 * The three-site stabilizer \(K = Z_0 X_1 Z_2\) (`MPSTensor.clusterStabilizer`)
-  equals `siteOperator pauliZ 0 ∘ₗ siteOperator pauliX 1 ∘ₗ siteOperator pauliZ 2`
+  equals `siteOperator σz 0 ∘ₗ siteOperator σx 1 ∘ₗ siteOperator σz 2`
   and is a self-adjoint involution (\(K^2 = I\), \(K^\dagger = K\)).
 * The three-site canonical parent interaction satisfies the exact operator
   identities \(\mathrm{parentInteraction}(A_{\mathrm{cl}}, 3) = \tfrac12(I - K)\)
@@ -97,7 +98,8 @@ namespace MPSTensor
 \(Z_0 X_1 Z_2 = \sigma^z \otimes \sigma^x \otimes \sigma^z\). -/
 theorem clusterStabilizer_eq_siteOperator :
     clusterStabilizer =
-      siteOperator pauliZ 0 ∘ₗ siteOperator pauliX 1 ∘ₗ siteOperator pauliZ 2 := by
+      siteOperator (SpinCover.pauli 2) 0 ∘ₗ siteOperator (SpinCover.pauli 0) 1 ∘ₗ siteOperator
+          (SpinCover.pauli 2) 2 := by
   refine LinearMap.ext fun v => funext fun s => ?_
   rw [Matrix.eq_vecCons_fin_three s]
   generalize s 0 = a
@@ -113,7 +115,7 @@ theorem clusterStabilizer_eq_siteOperator :
     hup0, hup1, hup2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
   fin_cases a <;> fin_cases b <;> fin_cases c <;>
-    simp [pauliZ, pauliX]
+    simp [SpinCover.pauli_two, SpinCover.pauli_zero]
 
 /-- The three-site cluster stabilizer is an involution: \(K^2 = I\). -/
 theorem clusterStabilizer_comp_self :

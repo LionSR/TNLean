@@ -9,6 +9,7 @@ public import TNLean.MPS.MPU.Circuit.RankTwoCircuitRecursion
 public import QICLean.Circuit.Core.Qudit
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Circuit.Compile.SwapRouting
 import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -221,7 +222,7 @@ theorem exists_clean_exact_circuit_of_cutRank_le_two
     omega
   obtain ⟨W, hW_gate, hW_clean⟩ := exists_clean_controlled_rankTwo_circuit L hN le_rfl
     cRoot phys auxRec hc_phys hc_aux hphys_aux U hU hbound
-  let Xc : QubitOp (Fin M) := placeAt (X := Qudits (Fin M) 2) cRoot pauliX
+  let Xc : QubitOp (Fin M) := placeAt (X := Qudits (Fin M) 2) cRoot (SpinCover.pauli 0)
   let C : QubitOp (Fin M) := Xc * W * Xc
   have hXc_g : IsGateProduct (Qubit.geometry M) 1 Xc :=
     isGateProduct_placeAt_one cRoot pauliX_mem_unitaryGroup
@@ -244,22 +245,23 @@ theorem exists_clean_exact_circuit_of_cutRank_le_two
           congrArg (Fin.natAdd N) (Fin.ext (by dsimp; omega))⟩
   have hXc_cR : Commute Xc (zeroProj (Finset.univ.map auxRec)) :=
     commute_zeroProj_of_disjoint
-      (placeAt_mem_supportedOperators (X := Qudits (Fin M) 2) cRoot pauliX)
+      (placeAt_mem_supportedOperators (X := Qudits (Fin M) 2) cRoot (SpinCover.pauli 0))
       (Finset.disjoint_singleton_left.mpr hc_aux)
   have hXc_proj : Xc * siteProj cRoot 0 = siteProj cRoot 1 * Xc := by
     ext x y; simp only [Xc, siteProj, mul_diagonal, diagonal_mul, placeAt_apply]
     by_cases h : ∀ u, u ≠ cRoot → x u = y u
     · rw [ite_eq_left h]
       generalize x cRoot = bx; generalize y cRoot = by_
-      fin_cases bx <;> fin_cases by_ <;> simp [pauliX]
+      fin_cases bx <;> fin_cases by_ <;> simp [SpinCover.pauli_zero]
     · rw [ite_eq_right h]; simp
   have hXc_sq : Xc * Xc = 1 := by
-    rw [← placeAt_mul (X := Qudits (Fin M) 2), show pauliX * pauliX = 1 by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two],
+    rw [← placeAt_mul (X := Qudits (Fin M) 2), show (SpinCover.pauli 0) * (SpinCover.pauli 0) = 1 by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero, Matrix.mul_apply,
+          Fin.sum_univ_two],
       placeAt_one (X := Qudits (Fin M) 2)]
   have hXc_cU : Commute Xc (placeAlong (X := Qudits (Fin M) 2) phys U) :=
     commute_of_mem_supportedOperators_of_disjoint
-      (placeAt_mem_supportedOperators (X := Qudits (Fin M) 2) cRoot pauliX)
+      (placeAt_mem_supportedOperators (X := Qudits (Fin M) 2) cRoot (SpinCover.pauli 0))
       (placeAlong_mem_supportedOperators (X := Qudits (Fin M) 2) phys U)
       (Finset.disjoint_singleton_left.mpr hc_phys)
   have hctrl1 : ctrlOn cRoot (placeAlong (X := Qudits (Fin M) 2) phys U) * siteProj cRoot 1 =

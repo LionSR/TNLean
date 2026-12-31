@@ -117,11 +117,6 @@ the host `univ \ R` factors through the nested geometry's fused leg: the host
 restriction is the `complPhysical` of the blue restriction (to `S \ R`) and the
 complement restriction (to `univ \ S`). -/
 
-/-- The restriction of a global physical configuration `cfg` to the region `R`. -/
-def restrictRegionσ (R : Finset V) (cfg : V → Fin d) :
-    RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => cfg w.val
-
 omit [Fintype V] [LinearOrder V] [DecidableRel G.Adj] in
 @[simp] theorem restrictRegionσ_apply (R : Finset V) (cfg : V → Fin d)
     (w : {w : V // w ∈ R}) : restrictRegionσ (V := V) (d := d) R cfg w = cfg w.val := rfl

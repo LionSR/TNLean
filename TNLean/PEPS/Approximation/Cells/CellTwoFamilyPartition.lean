@@ -154,8 +154,8 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
         (∀ i, IsRectUnion (66 * 66) (P.piece i)) ∧
         (∀ i, ∀ x ∈ P.piece i, ∀ y ∈ P.piece i,
           dist (integerPoint x) (integerPoint y) ≤ scale i) ∧
-        (∀ i, ∀ x ∈ P.piece i, ∀ y : ℤ × ℤ, cellIndex o s (integerPoint y) ≠ m₀ →
-          c (cellIndex o s (integerPoint y)) = P.family i →
+        (∀ i, ∀ x ∈ P.piece i, ∀ y : ℤ × ℤ, AngularGrid.owner o s (integerPoint y) ≠ m₀ →
+          c (AngularGrid.owner o s (integerPoint y)) = P.family i →
             scale i ^ γ < dist (integerPoint x) (integerPoint y)) ∧
         (∀ i, ∀ x ∈ P.piece i, ∀ y ∈ P.earlierSameFamily i,
           scale i ^ γ < dist (integerPoint x) (integerPoint y)) ∧

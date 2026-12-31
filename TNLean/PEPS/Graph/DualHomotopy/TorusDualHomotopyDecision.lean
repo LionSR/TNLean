@@ -355,7 +355,7 @@ section ProperSupportNormalForm
 variable {width height : ℕ}
 local notation "X" => TorusVertex width height
 local notation "FG" => FreeGroup (X ⊕ X)
-local instance properSupportQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 private def eliminatedTransport (R : Finset X) (Φ : FG →* FG)
     (hΦ : ∀ v : X, (v.1 + 1, v.2 + 1) ∈ R → Φ (torusDualFaceWord v) = 1) :
@@ -605,7 +605,7 @@ section HomotopyDecision
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 local notation "X" => TorusVertex width height
-local instance homotopyDecisionQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- Decide generated homotopy for any finite allowed square support on a
 positive-period native torus. The definition computes only finite support

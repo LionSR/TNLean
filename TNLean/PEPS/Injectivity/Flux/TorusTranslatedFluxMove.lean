@@ -52,18 +52,13 @@ local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
 
-/-- The element inserted on the bond from `v` to the north, inverted if the bond has the opposite
-orientation. -/
-def translatedFluxInsertionElement (v : X) (g : G) : G :=
-  if v.2.val < (v.2 + 1).val then g else g⁻¹
-
 /-- The literal upward insertion on the left vertical bond, with optional extension
 to the middle bond. Its ordered operator is inverted at the vertical seam.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def torusTranslatedFluxAssignment (v : X) (extend : Bool) (g : G) (e : Edge Γₜ) : G :=
   if e = ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2) ∨
     (extend = true ∧ e = ManyBody.Edge.ofAdj (torusGraph_adj_up (v.1 + 1) v.2))
-  then translatedFluxInsertionElement v g else 1
+  then orderedTorusUpElement v g else 1
 
 /-- The actual directed insertion is the derived tree-cycle assignment, using
 the same ordered operator on both selected bonds.
@@ -74,7 +69,7 @@ theorem torusTranslatedFluxAssignment_eq_treeCycleAssignment
       regularTreeCycleAssignment (translatedTwoPlaquetteRegion v) (translatedTwoPlaquetteTree v)
         (fun e => if e = translatedTwoPlaquetteCycleBond v 0 ∨
           (extend = true ∧ e = translatedTwoPlaquetteCycleBond v 1)
-          then translatedFluxInsertionElement v g else 1) := by
+          then orderedTorusUpElement v g else 1) := by
   classical
   rw [regularTreeCycleAssignment_twoSupport]
   funext e
@@ -99,7 +94,7 @@ theorem torusTranslatedFluxAssignment_up_transport (v : X) (extend : Bool) (g : 
         Nat.cast_zero, Nat.cast_one, add_zero] using h
     exact (translatedTwoPlaquetteCycleBond_injective v).ne (by decide) hc
   simp only [regularDirectedTransport, up_lt_iff, torusTranslatedFluxAssignment,
-    hne, false_or, and_true, translatedFluxInsertionElement]
+    hne, false_or, and_true, orderedTorusUpElement]
   by_cases h : v.2.val < (v.2+1).val <;> cases extend <;> simp [h]
 
 /-- The actual counterclockwise plaquette holonomies move from `(g⁻¹, 1)` to
@@ -179,7 +174,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxMove
   have h₁ := torusTranslatedFluxAssignment_eq_treeCycleAssignment v true g
   simp only [Bool.false_eq_true, false_and, or_false, true_and] at h₀ h₁
   rw [h₀, h₁]
-  exact hact (translatedFluxInsertionElement v g) θ
+  exact hact (orderedTorusUpElement v g) θ
 
 /-- One six-spin unitary at any torus position, extended by the complementary
 identity, moves the actual global torus insertion for every group element and
@@ -216,5 +211,5 @@ theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxMove
   have h₁ := torusTranslatedFluxAssignment_eq_treeCycleAssignment v true g
   simp only [Bool.false_eq_true, false_and, or_false, true_and] at h₀ h₁
   rw [h₀, h₁]
-  exact hact (translatedFluxInsertionElement v g) u
+  exact hact (orderedTorusUpElement v g) u
 end TNLean.PEPS

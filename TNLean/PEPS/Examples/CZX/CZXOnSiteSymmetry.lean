@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZX
 public import TNLean.PEPS.Graph.Region.OnSiteOperator
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # CZX physical symmetry and local tensor pull-through
@@ -175,18 +176,18 @@ end Torus
 
 /-- The Pauli `X` on both qubits of a bond. -/
 def czxLegFlip : Equiv.Perm (Fin 4) :=
-  czxBond.permCongr (Fin.revPerm.prodCongr Fin.revPerm)
+  Fin.twoProdEquiv.permCongr (Fin.revPerm.prodCongr Fin.revPerm)
 
 @[simp] theorem czxLegFlip_czxBond (a b : Fin 2) :
-    czxLegFlip (czxBond (a, b)) = czxBond (a.rev, b.rev) := by
+    czxLegFlip (Fin.twoProdEquiv (a, b)) = Fin.twoProdEquiv (a.rev, b.rev) := by
   simp [czxLegFlip, Equiv.permCongr_apply]
 
 /-- The controlled-`Z` sign `(-1)^{ab}` of the bond state `|ab⟩`. -/
 def czxLegPhase (x : Fin 4) : ℂ :=
-  (-1 : ℂ) ^ ((czxBond.symm x).1.val * (czxBond.symm x).2.val)
+  (-1 : ℂ) ^ ((Fin.twoProdEquiv.symm x).1.val * (Fin.twoProdEquiv.symm x).2.val)
 
 @[simp] theorem czxLegPhase_czxBond (a b : Fin 2) :
-    czxLegPhase (czxBond (a, b)) = (-1 : ℂ) ^ (a.val * b.val) := by
+    czxLegPhase (Fin.twoProdEquiv (a, b)) = (-1 : ℂ) ^ (a.val * b.val) := by
   simp [czxLegPhase]
 
 /-- The operator `V = (X ⊗ X) CZ` on the two qubits carried by one virtual leg. -/
@@ -205,10 +206,10 @@ theorem czxOnSite_mul_czxSiteTensor (t r b l : Fin 4) (s' : Fin 16) :
         czxSiteTensor (czxLegFlip t) (czxLegFlip r) (czxLegFlip b) (czxLegFlip l) s' := by
   rw [czxOnSite_eq_monomial, Finset.sum_eq_single (czxSiteFlip s')]
   · obtain ⟨⟨⟨i, j⟩, ⟨k, m⟩⟩, rfl⟩ := czxQubits.surjective s'
-    obtain ⟨⟨t₁, t₂⟩, rfl⟩ := czxBond.surjective t
-    obtain ⟨⟨r₁, r₂⟩, rfl⟩ := czxBond.surjective r
-    obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czxBond.surjective b
-    obtain ⟨⟨l₁, l₂⟩, rfl⟩ := czxBond.surjective l
+    obtain ⟨⟨t₁, t₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective t
+    obtain ⟨⟨r₁, r₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective r
+    obtain ⟨⟨b₁, b₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective b
+    obtain ⟨⟨l₁, l₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective l
     simp only [Matrix.monomial_apply, czxSiteFlip_czxQubits,
       czxSiteTensor, czxLegFlip_czxBond, czxLegPhase_czxBond, czxCZExponent, czxTopLeft,
       czxTopRight, czxBottomRight, czxBottomLeft, Equiv.symm_apply_apply,

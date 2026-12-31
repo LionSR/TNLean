@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Algebra.Kronecker.JordanWigner
 import TNLean.MPS.Tensor.Words.Basic
 import QICLean.Algebra.Polynomial.NewtonGirard
 import QICLean.Kraus.Blocking
@@ -76,7 +78,7 @@ theorem mpv_wTensor {N : ℕ} (σ : Cfg 2 N) :
   rw [mpv_eq, coeff_eq, evalWord_wTensor]
   rcases (List.ofFn σ).count 1 with _ | _ | k
   · simp [Matrix.trace_one]
-  · simp [wRaising, Matrix.trace_fin_two]
+  · simp [Matrix.qubitLowering, Matrix.trace_fin_two]
   · simp
 
 /-- Project result, illustrating arXiv:2011.12127, line 2362. On every single-excitation

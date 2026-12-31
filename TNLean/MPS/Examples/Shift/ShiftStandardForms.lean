@@ -10,6 +10,7 @@ public import TNLean.MPS.Examples.Shift.ShiftTilde
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
 public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
@@ -148,13 +149,13 @@ noncomputable def blockedStandardFormOfSourceFactors {d D : ℕ} [NeZero d] (hD 
     (uM vM : Matrix ((Fin d × Fin d) × (Fin d × Fin d)) ((Fin d × Fin d) × (Fin d × Fin d)) ℂ)
     (huM : uM.IsUnitaryBetween) (hvM : vM.IsUnitaryBetween)
     (hu : ∀ a b c e i j k l, SourceFactors.sourceU U S (eL (a, b), eR (c, e))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) = uM ((a, b), (c, e)) ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) = uM ((a, b), (c, e)) ((i, j), (k, l)))
     (hv : ∀ i j k l a b c e, SourceFactors.sourceV U S
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) (eR (a, b), eL (c, e)) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) (eR (a, b), eL (c, e)) =
         vM ((i, j), (k, l)) ((a, b), (c, e))) :
     TwoSiteStandardFormData (U.blockOp 2)
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) uM)
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) vM) := by
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) uM)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) vM) := by
   classical
   let fL := finProdFinEquiv.symm.trans eL
   let fR := finProdFinEquiv.symm.trans eR
@@ -162,15 +163,15 @@ noncomputable def blockedStandardFormOfSourceFactors {d D : ℕ} [NeZero d] (hD 
     finProdFinEquiv.apply_symm_apply x
   have hu' (l r i j : Fin (d * d)) :
       SourceFactors.sourceU U S (fL l, fR r) (i, j) =
-        Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) uM
+        Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) uM
           (l, r) (i, j) := by
-    simpa [fL, fR, shiftTwoSitePhysicalEquiv, Matrix.reindex_apply, hdecode] using
+    simpa [fL, fR, MPOTensor.pairPairEquiv, Matrix.reindex_apply, hdecode] using
       hu l.divNat l.modNat r.divNat r.modNat i.divNat i.modNat j.divNat j.modNat
   have hv' (i j r l : Fin (d * d)) :
-      Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) vM
+      Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) vM
           (i, j) (r, l) =
         SourceFactors.sourceV U S (i, j) (fR r, fL l) := by
-    simpa [fL, fR, shiftTwoSitePhysicalEquiv, Matrix.reindex_apply, hdecode] using
+    simpa [fL, fR, MPOTensor.pairPairEquiv, Matrix.reindex_apply, hdecode] using
       (hv i.divNat i.modNat j.divNat j.modNat r.divNat r.modNat l.divNat l.modNat).symm
   refine {
     phys_nonempty := inferInstance, bond_pos := hD,
@@ -206,9 +207,9 @@ theorem blockedStandardFormOfSourceFactors_normalized {d D : ℕ} [NeZero d] (hD
 four-spin gates of CPSV17, equation `eq:uv2_U2`, lines 2021–2026. -/
 noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
     TwoSiteStandardFormData ((shiftExampleU₂ d).blockOp 2)
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (identitySwapIdentityMatrix d))
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)) :=
   blockedStandardFormOfSourceFactors (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
     (shiftExampleU₂PaperSourceFactors d) (shiftExampleU₂LeftRankEquiv d)
@@ -222,9 +223,9 @@ noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
 of CPSV17, equation `eq:uv2_U3`, lines 2030–2034. -/
 noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
     TwoSiteStandardFormData ((shiftExampleU₃ d).blockOp 2)
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (identitySwapIdentityMatrix d * swapTensorSwapMatrix d))
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (identitySwapIdentityMatrix d)) :=
   blockedStandardFormOfSourceFactors (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
     (shiftExampleU₃PaperSourceFactors d) (shiftExampleU₃LeftRankEquiv d)

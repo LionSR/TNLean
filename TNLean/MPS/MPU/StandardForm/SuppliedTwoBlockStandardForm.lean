@@ -9,6 +9,7 @@ public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 public import TNLean.MPS.Operator.Unitary.StandardForm
 public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The literal two-block standard form
@@ -32,11 +33,6 @@ open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
 
-/-- The bond labels of the two-block gate as a pair of enumerated pairs. -/
-def twoBlockGateRankEquiv (d : ℕ) :
-    ((Fin d × Fin d) × (Fin d × Fin d)) ≃ (Fin (d * d) × Fin (d * d)) :=
-  finProdFinEquiv.prodCongr finProdFinEquiv
-
 /-- The physical labels of the two-block gate as two functions on two sites. -/
 def twoBlockGatePhysEquiv (d : ℕ) :
     ((Fin d × Fin d) × (Fin d × Fin d)) ≃ ((Fin 2 → Fin d) × (Fin 2 → Fin d)) :=
@@ -48,7 +44,7 @@ Source: arXiv:1703.09188, lines 1657--1674. -/
 noncomputable def twoBlockInputGate {d : ℕ}
     (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Matrix (Fin (d * d) × Fin (d * d)) ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ :=
-  Matrix.reindex (twoBlockGateRankEquiv d) (twoBlockGatePhysEquiv d)
+  Matrix.reindex (MPOTensor.pairPairEquiv d) (twoBlockGatePhysEquiv d)
     (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u))
 
 /-- The literal paper two-block shifted gate, equal to the middle `v`
@@ -57,7 +53,7 @@ Source: arXiv:1703.09188, lines 1657--1674. -/
 noncomputable def twoBlockOutputGate {d : ℕ}
     (v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin (d * d) × Fin (d * d)) ℂ :=
-  Matrix.reindex (twoBlockGatePhysEquiv d) (twoBlockGateRankEquiv d)
+  Matrix.reindex (twoBlockGatePhysEquiv d) (MPOTensor.pairPairEquiv d)
     (staircaseMiddle (A := Fin d) (E := Fin d) v)
 
 /-- Every supplied square standard form has the paper's actual two-block
@@ -75,7 +71,7 @@ noncomputable def TwoSiteStandardFormData.blockOp_two
       (twoBlockInputGate u v) (twoBlockOutputGate v) := by
   classical
   let e := (finProdFinEquiv (m := d) (n := d)).symm
-  let pR := twoBlockGateRankEquiv d
+  let pR := MPOTensor.pairPairEquiv d
   let pP := twoBlockGatePhysEquiv d
   let X₁ : Matrix ((Fin 2 → Fin d) × Fin D) (Fin (d * d)) ℂ :=
     fun i s ↦ S.cutX₁ i (e s)
@@ -92,7 +88,7 @@ noncomputable def TwoSiteStandardFormData.blockOp_two
       (fun M ↦ M (e l, e r) ((finTwoArrowEquiv (Fin d)) j₁, (finTwoArrowEquiv (Fin d)) j₂))
       S.cutY₂_cutY₁_eq_staircaseMiddle_mul_kronecker
     simpa only [twoBlockInputGate, Matrix.reindex_apply, Matrix.submatrix_apply,
-      twoBlockGateRankEquiv, twoBlockGatePhysEquiv,
+      MPOTensor.pairPairEquiv, twoBlockGatePhysEquiv,
       Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map_apply,
       Equiv.symm_symm, Equiv.symm_apply_apply, e] using h.symm
   have hd_pos : 0 < d := by
@@ -113,7 +109,7 @@ noncomputable def TwoSiteStandardFormData.blockOp_two
       (fun M ↦ M ((finTwoArrowEquiv (Fin d)) i₁, (finTwoArrowEquiv (Fin d)) i₂) (e s, e t))
       S.cutX₁_cutX₂_eq_staircaseMiddle
     simpa only [twoBlockOutputGate, Matrix.reindex_apply, Matrix.submatrix_apply,
-      twoBlockGateRankEquiv, twoBlockGatePhysEquiv,
+      MPOTensor.pairPairEquiv, twoBlockGatePhysEquiv,
       Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map_apply,
       Equiv.symm_symm, Equiv.symm_apply_apply, X₁, X₂, e] using h.symm
   · intro i j a c

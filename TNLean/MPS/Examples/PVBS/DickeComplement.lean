@@ -26,7 +26,7 @@ open scoped MatrixOrder ComplexOrder
 namespace ManyBody
 
 /-- Apply the same physical permutation on every site. -/
-def onSitePerm (V : Type*) {α : Type*} (e : Equiv.Perm α) : Equiv.Perm (V → α) :=
+def uniformSitePerm (V : Type*) {α : Type*} (e : Equiv.Perm α) : Equiv.Perm (V → α) :=
   Equiv.arrowCongr (Equiv.refl V) e
 
 /-- An identical physical permutation can be applied before summing
@@ -35,15 +35,15 @@ theorem hamiltonian_translationInvariant_onSitePerm {N L : ℕ} [NeZero N] (hL :
     {α : Type*} [Fintype α] [DecidableEq α] (e : Equiv.Perm α)
     (A : Matrix (Fin L → α) (Fin L → α) ℂ) :
     (Interaction.translationInvariant N
-      (A.submatrix (onSitePerm (Fin L) e) (onSitePerm (Fin L) e))).hamiltonian =
+      (A.submatrix (uniformSitePerm (Fin L) e) (uniformSitePerm (Fin L) e))).hamiltonian =
     (Interaction.translationInvariant N A).hamiltonian.submatrix
-      (onSitePerm (Fin N) e) (onSitePerm (Fin N) e) := by
+      (uniformSitePerm (Fin N) e) (uniformSitePerm (Fin N) e) := by
   ext σ τ
   rw [Interaction.hamiltonian_translationInvariant_of_le _ hL,
     Interaction.hamiltonian_translationInvariant_of_le _ hL, Matrix.sum_apply, submatrix_apply,
     Matrix.sum_apply]
   refine sum_congr rfl fun i _ ↦ ?_
-  have he (x : Fin N → α) (v : Fin N) : onSitePerm (Fin N) e x v = e (x v) := rfl
+  have he (x : Fin N → α) (v : Fin N) : uniformSitePerm (Fin N) e x v = e (x v) := rfl
   simp only [submatrix_apply, placeAlong_apply, he, e.injective.eq_iff]
   split_ifs <;> rfl
 
@@ -54,18 +54,19 @@ namespace MPSTensor.Dicke
 variable {V : Type*} [Fintype V] {N k L : ℕ} [NeZero N] {δ : ℝ}
 
 theorem weight_onSitePerm_rev (σ : V → Fin 2) :
-    weight (onSitePerm V Fin.revPerm σ) = Fintype.card V - weight σ := by
-  have he (i : V) : (onSitePerm V Fin.revPerm σ i).val + (σ i).val = 1 := by
+    weight (uniformSitePerm V Fin.revPerm σ) = Fintype.card V - weight σ := by
+  have he (i : V) : (uniformSitePerm V Fin.revPerm σ i).val + (σ i).val = 1 := by
     change (σ i).rev.val + (σ i).val = 1
     simp only [Fin.val_rev]
     omega
-  rw [← Nat.eq_sub_of_add_eq (show weight (onSitePerm V Fin.revPerm σ) + weight σ =
+  rw [← Nat.eq_sub_of_add_eq (show weight (uniformSitePerm V Fin.revPerm σ) + weight σ =
     Fintype.card V by
       rw [weight_eq_sum_val, weight_eq_sum_val, ← sum_add_distrib]
       simp [he])]
 
 theorem stateProjection_onSitePerm_rev (hk : k ≤ Fintype.card V) :
-    (stateProjection V k).submatrix (onSitePerm V Fin.revPerm) (onSitePerm V Fin.revPerm) =
+    (stateProjection V k).submatrix (uniformSitePerm V Fin.revPerm) (uniformSitePerm V Fin.revPerm)
+        =
       stateProjection V (Fintype.card V - k) := by
   ext σ τ
   have he (σ : V → Fin 2) : Fintype.card V - weight σ = k ↔
@@ -76,8 +77,8 @@ theorem stateProjection_onSitePerm_rev (hk : k ≤ Fintype.card V) :
 theorem AdmitsGap.complement (h : AdmitsGap N k L δ) (hk : k ≤ N) (hL : L ≤ N) :
     AdmitsGap N (N - k) L δ := by
   obtain ⟨A, E, h₀, h₁, _, _, ha⟩ := h.exists_symmetric hk hL
-  let u := onSitePerm (Fin N) (Fin.revPerm (n := 2))
-  let v := onSitePerm (Fin L) (Fin.revPerm (n := 2))
+  let u := uniformSitePerm (Fin N) (Fin.revPerm (n := 2))
+  let v := uniformSitePerm (Fin L) (Fin.revPerm (n := 2))
   have hb : GapBounds (Interaction.translationInvariant N A).hamiltonian
       (stateProjection (Fin N) k) E δ :=
     (gapBounds_stateProjection_iff (by simpa) h.1).mpr

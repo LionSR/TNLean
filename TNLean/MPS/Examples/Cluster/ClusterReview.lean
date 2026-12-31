@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Cluster.Cluster
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum

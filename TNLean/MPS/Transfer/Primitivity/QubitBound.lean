@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.Transfer.Primitivity.Bounds
 import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-import Mathlib.LinearAlgebra.Matrix.Adjugate
+import QICLean.Kraus.Wielandt.Inequality.Qubit
 
 /-!
 # Exact-length spanning in dimension two
@@ -70,59 +70,6 @@ theorem IsNormal.exists_mem_wordSpan_one_mul_ne {K : ι → Matrix (Fin D) (Fin 
 
 local notation "Mat" => Matrix (Fin 2) (Fin 2) ℂ
 
-private theorem singular_minors {A : Mat} (h : A.det = 0) (i j k l : Fin 2) :
-    A i j * A k l = A k j * A i l := by
-  rw [det_fin_two] at h
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    first | rfl | exact mul_comm _ _
-          | linear_combination (norm := ring1!) h | linear_combination (norm := ring1!) -h
-
-private theorem sandwich_ne_zero {A X : Mat} (h : A.det = 0)
-    (hl : X * A ≠ 0) (hr : A * X ≠ 0) : X * A * X ≠ 0 := by
-  obtain ⟨i, j, hij⟩ : ∃ i j, (X * A) i j ≠ 0 := by
-    by_contra! he
-    exact hl (Matrix.ext he)
-  obtain ⟨k, l, hkl⟩ : ∃ k l, (A * X) k l ≠ 0 := by
-    by_contra! he
-    exact hr (Matrix.ext he)
-  intro hz
-  apply mul_ne_zero hij hkl
-  calc
-    _ = A k j * (X * A * X) i l := by
-      simp only [Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ ?_
-      linear_combination X i v * X u l * singular_minors h v j k u
-    _ = 0 := by rw [hz, Matrix.zero_apply, mul_zero]
-
-private theorem sandwich_zero {A X : Mat}
-    (ha : A.det = 0) (hx : X.det = 0) (hs : (A + X).det = 0) :
-    X * A.adjugate * X = 0 := by
-  have h : (A + X).adjugate = A.adjugate + X.adjugate := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [adjugate_fin_two, add_comm]
-  have he := Matrix.mul_adjugate (A + X)
-  rw [h, hs, zero_smul, Matrix.mul_add, Matrix.add_mul, Matrix.add_mul,
-    Matrix.mul_adjugate, Matrix.mul_adjugate, ha, hx, zero_smul, add_zero, zero_add] at he
-  rw [eq_neg_of_add_eq_zero_left he, Matrix.neg_mul, Matrix.mul_assoc, Matrix.adjugate_mul,
-    hx, zero_smul, Matrix.mul_zero, neg_zero]
-
-/-- In dimension two a singular matrix space cannot span all matrices
-at any positive length. -/
-theorem IsNormal.exists_isUnit_mem_wordSpan_one_two {K : ι → Mat} (hK : IsNormal K) :
-    ∃ A ∈ wordSpan K 1, IsUnit A := by
-  by_contra! h
-  have hs (A) (hA : A ∈ wordSpan K 1) : A.det = 0 :=
-    not_not.mp fun hd ↦ h A hA ((isUnit_iff_isUnit_det A).mpr (isUnit_iff_ne_zero.mpr hd))
-  obtain ⟨A, hA, h₁, -⟩ := hK.exists_mem_wordSpan_one_mul_ne (A := 1) one_ne_zero
-  have hn : A.adjugate ≠ 0 := by
-    intro h
-    have hh := A.adjugate_adjugate (by simp)
-    simp [h] at hh
-    exact h₁ (by simpa using hh.symm)
-  obtain ⟨X, hX, hr, hl⟩ := hK.exists_mem_wordSpan_one_mul_ne hn
-  exact sandwich_ne_zero (by simp [det_adjugate, hs A hA]) hl hr
-    (sandwich_zero (hs A hA) (hs X hX) (hs _ ((wordSpan K 1).add_mem hA hX)))
-
 /-- Normality with an invertible combination takes at least two independent
 letters if the bond dimension exceeds one. -/
 theorem IsNormal.two_le_krausRank_of_isUnit {K : ι → Matrix (Fin D) (Fin D) ℂ}
@@ -144,7 +91,7 @@ theorem IsNormal.two_le_krausRank_of_isUnit {K : ι → Matrix (Fin D) (Fin D) �
 /-- Every normal family of complex two-by-two matrices spans at length three. -/
 theorem IsNormal.isNBlkInjective_three_of_fin_two {K : ι → Mat} (hK : IsNormal K) :
     IsNBlkInjective K 3 := by
-  obtain ⟨A, hA, hu⟩ := hK.exists_isUnit_mem_wordSpan_one_two
+  obtain ⟨A, hA, hu⟩ := hK.exists_isUnit_mem_wordSpan_one_fin_two
   have hr := hK.two_le_krausRank_of_isUnit le_rfl hA hu
   exact isNBlkInjective_of_le (Nat.succ_pos _)
     (wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit K hK hA hu) (by omega)

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.Algebra.FinWindow
 import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 
@@ -58,14 +59,14 @@ theorem GappedMPSGroundLinePath.exists_uniform_window_correlation_bound
   let N := L + t + L + n
   have hN : 2 ≤ N := by dsimp only [N]; omega
   let : NeZero N := ⟨by omega⟩
-  let F := window N 0 L
-  let F' := window N (L + t) L
+  let F := Fin.window N 0 L
+  let F' := Fin.window N (L + t) L
   have hF : F.Nonempty := by
     refine ⟨⟨0, by omega⟩, ?_⟩
-    simp [F, window, hL]
+    simp [F, Fin.window, hL]
   have hF' : F'.Nonempty := by
     refine ⟨⟨L + t, by dsimp only [N]; omega⟩, ?_⟩
-    simp [F', window, hL]
+    simp [F', Fin.window, hL]
   have hSep : ManyBody.IsGraphSeparated (SimpleGraph.cycleGraph N) F F' t := by
     exact isGraphSeparated_window (by omega) (by dsimp only [N]; omega)
   have hDist : (t : ℝ) ≤ ManyBody.ringSupportDistance (F : Set (Fin N))
@@ -75,7 +76,7 @@ theorem GappedMPSGroundLinePath.exists_uniform_window_correlation_bound
   have hDisj : Disjoint (F : Set (Fin N)) (F' : Set (Fin N)) := by
     apply Set.disjoint_left.mpr
     intro k hk hk'
-    simp only [F, F', window, Finset.mem_coe, Finset.mem_filter,
+    simp only [F, F', Fin.window, Finset.mem_coe, Finset.mem_filter,
       Finset.mem_univ, true_and] at hk hk'
     omega
   have h0 : 0 + L ≤ N := by dsimp only [N]; omega

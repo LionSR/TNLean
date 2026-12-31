@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 public import QICLean.Algebra.Hermitian.StateSymmetry
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
@@ -33,7 +34,7 @@ the flipped operator has entries in the ratio `9 : 16` where `ρ^{(1)}` has `16 
 ## Main definitions
 
 * `sigmaZZ`, `sigmaXX`: the on-site operators `σ_z ⊗ σ_z` and `σ_x ⊗ σ_x` in the encoding
-  `bondEquiv : Fin 2 × Fin 2 ≃ Fin 4`.
+  `Fin.twoProdEquiv : Fin 2 × Fin 2 ≃ Fin 4`.
 
 ## Main results
 
@@ -54,7 +55,7 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor.RescalingStableLengthDependentRFP
 
-/-- The operator `σ_z ⊗ σ_z` on one site, diagonal in the encoding `bondEquiv`. -/
+/-- The operator `σ_z ⊗ σ_z` on one site, diagonal in the encoding `Fin.twoProdEquiv`. -/
 def sigmaZZ : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.diagonal ![1, -1, -1, 1]
 
@@ -62,7 +63,7 @@ private lemma sigmaZZ_entry (p : Fin 4) :
     (![1, -1, -1, 1] : Fin 4 → ℂ) p = siteSign (bondBit1 p) * siteSign (bondBit2 p) := by
   fin_cases p <;> simp [siteSign, SpinCover.pauli, bondBit1, bondBit2]
 
-/-- The operator `σ_x ⊗ σ_x` on one site: flipping both qubits of `bondEquiv (a, b)` is the
+/-- The operator `σ_x ⊗ σ_x` on one site: flipping both qubits of `Fin.twoProdEquiv (a, b)` is the
 reversal `Fin.rev` of `Fin 4`. -/
 def sigmaXX : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of fun p q => if q = p.rev then 1 else 0

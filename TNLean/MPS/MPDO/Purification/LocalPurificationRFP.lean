@@ -131,10 +131,6 @@ noncomputable def witnessM : MPOTensor 2 1 :=
     (witnessA i k) ⊗ₖ ((witnessA j k).map (starRingEnd ℂ))).submatrix
       ⇑(finProdFinEquiv (m := 1) (n := 1)).symm ⇑(finProdFinEquiv (m := 1) (n := 1)).symm
 
-private lemma sqrt2_inv_mul_self :
-    ((Real.sqrt 2 : ℂ))⁻¹ * ((Real.sqrt 2 : ℂ))⁻¹ = (2⁻¹ : ℂ) := by
-  simpa using Complex.ofReal_sqrt_inv_mul_self 2 (by norm_num)
-
 /-- The single entry of the contracted MPO tensor: `M^{ij} = ½` if `i = j`, else `0`. -/
 lemma witnessM_entry (i j : Fin 2) :
     witnessM (i, j) 0 0 = if i = j then (2⁻¹ : ℂ) else 0 := by
@@ -147,7 +143,7 @@ lemma witnessM_entry (i j : Fin 2) :
       · rw [ite_eq_left ⟨hac, hbc⟩]
         simp only [witnessAmplitude, ite_eq_left hac, ite_eq_left hbc, map_inv₀,
           Complex.conj_ofReal]
-        exact sqrt2_inv_mul_self
+        exact Complex.ofReal_sqrt_two_inv_mul_self
       · rw [ite_eq_right (fun h => hbc h.2)]
         simp only [witnessAmplitude, ite_eq_right hbc, map_zero, mul_zero]
     · rw [ite_eq_right (fun h => hac h.1)]
@@ -188,7 +184,7 @@ lemma witnessAcombined_isTransferIdempotent : MPSTensor.IsTransferIdempotent wit
       witnessAcombined, purificationTensor, witnessA, Matrix.of_apply, LinearMap.id_apply, e0.1,
       e0.2, e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, witnessAmplitude, Fin.reduceEq, ↓reduceIte,
       zero_mul, add_zero, ← starRingEnd_apply, map_inv₀, Complex.conj_ofReal]
-    linear_combination (2 * X 0 0) * sqrt2_inv_mul_self
+    linear_combination (2 * X 0 0) * Complex.ofReal_sqrt_two_inv_mul_self
   rw [MPSTensor.IsTransferIdempotent, h]
   exact IsIdempotentElem.one
 

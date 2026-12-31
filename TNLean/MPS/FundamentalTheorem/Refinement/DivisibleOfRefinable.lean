@@ -689,8 +689,6 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-private def unitTensor : MPSTensor 1 1 := fun _ => 1
-
 private def rootTensor : MPSTensor 1 1 :=
   fun _ => (2 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ)
 
@@ -699,10 +697,11 @@ def refinementScalarCounterexample : MPSTensor 1 1 :=
   fun _ => (4 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ)
 
 /-- The normalized one-dimensional block has period one. -/
-private theorem unitTensor_periodic : IsPeriodic 1 unitTensor := by
-  have h1 : ∑ i, star (unitTensor i 0 0) * unitTensor i 0 0 = 1 := by simp [unitTensor]
-  have hNormal := isNormalTensor_of_dim_one unitTensor h1
-  exact (IsPeriodic.one_iff_primitive unitTensor).2
+private theorem oneTensor_periodic : IsPeriodic 1 (1 : MPSTensor 1 1) := by
+  have h1 : ∑ i, star ((1 : MPSTensor 1 1) i 0 0) * (1 : MPSTensor 1 1) i 0 0 = 1 := by
+      simp
+  have hNormal := isNormalTensor_of_dim_one (1 : MPSTensor 1 1) h1
+  exact (IsPeriodic.one_iff_primitive (1 : MPSTensor 1 1)).2
     ⟨hNormal.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hNormal.primitive_transfer⟩
 
 /-- The target is literally one periodic normalized block with positive weight four. -/
@@ -711,17 +710,17 @@ private noncomputable def refinementScalarCounterexample_irreducibleForm :
   refine {
     r := 1
     dim := fun _ => 1
-    blocks := fun _ => unitTensor
+    blocks := fun _ => (1 : MPSTensor 1 1)
     μ := fun _ => 4
     period := fun _ => 1
-    periodic := fun _ => unitTensor_periodic
+    periodic := fun _ => oneTensor_periodic
     weight_pos := ?_
     sameMPV := ?_ }
   · intro k
     norm_num
   · intro N σ
     rw [mpv_toTensorFromBlocks_eq_sum]
-    change mpv (fun i => (4 : ℂ) • unitTensor i) σ = _
+    change mpv (fun i => (4 : ℂ) • (1 : MPSTensor 1 1) i) σ = _
     rw [mpv_smul]
     simp
 
@@ -766,7 +765,7 @@ theorem refinement_normalization_counterexample :
       IsPRefinable refinementScalarCounterexample 2 ∧
       ¬ IsPDivisibleChannel (Kraus.mapLM refinementScalarCounterexample) 2 := by
   refine ⟨⟨refinementScalarCounterexample_irreducibleForm⟩,
-    ⟨unitTensor, unitTensor_periodic, ?_⟩,
+    ⟨(1 : MPSTensor 1 1), oneTensor_periodic, ?_⟩,
     refinementScalarCounterexample_refinable,
     refinementScalarCounterexample_not_divisible⟩
   intro i

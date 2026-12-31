@@ -43,12 +43,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
-/-- The joint physical map of the block tensor, with domain the direct sum
-of the block matrix spaces. Source: arXiv:1010.3732, lines 575--584. -/
-def blockPhysicalMatrix (A : (j : Fin r) → MPTensor α (Fin (dim j))) :
-    Matrix α (BlockEntryIndex dim) ℂ :=
-  fun i p => A p.1 i p.2.1 p.2.2
-
 /-- The blocks of the partial isometry in the joint left polar decomposition.
 Source: arXiv:1010.3732, eq. (1d-iso:polardec), lines 579--584. -/
 noncomputable def leftPolarBlocks (A : (j : Fin r) → MPTensor α (Fin (dim j))) :

@@ -7,8 +7,9 @@ module
 
 public import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
 public import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
+public import TNLean.Algebra.QubitBasics
 import QICLean.Representation.ZMod2Representation
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # The displayed CZX tuples are completions, and the supremum over their class
@@ -83,7 +84,8 @@ Here $e$ is the identity label and $v$ denotes the existing tensor-derived
 `MPOTensor.CZX.defectVector`. These are the two displayed contractions, proved
 by evaluating the monomial formula on their computational basis vectors.
 
-This operator is `lambda`, not `circuitTuple gen gen`: the latter uses
+This operator is `lambda`, not `circuitTuple Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen`:
+the latter uses
 `tildeLambda`, modified by the factor `pauliZ 0` (lines 5179--5183).
 Only the two physical vector identities are asserted here; no identification
 with virtual caps, common tensor-derived L-symbol, or associator is asserted.
@@ -174,16 +176,18 @@ theorem circuitTuple_one_mulVec_defectVector (b : Multiplicative (ZMod 2)) (x : 
 /-- The first movement identity $w\,v(g,e,0)=v(e,g,0)$ of arXiv:2502.20257,
 lines 4889--4988, derived in `docs/paper-gaps/fbc25_czx_defect_domains.tex`. -/
 theorem circuitTuple_gen_one_mulVec_defectVector_zero :
-    (circuitTuple gen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ defectVector gen 1 0 =
-      defectVector 1 gen 0 := by
+    (circuitTuple Multiplicative.zmodTwoGen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 →
+        Fin 4) ℂ) *ᵥ defectVector Multiplicative.zmodTwoGen 1 0 =
+      defectVector 1 Multiplicative.zmodTwoGen 0 := by
   rw [circuitTuple_gen_one, defectVector_gen_one_zero, matterMatrix_w_mulVec_matterKet_zero,
     defectVector_one_gen_zero]
 
 /-- The second movement identity $w\,v(g,e,1)=v(e,g,1)$ of arXiv:2502.20257,
 lines 4889--4988, derived in `docs/paper-gaps/fbc25_czx_defect_domains.tex`. -/
 theorem circuitTuple_gen_one_mulVec_defectVector_one :
-    (circuitTuple gen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ defectVector gen 1 1 =
-      defectVector 1 gen 1 := by
+    (circuitTuple Multiplicative.zmodTwoGen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 →
+        Fin 4) ℂ) *ᵥ defectVector Multiplicative.zmodTwoGen 1 1 =
+      defectVector 1 Multiplicative.zmodTwoGen 1 := by
   rw [circuitTuple_gen_one, defectVector_gen_one_one, mulVec_smul,
     matterMatrix_w_mulVec_matterKet_one, defectVector_one_gen_one]
 
@@ -192,8 +196,9 @@ the modification $\tilde\lambda^R_{g,g}=\lambda^R_{g,g}Z_1$ of
 arXiv:2502.20257, lines 5179--5183, applied to the defect vector; derived in
 `docs/paper-gaps/fbc25_czx_defect_domains.tex`. -/
 theorem circuitTuple_gen_gen_mulVec_defectVector_zero :
-    (circuitTuple gen gen : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
-        defectVector gen gen 0 =
+    (circuitTuple Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : Matrix (Fin 2 →
+        Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
+        defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 0 =
       defectVector 1 1 0 := by
   rw [circuitTuple_gen_gen, defectVector_gen_gen_zero, mulVec_smul,
     matterMatrix_tildeLambda_mulVec_matterKet_zero, defectVector_one_one_zero, smul_smul,
@@ -204,8 +209,9 @@ the modification $\tilde\lambda^R_{g,g}=\lambda^R_{g,g}Z_1$ of
 arXiv:2502.20257, lines 5179--5183, applied to the defect vector; derived in
 `docs/paper-gaps/fbc25_czx_defect_domains.tex`. -/
 theorem circuitTuple_gen_gen_mulVec_defectVector_one :
-    (circuitTuple gen gen : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
-        defectVector gen gen 1 =
+    (circuitTuple Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : Matrix (Fin 2 →
+        Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
+        defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 1 =
       defectVector 1 1 1 := by
   rw [circuitTuple_gen_gen, defectVector_gen_gen_one, mulVec_smul,
     matterMatrix_tildeLambda_mulVec_matterKet_one, defectVector_one_one_one, smul_smul,
@@ -222,11 +228,11 @@ theorem circuitTuple_mulVec_defectVector (a b : Multiplicative (ZMod 2)) (x : ZM
   · exact circuitTuple_one_mulVec_defectVector b x
   · rcases Multiplicative.zmod2_cases b with rfl | rfl
     · rw [mul_one]
-      rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+      rcases ZMod.eq_zero_or_one x with rfl | rfl
       · exact circuitTuple_gen_one_mulVec_defectVector_zero
       · exact circuitTuple_gen_one_mulVec_defectVector_one
     · rw [gen_mul_gen]
-      rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+      rcases ZMod.eq_zero_or_one x with rfl | rfl
       · exact circuitTuple_gen_gen_mulVec_defectVector_zero
       · exact circuitTuple_gen_gen_mulVec_defectVector_one
 
@@ -324,8 +330,9 @@ theorem matterMatrix_tildeLambdaStar_mulVec_matterKet_one :
 /-- The first modified fusion identity of the second displayed tuple,
 $\tilde\lambda R_\star\,v(g,g,0)=v(e,e,0)$. -/
 theorem circuitTupleStar_gen_gen_mulVec_defectVector_zero :
-    (circuitTupleStar gen gen : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
-        defectVector gen gen 0 =
+    (circuitTupleStar Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : Matrix (Fin 2 →
+        Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
+        defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 0 =
       defectVector 1 1 0 := by
   rw [circuitTupleStar_gen_gen, defectVector_gen_gen_zero, mulVec_smul,
     matterMatrix_tildeLambdaStar_mulVec_matterKet_zero, defectVector_one_one_zero, smul_smul,
@@ -334,8 +341,9 @@ theorem circuitTupleStar_gen_gen_mulVec_defectVector_zero :
 /-- The second modified fusion identity of the second displayed tuple,
 $\tilde\lambda R_\star\,v(g,g,1)=v(e,e,1)$. -/
 theorem circuitTupleStar_gen_gen_mulVec_defectVector_one :
-    (circuitTupleStar gen gen : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
-        defectVector gen gen 1 =
+    (circuitTupleStar Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : Matrix (Fin 2 →
+        Fin 4) (Fin 2 → Fin 4) ℂ) *ᵥ
+        defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 1 =
       defectVector 1 1 1 := by
   rw [circuitTupleStar_gen_gen, defectVector_gen_gen_one, mulVec_smul,
     matterMatrix_tildeLambdaStar_mulVec_matterKet_one, defectVector_one_one_one, smul_smul,
@@ -353,9 +361,9 @@ theorem circuitTupleStar_mulVec_defectVector (a b : Multiplicative (ZMod 2)) (x 
     simp
   · rcases Multiplicative.zmod2_cases b with rfl | rfl
     · rw [circuitTupleStar_gen_one, ← circuitTuple_gen_one]
-      exact circuitTuple_mulVec_defectVector gen 1 x
+      exact circuitTuple_mulVec_defectVector Multiplicative.zmodTwoGen 1 x
     · rw [gen_mul_gen]
-      rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+      rcases ZMod.eq_zero_or_one x with rfl | rfl
       · exact circuitTupleStar_gen_gen_mulVec_defectVector_zero
       · exact circuitTupleStar_gen_gen_mulVec_defectVector_one
 
@@ -455,7 +463,8 @@ open Matrix Complex
 /-- The first contraction of the printed unmodified fusion circuit in
 arXiv:2502.20257, lines 4989--5067: $\lambda^R_{g,g}v(g,g,0)=-v(e,e,0)$. -/
 theorem matterMatrix_lambda_mulVec_defectVector_zero :
-    matterMatrix lambda *ᵥ defectVector gen gen 0 = (-1 : ℂ) • defectVector 1 1 0 := by
+    matterMatrix lambda *ᵥ defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 0 =
+        (-1 : ℂ) • defectVector 1 1 0 := by
   have hperm : barFlip ![1, 1, 0, 0] = ![0, 0, 0, 0] := by decide
   have hphase : hExponent ![1, 1, 0, 0] = 0 := by decide
   rw [defectVector_gen_gen_zero, defectVector_one_one_zero, mulVec_smul,
@@ -465,7 +474,8 @@ theorem matterMatrix_lambda_mulVec_defectVector_zero :
 /-- The second contraction of the printed unmodified fusion circuit in
 arXiv:2502.20257, lines 4989--5067: $\lambda^R_{g,g}v(g,g,1)=v(e,e,1)$. -/
 theorem matterMatrix_lambda_mulVec_defectVector_one :
-    matterMatrix lambda *ᵥ defectVector gen gen 1 = defectVector 1 1 1 := by
+    matterMatrix lambda *ᵥ defectVector Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen 1 =
+        defectVector 1 1 1 := by
   have hperm : barFlip ![0, 0, 1, 1] = ![1, 1, 1, 1] := by decide
   have hphase : hExponent ![0, 0, 1, 1] = 1 := by decide
   rw [defectVector_gen_gen_one, defectVector_one_one_one, mulVec_smul,

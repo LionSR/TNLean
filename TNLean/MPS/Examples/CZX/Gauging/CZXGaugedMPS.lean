@@ -8,6 +8,7 @@ module
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import QICLean.Representation.ZMod2Representation
 import TNLean.Algebra.CyclicSuccessor
@@ -240,7 +241,8 @@ matter indices and gauge labels of its two sites: the matter bits of the first s
 complemented and the two gauge labels are moved by the Gauss leg action. -/
 def gaussWindowImage (x y : Fin 4 × Multiplicative (ZMod 2)) :
     (Fin 4 × Multiplicative (ZMod 2)) × (Fin 4 × Multiplicative (ZMod 2)) :=
-  ((matterBarFlip ![x.1, y.1] 0, x.2 * gen⁻¹), (matterBarFlip ![x.1, y.1] 1, gen * y.2))
+  ((matterBarFlip ![x.1, y.1] 0, x.2 * Multiplicative.zmodTwoGen⁻¹), (matterBarFlip ![x.1, y.1] 1,
+      Multiplicative.zmodTwoGen * y.2))
 
 private theorem windowCoordinates_symm_gaugedSite (x y : Fin 4 × Multiplicative (ZMod 2)) :
     windowCoordinates.symm ![gaugedSite.symm x, gaugedSite.symm y] =
@@ -382,7 +384,8 @@ is `i` while the gauged vector changes by `-i`.
 Source: arXiv:2502.20257, `main.tex` lines 5121--5179: "This MPS is not invariant under
 `eq:mcGCZX` due to the nontrivial L-symbol". -/
 theorem unmodifiedPlacedGaussOperator_mulVec_gaugedMPS_ne (N : ℕ) (hN : 2 ≤ N) (j : Fin N) :
-    MPOTensor.placedGaussOperator 4 (Multiplicative (ZMod 2)) N hN j unmodifiedCircuitTuple gen *ᵥ
+    MPOTensor.placedGaussOperator 4 (Multiplicative (ZMod 2)) N hN j unmodifiedCircuitTuple
+        Multiplicative.zmodTwoGen *ᵥ
       gaugedMPS N ≠ gaugedMPS N := by
   have : NeZero N := ⟨by omega⟩
   rw [MPOTensor.placedGaussOperator, gaussWindowOperator,
@@ -396,9 +399,10 @@ theorem unmodifiedPlacedGaussOperator_mulVec_gaugedMPS_ne (N : ℕ) (hN : 2 ≤ 
   have hwin : (gaussLocalCoordinateEquiv 4 (Multiplicative (ZMod 2))).symm ![c, c] =
       (![0, 0], (1, 1)) := windowCoordinates_symm_gaugedSite (0, 1) (0, 1)
   have himg : ((gaussLocalCoordinateEquiv 4 (Multiplicative (ZMod 2))).symm.trans
-      ((GaussLaw.gaussMonomialPerm unmodifiedPerm gen).trans
+      ((GaussLaw.gaussMonomialPerm unmodifiedPerm Multiplicative.zmodTwoGen).trans
         (gaussLocalCoordinateEquiv 4 (Multiplicative (ZMod 2))))) ![c, c] =
-      ![gaugedSite.symm (3, gen), gaugedSite.symm (0, gen)] := by
+      ![gaugedSite.symm (3, Multiplicative.zmodTwoGen), gaugedSite.symm (0,
+          Multiplicative.zmodTwoGen)] := by
     rw [Equiv.trans_apply, Equiv.trans_apply, hwin]
     funext k
     fin_cases k <;>
@@ -408,7 +412,8 @@ theorem unmodifiedPlacedGaussOperator_mulVec_gaugedMPS_ne (N : ℕ) (hN : 2 ≤ 
     fin_cases k <;> rfl
   rw [himg, Function.comp_apply, hcc, hwin] at hs
   obtain ⟨R, h1, h2⟩ := gaugedMPS_replaceWindow hN j (fun _ ↦ c)
-    ![gaugedSite.symm (3, gen), gaugedSite.symm (0, gen)] (by simp +decide [c, gaugedLeftBond])
+    ![gaugedSite.symm (3, Multiplicative.zmodTwoGen), gaugedSite.symm (0,
+        Multiplicative.zmodTwoGen)] (by simp +decide [c, gaugedLeftBond])
   have hR : R = 1 := by
     have hone : gaugedMPS N (fun _ ↦ c) = 1 := by
       rw [gaugedMPS_eq_prod]
@@ -416,14 +421,14 @@ theorem unmodifiedPlacedGaussOperator_mulVec_gaugedMPS_ne (N : ℕ) (hN : 2 ≤ 
     rw [h2] at hone
     simpa +decide [c, gaugedBondFactorZ, gaugedBondWeightZ, gaugedLeftBond] using hone
   rw [h1, h2, hR] at hs
-  have hphase : GaussLaw.gaussMonomialPhase unmodifiedPerm unmodifiedPhase gen
+  have hphase : GaussLaw.gaussMonomialPhase unmodifiedPerm unmodifiedPhase Multiplicative.zmodTwoGen
       (![0, 0], (1, 1)) = I := by
     simp +decide [GaussLaw.gaussMonomialPhase, unmodifiedPerm, unmodifiedPhase, hExponent]
   rw [hphase] at hs
   have hlhs : GaussianInt.toComplex
-      (gaugedBondFactorZ (gaugedSite (gaugedSite.symm (3, gen)))
-          (gaugedSite (gaugedSite.symm (0, gen))) *
-        gaugedBondWeightZ (gaugedSite (gaugedSite.symm (0, gen)))
+      (gaugedBondFactorZ (gaugedSite (gaugedSite.symm (3, Multiplicative.zmodTwoGen)))
+          (gaugedSite (gaugedSite.symm (0, Multiplicative.zmodTwoGen))) *
+        gaugedBondWeightZ (gaugedSite (gaugedSite.symm (0, Multiplicative.zmodTwoGen)))
           (gaugedLeftBond (gaugedSite c))) = -I := by
     simp +decide [c, gaugedBondFactorZ, gaugedBondWeightZ, gaugedLeftBond, toComplex_neg_i]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hs
@@ -453,7 +458,7 @@ theorem not_commute_placedGaussOperator (N : ℕ) [NeZero N] (hN : 3 ≤ N) (j :
   rw [placedGaussOperator_eq_monomial, placedGaussOperator_eq_monomial, monomial_mul_monomial,
     monomial_mul_monomial] at h
   set π := windowCoordinates.symm.trans (localPerm.trans windowCoordinates)
-  set c : Gs := gaugedSite.symm (0, gen)
+  set c : Gs := gaugedSite.symm (0, Multiplicative.zmodTwoGen)
   set s : Fin N → Gs := fun _ ↦ c
   have hπ : π ![c, c] = ![gaugedSite.symm (3, 1), gaugedSite.symm (0, 1)] := by
     rw [localPerm_gaugedSite_window]

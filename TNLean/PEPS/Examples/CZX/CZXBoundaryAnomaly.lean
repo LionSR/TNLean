@@ -10,6 +10,7 @@ public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
 public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.CZX.Gauging.CZXPermutedBlocks
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
 import QICLean.Algebra.Combinatorics.ZModIntCast
@@ -252,7 +253,7 @@ boundary family on `n` blocked sites. -/
 theorem mpo_reviewCZXTensor_eq_reindex (n m : ℕ) (hm : n * 2 = m) :
     mpo CZXCompression.reviewCZXTensor m =
       Matrix.reindex (czxBoundaryPairing n m hm) (czxBoundaryPairing n m hm)
-        (mpo (czxBoundaryFamily.tensor orderTwoGen) n) := by
+        (mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) n) := by
   subst hm
   change _ = Matrix.reindex _ _
     (mpo (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)

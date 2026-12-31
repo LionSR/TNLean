@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.Algebra.UnitaryScalar
 
 /-!
 # Scalar character changes of physical symmetry
@@ -27,12 +28,6 @@ open scoped Matrix
 
 namespace MPSTensor
 
-/-- A unit-modulus scalar is unitary. -/
-private theorem scalar_mem_unitary_of_norm_eq_one (z : ℂ) (hz : ‖z‖ = 1) :
-    z ∈ unitary ℂ := by
-  simp only [Unitary.mem_iff, Complex.star_def, Complex.mul_conj', Complex.conj_mul', hz]
-  norm_num
-
 /-- Multiplying an on-site unitary action by a unit-modulus character is
 again an on-site unitary action. Source: arXiv:1010.3732, Section II.C.2,
 lines 440–453, and Appendix B, lines 2614–2632. -/
@@ -42,7 +37,7 @@ noncomputable def physicalCharacterTwist {G : Type} [Group G] {d : ℕ}
     G →* Matrix.unitaryGroup (Fin d) ℂ := by
   refine {
     toFun := fun g => ⟨χ g • (U g : Matrix (Fin d) (Fin d) ℂ),
-      Unitary.smul_mem_of_mem (by exact scalar_mem_unitary_of_norm_eq_one _ (hχ g))
+      Unitary.smul_mem_of_mem (by exact Complex.mem_unitary_of_norm_eq_one (hχ g))
         (SetLike.coe_mem (U g))⟩
     map_one' := ?_
     map_mul' := ?_

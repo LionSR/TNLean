@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.GHZ.GHZQudit
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
 public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.Algebra.GInjective
+public import TNLean.Algebra.QubitBasics
 import QICLean.Kraus.Transfer
 
 /-!
@@ -252,12 +253,11 @@ theorem gInjTensor_isOnSiteSymmetric (e : G ≃ Fin n) :
 
 /-! ### The case `G = ℤ₂` -/
 
-/-- The labelling of `ℤ₂` by `Fin 2`. -/
-def z2Label : Multiplicative (ZMod 2) ≃ Fin 2 := Multiplicative.toAdd
+theorem z2Label_apply (x : Multiplicative (ZMod 2)) : Multiplicative.zmodTwoEquivFin x =
+    Multiplicative.toAdd x := rfl
 
-theorem z2Label_apply (x : Multiplicative (ZMod 2)) : z2Label x = Multiplicative.toAdd x := rfl
-
-theorem z2Label_symm_apply (a : Fin 2) : z2Label.symm a = Multiplicative.ofAdd (a : ZMod 2) :=
+theorem z2Label_symm_apply (a : Fin 2) : Multiplicative.zmodTwoEquivFin.symm a =
+    Multiplicative.ofAdd (a : ZMod 2) :=
   rfl
 
 /-- The unnormalized Fourier matrix of `ℤ₂`, `H_{ai} = (-1)^{ai}`. -/
@@ -287,16 +287,19 @@ physical label `(i, j)`; the blocked label `(a, b)` is a pair of GHZ sites. -/
 noncomputable def z2FourierGInjTensor : MPTensor (Fin 2 → Fin 2) (Fin 2) := fun w =>
   ∑ i : Fin 2, ∑ j : Fin 2,
     ((1 / 2 : ℂ) * z2Fourier (w 0) i * z2Fourier (w 1) j) •
-      gInjTensor z2Label (gInjPhysEquiv z2Label (z2Label.symm i, z2Label.symm j))
+      gInjTensor Multiplicative.zmodTwoEquivFin (gInjPhysEquiv Multiplicative.zmodTwoEquivFin
+          (Multiplicative.zmodTwoEquivFin.symm i, Multiplicative.zmodTwoEquivFin.symm j))
 
 /-- For `ℤ₂` the tensor is `A^{ij} = X^{i+j}/2`: its entry at `(α, β)` is `1/2` if
 `β = α + i + j` and `0` otherwise. -/
 theorem gInjTensor_z2_apply (i j a b : Fin 2) :
-    gInjTensor z2Label (gInjPhysEquiv z2Label (z2Label.symm i, z2Label.symm j)) a b =
+    gInjTensor Multiplicative.zmodTwoEquivFin (gInjPhysEquiv Multiplicative.zmodTwoEquivFin
+        (Multiplicative.zmodTwoEquivFin.symm i, Multiplicative.zmodTwoEquivFin.symm j)) a b =
       if b = a + i + j then (1 / 2 : ℂ) else 0 := by
   have hcard : (Fintype.card (Multiplicative (ZMod 2)) : ℂ)⁻¹ = 1 / 2 := by
     simp [Fintype.card_multiplicative]
-  have hcond : (b = z2Label (z2Label.symm a * (z2Label.symm i)⁻¹ * z2Label.symm j)) ↔
+  have hcond : (b = Multiplicative.zmodTwoEquivFin (Multiplicative.zmodTwoEquivFin.symm a *
+      (Multiplicative.zmodTwoEquivFin.symm i)⁻¹ * Multiplicative.zmodTwoEquivFin.symm j)) ↔
       b = a + i + j := by
     revert a b i j
     decide

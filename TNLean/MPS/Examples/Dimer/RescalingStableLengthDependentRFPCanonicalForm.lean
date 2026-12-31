@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
 import Mathlib.RingTheory.PiTensorProduct
 import QICLean.Kraus.Transfer
@@ -123,17 +124,17 @@ lemma sVal_ne_zero (a : Fin 4) : sVal a ≠ 0 := by fin_cases a <;> norm_num [sV
 
 /-- **The letters of `R` are the scaled matrix units of the bond algebra.** For every
 target bond matrix unit `(a0, b0)`, the physical letter `R p q` at
-`p = bondEquiv (aRow a0, aRow b0)`, `q = bondEquiv (aCol a0, aCol b0)` is a nonzero
+`p = Fin.twoProdEquiv (aRow a0, aRow b0)`, `q = Fin.twoProdEquiv (aCol a0, aCol b0)` is a nonzero
 scalar multiple of `Matrix.single a0 b0 1`: the outer-product structure of
 `R_eq_vecMulVec` collapses to a single matrix-unit letter because each factor `A a`,
 `A b` is itself a scaled matrix unit.
 
 Project example; not from CPSV16. -/
 lemma R_eq_single (a0 b0 : Fin 4) :
-    R (bondEquiv (aRow a0, aRow b0), bondEquiv (aCol a0, aCol b0)) =
+    R (Fin.twoProdEquiv (aRow a0, aRow b0), Fin.twoProdEquiv (aCol a0, aCol b0)) =
       ((25/32 : ℂ) * sVal a0 * sVal b0) • Matrix.single a0 b0 (1 : ℂ) := by
   ext a b
-  rw [R_apply, bondEquiv.symm_apply_apply, bondEquiv.symm_apply_apply]
+  rw [R_apply, Fin.twoProdEquiv.symm_apply_apply, Fin.twoProdEquiv.symm_apply_apply]
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.single_apply]
   rw [Matrix.kroneckerMap_apply, Matrix.map_apply, starRingEnd_apply, A_star_eq]
   dsimp only
@@ -163,12 +164,12 @@ lemma R_isInjective : Kraus.IsInjective R :=
 /-- The letters of `R` are indexed bijectively by the target matrix units of
 `R_eq_single`. -/
 private lemma letterIndex_bijective : Function.Bijective fun x : Fin 4 × Fin 4 =>
-    (bondEquiv (aRow x.1, aRow x.2), bondEquiv (aCol x.1, aCol x.2)) := by
+    (Fin.twoProdEquiv (aRow x.1, aRow x.2), Fin.twoProdEquiv (aCol x.1, aCol x.2)) := by
   have hinj : ∀ a b : Fin 4, aRow a = aRow b → aCol a = aCol b → a = b := by decide
   refine Finite.injective_iff_bijective.mp fun x y h => ?_
   obtain ⟨hrow, hcol⟩ := Prod.ext_iff.mp h
-  have hr := Prod.ext_iff.mp (bondEquiv.injective hrow)
-  have hc := Prod.ext_iff.mp (bondEquiv.injective hcol)
+  have hr := Prod.ext_iff.mp (Fin.twoProdEquiv.injective hrow)
+  have hc := Prod.ext_iff.mp (Fin.twoProdEquiv.injective hcol)
   exact Prod.ext (hinj _ _ hr.1 hc.1) (hinj _ _ hr.2 hc.2)
 
 /-- Every nonzero value of a letter is real. -/
@@ -191,8 +192,8 @@ lemma transferMap_R_eq (X : Matrix (Fin 4) (Fin 4) ℂ) :
     rw [show (25/32 : ℂ) = ((25/32 : ℝ) : ℂ) by norm_num]
     exact Complex.conj_ofReal _
   have hterm (a b : Fin 4) :
-      R (bondEquiv (aRow a, aRow b), bondEquiv (aCol a, aCol b)) * X *
-          (R (bondEquiv (aRow a, aRow b), bondEquiv (aCol a, aCol b)))ᴴ =
+      R (Fin.twoProdEquiv (aRow a, aRow b), Fin.twoProdEquiv (aCol a, aCol b)) * X *
+          (R (Fin.twoProdEquiv (aRow a, aRow b), Fin.twoProdEquiv (aCol a, aCol b)))ᴴ =
         Matrix.single a a ((25/32 : ℂ) ^ 2 * (sVal b ^ 2 * X b b) * sVal a ^ 2) := by
     rw [R_eq_single, Matrix.conjTranspose_smul, Matrix.conjTranspose_single, star_one,
       star_mul', star_mul', h25, star_sVal, star_sVal, smul_mul_assoc, smul_mul_assoc,

@@ -10,6 +10,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
@@ -129,15 +130,15 @@ private theorem blockConfig_const_succ {m : ℕ} (c : Fin 4 → Fin 2) (b : Fin 
 
 private theorem prod_czSign_constBlock {L : ℕ} (hL : 0 < L) [NeZero (4 * L)] (c : Fin 4 → Fin 2) :
     ∏ k : Fin (4 * L),
-        czSign (Kraus.blockConfigEquiv (Fin 2) 4 L (fun b _ ↦ c b) k)
+        Fin.bitSign (Kraus.blockConfigEquiv (Fin 2) 4 L (fun b _ ↦ c b) k)
           (Kraus.blockConfigEquiv (Fin 2) 4 L (fun b _ ↦ c b) (k + 1)) =
-      ∏ b : Fin 4, (czSign (c b) (c b)) ^ (L - 1) * czSign (c b) (c (b + 1)) := by
+      ∏ b : Fin 4, (Fin.bitSign (c b) (c b)) ^ (L - 1) * Fin.bitSign (c b) (c (b + 1)) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
   rw [← finProdFinEquiv.prod_comp, Fintype.prod_prod_type]
   refine Finset.prod_congr rfl fun b _ ↦ ?_
   rw [Fin.prod_univ_castSucc]
   congr 1
-  · trans (∏ _j : Fin m, czSign (c b) (c b))
+  · trans (∏ _j : Fin m, Fin.bitSign (c b) (c b))
     · refine Finset.prod_congr rfl fun j _ ↦ ?_
       rw [Kraus.blockConfigEquiv_apply, Equiv.symm_apply_apply, blockConfig_const_succ]
       simp [j.isLt]
@@ -151,7 +152,8 @@ private theorem mpo_combinedFamily_blockFin_constWord {L : ℕ} (hL : 0 < L)
         (blockConstWord L c) (blockConstWord L c) =
       (if g.toAdd.1 = 0 then 1 else ∏ b : Fin 4, (zSign (c b)) ^ L) *
         (if g.toAdd.2 = 0 then 1
-         else ∏ b : Fin 4, (czSign (c b) (c b)) ^ (L - 1) * czSign (c b) (c (b + 1))) := by
+         else ∏ b : Fin 4, (Fin.bitSign (c b) (c b)) ^ (L - 1) * Fin.bitSign (c b) (c (b + 1))) :=
+             by
   have : NeZero (4 * L) := ⟨(Nat.mul_pos (by decide) hL).ne'⟩
   rw [mpo_blockFin_apply_eq]
   have hcfg : (fun b : Fin 4 ↦ (blockFinEquiv 2 L).symm (blockConstWord L c b)) =
@@ -182,10 +184,10 @@ theorem mpo_combinedFamily_blockFin_four_1100 {L : ℕ} (hL : 0 < L)
       Fin.val_zero, pow_one, pow_zero, one_pow, mul_one, ← mul_pow]
     norm_num
   have hcz : (∏ b : Fin 4,
-      (czSign (![1, 1, 0, 0] b) (![1, 1, 0, 0] b)) ^ (L - 1) *
-        czSign (![1, 1, 0, 0] b) (![1, 1, 0, 0] (b + 1))) = -1 := by
+      (Fin.bitSign (![1, 1, 0, 0] b) (![1, 1, 0, 0] b)) ^ (L - 1) *
+        Fin.bitSign (![1, 1, 0, 0] b) (![1, 1, 0, 0] (b + 1))) = -1 := by
     rw [Fin.prod_univ_four]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, czSign,
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.bitSign,
       Fin.val_one, Fin.val_zero, Fin.reduceAdd]
     norm_num
     rw [← mul_pow]; norm_num
@@ -206,10 +208,10 @@ theorem mpo_combinedFamily_blockFin_four_1010 {L : ℕ} (hL : 0 < L)
       Fin.val_zero, pow_one, pow_zero, one_pow, mul_one, ← mul_pow]
     norm_num
   have hcz : (∏ b : Fin 4,
-      (czSign (![1, 0, 1, 0] b) (![1, 0, 1, 0] b)) ^ (L - 1) *
-        czSign (![1, 0, 1, 0] b) (![1, 0, 1, 0] (b + 1))) = 1 := by
+      (Fin.bitSign (![1, 0, 1, 0] b) (![1, 0, 1, 0] b)) ^ (L - 1) *
+        Fin.bitSign (![1, 0, 1, 0] b) (![1, 0, 1, 0] (b + 1))) = 1 := by
     rw [Fin.prod_univ_four]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, czSign,
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.bitSign,
       Fin.val_one, Fin.val_zero, Fin.reduceAdd]
     norm_num
     rw [← mul_pow]; norm_num
@@ -222,7 +224,7 @@ theorem mpo_combinedFamily_four_1100 (g : Multiplicative (ZMod 2 × ZMod 2)) :
     mpo (combinedFamily.tensor g) 4 ![1, 1, 0, 0] ![1, 1, 0, 0] =
       if g.toAdd.2 = 0 then 1 else -1 := by
   rw [mpo_combinedFamily, Matrix.diagonal_apply_eq, Fin.prod_univ_four]
-  simp only [splitLegPhase, zSign, czSign, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [splitLegPhase, zSign, Fin.bitSign, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val, Fin.val_one, Fin.val_zero, Fin.reduceAdd]
   by_cases hp : g.toAdd.1 = 0 <;> by_cases hq : g.toAdd.2 = 0 <;> simp [hp, hq]
 
@@ -231,7 +233,7 @@ Source: `arXiv:2502.20257`, lines 3852–3970. -/
 theorem mpo_combinedFamily_four_1010 (g : Multiplicative (ZMod 2 × ZMod 2)) :
     mpo (combinedFamily.tensor g) 4 ![1, 0, 1, 0] ![1, 0, 1, 0] = 1 := by
   rw [mpo_combinedFamily, Matrix.diagonal_apply_eq, Fin.prod_univ_four]
-  simp only [splitLegPhase, zSign, czSign, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [splitLegPhase, zSign, Fin.bitSign, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val, Fin.val_one, Fin.val_zero, Fin.reduceAdd]
   by_cases hp : g.toAdd.1 = 0 <;> by_cases hq : g.toAdd.2 = 0 <;> simp [hp, hq]
 
@@ -535,7 +537,7 @@ private theorem mpo_combinedFamily_blockFin_four_singleOne {L : ℕ} (hL : 0 < L
     · simp [t, zSign]
     · intro k _ hk; simp [t, zSign, hk]
     · intro h; exact absurd (Finset.mem_univ _) h
-  have hcz : ∏ k : Fin (4 * L), czSign (t k) (t (k + 1)) = 1 := by
+  have hcz : ∏ k : Fin (4 * L), Fin.bitSign (t k) (t (k + 1)) = 1 := by
     refine Finset.prod_eq_one fun k _ ↦ ?_
     by_cases hk : k = 0
     · have hk1 : k + 1 ≠ (0 : Fin (4 * L)) := by
@@ -545,8 +547,8 @@ private theorem mpo_combinedFamily_blockFin_four_singleOne {L : ℕ} (hL : 0 < L
           change 1 % (4 * L) = 1; exact Nat.mod_eq_of_lt (by omega)
         omega
       have ht1 : t (k + 1) = 0 := by simp [t, hk1]
-      simp [czSign, ht1]
-    · simp [t, czSign, hk]
+      simp [Fin.bitSign, ht1]
+    · simp [t, Fin.bitSign, hk]
   by_cases hp : g.toAdd.1 = 0 <;> by_cases hq : g.toAdd.2 = 0 <;> simp [hp, hq, hz, hcz]
 
 /-- **No arbitrary-boundary closed (`IsBoundaryClosed`) injective block sum at any blocking length
@@ -577,7 +579,7 @@ theorem not_exists_isBoundaryClosed_realizing_combinedFamily_blockFin
       (blockConstWord L ![0, 0, 0, 0]) (blockConstWord L ![1, 1, 0, 0]) e0
       (fun a ↦ by
         rw [hsameA a, mpo_combinedFamily_blockFin_constWord hL]
-        simp [Fin.prod_univ_four, zSign, czSign])
+        simp [Fin.prod_univ_four, zSign, Fin.bitSign])
       (fun a ↦ by rw [hsameA a, mpo_combinedFamily_blockFin_four_1100 hL])
       (fun a ↦ by rw [hsameA a]; exact mpo_combinedFamily_blockFin_four_singleOne hL (eG.symm a))
   have hmul : ∀ g h N, 0 < N → mpo (O (eG g)) N * mpo (O (eG h)) N = mpo (O (eG (g * h))) N := by
@@ -614,11 +616,11 @@ theorem not_exists_isBoundaryClosed_realizing_combinedFamily
     blocksNotGaugePhaseEquiv_of_diag_separators eG O ![0, 0, 0, 0] ![1, 1, 0, 0] ![1, 0, 0, 0]
       (fun a ↦ by
         rw [hsameA a, mpo_combinedFamily, Matrix.diagonal_apply_eq, Fin.prod_univ_four]
-        simp [splitLegPhase, zSign, czSign])
+        simp [splitLegPhase, zSign, Fin.bitSign])
       (fun a ↦ by rw [hsameA a, mpo_combinedFamily_four_1100])
       (fun a ↦ by
         rw [hsameA a, mpo_combinedFamily, Matrix.diagonal_apply_eq, Fin.prod_univ_four]
-        simp only [splitLegPhase, zSign, czSign, Matrix.cons_val_zero, Matrix.cons_val_one,
+        simp only [splitLegPhase, zSign, Fin.bitSign, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val, Fin.val_one, Fin.val_zero, Fin.reduceAdd]
         by_cases hp : (eG.symm a).toAdd.1 = 0 <;> by_cases hq : (eG.symm a).toAdd.2 = 0 <;>
           simp [hp, hq])

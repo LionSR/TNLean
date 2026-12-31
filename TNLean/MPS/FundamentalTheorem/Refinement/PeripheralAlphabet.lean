@@ -15,6 +15,7 @@ import QICLean.Kraus.Transfer
 import TNLean.MPS.FundamentalTheorem.Refinement.OutputCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.SectorDynamics
 import TNLean.MPS.FundamentalTheorem.Refinement.SectorExtension
+import QICLean.Kraus.Wielandt.Inequality.ChoiRank
 
 /-!
 # A common fine tensor for every asymptotic power
@@ -46,19 +47,10 @@ theorem choiRank_transferMap_pow_le (A : MPSTensor d D) (n : ℕ) :
   refine (finrank_range_le_card (R := ℂ) (Kraus.block A n)).trans ?_
   simp
 
-/-- Every completely positive map has a minimal Kraus family. Its words
-bound the Choi rank of each power, including the square of any candidate root. -/
-theorem choiRank_pow_le (hF : IsCPMap F) (n : ℕ) :
-    Channel.choiRank (F ^ n) ≤ Channel.choiRank F ^ n := by
-  obtain ⟨A, hA⟩ := Channel.hasKrausCard_choiRank_of_cp hF
-  have ha : F = Kraus.mapLM A := LinearMap.ext hA
-  conv_lhs => rw [ha]
-  exact choiRank_transferMap_pow_le A n
-
 /-- A square root of a full Choi rank map needs at least \(D\) letters. -/
 theorem le_choiRank_of_sq_full (hF : IsCPMap F)
     (hfull : Channel.choiRank (F ^ 2) = D ^ 2) : D ≤ Channel.choiRank F :=
-  (Nat.pow_le_pow_iff_left two_ne_zero).mp (hfull.symm.trans_le (choiRank_pow_le hF 2))
+  (Nat.pow_le_pow_iff_left two_ne_zero).mp (hfull.symm.trans_le (Channel.choiRank_pow_le hF 2))
 
 /-- One left-canonical tensor simultaneously refines minimal tensors for
 every projected power of length at least two. The common fine alphabet is
@@ -113,7 +105,7 @@ private theorem choiRank_pow_le_min_pow (hg : IsChannel G) {n : ℕ} (hn : 2 ≤
     Channel.choiRank (G ^ n) ≤ min (Channel.choiRank G) (D + (D - 2)) ^ n := by
   rcases le_total (Channel.choiRank G) (D + (D - 2)) with ha | ha
   · rw [min_eq_left ha]
-    exact choiRank_pow_le hg.cp n
+    exact Channel.choiRank_pow_le hg.cp n
   rw [min_eq_right ha]
   refine (ChoiRectangular.choiRank_le_mul _).trans ?_
   rcases Nat.eq_zero_or_pos D with hd | hd

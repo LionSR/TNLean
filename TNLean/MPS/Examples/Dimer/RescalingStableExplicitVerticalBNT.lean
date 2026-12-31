@@ -9,6 +9,7 @@ public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
+public import TNLean.Algebra.QubitBasics
 import QICLean.Channel.Entanglement.Separable
 import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -81,7 +82,7 @@ theorem verticalTensor_R_eq_smul_verticalComponent :
   funext ab i j
   rw [verticalTensor_apply, R_apply]
   simp only [verticalComponent, doubledTensor,
-    Matrix.smul_apply, Pi.smul_apply, smul_eq_mul, bondEquiv,
+    Matrix.smul_apply, Pi.smul_apply, smul_eq_mul, Fin.twoProdEquiv,
     Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Matrix.map_apply,
     starRingEnd_apply]
 
@@ -93,21 +94,21 @@ theorem A_eq_smul_single (a : Fin 4) :
 /-- A doubled vertical letter is a scaled matrix unit in the reindexed bond basis. -/
 theorem verticalComponent_apply_eq_submatrix (a b : Fin 4) :
     verticalComponent (a, b) =
-      (A a ⊗ₖ A b).submatrix bondEquiv.symm bondEquiv.symm := by
+      (A a ⊗ₖ A b).submatrix Fin.twoProdEquiv.symm Fin.twoProdEquiv.symm := by
   unfold verticalComponent
-  simp only [doubledTensor, A_map_star, bondEquiv]
+  simp only [doubledTensor, A_map_star, Fin.twoProdEquiv]
 
 /-- A doubled vertical letter is a scaled matrix unit in the reindexed bond basis. -/
 theorem verticalComponent_apply (a b : Fin 4) :
     verticalComponent (a, b) =
       (sVal a * sVal b) • Matrix.single
-        (bondEquiv (aRow a, aRow b)) (bondEquiv (aCol a, aCol b)) 1 := by
+        (Fin.twoProdEquiv (aRow a, aRow b)) (Fin.twoProdEquiv (aCol a, aCol b)) 1 := by
   unfold verticalComponent
   simp only [doubledTensor]
   rw [A_map_star, A_eq_smul_single a, A_eq_smul_single b,
     Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul,
     Matrix.single_kronecker_single]
-  simp only [mul_one, bondEquiv]
+  simp only [mul_one, Fin.twoProdEquiv]
   change (sVal a * sVal b) •
       (Matrix.single (aRow a, aRow b) (aCol a, aCol b) (1 : ℂ)).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm = _
@@ -130,8 +131,8 @@ private def aIndex : Fin 2 → Fin 2 → Fin 4
 theorem exists_verticalComponent_eq_smul_single (p q : Fin 4) :
     ∃ v : Fin 4 × Fin 4, ∃ c : ℂ, c ≠ 0 ∧
       verticalComponent v = c • Matrix.single p q 1 := by
-  let pp := bondEquiv.symm p
-  let qq := bondEquiv.symm q
+  let pp := Fin.twoProdEquiv.symm p
+  let qq := Fin.twoProdEquiv.symm q
   let a := aIndex pp.1 qq.1
   let b := aIndex pp.2 qq.2
   let c : ℂ := sVal a * sVal b
@@ -139,7 +140,7 @@ theorem exists_verticalComponent_eq_smul_single (p q : Fin 4) :
     mul_ne_zero (sVal_ne_zero a) (sVal_ne_zero b), ?_⟩
   rw [verticalComponent_apply]
   change c • Matrix.single
-      (bondEquiv (aRow a, aRow b)) (bondEquiv (aCol a, aCol b)) 1 = _
+      (Fin.twoProdEquiv (aRow a, aRow b)) (Fin.twoProdEquiv (aCol a, aCol b)) 1 = _
   simp only [a, b, aRow_aIndex, aCol_aIndex]
   simp only [pp, qq, Prod.eta, Equiv.apply_symm_apply]
 
@@ -167,14 +168,14 @@ theorem verticalComponent_isLeftCanonical : verticalComponent.IsLeftCanonical :=
   have hterm (a b : Fin 4) :
       (verticalComponent (a, b))ᴴ * verticalComponent (a, b) =
         (((A a)ᴴ * A a) ⊗ₖ ((A b)ᴴ * A b)).submatrix
-          bondEquiv.symm bondEquiv.symm := by
+          Fin.twoProdEquiv.symm Fin.twoProdEquiv.symm := by
     rw [verticalComponent_apply_eq_submatrix,
       Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul]
   simp_rw [hterm]
   change (∑ a : Fin 4, ∑ b : Fin 4,
       (((A a)ᴴ * A a) ⊗ₖ ((A b)ᴴ * A b))).submatrix
-        bondEquiv.symm bondEquiv.symm = 1
+        Fin.twoProdEquiv.symm Fin.twoProdEquiv.symm = 1
   rw [← Matrix.sum_kronecker_sum, A_isLeftCanonical, Matrix.one_kronecker_one,
     Matrix.submatrix_one_equiv]
 

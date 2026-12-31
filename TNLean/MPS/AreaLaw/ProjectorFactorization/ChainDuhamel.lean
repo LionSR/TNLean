@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.InteractionWeights
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
-import QICLean.ManyBody.Dynamics.CommutatorRecursion
 
 /-!
 # Removing the terms split by a region, with time-dependent errors
@@ -89,15 +88,6 @@ theorem norm_heisenbergEvolution_sub_le_of_pow {H K : Matrix ι ι ℂ}
       rw [norm_heisenbergEvolution hH, norm_smul, Complex.norm_I, one_mul]
       exact hb s) t
   rwa [norm_relative_heisenberg_sub_zero hH K A t] at he
-
-/-- Swap source and target in a dynamical commutator by reversing time. -/
-theorem norm_heisenberg_commutator_swap {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
-    (t : ℝ) (A B : Matrix ι ι ℂ) :
-    ‖heisenbergEvolution H t A * B - B * heisenbergEvolution H t A‖ =
-      ‖heisenbergEvolution H (-t) B * A - A * heisenbergEvolution H (-t) B‖ := by
-  rw [norm_sub_rev (_ * A)]
-  simpa only [heisenbergEvolution_def, neg_neg] using norm_exp_commutator_eq (Complex.I • H)
-    (hH.isSelfAdjoint.I_smul_mem_skewAdjoint (K := ℂ)) A B t
 
 end Evolution
 

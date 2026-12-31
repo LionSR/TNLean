@@ -15,6 +15,9 @@ import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.Kraus.Transfer
+public import QICLean.Algebra.SpinCover.Basic
+import TNLean.Algebra.QubitBasics
+import QICLean.Entropy.Relative.PauliDissipation
 
 /-!
 # Cluster state as a Matrix Product State
@@ -331,29 +334,25 @@ def clusterGaugeZ : GL (Fin 2) ℂ :=
     (clusterGaugeZ : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
-private lemma clusterGaugeZ_sq :
-    (!![(1 : ℂ), 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) *
-        !![(1 : ℂ), 0; 0, -1] = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 lemma clusterGaugeZ_inv_val :
     ((clusterGaugeZ⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] := by
   rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeZ_val]
-  exact Matrix.inv_eq_right_inv clusterGaugeZ_sq
+  exact Matrix.inv_eq_right_inv (PauliDissipation.pauli_sq 2)
 
 /-- The two virtual gauges `σz` and `σx` anticommute.  This is the projective
 phase that witnesses the non-trivial SPT order: the group elements commute on
 the physical level but their virtual representatives do not. -/
 lemma cluster_gauge_anticomm :
-    (!![(1 : ℂ), 0; 0, -1]) * pauliX = -(pauliX * !![(1 : ℂ), 0; 0, -1]) := by
+    (!![(1 : ℂ), 0; 0, -1]) * (SpinCover.pauli 0) = -((SpinCover.pauli 0) * !![(1 : ℂ), 0; 0,
+        -1]) := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply, Matrix.of_apply]
+    simp [SpinCover.pauli_zero, Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply,
+        Matrix.of_apply]
 
 private lemma cluster_gauge_anticomm' :
-    pauliX * !![(1 : ℂ), 0; 0, -1] = -(!![(1 : ℂ), 0; 0, -1] * pauliX) := by
-  simpa using (congrArg Neg.neg cluster_gauge_anticomm).symm
+    (SpinCover.pauli 0) * !![(1 : ℂ), 0; 0, -1] = -(!![(1 : ℂ), 0; 0, -1] * (SpinCover.pauli 0)) :=
+        by
+  simp
 
 /-! #### Gauge equivalences for the three nontrivial group elements -/
 
@@ -373,8 +372,8 @@ private lemma gaugeZ_eq_complexOfInt :
     (!![(1 : ℂ), 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) = complexOfInt !![1, 0; 0, -1] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
-private lemma pauliX_eq_complexOfInt : pauliX = complexOfInt !![0, 1; 1, 0] := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliX]
+private lemma pauliX_eq_complexOfInt : (SpinCover.pauli 0) = complexOfInt !![0, 1; 1, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero]
 
 private lemma cluster_twist_X1 (i : Fin 4) :
     twistedTensor clusterBlocked clusterZ2Z2Action (Multiplicative.ofAdd (1, 0)) i =
@@ -460,10 +459,11 @@ def clusterProjRep : ProjectiveRepresentation (D := 2) clusterOmega where
     have hX (p : Prop) [Decidable p] :
         ((if p then 1 else clusterGaugeX : GL (Fin 2) ℂ) :
           Matrix (Fin 2) (Fin 2) ℂ) =
-          if p then 1 else pauliX := by
+          if p then 1 else (SpinCover.pauli 0) := by
       split <;> simp
     simp only [clusterRepX, Units.val_mul, hZ, hX]
-    exact Matrix.mul_of_anticommuting_involutions _ _ clusterGaugeZ_sq pauliX_sq
+    exact Matrix.mul_of_anticommuting_involutions _ _ (PauliDissipation.pauli_sq 2)
+        (PauliDissipation.pauli_sq 0)
       cluster_gauge_anticomm' g h
 
 /-- The virtual action `clusterProjRep` implements the on-site symmetry of the
@@ -553,12 +553,6 @@ theorem clusterBlocked_adjoint_fixes_maximallyMixed :
     Matrix.mul_smul, ← complexOfInt_mul, ← Finset.smul_sum, h', smul_smul]
   norm_num
 
-/-- The maximally mixed boundary state `Λ = (1/2) · 1` on the bond space is
-positive definite. -/
-private theorem maximallyMixed_posDef :
-    ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)).PosDef :=
-  Matrix.PosDef.smul_one (by norm_num)
-
 /-- The maximally mixed boundary state `Λ = (1/2) · 1` on the bond space has
 trace `1`. -/
 private theorem maximallyMixed_trace :
@@ -590,7 +584,7 @@ theorem cluster_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
   hasStringOrder_of_symmetric_normal clusterBlocked clusterBlocked_isInjective.isNormal
     clusterZ2Z2Action cluster_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
-    ((1 / 2 : ℂ) • 1) maximallyMixed_posDef maximallyMixed_trace
+    ((1 / 2 : ℂ) • 1) Matrix.posDef_half_one_fin_two maximallyMixed_trace
     clusterBlocked_adjoint_fixes_maximallyMixed clusterBlocked_transferMap_one
 
 end StringOrder

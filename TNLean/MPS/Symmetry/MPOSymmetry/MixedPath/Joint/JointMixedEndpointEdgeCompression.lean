@@ -62,13 +62,6 @@ section SitePlacementLemmas
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Two square complex matrices commute iff their induced Euclidean linear endomorphisms commute. -/
-theorem commute_toEuclideanLin_iff_matrix {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} :
-    Commute (Matrix.toEuclideanLin A) (Matrix.toEuclideanLin B) ↔ Commute A B :=
-  commute_map_iff (f := Matrix.toLpLinAlgEquiv (R := ℂ) (n := n) 2)
-    (Matrix.toLpLinAlgEquiv 2).injective
-
 /-- A matrix induces a symmetric projection on Euclidean space iff it is Hermitian and
 idempotent. -/
 theorem isSymmetricProjection_toEuclideanLin_iff {n : Type*} [Fintype n] [DecidableEq n]
@@ -289,7 +282,7 @@ private theorem isometry_compression_eq_orthogonal_starProjection
   have hU_comm : Commute (U.toLinearMap ∘ₗ U.toLinearMap.adjoint) (Matrix.toEuclideanLin H) := by
     change Commute (Matrix.toEuclideanLin J ∘ₗ (Matrix.toEuclideanLin J).adjoint) _
     rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same]
-    exact commute_toEuclideanLin_iff_matrix.mpr hcomm
+    exact Matrix.commute_toEuclideanLin_iff.mpr hcomm
   have hcomp_eq : U.compression (Matrix.toEuclideanLin H) = Matrix.toEuclideanLin (Jᴴ * H * J) := by
     change (Matrix.toEuclideanLin J).adjoint ∘ₗ _ ∘ₗ Matrix.toEuclideanLin J = _
     rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
@@ -453,7 +446,7 @@ private theorem placeAt_polar_commute_and_le {κ : Type*} [Fintype κ] [Decidabl
     refine ⟨Matrix.toEuclideanLin (jointMixedTwoSitePolarFrame A₀ A₁) v, ?_⟩
     rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hframe]
   constructor
-  · rw [← commute_toEuclideanLin_iff_matrix, toEuclideanLin_jointMixedEndpointParentInteraction,
+  · rw [← Matrix.commute_toEuclideanLin_iff, toEuclideanLin_jointMixedEndpointParentInteraction,
       hP_eq_star]
     exact Submodule.commute_starProjection_one_sub_starProjection_of_le hS_le
   · rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, Matrix.toLpLin_one,
@@ -512,7 +505,7 @@ theorem toEuclideanLin_placeAt_firstPhysicalProj_commute
         (Matrix.coordinateInclusion (jointMixedFirstPhysicalEmb (d₀ := d₀) d₁ D₀ D₁) *
           (Matrix.coordinateInclusion (jointMixedFirstPhysicalEmb (d₀ := d₀) d₁ D₀ D₁))ᴴ))
       (jointMixedEndpointParentInteraction A₀ A₁ 0) := by
-  rw [← commute_toEuclideanLin_iff_matrix, toEuclideanLin_placeAt_firstPhysicalProj]
+  rw [← Matrix.commute_toEuclideanLin_iff, toEuclideanLin_placeAt_firstPhysicalProj]
   exact (jointMixedRowSector_commute_parentInteraction_zero A₀ A₁ site).mul_left
     (jointMixedColumnSector_commute_parentInteraction_zero A₀ A₁ site)
 

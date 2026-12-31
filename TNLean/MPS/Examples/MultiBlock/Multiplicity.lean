@@ -7,9 +7,11 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 public import TNLean.MPS.Examples.MultiBlock.Periodic
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Two copies of one block
@@ -54,12 +56,9 @@ namespace Multiplicity
 
 open MPTensor MPSTensor
 
-/-- `σ_x`. -/
-noncomputable abbrev σx : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
 /-- **The block `C = (σ_x, E₁₁)`** (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.13). -/
-noncomputable def tensorC : MPSTensor 2 2 := ![σx, E 0 0]
+noncomputable def tensorC : MPSTensor 2 2 := ![(SpinCover.pauli 0), E 0 0]
 
 /-- The integer letters of `C`. -/
 def tensorCInt : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ := ![!![0, 1; 1, 0], !![1, 0; 0, 0]]
@@ -516,23 +515,12 @@ abbrev slot0 : {s // s ∈ labels} := ⟨0, Finset.mem_univ _⟩
 /-- The second copy. -/
 abbrev slot1 : {s // s ∈ labels} := ⟨1, Finset.mem_univ _⟩
 
-/-- The four entries of `M N = 1` for `2 × 2` matrices. -/
-theorem mul_eq_one_entries {M N : Matrix (Fin 2) (Fin 2) ℂ} (h : M * N = 1) :
-    M 0 0 * N 0 0 + M 0 1 * N 1 0 = 1 ∧ M 0 0 * N 0 1 + M 0 1 * N 1 1 = 0 ∧
-      M 1 0 * N 0 0 + M 1 1 * N 1 0 = 0 ∧ M 1 0 * N 0 1 + M 1 1 * N 1 1 = 1 := by
-  have e : ∀ a b, (M * N) a b = (1 : Matrix (Fin 2) (Fin 2) ℂ) a b := fun a b => by rw [h]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa [Matrix.mul_apply, Fin.sum_univ_two] using e 0 0
-  · simpa [Matrix.mul_apply, Fin.sum_univ_two] using e 0 1
-  · simpa [Matrix.mul_apply, Fin.sum_univ_two] using e 1 0
-  · simpa [Matrix.mul_apply, Fin.sum_univ_two] using e 1 1
-
 /-- A vector killed by the second row of an invertible `M` is a multiple of the first column of
 `M⁻¹`, the multiple being its pairing with the first row. -/
 theorem eq_smul_col_of_row_one {M N : Matrix (Fin 2) (Fin 2) ℂ} (h : N * M = 1)
     {y : Fin 2 → ℂ} (hy : M 1 0 * y 0 + M 1 1 * y 1 = 0) :
     y = (M 0 0 * y 0 + M 0 1 * y 1) • fun a => N a 0 := by
-  obtain ⟨e00, e01, e10, e11⟩ := mul_eq_one_entries h
+  obtain ⟨e00, e01, e10, e11⟩ := Matrix.mul_eq_one_entries_fin_two h
   refine funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
   · change y 0 = (M 0 0 * y 0 + M 0 1 * y 1) * N 0 0
     linear_combination (-y 0) * e00 - y 1 * e01 + N 0 1 * hy
@@ -553,7 +541,7 @@ theorem mem_flagVec_splitRed_one (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A *
 theorem flagVec_splitRed_one (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv = 1)
     (h2 : Ainv * A = 1) (k : Fin (labels.card + (splitRed A Ainv h1 h2).z + 1))
     (hk : k.val = 1) : flagVec (splitRed A Ainv h1 h2) k = lineTensor fun a => Ainv a 0 := by
-  obtain ⟨e00, e01, e10, e11⟩ := mul_eq_one_entries h1
+  obtain ⟨e00, e01, e10, e11⟩ := Matrix.mul_eq_one_entries_fin_two h1
   ext x
   rw [mem_flagVec_splitRed_one A Ainv h1 h2 k hk]
   constructor
@@ -628,8 +616,8 @@ theorem matching_left_splitRed_of_span_ne (A Ainv At AtInv : Matrix (Fin 2) (Fin
     (∀ v : Fin 2 → ℂ, Q.left slot1 *ᵥ kron u₁ v = lam • v) ∧
     u_tilde₂ - lam⁻¹ • u₁ ∈ Submodule.span ℂ {u_tilde₁} := by
   intro P Q π k u₁ u_tilde₁ u_tilde₂ lam
-  obtain ⟨e00, e01, e10, e11⟩ := mul_eq_one_entries h1
-  obtain ⟨f00, f01, f10, f11⟩ := mul_eq_one_entries h1'
+  obtain ⟨e00, e01, e10, e11⟩ := Matrix.mul_eq_one_entries_fin_two h1
+  obtain ⟨f00, f01, f10, f11⟩ := Matrix.mul_eq_one_entries_fin_two h1'
   have hu : u₁ ≠ 0 := by
     intro h
     have a : Ainv 0 0 = 0 := congrFun h 0

@@ -104,9 +104,6 @@ review's AKLT tensor `A^{+1} = diag(1,0) Y`, `A^0 = (1/√2) σ_x Y`, `A^{-1} = 
 with physical labels `0, 1, 2` for `S_z = 0, +1, -1`. -/
 def akltTensorRMP : MPSTensor 3 2 := fun s => akltRMPSpinOneState s * Matrix.singletY
 
-private lemma sqrt2_ne_zero : (↑(Real.sqrt 2) : ℂ) ≠ 0 := by
-  exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)).ne'
-
 private lemma sqrt3_ne_zero : (↑(Real.sqrt 3) : ℂ) ≠ 0 := by
   exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 3)).ne'
 
@@ -240,7 +237,8 @@ theorem rotatePhysical_akltRMPBasisFixed :
 /-- The scalar `√3/√2` relating `akltTensor` to the review's normalization. -/
 def rmpScale : ℂ := ↑(Real.sqrt 3) / ↑(Real.sqrt 2)
 
-private lemma rmpScale_ne_zero : rmpScale ≠ 0 := div_ne_zero sqrt3_ne_zero sqrt2_ne_zero
+private lemma rmpScale_ne_zero : rmpScale ≠ 0 := div_ne_zero sqrt3_ne_zero
+    (Complex.ofReal_sqrt_ne_zero two_pos)
 
 /-- The virtual gauge `σ_z`, its own inverse. -/
 private def gaugeSigmaZ : GL (Fin 2) ℂ where
@@ -257,7 +255,8 @@ theorem akltTensorRMP_gaugeEquiv : GaugeEquiv (rmpScale • akltTensor) akltTens
     rw [rmpScale, div_mul_eq_mul_div, mul_inv_cancel₀ sqrt3_ne_zero, one_div]
     simp [Complex.invSqrtTwo, Complex.invSqrt]
   have h1 : rmpScale * ((Real.sqrt 2 : ℂ) / Real.sqrt 3) = 1 := by
-    rw [rmpScale, mul_comm, div_mul_div_cancel₀ sqrt3_ne_zero, div_self sqrt2_ne_zero]
+    rw [rmpScale, mul_comm, div_mul_div_cancel₀ sqrt3_ne_zero,
+        div_self (Complex.ofReal_sqrt_ne_zero two_pos)]
   fin_cases s <;>
     simp [akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two, akltTensor, gaugeSigmaZ,
       h0, h1]

@@ -122,4 +122,14 @@ theorem torusBondNetwork_deltaCompletedTensor
     network_deltaCompletedTensor torusLabelledBondTail torusLabelledBondHead R
       (fun v η ↦ A v (torusLocalTupleEquiv v.val η)) O v₀ θ
 
+open Classical in
+/-- Place a four-leg site tensor `a` (virtual arguments ordered top, right, down, left) at every
+site of the labelled torus multigraph `TorusLabelledBond width height`, retaining all four
+incidences for every positive `width` and `height`. Source: SCP10, Def. 5.1; arXiv:2011.12127,
+Appendix A, `Papers/2011.12127/TN-Review-main.tex` line 2415. -/
+def torusLabelledSiteTensor {Phys : Type*} (a : V → V → V → V → Phys → ℂ) (v : X)
+    (η : LocalConfig torusLabelledBondTail torusLabelledBondHead (fun _ ↦ V) v)
+    (s : Phys) : ℂ :=
+  let c := torusLocalTupleEquiv v η; a c.1 c.2.1 c.2.2.1 c.2.2.2 s
+
 end TNLean.PEPS

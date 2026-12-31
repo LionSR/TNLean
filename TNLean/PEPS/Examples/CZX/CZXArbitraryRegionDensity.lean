@@ -8,6 +8,7 @@ module
 public import QICLean.Entropy.Renyi.VonNeumannBound
 public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.Algebra.QubitBasics
 import QICLean.Entropy.Renyi.FlatDensityEntropy
 import TNLean.Tactic.MatrixReciprocalSmul
 
@@ -296,7 +297,7 @@ theorem czxOrientBoundaryBond_effective (R : Finset (TorusVertex width height))
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2)
     (e : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e}) :
     czxOrientBoundaryBond R e.val (czxRegionEffectiveBoundaryConfig R c e) =
-      czxBond (c ⟨czxBoundaryTailPlaquette R e.val,
+      Fin.twoProdEquiv (c ⟨czxBoundaryTailPlaquette R e.val,
           czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property⟩,
         c ⟨czxBoundaryHeadPlaquette R e.val,
           czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩) := by
@@ -310,7 +311,8 @@ theorem czxRegionEffectiveBoundaryConfig_injective (R : Finset (TorusVertex widt
     Function.Injective (czxRegionEffectiveBoundaryConfig R) := by
   intro c₁ c₂ h; funext p; obtain ⟨e, he, htail⟩ := exists_boundaryEdge_tail_eq R p.property
   let eb : {e // ManyBody.IsRegionBoundaryEdge R e} := ⟨e, he⟩
-  have hv := congrArg (fun x ↦ (czxBond.symm (czxOrientBoundaryBond R eb.val x)).1) (congrFun h eb)
+  have hv := congrArg (fun x ↦ (Fin.twoProdEquiv.symm (czxOrientBoundaryBond R eb.val x)).1)
+      (congrFun h eb)
   rw [czxOrientBoundaryBond_effective, czxOrientBoundaryBond_effective] at hv
   simp only [Equiv.symm_apply_apply] at hv
   rwa [show (⟨czxBoundaryTailPlaquette R eb.val,
@@ -693,7 +695,7 @@ theorem czxRegionEffectiveSymmetryPhase_eq_prod (R : Finset (TorusVertex width h
     (c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2) :
     czxRegionEffectiveSymmetryPhase R c =
       ∏ e : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e},
-        czxLegPhase (czxBond (c ⟨czxBoundaryTailPlaquette R e.val,
+        czxLegPhase (Fin.twoProdEquiv (c ⟨czxBoundaryTailPlaquette R e.val,
             czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property⟩,
           c ⟨czxBoundaryHeadPlaquette R e.val,
             czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩)) := by
@@ -820,12 +822,12 @@ theorem range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard
       (dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R e.property)).trans (congrFun hημ e)
     let c : {p // p ∈ czxBoundaryPlaquettes R} → Fin 2 := fun p ↦
       let h := exists_boundaryEdge_tail_eq R p.property
-      (czxBond.symm (czxOrientBoundaryBond R h.choose (μ ⟨h.choose, h.choose_spec.1⟩))).1
+      (Fin.twoProdEquiv.symm (czxOrientBoundaryBond R h.choose (μ ⟨h.choose, h.choose_spec.1⟩))).1
     have hμ_eq : μ = czxRegionEffectiveBoundaryConfig R c := by
       funext e; apply (czxOrientBoundaryBond R e.val).injective
       rw [czxOrientBoundaryBond_effective,
-        ← Equiv.apply_symm_apply czxBond (czxOrientBoundaryBond R e.val (μ e))]
-      apply congrArg czxBond; apply Prod.ext
+        ← Equiv.apply_symm_apply Fin.twoProdEquiv (czxOrientBoundaryBond R e.val (μ e))]
+      apply congrArg Fin.twoProdEquiv; apply Prod.ext
       · have ht := czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes R e.property
         obtain ⟨eIn, heIn, htIn⟩ := exists_boundaryEdge_tail_eq (Finset.univ \ R)
           ((czxBoundaryPlaquettes_sdiff R).symm ▸ ht)
@@ -881,7 +883,7 @@ theorem boundaryMatrix_conjTranspose_mul_self (B : SimpleDualBoundary R P) :
     ext σ c; refine congrArg (fun μ ↦ openRegionWeight (czxPEPS width height) R μ σ) ?_
     apply B.coordinatesEquiv.injective
     rw [SimpleDualBoundary.effectiveBoundaryConfig, Equiv.apply_symm_apply]; funext i
-    change czxBond (c i, c (i + 1)) = czxOrientBoundaryBond R (B.edgeEquiv i).val
+    change Fin.twoProdEquiv (c i, c (i + 1)) = czxOrientBoundaryBond R (B.edgeEquiv i).val
       (czxRegionEffectiveBoundaryConfig R (e c) (B.edgeEquiv i))
     rw [czxOrientBoundaryBond_effective,
       show (⟨czxBoundaryTailPlaquette R (B.edgeEquiv i).val,

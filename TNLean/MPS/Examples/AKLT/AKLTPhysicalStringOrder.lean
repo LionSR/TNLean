@@ -171,7 +171,7 @@ theorem akltPGWSVC08_canonical :
     rw [twistedTransferMap_akltPGWSVC08_diagonal, twistedTransferMap_aklt_diagonal,
       Matrix.one_fin_two]
     norm_num
-  refine ⟨hone, ?_, Matrix.PosDef.one.smul (by norm_num), ?_⟩
+  refine ⟨hone, ?_, Matrix.posDef_half_one_fin_two, ?_⟩
   · have hreindex : Kraus.mapLM (fun i => (akltPGWSVC08Tensor i)ᴴ) =
         Kraus.mapLM akltPGWSVC08Tensor := by
       have hf : (fun i => (akltPGWSVC08Tensor i)ᴴ) =

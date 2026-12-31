@@ -59,16 +59,12 @@ namespace MPOTensor
 
 variable {d D : ℕ}
 
-/-- The bond-space matrix algebra on which the blocked transfer map acts. -/
-abbrev FusionBondSpace (D : ℕ) : Type :=
-  Matrix (Fin D) (Fin D) ℂ
-
 /-! ## Transfer-map-level retract data -/
 
 /-- The blocked transfer map of an MPO tensor: the transfer map of the tensor `M` on the pair
 alphabet blocked over `n` physical sites. -/
 noncomputable def blockedTransferMap (M : MPOTensor d D) (n : ℕ) :
-    FusionBondSpace D →ₗ[ℂ] FusionBondSpace D :=
+    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
   Kraus.mapLM (Kraus.block M n)
 
 /-- Blocking an MPO tensor on the pair alphabet raises the transfer map to the corresponding
@@ -91,11 +87,11 @@ doubled-index idempotence criterion, not the paper's physical RFP map (see
 `BNTFusionCoisometryFamily`). -/
 structure TransferRetractData (M : MPOTensor d D) (n : ℕ) where
   /-- The subspace through which the blocked transfer map factors. -/
-  supportAlgebra : Submodule ℂ (FusionBondSpace D)
+  supportAlgebra : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)
   /-- Forward map `T_n : M_D(ℂ) → 𝒜_n`. -/
-  T : FusionBondSpace D →ₗ[ℂ] supportAlgebra
+  T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] supportAlgebra
   /-- Backward map `S_n : 𝒜_n → M_D(ℂ)`. -/
-  S : supportAlgebra →ₗ[ℂ] FusionBondSpace D
+  S : supportAlgebra →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ
   /-- The retract identity `T_n ∘ S_n = id_{𝒜_n}`. -/
   hTS : T ∘ₗ S = LinearMap.id
   /-- The characteristic identity `S_n ∘ T_n = E_n` for the blocked transfer

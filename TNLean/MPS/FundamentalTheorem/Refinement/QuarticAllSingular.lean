@@ -40,10 +40,6 @@ open scoped Matrix
 
 namespace Matrix
 
-private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
-private abbrev Vec4 := Fin 4 → ℂ
-private abbrev Vec3 := Fin 3 → ℂ
-
 /-- Transpose of `allSingular_rank_three_dim_u_eq_three_fin_four`: for a kernel-free all-singular
 subspace `S ⊆ M_4(ℂ)` containing `diag(1, 1, 1, 0)` whose border row surjects onto `ℂ³`, `Sᵀ`
 satisfies either `IsRowBorderedSkewThree` or `IsKoszulSubspace`. -/

@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.PhysicalSector.CommutingOverlappingCoordinates
 public import QICLean.Channel.Entanglement.Separable
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.MPDO.RFP.ProperIntervalMarkov
 
 /-!
@@ -39,7 +40,8 @@ namespace MPOTensor.RescalingStableLengthDependentRFP
 and of the inner bond, each with density matrix \(I/2\). -/
 theorem physClose2_R_physTraceTransfer_apply (l r l' r' u v u' v' : Fin 2) :
     physClose2 R (physTraceTransfer R)
-        (bondEquiv (l, u), bondEquiv (v, r)) (bondEquiv (l', u'), bondEquiv (v', r')) =
+        (Fin.twoProdEquiv (l, u), Fin.twoProdEquiv (v, r)) (Fin.twoProdEquiv (l', u'),
+            Fin.twoProdEquiv (v', r')) =
       if l = l' ∧ r = r' then (1 / 4 : ℂ) * bondInsertion (u, v) (u', v') else 0 := by
   let t := fun a ↦ (A a).trace
   have he : physTraceTransfer R = (25 / 32 : ℂ) • Matrix.vecMulVec t t := by
@@ -64,8 +66,8 @@ theorem not_isPPT_of_dimer_submatrix {d : ℕ} {ρ : Matrix (Fin d × Fin d) (Fi
     ¬ ρ.IsPPT := by
   intro hppt
   rw [Matrix.IsPPT] at hppt
-  let p := (f (bondEquiv (0, 0)), f (bondEquiv (1, 0)))
-  let q := (f (bondEquiv (0, 1)), f (bondEquiv (0, 0)))
+  let p := (f (Fin.twoProdEquiv (0, 0)), f (Fin.twoProdEquiv (1, 0)))
+  let q := (f (Fin.twoProdEquiv (0, 1)), f (Fin.twoProdEquiv (0, 0)))
   have hdiag : Matrix.partialTransposeLeft ρ p p = 0 := by
     simp only [p, Matrix.partialTransposeLeft_apply, hρ, physClose2_R_physTraceTransfer_apply]
     norm_num [bondInsertion]

@@ -51,10 +51,6 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
-/-- The two endpoints of an actual graph edge. Source: the nearest-neighbor
-regions in CPGSV21, Section IV.C.1, lines 2032–2044. -/
-def edgePairRegion (e : Edge Γ) : Finset V := {e.val.1, e.val.2}
-
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- A simple graph has only one edge internal to a given edge pair. -/
 theorem eq_of_mem_edgePairRegion (e f : Edge Γ)
@@ -254,7 +250,7 @@ Section IV.C.1, the nearest-neighbor uniqueness argument, lines 2032–2044. -/
 theorem regionParentGroundSpace_edgePairs_eq_span
     (A : Tensor Γ d) (hA : IsVertexInjective A)
     (hneighbors : ∀ v, ∃ w, Γ.Adj v w) :
-    regionParentGroundSpace A (edgePairRegion (Γ := Γ)) = Submodule.span ℂ {stateCoeff A} :=
+    regionParentGroundSpace A (edgePairRegion (G := Γ)) = Submodule.span ℂ {stateCoeff A} :=
   regionParentGroundSpace_eq_span_of_isVertexInjective_of_cover A hA edgePairRegion
     (edgePairRegion_covers_vertices hneighbors) edgePairRegion_covers_edges
 
@@ -263,7 +259,7 @@ on a graph without isolated vertices. Source: CPGSV21, Section IV.C.1,
 the nearest-neighbor uniqueness argument, lines 2032–2044. -/
 theorem finrank_regionParentGroundSpace_edgePairs_eq_one
     (A : Tensor Γ d) (hA : A.IsInjective) (hneighbors : ∀ v, ∃ w, Γ.Adj v w) :
-    Module.finrank ℂ (regionParentGroundSpace A (edgePairRegion (Γ := Γ))) = 1 :=
+    Module.finrank ℂ (regionParentGroundSpace A (edgePairRegion (G := Γ))) = 1 :=
   finrank_regionParentGroundSpace_eq_one_of_isInjective_of_cover A hA edgePairRegion
     (edgePairRegion_covers_vertices hneighbors) edgePairRegion_covers_edges
 

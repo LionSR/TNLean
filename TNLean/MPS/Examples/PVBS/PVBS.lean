@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Examples.PVBS.WState
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Algebra.Kronecker.JordanWigner
 
 /-!
 # One-species product vacua with boundary states
@@ -32,7 +34,7 @@ namespace MPSTensor
 
 /-- The one-species PVBS tensor, with `A⁰ = diag(q,1)` and `A¹ = |0⟩⟨1|`. -/
 def pvbsTensor (q : ℂ) : MPSTensor 2 2 :=
-  fun i => if i = 0 then !![q, 0; 0, 1] else wRaising
+  fun i => if i = 0 then !![q, 0; 0, 1] else Matrix.qubitLowering
 
 /-- The vacuum configuration vector `|0⋯0⟩`. -/
 noncomputable def pvbsVacuum (N : ℕ) : NSiteSpace (Fin 2) N := Pi.single 0 1
@@ -47,7 +49,7 @@ noncomputable def pvbsEdge (q : ℂ) : (N : ℕ) → NSiteSpace (Fin 2) N
 /-- The PVBS tensor becomes the open-boundary W tensor at the critical parameter. -/
 @[simp] theorem pvbsTensor_one : pvbsTensor 1 = wTensor := by
   funext i
-  fin_cases i <;> simp [pvbsTensor, wTensor, wRaising, Matrix.one_fin_two]
+  fin_cases i <;> simp [pvbsTensor, wTensor, Matrix.qubitLowering, Matrix.one_fin_two]
 
 /-- The vacuum coefficient at its unique nonzero configuration. -/
 @[simp] theorem pvbsVacuum_zero (N : ℕ) : pvbsVacuum N 0 = 1 := by
@@ -117,7 +119,7 @@ theorem evalWord_pvbsTensor (q : ℂ) (N : ℕ) (σ : Cfg 2 N) :
     rw [List.ofFn_cons, Kraus.evalWord_cons, ih]
     ext a b
     fin_cases i <;> fin_cases a <;> fin_cases b <;>
-      simp [pvbsTensor, wRaising, Matrix.mul_apply, Fin.sum_univ_two,
+      simp [pvbsTensor, Matrix.qubitLowering, Matrix.mul_apply, Fin.sum_univ_two,
         pvbsVacuum_cons, pvbsEdge, pow_succ, mul_assoc, mul_left_comm]
 
 /-- The standard open-boundary contraction is the geometric one-particle state. -/

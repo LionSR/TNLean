@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
 public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import QICLean.Algebra.Combinatorics.IndexInduction
@@ -60,7 +61,7 @@ relations and algebra in the rotated basis.
 
 ## Main definitions
 
-* `KWExample.siteX`, `KWExample.siteZ`, `KWExample.siteZZ`: single-site Pauli operators and the
+* `KWExample.siteX`, `Matrix.siteZ`, `KWExample.siteZZ`: single-site Pauli operators and the
   nearest-neighbour product `Z_j Z_{j+1}` on the periodic spin space.
 * `KWExample.translate`: the one-site translation, equal to `shiftTensor.mpo N`.
 * `KWExample.kwDefect`: the defect `D_σ = 2^{-N/2} K`.
@@ -115,58 +116,55 @@ variable {N : ℕ}
 
 /-! ### Binary signs and the character sum -/
 
-/-- The sign `(-1)^{x y}` of two bits. -/
-def bitSign (x y : Fin 2) : ℂ := (-1 : ℂ) ^ (x.val * y.val)
-
 theorem bitSign_add_right (x y z : Fin 2) :
-    bitSign x (y + z) = bitSign x y * bitSign x z := by
-  unfold bitSign
+    Fin.bitSign x (y + z) = Fin.bitSign x y * Fin.bitSign x z := by
+  unfold Fin.bitSign
   fin_cases x <;> fin_cases y <;> fin_cases z <;> norm_num [show (1 + 1 : Fin 2) = 0 from rfl]
 
-theorem bitSign_comm (x y : Fin 2) : bitSign x y = bitSign y x := by
-  unfold bitSign
+theorem bitSign_comm (x y : Fin 2) : Fin.bitSign x y = Fin.bitSign y x := by
+  unfold Fin.bitSign
   rw [mul_comm]
 
 theorem bitSign_add_left (x y z : Fin 2) :
-    bitSign (x + y) z = bitSign x z * bitSign y z := by
+    Fin.bitSign (x + y) z = Fin.bitSign x z * Fin.bitSign y z := by
   rw [bitSign_comm, bitSign_add_right, bitSign_comm z, bitSign_comm z]
 
-@[simp] theorem bitSign_zero_left (y : Fin 2) : bitSign 0 y = 1 := by
-  simp [bitSign]
+@[simp] theorem bitSign_zero_left (y : Fin 2) : Fin.bitSign 0 y = 1 := by
+  simp [Fin.bitSign]
 
-@[simp] theorem bitSign_zero_right (x : Fin 2) : bitSign x 0 = 1 := by
-  simp [bitSign]
+@[simp] theorem bitSign_zero_right (x : Fin 2) : Fin.bitSign x 0 = 1 := by
+  simp [Fin.bitSign]
 
-theorem bitSign_one_left (y : Fin 2) : bitSign 1 y = (-1 : ℂ) ^ y.val := by
-  simp [bitSign]
+theorem bitSign_one_left (y : Fin 2) : Fin.bitSign 1 y = (-1 : ℂ) ^ y.val := by
+  simp [Fin.bitSign]
 
-theorem star_bitSign (x y : Fin 2) : star (bitSign x y) = bitSign x y := by
-  simp [bitSign]
+theorem star_bitSign (x y : Fin 2) : star (Fin.bitSign x y) = Fin.bitSign x y := by
+  simp [Fin.bitSign]
 
-/-- The character sum over configurations of length `N`, in the notation of `bitSign`. -/
+/-- The character sum over configurations of length `N`, in the notation of `Fin.bitSign`. -/
 theorem sum_prod_bitSign (g : Fin N → Fin 2) :
-    ∑ a : Fin N → Fin 2, ∏ j, bitSign (a j) (g j) = if g = 0 then (2 : ℂ) ^ N else 0 := by
-  simpa [bitSign] using Fintype.sum_prod_neg_one_pow_val_mul (R := ℂ) g
+    ∑ a : Fin N → Fin 2, ∏ j, Fin.bitSign (a j) (g j) = if g = 0 then (2 : ℂ) ^ N else 0 := by
+  simpa [Fin.bitSign] using Fintype.sum_prod_neg_one_pow_val_mul (R := ℂ) g
 
 /-! ### The two phase forms of the kernel -/
 
 /-- The kernel as a product of bit signs, grouped by output site: the output bit `a j`
 couples to the two input bits `b j` and `b (j + 1)`. -/
 theorem kwTensor_mpo_eq_prod_bitSign [NeZero N] (a b : Fin N → Fin 2) :
-    MPOTensor.mpo kwTensor N a b = ∏ j, bitSign (a j) (b j + b (j + 1)) := by
+    MPOTensor.mpo kwTensor N a b = ∏ j, Fin.bitSign (a j) (b j + b (j + 1)) := by
   rw [kwTensor_mpo_eq_prod]
   refine Finset.prod_congr rfl fun j _ => ?_
-  unfold bitSign
+  unfold Fin.bitSign
   generalize a j = x, b j = y, b (j + 1) = z
   fin_cases x <;> fin_cases y <;> fin_cases z <;> norm_num [show (1 + 1 : Fin 2) = 0 from rfl]
 
 /-- The kernel grouped by input site: the input bit `b j` couples to the two output bits
 `a j` and `a (j - 1)`. -/
 theorem kwTensor_mpo_eq_prod_bitSign_dual [NeZero N] (a b : Fin N → Fin 2) :
-    MPOTensor.mpo kwTensor N a b = ∏ j, bitSign (b j) (a j + a (j - 1)) := by
+    MPOTensor.mpo kwTensor N a b = ∏ j, Fin.bitSign (b j) (a j + a (j - 1)) := by
   rw [kwTensor_mpo_eq_prod_bitSign]
   simp only [bitSign_add_right, Finset.prod_mul_distrib]
-  have h : ∏ j, bitSign (a j) (b (j + 1)) = ∏ j, bitSign (a (j - 1)) (b j) :=
+  have h : ∏ j, Fin.bitSign (a j) (b (j + 1)) = ∏ j, Fin.bitSign (a (j - 1)) (b j) :=
     Fintype.prod_equiv (Equiv.addRight 1) _ _ (fun j => by simp)
   rw [h]
   congr 1 <;> exact Finset.prod_congr rfl fun j _ => bitSign_comm _ _
@@ -218,7 +216,7 @@ theorem one_add_spinFlip_apply (c x : Fin N → Fin 2) :
 `2 ^ N` times the entry of `1 + spinFlip N`. -/
 theorem sum_prod_bitSign_eq_one_add_spinFlip [NeZero N] (g c x : Fin N → Fin 2)
     (hg : g = 0 ↔ ∀ j, c j + x j = c (j + 1) + x (j + 1)) :
-    ∑ a : Fin N → Fin 2, ∏ j, bitSign (a j) (g j) = (2 : ℂ) ^ N * (1 + spinFlip N) c x := by
+    ∑ a : Fin N → Fin 2, ∏ j, Fin.bitSign (a j) (g j) = (2 : ℂ) ^ N * (1 + spinFlip N) c x := by
   classical
   rw [sum_prod_bitSign, one_add_spinFlip_apply, ite_eq_add_ite_eq_flipConfig]
   by_cases h : g = 0
@@ -332,13 +330,9 @@ theorem spinFlip_mul_translate [NeZero N] :
 def siteX (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
   fun c b => if c = b + Pi.single j 1 then 1 else 0
 
-/-- The phase `Z_j` at site `j`, diagonal with entry `(-1)^{b_j}`. -/
-def siteZ (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  Matrix.diagonal fun b => (-1 : ℂ) ^ (b j).val
-
 /-- The nearest-neighbour product `Z_j Z_{j+1}`. -/
 def siteZZ [NeZero N] (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  siteZ j * siteZ (j + 1)
+  Matrix.siteZ j * Matrix.siteZ (j + 1)
 
 theorem mul_siteX_apply (M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) (j : Fin N)
     (c b : Fin N → Fin 2) : (M * siteX j) c b = M c (b + Pi.single j 1) := by
@@ -350,12 +344,12 @@ theorem siteX_mul_apply (M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) (j 
 
 theorem siteZZ_eq_diagonal [NeZero N] (j : Fin N) :
     siteZZ j = Matrix.diagonal fun b => (-1 : ℂ) ^ (b j).val * (-1 : ℂ) ^ (b (j + 1)).val := by
-  rw [siteZZ, siteZ, siteZ, Matrix.diagonal_mul_diagonal]
+  rw [siteZZ, Matrix.siteZ, Matrix.siteZ, Matrix.diagonal_mul_diagonal]
 
 /-- The product of bit signs picks up one extra factor when a single input bit is flipped. -/
 theorem prod_bitSign_add_single (u y : Fin N → Fin 2) (j : Fin N) :
-    ∏ i, bitSign ((u + Pi.single j 1 : Fin N → Fin 2) i) (y i) =
-      (∏ i, bitSign (u i) (y i)) * bitSign 1 (y j) := by
+    ∏ i, Fin.bitSign ((u + Pi.single j 1 : Fin N → Fin 2) i) (y i) =
+      (∏ i, Fin.bitSign (u i) (y i)) * Fin.bitSign 1 (y j) := by
   classical
   simp only [Pi.add_apply, bitSign_add_left, Finset.prod_mul_distrib]
   congr 1
@@ -805,7 +799,7 @@ theorem kwTensor_mpo_mulVec_single_zero [NeZero N] :
     MPOTensor.mpo kwTensor N *ᵥ Pi.single (0 : Fin N → Fin 2) 1 = plusState N := by
   ext a
   rw [Matrix.mulVec_single_one, Matrix.col_apply, kwTensor_mpo_eq_prod_bitSign]
-  simp [bitSign, plusState]
+  simp [Fin.bitSign, plusState]
 
 /-- Project result: the all-one configuration is mapped to the unnormalized paramagnetic
 state, `K |1…1⟩ = P`. -/

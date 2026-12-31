@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.NormalBlocks.TensorProduct
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
 import QICLean.Kraus.BlockingTransfer
 
 /-!
@@ -25,7 +26,7 @@ not part of the generic canonical-form construction.
 
 ## Main statement
 
-* `MPOTensor.tensorProductPairEquiv`: the regrouping of the pair alphabet of a
+* `MPOTensor.pairProdEquiv`: the regrouping of the pair alphabet of a
   tensor product.
 * `MPOTensor.normalizedFlattening_tensorProduct`: normalized flattening commutes
   with independent tensor products after the regrouping of the pair alphabet.
@@ -49,16 +50,6 @@ namespace MPOTensor
 
 variable {d D e E : ℕ}
 
-/-- The regrouping `((i, k), (j, l)) ↦ ((i, j), (k, l))` of the pair alphabet of
-an independent MPO tensor product, whose ket and bra indices encode the pairs
-`(i, k)` and `(j, l)` by `finProdFinEquiv`.
-
-Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--845. -/
-def tensorProductPairEquiv (d e : ℕ) :
-    Fin (d * e) × Fin (d * e) ≃ (Fin d × Fin d) × (Fin e × Fin e) :=
-  (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm).trans
-    (Equiv.prodProdProdComm (Fin d) (Fin e) (Fin d) (Fin e))
-
 /-- Normalized flattening commutes with independent tensor products after the
 regrouping `((i, k), (j, l)) ↦ ((i, j), (k, l))` of the pair alphabet.
 
@@ -70,7 +61,7 @@ corresponding to the tensoring clause in arXiv:1703.09188, proof of Theorem
 `IndexTh` (ii), lines 824--845; the paper does not state it separately. -/
 theorem normalizedFlattening_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) :
     (normalizedFlattening (tensorProduct U V)) =
-      Kraus.reindexPhysical (tensorProductPairEquiv d e)
+      Kraus.reindexPhysical (pairProdEquiv d e)
         (MPSTensor.tensorProduct (normalizedFlattening U) (normalizedFlattening V)) := by
   have hsqrt :
       (Real.sqrt ((d * e : ℕ) : ℝ) : ℂ) =
@@ -82,7 +73,7 @@ theorem normalizedFlattening_tensorProduct (U : MPOTensor d D) (V : MPOTensor e 
   ext ac bd
   rcases finProdFinEquiv.surjective ac with ⟨⟨a, c⟩, rfl⟩
   rcases finProdFinEquiv.surjective bd with ⟨⟨b, b'⟩, rfl⟩
-  simp only [normalizedFlattening, Kraus.reindexPhysical, tensorProductPairEquiv,
+  simp only [normalizedFlattening, Kraus.reindexPhysical, pairProdEquiv,
     Fintype.card_fin, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
     Equiv.symm_apply_apply, Equiv.prodProdProdComm_apply, MPSTensor.tensorProduct_apply,
     MPOTensor.tensorProduct_apply, Matrix.smul_apply, smul_eq_mul]
@@ -105,7 +96,7 @@ noncomputable def tensorProductCFIIData (U : MPOTensor d D) (V : MPOTensor e E)
     (dataU : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
     (dataV : MPSTensor.CanonicalFormIIData (normalizedFlattening V)) :
     MPSTensor.CanonicalFormIIData (normalizedFlattening (tensorProduct U V)) :=
-  ((dataU.tensorProduct dataV).reindexPhysical (tensorProductPairEquiv d e)).ofEq
+  ((dataU.tensorProduct dataV).reindexPhysical (pairProdEquiv d e)).ofEq
     (normalizedFlattening_tensorProduct U V)
 
 /-- The independent tensor product of two MPUs in canonical form II is again

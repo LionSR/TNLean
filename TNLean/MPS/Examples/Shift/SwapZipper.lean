@@ -225,7 +225,7 @@ Two complete choices with the same supported maps and forms can have any bare
 comparison, including zero. Their word comparison is always the identity. -/
 theorem arbitrary_overlap [NeZero m] {a b : Fin m} (h : a ≠ b) :
     ∃ P : Unit → ZipperPair (mulTensor (tensor f g) (tensor f g)) (idTensor (m * m))
-        (pairMatrix 1 1) (pairMatrix 1 1) 1,
+        (productBoundary 1 1) (productBoundary 1 1) 1,
       Complete P ∧ ∀ z : ℂ, ∃ P' Q', Relift P P' ∧ Relift P Q' ∧
         (P' ()).L * (Q' ()).R = z • 1 ∧ (P' ()).overlap (Q' ()) = 1 := by
   obtain ⟨F, _, hc⟩ := exists_zippers_of_periodic_fusion

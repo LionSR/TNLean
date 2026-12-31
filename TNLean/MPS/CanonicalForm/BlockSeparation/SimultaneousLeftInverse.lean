@@ -130,4 +130,11 @@ theorem WordTupleSpanTop.exists_mpo_block_left_inverse
   refine ⟨C, fun k j x y x' y' ↦ ?_⟩
   rw [← hC k j x y x' y', Fintype.sum_prod_type]
 
+/-- The joint physical map of the block tensor, with domain the direct sum of the block matrix
+spaces. Source: arXiv:1010.3732, lines 575--584; arXiv:1606.00608, equation `eq:III_isometry`,
+lines 549--554. -/
+def blockPhysicalMatrix (A : (j : Fin r) → MPTensor α (Fin (dim j))) :
+    Matrix α (BlockEntryIndex dim) ℂ :=
+  fun i p => A p.1 i p.2.1 p.2.2
+
 end MPSTensor

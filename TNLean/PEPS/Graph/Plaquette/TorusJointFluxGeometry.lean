@@ -94,17 +94,12 @@ theorem torusTwoPlaquetteOuterWalk_support (v : X) :
 
 variable {G : Type*} [Group G]
 
-/-- The element `g` on the bond from `v` to the north, inverted if the bond has the opposite
-orientation. -/
-def orderedUp (v : X) (g : G) : G :=
-  if v.2.val < (v.2 + 1).val then g else g⁻¹
-
 /-- The literal routed assignment with upward transports `(a * b)⁻¹` and
 `b⁻¹` on the left and middle vertical bonds, respectively. All other bonds
 carry the identity. Source: SCP10, joint flux measurement, lines 2380–2415. -/
 def torusJointFluxAssignment (v : X) (a b : G) (e : Edge Γₜ) : G :=
-  if e = ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2) then orderedUp v (a * b)⁻¹
-  else if e = ManyBody.Edge.ofAdj (torusGraph_adj_up (v.1 + 1) v.2) then orderedUp v b⁻¹
+  if e = ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2) then orderedTorusUpElement v (a * b)⁻¹
+  else if e = ManyBody.Edge.ofAdj (torusGraph_adj_up (v.1 + 1) v.2) then orderedTorusUpElement v b⁻¹
   else 1
 
 private theorem up_endpoints_fst (x : ZMod width) (y : ZMod height) :
@@ -131,7 +126,7 @@ theorem regularDirectedTransport_torusJointFluxAssignment_up
     regularDirectedTransport (torusJointFluxAssignment v a b)
       (torusGraph_adj_up x v.2) =
       if x = v.1 then (a * b)⁻¹ else if x = v.1 + 1 then b⁻¹ else 1 := by
-  simp only [regularDirectedTransport, torusJointFluxAssignment, orderedUp,
+  simp only [regularDirectedTransport, torusJointFluxAssignment, orderedTorusUpElement,
     up_edge_eq_iff, up_lt_iff]
   split_ifs <;> simp_all
 

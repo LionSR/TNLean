@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
 public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Unique `GL`-orbit for the `ℤ₂` phase of `Rep(S₃)` and multiplicity-free helpers
@@ -379,8 +380,9 @@ private theorem z2E_solution {L : MultiBlockLSymbols repS3Fusion repS3Z2}
       show z2E L 1 1 0 0 0 2 = 0 from dite_eq_right (by decide +kernel)] at h
     push_cast at h
     linear_combination -2 * h
-  · rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
-      rcases fin2_eq z with rfl | rfl <;> rcases fin3_eq c with rfl | rfl | rfl <;>
+  · rcases Fin.two_eq_zero_or_one x with rfl | rfl <;> rcases Fin.two_eq_zero_or_one y with rfl |
+      rfl <;>
+      rcases Fin.two_eq_zero_or_one z with rfl | rfl <;> rcases fin3_eq c with rfl | rfl | rfl <;>
       first
       | exact absurd h (by decide +kernel)
       | simp [ha, hb, h00_10, h00_11, h01_01, h01_11, h01_02, h01_12, h10_02, h10_12, h10_01,
@@ -397,7 +399,7 @@ private theorem z2E_param_ne_zero {L : MultiBlockLSymbols repS3Fusion repS3Z2}
   have h1 := congrFun (congrFun hKL q) q
   have hL : ∀ p, L 1 1 0 0 p q = 0 := fun ⟨z, i, j⟩ ↦ by
     have hz : z2E L 1 1 0 0 z 1 = 0 := by
-      rcases fin2_eq z with rfl | rfl
+      rcases Fin.two_eq_zero_or_one z with rfl | rfl
       · exact hb
       · exact h.trans hb
     have hi : 0 < repS3Z2 1 z 0 := i.pos
@@ -449,8 +451,10 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
             (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨ (u = 2 ∧ v = 2) := by
           clear h; revert u v; decide
         all_goals
-          rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
-            rcases fin2_eq z with rfl | rfl <;> rcases fin3_eq c with rfl | rfl | rfl <;>
+          rcases Fin.two_eq_zero_or_one x with rfl | rfl <;> rcases Fin.two_eq_zero_or_one y with
+              rfl | rfl <;>
+            rcases Fin.two_eq_zero_or_one z with rfl | rfl <;> rcases fin3_eq c with rfl | rfl |
+                rfl <;>
             first
             | exact absurd h (by decide +kernel)
             | exact ⟨by assumption, by simp [g₃, hb]⟩

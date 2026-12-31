@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoExcitedSpectrum
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Canonical plaquette-projector no-go theorems for `2 × 2` regular PEPS renormalization
@@ -433,8 +434,6 @@ private theorem plaquetteEnergy_two_adj_horiz {w h d : ℕ} [NeZero w] [NeZero h
         (by push_cast; linear_combination -h)
     rw [Finset.card_insert_of_notMem (by simp [h12, h13]), Finset.card_pair h23]
 
-private theorem fin2_eq_zero_or_one (b : Fin 2) : b = 0 ∨ b = 1 := by fin_cases b <;> simp
-
 private theorem disjoint_plaquettesOf_tiled_horiz {w h : ℕ} [NeZero w] [NeZero h]
     (hw3 : 3 ≤ w) (u : TorusVertex w h) (i₁ i₂ : Fin 4)
     (hbad : (kitaevCornerEquiv i₁).1 = 0 ∨ (kitaevCornerEquiv i₂).1 = 1) :
@@ -466,8 +465,8 @@ private theorem disjoint_plaquettesOf_tiled_horiz {w h : ℕ} [NeZero w] [NeZero
     have hp₁ : p₁.1 = kitaevDoubleCoordinateEquiv w (u.1, (kitaevCornerEquiv i₁).1) := rfl
     have hp₂ : p₂.1 = kitaevDoubleCoordinateEquiv w (u.1 + 1, (kitaevCornerEquiv i₂).1) := rfl
     rw [hp₁, hp₂]
-    rcases fin2_eq_zero_or_one (kitaevCornerEquiv i₁).1 with h1 | h1 <;>
-      rcases fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1 with h2 | h2
+    rcases Fin.two_eq_zero_or_one (kitaevCornerEquiv i₁).1 with h1 | h1 <;>
+      rcases Fin.two_eq_zero_or_one (kitaevCornerEquiv i₂).1 with h2 | h2
     · rw [h1, h2]; left; rw [← hstep1 u.1, ← hstep0 u.1]; ring
     · rw [h1, h2]; right; rw [← hstep0 (u.1 + 1), ← hstep1 u.1, ← hstep0 u.1]; ring
     · simp [h1, h2] at hbad
@@ -698,8 +697,8 @@ private theorem false_of_plaquetteEnergy_eq_of_prod_ne_zero {d : ℕ} [NeZero d]
         hE.trans ((plaquetteEnergy_two_adj_horiz u hs₁).2 hw3)
       by_contra hnot
       have hbad : (kitaevCornerEquiv i₁).1 = 0 ∨ (kitaevCornerEquiv i₂).1 = 1 := by
-        have h1 := fin2_eq_zero_or_one (kitaevCornerEquiv i₁).1
-        have h2 := fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1
+        have h1 := Fin.two_eq_zero_or_one (kitaevCornerEquiv i₁).1
+        have h2 := Fin.two_eq_zero_or_one (kitaevCornerEquiv i₂).1
         exact h1.imp_right fun h1 ↦ h2.resolve_left fun h2 ↦ hnot ⟨h1, h2⟩
       have hdisj := disjoint_plaquettesOf_tiled_horiz hw3 u i₁ i₂ hbad
       have h8 : 8 ≤ plaquetteEnergy (w * 2) (h * 2) (twoCfg u τ₁ τ₂) := by

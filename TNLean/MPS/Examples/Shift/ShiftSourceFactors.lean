@@ -646,16 +646,6 @@ noncomputable def shiftExampleU₃SourceFactors (d : ℕ) [NeZero d] :
   SourceFactors.independentTensorProductOfIdentityWeight (rightShiftSourceFactors d)
     (leftShiftSourceFactors d)
 
-/-- Decode the two physical sites of a shift-family source matrix into their
-four constituent $d$-dimensional spins, in site order.
-
-Source: arXiv:1703.09188, equations `eq:SF_u1_u3`, `eq:uv2_U2`, and
-`eq:uv2_U3` (lines 2009--2034). -/
-def shiftTwoSitePhysicalEquiv (d : ℕ) :
-    ((Fin d × Fin d) × (Fin d × Fin d)) ≃
-      (Fin (d * d) × Fin (d * d)) :=
-  Equiv.prodCongr finProdFinEquiv finProdFinEquiv
-
 /-- The matrix $\Id\otimes\Id$ on the two composite physical sites.
 
 Source: arXiv:1703.09188, equation `eq:SF_u1_u3` (lines 2009--2016). -/

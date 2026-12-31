@@ -43,7 +43,6 @@ section SimpleDominantCorrelationExpansion
 
 variable {d D : ℕ}
 
-private abbrev CMat (D : ℕ) := Matrix (Fin D) (Fin D) ℂ
 private abbrev EndMat (D : ℕ) := Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)
 
 /-- The left–right rank-one projection `Z ↦ tr(ℓ * Z) • ρ`.
@@ -54,10 +53,10 @@ noncomputable def leftRightFixedPointProj (ℓ ρ : Matrix (Fin D) (Fin D) ℂ) 
   map_add' _ _ := by simp [Matrix.mul_add, Matrix.trace_add, add_smul]
   map_smul' _ _ := by simp [Matrix.trace_smul, smul_smul]
 
-private abbrev subdominantGenSpace (E : EndMat D) : Submodule ℂ (CMat D) :=
+private abbrev subdominantGenSpace (E : EndMat D) : Submodule ℂ (MPSTensor.Mat D) :=
   ⨆ μ : {μ : ℂ // μ ≠ 1}, E.maxGenEigenspace μ.val
 
-private lemma traceAdjointMap_eq_self {A : MPSTensor d D} {ℓ : CMat D}
+private lemma traceAdjointMap_eq_self {A : MPSTensor d D} {ℓ : MPSTensor.Mat D}
     (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ) :
     Matrix.traceAdjointMap (Kraus.mapLM A) ℓ = ℓ := by
   rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]; exact hLeft
@@ -80,17 +79,20 @@ private theorem subdominantGenSpace_invariant (E : EndMat D) :
   exact hle (Submodule.mem_map_of_mem hw)
 
 private theorem maxGenEigenspace_one_eq_span (E : EndMat D)
-    (hSimple : Module.finrank ℂ (E.maxGenEigenspace 1) = 1) {ρ : CMat D} (hρ0 : ρ ≠ 0)
+    (hSimple : Module.finrank ℂ (E.maxGenEigenspace 1) = 1) {ρ : MPSTensor.Mat D} (hρ0 : ρ ≠ 0)
     (hEρ : E ρ = ρ) : E.maxGenEigenspace 1 = Submodule.span ℂ {ρ} :=
   (Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem ρ _).mpr
     (E.eigenspace_le_maxGenEigenspace (by simp [hEρ])))
     (by rw [finrank_span_singleton hρ0, hSimple])).symm
 
-private theorem trace_mul_subdominant_eq_zero (E : EndMat D) {ℓ : CMat D}
-    (hLeft : Matrix.traceAdjointMap E ℓ = ℓ) {w : CMat D} (hw : w ∈ subdominantGenSpace E) :
+private theorem trace_mul_subdominant_eq_zero (E : EndMat D) {ℓ : MPSTensor.Mat D}
+    (hLeft : Matrix.traceAdjointMap E ℓ = ℓ) {w : MPSTensor.Mat D} (hw : w ∈ subdominantGenSpace E)
+        :
     Matrix.trace (ℓ * w) = 0 := by
-  let φ : CMat D →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp (LinearMap.mulLeft ℂ ℓ)
-  have hpow (μ : ℂ) (k : ℕ) (Z : CMat D) : φ (((E - μ • 1) ^ k) Z) = (1 - μ) ^ k * φ Z := by
+  let φ : MPSTensor.Mat D →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp (LinearMap.mulLeft ℂ
+      ℓ)
+  have hpow (μ : ℂ) (k : ℕ) (Z : MPSTensor.Mat D) : φ (((E - μ • 1) ^ k) Z) = (1 - μ) ^ k * φ Z :=
+      by
     induction k generalizing Z with
     | zero => simp
     | succ k ih =>
@@ -107,7 +109,7 @@ private theorem trace_mul_subdominant_eq_zero (E : EndMat D) {ℓ : CMat D}
 
 private theorem leftRightFixedPointProj_eq_spectralProj (A : MPSTensor d D)
     (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
-    {ℓ ρ : CMat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    {ℓ ρ : MPSTensor.Mat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
     (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) :
     leftRightFixedPointProj ℓ ρ =
       (Module.End.maxGenEigenspace (Kraus.mapLM A) 1).projection
@@ -151,21 +153,21 @@ theorem exists_unique_leftRightFixedPair_of_simple_dominant (A : MPSTensor d D)
   let P := U₁.projection (subdominantGenSpace E) hCompl
   obtain ⟨i₀, j₀, hρij⟩ : ∃ i j, ρ i j ≠ 0 := by
     by_contra h; push Not at h; exact hρ0 (Matrix.ext h)
-  let ψ : CMat D →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z i₀ j₀ / ρ i₀ j₀, fun _ _ => by simp [add_div]⟩,
+  let ψ : MPSTensor.Mat D →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z i₀ j₀ / ρ i₀ j₀, fun _ _ => by simp [add_div]⟩,
     fun _ _ => by simp [mul_div_assoc]⟩
-  let π : CMat D →ₗ[ℂ] ℂ := ψ.comp P
-  have hPeq (Z : CMat D) : P Z = π Z • ρ := by
+  let π : MPSTensor.Mat D →ₗ[ℂ] ℂ := ψ.comp P
+  have hPeq (Z : MPSTensor.Mat D) : P Z = π Z • ρ := by
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp
       (hUspan ▸ U₁.projection_apply_mem hCompl Z : P Z ∈ Submodule.span ℂ {ρ})
     rw [show π Z = c by change ψ (P Z) = c; rw [← hc]; simp [ψ, hρij], hc]
-  let ℓ : CMat D := Matrix.of fun i j => π (Matrix.single j i (1 : ℂ))
-  have hℓtr (Z : CMat D) : Matrix.trace (ℓ * Z) = π Z := by
+  let ℓ : MPSTensor.Mat D := Matrix.of fun i j => π (Matrix.single j i (1 : ℂ))
+  have hℓtr (Z : MPSTensor.Mat D) : Matrix.trace (ℓ * Z) = π Z := by
     conv_rhs => rw [Matrix.matrix_eq_sum_single Z]
     simp only [map_sum, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ℓ, Matrix.of_apply]
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
     rw [show Matrix.single j i (Z j i) = Z j i • Matrix.single j i (1 : ℂ) by simp,
       map_smul, smul_eq_mul, mul_comm]
-  have hWsub (Z : CMat D) : Z - P Z ∈ subdominantGenSpace E := by
+  have hWsub (Z : MPSTensor.Mat D) : Z - P Z ∈ subdominantGenSpace E := by
     rw [← U₁.ker_projection hCompl, LinearMap.mem_ker, map_sub,
       U₁.projection_apply_left hCompl ⟨P Z, U₁.projection_apply_mem hCompl Z⟩, sub_self]
   have hPair : Matrix.trace (ℓ * ρ) = 1 := by
@@ -207,12 +209,12 @@ theorem physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
           (physicalObservableTransfer A L₂ Y ρ -
             leftRightFixedPointProj ℓ ρ (physicalObservableTransfer A L₂ Y ρ)))) := by
   let E : EndMat D := Kraus.mapLM A; let P := leftRightFixedPointProj ℓ ρ
-  have hEP (Z : CMat D) : E (P Z) = P Z := by
+  have hEP (Z : MPSTensor.Mat D) : E (P Z) = P Z := by
     change E (Matrix.trace (ℓ * Z) • ρ) = Matrix.trace (ℓ * Z) • ρ; rw [map_smul, hRight]
-  have hPE (Z : CMat D) : P (E Z) = P Z := by
+  have hPE (Z : MPSTensor.Mat D) : P (E Z) = P Z := by
     simp [P, leftRightFixedPointProj, ← Matrix.trace_traceAdjointMap_mul,
       show Matrix.traceAdjointMap E ℓ = ℓ from traceAdjointMap_eq_self hLeft]
-  have hpow (k : ℕ) (Z : CMat D) : ((E - P) ^ k) (Z - P Z) = (E ^ k) Z - P Z := by
+  have hpow (k : ℕ) (Z : MPSTensor.Mat D) : ((E - P) ^ k) (Z - P Z) = (E ^ k) Z - P Z := by
     have hPEpow (m : ℕ) : P ((E ^ m) Z) = P Z := by
       induction m with | zero => rfl | succ m ih => rw [pow_succ', mul_apply_eq_comp, hPE, ih]
     induction k with
@@ -230,9 +232,9 @@ theorem physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
 private theorem sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant
     (A : MPSTensor d D)
     (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
-    {ℓ ρ : CMat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    {ℓ ρ : MPSTensor.Mat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
     (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
-    (μ : ℂ) (m : ℕ) {w : CMat D} (hw : w ∈ subdominantGenSpace (Kraus.mapLM A)) :
+    (μ : ℂ) (m : ℕ) {w : MPSTensor.Mat D} (hw : w ∈ subdominantGenSpace (Kraus.mapLM A)) :
     (((Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) - μ • 1) ^ m) w =
       ((Kraus.mapLM A - μ • 1) ^ m) w ∧
       ((Kraus.mapLM A - μ • 1) ^ m) w ∈ subdominantGenSpace (Kraus.mapLM A) := by
@@ -253,7 +255,7 @@ private theorem sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant
 
 private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
     (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
-    {ℓ ρ : CMat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    {ℓ ρ : MPSTensor.Mat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
     (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
     {μ : ℂ} (hμ0 : μ ≠ 0) (k : ℕ) :
     Module.End.genEigenspace (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) μ k =
@@ -264,7 +266,7 @@ private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
   have hCompl := isCompl_maxGenEigenspace_one_subdominant E
   have hPeq : P = U₁.projection W hCompl :=
     leftRightFixedPointProj_eq_spectralProj A hSimple hLeft hRight hPair
-  have hTU (m : ℕ) {u : CMat D} (hu : u ∈ U₁) : ((T - μ • 1) ^ m) u = (-μ) ^ m • u := by
+  have hTU (m : ℕ) {u : MPSTensor.Mat D} (hu : u ∈ U₁) : ((T - μ • 1) ^ m) u = (-μ) ^ m • u := by
     induction m with
     | zero => simp
     | succ m ih =>
@@ -333,7 +335,7 @@ theorem spectralRadius_sub_leftRightFixedPointProj_lt_one (A : MPSTensor d D)
     (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) :
     spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
       (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ)) < 1 := by
-  have : Nontrivial (CMat D) := ⟨⟨ρ, 0, fun h => by simp [h] at hPair⟩⟩
+  have : Nontrivial (MPSTensor.Mat D) := ⟨⟨ρ, 0, fun h => by simp [h] at hPair⟩⟩
   refine spectralRadius_lt_one_of_eigenvalues_lt_one _ fun μ hμ =>
     if hμ0 : μ = 0 then by simp [hμ0] else
       (hasEigenvalue_and_maxGenEigenspaceIndex_sub_leftRightFixedPointProj
@@ -358,7 +360,7 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
   classical
   let E : EndMat D := Kraus.mapLM A; let P := leftRightFixedPointProj ℓ ρ
   let T : EndMat D := E - P; let W := subdominantGenSpace E
-  let F : CMat D →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
+  let F : MPSTensor.Mat D →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
     ((LinearMap.mulLeft ℂ ℓ).comp (physicalObservableTransfer A L₁ X))
   let Z := physicalObservableTransfer A L₂ Y ρ - P (physicalObservableTransfer A L₂ Y ρ)
   have hCompl := isCompl_maxGenEigenspace_one_subdominant E
@@ -437,8 +439,8 @@ theorem exists_physicalLeftRightConnectedCorrelator_le_geometric (A : MPSTensor 
       ‖physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n‖ ≤ C * (rate : ℝ) ^ n := by
   let T : EndMat D := Kraus.mapLM A - leftRightFixedPointProj ℓ ρ
   obtain ⟨C, hC, hpow⟩ := geometric_apply_bound_of_spectralRadius_lt
-    ((Module.End.toContinuousLinearMap (CMat D)) T) rate hRate
-  let φ : CMat D →L[ℂ] ℂ := ((Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
+    ((Module.End.toContinuousLinearMap (MPSTensor.Mat D)) T) rate hRate
+  let φ : MPSTensor.Mat D →L[ℂ] ℂ := ((Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
     ((LinearMap.mulLeft ℂ ℓ).comp (physicalObservableTransfer A L₁ X))).toContinuousLinearMap
   let Z := physicalObservableTransfer A L₂ Y ρ -
     leftRightFixedPointProj ℓ ρ (physicalObservableTransfer A L₂ Y ρ)
@@ -511,7 +513,8 @@ Source: `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`, Secti
 def jordanCounterexampleObsY : Matrix (Cfg 9 1) (Cfg 9 1) ℂ :=
   Matrix.diagonal fun σ => jordanVecV (pairEquiv3.symm (σ 0)).1
 
-private noncomputable def jordanMatC : CMat 3 := jordanCounterexampleMatrix.map Complex.ofReal
+private noncomputable def jordanMatC : MPSTensor.Mat 3 :=
+    jordanCounterexampleMatrix.map Complex.ofReal
 
 private lemma jordanMat_pos (a b : Fin 3) : 0 < jordanCounterexampleMatrix a b := by
   fin_cases a <;> fin_cases b <;> simp [jordanCounterexampleMatrix]
@@ -530,7 +533,8 @@ private lemma jordanMatC_mulVec_v :
   ext a; fin_cases a <;> simp [Matrix.mulVec, dotProduct, jordanMatC, jordanCounterexampleMatrix,
     jordanVecU, jordanVecV, Fin.sum_univ_three] <;> norm_num
 
-private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → ℂ) (Z : CMat 3) :
+private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 →
+    ℂ) (Z : MPSTensor.Mat 3) :
     physicalObservableTransfer jordanCounterexampleTensor 1
         (Matrix.diagonal fun σ => d (pairEquiv3.symm (σ 0))) Z =
       Matrix.diagonal fun a => ∑ b : Fin 3, d (a, b) * jordanMatC a b * Z b b := by
@@ -554,7 +558,7 @@ private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → 
   simp_rw [hdiag]; ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.single, Fin.sum_univ_three]
 
-private lemma jordanCounterexample_transferMap_apply (Z : CMat 3) :
+private lemma jordanCounterexample_transferMap_apply (Z : MPSTensor.Mat 3) :
     Kraus.mapLM jordanCounterexampleTensor Z = Matrix.diagonal (jordanMatC *ᵥ Z.diag) := by
   have h := jordanCounterexample_obsTransfer_diagonal (fun _ => (1 : ℂ)) Z
   rw [show (Matrix.diagonal fun _ : Cfg 9 1 => (1 : ℂ)) = 1 from Matrix.diagonal_one,
@@ -635,16 +639,16 @@ theorem jordanCounterexampleTensor_spectrum :
     rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       jordanCounterexample_transferMap_apply, Matrix.diag_diagonal, jordanMatC_mulVec_v]
     ext i j; by_cases hij : i = j <;> simp [hij]
-  have hmem1 : (1 : CMat 3) ∈ E.maxGenEigenspace 1 :=
+  have hmem1 : (1 : MPSTensor.Mat 3) ∈ E.maxGenEigenspace 1 :=
     E.eigenspace_le_maxGenEigenspace (by simp [hE1])
-  have hmem4 (X : CMat 3) (h : ((E - (4 : ℂ)⁻¹ • (1 : EndMat 3)) ^ 2) X = 0) :
+  have hmem4 (X : MPSTensor.Mat 3) (h : ((E - (4 : ℂ)⁻¹ • (1 : EndMat 3)) ^ 2) X = 0) :
       X ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) := by
     rw [Module.End.mem_genEigenspace_nat, LinearMap.mem_ker]; exact h
   have hmemU : Matrix.diagonal jordanVecU ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) :=
     hmem4 _ (by rw [pow_two, mul_apply_eq_comp]; simp [hEu])
   have hmemV : Matrix.diagonal jordanVecV ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) :=
     hmem4 _ (by rw [pow_two, mul_apply_eq_comp, hEv, map_smul]; simp [hEu])
-  have hdecomp (Z : CMat 3) : ∃ (a : ℂ) (Z4 Z0 : CMat 3), Z = a • 1 + Z4 + Z0 ∧
+  have hdecomp (Z : MPSTensor.Mat 3) : ∃ (a : ℂ) (Z4 Z0 : MPSTensor.Mat 3), Z = a • 1 + Z4 + Z0 ∧
       Z4 ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) ∧ Z0 ∈ E.maxGenEigenspace 0 := by
     refine ⟨(Z 0 0 + Z 1 1 + Z 2 2) / 3,
       ((Z 0 0 - Z 1 1) / 2) • Matrix.diagonal jordanVecU +
@@ -657,18 +661,18 @@ theorem jordanCounterexampleTensor_spectrum :
     ext i j; by_cases hij : i = j
     · subst hij; fin_cases i <;> simp [jordanVecU, jordanVecV] <;> ring
     · simp [hij]
-  have hto4 {X : CMat 3} (hX : X ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ)) :
+  have hto4 {X : MPSTensor.Mat 3} (hX : X ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ)) :
       X ∈ E.maxGenEigenspace (4 : ℂ)⁻¹ :=
     E.maxGenEigenspace_eq _ ▸ E.genEigenspace_le_genEigenspace_maxUnifEigenspaceIndex _ (2 : ℕ) hX
-  have hin (s : Set ℂ) {X : CMat 3} {μ : ℂ} (hμ : μ ∈ s) (hX : X ∈ E.maxGenEigenspace μ) :
+  have hin (s : Set ℂ) {X : MPSTensor.Mat 3} {μ : ℂ} (hμ : μ ∈ s) (hX : X ∈ E.maxGenEigenspace μ) :
       X ∈ ⨆ ν ∈ s, E.maxGenEigenspace ν := le_iSup₂ (f := fun ν _ => E.maxGenEigenspace ν) μ hμ hX
-  have hkill {μ : ℂ} (s : Set ℂ) {X : CMat 3} (hμs : μ ∉ s) (hX : X ∈ E.maxGenEigenspace μ)
+  have hkill {μ : ℂ} (s : Set ℂ) {X : MPSTensor.Mat 3} (hμs : μ ∉ s) (hX : X ∈ E.maxGenEigenspace μ)
       (hXs : X ∈ ⨆ ν ∈ s, E.maxGenEigenspace ν) : X = 0 :=
     (Submodule.disjoint_def.mp (E.independent_maxGenEigenspace.disjoint_biSup hμs)) _ hX hXs
-  have hadd2 {s : Set ℂ} {μ ν : ℂ} {X Y : CMat 3} (hμ : μ ∈ s) (hν : ν ∈ s)
+  have hadd2 {s : Set ℂ} {μ ν : ℂ} {X Y : MPSTensor.Mat 3} (hμ : μ ∈ s) (hν : ν ∈ s)
       (hX : X ∈ E.maxGenEigenspace μ) (hY : Y ∈ E.maxGenEigenspace ν) :
       X + Y ∈ ⨆ η ∈ s, E.maxGenEigenspace η := Submodule.add_mem _ (hin s hμ hX) (hin s hν hY)
-  have hspan1 : E.maxGenEigenspace 1 = Submodule.span ℂ {(1 : CMat 3)} := by
+  have hspan1 : E.maxGenEigenspace 1 = Submodule.span ℂ {(1 : MPSTensor.Mat 3)} := by
     refine le_antisymm (fun Z hZ => ?_) ((Submodule.span_singleton_le_iff_mem _ _).mpr hmem1)
     obtain ⟨a, Z4, Z0, hZeq, hZ4, hZ0⟩ := hdecomp Z
     have h0 := hkill {(4 : ℂ)⁻¹, (0 : ℂ)} (by norm_num)
@@ -740,7 +744,8 @@ theorem jordanCounterexample_correlator_eq (n : ℕ) :
       one_mul, Fin.mk_one, ne_eq, zero_ne_one, not_false_eq_true, Matrix.diagonal_apply_ne,
       mul_zero, Fin.reduceFinMk, Fin.reduceEq, one_ne_zero, OfNat.ofNat_ne_zero,
       mul_inv_cancel_right₀, neg_mul, mul_neg] <;> norm_num
-  have hXtr (Z : CMat 3) : Matrix.trace (physicalObservableTransfer jordanCounterexampleTensor 1
+  have hXtr (Z : MPSTensor.Mat 3) : Matrix.trace (physicalObservableTransfer
+      jordanCounterexampleTensor 1
       jordanCounterexampleObsX Z) = jordanVecU ⬝ᵥ Z.diag := by
     rw [jordanCounterexampleObsX,
       jordanCounterexample_obsTransfer_diagonal (fun ab => jordanVecU ab.2), Matrix.trace_diagonal]

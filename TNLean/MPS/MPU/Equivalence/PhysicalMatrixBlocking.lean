@@ -59,12 +59,6 @@ theorem symmetry_eq {β : Type*} (S T : FiniteChainOperatorSymmetry β)
   cases hfg
   rfl
 
-/-- Two successive reindexings compose. -/
-theorem matrix_reindex_comp {a b c : Type*} (e₁ : a ≃ b) (e₂ : b ≃ c)
-    (X : Matrix a a ℂ) : Matrix.reindex e₂ e₂ (Matrix.reindex e₁ e₁ X) =
-      Matrix.reindex (e₁.trans e₂) (e₁.trans e₂) X :=
-  congrArg (· X) (Matrix.reindex_trans e₁ e₁ e₂ e₂)
-
 omit [Fintype α] in
 /-- The conjugated action depends on the chain identification only up to a cast of the length. -/
 theorem FiniteChainOperatorSymmetry.action_conj_eq_of_equiv {M₁ M₂ : ℕ} {γ : Type*}
@@ -105,8 +99,8 @@ theorem FiniteChainOperatorSymmetry.block_block_reindex_nestedBlockEquiv
     simp [e₁, e₂, e₃, Kraus.blockConfigEquiv_apply, reindexPhysicalConfigEquiv,
       MPSTensor.nestedBlockEquiv, hbc, hc]
   dsimp only [FiniteChainOperatorSymmetry.reindex, FiniteChainOperatorSymmetry.block]
-  rw [matrix_reindex_comp e₃ e₂, matrix_reindex_comp (e₃.trans e₂) e₁,
-    matrix_reindex_comp e₂.symm e₃.symm, matrix_reindex_comp e₁.symm]
+  rw [← Equiv.trans_apply, Matrix.reindex_trans, ← Equiv.trans_apply, Matrix.reindex_trans,
+    ← Equiv.trans_apply, Matrix.reindex_trans, ← Equiv.trans_apply, Matrix.reindex_trans]
   exact FiniteChainOperatorSymmetry.action_conj_eq_of_equiv S hlen _ _ hcomp X
 
 omit [Fintype α] in

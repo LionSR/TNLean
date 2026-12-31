@@ -7,9 +7,13 @@ module
 
 public import TNLean.MPS.Examples.KitaevChain.Bosonic
 public import TNLean.MPS.Tensor.Graded
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Circuit.Gate.TwoLevel
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Representation.ZMod2Representation
 import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # The Kitaev chain as a fermionic `ℤ₂`-graded matrix product state
@@ -41,8 +45,8 @@ namespace MPSTensor
 def kitaevParity : Fin 2 → ZMod 2 | 0 => 0 | 1 => 1
 
 /-- The Kitaev-chain virtual parity matrix is `𝒫 = diag(1, -1) = σz`. -/
-@[simp] theorem parityMatrix_kitaevParity : parityMatrix kitaevParity = pauliZ := by
-  ext a b; fin_cases a <;> fin_cases b <;> simp [parityMatrix, kitaevParity, pauliZ]
+@[simp] theorem parityMatrix_kitaevParity : parityMatrix kitaevParity = (SpinCover.pauli 2) := by
+  ext a b; fin_cases a <;> fin_cases b <;> simp [parityMatrix, kitaevParity, SpinCover.pauli_two]
 
 /-- Source: arXiv:1610.07849, lines 227, 278–281. `kitaevTensor` is an even `ℤ₂`-graded
 MPS tensor for `𝒫 = diag(1, -1)`. -/
@@ -50,26 +54,30 @@ theorem kitaevTensor_isGradedMPSTensor :
     IsGradedMPSTensor kitaevParity kitaevParity kitaevTensor := fun i => by
   rw [parityMatrix_kitaevParity]; ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [kitaevParity, pauliZ, kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [kitaevParity, SpinCover.pauli_two, QuantumCircuit.quarterTwo, Matrix.mul_apply,
+        Fin.sum_univ_two]
 
-/-- Source: arXiv:1610.07849, lines 255, 280. `kitaevTwist` is odd (`𝒫 Y 𝒫 = -Y`). -/
-theorem kitaevTwist_isOddGradedMatrix : IsOddGradedMatrix kitaevParity kitaevTwist := by
+/-- Source: arXiv:1610.07849, lines 255, 280. `QuantumCircuit.quarterTwo` is odd (`𝒫 Y 𝒫 = -Y`). -/
+theorem kitaevTwist_isOddGradedMatrix : IsOddGradedMatrix kitaevParity QuantumCircuit.quarterTwo :=
+    by
   rw [IsOddGradedMatrix, parityMatrix_kitaevParity]; ext a b
-  fin_cases a <;> fin_cases b <;> simp [pauliZ, kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_two, QuantumCircuit.quarterTwo,
+      Matrix.mul_apply,
+      Fin.sum_univ_two]
 
 /-- Source: arXiv:1610.07849, Section II.C, lines 278–281, 344–351. `{1, Y}` spans the
 commutant of `Y` in `M₂(ℂ)` (the Clifford superalgebra `ℂℓ₁`). -/
 theorem kitaevTensor_span_eq_matrixCommutant :
-    Submodule.span ℂ (Set.range kitaevTensor) = matrixCommutant kitaevTwist := by
+    Submodule.span ℂ (Set.range kitaevTensor) = matrixCommutant QuantumCircuit.quarterTwo := by
   refine le_antisymm (Submodule.span_le.mpr fun _ ⟨i, hi⟩ =>
       hi ▸ (kitaevTwist_mul_kitaevTensor i).symm) fun M hM => ?_
-  change M * kitaevTwist = kitaevTwist * M at hM
+  change M * QuantumCircuit.quarterTwo = QuantumCircuit.quarterTwo * M at hM
   have h00 : M 0 0 = M 1 1 := by
-    simpa [kitaevTwist, Matrix.mul_apply] using (congrFun (congrFun hM 1) 0).symm
+    simpa [QuantumCircuit.quarterTwo, Matrix.mul_apply] using (congrFun (congrFun hM 1) 0).symm
   have h10 : M 1 0 = -M 0 1 := by
-    simpa [kitaevTwist, Matrix.mul_apply] using (congrFun (congrFun hM 0) 0).symm
+    simpa [QuantumCircuit.quarterTwo, Matrix.mul_apply] using (congrFun (congrFun hM 0) 0).symm
   rw [show M = M 0 0 • kitaevTensor 0 + M 0 1 • kitaevTensor 1 by
-    ext a b; fin_cases a <;> fin_cases b <;> simp [kitaevTwist, h00, h10]]
+    ext a b; fin_cases a <;> fin_cases b <;> simp [QuantumCircuit.quarterTwo, h00, h10]]
   exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
 
@@ -77,8 +85,8 @@ theorem kitaevTensor_span_eq_matrixCommutant :
 The Kitaev-chain tensor is odd-type graded-injective. -/
 theorem kitaevTensor_isOddGradedInjective :
     IsOddGradedInjective kitaevParity kitaevParity kitaevTensor :=
-  ⟨kitaevTensor_isGradedMPSTensor, kitaevTwist, kitaevTwist_isOddGradedMatrix,
-    ⟨-1, neg_ne_zero.mpr one_ne_zero, by simpa using kitaevTwist_mul_self⟩,
+  ⟨kitaevTensor_isGradedMPSTensor, QuantumCircuit.quarterTwo, kitaevTwist_isOddGradedMatrix,
+    ⟨-1, neg_ne_zero.mpr one_ne_zero, by simpa using QuantumCircuit.quarterTwo_mul_self⟩,
     kitaevTensor_span_eq_matrixCommutant⟩
 
 /-- Source: arXiv:2011.12127, lines 477–478. The Kitaev-chain tensor is graded-injective. -/
@@ -100,15 +108,17 @@ theorem kitaevTensor_gradedCoeff_eq_zero (w : List (Fin 2)) :
 /-- On `N` spinless fermions, `physicalParityAction kitaevParity` acts as `Z^{⊗ N}`. -/
 theorem physicalParityAction_kitaevParity_eq_prod_pauliZ {N : ℕ}
     (ψ : (Fin N → Fin 2) → ℂ) (σ : Fin N → Fin 2) :
-    physicalParityAction kitaevParity ψ σ = (∏ k : Fin N, pauliZ (σ k) (σ k)) * ψ σ := by
+    physicalParityAction kitaevParity ψ σ = (∏ k : Fin N, (SpinCover.pauli 2) (σ k) (σ k)) * ψ σ :=
+        by
   unfold physicalParityAction; congr 1
   have hprod : ∀ l : List (Fin 2),
-      paritySign (wordParity kitaevParity l) = (l.map fun i => pauliZ i i).prod := fun l => by
+      paritySign (wordParity kitaevParity l) = (l.map fun i => (SpinCover.pauli 2) i i).prod :=
+          fun l => by
     induction l with
     | nil => simp
     | cons i l ih =>
       rw [wordParity_cons, paritySign_add, ih, List.map_cons, List.prod_cons]
-      congr 1; fin_cases i <;> simp [kitaevParity, pauliZ]
+      congr 1; fin_cases i <;> simp [kitaevParity, SpinCover.pauli_two]
   rw [hprod (List.ofFn σ), List.map_ofFn, List.prod_ofFn]; rfl
 
 /-- Source: arXiv:2011.12127, Section III.A.4, lines 1263–1266. For `c ≠ 0` and `N ≥ 1`
@@ -142,8 +152,8 @@ theorem kitaevSectorTensor_not_parity_eigenstate {c : ℂ} (hc : c ≠ 0) {N : �
 /-- Source: arXiv:1610.07849, lines 393–396. Reduced bond-dimension-two even-type graded
 MPS tensor of two stacked Kitaev chains: `{1, -iσz, -iσx, Y}`. -/
 def kitaevDoubleReducedTensor : MPTensor (Fin 2 × Fin 2) (Fin 2)
-  | (0, 0) => 1 | (1, 1) => (-Complex.I) • pauliZ
-  | (0, 1) => (-Complex.I) • pauliX | (1, 0) => kitaevTwist
+  | (0, 0) => 1 | (1, 1) => (-Complex.I) • (SpinCover.pauli 2)
+  | (0, 1) => (-Complex.I) • (SpinCover.pauli 0) | (1, 0) => QuantumCircuit.quarterTwo
 
 /-- Source: arXiv:1610.07849, lines 393–397. The reduced two-Kitaev tensor
 `{1, -iσz, -iσx, Y}` is an even-type graded-injective fermionic MPS tensor. -/
@@ -153,8 +163,9 @@ theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
   refine ⟨fun ⟨i, j⟩ => ?_, ?_⟩
   · rw [parityMatrix_kitaevParity]
     fin_cases i <;> fin_cases j <;>
-      simp [kitaevDoubleReducedTensor, prodParity, kitaevParity, pauliZ, pauliX_literal,
-        kitaevTwist, Matrix.one_fin_two, ZMod.zmod2_one_add_one]
+      simp [kitaevDoubleReducedTensor, prodParity, kitaevParity, SpinCover.pauli_two,
+          SpinCover.pauli_zero,
+        QuantumCircuit.quarterTwo, Matrix.one_fin_two, (CharTwo.add_self_eq_zero (1 : ZMod 2))]
   · rw [Kraus.IsInjective, eq_top_iff]; intro M _
     have hI := Complex.I_mul_I
     rw [show M = ((M 0 0 + M 1 1) / 2) • kitaevDoubleReducedTensor (0, 0) +
@@ -162,7 +173,8 @@ theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
         (Complex.I * (M 0 1 + M 1 0) / 2) • kitaevDoubleReducedTensor (0, 1) +
         ((M 0 1 - M 1 0) / 2) • kitaevDoubleReducedTensor (1, 0) by
       ext a b; fin_cases a <;> fin_cases b <;>
-        simp [kitaevDoubleReducedTensor, pauliZ, pauliX_literal, kitaevTwist]
+        simp [kitaevDoubleReducedTensor, SpinCover.pauli_two, SpinCover.pauli_zero,
+            QuantumCircuit.quarterTwo]
       · linear_combination (M 0 0 - M 1 1) / 2 * hI
       · linear_combination (M 0 1 + M 1 0) / 2 * hI
       · linear_combination (M 0 1 + M 1 0) / 2 * hI
@@ -191,7 +203,9 @@ noncomputable def kitaevDoubleGauge : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) �
 
 private lemma kitaevDiagUnitary_props :
     kitaevDiagUnitaryᴴ * kitaevDiagUnitary = 1 ∧
-    kitaevDiagUnitaryᴴ * kitaevTwist * kitaevDiagUnitary = (-Complex.I) • pauliZ := by
+    kitaevDiagUnitaryᴴ * QuantumCircuit.quarterTwo * kitaevDiagUnitary =
+        (-Complex.I) • (SpinCover.pauli 2) :=
+        by
   have hinv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ * 2 = 1 := by
     rw [Complex.ofReal_sqrt_inv_mul_self 2 (by norm_num)]; norm_num
   have hH : kitaevDiagUnitaryᴴ = (Real.sqrt 2 : ℂ)⁻¹ • !![1, Complex.I; 1, -Complex.I] := by
@@ -201,8 +215,11 @@ private lemma kitaevDiagUnitary_props :
   constructor
   · rw [show !![1, Complex.I; 1, -Complex.I] * !![1, 1; -Complex.I, Complex.I] = (2 : ℂ) • 1 by
       simp [Matrix.one_fin_two, one_add_one_eq_two], smul_smul, hinv, one_smul]
-  · rw [show !![1, Complex.I; 1, -Complex.I] * kitaevTwist * !![1, 1; -Complex.I, Complex.I] =
-      (2 : ℂ) • ((-Complex.I) • pauliZ) by simp [kitaevTwist, pauliZ, two_mul],
+  · rw [show !![1, Complex.I; 1, -Complex.I] * QuantumCircuit.quarterTwo * !![1, 1; -Complex.I,
+      Complex.I] =
+      (2 : ℂ) • ((-Complex.I) • (SpinCover.pauli 2)) by simp [QuantumCircuit.quarterTwo,
+          SpinCover.pauli_two,
+          two_mul],
       smul_smul, hinv, one_smul]
 
 private lemma kitaevDoubleGauge_conj_submatrix (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
@@ -227,15 +244,17 @@ private def kitaevBlockInt : Fin 2 → Fin 2 → Matrix (Fin 2) (Fin 2) ℤ
 
 private lemma kitaevBlockInt_map (i j : Fin 2) :
     (kitaevBlockInt i j).map (Int.cast : ℤ → ℂ) =
-      if i = 0 then (if j = 0 then 1 else pauliX) else (if j = 0 then kitaevTwist else pauliZ) := by
+      if i = 0 then (if j = 0 then 1 else (SpinCover.pauli 0)) else (if j =
+          0 then QuantumCircuit.quarterTwo else (SpinCover.pauli 2)) := by
   rw [Matrix.eta_fin_two (Matrix.map _ _)]
   fin_cases i <;> fin_cases j <;>
-    simp [kitaevBlockInt, kitaevTwist, pauliZ, pauliX_literal, Matrix.one_fin_two]
+    simp [kitaevBlockInt, QuantumCircuit.quarterTwo, SpinCover.pauli_two, SpinCover.pauli_zero,
+        Matrix.one_fin_two]
 
 private lemma kitaevTensor_eq_map (i : Fin 2) :
     kitaevTensor i = (kitaevBlockInt i 0).map (Int.cast : ℤ → ℂ) := by
   rw [kitaevBlockInt_map]
-  fin_cases i <;> simp [kitaevTwist, kitaevTensor, Matrix.one_fin_two]
+  fin_cases i <;> simp [QuantumCircuit.quarterTwo, kitaevTensor, Matrix.one_fin_two]
 
 private lemma gradedTensorProd_submatrix_kitaevDoublePerm (p : Fin 2 × Fin 2) :
     (gradedTensorProd kitaevParity kitaevParity kitaevTensor kitaevTensor p).submatrix
@@ -256,14 +275,15 @@ and block-diagonalizes `kitaevTensor ⊗_g kitaevTensor` into `σz^{p.2} ⊗ R^p
 theorem kitaevDouble_gauge_blockDiagonal :
     kitaevDoubleGaugeᴴ * kitaevDoubleGauge = 1 ∧
     kitaevDoubleGaugeᴴ * parityMatrix (prodParity kitaevParity kitaevParity) *
-        kitaevDoubleGauge = (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ pauliZ ∧
-    kitaevDoubleGaugeᴴ * (-(kitaevTwist ⊗ₖ (pauliZ * kitaevTwist))) *
-        kitaevDoubleGauge = pauliZ ⊗ₖ (Complex.I • pauliZ) ∧
+        kitaevDoubleGauge = (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (SpinCover.pauli 2) ∧
+    kitaevDoubleGaugeᴴ * (-(QuantumCircuit.quarterTwo ⊗ₖ ((SpinCover.pauli 2) *
+        QuantumCircuit.quarterTwo))) *
+        kitaevDoubleGauge = (SpinCover.pauli 2) ⊗ₖ (Complex.I • (SpinCover.pauli 2)) ∧
     ∀ p : Fin 2 × Fin 2,
       kitaevDoubleGaugeᴴ *
           gradedTensorProd kitaevParity kitaevParity kitaevTensor kitaevTensor p *
           kitaevDoubleGauge =
-        (if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else pauliZ) ⊗ₖ
+        (if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else (SpinCover.pauli 2)) ⊗ₖ
           kitaevDoubleReducedTensor p := by
   have hkron : ∀ A B : Matrix (Fin 2) (Fin 2) ℂ,
       (kitaevDiagUnitaryᴴ ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * (A ⊗ₖ B) *
@@ -279,7 +299,7 @@ theorem kitaevDouble_gauge_blockDiagonal :
   · have h : ∀ x, prodParity kitaevParity kitaevParity (kitaevDoublePerm x) =
         kitaevParity x.2 := by decide
     rw [kitaevDoubleGauge_conj_submatrix, show (parityMatrix (prodParity kitaevParity
-        kitaevParity)).submatrix kitaevDoublePerm kitaevDoublePerm = 1 ⊗ₖ pauliZ by
+        kitaevParity)).submatrix kitaevDoublePerm kitaevDoublePerm = 1 ⊗ₖ (SpinCover.pauli 2) by
       rw [← parityMatrix_kitaevParity, parityMatrix, parityMatrix,
         Matrix.submatrix_diagonal_equiv, ← Matrix.diagonal_one,
         Matrix.diagonal_kronecker_diagonal]
@@ -300,7 +320,7 @@ theorem kitaevDouble_gauge_blockDiagonal :
 
 private lemma evalWord_kitaevDouble_diag (w : List (Fin 2 × Fin 2)) :
     Kraus.evalWord (fun p : Fin 2 × Fin 2 =>
-        (if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else pauliZ) ⊗ₖ
+        (if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else (SpinCover.pauli 2)) ⊗ₖ
           kitaevDoubleReducedTensor p) w =
       parityPow kitaevParity (wordParity kitaevParity (w.map Prod.snd)) ⊗ₖ
         Kraus.evalWord kitaevDoubleReducedTensor w := by
@@ -312,13 +332,15 @@ private lemma evalWord_kitaevDouble_diag (w : List (Fin 2 × Fin 2)) :
     congr 1; rcases p with ⟨i, j⟩; fin_cases j <;> simp [kitaevParity, parityPow]
 
 private lemma kitaevTwist_mul_evalWord_doubleReduced (w : List (Fin 2 × Fin 2)) :
-    kitaevTwist * Kraus.evalWord kitaevDoubleReducedTensor w =
+    QuantumCircuit.quarterTwo * Kraus.evalWord kitaevDoubleReducedTensor w =
       paritySign (wordParity kitaevParity (w.map Prod.snd)) •
-        (Kraus.evalWord kitaevDoubleReducedTensor w * kitaevTwist) := by
-  have hstep : ∀ p : Fin 2 × Fin 2, kitaevTwist * kitaevDoubleReducedTensor p =
-      paritySign (kitaevParity p.2) • (kitaevDoubleReducedTensor p * kitaevTwist) := by
+        (Kraus.evalWord kitaevDoubleReducedTensor w * QuantumCircuit.quarterTwo) := by
+  have hstep : ∀ p : Fin 2 × Fin 2, QuantumCircuit.quarterTwo * kitaevDoubleReducedTensor p =
+      paritySign (kitaevParity p.2) • (kitaevDoubleReducedTensor p * QuantumCircuit.quarterTwo) :=
+          by
     rintro ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
-      simp [kitaevDoubleReducedTensor, kitaevParity, kitaevTwist, pauliZ, pauliX_literal]
+      simp [kitaevDoubleReducedTensor, kitaevParity, QuantumCircuit.quarterTwo, SpinCover.pauli_two,
+          SpinCover.pauli_zero]
   induction w with
   | nil => simp
   | cons p w ih =>
@@ -341,7 +363,7 @@ theorem kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff (w : List (Fin 2 × Fin
   rw [parityMatrix_kitaevParity] at hfac
   have hInt : ∀ p, gradedTensorProd kitaevParity kitaevParity kitaevTensor kitaevTensor p *
       kitaevDoubleGauge = kitaevDoubleGauge *
-        ((if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else pauliZ) ⊗ₖ
+        ((if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else (SpinCover.pauli 2)) ⊗ₖ
           kitaevDoubleReducedTensor p) := fun p => by
     rw [← hBlocks p, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hUr, Matrix.one_mul]
   have heval : kitaevDoubleGaugeᴴ * Kraus.evalWord
@@ -359,20 +381,21 @@ theorem kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff (w : List (Fin 2 × Fin
           simp only [Matrix.mul_assoc, hUr, Matrix.mul_one]
       _ = _ := by rw [Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
   change interleaveKoszulSign kitaevParity kitaevParity w *
-      twistedGradedCoeff kitaevTwist kitaevTensor (w.map Prod.fst) *
-      twistedGradedCoeff kitaevTwist kitaevTensor (w.map Prod.snd) = _
+      twistedGradedCoeff QuantumCircuit.quarterTwo kitaevTensor (w.map Prod.fst) *
+      twistedGradedCoeff QuantumCircuit.quarterTwo kitaevTensor (w.map Prod.snd) = _
   rw [← hfac]; unfold twistedGradedCoeff gradedCoeff
   rw [parityMatrix_kitaevParity, htr, hClose, heval, ← Matrix.mul_kronecker_mul,
     Matrix.trace_kronecker, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-  rcases zmod2_cases (wordParity kitaevParity (w.map Prod.snd)) with hw | hw
-  · have hcomm : Kraus.evalWord kitaevDoubleReducedTensor w ∈ matrixCommutant kitaevTwist := by
+  rcases ZMod.eq_zero_or_one (wordParity kitaevParity (w.map Prod.snd)) with hw | hw
+  · have hcomm : Kraus.evalWord kitaevDoubleReducedTensor w ∈ matrixCommutant
+      QuantumCircuit.quarterTwo := by
       have h := kitaevTwist_mul_evalWord_doubleReduced w
       rw [hw, paritySign_zero, one_smul] at h; exact h.symm
     have hZ0 := trace_parityMatrix_mul_eq_zero_of_mem_matrixCommutant
       kitaevTwist_isOddGradedMatrix (neg_ne_zero.mpr one_ne_zero)
-      (by simpa using kitaevTwist_mul_self) hcomm
+      (by simpa using QuantumCircuit.quarterTwo_mul_self) hcomm
     rw [parityMatrix_kitaevParity] at hZ0
     rw [hw, parityPow]; simp only [↓reduceIte, Matrix.mul_one, hZ0, mul_zero]
-  · simp [hw, parityPow, pauliZ_sq]; ring
+  · simp [hw, parityPow]; ring
 
 end MPSTensor

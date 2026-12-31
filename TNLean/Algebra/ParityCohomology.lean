@@ -71,8 +71,6 @@ private instance (hω : IsMulCocycle₂ ω) : Inv (Ext hω) :=
 private theorem ext_mul (hω : IsMulCocycle₂ ω) (a b : Ext hω) :
     a * b = (a.1 * a.2 • b.1 * ω (a.2, b.2), a.2 * b.2) := rfl
 
-private theorem ext_one (hω : IsMulCocycle₂ ω) : (1 : Ext hω) = ((ω (1, 1))⁻¹, 1) := rfl
-
 private instance (hω : IsMulCocycle₂ ω) : Group (Ext hω) :=
   Group.ofLeftAxioms
     (fun a b c => Prod.ext (by

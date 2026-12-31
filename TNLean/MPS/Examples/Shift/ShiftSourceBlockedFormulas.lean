@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
+public import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Operator.Unitary.StandardForm
 
 /-!
@@ -33,11 +34,11 @@ private theorem shiftExampleU₂_sourceU_eq_scaled_identitySwapIdentity_apply
         lr ij =
       (d : ℂ) • identitySwapIdentityMatrix d
         ((shiftExampleU₂SourceURowEquiv d).symm lr)
-        ((shiftTwoSitePhysicalEquiv d).symm ij) := by
+        ((MPOTensor.pairPairEquiv d).symm ij) := by
   obtain ⟨⟨⟨a, b⟩, ⟨c, e⟩⟩, rfl⟩ :=
     (shiftExampleU₂SourceURowEquiv d).surjective lr
   obtain ⟨⟨⟨i, j⟩, ⟨k, l⟩⟩, rfl⟩ :=
-    (shiftTwoSitePhysicalEquiv d).surjective ij
+    (MPOTensor.pairPairEquiv d).surjective ij
   simpa only [Equiv.symm_apply_apply] using
     shiftExampleU₂_sourceU_fourSpin_apply d a b c e i j k l
 
@@ -52,15 +53,15 @@ private theorem shiftExampleU₂_sourceV_eq_inv_scaled_gate_apply
         ij rl =
       (d : ℂ)⁻¹ *
         (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)
-          ((shiftTwoSitePhysicalEquiv d).symm ij)
+          ((MPOTensor.pairPairEquiv d).symm ij)
           ((shiftExampleU₂SourceVColumnEquiv d).symm rl) := by
   obtain ⟨⟨⟨i, j⟩, ⟨k, l⟩⟩, rfl⟩ :=
-    (shiftTwoSitePhysicalEquiv d).surjective ij
+    (MPOTensor.pairPairEquiv d).surjective ij
   obtain ⟨⟨⟨a, b⟩, ⟨c, e⟩⟩, rfl⟩ :=
     (shiftExampleU₂SourceVColumnEquiv d).surjective rl
   let z := SourceFactors.sourceV (shiftExampleU₂ d)
     (shiftExampleU₂SourceFactors d)
-    (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+    (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
     (shiftExampleU₂SourceVColumnEquiv d ((a, b), (c, e)))
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   have hgate := shiftExampleU₂_sourceV_fourSpin_apply d i j k l a b c e
@@ -86,7 +87,7 @@ theorem shiftExampleU₂_blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
         (shiftExampleU₂SourceFactors d).X₂ (α, I 0) l *
           ((d : ℂ) • identitySwapIdentityMatrix d
             ((shiftExampleU₂SourceURowEquiv d).symm (l, r))
-            ((shiftTwoSitePhysicalEquiv d).symm (J 0, J 1))) *
+            ((MPOTensor.pairPairEquiv d).symm (J 0, J 1))) *
             (shiftExampleU₂SourceFactors d).X₁ (I 1, γ) r := by
   simpa only [shiftExampleU₂_sourceU_eq_scaled_identitySwapIdentity_apply] using
     SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
@@ -104,7 +105,7 @@ theorem shiftExampleU₂_blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
       ∑ r : Fin r[shiftExampleU₂ d], ∑ l : Fin ℓ[shiftExampleU₂ d],
         ((d : ℂ)⁻¹ *
           (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)
-            ((shiftTwoSitePhysicalEquiv d).symm (I 0, I 1))
+            ((MPOTensor.pairPairEquiv d).symm (I 0, I 1))
             ((shiftExampleU₂SourceVColumnEquiv d).symm (r, l))) *
           (shiftExampleU₂SourceFactors d).Y₁ r (α, J 0) *
             (shiftExampleU₂SourceFactors d).Y₂ l (J 1, γ) := by
@@ -123,11 +124,11 @@ private theorem shiftExampleU₃_sourceU_eq_scaled_gate_apply
         lr ij =
       (d : ℂ) • (identitySwapIdentityMatrix d * swapTensorSwapMatrix d)
         ((shiftExampleU₃SourceURowEquiv d).symm lr)
-        ((shiftTwoSitePhysicalEquiv d).symm ij) := by
+        ((MPOTensor.pairPairEquiv d).symm ij) := by
   obtain ⟨⟨⟨a, b⟩, ⟨c, e⟩⟩, rfl⟩ :=
     (shiftExampleU₃SourceURowEquiv d).surjective lr
   obtain ⟨⟨⟨i, j⟩, ⟨k, l⟩⟩, rfl⟩ :=
-    (shiftTwoSitePhysicalEquiv d).surjective ij
+    (MPOTensor.pairPairEquiv d).surjective ij
   simpa only [Equiv.symm_apply_apply] using
     shiftExampleU₃_sourceU_fourSpin_apply d a b c e i j k l
 
@@ -141,15 +142,15 @@ private theorem shiftExampleU₃_sourceV_eq_inv_scaled_identitySwapIdentity_appl
     SourceFactors.sourceV (shiftExampleU₃ d) (shiftExampleU₃SourceFactors d)
         ij rl =
       (d : ℂ)⁻¹ * identitySwapIdentityMatrix d
-        ((shiftTwoSitePhysicalEquiv d).symm ij)
+        ((MPOTensor.pairPairEquiv d).symm ij)
         ((shiftExampleU₃SourceVColumnEquiv d).symm rl) := by
   obtain ⟨⟨⟨i, j⟩, ⟨k, l⟩⟩, rfl⟩ :=
-    (shiftTwoSitePhysicalEquiv d).surjective ij
+    (MPOTensor.pairPairEquiv d).surjective ij
   obtain ⟨⟨⟨a, b⟩, ⟨c, e⟩⟩, rfl⟩ :=
     (shiftExampleU₃SourceVColumnEquiv d).surjective rl
   let z := SourceFactors.sourceV (shiftExampleU₃ d)
     (shiftExampleU₃SourceFactors d)
-    (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+    (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
     (shiftExampleU₃SourceVColumnEquiv d ((a, b), (c, e)))
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
   have hgate := shiftExampleU₃_sourceV_fourSpin_apply d i j k l a b c e
@@ -176,7 +177,7 @@ theorem shiftExampleU₃_blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
           ((d : ℂ) •
             (identitySwapIdentityMatrix d * swapTensorSwapMatrix d)
               ((shiftExampleU₃SourceURowEquiv d).symm (l, r))
-              ((shiftTwoSitePhysicalEquiv d).symm (J 0, J 1))) *
+              ((MPOTensor.pairPairEquiv d).symm (J 0, J 1))) *
             (shiftExampleU₃SourceFactors d).X₁ (I 1, γ) r := by
   simpa only [shiftExampleU₃_sourceU_eq_scaled_gate_apply] using
     SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
@@ -192,7 +193,7 @@ theorem shiftExampleU₃_blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
     (shiftExampleU₃ d).blockOp 2 (I, J) α γ =
       ∑ r : Fin r[shiftExampleU₃ d], ∑ l : Fin ℓ[shiftExampleU₃ d],
         ((d : ℂ)⁻¹ * identitySwapIdentityMatrix d
-          ((shiftTwoSitePhysicalEquiv d).symm (I 0, I 1))
+          ((MPOTensor.pairPairEquiv d).symm (I 0, I 1))
           ((shiftExampleU₃SourceVColumnEquiv d).symm (r, l))) *
           (shiftExampleU₃SourceFactors d).Y₁ r (α, J 0) *
             (shiftExampleU₃SourceFactors d).Y₂ l (J 1, γ) := by

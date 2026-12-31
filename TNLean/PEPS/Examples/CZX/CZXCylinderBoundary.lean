@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
 public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
@@ -39,9 +40,6 @@ open scoped BigOperators Matrix Kronecker ComplexOrder
 
 namespace TNLean.PEPS
 
-private theorem zmod_two_ne_zero {n : ℕ} [Fact (2 < n)] : (2 : ZMod n) ≠ 0 := fun h ↦ by
-  have hn := Fact.out (p := 2 < n)
-  have := (small_natCast_eq_iff hn (by omega : 0 < n)).mp (by simpa using h); omega
 private theorem fin_add_one_natCast_zmod {n : ℕ} [NeZero n] (i : Fin n) :
     (((i + 1 : Fin n).val : ℕ) : ZMod n) = (i.val : ZMod n) + 1 := by
   change (((i.val + 1 % n) % n : ℕ) : ZMod n) = _
@@ -591,7 +589,8 @@ theorem reindex_czxRegionEffectiveSymmetry_czxCylinder (y₀ : ZMod height) {k :
   have hedge (e : {e // ManyBody.IsRegionBoundaryEdge R e}) (q₁ q₂ : Fin width ⊕ Fin width)
       (h1 : czxBoundaryTailPlaquette R e.val = (eP q₁).val)
       (h2 : czxBoundaryHeadPlaquette R e.val = (eP q₂).val) :
-      czxLegPhase (czxBond (eS.symm (tB, tT) ⟨_, czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes
+      czxLegPhase (Fin.twoProdEquiv (eS.symm (tB, tT) ⟨_,
+          czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes
         R e.property⟩, eS.symm (tB, tT)
           ⟨_, czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R e.property⟩)) =
       (-1 : ℂ) ^ ((Sum.elim tB tT q₁).val * (Sum.elim tB tT q₂).val) := by
@@ -672,9 +671,9 @@ theorem regionPhysicalProductMatrix_czxCylinderBoundaryIsometry_czxBoundaryFamil
         czxCylinderBoundaryIsometry (width := width) y₀ hk0 hk =
       czxCylinderBoundaryIsometry (width := width) y₀ hk0 hk *
         (Matrix.reindex (czxBoundaryPairing m width hm) (czxBoundaryPairing m width hm)
-            (MPOTensor.mpo (czxBoundaryFamily.tensor orderTwoGen) m) ⊗ₖ
+            (MPOTensor.mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) m) ⊗ₖ
           Matrix.reindex (czxBoundaryPairing m width hm) (czxBoundaryPairing m width hm)
-            (MPOTensor.mpo (czxBoundaryFamily.tensor orderTwoGen) m)) := by
+            (MPOTensor.mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) m)) := by
   rw [← mpo_reviewCZXTensor_eq_reindex m width hm]
   exact regionPhysicalProductMatrix_czxCylinderBoundaryIsometry_review y₀ hk0 hk
 end Cylinder
@@ -762,8 +761,8 @@ theorem rank_czxNormalizedRegionReducedDensity_lt_finrank_openRegionMap_czxCheck
   let s₀ := czxQubits ((0, 0), (0, 0)); let s₁ := czxQubits ((0, 0), (0, 1))
   let σ₀ : RegionPhysicalConfig (d := 16) R := fun v ↦ if v.val = v₀ then s₀ else s₁
   let ζ : Edge (torusGraph width height) → Fin 4 := fun e ↦
-    if e = torusDownEdge v₁ then czxBond (1, 0)
-    else if e = torusLeftEdge v₁ then czxBond (0, 1) else czxBond (0, 0)
+    if e = torusDownEdge v₁ then Fin.twoProdEquiv (1, 0)
+    else if e = torusLeftEdge v₁ then Fin.twoProdEquiv (0, 1) else Fin.twoProdEquiv (0, 0)
   let μ : RegionBoundaryConfig (czxPEPS width height) R := fun e ↦ ζ e.val
   have hno_int (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionIncidentEdge R e) :
       ManyBody.IsRegionBoundaryEdge R e := by

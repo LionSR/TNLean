@@ -65,7 +65,7 @@ open scoped ScalarCohomology
 The physical unitary relating the blocked cluster tensor to the fixed-point tensor: its row
 `i` lists the entries of `√2 · A_cluster^i`. -/
 def clusterSPTUnitary : Matrix (Fin 4) (Fin (2 * 2)) ℂ := fun i j =>
-  (Real.sqrt 2 : ℂ) * clusterBlocked i (sptPair j).1 (sptPair j).2
+  (Real.sqrt 2 : ℂ) * clusterBlocked i (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm j).2
 
 /-- **The blocked cluster tensor is the fixed-point tensor up to a physical
 unitary.** Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
@@ -79,7 +79,7 @@ theorem clusterBlocked_eq_sum_sptFixedPointTensor (i : Fin 4) :
   conv_lhs => rw [Matrix.matrix_eq_sum_single (clusterBlocked i)]
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  simp only [sptPair, Equiv.symm_apply_apply, sptScale]
+  simp only [Equiv.symm_apply_apply, sptScale]
   rw [mul_comm (clusterBlocked i a b), ← mul_assoc, h2, one_mul, Matrix.smul_single,
     smul_eq_mul, mul_one]
 
@@ -99,7 +99,7 @@ theorem clusterSPTUnitary_mul_conjTranspose :
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    simp only [sptPair, Equiv.symm_apply_apply]
+    simp only [Equiv.symm_apply_apply]
     rw [← hs]; ring
   rw [hik]
   fin_cases i <;> fin_cases k <;>

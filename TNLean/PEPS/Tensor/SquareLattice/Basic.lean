@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Tensor.Network.Defs
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # The polynomial-bond PEPS approximation statement
@@ -94,5 +95,10 @@ def PolynomialPEPSApproximation : Prop :=
         ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)),
           ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} → HasPEPSApproximation C c L q Ω
+
+/-- The site `(i, j)` of the open square of side `L`, placed in the plane at `(i + 1, j + 1)`, so
+that the sites form `Λ_L = {1, …, L}²`. Source: `00-introduction.tex`, line 21. -/
+def sitePosition (L : ℕ) (v : SquareLatticeVertex L L) : ℝ × ℝ :=
+  (((v.1 : ℕ) : ℝ) + 1, ((v.2 : ℕ) : ℝ) + 1)
 
 end TNLean.PEPS.Approximation

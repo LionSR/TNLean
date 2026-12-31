@@ -59,7 +59,7 @@ theorem IsMPOFusionUpToQCA.exists_zippers (h : IsMPOFusionUpToQCA O N e dual U V
         (∀ s, IsRegular (Z s)) ∧
         (∀ s n, 0 < n → mpo (Z s) n = mpo (U a b s.1 s.2) n * mpo (O s.1) n) ∧
         HasZippers (MPOTensor.mulTensor (O a) (O b)) Z Finset.univ
-          (pairMatrix (X a) (X b)) (pairMatrix (Y a) (Y b)) k := by
+          (productBoundary (X a) (X b)) (productBoundary (Y a) (Y b)) k := by
   choose X Y l hl using fun a => (h.isRegular a).exists_localizedEnds
   let k := Finset.univ.sup l + 1
   have hloc (a) : HasFixedEnds (O a) (X a) (Y a) k :=

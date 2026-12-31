@@ -42,8 +42,14 @@ open scoped Matrix BigOperators
 
 namespace Matrix
 
-private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
-private abbrev Vec4 := Fin 4 → ℂ
+/-- Complex `4 × 4` matrices. -/
+abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
+/-- Complex vectors of length four. -/
+abbrev Vec4 := Fin 4 → ℂ
+/-- Complex `3 × 3` matrices. -/
+abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
+/-- Complex vectors of length three. -/
+abbrev Vec3 := Fin 3 → ℂ
 
 /-! ## Polynomial nonvanishing and cancellation lemmas -/
 

@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZX
 public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.Algebra.QubitBasics
 import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 
@@ -158,20 +159,20 @@ def czxPlaquettePhysical (q : TorusVertex width height → Fin 2)
 read their endpoint plaquettes in the tensor's native order. -/
 noncomputable def czxPlaquetteBondConfig (q : TorusVertex width height → Fin 2) :
     Edge (torusGraph width height) → Fin 4 :=
-  (Sum.elim (fun v => czxBond (q (v.1+1,v.2+1), q (v.1+1,v.2)))
-    (fun v => czxBond (q (v.1,v.2+1), q (v.1+1,v.2+1)))) ∘ torusEdgeEquiv.symm
+  (Sum.elim (fun v => Fin.twoProdEquiv (q (v.1+1,v.2+1), q (v.1+1,v.2)))
+    (fun v => Fin.twoProdEquiv (q (v.1,v.2+1), q (v.1+1,v.2+1)))) ∘ torusEdgeEquiv.symm
 
 @[simp] theorem czxPlaquetteBondConfig_right (q : TorusVertex width height → Fin 2)
     (v : TorusVertex width height) :
     czxPlaquetteBondConfig q (torusRightEdge v) =
-      czxBond (q (v.1+1,v.2+1), q (v.1+1,v.2)) := by
+      Fin.twoProdEquiv (q (v.1+1,v.2+1), q (v.1+1,v.2)) := by
   change (Sum.elim _ _) (torusEdgeEquiv.symm (torusEdgeEquiv (Sum.inl v))) = _
   simp only [Equiv.symm_apply_apply, Sum.elim_inl]
 
 @[simp] theorem czxPlaquetteBondConfig_up (q : TorusVertex width height → Fin 2)
     (v : TorusVertex width height) :
     czxPlaquetteBondConfig q (torusUpEdge v) =
-      czxBond (q (v.1,v.2+1), q (v.1+1,v.2+1)) := by
+      Fin.twoProdEquiv (q (v.1,v.2+1), q (v.1+1,v.2+1)) := by
   change (Sum.elim _ _) (torusEdgeEquiv.symm (torusEdgeEquiv (Sum.inr v))) = _
   simp only [Equiv.symm_apply_apply, Sum.elim_inr]
 

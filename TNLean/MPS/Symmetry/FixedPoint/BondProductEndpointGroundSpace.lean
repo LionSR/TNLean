@@ -82,11 +82,11 @@ theorem twoSiteBondInteraction_groundSpaceMap_sptFixedPointTensor
       (groundSpaceMap (sptFixedPointTensor D) 2 X) = 0 := by
   have hform : groundSpaceMap (sptFixedPointTensor D) 2 X =
       fun s => matrixUnitBondVector D
-        (finProdFinEquiv ((sptPair (s 0)).2, (sptPair (s 1)).1)) *
-        (sptScale D * X (sptPair (s 1)).2 (sptPair (s 0)).1) := by
+        (finProdFinEquiv ((finProdFinEquiv.symm (s 0)).2, (finProdFinEquiv.symm (s 1)).1)) *
+        (sptScale D * X (finProdFinEquiv.symm (s 1)).2 (finProdFinEquiv.symm (s 0)).1) := by
     funext s
     rw [groundSpaceMap_sptFixedPointTensor_two_apply]
-    simp [matrixUnitBondVector_apply, sptPair, sptScale, ← mul_assoc,
+    simp [matrixUnitBondVector_apply, sptScale, ← mul_assoc,
       Complex.ofReal_sqrt_inv_mul_self (D : ℝ) (Nat.cast_nonneg D),
       Complex.ofReal_natCast]
   simpa only [hform] using twoSiteBondPenalty_mulVec_separable

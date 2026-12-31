@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 public import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
@@ -45,28 +46,20 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Coordinate transport -/
 
-/-- The common left-associated coordinates for three consecutive physical sites.
-The equivalence sends a configuration `x` to `((x 0, x 1), x 2)`.
-
-Source: Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 (`lem:comm`), pages 2--3. -/
-def threeSiteParentInteractionEquiv (n : Type*) :
-    (Fin 3 → n) ≃ ((n × n) × n) :=
-  (finThreeArrowEquiv n).trans (Equiv.prodAssoc n n n).symm
-
 /-- In common left-associated three-site coordinates, the first-pair lift of a
 two-site operator is its left overlapping matrix lift.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 (`lem:comm`), pages 2--3. -/
 theorem leftPairLift_toMatrix_reindex_leftAssociated
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
-    Matrix.reindex (threeSiteParentInteractionEquiv α)
-        (threeSiteParentInteractionEquiv α)
+    Matrix.reindex (threeSiteEquiv α)
+        (threeSiteEquiv α)
         (LinearMap.toMatrix' (leftPairLift Q)) =
       Matrix.leftOverlappingLift
         (Matrix.reindex (finTwoArrowEquiv α)
           (finTwoArrowEquiv α) (LinearMap.toMatrix' Q)) := by
   classical
-  rw [threeSiteParentInteractionEquiv]
+  rw [threeSiteEquiv]
   change Matrix.reindex (Equiv.prodAssoc α α α).symm
       (Equiv.prodAssoc α α α).symm
       (Matrix.reindex (finThreeArrowEquiv α)
@@ -83,14 +76,14 @@ two-site operator is its right overlapping matrix lift.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 (`lem:comm`), pages 2--3. -/
 theorem rightPairLift_toMatrix_reindex_leftAssociated
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
-    Matrix.reindex (threeSiteParentInteractionEquiv α)
-        (threeSiteParentInteractionEquiv α)
+    Matrix.reindex (threeSiteEquiv α)
+        (threeSiteEquiv α)
         (LinearMap.toMatrix' (rightPairLift Q)) =
       Matrix.rightOverlappingLift
         (Matrix.reindex (finTwoArrowEquiv α)
           (finTwoArrowEquiv α) (LinearMap.toMatrix' Q)) := by
   classical
-  rw [threeSiteParentInteractionEquiv]
+  rw [threeSiteEquiv]
   change Matrix.reindex (Equiv.prodAssoc α α α).symm
       (Equiv.prodAssoc α α α).symm
       (Matrix.reindex (finThreeArrowEquiv α)

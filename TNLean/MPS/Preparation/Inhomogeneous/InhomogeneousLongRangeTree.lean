@@ -523,7 +523,7 @@ end TreePreparation
 section LogLogDepth
 
 /-- A tree height fitting blocks between `q ≥ 4 s` and `2 q` sites. -/
-private lemma exists_tree_height {s q : ℕ} (hs : 0 < s) (hq : 4 * s ≤ q) :
+lemma exists_tree_height {s q : ℕ} (hs : 0 < s) (hq : 4 * s ≤ q) :
     ∃ h, h ≤ Nat.log 2 q ∧ 2 ^ (h + 2) * s ≤ q ∧ 2 * q ≤ 2 ^ (h + 1) * (8 * s) := by
   obtain ⟨h, h1, h2⟩ := exists_two_pow_le hs hq
   refine ⟨h, Nat.le_log_of_pow_le one_lt_two ?_, h1, by linarith only [h2]⟩

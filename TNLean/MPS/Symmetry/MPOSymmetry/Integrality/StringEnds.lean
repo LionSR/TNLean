@@ -119,30 +119,31 @@ structure StringEnds (A : MPOTensor d D) where
 /-! ### Localization of products -/
 
 /-- `X, X' ↦ X ⊗ X'` as a bilinear map. -/
-def pairMatrixₗ (D₁ D₂ : ℕ) : Matrix (Fin D₁) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin D₂) ℂ →ₗ[ℂ]
+noncomputable def pairMatrixₗ (D₁ D₂ : ℕ) : Matrix (Fin D₁) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin
+    D₂) ℂ →ₗ[ℂ]
     Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) ℂ :=
-  LinearMap.mk₂ ℂ pairMatrix
-    (fun _ _ _ => by ext; simp [pairMatrix, add_mul])
-    (fun _ _ _ => by ext; simp [pairMatrix, mul_assoc])
-    (fun _ _ _ => by ext; simp [pairMatrix, mul_add])
-    (fun _ _ _ => by ext; simp [pairMatrix, mul_left_comm])
+  LinearMap.mk₂ ℂ productBoundary
+    (fun _ _ _ => by ext; simp [productBoundary, add_mul])
+    (fun _ _ _ => by ext; simp [productBoundary, mul_assoc])
+    (fun _ _ _ => by ext; simp [productBoundary, mul_add])
+    (fun _ _ _ => by ext; simp [productBoundary, mul_left_comm])
 
 theorem pairMatrix_mul (X M : Matrix (Fin D₁) (Fin D₁) ℂ) (X' M' : Matrix (Fin D₂) (Fin D₂) ℂ) :
-    pairMatrix X X' * pairMatrix M M' = pairMatrix (X * M) (X' * M') := by
-  rw [pairMatrix, pairMatrix, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul]; rfl
+    productBoundary X X' * productBoundary M M' = productBoundary (X * M) (X' * M') := by
+  rw [productBoundary, productBoundary, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul]; rfl
 
 theorem conjTranspose_pairMatrix (X : Matrix (Fin D₁) (Fin D₁) ℂ)
-    (X' : Matrix (Fin D₂) (Fin D₂) ℂ) : (pairMatrix X X')ᴴ = pairMatrix Xᴴ X'ᴴ := by
-  rw [pairMatrix, Matrix.conjTranspose_submatrix, Matrix.conjTranspose_kronecker]; rfl
+    (X' : Matrix (Fin D₂) (Fin D₂) ℂ) : (productBoundary X X')ᴴ = productBoundary Xᴴ X'ᴴ := by
+  rw [productBoundary, Matrix.conjTranspose_submatrix, Matrix.conjTranspose_kronecker]; rfl
 
 theorem mulTensor_eq_sum_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D₂) (i k : Fin d) :
-    mulTensor A B (i, k) = ∑ j, pairMatrix (A (i, j)) (B (j, k)) := by
+    mulTensor A B (i, k) = ∑ j, productBoundary (A (i, j)) (B (j, k)) := by
   ext x y
-  simp [pairMatrix, Matrix.sum_apply]
+  simp [productBoundary, Matrix.sum_apply]
 
 theorem gramEnd_mulTensor_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D₂)
     (p : Fin d × Fin d) (M : Matrix (Fin D₁) (Fin D₁) ℂ) (M' : Matrix (Fin D₂) (Fin D₂) ℂ) :
-    gramEnd (MPOTensor.mulTensor A B) p (pairMatrix M M') =
+    gramEnd (MPOTensor.mulTensor A B) p (productBoundary M M') =
     ∑ q, pairMatrixₗ D₁ D₂ (A (p.1, q.1) * M * (A (p.2, q.2))ᴴ) (gramEnd B q M') := by
   simp only [gramEnd_apply, mulTensor_eq_sum_pairMatrix, Matrix.conjTranspose_sum, Matrix.sum_mul,
     Matrix.mul_sum, conjTranspose_pairMatrix, pairMatrix_mul, map_sum, Fintype.sum_prod_type]
@@ -156,7 +157,7 @@ theorem gramEnd_mulTensor_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D�
 theorem IsLocalizedAt.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} {k l : ℕ}
     (hA : IsLocalizedAt (gramEnd A) X k) (hB : IsLocalizedAt (gramEnd B) X' l) :
-    IsLocalizedAt (gramEnd (mulTensor A B)) (pairMatrix X X') (k + l) :=
+    IsLocalizedAt (gramEnd (mulTensor A B)) (productBoundary X X') (k + l) :=
   IsLocalizedAt.pairing (t := pairMatrixₗ D₁ D₂)
     (fun p q M => A (p.1, q.1) * M * (A (p.2, q.2))ᴴ)
     (gramEnd_mulTensor_pairMatrix A B)
@@ -166,7 +167,7 @@ theorem IsStableAt.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} {l : ℕ}
     (hA : ∑ i, gramEnd A (i, i) X = (d : ℂ) • X)
     (hB : IsLocalizedAt (gramEnd B) X' l) :
-    IsStableAt (gramEnd (mulTensor A B)) (pairMatrix X X') l :=
+    IsStableAt (gramEnd (mulTensor A B)) (productBoundary X X') l :=
   IsStableAt.pairing (t := pairMatrixₗ D₁ D₂)
     (fun p q M => A (p.1, q.1) * M * (A (p.2, q.2))ᴴ)
     (gramEnd_mulTensor_pairMatrix A B)
@@ -174,14 +175,14 @@ theorem IsStableAt.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
 
 theorem IsLeftLocalized.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} (hA : IsLeftLocalized A X)
-    (hB : IsLeftLocalized B X') : IsLeftLocalized (mulTensor A B) (pairMatrix X X') := by
+    (hB : IsLeftLocalized B X') : IsLeftLocalized (mulTensor A B) (productBoundary X X') := by
   obtain ⟨k, hk⟩ := hA
   obtain ⟨l, hl⟩ := hB
   exact ⟨k + l, hk.mulTensor hl⟩
 
 theorem gramEnd_daggerTensor_mulTensor_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D₂)
     (p : Fin d × Fin d) (M' : Matrix (Fin D₂) (Fin D₂) ℂ) (M : Matrix (Fin D₁) (Fin D₁) ℂ) :
-    gramEnd (daggerTensor (MPOTensor.mulTensor A B)) p (pairMatrix M M') =
+    gramEnd (daggerTensor (MPOTensor.mulTensor A B)) p (productBoundary M M') =
     ∑ q, pairMatrixₗ D₁ D₂ (gramEnd (daggerTensor A) q M)
       (daggerTensor B (p.1, q.1) * M' * (daggerTensor B (p.2, q.2))ᴴ) := by
   have h : ∀ {D : ℕ} (A : MPOTensor d D) (i j), daggerTensor A (i, j) = (A (j, i))ᴴ :=
@@ -199,7 +200,8 @@ theorem IsLocalizedAt.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTens
     {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
     {k l : ℕ} (hA : IsLocalizedAt (gramEnd (daggerTensor A)) Y k)
     (hB : IsLocalizedAt (gramEnd (daggerTensor B)) Y' l) :
-    IsLocalizedAt (gramEnd (daggerTensor (MPOTensor.mulTensor A B))) (pairMatrix Y Y') (l + k) :=
+    IsLocalizedAt (gramEnd (daggerTensor (MPOTensor.mulTensor A B))) (productBoundary Y Y') (l + k)
+        :=
   IsLocalizedAt.pairing (t := (pairMatrixₗ D₁ D₂).flip)
     (fun p q M => daggerTensor B (p.1, q.1) * M * (daggerTensor B (p.2, q.2))ᴴ)
     (gramEnd_daggerTensor_mulTensor_pairMatrix A B)
@@ -209,7 +211,7 @@ theorem IsStableAt.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor 
     {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
     {k : ℕ} (hA : IsLocalizedAt (gramEnd (daggerTensor A)) Y k)
     (hB : ∑ i, gramEnd (daggerTensor B) (i, i) Y' = (d : ℂ) • Y') :
-    IsStableAt (gramEnd (daggerTensor (MPOTensor.mulTensor A B))) (pairMatrix Y Y') k :=
+    IsStableAt (gramEnd (daggerTensor (MPOTensor.mulTensor A B))) (productBoundary Y Y') k :=
   IsStableAt.pairing (t := (pairMatrixₗ D₁ D₂).flip)
     (fun p q M => daggerTensor B (p.1, q.1) * M * (daggerTensor B (p.2, q.2))ᴴ)
     (gramEnd_daggerTensor_mulTensor_pairMatrix A B)
@@ -218,7 +220,7 @@ theorem IsStableAt.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor 
 theorem IsLeftLocalized.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
     (hA : IsLeftLocalized (daggerTensor A) Y) (hB : IsLeftLocalized (daggerTensor B) Y') :
-    IsLeftLocalized (daggerTensor (MPOTensor.mulTensor A B)) (pairMatrix Y Y') := by
+    IsLeftLocalized (daggerTensor (MPOTensor.mulTensor A B)) (productBoundary Y Y') := by
   obtain ⟨k, hk⟩ := hA
   obtain ⟨l, hl⟩ := hB
   exact ⟨l + k, hk.daggerTensor_mulTensor hl⟩
@@ -278,19 +280,19 @@ theorem IsZigzag.submatrix {A : MPOTensor d D₁} {X Y : Matrix (Fin D₁) (Fin 
   exact congrArg (fun M => M.submatrix f f) (hk n hn)
 
 theorem conjMat_pairMatrix (X : Matrix (Fin D₁) (Fin D₁) ℂ) (X' : Matrix (Fin D₂) (Fin D₂) ℂ) :
-    conjMat (pairMatrix X X') =
-      (pairMatrix (conjMat X') (conjMat X)).submatrix (productBondSwapEquiv D₁ D₂)
+    conjMat (productBoundary X X') =
+      (productBoundary (conjMat X') (conjMat X)).submatrix (productBondSwapEquiv D₁ D₂)
         (productBondSwapEquiv D₁ D₂) := by
   ext x y
-  simp only [Matrix.map_apply, pairMatrix, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+  simp only [Matrix.map_apply, productBoundary, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
     map_mul, productBondSwapEquiv, Equiv.trans_apply, Equiv.symm_apply_apply, Equiv.prodComm_apply,
     Prod.fst_swap, Prod.snd_swap, mul_comm]
 
 /-- **String ends of a product.** -/
 noncomputable def StringEnds.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     (S : StringEnds A) (T : StringEnds B) : StringEnds (mulTensor A B) where
-  X := pairMatrix S.X T.X
-  Y := pairMatrix S.Y T.Y
+  X := productBoundary S.X T.X
+  Y := productBoundary S.Y T.Y
   κ := S.κ * T.κ
   κ' := T.κ' * S.κ'
   isBounded := S.isBounded.mulTensor T.isBounded

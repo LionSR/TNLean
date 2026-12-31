@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
@@ -31,7 +32,7 @@ namespace MPOTensor.CZX
 /-- The literal printed tensor of arXiv:1703.09188, Example `example:czx`
 (lines 1923–1929). This is a counterexample witness, not the shared CZX MPU. -/
 def printed2017Tensor : MPOTensor 2 2 :=
-  fun (u, d) l r ↦ MPSTensor.pauliX u d * (if u = l then 1 else 0) *
+  fun (u, d) l r ↦ (SpinCover.pauli 0) u d * (if u = l then 1 else 0) *
     ((↑(Real.sqrt 2) : ℂ)⁻¹ * (-1) ^ (l.val * r.val))
 
 /-- At two sites the all-zero output row has just one entry, of value one half.
@@ -50,7 +51,7 @@ theorem printed2017Tensor_two_zero_row (τ : Fin 2 → Fin 2) :
   fin_cases a <;> fin_cases b <;>
     norm_num [mpo, mpoMatrixEntry, List.ofFn_succ, evalWord_cons, evalWord_nil,
       Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, printed2017Tensor,
-      MPSTensor.pauliX, hs, funext_iff, Fin.forall_fin_two]
+      SpinCover.pauli_zero, hs, funext_iff, Fin.forall_fin_two]
 
 /-- The literal normalized-Hadamard tensor in arXiv:1703.09188,
 `example:czx`, fails the MPU predicate already at length two. -/

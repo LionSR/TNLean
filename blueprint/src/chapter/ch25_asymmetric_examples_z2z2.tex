@@ -744,8 +744,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 \begin{lemma}[The anomaly class of the full group]%
     \label{thm:asymex_z2z2_anomaly_class}
     \lean{Z2Z2Condensation.H3π_omega_kleinFamily_eq_kleinCocycle,
-        Z2Z2Condensation.xHom,
-        Z2Z2Condensation.yHom,
+        Multiplicative.zmodTwoInl,
+        Multiplicative.zmodTwoInr,
         Z2Z2Condensation.xyHom,
         MPOTensor.GroupFamily.orderTwoFamily,
         MPOTensor.GroupFamily.FusionData.orderTwo,
@@ -772,7 +772,7 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         Z2Z2Condensation.kleinTensor_y,
         Z2Z2Condensation.kleinTensor_x,
         Z2Z2Condensation.kleinTensor_xy,
-        MPOTensor.GroupFamily.orderTwoGen,
+        Multiplicative.zmodTwoGen,
         MPOTensor.GroupFamily.orderTwoGen_pow_two,
         MPOTensor.GroupFamily.orderTwoBondDim,
         MPOTensor.GroupFamily.orderTwoLabelTensor,
@@ -1085,11 +1085,10 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{theorem}[The anomaly class of the printed symmetry]
     \label{thm:asymex_klein_printed_anomaly_class}
-    \lean{KleinSymmetry.aHom,KleinSymmetry.printedFamily_comap_aHom,
+    \lean{KleinSymmetry.printedFamily_comap_aHom,
         KleinSymmetry.orderTwoFamily_tensorA_isNormalRepresentation,
         KleinSymmetry.tensorA_isReduction,KleinSymmetry.aFusionData,
-        KleinSymmetry.aFusionData_isAssociator,
-        KleinSymmetry.bHom,KleinSymmetry.printedFamily_comap_bHom,
+        KleinSymmetry.aFusionData_isAssociator,KleinSymmetry.printedFamily_comap_bHom,
         KleinSymmetry.bLabelTensor_mul,KleinSymmetry.bFusionData,
         KleinSymmetry.cyclicInvariant_omega_printedFamily_a,
         KleinSymmetry.cyclicInvariant_omega_printedFamily_b,

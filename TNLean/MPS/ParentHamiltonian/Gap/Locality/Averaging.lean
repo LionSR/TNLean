@@ -87,7 +87,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
   {A B : Matrix (Config X) (Config X) ℂ}
 
 /-- The error in a regional expectation is orthogonal to its range. -/
-theorem trace_sub_regionExpectation_mul (A : Matrix (Config X) (Config X) ℂ)
+theorem trace_conjTranspose_sub_regionExpectation_mul (A : Matrix (Config X) (Config X) ℂ)
     (hB : B ∈ supportedOperators X D) :
     ((A - regionExpectation D A)ᴴ * B).trace = 0 := by
   rw [conjTranspose_sub, Matrix.sub_mul, trace_sub, ← regionExpectation_conjTranspose,
@@ -130,7 +130,7 @@ theorem two_mul_hsNorm_sq_sub_regionExpectation_le {r : ℝ}
     linarith
   obtain ⟨B, hB, hb⟩ := exists_commuting_of_le_trace_orbit _ hz
   have hzero : (Zᴴ * B).trace = 0 :=
-    trace_sub_regionExpectation_mul A (mem_supportedOperators_of_commute_unitary hb)
+    trace_conjTranspose_sub_regionExpectation_mul A (mem_supportedOperators_of_commute_unitary hb)
   rw [hzero, Complex.zero_re] at hB
   change 2 * hsNorm Z ^ 2 ≤ r
   linarith

@@ -11,7 +11,7 @@ import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
@@ -110,17 +110,13 @@ private theorem diagSignMat_props {d : ℕ} [NeZero d] (s : Bool) :
       by simp only [diagSignMat, Bool.false_eq_true, ↓reduceIte, Matrix.det_diagonal]
          rw [Finset.prod_ite_eq' Finset.univ (0 : Fin d × Fin d)]; simp⟩
   · exact ⟨by simp [diagSignMat], by simp [diagSignMat], by simp [diagSignMat]⟩
-private noncomputable def sympRegroupR {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r) :
-    Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
-  Matrix.reindex (Matrix.evenPairRegroupEquiv hℓ hr).symm (Matrix.evenPairRegroupEquiv hℓ hr).symm
-    ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ Matrix.symplecticOrthogonalR)
 private theorem sympRegroupR_props {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r) :
-    (sympRegroupR hℓ hr).IsUnitaryBetween ∧
-    (sympRegroupR hℓ hr).map (starRingEnd ℂ) =
-      (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * sympRegroupR hℓ hr ∧
-    (sympRegroupR hℓ hr).map (starRingEnd ℂ) =
-      sympRegroupR hℓ hr * (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) ∧
-    ((sympRegroupR hℓ hr).det = 1 ∨ (sympRegroupR hℓ hr).det = -1) := by
+    (Matrix.regroupedR hℓ hr).IsUnitaryBetween ∧
+    (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
+      (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * Matrix.regroupedR hℓ hr ∧
+    (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
+      Matrix.regroupedR hℓ hr * (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) ∧
+    ((Matrix.regroupedR hℓ hr).det = 1 ∨ (Matrix.regroupedR hℓ hr).det = -1) := by
   let e := (Matrix.evenPairRegroupEquiv hℓ hr).symm
   have hYYT : (Matrix.symplecticY ⊗ₖ Matrix.symplecticY)ᵀ =
       Matrix.symplecticY ⊗ₖ Matrix.symplecticY := by
@@ -132,10 +128,10 @@ private theorem sympRegroupR_props {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r)
       Matrix.symplecticOrthogonalR.map (starRingEnd ℂ) := rfl
   have hside (M₁ M₂ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
       (hM : Matrix.symplecticOrthogonalR.map (starRingEnd ℂ) = M₁ * M₂) :
-      (sympRegroupR hℓ hr).map (starRingEnd ℂ) =
+      (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
         Matrix.reindex e e ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ M₁) *
         Matrix.reindex e e ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ M₂) := by
-    rw [sympRegroupR]; change Matrix.reindex e e
+    rw [Matrix.regroupedR]; change Matrix.reindex e e
       (((1 : Matrix _ _ ℂ) ⊗ₖ Matrix.symplecticOrthogonalR).map (starRingEnd ℂ)) = _
     rw [Matrix.map_star_kronecker, map_star_one_mat, hM, ← Matrix.reindex_mul,
       ← Matrix.mul_kronecker_mul, one_mul]
@@ -143,22 +139,24 @@ private theorem sympRegroupR_props {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r)
         (Matrix.symplecticY ⊗ₖ Matrix.symplecticY)) =
       Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr := by
     rw [← Matrix.reindex_sourceSkewForm_kronecker hℓ hr]; simp [e]
-  have hu : (sympRegroupR hℓ hr).IsUnitaryBetween :=
+  have hu : (Matrix.regroupedR hℓ hr).IsUnitaryBetween :=
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr <| Matrix.reindex_mem_unitaryGroup _ _
       (Matrix.kronecker_mem_unitary (one_mem _) <| Matrix.mem_unitaryGroup_iff'.mpr <| by
         rw [Matrix.star_eq_conjTranspose]; exact Matrix.symplecticOrthogonalR_identities.1)
-  have hL : (sympRegroupR hℓ hr).map (starRingEnd ℂ) =
-      (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * sympRegroupR hℓ hr := by
+  have hL : (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
+      (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * Matrix.regroupedR hℓ hr := by
     rw [hside _ _ (by simpa [Matrix.transpose_mul, hYYT, hconjT] using
       (congrArg Matrix.transpose hR1).symm), hYY]; rfl
   refine ⟨hu, hL, by rw [hside _ _ (by simpa [Matrix.transpose_mul, hYYT, hconjT] using
       (congrArg Matrix.transpose hR2).symm), hYY]; rfl, sq_eq_one_iff.mp ?_⟩
-  have hdet_real : star (sympRegroupR hℓ hr).det = (sympRegroupR hℓ hr).det := by
+  have hdet_real : star (Matrix.regroupedR hℓ hr).det = (Matrix.regroupedR hℓ hr).det := by
     have hd := congrArg Matrix.det hL
-    rw [show ((sympRegroupR hℓ hr).map (starRingEnd ℂ)).det = star (sympRegroupR hℓ hr).det from
+    rw [show ((Matrix.regroupedR hℓ hr).map (starRingEnd ℂ)).det =
+        star (Matrix.regroupedR hℓ hr).det from
       (RingHom.map_det (starRingEnd ℂ) _).symm, Matrix.det_mul, Matrix.det_kronecker,
       det_sourceSkewForm, det_sourceSkewForm] at hd; simpa using hd
-  have h1 := congrArg Matrix.det (show (sympRegroupR hℓ hr)ᴴ * sympRegroupR hℓ hr = 1 from hu.1)
+  have h1 := congrArg Matrix.det (show (Matrix.regroupedR hℓ hr)ᴴ * Matrix.regroupedR hℓ hr =
+      1 from hu.1)
   rw [Matrix.det_mul, Matrix.det_conjTranspose, hdet_real, Matrix.det_one, ← sq] at h1; exact h1
 
 /-- **Eight-phase classification for even ranks on the pointwise-standard-form locus.**
@@ -190,10 +188,10 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
           (conjugationSymmetry (Fin 2 → Fin d)) (W p.1 p.2.1 p.2.2) X) := by
   let f : Fin d × Fin d ≃ Fin r × Fin ℓ := e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r))
   let gU (c s : Bool) : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ :=
-    if c then sympRegroupR hℓ hr * (diagSignMat (d := d) s).submatrix e id
+    if c then Matrix.regroupedR hℓ hr * (diagSignMat (d := d) s).submatrix e id
     else (diagSignMat (d := d) s).submatrix e id
   let gV (c s : Bool) : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ :=
-    if c then (diagSignMat (d := d) s).submatrix id f.symm * sympRegroupR hr hℓ
+    if c then (diagSignMat (d := d) s).submatrix id f.symm * Matrix.regroupedR hr hℓ
     else (diagSignMat (d := d) s).submatrix id f.symm
   obtain ⟨hR1u, hR1L, -, hR1d⟩ := sympRegroupR_props hℓ hr
   obtain ⟨hR2u, -, hR2R, hR2d⟩ := sympRegroupR_props hr hℓ
@@ -217,17 +215,18 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
         ⟨by simp only [gU, ↓reduceIte, Matrix.map_mul, hR1L, hu0, Matrix.mul_assoc],
          by simp only [gV, ↓reduceIte, Matrix.map_mul, hR2R, hv0, Matrix.mul_assoc]⟩⟩
   have hdetU c s : ((gU c s).submatrix id e).det =
-      (if c then (sympRegroupR hℓ hr).det else 1) * (if s then 1 else -1) := by
+      (if c then (Matrix.regroupedR hℓ hr).det else 1) * (if s then 1 else -1) := by
     cases c
     · simp [gU, Matrix.det_submatrix_equiv_self, (diagSignMat_props s).2.2]
-    · change (sympRegroupR hℓ hr * (diagSignMat (d := d) s).submatrix e e).det = _
+    · change (Matrix.regroupedR hℓ hr * (diagSignMat (d := d) s).submatrix e e).det = _
       simp [Matrix.det_mul, Matrix.det_submatrix_equiv_self, (diagSignMat_props s).2.2]
   have hdetV c s : ((gV c s).submatrix id f).det =
-      (if c then (sympRegroupR hr hℓ).det else 1) * (if s then 1 else -1) := by
+      (if c then (Matrix.regroupedR hr hℓ).det else 1) * (if s then 1 else -1) := by
     cases c
     · simp [gV, Matrix.submatrix_submatrix, (diagSignMat_props s).2.2]
-    · simp [gV, show ((diagSignMat (d := d) s).submatrix id f.symm * sympRegroupR hr hℓ).submatrix
-        id f = diagSignMat (d := d) s * (sympRegroupR hr hℓ).submatrix f f by
+    · simp [gV, show ((diagSignMat (d := d) s).submatrix id f.symm * Matrix.regroupedR hr
+        hℓ).submatrix
+        id f = diagSignMat (d := d) s * (Matrix.regroupedR hr hℓ).submatrix f f by
           ext i j; simp only [Matrix.submatrix_apply, Matrix.mul_apply, id_eq]
           rw [← Equiv.sum_comp f]; simp,
         Matrix.det_mul, Matrix.det_submatrix_equiv_self, (diagSignMat_props s).2.2, mul_comm]

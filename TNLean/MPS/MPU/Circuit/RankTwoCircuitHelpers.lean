@@ -11,8 +11,10 @@ public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
 public import QICLean.Circuit.Core.SiteControlled
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Cut-rank inheritance and qubit-gate helpers for rank-two exact circuits
@@ -404,12 +406,10 @@ def zeroProj (A : Finset S) : QubitOp S :=
 def ctrlOn (c : S) (M : QubitOp S) : QubitOp S :=
   ctrlElem (siteProj c 1) M
 
-/-- Single-qubit Pauli `X` gate. -/
-def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
-theorem pauliX_mem_unitaryGroup : pauliX ∈ unitaryGroup (Fin 2) ℂ := by
+theorem pauliX_mem_unitaryGroup : (SpinCover.pauli 0) ∈ unitaryGroup (Fin 2) ℂ := by
   rw [mem_unitaryGroup_iff', star_eq_conjTranspose]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero, Matrix.mul_apply,
+      Fin.sum_univ_two]
 
 theorem conjTranspose_mem_supported {D : Finset S} {M : QubitOp S}
     (hM : M ∈ supportedOperators (Qudits S 2) D) :
@@ -535,8 +535,6 @@ theorem isGateProduct_conj_gate {K₁ K₂ : ℕ} {G W : QubitOp S}
     IsGateProduct (Geometry.sitesAndPairs S 1 1) (K₂ + 2 * K₁) (G * W * G) :=
   ((hG.mul hW).mul hG).mono (by omega)
 
-private theorem fin2_add_one_add_one (a : Fin 2) : a + 1 + 1 = a := by fin_cases a <;> decide
-
 /-- The permutation that flips the guard qubit `g` when qubit `c` is one and qubit `z` has the value
 `b`. -/
 def guardPerm {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z) (b : Fin 2) :
@@ -546,13 +544,13 @@ def guardPerm {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z) (b : Fin 2) :
   left_inv σ := by
     dsimp only; by_cases h : σ c = 1 ∧ σ z = b
     · rw [ite_eq_left h, Function.update_of_ne hgc.symm, Function.update_of_ne hgz.symm,
-        ite_eq_left h, Function.update_idem, Function.update_self, fin2_add_one_add_one,
+        ite_eq_left h, Function.update_idem, Function.update_self, Fin.add_one_add_one,
         Function.update_eq_self]
     · rw [ite_eq_right h, ite_eq_right h]
   right_inv σ := by
     dsimp only; by_cases h : σ c = 1 ∧ σ z = b
     · rw [ite_eq_left h, Function.update_of_ne hgc.symm, Function.update_of_ne hgz.symm,
-        ite_eq_left h, Function.update_idem, Function.update_self, fin2_add_one_add_one,
+        ite_eq_left h, Function.update_idem, Function.update_self, Fin.add_one_add_one,
         Function.update_eq_self]
     · rw [ite_eq_right h, ite_eq_right h]
 

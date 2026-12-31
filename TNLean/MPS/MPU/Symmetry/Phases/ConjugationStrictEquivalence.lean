@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
 import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import QICLean.Analysis.Isometry.ConjugationDeterminant
@@ -69,6 +70,19 @@ private theorem sign_change_of_mul_eq {a a' b b' : ℂ} (ha : a = 1 ∨ a = -1)
   · exact ⟨rfl, by linear_combination h⟩
   · exact ⟨by norm_num, by linear_combination -h⟩
   · exact absurd rfl hne
+
+namespace Matrix
+
+/-- The matrix `1_{ℓr/4} ⊗ R` on `ℂ^ℓ ⊗ ℂ^r`, with the two factors `Y` of
+`Σ_ℓ ⊗ Σ_r` acting on the factor of `R`. Source: arXiv:1703.09188,
+`cor:sympl-to-orthogonal`, lines 1168--1181. -/
+noncomputable def regroupedR {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r) :
+    Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
+  reindex (evenPairRegroupEquiv hℓ hr).symm (evenPairRegroupEquiv hℓ hr).symm
+    ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) (Fin (ℓ / 2) × Fin (r / 2)) ℂ) ⊗ₖ
+      symplecticOrthogonalR)
+
+end Matrix
 
 namespace MPOTensor
 

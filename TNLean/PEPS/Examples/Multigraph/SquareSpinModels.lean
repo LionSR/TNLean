@@ -9,7 +9,7 @@ public import TNLean.PEPS.Examples.AKLT
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.RVB
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # Small-torus multigraph PEPS: AKLT, RVB, and dual quantum-double models
@@ -533,7 +533,7 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
                 cases a <;> cases b <;> simp_all
               have h0 : ∀ b : Bool, decide ((0 : ZMod 2) = if b then 1 else 0) = !b := by decide
               have h1 : ∀ b : Bool, decide ((1 : ZMod 2) = if b then 1 else 0) = b := by decide
-              rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
+              rcases ZMod.eq_zero_or_one x with rfl | rfl
               · simp only [horizCov, f, hne, Bool.not_false, Bool.true_and, h0]
               · simp only [horizCov, f, Bool.not_false, Bool.true_and, h1]
             · simp [horizCov, hvert0]

@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
@@ -315,7 +316,7 @@ private theorem combinedZCharacter_mul_forcedBond_sign
     (combinedZCharacter g a : ℂ) * (-1 : ℂ) ^ ((forcedBond g a).val * b.val) =
       splitLegPhase g a b := by
   rw [combinedZCharacter_val, splitLegPhase]
-  by_cases hq : g.toAdd.2 = 0 <;> simp [forcedBond, hq, czSign]
+  by_cases hq : g.toAdd.2 = 0 <;> simp [forcedBond, hq, Fin.bitSign]
 
 private theorem actTensor_simpsToMPS_apply {D_S : ℕ}
     (S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ)
@@ -523,7 +524,7 @@ def trivialZMod2SqProjRep :
 theorem zeroSimpsTensor_isSplitIndexSymmetric :
     IsSplitIndexSymmetric zeroSimpsTensor trivialZMod2SqProjRep := fun g a b ↦ by
   by_cases ha : a = 0
-  · subst ha; simp [zeroSimpsTensor, trivialZMod2SqProjRep, splitLegPhase, zSign, czSign]
+  · subst ha; simp [zeroSimpsTensor, trivialZMod2SqProjRep, splitLegPhase, zSign, Fin.bitSign]
   · simp [zeroSimpsTensor, ha]
 
 /-- The split-index state of `zeroSimpsTensor` is the product state `|0⋯0⟩` on every nonempty

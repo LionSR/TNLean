@@ -12,6 +12,7 @@ public import QICLean.Algebra.Cohomology.CocycleRestriction
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Algebra.MonoidAux
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Abelian MPO phases, `ℤ₂` exact phase counts, and the transverse-field Ising model
@@ -174,8 +175,6 @@ section CyclicTwoPhases
 
 local notation "s₂" => (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))
 
-private theorem fin2_cases : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
-
 /-- Every subgroup of `ℤ₂` is either `⊥` or `⊤`. -/
 theorem subgroup_cyclicTwo_eq_bot_or_top (H : Subgroup (Multiplicative (ZMod 2))) :
     H = ⊥ ∨ H = ⊤ := by
@@ -214,7 +213,7 @@ theorem natCard_abelianMPOPhase_cyclicTwoCocycle (p : Fin 2) :
         (cyclicTwoCocycle p ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) := by
     rw [h]
     simpa only [div_self'] using isMulCoboundary₃_div_self (1 : H × H × H → ℂˣ)
-  rcases fin2_cases p with rfl | rfl
+  rcases Fin.two_eq_zero_or_one p with rfl | rfl
   · rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun H ↦ hone H <| by
       funext ⟨a, b, c⟩; simp [cyclicTwoCocycle_zero])]
     have hne : (⊥ : Subgroup (Multiplicative (ZMod 2))) ≠ ⊤ := bot_ne_top

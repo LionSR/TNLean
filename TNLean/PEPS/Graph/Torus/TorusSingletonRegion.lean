@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 public import Mathlib.Data.ZMod.Basic
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # Single-site cuts of the native square torus
@@ -89,16 +89,5 @@ theorem card_regionBoundaryEdge_torus_singleton (v : TorusVertex width height) :
       tauto)
   exact (Fintype.card_congr (e.trans (torusIncidentLegEquiv v).symm)).trans
     (Fintype.card_fin 4)
-
-/-- The native square torus is connected. Source: SCP10, the periodic
-square-lattice construction at lines 1935–1990. -/
-theorem torusGraph_connected : (torusGraph width height).Connected := by
-  classical
-  have hmem (v : TorusVertex width height) :
-      v ∈ torusContiguousRectangle (width := width) (height := height) 0 0 width height := by
-    simp [mem_torusContiguousRectangle, ZMod.val_lt]
-  have hconn := torusGraph_rectangle_connected (width := width) (height := height)
-    0 0 width height (NeZero.pos width) (NeZero.pos height) (by omega) (by omega)
-  exact hconn.map ⟨Subtype.val, fun h => h⟩ (fun v => ⟨⟨v, hmem v⟩, rfl⟩)
 
 end TNLean.PEPS

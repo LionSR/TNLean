@@ -15,6 +15,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
+import QICLean.Analysis.Real.Tanh
+import QICLean.Analysis.Real.TiltStability
 
 /-!
 # Fixed-dimension optimum in the product-weighted box comparison
@@ -476,31 +478,18 @@ strictly positive root when `d ≥ 2`. -/
 def stationarity (d x : ℝ) : ℝ :=
   (d + 2) * (x - tanh x) - d * x * tanh x ^ 2
 
-private lemma tanh_sub_sq (x : ℝ) : 1 - tanh x ^ 2 = 1 / cosh x ^ 2 := by
-  rw [tanh_eq_sinh_div_cosh, div_pow]
-  have h := cosh_pos x
-  field_simp
-  linarith only [cosh_sq_sub_sinh_sq x]
-
-private lemma tanh_deriv (x : ℝ) : HasDerivAt tanh (1 - tanh x ^ 2) x := by
-  rw [tanh_sub_sq]
-  have h := (hasDerivAt_sinh x).div (hasDerivAt_cosh x) (cosh_pos x).ne'
-  rw [← sq, ← sq, cosh_sq_sub_sinh_sq] at h
-  rw [show tanh = sinh / cosh from funext tanh_eq_sinh_div_cosh]
-  exact h
-
 private def slope (d x : ℝ) : ℝ :=
   tanh x / cosh x ^ 2 * (sinh (2 * x) - d * (2 * x))
 
 private lemma stationary_deriv (d x : ℝ) :
     HasDerivAt (stationarity d) (slope d x) x := by
   have hx := hasDerivAt_id' x
-  have ht := tanh_deriv x
+  have ht := hasDerivAt_tanh x
   convert (((hx.sub ht).const_mul (d + 2)).sub
     ((hx.const_mul d).mul (ht.pow 2))) using 1 <;> try rfl
   norm_num [Pi.pow_apply]
   unfold slope
-  rw [sinh_two_mul, tanh_sub_sq, tanh_eq_sinh_div_cosh]
+  rw [sinh_two_mul, one_sub_tanh_sq_eq_inv_cosh_sq, tanh_eq_sinh_div_cosh]
   have hc := cosh_pos x
   field_simp
   nlinarith only [congrArg (fun y ↦ y * d * cosh x ^ 2) (cosh_sq_sub_sinh_sq x)]
@@ -571,7 +560,8 @@ theorem exists_unique_parameter {d : ℝ} (hd : 2 ≤ d) :
   have hbig : 0 < stationarity d y := by
     have hp : 0 < d * y := mul_pos (by linarith) (hx.trans hy)
     have ht : tanh y ^ 2 < 1 :=
-      sub_pos.mp ((tanh_sub_sq y).symm ▸ (one_div_pos.mpr (pow_pos (cosh_pos y) 2)))
+      sub_pos.mp ((one_sub_tanh_sq_eq_inv_cosh_sq y).symm ▸
+        (one_div_pos.mpr (pow_pos (cosh_pos y) 2)))
     unfold stationarity
     have ha := tanh_lt_one y
     have hb : 2 * y > d + 2 := by unfold y; linarith
@@ -603,7 +593,7 @@ private lemma ratio_deriv (r : ℕ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (ratio r) (ratioSlope r x) x := by
   have hi := hasDerivAt_id' x
   have ht : HasDerivAt (fun y ↦ y - tanh y) (tanh x ^ 2) x := by
-    have ht := hi.sub (tanh_deriv x)
+    have ht := hi.sub (hasDerivAt_tanh x)
     rw [sub_sub_cancel] at ht
     exact ht
   have hp := pow_pos (diff_pos hx) (r + 1)
@@ -660,7 +650,7 @@ theorem trial_eq_dual {r : ℕ} (hr : 0 < r) {a : ℝ} (ha : 0 < a)
   have h₁ := first_pos ha
   have hd : second a = r * first a / (r + 1) := by
     rw [second, first, show 1 / (2 * cosh a ^ 2) =
-      (1 - tanh a ^ 2) / 2 by rw [tanh_sub_sq]; ring]
+      (1 - tanh a ^ 2) / 2 by rw [one_sub_tanh_sq_eq_inv_cosh_sq]; ring]
     unfold stationarity at he
     field_simp
     linarith only [he]

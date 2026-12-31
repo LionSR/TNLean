@@ -32,7 +32,7 @@ variable {V α : Type*} [Fintype V] [LinearOrder V] {G : SimpleGraph V} [Decidab
   (w : (v : V) → (IncidentEdge G v → Fin q) → α → ℝ)
 
 private theorem degree_edgePairRegion_le {D : ℕ} (hD : ∀ v, G.degree v ≤ D) (e : Edge G) :
-    (SimpleGraph.overlapGraph (edgePairRegion (Γ := G))).degree e ≤ 2 * D := by
+    (SimpleGraph.overlapGraph (edgePairRegion (G := G))).degree e ≤ 2 * D := by
   let I (v : V) := Finset.univ.filter fun f : Edge G ↦ v ∈ edgePairRegion f
   rw [← SimpleGraph.card_neighborFinset_eq_degree, two_mul]
   refine (Finset.card_le_card (t := I e.val.1 ∪ I e.val.2) ?_).trans
@@ -42,7 +42,9 @@ private theorem degree_edgePairRegion_le {D : ℕ} (hD : ∀ v, G.degree v ≤ D
     obtain ⟨_, v, hv⟩ := SimpleGraph.overlapGraph_adj.mp hf
     obtain ⟨he, hf⟩ := Finset.mem_inter.mp hv
     simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at he
-    rcases he with rfl | rfl <;> simp [I, hf]
+    rcases he with rfl | rfl
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩)
   · exact (card_filter_mem_edgePairRegion _).trans_le (hD _)
   · exact (card_filter_mem_edgePairRegion _).trans_le (hD _)
 

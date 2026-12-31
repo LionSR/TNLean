@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.Algebra.QubitBasics
 import Mathlib.RingTheory.PiTensorProduct
 import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
 
@@ -62,8 +63,10 @@ bits, tensored with `bondInsertion` on the two inner bits.
 
 Project example; not from CPSV16. -/
 lemma physClose2_R_apply (X : Matrix (Fin 4) (Fin 4) ℂ) (l r l' r' u v u' v' : Fin 2) :
-    physClose2 R X (bondEquiv (l, u), bondEquiv (v, r)) (bondEquiv (l', u'), bondEquiv (v', r')) =
-      physClose1 R X (bondEquiv (l, r)) (bondEquiv (l', r')) * bondInsertion (u, v) (u', v') := by
+    physClose2 R X (Fin.twoProdEquiv (l, u), Fin.twoProdEquiv (v, r)) (Fin.twoProdEquiv (l', u'),
+        Fin.twoProdEquiv (v', r')) =
+      physClose1 R X (Fin.twoProdEquiv (l, r)) (Fin.twoProdEquiv (l', r')) * bondInsertion (u,
+          v) (u', v') := by
   simp only [physClose2_apply, physClose1_apply, R_eq_vecMulVec, bondBit1_eq_bondEquiv_symm_fst,
     bondBit2_eq_bondEquiv_symm_snd, Equiv.symm_apply_apply, smul_mul_assoc, Matrix.mul_smul,
     Matrix.vecMulVec_mul_vecMulVec, dotProduct_A_col]
@@ -73,7 +76,7 @@ lemma physClose2_R_apply (X : Matrix (Fin 4) (Fin 4) ℂ) (l r l' r' u v u' v' :
 
 /-- **`R` satisfies the renormalization fixed-point condition of Definition 4.1.** -/
 theorem isRFPViaTS_R : IsRFPViaTS R :=
-  isRFPViaTS_of_physClose2_eq_mul R bondEquiv bondInsertion_posSemidef trace_bondInsertion
+  isRFPViaTS_of_physClose2_eq_mul R Fin.twoProdEquiv bondInsertion_posSemidef trace_bondInsertion
     physClose2_R_apply
 
 end MPOTensor.RescalingStableLengthDependentRFP

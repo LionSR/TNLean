@@ -758,7 +758,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
   have hQop_comm (i j : Fin (n + 3)) : Commute (Qop i) (Qop j) := by
     by_cases hij : i = j
     · subst hij; exact Commute.refl _
-    · rw [commute_toEuclideanLin_iff_matrix]
+    · rw [Matrix.commute_toEuclideanLin_iff]
       exact commute_placeAlong_of_disjoint _ (by
         rw [Finset.disjoint_left]
         intro v hv1 hv2

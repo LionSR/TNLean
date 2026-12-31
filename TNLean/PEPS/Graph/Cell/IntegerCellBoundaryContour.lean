@@ -9,6 +9,7 @@ public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
 import Mathlib.GroupTheory.Perm.Cycle.Factors
 import Mathlib.Order.SuccPred.Int
+import TNLean.Algebra.ReachableInvariant
 
 /-!
 # Connectivity of the exposed integer-cell contour
@@ -534,30 +535,22 @@ private theorem exists_windingPotential_zero {A : Finset (ℤ × ℤ)}
     unfold rayContribution
     split_ifs <;> omega
 
-private theorem eq_of_reachable {V W : Type*} {Γ : SimpleGraph V}
-    (f : V → W) (hf : ∀ ⦃v w⦄, Γ.Adj v w → f v = f w) {v w : V}
-    (h : Γ.Reachable v w) : f v = f w :=
-  Relation.reflTransGen_le_of_equivalence_of_le (Setoid.ker f).iseqv
-    (fun _ _ h => hf h) v w ((SimpleGraph.reachable_iff_reflTransGen v w).mp h)
-
 private theorem windingPotential_eq_of_missing_reachable {A : Finset (ℤ × ℤ)}
     (I : BoundaryDart A → ℤ) (hI : ∀ d, I (nextDart d) = I d)
     {a b : {a : ℤ × ℤ // a ∉ A}}
     (hab : SimpleGraph.Reachable
       ((SimpleGraph.addCayley {(1, 0), (0, 1)}).induce {a : ℤ × ℤ | a ∉ A}) a b) :
     windingPotential I a.val = windingPotential I b.val := by
-  exact eq_of_reachable
-    (Γ := (SimpleGraph.addCayley {(1, 0), (0, 1)}).induce {a : ℤ × ℤ | a ∉ A})
-    (fun a => windingPotential I a.val)
-    (fun {a b} h => windingPotential_eq_of_missing_adj I hI _ _ a.property b.property h) hab
+  exact hab.apply_eq (f := fun a => windingPotential I a.val)
+    fun a b h => windingPotential_eq_of_missing_adj I hI a.val b.val a.property b.property h
 
 private theorem windingPotential_eq_of_occupied_reachable {A : Finset (ℤ × ℤ)}
     (I : BoundaryDart A → ℤ) (hI : ∀ d, I (nextDart d) = I d)
     {a b : {a : ℤ × ℤ // a ∈ A}}
     (hab : (integerCellContactGraph A).Reachable a b) :
     windingPotential I a.val = windingPotential I b.val := by
-  exact eq_of_reachable (Γ := integerCellContactGraph A) (fun a => windingPotential I a.val)
-    (fun {a b} h => windingPotential_eq_of_occupied_near I hI _ _ a.property b.property h.2) hab
+  exact hab.apply_eq (f := fun a => windingPotential I a.val)
+    fun a b h => windingPotential_eq_of_occupied_near I hI _ _ a.property b.property h.2
 
 private theorem windingPotential_missing_zero {A : Finset (ℤ × ℤ)}
     (hSC : IsSimplyConnected (integerClosedCellUnion A))

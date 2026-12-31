@@ -40,14 +40,6 @@ open scoped BigOperators InnerProductSpace
 
 namespace MPSPreparation
 
-/-- A tree height fitting blocks between `q ≥ 4 s` and `2 q` sites. -/
-private lemma exists_tree_height_of_le {s q : ℕ} (hs : 0 < s) (hq : 4 * s ≤ q) :
-    ∃ h, h ≤ Nat.log 2 q ∧ 2 ^ (h + 2) * s ≤ q ∧ 2 * q ≤ 2 ^ (h + 1) * (8 * s) := by
-  obtain ⟨h, h1, h2⟩ := exists_two_pow_le hs hq
-  refine ⟨h, Nat.le_log_of_pow_le one_lt_two ?_, h1, by linarith only [h2]⟩
-  exact ((Nat.pow_le_pow_right two_pos (Nat.le_add_right h 2)).trans
-    (Nat.le_mul_of_pos_right _ hs)).trans h1
-
 /-- **Measurement tree preparation of one coherent-pair approximable ring.**
 For `d ≥ 2` and `D ≥ 1` there are a register width `s` and a constant `C` such that every
 site-dependent chain on a ring cut into blocks of lengths `q ≤ ℓ_k ≤ 2 q`, with `q ≥ 4 s`,
@@ -77,7 +69,7 @@ theorem exists_isMeasurementConversion_tree_of_isCoherentPairApproximable
   obtain ⟨C, hC⟩ := exists_isMeasurementConversion_inhomogeneousLongRange_tree d s (8 * s) hs
   refine ⟨s, C, fun b M _ ℓ N _ hN A q δ hq hℓq hℓ2q happ => ?_⟩
   have hb_le : b ≤ d ^ s := happ.label_le.trans hdim
-  obtain ⟨h, hh, hh1, hh2⟩ := exists_tree_height_of_le (by omega) hq
+  obtain ⟨h, hh, hh1, hh2⟩ := exists_tree_height (by omega) hq
   obtain ⟨_, ω, hω, α, hα, herr⟩ := happ
   obtain ⟨X, -, -, hX⟩ := hC hD hdim hb_le h ℓ hN
     (fun j => hh1.trans (hℓq j)) (fun j => (hℓ2q j).trans hh2) A

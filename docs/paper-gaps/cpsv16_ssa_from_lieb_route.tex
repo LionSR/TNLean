@@ -105,7 +105,7 @@ For unitary $U$ and a density operator $\tau$,
     \label{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity}
 \end{align}
 which hold on the support domain; the second is
-\leanid{quantumRelativeEntropy_kronecker_support}.
+\leanid{Matrix.quantumRelativeEntropy_kronecker_support}.
 Let $W(a,b)=X^aZ^b$ be the Weyl operators for a primitive $d_C$-th root of
 unity. They form a unitary $1$-design, and
 \begin{align}
@@ -174,7 +174,8 @@ $Q\rho_{ABC}=0$. Hence
         \subseteq\ker\rho_{ABC}.
     \label{eq:cpsv16_ssa_from_lieb_route_reference_kernel_condition}
 \end{align}
-The projection statement is \leanid{Matrix.marginal_support} in
+The projection statement follows from
+\leanid{Matrix.PosSemidef.proj_mul_eq_zero_of_trace_eq_zero} in
 \path{QICLean/Analysis/Support/MarginalSupport.lean}.
 
 The relative entropies before and after tracing out $C$ are

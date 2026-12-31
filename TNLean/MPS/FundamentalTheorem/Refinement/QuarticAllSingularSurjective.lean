@@ -35,11 +35,6 @@ open scoped Matrix
 
 namespace Matrix
 
-private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
-private abbrev Vec4 := Fin 4 → ℂ
-private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
-private abbrev Vec3 := Fin 3 → ℂ
-
 private theorem vec4_ext {x y : Vec4} (h0 : x 0 = y 0) (h1 : x 1 = y 1) (h2 : x 2 = y 2)
     (h3 : x 3 = y 3) : x = y :=
   funext fun | 0 => h0 | 1 => h1 | 2 => h2 | 3 => h3

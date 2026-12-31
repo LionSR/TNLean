@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
 public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
@@ -47,12 +48,12 @@ qubits `(c m, c (m + 1))` of the two plaquettes it touches, so neighbouring legs
 qubit of their common plaquette (arXiv:1106.4752,
 `References/1106.4752/source/dDSPTmodel.tex` lines 339–341). -/
 def czxBoundaryLegs (c : Fin N → Fin 2) : Fin N → Fin 4 :=
-  fun m => czxBond (c m, c (m + 1))
+  fun m => Fin.twoProdEquiv (c m, c (m + 1))
 
 theorem czxBoundaryLegs_injective : Function.Injective (czxBoundaryLegs N) := by
   intro c c' h
   funext m
-  have := congrArg (fun x => (czxBond.symm (x m)).1) h
+  have := congrArg (fun x => (Fin.twoProdEquiv.symm (x m)).1) h
   simpa [czxBoundaryLegs] using this
 
 /-- The isometric embedding of the effective spins into the configurations of the boundary

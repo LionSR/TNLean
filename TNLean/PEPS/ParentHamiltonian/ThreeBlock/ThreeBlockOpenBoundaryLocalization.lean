@@ -26,11 +26,8 @@ open scoped BigOperators
 namespace TNLean.PEPS.ThreeBlockDependent
 open DependentBondNetwork TNLean.Network.DependentBondNetwork
 
-/-- The three physical sites of the open region. -/
-abbrev CoreVertex := {v : Vertex // v ∈ coreVertices}
-
 /-- Physical coordinates of the three core sites only. -/
-abbrev CorePhysicalConfig (Phys : Vertex → Type*) := (v : CoreVertex) → Phys v.val
+abbrev CorePhysicalConfig (Phys : Vertex → Type*) := (v : Core) → Phys v.val
 
 /-- Core physical factors omitted by a regional contraction. -/
 abbrev OutsideCorePhysicalConfig (R : Finset Vertex) (Phys : Vertex → Type*) :=

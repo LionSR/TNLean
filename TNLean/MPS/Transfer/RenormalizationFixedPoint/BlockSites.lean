@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
+import QICLean.Circuit.Compile.PortLightCone
 
 /-!
 # Blocks of prescribed lengths on a ring
@@ -186,19 +187,11 @@ theorem blockSite_succ [NeZero N] (hN : ∑ k, ℓ k = N) (k : Fin M) (j j' : Fi
   rw [Fin.val_add_one_of_lt' hlt, blockSite_val, blockSite_val, h]
   ring
 
-theorem finRotate_val (k : Fin M) :
-    (finRotate M k).val = if k.val + 1 = M then 0 else k.val + 1 := by
-  obtain ⟨M', rfl⟩ : ∃ M', M = M' + 1 := ⟨M - 1, by have := k.isLt; omega⟩
-  rw [coe_finRotate]
-  by_cases h : k = Fin.last M'
-  · subst h; simp
-  · rw [ite_eq_right h, ite_eq_right (fun h' => h (Fin.ext (by simp; omega)))]
-
 /-- The site after the last site of block `k` starts block `k + 1`, cyclically:
 `o_k + ℓ_k ≡ o_{k+1} (mod N)`. -/
 theorem blockOffset_add_mod (hN : ∑ k, ℓ k = N) (k : Fin M) :
     (blockOffset ℓ k.val + ℓ k) % N = blockOffset ℓ (finRotate M k).val % N := by
-  rw [← blockOffset_succ, finRotate_val]
+  rw [← blockOffset_succ, Fin.val_finRotate]
   split_ifs with hkM
   · rw [hkM, blockOffset_of_le ℓ le_rfl, hN, Nat.mod_self, blockOffset_zero, Nat.zero_mod]
   · rfl
@@ -208,7 +201,7 @@ theorem blockSite_finRotate [NeZero N] (hN : ∑ k, ℓ k = N) (k : Fin M) (j : 
     (hj : j.val + 1 = ℓ k) (j' : Fin (ℓ (finRotate M k))) (hj' : j'.val = 0) :
     blockSite hN (finRotate M k) j' = blockSite hN k j + 1 := by
   have hsucc := blockOffset_succ ℓ k
-  have hrot := finRotate_val k
+  have hrot := Fin.val_finRotate k
   ext
   by_cases hkM : k.val + 1 = M
   · rw [ite_eq_left hkM] at hrot

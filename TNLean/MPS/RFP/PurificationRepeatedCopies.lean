@@ -83,14 +83,14 @@ theorem purificationDensity_eq_sum_copy_crossDensity {d dK D : ℕ}
 noncomputable def residualPurificationSite {d dK g : ℕ} {dim : Fin g → ℕ}
     (U : (j : Fin g) → MPSTensor (d * dK) (dim j)) :
     Matrix (Fin d × Fin dK) (BlockEntryIndex dim) ℂ :=
-  (residualFamilyPhysicalIsometryMatrix U).submatrix finProdFinEquiv id
+  (blockPhysicalMatrix U).submatrix finProdFinEquiv id
 
 private theorem residualPurificationSite_isometry {d dK g : ℕ} {dim : Fin g → ℕ}
     {U : (j : Fin g) → MPSTensor (d * dK) (dim j)} (hU : IsResidualIsometryFamily U) :
     (residualPurificationSite U)ᴴ * residualPurificationSite U = 1 := by
   rw [residualPurificationSite, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
     Matrix.submatrix_id_id]
-  exact hU.residualFamilyPhysicalIsometryMatrix_isometry
+  exact hU.blockPhysicalMatrix_isometry
 
 /-- The Kraus operator of the residual tensor family for the environment configuration `κ`. -/
 noncomputable def residualPurificationKraus {d dK g : ℕ} {dim : Fin g → ℕ}
@@ -195,7 +195,7 @@ private theorem residualPurificationKraus_mulVec_ringVector {d dK g N : ℕ} [Ne
   apply Finset.sum_congr rfl
   intro a _
   simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  simp only [residualPurificationSite, residualFamilyPhysicalIsometryMatrix, Matrix.submatrix_apply,
+  simp only [residualPurificationSite, blockPhysicalMatrix, Matrix.submatrix_apply,
     Function.id_def, Matrix.diagonal_mul, Finset.prod_mul_distrib, mul_comm]
 
 /-- The mixed ancillary-trace matrix of two representatives is the image of

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Defs
 public import Mathlib.Analysis.Complex.Norm
 public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
@@ -396,13 +397,11 @@ theorem not_timeReversal_gauge_of_mul_map_star_eq_neg_one [Fintype α] [Decidabl
     Complex.one_re] at hre
   nlinarith [sq_nonneg ‖ζ‖]
 
-/-- The Pauli matrix `σ_y = !![0, -i; i, 0]`. -/
-def pauliY : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
-
 /-- `σ_y σ*_y = -1`: the Wigner time reversal of a spin `1/2` squares to `-1`. -/
-theorem pauliY_mul_map_star : pauliY * pauliY.map (starRingEnd ℂ) = -1 := by
+theorem pauliY_mul_map_star : (SpinCover.pauli 1) * (SpinCover.pauli 1).map (starRingEnd ℂ) = -1 :=
+    by
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [pauliY, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_one, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- **Kramers obstruction for spin `1/2`.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
@@ -411,7 +410,7 @@ spin `1/2`, no normal tensor of positive bond dimension is time-reversal symmetr
 there is no gauge `X` and scalar `ζ` with `∑ⱼ (σ_y)ᵢⱼ A*ʲ = ζ X⁻¹ Aⁱ X`. -/
 theorem not_wignerTimeReversal_gauge [NeZero D] {A : MPSTensor 2 D} (hA : Kraus.IsNormal A)
     (X : GL (Fin D) ℂ) (ζ : ℂ)
-    (h : ∀ i, ∑ j : Fin 2, pauliY i j • (A j).map (starRingEnd ℂ) =
+    (h : ∀ i, ∑ j : Fin 2, (SpinCover.pauli 1) i j • (A j).map (starRingEnd ℂ) =
       ζ • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A i * X)) : False :=
   not_timeReversal_gauge_of_mul_map_star_eq_neg_one hA pauliY_mul_map_star X ζ h
 

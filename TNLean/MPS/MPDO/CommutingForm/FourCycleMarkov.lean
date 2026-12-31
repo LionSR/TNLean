@@ -39,11 +39,6 @@ namespace MPOTensor
 
 variable {d : ℕ}
 
-/-- Decode the noncontiguous middle subsystem (B=\{1,3\}) from one basis
-label. -/
-def fourCycleMiddlePair (d : ℕ) (b : Fin (d * d)) : Fin d × Fin d :=
-  (finProdFinEquiv (m := d) (n := d)).symm b
-
 /-- The four-site regrouping (A=\{0\}), (B=\{1,3\}), (C=\{2\}).
 
 This is the coordinate boundary used to apply the Markov criterion to the
@@ -51,8 +46,8 @@ four-site instance derived from arXiv:1606.00608, Definition 4.8,
 lines 829--850. -/
 def fourCycleTripartiteEquiv (d : ℕ) :
     (Fin d × (Fin (d * d) × Fin d)) ≃ (Fin 4 → Fin d) where
-  toFun x := ![x.1, (fourCycleMiddlePair d x.2.1).1,
-    x.2.2, (fourCycleMiddlePair d x.2.1).2]
+  toFun x := ![x.1, (finProdFinEquiv.symm x.2.1).1,
+    x.2.2, (finProdFinEquiv.symm x.2.1).2]
   invFun σ := (σ 0,
     finProdFinEquiv (m := d) (n := d) (σ 1, σ 3), σ 2)
   left_inv x := by
@@ -64,7 +59,7 @@ def fourCycleTripartiteEquiv (d : ℕ) :
     · rfl
   right_inv σ := by
     funext i
-    fin_cases i <;> simp [fourCycleMiddlePair]
+    fin_cases i <;> simp
 
 /-- The same four-site regrouping in the left-associated coordinates used by
 overlapping lifts. -/

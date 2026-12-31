@@ -41,8 +41,9 @@ equation `eq:sym:omega-gamma`. -/
 noncomputable def weightedMatrixUnitInterpolation (D₀ D₁ : ℕ) (γ : ℝ) :
     MPSTensor ((D₀ + D₁) * (D₀ + D₁)) (D₀ + D₁) :=
   fun p =>
-    normalizedBondInterpolationMatrix D₀ D₁ γ (sptPair p).1 (sptPair p).1 •
-      Matrix.single (sptPair p).1 (sptPair p).2 (1 : ℂ)
+    normalizedBondInterpolationMatrix D₀ D₁ γ (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm p).1
+        •
+      Matrix.single (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm p).2 (1 : ℂ)
 
 @[simp]
 theorem weightedMatrixUnitInterpolation_apply (D₀ D₁ : ℕ) (γ : ℝ)
@@ -59,7 +60,7 @@ theorem weightedMatrixUnitInterpolation_eq_left_mul
     (p : Fin ((D₀ + D₁) * (D₀ + D₁))) :
     weightedMatrixUnitInterpolation D₀ D₁ γ p =
       normalizedBondInterpolationMatrix D₀ D₁ γ *
-        Matrix.single (sptPair p).1 (sptPair p).2 (1 : ℂ) := by
+        Matrix.single (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm p).2 (1 : ℂ) := by
   obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective p
   rw [weightedMatrixUnitInterpolation_apply]
   ext i j
@@ -78,10 +79,11 @@ private theorem twistedTensor_matrixUnit {G : Type} [Group G] {D : ℕ}
     {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω) (g : G)
     (i : Fin (D * D)) :
-    twistedTensor (fun p : Fin (D * D) => Matrix.single (sptPair p).1 (sptPair p).2 (1 : ℂ))
+    twistedTensor (fun p : Fin (D * D) => Matrix.single (finProdFinEquiv.symm p).1
+        (finProdFinEquiv.symm p).2 (1 : ℂ))
         (sptFixedPointAction ρ 1) g i =
       (sptGauge ρ g : Matrix (Fin D) (Fin D) ℂ) *
-        Matrix.single (sptPair i).1 (sptPair i).2 (1 : ℂ) *
+        Matrix.single (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2 (1 : ℂ) *
         (((sptGauge ρ g)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
   classical
   ext x y
@@ -92,7 +94,7 @@ private theorem twistedTensor_matrixUnit {G : Type} [Group G] {D : ℕ}
   rw [← finProdFinEquiv.sum_comp]
   simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type, ite_and, mul_ite, mul_one,
     mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  simp only [Matrix.kroneckerMap_apply, Matrix.transpose_apply, sptPair]
+  simp only [Matrix.kroneckerMap_apply, Matrix.transpose_apply]
   rw [Finset.sum_eq_single x (fun b _ hb => by simp [hb]) (by simp),
     Finset.sum_eq_single y (fun b _ hb => by simp [hb]) (by simp)]
   simp only [ite_true]
@@ -123,7 +125,7 @@ theorem twistedTensor_weightedMatrixUnitInterpolation
       (sptFixedPointAction ρ 1) g p =
       W * twistedTensor
         (fun p : Fin ((D₀ + D₁) * (D₀ + D₁)) =>
-          Matrix.single (sptPair p).1 (sptPair p).2 (1 : ℂ))
+          Matrix.single (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm p).2 (1 : ℂ))
         (sptFixedPointAction ρ 1) g p := by
     simp only [twistedTensor, weightedMatrixUnitInterpolation_eq_left_mul,
       Finset.mul_sum, Matrix.mul_smul]

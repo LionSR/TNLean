@@ -35,11 +35,6 @@ namespace MPOTensor
 
 variable {d D₁ D₂ : ℕ}
 
-/-- The tensor product of two bond matrices as a matrix on the bond of a product tensor. -/
-def pairMatrix (X : Matrix (Fin D₁) (Fin D₁) ℂ) (X' : Matrix (Fin D₂) (Fin D₂) ℂ) :
-    Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) ℂ :=
-  (X ⊗ₖ X').submatrix finProdFinEquiv.symm finProdFinEquiv.symm
-
 theorem _root_.Matrix.conjTranspose_ampliate {Z S T : Type*} [DecidableEq T] (e : Z ≃ S × T)
     (M : Matrix S S ℂ) : (ampliate e M)ᴴ = ampliate e Mᴴ := by
   ext x y
@@ -111,20 +106,20 @@ theorem ampliate_commute_of_disjoint {S T : Type*} [Fintype S] [DecidableEq S] [
 theorem pairMatrix_kronecker_one (X : Matrix (Fin D₁) (Fin D₁) ℂ)
     (X' : Matrix (Fin D₂) (Fin D₂) ℂ)
     (S : Type*) [Fintype S] [DecidableEq S] :
-    (pairMatrix X X' ⊗ₖ (1 : Matrix S S ℂ)).submatrix (pairBond D₁ D₂ S) (pairBond D₁ D₂ S) =
+    (productBoundary X X' ⊗ₖ (1 : Matrix S S ℂ)).submatrix (pairBond D₁ D₂ S) (pairBond D₁ D₂ S) =
       ampliate (bondLeft _ _ _) (X ⊗ₖ 1) * ampliate (bondRight _ _ _) (X' ⊗ₖ 1) := by
   have h : ampliate (bondRight (Fin D₁) (Fin D₂) S) (X' ⊗ₖ 1) =
       ampliate ((Equiv.refl _).trans (Equiv.prodComm _ _)) (X' ⊗ₖ 1) := rfl
   rw [ampliate_bondLeft_kronecker_one, h, ampliate_mul_ampliate_swap]
   ext ⟨a, b, s⟩ ⟨a', b', s'⟩
-  simp [pairMatrix, pairBond, mul_assoc]
+  simp [productBoundary, pairBond, mul_assoc]
 
 /-- **The zigzag identity of a product.** -/
 theorem IsZigzag.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {X Y : Matrix (Fin D₁) (Fin D₁) ℂ} {X' Y' : Matrix (Fin D₂) (Fin D₂) ℂ} {κ κ' : ℂ}
     (hA : IsZigzag A X Y κ) (hB : IsZigzag B X' Y' κ') (hY : IsRightLocalized A Y)
     (hX' : IsLeftLocalized B X') :
-    IsZigzag (mulTensor A B) (pairMatrix X X') (pairMatrix Y Y') (κ * κ') := by
+    IsZigzag (mulTensor A B) (productBoundary X X') (productBoundary Y Y') (κ * κ') := by
   obtain ⟨k₁, h₁⟩ := hA
   obtain ⟨k₂, h₂⟩ := hB
   obtain ⟨k₃, h₃⟩ := hY

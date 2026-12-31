@@ -39,16 +39,10 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-/-- A geometric sum with ratio `0 ≤ r < 1` is at most `1 / (1 - r)`. -/
-theorem sum_range_pow_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (n : ℕ) :
-    ∑ j ∈ Finset.range n, r ^ j ≤ 1 / (1 - r) := by
-  have h := geom_sum_Ico_le_of_lt_one (m := 0) (n := n) hr0 hr1
-  rwa [← Finset.range_eq_Ico, pow_zero] at h
-
 /-- The reflected geometric sum `∑_{j<n} r^{n-j}` is at most `1 / (1 - r)` for `0 ≤ r < 1`. -/
 theorem sum_range_pow_sub_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (n : ℕ) :
     ∑ j ∈ Finset.range n, r ^ (n - j) ≤ 1 / (1 - r) := by
-  refine le_trans ?_ (sum_range_pow_le hr0 hr1 n)
+  refine le_trans ?_ (by simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := n) hr0 hr1)
   rw [← Finset.sum_range_reflect (fun j ↦ r ^ j) n]
   refine Finset.sum_le_sum fun j hj ↦ ?_
   have hj := Finset.mem_range.mp hj
@@ -143,8 +137,10 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
   simp only [f, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq']
   have h1 : (if 0 ∈ Finset.range n then 2 * M ^ 2 else 0) ≤ 2 * M ^ 2 := by
     split_ifs <;> [exact le_rfl; positivity]
+  have hgeom : ∑ j ∈ Finset.range n, r ^ j ≤ 1 / (1 - r) := by
+    simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := n) hr0 hr1
   rw [two_mul (1 / (1 - r))]
   gcongr
-  exacts [sum_range_pow_le hr0 hr1 n, sum_range_pow_sub_le hr0 hr1 n]
+  exact sum_range_pow_sub_le hr0 hr1 n
 
 end MPSTensor

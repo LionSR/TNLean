@@ -289,6 +289,7 @@ changing their bond dimensions, multiplicities, or weights.
 
 Source: arXiv:1708.00029, equation `eq:bdnr`, lines 286--305, and the
 blockwise similarities at lines 313--332. -/
+@[reducible]
 def replaceBasis (P : SectorDecomposition α)
     (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))) :
     SectorDecomposition α where

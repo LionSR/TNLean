@@ -221,7 +221,7 @@ theorem adaptivePatchSupply_of_closedSquare_cylinders
           (S j)) ∧
         ‖(ManyBody.rectangleAreaLawState Ω) - v‖ ≤
             (L : ℝ) ^ (-p)) :
-    AdaptivePatchSupply (latticePos L) Ω B₀ (adaptivePatchPrefactor q B₀) (R₀ + 1) p L := by
+    AdaptivePatchSupply (sitePosition L) Ω B₀ (adaptivePatchPrefactor q B₀) (R₀ + 1) p L := by
   classical
   intro z u hu huL
   suffices hpatch : HasAdaptivePatch
@@ -302,7 +302,7 @@ theorem SquareEntropyAreaLawAt.adaptivePatchSupply
     (hq : 2 ≤ q) (hJ : 0 < J) (hΔ : 0 < Δ) {B₀ p : ℝ} (hB₀ : 0 < B₀) (hp : 0 < p) :
     ∀ L : ℕ, 2 ≤ L → ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)),
         IsSquareGroundState q J Δ L Ω →
-        AdaptivePatchSupply (latticePos L) Ω B₀ (adaptivePatchPrefactor q B₀)
+        AdaptivePatchSupply (sitePosition L) Ω B₀ (adaptivePatchPrefactor q B₀)
           (adaptivePatchExponent q J Δ B₀ p C_A) p L := by
   intro L hL Ω ⟨h, hh, hhJ, E₀, hΩ, hgap, hspan⟩
   refine adaptivePatchSupply_of_closedSquare_cylinders (by omega) hB₀

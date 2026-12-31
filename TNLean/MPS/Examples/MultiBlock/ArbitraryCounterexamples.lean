@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.Worked
 public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.Algebra.ComplexOfInt
 
 /-!
 # Counterexamples for the fundamental theorem for arbitrary tensors
@@ -160,22 +161,24 @@ noncomputable def redGtOne : MultiBlockCompression tensorB labels blocks :=
     (by decide +kernel)
 
 theorem gauge_redGtOne :
-    redGtOne.gauge = gaugeOfMatrix tauGt (toC gtOneInt) (toC gtOneInvInt)
+    redGtOne.gauge = gaugeOfMatrix tauGt (MPSTensor.complexOfInt gtOneInt) (MPSTensor.complexOfInt
+        gtOneInvInt)
       (Matrix.complexOfRing_mul_eq_one _ (by decide +kernel))
       (Matrix.complexOfRing_mul_eq_one _ (by decide +kernel)) :=
   rfl
 
 theorem leftRow_redGtOne (b : BlockIndex labels 1) :
-    redGtOne.leftRow b = toC (gtOneInt.submatrix (fun i => tauGt ⟨b, i⟩) id) := by
+    redGtOne.leftRow b = MPSTensor.complexOfInt (gtOneInt.submatrix (fun i => tauGt ⟨b, i⟩) id) :=
+        by
   rw [leftRow_gaugeOfMatrix redGtOne gauge_redGtOne b]
   rfl
 
 /-- The reading map of `C₂` in the reduction `ĝ'` is the `C₂` row of `ĝ`. -/
-theorem left_redGtOne_slotC2 : redGtOne.left slotC2 = toC !![-2, -3, -1, 1] :=
-  (leftRow_redGtOne (Sum.inl slotC2)).trans (congrArg toC
+theorem left_redGtOne_slotC2 : redGtOne.left slotC2 = MPSTensor.complexOfInt !![-2, -3, -1, 1] :=
+  (leftRow_redGtOne (Sum.inl slotC2)).trans (congrArg MPSTensor.complexOfInt
     (Matrix.ext fun i j => by fin_cases i; fin_cases j <;> decide))
 
-theorem left_redG_slotC2 : redG.left slotC2 = toC !![0, -1, 0, 1] :=
+theorem left_redG_slotC2 : redG.left slotC2 = MPSTensor.complexOfInt !![0, -1, 0, 1] :=
   redG_spec.2.2.2.2.2.2.2.2.1
 
 /-- The hypotheses of the two long-word theorems that hold: the blocks are admissible, `C₂`
@@ -200,11 +203,11 @@ product states*, Example 6.16): for every `n` and every `c`,
 theorem left_mul_evalWord_replicate_ne_smul (n : ℕ) (c : ℂ) :
     redGtOne.left slotC2 * Kraus.evalWord tensorB (List.replicate n 0) ≠
       c • (redG.left slotC2 * Kraus.evalWord tensorB (List.replicate n 0)) := by
-  set V : Matrix (Fin 4) (Fin 2) ℂ := toC !![1, -1; 0, 1; -1, -1; 0, 1] with hV
-  set sx : Matrix (Fin 2) (Fin 2) ℂ := toC !![0, 1; 1, 0] with hsx
+  set V : Matrix (Fin 4) (Fin 2) ℂ := MPSTensor.complexOfInt !![1, -1; 0, 1; -1, -1; 0, 1] with hV
+  set sx : Matrix (Fin 2) (Fin 2) ℂ := MPSTensor.complexOfInt !![0, 1; 1, 0] with hsx
   have hBV : tensorB 0 * V = V * sx := by
     rw [hV, hsx, tensorB_eq_complexOfRing, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul]
-    exact congrArg toC (by decide +kernel)
+    exact congrArg MPSTensor.complexOfInt (by decide +kernel)
   have hpow : ∀ n, Kraus.evalWord tensorB (List.replicate n 0) * V = V * sx ^ n := by
     intro n
     induction n with
@@ -218,16 +221,17 @@ theorem left_mul_evalWord_replicate_ne_smul (n : ℕ) (c : ℂ) :
       Matrix (Fin 2) (Fin 2) ℤ) = 1 by decide +kernel, Matrix.complexOfRing_one]
   have hsxn : sx ^ n * sx ^ n = 1 := by
     rw [← (Commute.refl sx).mul_pow, hsx2, one_pow]
-  have hWV : redGtOne.left slotC2 * V = toC !![-1, 1] := by
+  have hWV : redGtOne.left slotC2 * V = MPSTensor.complexOfInt !![-1, 1] := by
     rw [left_redGtOne_slotC2, hV]
-    change (toC !![(-2 : ℤ), -3, -1, 1] : Matrix (Fin 1) (Fin 4) ℂ) *
-      toC !![(1 : ℤ), -1; 0, 1; -1, -1; 0, 1] = (toC !![(-1 : ℤ), 1] : Matrix (Fin 1) (Fin 2) ℂ)
+    change (MPSTensor.complexOfInt !![(-2 : ℤ), -3, -1, 1] : Matrix (Fin 1) (Fin 4) ℂ) *
+      MPSTensor.complexOfInt !![(1 : ℤ), -1; 0, 1; -1, -1; 0, 1] =
+          (MPSTensor.complexOfInt !![(-1 : ℤ), 1] : Matrix (Fin 1) (Fin 2) ℂ)
     rw [← Matrix.complexOfRing_mul]
-    exact congrArg toC (by decide +kernel)
+    exact congrArg MPSTensor.complexOfInt (by decide +kernel)
   have hW0V : redG.left slotC2 * V = 0 := by
     rw [left_redG_slotC2, hV]
-    change (toC !![(0 : ℤ), -1, 0, 1] : Matrix (Fin 1) (Fin 4) ℂ) *
-      toC !![(1 : ℤ), -1; 0, 1; -1, -1; 0, 1] = (0 : Matrix (Fin 1) (Fin 2) ℂ)
+    change (MPSTensor.complexOfInt !![(0 : ℤ), -1, 0, 1] : Matrix (Fin 1) (Fin 4) ℂ) *
+      MPSTensor.complexOfInt !![(1 : ℤ), -1; 0, 1; -1, -1; 0, 1] = (0 : Matrix (Fin 1) (Fin 2) ℂ)
     rw [← Matrix.complexOfRing_mul,
       show (!![0, -1, 0, 1] * !![1, -1; 0, 1; -1, -1; 0, 1] : Matrix (Fin 1) (Fin 2) ℤ) = 0 by
         decide +kernel]
@@ -238,9 +242,9 @@ theorem left_mul_evalWord_replicate_ne_smul (n : ℕ) (c : ℂ) :
     rw [h, Matrix.smul_mul]
   rw [Matrix.mul_assoc, hpow, ← Matrix.mul_assoc, hWV, Matrix.mul_assoc
     (redG.left slotC2), hpow, ← Matrix.mul_assoc, hW0V, Matrix.zero_mul, smul_zero] at h'
-  have h4 : (toC !![(-1 : ℤ), 1] : Matrix (Fin 1) (Fin 2) ℂ) * sx ^ n = 0 := h'
-  have h3 : (toC !![(-1 : ℤ), 1] : Matrix (Fin 1) (Fin 2) ℂ) = 0 := by
-    rw [← Matrix.mul_one (toC !![(-1 : ℤ), 1]), ← hsxn, ← Matrix.mul_assoc, h4,
+  have h4 : (MPSTensor.complexOfInt !![(-1 : ℤ), 1] : Matrix (Fin 1) (Fin 2) ℂ) * sx ^ n = 0 := h'
+  have h3 : (MPSTensor.complexOfInt !![(-1 : ℤ), 1] : Matrix (Fin 1) (Fin 2) ℂ) = 0 := by
+    rw [← Matrix.mul_one (MPSTensor.complexOfInt !![(-1 : ℤ), 1]), ← hsxn, ← Matrix.mul_assoc, h4,
       Matrix.zero_mul]
   have h00 := congrFun (congrFun h3 0) 0
   simp at h00

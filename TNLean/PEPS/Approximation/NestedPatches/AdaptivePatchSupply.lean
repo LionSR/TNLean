@@ -30,7 +30,7 @@ encoded frames of the dyadic protocol consume it. No proof of the proposition is
   one sheet.
 * `EncodedFrame.patchAt`: a fixed choice of the supplied patch at every center and scale, so that
   a given center and radius receive the same patch on every sheet.
-* `Approximation.latticePos`, `Approximation.cellCenterPos`: the sites of `Λ_L = {1, …, L}²` and
+* `Approximation.sitePosition`, `Approximation.cellCenterPos`: the sites of `Λ_L = {1, …, L}²` and
   their translates to the cell centers `(i + 1/2, j + 1/2)`, `0 ≤ i, j < L`.
 * `Approximation.AdaptivePatchConstraint`: Proposition 4.1 as a proposition.
 
@@ -236,13 +236,6 @@ namespace TNLean.PEPS.Approximation
 
 open EncodedFrame
 
-/-- The position of a site of `Λ_L = {1, …, L}²`: the zero-based coordinates `(i, j)` are the
-point `(i + 1, j + 1)`.
-
-Polynomial-PEPS manuscript, `00-introduction.tex`, lines 21–22. -/
-def latticePos (L : ℕ) (v : SquareLatticeVertex L L) : ℝ × ℝ :=
-  (((v.1 : ℕ) : ℝ) + 1, ((v.2 : ℕ) : ℝ) + 1)
-
 /-- The cell-center position `(i + 1/2, j + 1/2)` of a site, `0 ≤ i, j < L`: the lattice
 translated as in the dyadic protocol.
 
@@ -251,9 +244,9 @@ def cellCenterPos (L : ℕ) (v : SquareLatticeVertex L L) : ℝ × ℝ :=
   (((v.1 : ℕ) : ℝ) + 1 / 2, ((v.2 : ℕ) : ℝ) + 1 / 2)
 
 theorem latticePos_add_eq_cellCenterPos (L : ℕ) :
-    (fun v => latticePos L v + (-(1 / 2), -(1 / 2))) = cellCenterPos L := by
+    (fun v => sitePosition L v + (-(1 / 2), -(1 / 2))) = cellCenterPos L := by
   funext v
-  simp only [latticePos, cellCenterPos, Prod.mk_add_mk, Prod.mk.injEq]
+  simp only [sitePosition, cellCenterPos, Prod.mk_add_mk, Prod.mk.injEq]
   constructor <;> ring
 
 /-- **Proposition 4.1 (Adaptive patch constraint).** Fix `q ≥ 2`, `J, Δ > 0`, `B₀ > 0` and
@@ -271,12 +264,12 @@ def AdaptivePatchConstraint : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∀ J Δ : ℝ, 0 < J → 0 < Δ → ∀ B₀ p : ℝ, 0 < B₀ → 0 < p →
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
       ∀ L : ℕ, 2 ≤ L → ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)),
-        IsSquareGroundState q J Δ L Ω → AdaptivePatchSupply (latticePos L) Ω B₀ C c p L
+        IsSquareGroundState q J Δ L Ω → AdaptivePatchSupply (sitePosition L) Ω B₀ C c p L
 
 /-- Translating the sites to the cell centers preserves the supply of patches. -/
 theorem AdaptivePatchSupply.cellCenterPos {L q : ℕ}
     {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))} {B₀ C c p : ℝ}
-    (S : AdaptivePatchSupply (latticePos L) Ω B₀ C c p L) :
+    (S : AdaptivePatchSupply (sitePosition L) Ω B₀ C c p L) :
     AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c p L := by
   intro z u hu hu'
   have h := (S (z + (1 / 2, 1 / 2)) u hu hu').translate (-(1 / 2), -(1 / 2))

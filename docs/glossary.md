@@ -5355,7 +5355,7 @@ Chapter 33 of the TNLean blueprint.
   $\mathcal{A}_0(Y)\oplus Y\mathcal{A}_0(Y)$ whenever $Y^2=c\mathbb{1}$ with
   $c\neq 0$; `MPSTensor.trace_parityMatrix_mul_eq_zero_of_mem_matrixCommutant`
   proves $\operatorname{tr}(\mathcal{P}M)=0$ on the commutant;
-  `MPSTensor.kitaevTwist_isOddGradedMatrix` certifies `MPSTensor.kitaevTwist`.
+  `MPSTensor.kitaevTwist_isOddGradedMatrix` certifies `QuantumCircuit.quarterTwo`.
 - **Caveat:** `IsOddGradedMatrix` does not by itself assume invertibility or
   $Y^2=c\mathbb{1}$; those hypotheses are stated explicitly where needed.
 

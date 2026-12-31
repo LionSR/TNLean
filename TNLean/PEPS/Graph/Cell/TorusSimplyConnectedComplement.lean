@@ -49,18 +49,6 @@ variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
-private theorem ambient_connected : (Γₜ).Connected := by
-  have h := torusGraph_rectangle_connected (width := width) (height := height)
-    0 0 width height (NeZero.pos width) (NeZero.pos height) (by omega) (by omega)
-  have heq : (torusContiguousRectangle 0 0 width height : Finset X) = Finset.univ := by
-    ext v
-    simp only [mem_torusContiguousRectangle, Finset.mem_univ, iff_true, zero_le,
-      true_and, zero_add]
-    exact ⟨ZMod.val_lt _, ZMod.val_lt _⟩
-  rw [heq, Finset.coe_univ] at h
-  exact h.map (SimpleGraph.induceUnivIso Γₜ).toHom
-    (SimpleGraph.induceUnivIso Γₜ).surjective
-
 omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem complement_nonempty_of_collar
     (R : Finset X) (L : {v // v ∈ R} → ℤ × ℤ)
@@ -89,8 +77,8 @@ private theorem complement_connected_of_collar
   obtain ⟨r₀⟩ := hR.nonempty
   refine { preconnected := ?_, nonempty := complement_nonempty_of_collar R L hπ hconn }
   intro u v
-  obtain ⟨pu⟩ := ambient_connected.preconnected u.val r₀.val
-  obtain ⟨pv⟩ := ambient_connected.preconnected v.val r₀.val
+  obtain ⟨pu⟩ := torusGraph_connected.preconnected u.val r₀.val
+  obtain ⟨pv⟩ := torusGraph_connected.preconnected v.val r₀.val
   obtain ⟨w₀, huw, r₁, h₀⟩ := walk_reaches_crossing Γₜ R pu
     (Finset.mem_sdiff.mp u.property).2 r₀.property
   obtain ⟨w, hvw, r₂, h₂⟩ := walk_reaches_crossing Γₜ R pv
@@ -122,7 +110,7 @@ theorem nonempty_torusRegionBoundaryEdge_of_isSimplyConnected
     Nonempty {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} := by
   obtain ⟨r⟩ := hR.nonempty
   obtain ⟨s⟩ := (torusGraph_compl_connected_of_isSimplyConnected R hSC hR).nonempty
-  apply nonempty_regionBoundaryEdge_of_connected ambient_connected ⟨r.val, r.property⟩
+  apply nonempty_regionBoundaryEdge_of_connected torusGraph_connected ⟨r.val, r.property⟩
   intro heq
   exact (Finset.mem_sdiff.mp s.property).2 (heq.symm ▸ Finset.mem_univ s.val)
 

@@ -38,50 +38,40 @@ namespace MPSTensor
 
 variable {N : ℕ}
 
-/-- The exchange of the sites `a` and `b`. -/
-private def exch (a b : Fin N) (ψ : NSiteSpace (Fin 2) N) : NSiteSpace (Fin 2) N :=
-  fun σ ↦ ψ (σ ∘ Equiv.swap a b)
-
-private lemma exch_exch (a b : Fin N) (ψ : NSiteSpace (Fin 2) N) : exch a b (exch a b ψ) = ψ := by
-  funext σ
-  simp only [exch, Function.comp_assoc]
-  congr 1
-  funext v
-  simp
-
 private lemma dotProduct_exch (a b : Fin N) (ψ φ : NSiteSpace (Fin 2) N) :
-    ψ ⬝ᵥ exch a b φ = exch a b ψ ⬝ᵥ φ := by
+    ψ ⬝ᵥ swapSites a b φ = swapSites a b ψ ⬝ᵥ φ := by
   have h := (Equiv.arrowCongr (Equiv.swap a b) (Equiv.refl (Fin 2))).sum_comp fun σ ↦
-    ψ σ * exch a b φ σ
+    ψ σ * swapSites a b φ σ
   refine h.symm.trans (Finset.sum_congr rfl fun σ _ ↦ ?_)
   have h1 : (Equiv.arrowCongr (Equiv.swap a b) (Equiv.refl (Fin 2))) σ = σ ∘ Equiv.swap a b := by
     funext v
     simp [Equiv.arrowCongr]
-  rw [h1, ← congrFun (exch_exch a b φ) σ]
+  rw [h1, ← congrFun (swapSites_swapSites a b φ) σ]
   rfl
 
 private lemma exch_conj {a b c : Fin N} (hac : a ≠ c) (hbc : b ≠ c)
-    (ψ : NSiteSpace (Fin 2) N) : exch a b (exch b c (exch a b ψ)) = exch a c ψ := by
+    (ψ : NSiteSpace (Fin 2) N) : swapSites a b (swapSites b c (swapSites a b ψ)) =
+        swapSites a c ψ := by
   funext σ
-  simp only [exch, Function.comp_assoc]
+  simp only [swapSites, Function.comp_assoc]
   congr 2
   rw [← Equiv.Perm.coe_mul, ← Equiv.Perm.coe_mul, ← mul_assoc, Equiv.swap_comm a b,
     Equiv.swap_comm b c, Equiv.swap_mul_swap_mul_swap hbc.symm hac.symm]
 
 private lemma spinExchange_eq {a b : Fin N} (hab : a ≠ b) (ψ : NSiteSpace (Fin 2) N) :
-    spinExchange spinHalfOperator a b ψ = (1 / 2 : ℂ) • exch a b ψ - (1 / 4 : ℂ) • ψ := by
+    spinExchange spinHalfOperator a b ψ = (1 / 2 : ℂ) • swapSites a b ψ - (1 / 4 : ℂ) • ψ := by
   funext σ
-  simp [spinExchange_spinHalfOperator_apply hab, exch]
+  simp [spinExchange_spinHalfOperator_apply hab, swapSites]
 
 /-- In a vector annihilated by the sum of the three exchanges of three sites and antisymmetric in
 two of them, the exchanges with the third site have expectation value `1 / 2`. -/
 private lemma dotProduct_exch_eq_half {a b c : Fin N} (hac : a ≠ c) (hbc : b ≠ c)
-    {ψ : NSiteSpace (Fin 2) N} (hψ : exch a b ψ + exch b c ψ + exch a c ψ = 0)
-    (h : exch a b ψ = -ψ) :
-    ψ ⬝ᵥ exch b c ψ = (1 / 2) * (ψ ⬝ᵥ ψ) ∧ ψ ⬝ᵥ exch a c ψ = (1 / 2) * (ψ ⬝ᵥ ψ) := by
-  have h1 : ψ ⬝ᵥ exch a c ψ = ψ ⬝ᵥ exch b c ψ := by
+    {ψ : NSiteSpace (Fin 2) N} (hψ : swapSites a b ψ + swapSites b c ψ + swapSites a c ψ = 0)
+    (h : swapSites a b ψ = -ψ) :
+    ψ ⬝ᵥ swapSites b c ψ = (1 / 2) * (ψ ⬝ᵥ ψ) ∧ ψ ⬝ᵥ swapSites a c ψ = (1 / 2) * (ψ ⬝ᵥ ψ) := by
+  have h1 : ψ ⬝ᵥ swapSites a c ψ = ψ ⬝ᵥ swapSites b c ψ := by
     rw [← exch_conj hac hbc, dotProduct_exch, h]
-    have h2 : exch b c (-ψ) = -exch b c ψ := rfl
+    have h2 : swapSites b c (-ψ) = -swapSites b c ψ := rfl
     rw [h2, neg_dotProduct_neg]
   have h3 := congrArg (ψ ⬝ᵥ ·) hψ
   simp only [dotProduct_add, h, dotProduct_neg, dotProduct_zero, h1] at h3
@@ -101,8 +91,8 @@ private lemma site_ne (hN3 : 3 ≤ N) (i : Fin N) : i ≠ cyclicForwardSite i 1 
   · simpa using cyclicForwardSite_ne i (r := 0) (r' := 2) (by omega) (by omega) (by omega)
 
 private lemma siteTerm_apply (hN3 : 3 ≤ N) (i : Fin N) (ψ : NSiteSpace (Fin 2) N) :
-    majumdarGhoshSiteTerm i ψ = (1 / 2 : ℂ) • exch i (cyclicForwardSite i 1) ψ +
-      (1 / 4 : ℂ) • exch i (cyclicForwardSite i 2) ψ - (3 / 8 : ℂ) • ψ := by
+    majumdarGhoshSiteTerm i ψ = (1 / 2 : ℂ) • swapSites i (cyclicForwardSite i 1) ψ +
+      (1 / 4 : ℂ) • swapSites i (cyclicForwardSite i 2) ψ - (3 / 8 : ℂ) • ψ := by
   obtain ⟨h1, h2, -⟩ := site_ne hN3 i
   rw [majumdarGhoshSiteTerm, LinearMap.add_apply, LinearMap.smul_apply, spinExchange_eq h1,
     spinExchange_eq h2]
@@ -125,7 +115,7 @@ theorem majumdarGhosh_symmetric_term_apply (hN3 : 3 ≤ N) {ψ : NSiteSpace (Fin
   linear_combination h / 4
 
 private lemma exch_pairCoveringEven (hN : Even N) (hN3 : 3 ≤ N) {i : Fin N} (hi : Even i.val) :
-    exch i (cyclicForwardSite i 1) (pairCoveringEven majumdarGhoshSinglet) =
+    swapSites i (cyclicForwardSite i 1) (pairCoveringEven majumdarGhoshSinglet) =
       -(pairCoveringEven majumdarGhoshSinglet : NSiteSpace (Fin 2) N) := by
   have hlt : i.val + 1 < N := by
     obtain ⟨m, rfl⟩ := hN; obtain ⟨k, hk⟩ := hi; omega
@@ -133,7 +123,7 @@ private lemma exch_pairCoveringEven (hN : Even N) (hN3 : 3 ≤ N) {i : Fin N} (h
   obtain ⟨k, hk⟩ := hi
   let k₀ : Fin (N / 2) := ⟨k, by omega⟩
   funext σ
-  simp only [exch, Pi.neg_apply, pairCoveringEven]
+  simp only [swapSites, Pi.neg_apply, pairCoveringEven]
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ k₀),
     ← Finset.mul_prod_erase _ (fun k : Fin (N / 2) ↦ majumdarGhoshSinglet _ _)
       (Finset.mem_univ k₀), ← neg_mul]
@@ -158,7 +148,7 @@ private lemma pairCoveringOdd_eq [NeZero N] (f : Fin 2 → Fin 2 → ℂ)
   rfl
 
 private lemma exch_pairCoveringOdd (hN : Even N) (hN3 : 3 ≤ N) {i : Fin N} (hi : Odd i.val) :
-    exch i (cyclicForwardSite i 1) (pairCoveringOdd majumdarGhoshSinglet) =
+    swapSites i (cyclicForwardSite i 1) (pairCoveringOdd majumdarGhoshSinglet) =
       -(pairCoveringOdd majumdarGhoshSinglet : NSiteSpace (Fin 2) N) := by
   have : NeZero N := ⟨by omega⟩
   obtain ⟨j, rfl⟩ := (finRotate N).surjective i
@@ -172,7 +162,7 @@ private lemma exch_pairCoveringOdd (hN : Even N) (hN3 : 3 ≤ N) {i : Fin N} (hi
       simp at hi
   funext σ
   have h := congrFun (exch_pairCoveringEven hN hN3 hj) (σ ∘ finRotate N)
-  rw [Pi.neg_apply, exch, pairCoveringOdd_eq, pairCoveringOdd_eq]
+  rw [Pi.neg_apply, swapSites, pairCoveringOdd_eq, pairCoveringOdd_eq]
   refine Eq.trans (congrArg _ ?_) h
   simp only [Function.comp_assoc, cyclicForwardSite_one_eq_finRotate]
   congr 1
@@ -209,21 +199,21 @@ private lemma dotProduct_siteTerm_comm (hN3 : 3 ≤ N) (i : Fin N) (ψ φ : NSit
 if its last two sites do. -/
 private lemma dotProduct_siteTerm (hN3 : 3 ≤ N) {ψ : NSiteSpace (Fin 2) N}
     (hψ : ψ ∈ chainGroundSpace majumdarGhoshTensor 3 N) (i : Fin N) :
-    (exch i (cyclicForwardSite i 1) ψ = -ψ →
+    (swapSites i (cyclicForwardSite i 1) ψ = -ψ →
       ψ ⬝ᵥ majumdarGhoshSiteTerm i ψ = -(3 / 4) * (ψ ⬝ᵥ ψ)) ∧
-    (exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) ψ = -ψ →
+    (swapSites (cyclicForwardSite i 1) (cyclicForwardSite i 2) ψ = -ψ →
       ψ ⬝ᵥ majumdarGhoshSiteTerm i ψ = 0) := by
   obtain ⟨h1, h2, h3⟩ := site_ne hN3 i
-  have hsum : exch i (cyclicForwardSite i 1) ψ +
-      exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) ψ +
-        exch i (cyclicForwardSite i 2) ψ = 0 := funext fun σ ↦
+  have hsum : swapSites i (cyclicForwardSite i 1) ψ +
+      swapSites (cyclicForwardSite i 1) (cyclicForwardSite i 2) ψ +
+        swapSites i (cyclicForwardSite i 2) ψ = 0 := funext fun σ ↦
     swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace hN3 hψ i σ
   simp only [siteTerm_apply hN3, dotProduct_add, dotProduct_sub, dotProduct_smul, smul_eq_mul]
   constructor <;> intro h
   · rw [(dotProduct_exch_eq_half h2 h3 hsum h).2, h, dotProduct_neg]
     ring
-  · have hc (a b : Fin N) : exch a b ψ = exch b a ψ := by
-      unfold exch; rw [Equiv.swap_comm]
+  · have hc (a b : Fin N) : swapSites a b ψ = swapSites b a ψ := by
+      unfold swapSites; rw [Equiv.swap_comm]
     obtain ⟨h4, h5⟩ := dotProduct_exch_eq_half h1.symm h2.symm
       (by rw [← hsum, hc _ i, hc _ i]; abel) h
     rw [hc, h5, hc, h4]
@@ -274,9 +264,9 @@ theorem majumdarGhosh_printed_symmetric_term_ne_smul (hN : Even N) (hN4 : 4 ≤ 
   have hN3 : 3 ≤ N := by omega
   obtain ⟨h1, h2, h3⟩ := site_ne hN3 i
   have hmem := majumdarGhosh_pairCoveringEven_mem_chainGroundSpace hN (L := 3) (by omega) hN3
-  have hsum : exch i (cyclicForwardSite i 1) e +
-      exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) e +
-        exch i (cyclicForwardSite i 2) e = 0 := funext fun σ ↦
+  have hsum : swapSites i (cyclicForwardSite i 1) e +
+      swapSites (cyclicForwardSite i 1) (cyclicForwardSite i 2) e +
+        swapSites i (cyclicForwardSite i 2) e = 0 := funext fun σ ↦
     swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace hN3 hmem i σ
   have hhalf := (dotProduct_exch_eq_half h2 h3 hsum (exch_pairCoveringEven hN hN3 hi)).2
   have hne : e ⬝ᵥ e ≠ 0 := by
@@ -285,7 +275,7 @@ theorem majumdarGhosh_printed_symmetric_term_ne_smul (hN : Even N) (hN4 : 4 ≤ 
     rw [Ne, dotProduct_star_self_eq_zero]
     exact (majumdarGhosh_pairCovering_linearIndependent hN hN4).ne_zero 0
   -- the exchange of the outer sites would have the eigenvalue `μ`
-  obtain ⟨μ, hμ⟩ : ∃ μ : ℂ, exch i (cyclicForwardSite i 2) e = μ • e := by
+  obtain ⟨μ, hμ⟩ : ∃ μ : ℂ, swapSites i (cyclicForwardSite i 2) e = μ • e := by
     refine ⟨-8 * (c + 5 / 16), ?_⟩
     funext σ
     have h5 := congrFun h σ
@@ -294,8 +284,9 @@ theorem majumdarGhosh_printed_symmetric_term_ne_smul (hN : Even N) (hN4 : 4 ≤ 
       Pi.add_apply, Pi.sub_apply, smul_eq_mul, Pi.zero_apply] at h5 h6 ⊢
     linear_combination -8 * h5 + 2 * h6
   have hμ2 : μ * μ = 1 := by
-    have h5 := exch_exch i (cyclicForwardSite i 2) e
-    have h6 : exch i (cyclicForwardSite i 2) (μ • e) = μ • exch i (cyclicForwardSite i 2) e := rfl
+    have h5 := swapSites_swapSites i (cyclicForwardSite i 2) e
+    have h6 : swapSites i (cyclicForwardSite i 2) (μ • e) =
+        μ • swapSites i (cyclicForwardSite i 2) e := rfl
     rw [hμ, h6, hμ, smul_smul] at h5
     have h7 := congrArg (e ⬝ᵥ ·) h5
     simp only [dotProduct_smul, smul_eq_mul] at h7
@@ -308,12 +299,12 @@ theorem majumdarGhosh_printed_symmetric_term_ne_smul (hN : Even N) (hN4 : 4 ≤ 
 way round, the matrix element of the site term is `-3/8` times the overlap. -/
 private lemma dotProduct_siteTerm_of_ne (hN3 : 3 ≤ N) {ψ φ : NSiteSpace (Fin 2) N}
     (hφ : φ ∈ chainGroundSpace majumdarGhoshTensor 3 N) (i : Fin N)
-    (h12 : ψ ⬝ᵥ exch i (cyclicForwardSite i 1) φ = -(ψ ⬝ᵥ φ))
-    (h23 : ψ ⬝ᵥ exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) φ = -(ψ ⬝ᵥ φ)) :
+    (h12 : ψ ⬝ᵥ swapSites i (cyclicForwardSite i 1) φ = -(ψ ⬝ᵥ φ))
+    (h23 : ψ ⬝ᵥ swapSites (cyclicForwardSite i 1) (cyclicForwardSite i 2) φ = -(ψ ⬝ᵥ φ)) :
     ψ ⬝ᵥ majumdarGhoshSiteTerm i φ = -(3 / 8) * (ψ ⬝ᵥ φ) := by
-  have h := congrArg (ψ ⬝ᵥ ·) (show exch i (cyclicForwardSite i 1) φ +
-      exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) φ +
-        exch i (cyclicForwardSite i 2) φ = 0 from funext fun σ ↦
+  have h := congrArg (ψ ⬝ᵥ ·) (show swapSites i (cyclicForwardSite i 1) φ +
+      swapSites (cyclicForwardSite i 1) (cyclicForwardSite i 2) φ +
+        swapSites i (cyclicForwardSite i 2) φ = 0 from funext fun σ ↦
     swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace hN3 hφ i σ)
   simp only [dotProduct_add, dotProduct_zero, h12, h23] at h
   simp only [siteTerm_apply hN3, dotProduct_add, dotProduct_sub, dotProduct_smul, smul_eq_mul, h12]

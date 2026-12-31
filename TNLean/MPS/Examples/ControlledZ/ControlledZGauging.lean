@@ -12,6 +12,8 @@ public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.Tensor.Words.SplitIndexTrace
@@ -113,15 +115,11 @@ open MPOTensor MPSTensor
 
 /-! ### The controlled-`Z` matrix product unitary -/
 
-/-- The sign `(-1)^{ab}` of two bits: the entries of `√2 H` in `eq:deltas`, and the phase of
-`CZ |a, b⟩`. -/
-def czSign (a b : Fin 2) : ℂ := (-1) ^ ((a : ℕ) * (b : ℕ))
-
-theorem czSign_mul_self (a b : Fin 2) : czSign a b * czSign a b = 1 := by
-  rw [czSign, ← pow_add, ← two_mul, pow_mul]
+theorem czSign_mul_self (a b : Fin 2) : Fin.bitSign a b * Fin.bitSign a b = 1 := by
+  rw [Fin.bitSign, ← pow_add, ← two_mul, pow_mul]
   norm_num
 
-theorem czSign_ne_zero (a b : Fin 2) : czSign a b ≠ 0 := by
+theorem czSign_ne_zero (a b : Fin 2) : Fin.bitSign a b ≠ 0 := by
   intro h
   simpa [h] using czSign_mul_self a b
 
@@ -130,22 +128,22 @@ theorem czSign_ne_zero (a b : Fin 2) : czSign a b ≠ 0 := by
 matrix `√2 H = ((-1)^{lj})` of the incoming bond absorbed into the site. The first physical
 index is the output. -/
 def czMPUTensor : MPOTensor 2 2 :=
-  fun (i, j) ↦ Matrix.of fun l r ↦ if i = j ∧ r = j then czSign l j else 0
+  fun (i, j) ↦ Matrix.of fun l r ↦ if i = j ∧ r = j then Fin.bitSign l j else 0
 
 theorem czMPUTensor_apply (i j l r : Fin 2) :
-    czMPUTensor (i, j) l r = if i = id j ∧ r = j then czSign l j else 0 := rfl
+    czMPUTensor (i, j) l r = if i = id j ∧ r = j then Fin.bitSign l j else 0 := rfl
 
 variable {N : ℕ} [NeZero N]
 
 /-- The diagonal phase `∏_k (-1)^{t_k t_{k+1}}` of the controlled-`Z` ring. -/
-def czPhase (t : Fin N → Fin 2) : ℂ := ∏ n, czSign (t n) (t (n + 1))
+def czPhase (t : Fin N → Fin 2) : ℂ := ∏ n, Fin.bitSign (t n) (t (n + 1))
 
 /-- **The periodic operator of the controlled-`Z` tensor** is the diagonal matrix of the phases
 `∏_k (-1)^{t_k t_{k+1}}` (arXiv:2502.20257, display following `eq:deltas`, lines 3852–3871). -/
 theorem mpo_czMPUTensor : mpo czMPUTensor N = Matrix.diagonal czPhase := by
   ext s t
   rw [mpo_apply_of_forced_right_bond (M := czMPUTensor) (π := id) (β := fun _ j ↦ j)
-    (φ := fun _ j l ↦ czSign l j) czMPUTensor_apply, Matrix.diagonal_apply]
+    (φ := fun _ j l ↦ Fin.bitSign l j) czMPUTensor_apply, Matrix.diagonal_apply]
   by_cases h : s = t
   · subst h
     simp [czPhase]
@@ -159,7 +157,7 @@ theorem mulVec_mpo_czMPUTensor (v : (Fin N → Fin 2) → ℂ) :
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := Nat.exists_eq_succ_of_ne_zero (NeZero.ne N)
   ext s
   rw [mpo_czMPUTensor, Matrix.mulVec_diagonal, clusterCZRing_apply]
-  simp [czPhase, czSign]
+  simp [czPhase, Fin.bitSign]
 
 /-- **`U² = 1`** on every nonempty ring (arXiv:2502.20257, line 3873). -/
 theorem mpo_czMPUTensor_mul_self : mpo czMPUTensor N * mpo czMPUTensor N = 1 := by
@@ -172,17 +170,17 @@ theorem mpo_czMPUTensor_mul_self : mpo czMPUTensor N * mpo czMPUTensor N = 1 := 
 /-- The letter `(j, j)` of the controlled-`Z` tensor has the single nonzero column `j`, equal to
 the column `j` of `√2 H`. -/
 theorem czMPUTensor_apply_same (j : Fin 2) :
-    czMPUTensor (j, j) = Matrix.of fun l r ↦ if r = j then czSign l j else 0 := by
+    czMPUTensor (j, j) = Matrix.of fun l r ↦ if r = j then Fin.bitSign l j else 0 := by
   ext l r
   simp [czMPUTensor]
 
 /-- **The controlled-`Z` tensor is normal**: its letters `(j, j)` carry the columns of the
 invertible matrix `√2 H`. -/
 theorem czMPUTensor_isNormal : Kraus.IsNormal czMPUTensor := by
-  refine isNormal_of_forced_column (fun j ↦ (j, j)) (fun j l ↦ czSign l j)
+  refine isNormal_of_forced_column (fun j ↦ (j, j)) (fun j l ↦ Fin.bitSign l j)
     (fun j ↦ czMPUTensor_apply_same j) (fun _ _ ↦ czSign_ne_zero _ _) ?_
   · rw [Matrix.det_fin_two]
-    simp [czSign]
+    simp [Fin.bitSign]
     norm_num
 
 /-! ### The representation of `ℤ₂` and its anomaly -/
@@ -249,7 +247,7 @@ theorem fixesMPV_zeroState : ∀ g, GroupFamily.FixesMPV (czFamily.tensor g) zer
     funext t
     rw [Matrix.mulVec_diagonal]
     by_cases ht : ∀ n, t n = 0
-    · simp [czPhase, czSign, ht]
+    · simp [czPhase, Fin.bitSign, ht]
     · obtain ⟨n, hn⟩ := not_forall.mp ht
       have h0 : mpv zeroState t = 0 := by
         rw [mpv_zeroState]
@@ -294,20 +292,20 @@ private theorem z2Def_int (i j : Fin 2) :
   decide_sparse
 
 private theorem czSign_eq_cast (i j : Fin 2) :
-    czSign i j = (((-1 : ℤ) ^ ((i : ℕ) * (j : ℕ)) : ℤ) : ℂ) := by
-  simp [czSign]
+    Fin.bitSign i j = (((-1 : ℤ) ^ ((i : ℕ) * (j : ℕ)) : ℤ) : ℂ) := by
+  simp [Fin.bitSign]
 
 /-- **The first identity of `eq:Z2_def`**: `(-1)^{ij} A^i A^j = A_g^i A_g^j`
 (arXiv:2502.20257, line 3900). -/
 theorem sign_smul_state_mul_state (i j : Fin 2) :
-    czSign i j • (stateTensor i * stateTensor j) = defectTensor i * defectTensor j := by
+    Fin.bitSign i j • (stateTensor i * stateTensor j) = defectTensor i * defectTensor j := by
   rw [stateTensor, stateTensor, defectTensor, defectTensor, ← complexOfInt_mul, ← complexOfInt_mul,
     czSign_eq_cast, ← complexOfInt_zsmul, (z2Def_int i j).1]
 
 /-- **The second identity of `eq:Z2_def`**: `(-1)^{ij} A_g^i A^j = A^i A_g^j`
 (arXiv:2502.20257, line 3900). -/
 theorem sign_smul_defect_mul_state (i j : Fin 2) :
-    czSign i j • (defectTensor i * stateTensor j) = stateTensor i * defectTensor j := by
+    Fin.bitSign i j • (defectTensor i * stateTensor j) = stateTensor i * defectTensor j := by
   rw [stateTensor, stateTensor, defectTensor, defectTensor, ← complexOfInt_mul, ← complexOfInt_mul,
     czSign_eq_cast, ← complexOfInt_zsmul, (z2Def_int i j).2]
 
@@ -355,24 +353,25 @@ def twoSite (x : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) : Matrix (Fin 3) (Fin 3) 
 labels fixes the two-site contraction, `(-1)^{ij} C^{i, a+1} C^{j, b+1} = C^{i a} C^{j b}`.
 This is the "easy consequence of `eq:Z2_def`" of arXiv:2502.20257, line 3968. -/
 theorem czSign_smul_gaugedLetter_mul (i j a b : Fin 2) :
-    czSign i j • (gaugedLetter i (a + 1) * gaugedLetter j (b + 1)) =
+    Fin.bitSign i j • (gaugedLetter i (a + 1) * gaugedLetter j (b + 1)) =
       gaugedLetter i a * gaugedLetter j b := by
-  have hsq : ∀ X : Matrix (Fin 3) (Fin 3) ℂ, czSign i j • (czSign i j • X) = X := fun X ↦ by
+  have hsq : ∀ X : Matrix (Fin 3) (Fin 3) ℂ, Fin.bitSign i j • (Fin.bitSign i j • X) = X :=
+      fun X ↦ by
     rw [smul_smul, czSign_mul_self, one_smul]
   have h1 := sign_smul_state_mul_state i j
   have h2 := sign_smul_defect_mul_state i j
   match a, b with
   | 0, 0 =>
-    change czSign i j • (defectTensor i * defectTensor j) = stateTensor i * stateTensor j
+    change Fin.bitSign i j • (defectTensor i * defectTensor j) = stateTensor i * stateTensor j
     rw [← h1, hsq]
   | 0, 1 =>
-    change czSign i j • (defectTensor i * stateTensor j) = stateTensor i * defectTensor j
+    change Fin.bitSign i j • (defectTensor i * stateTensor j) = stateTensor i * defectTensor j
     exact h2
   | 1, 0 =>
-    change czSign i j • (stateTensor i * defectTensor j) = defectTensor i * stateTensor j
+    change Fin.bitSign i j • (stateTensor i * defectTensor j) = defectTensor i * stateTensor j
     rw [← h2, hsq]
   | 1, 1 =>
-    change czSign i j • (stateTensor i * stateTensor j) = defectTensor i * defectTensor j
+    change Fin.bitSign i j • (stateTensor i * stateTensor j) = defectTensor i * defectTensor j
     exact h1
 
 /-- The permutation of the labels of two gauged sites flipping both gauge labels: the factor
@@ -386,7 +385,7 @@ line 3968, and `eq:mcG`, line 3385, with `λ_{g₁,g₂} = CZ`): `CZ` on the mat
 on each gauge label. -/
 def gaussOperator : Matrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
     ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ :=
-  Matrix.monomial gaussPerm fun x ↦ czSign x.1.1 x.2.1
+  Matrix.monomial gaussPerm fun x ↦ Fin.bitSign x.1.1 x.2.1
 
 /-- **`𝒢_g² = 1`**: the Gauss operators represent `ℤ₂` (arXiv:2502.20257,
 `prop:gausslaws`). -/
@@ -482,7 +481,8 @@ theorem gaugedLetter_eq_simps (i a : Fin 2) :
 /-- **The split-index tensor carries the controlled-`Z` sign**: `X S^{ab} X = (-1)^{ab} S^{ab}`,
 the equality of the first and last diagrams of arXiv:2502.20257, lines 4002–4072. -/
 theorem xInt_mul_simpsTensor_mul_xInt (a b : Fin 2) :
-    complexOfInt xInt * simpsTensor a b * complexOfInt xInt = czSign a b • simpsTensor a b := by
+    complexOfInt xInt * simpsTensor a b * complexOfInt xInt = Fin.bitSign a b • simpsTensor a b :=
+        by
   rw [simpsTensor, simpsL, simpsR, ← complexOfInt_mul, ← complexOfInt_mul, ← complexOfInt_mul,
     (simps_int 0 a b).2.2, czSign_eq_cast, complexOfInt_zsmul]
 
@@ -528,7 +528,7 @@ theorem czPhase_mul_mpv_stateTensor {n : ℕ} (t : Fin (n + 1) → Fin 2) :
   exact prod_mul_trace_prod_ofFn_eq (Matrix.complexOfRing_mul_eq_one (Int.castRingHom ℂ)
       xInt_mul_xInt)
     (Matrix.complexOfRing_mul_eq_one (Int.castRingHom ℂ) xInt_mul_xInt)
-    (fun k ↦ simpsTensor (t k) (t (k + 1))) (fun k ↦ czSign (t k) (t (k + 1)))
+    (fun k ↦ simpsTensor (t k) (t (k + 1))) (fun k ↦ Fin.bitSign (t k) (t (k + 1)))
     fun k ↦ xInt_mul_simpsTensor_mul_xInt _ _
 
 /-- **The state is invariant under `U`**: on every nonempty ring,
@@ -569,7 +569,7 @@ generator as `Z = diag(1, -1)`. It is the homomorphism `ghzVirtualZ2Action`, use
 physical qubit. -/
 def zAction : Multiplicative (ZMod 2) →* Matrix (Fin 2) (Fin 2) ℂ := ghzVirtualZ2Action
 
-theorem zAction_ofAdd_one : zAction (Multiplicative.ofAdd 1) = pauliZ := by
+theorem zAction_ofAdd_one : zAction (Multiplicative.ofAdd 1) = (SpinCover.pauli 2) := by
   simp [zAction, ghzVirtualZ2Action]
 
 /-- The integer matrix `diag(1, -1, -1)`. -/
@@ -593,7 +593,7 @@ def stateZGauge : GL (Fin 3) ℂ :=
 theorem twistedTensor_stateTensor_zAction (i : Fin 2) :
     twistedTensor stateTensor zAction (Multiplicative.ofAdd 1) i = zSign i • stateTensor i := by
   simp only [twistedTensor, zAction_ofAdd_one, Fin.sum_univ_two]
-  fin_cases i <;> simp [pauliZ, zSign]
+  fin_cases i <;> simp [SpinCover.pauli_two, zSign]
 
 /-- **The bond matrix `V = diag(1, -1, -1)` implements the sign**:
 `V A^i V⁻¹ = (-1)^i A^i`. -/
@@ -636,7 +636,7 @@ generator `(1, 0)` acts by `(-1)^a`, the factor `Z` on the left leg, and the gen
 by `(-1)^{ab}`, the controlled-`Z` phase of the pair of legs. -/
 def splitLegPhase (g : Multiplicative (ZMod 2 × ZMod 2)) (a b : Fin 2) : ℂ :=
   (if (Multiplicative.toAdd g).1 = 0 then 1 else zSign a) *
-    if (Multiplicative.toAdd g).2 = 0 then 1 else czSign a b
+    if (Multiplicative.toAdd g).2 = 0 then 1 else Fin.bitSign a b
 
 private theorem simpsInt_sign (a b : Fin 2) :
     zInt * (simpsLInt a * simpsRInt b) =
@@ -653,9 +653,9 @@ private theorem complexOfInt_zInt : complexOfInt zInt = !![(1 : ℂ), 0; 0, -1] 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [zInt]
 
-private theorem complexOfInt_xInt : complexOfInt xInt = pauliX := by
+private theorem complexOfInt_xInt : complexOfInt xInt = (SpinCover.pauli 0) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [xInt, pauliX]
+  fin_cases i <;> fin_cases j <;> simp [xInt, SpinCover.pauli_zero]
 
 private theorem clusterProjRep_X_ofAdd_10 :
     (clusterProjRep.X (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) :
@@ -681,13 +681,13 @@ private theorem splitLegPhase_ofAdd_10 (a b : Fin 2) :
     mul_one]
 
 private theorem splitLegPhase_ofAdd_01 (a b : Fin 2) :
-    splitLegPhase (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) a b = czSign a b := by
+    splitLegPhase (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) a b = Fin.bitSign a b := by
   simp only [splitLegPhase, toAdd_ofAdd, show (1 : ZMod 2) ≠ 0 from by decide, ↓reduceIte,
     one_mul]
 
 private theorem splitLegPhase_ofAdd_11 (a b : Fin 2) :
     splitLegPhase (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) a b =
-      zSign a * czSign a b := by
+      zSign a * Fin.bitSign a b := by
   simp only [splitLegPhase, toAdd_ofAdd, show (1 : ZMod 2) ≠ 0 from by decide, ↓reduceIte]
 
 /-- **The combined `ℤ₂ × ℤ₂` symmetry is implemented on the split-index bond** by the

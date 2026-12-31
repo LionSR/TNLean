@@ -99,6 +99,28 @@ structure TwoSiteStandardFormData
     W (i, j) a c = ∑ t : Fin ℓ, ∑ s : Fin r,
       X₂ (a, i 0) t * u (t, s) (j 0, j 1) * X₁ (i 1, c) s
 
+/-- The slice of a gate at one physical output pair, as an `ℓ × r` matrix. -/
+def gateSlice {α : Type*} {ℓ r : ℕ} (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (j : α × α) :
+    Matrix (Fin ℓ) (Fin r) ℂ :=
+  fun t s => u (t, s) j
+
+namespace TwoSiteStandardFormData
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+  {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+  {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+  {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+
+/-- The left half factor at one physical input, a `D × ℓ` matrix. -/
+def halfLeft (T : TwoSiteStandardFormData W u v) (i : α) : Matrix (Fin D) (Fin ℓ) ℂ :=
+  fun a t => T.X₂ (a, i) t
+
+/-- The right half factor at one physical input, an `r × D` matrix. -/
+def halfRight (T : TwoSiteStandardFormData W u v) (i : α) : Matrix (Fin r) (Fin D) ℂ :=
+  fun s c => T.X₁ (i, c) s
+
+end TwoSiteStandardFormData
+
 /-- The supplied unshifted unitary identifies the physical pair with its
 left and right intermediate spaces, so their matrix sizes multiply to d².
 Source: arXiv:1703.09188, StandardForm/SF, lines 603–622. -/
