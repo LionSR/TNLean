@@ -361,7 +361,8 @@ theorem nonempty_boundaryEdge_torusRectangle
 
 /-- The native square torus is connected. Source: SCP10, the periodic
 square-lattice construction at lines 1935–1990. -/
-theorem torusGraph_connected : (torusGraph width height).Connected := by
+theorem torusGraph_connected [Fact (2 < width)] [Fact (2 < height)] :
+    (torusGraph width height).Connected := by
   classical
   have hmem (v : TorusVertex width height) :
       v ∈ torusContiguousRectangle (width := width) (height := height) 0 0 width height := by

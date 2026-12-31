@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
+import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 
 /-!
 # The Hamiltonian of the double models on the original spins

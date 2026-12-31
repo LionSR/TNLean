@@ -162,7 +162,7 @@ private lemma pairVertex_isIsometry : pairVertex.IsIsometry := by
   by_cases hij : i = j
   · subst hij
     have h : ((√2 : ℝ) : ℂ)⁻¹ * (((√2 : ℝ) : ℂ)⁻¹ + ((√2 : ℝ) : ℂ)⁻¹) = 1 := by
-      linear_combination 2 * (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
+      linear_combination 2 * Complex.ofReal_sqrt_two_inv_mul_self
     simpa using h
   · simp [hij, Ne.symm hij, eq_comm]
 
@@ -230,7 +230,7 @@ private lemma openPurity_pairTree (m : ℕ) (i j k l : Fin 4) :
       refine (openPurity_fork (pairTree (2 * m)) (pairTree (2 * m)) pairVertex
         pairVertex_isIsometry (fun s ↦ s.val < cutPosition m) i j k l).trans ?_
       simp only [star_pairVertex, sum_pairVertex, h1, h2]
-      have hr := (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
+      have hr := Complex.ofReal_sqrt_two_inv_mul_self
       generalize ((√2 : ℝ) : ℂ)⁻¹ = r at hr
       generalize (4 : ℂ)⁻¹ ^ m = q
       simp only [pairIndex, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -251,7 +251,7 @@ private lemma openPurity_pairTree (m : ℕ) (i j k l : Fin 4) :
     refine (openPurity_fork (pairTree (2 * m + 1)) (pairTree (2 * m + 1)) pairVertex
       pairVertex_isIsometry (fun s ↦ s.val < cutPosition (m + 1)) i j k l).trans ?_
     simp only [star_pairVertex, sum_pairVertex, h1, h2]
-    have hr := (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
+    have hr := Complex.ofReal_sqrt_two_inv_mul_self
     generalize ((√2 : ℝ) : ℂ)⁻¹ = r at hr
     rw [pow_succ]
     generalize (4 : ℂ)⁻¹ ^ m = q

@@ -653,7 +653,7 @@ noncomputable def honeycombLabelledBondEquivEdge :
         (Or.inl ⟨rfl, Prod.ext h1.symm hy⟩)
     · have hne : e.val.2.1 ≠ e.val.1.1 + 1 := by
         intro h
-        apply zmod_two_ne_zero
+        apply zmod_two_ne_zero (n := width)
         have : (2 : ZMod width) = (e.val.1.1 + 1) - e.val.2.1 + (e.val.2.1 + 1 - e.val.1.1) :=
             by ring
         rw [this, ← h, sub_self, zero_add, ← h1, sub_self]

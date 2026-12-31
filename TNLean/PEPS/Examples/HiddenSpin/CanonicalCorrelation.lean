@@ -32,7 +32,7 @@ variable {V α : Type*} [Fintype V] [LinearOrder V] {G : SimpleGraph V} [Decidab
   (w : (v : V) → (IncidentEdge G v → Fin q) → α → ℝ)
 
 private theorem degree_edgePairRegion_le {D : ℕ} (hD : ∀ v, G.degree v ≤ D) (e : Edge G) :
-    (SimpleGraph.overlapGraph (edgePairRegion (Γ := G))).degree e ≤ 2 * D := by
+    (SimpleGraph.overlapGraph (edgePairRegion (G := G))).degree e ≤ 2 * D := by
   let I (v : V) := Finset.univ.filter fun f : Edge G ↦ v ∈ edgePairRegion f
   rw [← SimpleGraph.card_neighborFinset_eq_degree, two_mul]
   refine (Finset.card_le_card (t := I e.val.1 ∪ I e.val.2) ?_).trans

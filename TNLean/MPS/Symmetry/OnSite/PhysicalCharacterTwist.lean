@@ -37,7 +37,7 @@ noncomputable def physicalCharacterTwist {G : Type} [Group G] {d : ℕ}
     G →* Matrix.unitaryGroup (Fin d) ℂ := by
   refine {
     toFun := fun g => ⟨χ g • (U g : Matrix (Fin d) (Fin d) ℂ),
-      Unitary.smul_mem_of_mem (by exact Complex.mem_unitary_of_norm_eq_one _ (hχ g))
+      Unitary.smul_mem_of_mem (by exact Complex.mem_unitary_of_norm_eq_one (hχ g))
         (SetLike.coe_mem (U g))⟩
     map_one' := ?_
     map_mul' := ?_

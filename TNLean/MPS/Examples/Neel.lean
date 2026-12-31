@@ -187,7 +187,7 @@ private theorem alternatingThreeTensor_transfer (X : Matrix (Fin 3) (Fin 3) ℂ)
     Kraus.mapLM alternatingThreeTensor X =
       Matrix.diagonal ![X 1 1 + X 2 2, X 0 0 / 2, X 0 0 / 2] := by
   have h (x : ℂ) : ((√2 : ℝ) : ℂ)⁻¹ * x * ((√2 : ℝ) : ℂ)⁻¹ = x / 2 := by
-    rw [mul_right_comm, (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)]
+    rw [mul_right_comm, Complex.ofReal_sqrt_two_inv_mul_self]
     ring
   rw [Kraus.transferMap_apply, Fin.sum_univ_four]
   simp only [alternatingThreeTensor, Matrix.cons_val, Matrix.conjTranspose_single,
@@ -201,7 +201,7 @@ private theorem alternatingThreeTensor_isTP : Kraus.IsTP alternatingThreeTensor 
   rw [Fin.sum_univ_four]
   simp only [alternatingThreeTensor, Matrix.cons_val, Matrix.conjTranspose_single,
     Matrix.single_mul_single_same, star_one, one_mul, star_inv₀, Complex.star_def,
-    Complex.conj_ofReal, (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)]
+    Complex.conj_ofReal, Complex.ofReal_sqrt_two_inv_mul_self]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.single_apply]
 

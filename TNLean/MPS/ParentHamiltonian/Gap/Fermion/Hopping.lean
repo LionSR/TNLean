@@ -36,7 +36,7 @@ def spinLower (i : V) : Matrix (V → Fin 2) (V → Fin 2) ℂ :=
 
 private theorem spinLower_adjoint (i : V) :
     (spinLower i)ᴴ = piKronecker
-      (Function.update (fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℂ)) i fermionLowerᴴ) := by
+      (Function.update (fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℂ)) i qubitLoweringᴴ) := by
   rw [spinLower, conjTranspose_piKronecker]
   congr 1
   funext j
@@ -76,7 +76,7 @@ end Spins
 
 variable [LinearOrder V]
 
-private theorem raise_mul_sign : fermionLowerᴴ * fermionSign = fermionLowerᴴ := by
+private theorem raise_mul_sign : qubitLoweringᴴ * fermionSign = qubitLoweringᴴ := by
   rw [conjTranspose_qubitLowering]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [fermionSign]

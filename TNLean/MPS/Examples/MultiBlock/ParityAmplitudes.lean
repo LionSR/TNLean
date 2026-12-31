@@ -79,7 +79,7 @@ theorem trace_evalWord_parA_eq_zero_of_odd (w : List (Fin 2))
 /-- The local conjugation identity of the occupation-parity symmetry. -/
 theorem pauliZ_mul_parA_mul_pauliZ (i : Fin 2) :
     (SpinCover.pauli 2) * parA i * (SpinCover.pauli 2) = (-1 : ℂ) ^ i.val • parA i := by
-  simp [pauliZ_mul_parA, Matrix.mul_assoc, (PauliDissipation.pauli_sq 2)]
+  simp [pauliZ_mul_parA, Matrix.mul_assoc, -SpinCover.pauli_two, (PauliDissipation.pauli_sq 2)]
 
 /-- In the computational basis, physical occupation parity fixes the periodic vector. -/
 theorem occupation_sign_mul_mpv_parA {N : ℕ} (σ : Fin N → Fin 2) :

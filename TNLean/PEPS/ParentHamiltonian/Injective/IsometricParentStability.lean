@@ -718,7 +718,7 @@ variable {H : (e : Edge Γ) → Matrix (RegionPhysicalConfig (d := d) (edgePairR
 noncomputable abbrev edgeParentInteraction (H : (e : Edge Γ) →
     Matrix (RegionPhysicalConfig (d := d) (edgePairRegion e))
       (RegionPhysicalConfig (d := d) (edgePairRegion e)) ℂ) :
-    Interaction (fun _ : V ↦ Fin d) (edgePairRegion (Γ := Γ)) :=
+    Interaction (fun _ : V ↦ Fin d) (edgePairRegion (G := Γ)) :=
   Interaction.ofPlace edgePairRegion H
 
 omit [DecidableRel Γ.Adj] [Fintype V] in

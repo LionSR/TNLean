@@ -102,7 +102,7 @@ noncomputable def z2PhysicalAction :
     rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
       rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
       simp [toAdd_ofAdd, (CharTwo.add_self_eq_zero (1 : ZMod 2)),
-          (PauliDissipation.pauli_sq 0)]
+          -SpinCover.pauli_zero, (PauliDissipation.pauli_sq 0)]
 
 /-- The virtual gauge `σx`. -/
 noncomputable def clusterGaugeX : GL (Fin 2) ℂ :=
@@ -172,7 +172,7 @@ noncomputable def ghzVirtualZ2Action :
     rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
       rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
       simp [toAdd_ofAdd, (CharTwo.add_self_eq_zero (1 : ZMod 2)),
-          (PauliDissipation.pauli_sq 2)]
+          -SpinCover.pauli_two, (PauliDissipation.pauli_sq 2)]
 
 /-- The virtual Z₂ symmetry of the GHZ tensor: `σz` commutes with every GHZ
 matrix.  A non-scalar matrix commuting with all `Aⁱ` is the hallmark of a

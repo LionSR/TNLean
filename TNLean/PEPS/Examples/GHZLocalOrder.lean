@@ -156,7 +156,7 @@ private lemma isRegionParentInteraction_ghzEdgeTerm_region (hΓ : Γ.Connected) 
 
 /-- The projections `1 - ∑ₖ |kk⟩⟨kk|` on all pairs of neighbours. -/
 noncomputable def ghzInteraction (Γ : SimpleGraph V) [DecidableRel Γ.Adj] (d : ℕ) :
-    Interaction (fun _ : V ↦ Fin d) (edgePairRegion (Γ := Γ)) :=
+    Interaction (fun _ : V ↦ Fin d) (edgePairRegion (G := Γ)) :=
   Interaction.ofPlace edgePairRegion fun e ↦ ghzEdgeTerm d (edgePairRegion e)
 
 private lemma ghzInteraction_term (e : Edge Γ) :

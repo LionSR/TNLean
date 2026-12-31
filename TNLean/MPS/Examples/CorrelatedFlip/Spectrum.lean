@@ -124,8 +124,8 @@ private def VFour : Matrix (Fin 4 → Fin 4) (Bool × Bool × Bool × Bool) ℂ 
 private lemma inv_sqrt_two_pow_four :
     (Real.sqrt 2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹)) =
       1 / 4 := by
-  rw [(Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two), ← mul_assoc,
-      (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)]
+  rw [Complex.ofReal_sqrt_two_inv_mul_self, ← mul_assoc,
+      Complex.ofReal_sqrt_two_inv_mul_self]
   norm_num
 
 private lemma VFour_apply (σ : Fin 4 → Fin 4) (t : Bool × Bool × Bool × Bool) :
@@ -141,7 +141,7 @@ private lemma bellEmbedding_isometry : bellEmbeddingᴴ * bellEmbedding = 1 := b
   ext u v
   rcases u <;> rcases v <;>
     simp [bellEmbedding, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply, finTwoEquiv, (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)] <;>
+      Matrix.conjTranspose_apply, finTwoEquiv, Complex.ofReal_sqrt_two_inv_mul_self] <;>
     norm_num
 
 private lemma rawFour_isometry : rawFourᴴ * rawFour = 1 := by

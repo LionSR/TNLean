@@ -143,7 +143,7 @@ lemma witnessM_entry (i j : Fin 2) :
       · rw [ite_eq_left ⟨hac, hbc⟩]
         simp only [witnessAmplitude, ite_eq_left hac, ite_eq_left hbc, map_inv₀,
           Complex.conj_ofReal]
-        exact (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
+        exact Complex.ofReal_sqrt_two_inv_mul_self
       · rw [ite_eq_right (fun h => hbc h.2)]
         simp only [witnessAmplitude, ite_eq_right hbc, map_zero, mul_zero]
     · rw [ite_eq_right (fun h => hac h.1)]
@@ -184,7 +184,7 @@ lemma witnessAcombined_isTransferIdempotent : MPSTensor.IsTransferIdempotent wit
       witnessAcombined, purificationTensor, witnessA, Matrix.of_apply, LinearMap.id_apply, e0.1,
       e0.2, e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, witnessAmplitude, Fin.reduceEq, ↓reduceIte,
       zero_mul, add_zero, ← starRingEnd_apply, map_inv₀, Complex.conj_ofReal]
-    linear_combination (2 * X 0 0) * (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
+    linear_combination (2 * X 0 0) * Complex.ofReal_sqrt_two_inv_mul_self
   rw [MPSTensor.IsTransferIdempotent, h]
   exact IsIdempotentElem.one
 

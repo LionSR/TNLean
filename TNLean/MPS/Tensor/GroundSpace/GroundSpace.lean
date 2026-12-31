@@ -10,6 +10,7 @@ public import TNLean.MPS.Tensor.OpenBoundary
 public import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # Ground space for parent Hamiltonians

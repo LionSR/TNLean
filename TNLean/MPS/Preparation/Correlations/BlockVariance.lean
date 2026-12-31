@@ -137,9 +137,10 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L�
   simp only [f, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq']
   have h1 : (if 0 ∈ Finset.range n then 2 * M ^ 2 else 0) ≤ 2 * M ^ 2 := by
     split_ifs <;> [exact le_rfl; positivity]
+  have hgeom : ∑ j ∈ Finset.range n, r ^ j ≤ 1 / (1 - r) := by
+    simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := n) hr0 hr1
   rw [two_mul (1 / (1 - r))]
   gcongr
-  exacts [by simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n :=
-      n) hr0 hr1, sum_range_pow_sub_le hr0 hr1 n]
+  exacts [hgeom, sum_range_pow_sub_le hr0 hr1 n]
 
 end MPSTensor

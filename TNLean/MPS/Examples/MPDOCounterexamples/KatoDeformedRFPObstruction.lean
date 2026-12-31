@@ -236,9 +236,9 @@ theorem physClose1_tensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
   rw [physClose1_apply, tensor]
   by_cases h : i = j
   · subst h
-    simp [pauliZ_apply, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [-SpinCover.pauli_two, pauliZ_apply, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
     ring
-  · simp [pauliZ_apply, h]
+  · simp [-SpinCover.pauli_two, pauliZ_apply, h]
 
 /-- The two-site physical closure is
 $X_{00}(I\otimes I)/4+X_{11}(Z\otimes Z)/16$.
@@ -254,10 +254,10 @@ theorem physClose2_tensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
   rw [physClose2_apply]
   by_cases h₀ : i₀ = j₀ <;> by_cases h₁ : i₁ = j₁
   · subst h₀ h₁
-    simp [tensor, pauliZ_apply, Matrix.trace, Matrix.diagonal_mul,
+    simp [tensor, -SpinCover.pauli_two, pauliZ_apply, Matrix.trace, Matrix.diagonal_mul,
       Fin.sum_univ_two]
     ring
-  all_goals simp [tensor, pauliZ_apply, h₀, h₁]
+  all_goals simp [tensor, -SpinCover.pauli_two, pauliZ_apply, h₀, h₁]
 
 /-! ### Fixed-scale channel obstruction -/
 
@@ -294,8 +294,9 @@ theorem physClose2_obstructionBoundary :
   obtain ⟨q₀, q₁⟩ := q
   by_cases h₀ : p₀ = q₀ <;> by_cases h₁ : p₁ = q₁
   · subst h₀ h₁
-    fin_cases p₀ <;> fin_cases p₁ <;> norm_num [obstructionBoundary, pauliZ_apply, siteSign]
-  all_goals simp [pauliZ_apply, h₀, h₁]
+    fin_cases p₀ <;> fin_cases p₁ <;> norm_num [obstructionBoundary, -SpinCover.pauli_two,
+        pauliZ_apply, siteSign]
+  all_goals simp [-SpinCover.pauli_two, pauliZ_apply, h₀, h₁]
 
 /-- The two-site closure at `obstructionBoundary` is positive semidefinite. -/
 theorem physClose2_obstructionBoundary_posSemidef :
