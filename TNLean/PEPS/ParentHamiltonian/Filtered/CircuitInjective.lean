@@ -227,7 +227,7 @@ private theorem card_incident_le {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).ca
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem mem_touching (e : Edge Γ) (n : Fin N) :
     n ∈ touching (fun n ↦ ({σ n} : Finset V)) (edgePairRegion e) ↔ σ n ∈ edgePairRegion e := by
-  simp [touching]
+  simp [touching, or_iff_not_imp_left]
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem region_ends (e : Edge Γ) :
