@@ -81,7 +81,7 @@ theorem mixedTensorAction_sptFixedPointTensor
         Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
         Matrix.map_apply] <;>
       rw [← finProdFinEquiv.sum_comp] <;>
-      simp [finProdFinEquiv.symm, sptScale, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
+      simp [sptScale, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
         ite_and, apply_ite, mul_comm, mul_left_comm]
 
 /-- The dimer letters determine every coefficient of a mixed physical action.

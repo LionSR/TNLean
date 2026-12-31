@@ -14,7 +14,6 @@ import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Representation.ZMod2Representation
 import Mathlib.Analysis.CStarAlgebra.Classes
 public import QICLean.Algebra.Combinatorics.ZModTwo
-import QICLean.Entropy.Relative.PauliDissipation
 
 /-!
 # The Kitaev chain as a fermionic `ℤ₂`-graded matrix product state
@@ -397,6 +396,6 @@ theorem kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff (w : List (Fin 2 × Fin
       (by simpa using QuantumCircuit.quarterTwo_mul_self) hcomm
     rw [parityMatrix_kitaevParity] at hZ0
     rw [hw, parityPow]; simp only [↓reduceIte, Matrix.mul_one, hZ0, mul_zero]
-  · simp [hw, parityPow, (PauliDissipation.pauli_sq 2)]; ring
+  · simp [hw, parityPow]; ring
 
 end MPSTensor

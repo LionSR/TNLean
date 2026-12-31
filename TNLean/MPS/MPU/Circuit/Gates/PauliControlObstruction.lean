@@ -458,10 +458,10 @@ private theorem witnessOBC_coeff_eq_witness (x y : Fin 4 → Fin 2) :
           lastControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 3, y 3)) =
         Matrix.of (fun k (_ : Fin 1) ↦ preparation (y 2) (y 3) k) := by
       ext k j
-      simp [Matrix.mul_apply, secondControlLetter, lastControlLetter, Fin.twoProdEquiv.symm, h₂, h₃,
+      simp [Matrix.mul_apply, secondControlLetter, lastControlLetter, Fin.twoProdEquiv, h₂, h₃,
         mul_ite, mul_zero, mul_one]
     rw [Matrix.mul_assoc, Matrix.mul_assoc, htail]
-    simp only [leftLetter, firstControlLetter, Fin.twoProdEquiv.symm, Equiv.symm_apply_apply,
+    simp only [leftLetter, firstControlLetter, Fin.twoProdEquiv, Equiv.symm_apply_apply,
       Matrix.mul_apply, Matrix.of_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply, coefficient,
       Matrix.diagonal_apply, h₁, h₂, h₃, ↓reduceIte]
     apply Finset.sum_congr rfl
@@ -473,16 +473,16 @@ private theorem witnessOBC_coeff_eq_witness (x y : Fin 4 → Fin 2) :
       hctrl, ite_false, mul_zero, Finset.sum_const_zero]
     rw [not_and_or] at h
     rcases h with h₁ | h₂₃
-    · simp [firstControlLetter, Fin.twoProdEquiv.symm, h₁]
+    · simp [firstControlLetter, Fin.twoProdEquiv, h₁]
     · rw [not_and_or] at h₂₃
       rcases h₂₃ with h₂ | h₃
       · have hz : secondControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 2, y 2)) = 0 := by
           ext k c
-          simp [secondControlLetter, Fin.twoProdEquiv.symm, h₂]
+          simp [secondControlLetter, Fin.twoProdEquiv, h₂]
         simp [hz]
       · have hz : lastControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 3, y 3)) = 0 := by
           ext k c
-          simp [lastControlLetter, Fin.twoProdEquiv.symm, h₃]
+          simp [lastControlLetter, Fin.twoProdEquiv, h₃]
         simp [hz]
 
 

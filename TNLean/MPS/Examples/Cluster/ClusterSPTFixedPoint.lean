@@ -79,7 +79,7 @@ theorem clusterBlocked_eq_sum_sptFixedPointTensor (i : Fin 4) :
   conv_lhs => rw [Matrix.matrix_eq_sum_single (clusterBlocked i)]
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  simp only [finProdFinEquiv.symm, Equiv.symm_apply_apply, sptScale]
+  simp only [Equiv.symm_apply_apply, sptScale]
   rw [mul_comm (clusterBlocked i a b), ← mul_assoc, h2, one_mul, Matrix.smul_single,
     smul_eq_mul, mul_one]
 
@@ -99,7 +99,7 @@ theorem clusterSPTUnitary_mul_conjTranspose :
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    simp only [finProdFinEquiv.symm, Equiv.symm_apply_apply]
+    simp only [Equiv.symm_apply_apply]
     rw [← hs]; ring
   rw [hik]
   fin_cases i <;> fin_cases k <;>

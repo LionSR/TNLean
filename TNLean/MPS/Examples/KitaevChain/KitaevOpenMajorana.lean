@@ -808,9 +808,9 @@ theorem openState_kitaevTensor_groundSpace_bridge {N : ℕ} (hN : 2 ≤ N) :
         show Complex.I ^ (2 * m + 1) = (-1 : ℂ) ^ m * Complex.I by
           rw [pow_succ, pow_mul, Complex.I_sq],
         show (-1 : ℂ) ^ (2 * m + 1) = -1 by rw [pow_succ, pow_mul]; norm_num]
-      exact ⟨by simp [QuantumCircuit.quarterTwo], by simp [QuantumCircuit.quarterTwo];
-          linear_combination ((-1 : ℂ) ^ m) *
-        Complex.I_mul_I⟩
+      exact ⟨by simp [QuantumCircuit.quarterTwo], by
+        simp [QuantumCircuit.quarterTwo]
+        linear_combination ((-1 : ℂ) ^ m) * Complex.I_mul_I⟩
   have hcancel : (Real.sqrt 2 : ℂ) ^ (N - 1) * ((Real.sqrt 2 : ℂ)⁻¹ *
       ((Real.sqrt 2 : ℂ)⁻¹) ^ N) = 1 / 2 := by
     rw [inv_pow, show (Real.sqrt 2 : ℂ) ^ N = (Real.sqrt 2 : ℂ) ^ (N - 1) * (Real.sqrt 2 : ℂ) by

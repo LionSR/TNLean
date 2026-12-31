@@ -352,7 +352,7 @@ lemma cluster_gauge_anticomm :
 private lemma cluster_gauge_anticomm' :
     (SpinCover.pauli 0) * !![(1 : ℂ), 0; 0, -1] = -(!![(1 : ℂ), 0; 0, -1] * (SpinCover.pauli 0)) :=
         by
-  simpa using (congrArg Neg.neg cluster_gauge_anticomm).symm
+  simp
 
 /-! #### Gauge equivalences for the three nontrivial group elements -/
 

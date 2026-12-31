@@ -189,13 +189,13 @@ variable {V : Type*} [Fintype V] [LinearOrder V] {Γ : SimpleGraph V} [Decidable
   (σ : Fin N ≃ V)
 
 private theorem card_incident_le {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).card ≤ κ * (r + 1) ^ D)
-    (v : V) : (Finset.univ.filter fun e : Edge Γ ↦ v ∈ ends e).card ≤ κ * 2 ^ D := by
+    (v : V) : (Finset.univ.filter fun e : Edge Γ ↦ v ∈ edgePairRegion e).card ≤ κ * 2 ^ D := by
   classical
   refine le_trans ?_ (hball v 1)
   refine Finset.card_le_card_of_injOn (fun e ↦ if e.val.1 = v then e.val.2 else e.val.1)
     (fun e he ↦ ?_) fun e he f hf h ↦ ?_
   · have he' := (Finset.mem_filter.mp he).2
-    simp only [ends, Finset.mem_insert, Finset.mem_singleton] at he'
+    simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at he'
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
     by_cases h1 : e.val.1 = v
     · simp only [h1, ite_true]
@@ -205,7 +205,7 @@ private theorem card_incident_le {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).ca
       exact ((SimpleGraph.edist_eq_one_iff_adj).mpr (h2 ▸ e.property.2.symm)).le
   · have he' := (Finset.mem_filter.mp he).2
     have hf' := (Finset.mem_filter.mp hf).2
-    simp only [ends, Finset.mem_insert, Finset.mem_singleton] at he' hf'
+    simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at he' hf'
     have he2 := e.property.1
     have hf2 := f.property.1
     apply Subtype.ext
@@ -226,21 +226,21 @@ private theorem card_incident_le {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).ca
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem mem_touching (e : Edge Γ) (n : Fin N) :
-    n ∈ touching (fun n ↦ ({σ n} : Finset V)) (ends e) ↔ σ n ∈ ends e := by
+    n ∈ touching (fun n ↦ ({σ n} : Finset V)) (edgePairRegion e) ↔ σ n ∈ edgePairRegion e := by
   simp [touching]
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem region_ends (e : Edge Γ) :
-    region (fun n ↦ ({σ n} : Finset V)) (ends e) = ends e := by
+    region (fun n ↦ ({σ n} : Finset V)) (edgePairRegion e) = edgePairRegion e := by
   refine Finset.union_eq_left.mpr (Finset.biUnion_subset.mpr fun n hn ↦ ?_)
   exact Finset.singleton_subset_iff.mpr ((mem_touching σ e n).mp hn)
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
-private theorem card_ends_le (e : Edge Γ) : (ends e).card ≤ 2 := Finset.card_le_two
+private theorem card_ends_le (e : Edge Γ) : (edgePairRegion e).card ≤ 2 := Finset.card_le_two
 
 /-- One filter at each vertex and one constraint on each edge have bounded range. -/
 theorem boundedGeometry {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).card ≤ κ * (r + 1) ^ D) :
-    BoundedGeometry Γ (fun n ↦ ({σ n} : Finset V)) (ends (Γ := Γ)) (κ * 2 ^ D + 2) where
+    BoundedGeometry Γ (fun n ↦ ({σ n} : Finset V)) (edgePairRegion (G := Γ)) (κ * 2 ^ D + 2) where
   card_touching e := by
     refine le_trans ?_ ((card_ends_le e).trans (Nat.le_add_left _ _))
     exact Finset.card_le_card_of_injOn σ (fun n hn ↦ (mem_touching σ e n).mp hn)
@@ -257,14 +257,14 @@ theorem boundedGeometry {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).card ≤ κ
     rw [region_ends] at hx hy
     have h1 : (1 : ℕ∞) ≤ (κ * 2 ^ D + 2 : ℕ) := by exact_mod_cast Nat.le_add_left 1 _
     have h2 : Γ.edist e.val.1 e.val.2 = 1 := SimpleGraph.edist_eq_one_iff_adj.mpr e.property.2
-    simp only [ends, Finset.mem_insert, Finset.mem_singleton] at hx hy
+    simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at hx hy
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
     · rw [SimpleGraph.edist_self]; exact zero_le
     · rw [h2]; exact h1
     · rw [SimpleGraph.edist_comm, h2]; exact h1
     · rw [SimpleGraph.edist_self]; exact zero_le
   touching_nonempty e :=
-    ⟨σ.symm e.val.1, (mem_touching σ e _).mpr (by simp [ends])⟩
+    ⟨σ.symm e.val.1, (mem_touching σ e _).mpr (by simp [edgePairRegion])⟩
 
 omit [DecidableRel Γ.Adj] in
 theorem polynomialGeometry {κ D : ℕ} (hball : ∀ v r, (ball Γ v r).card ≤ κ * (r + 1) ^ D) :

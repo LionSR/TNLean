@@ -247,7 +247,7 @@ lemma clusterStringTwist_eq_blockKron :
   ext i j
   simp [Matrix.submatrix_apply, Fin.prod_univ_two,
     clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
-    clusterStringTwist]
+    clusterStringTwist, -SpinCover.pauli_zero]
 
 /-- On the blocked tensor, a product operator acts one site after the other. -/
 private lemma clusterBlockedRMP_twistedTransferMap_product (u v X : Matrix (Fin 2) (Fin 2) ℂ) :

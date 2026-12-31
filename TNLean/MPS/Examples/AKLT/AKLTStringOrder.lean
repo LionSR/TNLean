@@ -274,7 +274,7 @@ theorem clusterBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
     clusterBlocked_transferMap_one hΛpos hΛfix (clusterZ2Z2Action_unitary _)
     (clusterZ2Z2Action_unitary _) one_ne_zero one_ne_zero
     (hgauge (Multiplicative.ofAdd (1, 0))) (hgauge (Multiplicative.ofAdd (0, 1)))
-    (by simpa [clusterProjRep, clusterRepX] using cluster_gauge_anticomm) μ
+    (by simp [clusterProjRep, clusterRepX]) μ
 
 end MPSTensor
 

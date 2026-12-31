@@ -36,7 +36,7 @@ theorem twoSiteBondInteraction_mulVec_apply {D : ℕ}
             finProdFinEquiv (c, (finProdFinEquiv.symm (s 1)).2)] := by
   simp only [Matrix.mulVec, dotProduct]
   rw [← Equiv.sum_comp (twoSiteBondEquiv D).symm]
-  simp [Fintype.sum_prod_type, twoSiteBondInteraction_apply, twoSiteBondEquiv, finProdFinEquiv.symm]
+  simp [Fintype.sum_prod_type, twoSiteBondInteraction_apply, twoSiteBondEquiv]
 
 /-- A two-site bond operator acts only on the middle factor of a vector
 whose exterior dependence is arbitrary. Source: arXiv:1010.3732,
@@ -51,7 +51,7 @@ theorem twoSiteBondInteraction_mulVec_separable {D : ℕ}
         F (finProdFinEquiv.symm (s 0)).1 (finProdFinEquiv.symm (s 1)).2 := by
   ext s
   rw [twoSiteBondInteraction_mulVec_apply]
-  simp only [finProdFinEquiv.symm, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, Equiv.symm_apply_apply, Matrix.mulVec, dotProduct,
     Fintype.sum_prod_type, ← mul_assoc, ← Finset.sum_mul]
 

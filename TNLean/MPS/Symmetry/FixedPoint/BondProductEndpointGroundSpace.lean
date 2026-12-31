@@ -86,7 +86,7 @@ theorem twoSiteBondInteraction_groundSpaceMap_sptFixedPointTensor
         (sptScale D * X (finProdFinEquiv.symm (s 1)).2 (finProdFinEquiv.symm (s 0)).1) := by
     funext s
     rw [groundSpaceMap_sptFixedPointTensor_two_apply]
-    simp [matrixUnitBondVector_apply, finProdFinEquiv.symm, sptScale, ← mul_assoc,
+    simp [matrixUnitBondVector_apply, sptScale, ← mul_assoc,
       Complex.ofReal_sqrt_inv_mul_self (D : ℝ) (Nat.cast_nonneg D),
       Complex.ofReal_natCast]
   simpa only [hform] using twoSiteBondPenalty_mulVec_separable

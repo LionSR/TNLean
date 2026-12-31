@@ -78,10 +78,10 @@ def fourCycleTripartiteEquiv :
   invFun σ := (σ 0, finProdFinEquiv (m := 2) (n := 2) (σ 1, σ 3), σ 2)
   left_inv x := by
     obtain ⟨a, b, c⟩ := x
-    ext <;> simp [Fin.twoProdEquiv.symm]
+    ext <;> simp [Fin.twoProdEquiv]
   right_inv σ := by
     funext i
-    fin_cases i <;> simp [Fin.twoProdEquiv.symm]
+    fin_cases i <;> simp [Fin.twoProdEquiv]
 
 /-- The normalized four-site Example 4.12 state in the tripartite basis
 $A=\{0\}$, $B=\{1,3\}$, $C=\{2\}$.
@@ -252,7 +252,7 @@ theorem fourCycleTripartiteState_entropy :
   simp_rw [Fintype.sum_prod_type]
   rw [Fin.sum_univ_two]
   simp_rw [Fin.sum_univ_two]
-  norm_num [fourCycleWeight, Fin.twoProdEquiv.symm, siteSignReal,
+  norm_num [fourCycleWeight, Fin.twoProdEquiv, siteSignReal,
     Real.negMulLog_zero]
   rw [Real.negMulLog]
   rw [show (1 / 8 : ℝ) = (8 : ℝ)⁻¹ by norm_num, Real.log_inv]

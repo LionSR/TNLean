@@ -76,7 +76,7 @@ theorem twoSiteBondInteraction_groundSpaceMap_weightedMatrixUnitInterpolation
           X (finProdFinEquiv.symm (s 1)).2 (finProdFinEquiv.symm (s 0)).1) := by
     funext s
     rw [groundSpaceMap_weightedMatrixUnitInterpolation_two_apply]
-    simp [normalizedBondInterpolationVector, finProdFinEquiv.symm, mul_assoc, mul_left_comm]
+    simp [normalizedBondInterpolationVector, mul_assoc, mul_left_comm]
   simpa only [hform] using twoSiteBondPenalty_mulVec_separable
     (normalizedBondInterpolationVector D₀ D₁ γ)
     (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ)
