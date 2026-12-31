@@ -123,7 +123,8 @@ def scalarGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
 /-- The single target of the blocks `U ⊗ U† → δ` and `U† ⊗ U → δ`. -/
 def scalarTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
 
-theorem udTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
+/-- Each component of the single target is read off its Eisenstein-integer matrix. -/
+theorem scalarTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
     scalarTarget s a = complexOfEisenstein (identityEis a) :=
   rfl
 
@@ -132,7 +133,7 @@ theorem udTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
 zero slots. -/
 def ud_compression : MultiBlockCompression udStack oneSlot scalarTarget :=
   .ofRingFlag eisensteinToComplex 3 scalarPos (by decide) (by decide) udStackEis udStack_eq
-    (fun _ => identityEis) udTarget_eq scalarGaugeEis scalarGaugeInvEis (by decide_sparse)
+    (fun _ => identityEis) scalarTarget_eq scalarGaugeEis scalarGaugeInvEis (by decide_sparse)
     (by decide_sparse)
 
 /-- **The word-trace form of `U ⊗ U† → δ`** (data file §2.2): at every positive length the stacked
@@ -171,7 +172,8 @@ def udRemainderEis (i : Fin 3 × Fin 3) : Matrix (Fin 4) (Fin 4) EisensteinInt :
 theorem ud_remainder_eq (i : Fin 3 × Fin 3) :
     ud_compression.remainder i = complexOfEisenstein (udRemainderEis i) := by
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, ud_left_eq, ud_right_eq, udStack_eq,
-    udTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_sub]
+    scalarTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul,
+    ← Matrix.complexOfRing_sub]
   rfl
 
 /-- The three letters carrying the nonzero remainder matrices of `U ⊗ U† → δ` and of
@@ -273,16 +275,12 @@ zero slots, the target, a zero slot. The remainder is nilpotent of order exactly
 sitewise intertwiner spaces vanish.
 -/
 
-theorem duTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
-    scalarTarget s a = complexOfEisenstein (identityEis a) :=
-  rfl
-
 /-- **The multi-block asymmetric compression datum of the block `U† ⊗ U → δ`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.3): the stacked tensor of `U† ⊗ U` compresses onto `δ` with `3`
 zero slots. -/
 def du_compression : MultiBlockCompression duStack oneSlot scalarTarget :=
   .ofRingFlag eisensteinToComplex 3 scalarPos (by decide) (by decide) duStackEis duStack_eq
-    (fun _ => identityEis) duTarget_eq scalarGaugeEis scalarGaugeInvEis (by decide_sparse)
+    (fun _ => identityEis) scalarTarget_eq scalarGaugeEis scalarGaugeInvEis (by decide_sparse)
     (by decide_sparse)
 
 /-- **The word-trace form of `U† ⊗ U → δ`** (data file §2.3): at every positive length the stacked
@@ -321,7 +319,8 @@ def duRemainderEis (i : Fin 3 × Fin 3) : Matrix (Fin 4) (Fin 4) EisensteinInt :
 theorem du_remainder_eq (i : Fin 3 × Fin 3) :
     du_compression.remainder i = complexOfEisenstein (duRemainderEis i) := by
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, du_left_eq, du_right_eq, duStack_eq,
-    duTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_sub]
+    scalarTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul,
+    ← Matrix.complexOfRing_sub]
   rfl
 
 private theorem duRemainder_support (a : Fin 3 × Fin 3) :

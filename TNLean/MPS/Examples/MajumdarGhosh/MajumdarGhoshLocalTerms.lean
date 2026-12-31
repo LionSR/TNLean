@@ -38,14 +38,6 @@ namespace MPSTensor
 
 variable {N : ℕ}
 
-private lemma exch_exch (a b : Fin N) (ψ : NSiteSpace (Fin 2) N) : swapSites a b (swapSites a b ψ)
-    = ψ := by
-  funext σ
-  simp only [swapSites, Function.comp_assoc]
-  congr 1
-  funext v
-  simp
-
 private lemma dotProduct_exch (a b : Fin N) (ψ φ : NSiteSpace (Fin 2) N) :
     ψ ⬝ᵥ swapSites a b φ = swapSites a b ψ ⬝ᵥ φ := by
   have h := (Equiv.arrowCongr (Equiv.swap a b) (Equiv.refl (Fin 2))).sum_comp fun σ ↦
@@ -54,7 +46,7 @@ private lemma dotProduct_exch (a b : Fin N) (ψ φ : NSiteSpace (Fin 2) N) :
   have h1 : (Equiv.arrowCongr (Equiv.swap a b) (Equiv.refl (Fin 2))) σ = σ ∘ Equiv.swap a b := by
     funext v
     simp [Equiv.arrowCongr]
-  rw [h1, ← congrFun (exch_exch a b φ) σ]
+  rw [h1, ← congrFun (swapSites_swapSites a b φ) σ]
   rfl
 
 private lemma exch_conj {a b c : Fin N} (hac : a ≠ c) (hbc : b ≠ c)
@@ -292,7 +284,7 @@ theorem majumdarGhosh_printed_symmetric_term_ne_smul (hN : Even N) (hN4 : 4 ≤ 
       Pi.add_apply, Pi.sub_apply, smul_eq_mul, Pi.zero_apply] at h5 h6 ⊢
     linear_combination -8 * h5 + 2 * h6
   have hμ2 : μ * μ = 1 := by
-    have h5 := exch_exch i (cyclicForwardSite i 2) e
+    have h5 := swapSites_swapSites i (cyclicForwardSite i 2) e
     have h6 : swapSites i (cyclicForwardSite i 2) (μ • e) =
         μ • swapSites i (cyclicForwardSite i 2) e := rfl
     rw [hμ, h6, hμ, smul_smul] at h5

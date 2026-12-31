@@ -72,11 +72,6 @@ def wLeftBoundary : Fin 2 → ℂ := Pi.single 0 1
 /-- The right boundary vector `|r) = |1)`. Source: arXiv:2011.12127, line 2357. -/
 def wRightBoundary : Fin 2 → ℂ := Pi.single 1 1
 
-/-- `A^1` squares to zero: two excitations annihilate the chain. -/
-lemma wRaising_mul_wRaising : Matrix.qubitLowering * Matrix.qubitLowering = 0 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.qubitLowering, Matrix.mul_apply, Fin.sum_univ_two]
-
 /-! ### The W-state amplitude
 
 We classify the ordered product `Kraus.evalWord wTensor w` by the number of excitations
@@ -108,7 +103,7 @@ lemma evalWord_wTensor (w : List (Fin 2)) :
       simp only [Fin.isValue, beq_self_eq_true, ite_true]
       rcases hc : w.count 1 with _ | _ | k
       · exact mul_one Matrix.qubitLowering
-      · exact wRaising_mul_wRaising
+      · exact Matrix.qubitLowering_mul_self
       · exact mul_zero Matrix.qubitLowering
 
 /-- The boundary contraction reads off the `(0,1)` entry: identity gives `0`,

@@ -84,6 +84,28 @@ theorem posDef_half_one_fin_two : ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2)
 /-- The unnormalized Walsh--Hadamard matrix. -/
 def walshHadamard : Matrix (Fin 2) (Fin 2) ℂ := !![1, 1; 1, -1]
 
+/-- `Matrix.walshHadamard` is (twice) its own inverse. -/
+theorem walshHadamard_mul_self :
+    walshHadamard * walshHadamard = (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul,
+      walshHadamard, Matrix.one_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.empty_val'] <;>
+    norm_num
+
+/-- `Matrix.walshHadamard` times its own half is the identity. -/
+theorem walshHadamard_mul_half_smul_walshHadamard :
+    walshHadamard * ((1 / 2 : ℂ) • walshHadamard) = 1 := by
+  rw [Matrix.mul_smul, walshHadamard_mul_self, smul_smul,
+    show (1 / 2 : ℂ) * 2 = 1 by norm_num, one_smul]
+
+/-- Half of `Matrix.walshHadamard` times `Matrix.walshHadamard` is the identity. -/
+theorem half_smul_walshHadamard_mul_walshHadamard :
+    ((1 / 2 : ℂ) • walshHadamard) * walshHadamard = 1 := by
+  rw [Matrix.smul_mul, walshHadamard_mul_self, smul_smul,
+    show (1 / 2 : ℂ) * 2 = 1 by norm_num, one_smul]
+
 /-- The Pauli matrix `Z` on site `j` of a chain of `N` qubits, diagonal with entry
 `(-1)^{σ_j}`. -/
 def siteZ {N : ℕ} (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=

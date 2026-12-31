@@ -16,6 +16,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Kernel.Composition.CompProd
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.DisjointProjectors
 
 /-!
 # Ground-energy counterexample and ground-line extensions for the sampled projector
@@ -71,21 +72,6 @@ private theorem sqrt_finset_sum_le_sum_sqrt {ι : Type*} (s : Finset ι) (f : ι
         nlinarith [Real.sq_sqrt ha0, Real.sq_sqrt hs0, Real.sqrt_nonneg (f a),
           Real.sqrt_nonneg (∑ i ∈ s, f i)]⟩
     exact hstep.trans (by gcongr; exact ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-private theorem finrank_groundSpace_eq_one_exists_unit_span {n : Type*} [Fintype n] [DecidableEq n]
-    {H : Matrix n n ℂ} {E₀ : ℝ} (hdim : Module.finrank ℂ (groundSpace H E₀) = 1) :
-    ∃ Γ : EuclideanSpace ℂ n, ‖Γ‖ = 1 ∧ groundSpace H E₀ = Submodule.span ℂ {Γ} := by
-  obtain ⟨v, hv0⟩ := Module.finrank_pos_iff_exists_ne_zero.mp (hdim.symm ▸ one_pos)
-  have hv := (finrank_eq_one_iff_of_ne_zero' v hv0).mp hdim
-  have hvn : 0 < ‖(v : EuclideanSpace ℂ n)‖ := norm_pos_iff.mpr (by simpa using hv0)
-  let Γ : EuclideanSpace ℂ n := ((‖(v : EuclideanSpace ℂ n)‖⁻¹ : ℝ) : ℂ) • (v : EuclideanSpace ℂ n)
-  refine ⟨Γ, by simp [Γ, norm_smul, inv_mul_cancel₀ hvn.ne'], le_antisymm (fun w hw ↦ ?_)
-    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
-      ((groundSpace H E₀).smul_mem _ v.property)))⟩
-  obtain ⟨c, hc⟩ := hv ⟨w, hw⟩
-  refine Submodule.mem_span_singleton.mpr ⟨c * (‖(v : EuclideanSpace ℂ n)‖ : ℂ), ?_⟩
-  dsimp only [Γ]; rw [smul_smul, mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hvn.ne',
-    Complex.ofReal_one, mul_one]; exact congrArg Subtype.val hc
 
 private theorem vecMulVec_eq_of_mem_span_unit {n : Type*} [Fintype n]
     {Γ Ω : EuclideanSpace ℂ n} (hΓ : ‖Γ‖ = 1) (hΩ : ‖Ω‖ = 1) (hmem : Ω ∈ Submodule.span ℂ {Γ}) :
@@ -745,7 +731,7 @@ theorem exists_sampledProjector_joint_groundLine {L q : ℕ} [NeZero L] (hq : 1 
         ‖sampledProjector Φ E₀ I -
             vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ < 2 / Q := by
   intro m ℓ u
-  obtain ⟨Γ, hΓ, hspan⟩ := finrank_groundSpace_eq_one_exists_unit_span hdim
+  obtain ⟨Γ, hΓ, hspan⟩ := ManyBody.exists_unit_ground_of_finrank_one hdim
   obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΓ hspan
   have hQpos : 0 < Q := by linarith only [hQ]
   have hη : 0 < 1 / Q := one_div_pos.mpr hQpos

@@ -59,20 +59,6 @@ noncomputable section
 
 namespace MPOTensor.RescalingStableLengthDependentRFP
 
-/-! ### The Hadamard change of basis is a two-sided inverse up to `1/2` -/
-
-/-- `Matrix.walshHadamard` times its own half is the identity. -/
-lemma hadamard2_mul_half_hadamard2 :
-    Matrix.walshHadamard * ((1 / 2 : ℂ) • Matrix.walshHadamard) = 1 := by
-  rw [Matrix.mul_smul, hadamard2_mul_self, smul_smul, show (1 / 2 : ℂ) * 2 = 1 by norm_num,
-    one_smul]
-
-/-- Half of `Matrix.walshHadamard` times `Matrix.walshHadamard` is the identity. -/
-lemma half_hadamard2_mul_hadamard2 :
-    ((1 / 2 : ℂ) • Matrix.walshHadamard) * Matrix.walshHadamard = 1 := by
-  rw [Matrix.smul_mul, hadamard2_mul_self, smul_smul, show (1 / 2 : ℂ) * 2 = 1 by norm_num,
-    one_smul]
-
 /-! ### `wMat` and `oneLabelChi` intertwine the Hadamard change of basis -/
 
 /-- The `Fin 2`-indexed diagonal matrix of `oneLabelChi`'s single block, as
@@ -87,7 +73,7 @@ def oneLabelChiMatrix2 : Matrix (Fin 2) (Fin 2) ℂ :=
 /-- The Hadamard change of basis intertwines `χ` and `wMat`:
 `Matrix.walshHadamard * χ = wMat * Matrix.walshHadamard`. Derived from
 `hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2` by cancelling one factor
-of `Matrix.walshHadamard` using `hadamard2_mul_half_hadamard2`. -/
+of `Matrix.walshHadamard` using `Matrix.walshHadamard_mul_half_smul_walshHadamard`. -/
 theorem hadamard2_mul_oneLabelChiMatrix2_eq_wMat_mul_hadamard2 :
     Matrix.walshHadamard * oneLabelChiMatrix2 = wMat * Matrix.walshHadamard := by
   have h : Matrix.walshHadamard * oneLabelChiMatrix2 * Matrix.walshHadamard = (2 : ℂ) • wMat :=
@@ -95,7 +81,7 @@ theorem hadamard2_mul_oneLabelChiMatrix2_eq_wMat_mul_hadamard2 :
   have step : (Matrix.walshHadamard * oneLabelChiMatrix2 * Matrix.walshHadamard) * ((1 / 2 : ℂ) •
       Matrix.walshHadamard) =
       Matrix.walshHadamard * oneLabelChiMatrix2 := by
-    rw [Matrix.mul_assoc, hadamard2_mul_half_hadamard2, Matrix.mul_one]
+    rw [Matrix.mul_assoc, Matrix.walshHadamard_mul_half_smul_walshHadamard, Matrix.mul_one]
   rw [h, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     show (2 : ℂ) * (1 / 2 : ℂ) = 1 by norm_num, one_smul] at step
   exact step.symm
@@ -108,7 +94,8 @@ theorem wMat_pow_trace_eq_oneLabelChiMatrix2_pow_trace (L : ℕ) :
     (wMat ^ L).trace = (oneLabelChiMatrix2 ^ L).trace := by
   apply Matrix.trace_pow_eq_of_intertwining
     hadamard2_mul_oneLabelChiMatrix2_eq_wMat_mul_hadamard2
-    hadamard2_mul_half_hadamard2 half_hadamard2_mul_hadamard2
+    Matrix.walshHadamard_mul_half_smul_walshHadamard
+    Matrix.half_smul_walshHadamard_mul_walshHadamard
 
 /-- **`R`'s local factor and `oneLabelChi` have the same trace powers at
 every length.** Restatement of

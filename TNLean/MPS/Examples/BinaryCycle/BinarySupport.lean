@@ -182,18 +182,6 @@ theorem partitionFunction_eq_trace_pow {N : ℕ} [NeZero N] :
 private def eigenvalueMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![3 / 2, 1 / 2]
 
-private lemma hadamard_mul_half_hadamard :
-    Matrix.walshHadamard * ((1 / 2 : ℂ) • Matrix.walshHadamard) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.walshHadamard, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
-
-private lemma half_hadamard_mul_hadamard :
-    ((1 / 2 : ℂ) • Matrix.walshHadamard) * Matrix.walshHadamard = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.walshHadamard, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
-
 private lemma hadamard_mul_eigenvalueMatrix_eq_weightMatrix_mul_hadamard :
     Matrix.walshHadamard * eigenvalueMatrix = weightMatrix * Matrix.walshHadamard := by
   ext i j
@@ -211,7 +199,7 @@ theorem weightMatrix_pow_apply (N : ℕ) (a b : Fin 2) :
     calc
       weightMatrix ^ N = weightMatrix ^ N * 1 := by rw [Matrix.mul_one]
       _ = weightMatrix ^ N * (Matrix.walshHadamard * ((1 / 2 : ℂ) • Matrix.walshHadamard)) := by
-        rw [hadamard_mul_half_hadamard]
+        rw [Matrix.walshHadamard_mul_half_smul_walshHadamard]
       _ = (weightMatrix ^ N * Matrix.walshHadamard) * ((1 / 2 : ℂ) • Matrix.walshHadamard) := by
         rw [Matrix.mul_assoc]
       _ = Matrix.walshHadamard * eigenvalueMatrix ^ N * ((1 / 2 : ℂ) • Matrix.walshHadamard) := by
@@ -300,7 +288,8 @@ theorem trace_weightMatrix_pow (N : ℕ) :
     Matrix.trace (weightMatrix ^ N) = ((3 : ℂ) ^ N + 1) / (2 : ℂ) ^ N := by
   rw [Matrix.trace_pow_eq_of_intertwining
     hadamard_mul_eigenvalueMatrix_eq_weightMatrix_mul_hadamard
-    hadamard_mul_half_hadamard half_hadamard_mul_hadamard,
+    Matrix.walshHadamard_mul_half_smul_walshHadamard
+    Matrix.half_smul_walshHadamard_mul_walshHadamard,
     eigenvalueMatrix, Matrix.diagonal_pow, Matrix.trace_diagonal]
   simp only [Fin.sum_univ_two, Pi.pow_apply, Matrix.vecEmpty, Matrix.vecCons]
   change ((3 : ℂ) / 2) ^ N + ((1 : ℂ) / 2) ^ N =

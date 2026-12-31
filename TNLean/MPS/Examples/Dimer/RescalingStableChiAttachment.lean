@@ -231,18 +231,6 @@ tensor-attached BNT clause.
 
 Project example; not from CPSV16. -/
 
-/-- `Matrix.walshHadamard` is (twice) its own inverse:
-`Matrix.walshHadamard * Matrix.walshHadamard = 2 • 1`. -/
-lemma hadamard2_mul_self :
-    Matrix.walshHadamard * Matrix.walshHadamard = (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul,
-        Matrix.walshHadamard,
-      Matrix.one_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.empty_val'] <;>
-    norm_num
-
 /-- **The local factor `wMat` is diagonalized by `oneLabelChi`.** Conjugating
 `wMat` by the Walsh–Hadamard basis `Matrix.walshHadamard` gives
 `Matrix.walshHadamard * χ * Matrix.walshHadamard = 2 • wMat`, with

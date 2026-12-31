@@ -213,6 +213,15 @@ lemma groundSpace_ne_top [Fintype α] (A : MPTensor α (Fin D)) (L : ℕ)
 def swapSites {N : ℕ} (a b : Fin N) (ψ : NSiteSpace α N) : NSiteSpace α N :=
   fun σ ↦ ψ (σ ∘ Equiv.swap a b)
 
+/-- Exchanging the same two sites twice is the identity. -/
+lemma swapSites_swapSites {N : ℕ} (a b : Fin N) (ψ : NSiteSpace α N) :
+    swapSites a b (swapSites a b ψ) = ψ := by
+  funext σ
+  simp only [swapSites, Function.comp_assoc]
+  congr 1
+  funext v
+  simp
+
 /-- Three physical letters, grouped as the first two and the third. Source: arXiv:1606.00608,
 Appendix C.2, Proposition `4to2`, lines 1599--1605; Beigi, J. Phys. A 45 (2012) 025306,
 Lemma 2.1 (`lem:comm`), pages 2--3. -/

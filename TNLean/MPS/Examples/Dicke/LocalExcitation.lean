@@ -11,6 +11,7 @@ import TNLean.MPS.Examples.Dicke.Delay
 import TNLean.MPS.Tensor.Words.Basic
 import QICLean.Algebra.Matrix.MatrixReindex
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+import TNLean.MPS.Transfer.Correlation.Correlations
 
 /-!
 # A local excitation forces a growing periodic bond
@@ -58,8 +59,6 @@ theorem le_sq_of_single_mark (T : MPSTensor 2 R) (hN : 0 < N) {c : ℂ} (hc : c 
   simp only [show v.count 1 + u.count 1 = 0 ↔ u.count 1 + (v.count 1 + 1) = 1 by omega]
 
 namespace Dicke
-
-private abbrev Mat (r : ℕ) := Matrix (Fin r) (Fin r) ℂ
 
 /-- Contraction on ordinary sites with the conjugate background. -/
 private def idle (T : MPSTensor d R) (A : MPSTensor d D) :

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainDuhamel
 import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import QICLean.ManyBody.Dynamics.WeightedCommutator
 
 /-!
 # Factorial propagation along a chain
@@ -174,7 +175,7 @@ theorem HasCutBound.norm_sub_interval (n a z : ℕ) {S : Finset (Fin L)} {A : Op
     rw [mem_interval] at hy'
     simp only [Nat.succ_mul] at hd
     by_cases hya : y.val < a
-    · rw [norm_heisenberg_commutator_swap (LocalInteraction.isHermitian_hamiltonian hh)]
+    · rw [norm_commutator_heisenbergEvolution_neg (LocalInteraction.isHermitian_hamiltonian hh)]
       have hs (x : Fin L) (hx : x ∈ X.val) : x.val + n * R < a + (n * R + R) := by
         have := X.property.2 _ hy _ hx
         omega
@@ -216,7 +217,7 @@ theorem HasCutBound.norm_commutator_term (n : ℕ) {S : Finset (Fin L)} {A : Op}
       omega
     have ha : h.term X ∈ acts (interval L a z) :=
       supportedOperators_mono (fun x hx ↦ mem_interval.mpr (by have := hs x hx; omega)) (h.mem X)
-    rw [norm_heisenberg_commutator_swap (LocalInteraction.isHermitian_hamiltonian hh)]
+    rw [norm_commutator_heisenbergEvolution_neg (LocalInteraction.isHermitian_hamiltonian hh)]
     refine (h.norm_commutator_le_sub_inside ha hA he (-t)).trans ?_
     have hb' := HasCutBound.norm_sub_interval hh hb n a z (h.mem X) (fun x hx ↦ by
       refine ⟨?_, (hs x hx).2⟩

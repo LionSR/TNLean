@@ -9,6 +9,7 @@ public import TNLean.MPS.Transfer.Primitivity.Growth.Long.Evaluation
 import TNLean.MPS.Transfer.Primitivity.Growth.Columns
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import TNLean.MPS.Transfer.Primitivity.Growth.Regular.Rank
 
 /-!
 # Minimal growth before the dimension
@@ -42,16 +43,6 @@ section
 
 variable [IsAlgClosed F]
 
-/-- A nonzero invariant subspace contains an eigenvector. -/
-theorem eigen_in {U : Submodule F V} (hu : U ≠ ⊥) (hs : ∀ w ∈ U, X w ∈ U) :
-    ∃ μ : F, ∃ w ∈ U, w ≠ 0 ∧ X w = μ • w := by
-  have : Nontrivial U := Module.nontrivial_of_finrank_pos (R := F)
-    (Nat.pos_of_ne_zero fun h ↦ hu (Submodule.finrank_eq_zero.mp h))
-  obtain ⟨a, ha⟩ := End.exists_eigenvalue (X.restrict hs)
-  obtain ⟨u, hv⟩ := ha.exists_hasEigenvector
-  exact ⟨a, u, u.property, fun h ↦ hv.2 (Subtype.ext h),
-    congrArg Subtype.val hv.apply_eq_smul⟩
-
 variable (h : Separated S B D N)
 
 include h
@@ -61,7 +52,7 @@ in the commutant of a separating reference. -/
 theorem zero_of_commute (hc : Commute B.val X) (hs : ∀ Y ∈ S, Commute B.val (Y * X)) :
     X = 0 := by
   by_contra hz
-  obtain ⟨a, w, hw, hn, he⟩ := eigen_in (X := B.val)
+  obtain ⟨a, w, hw, hn, he⟩ := eigen_mem (X := B.val)
     (show range X ≠ ⊥ from fun hh ↦ hz (range_eq_bot.mp hh)) (by
       rintro _ ⟨u, rfl⟩
       exact ⟨B.val u, LinearMap.congr_fun hc.eq.symm u⟩)
