@@ -141,6 +141,6 @@ theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {Lâ‚
     simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := n) hr0 hr1
   rw [two_mul (1 / (1 - r))]
   gcongr
-  exacts [hgeom, sum_range_pow_sub_le hr0 hr1 n]
+  exact sum_range_pow_sub_le hr0 hr1 n
 
 end MPSTensor

@@ -325,7 +325,7 @@ theorem twistedTensor_sptFixedPointTensor (ρ : ProjectiveRepresentation (D := D
   rw [← finProdFinEquiv.sum_comp]
   simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type, ite_and, mul_ite, mul_one,
     mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  simp only [Matrix.kroneckerMap_apply, Matrix.transpose_apply, finProdFinEquiv.symm]
+  simp only [Matrix.kroneckerMap_apply, Matrix.transpose_apply]
   rw [Finset.sum_eq_single x (fun b _ hb => by simp [hb]) (by simp),
     Finset.sum_eq_single y (fun b _ hb => by simp [hb]) (by simp)]
   simp only [ite_true]

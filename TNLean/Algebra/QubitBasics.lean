@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.Complex.Order
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Logic.Equiv.Fin.Basic

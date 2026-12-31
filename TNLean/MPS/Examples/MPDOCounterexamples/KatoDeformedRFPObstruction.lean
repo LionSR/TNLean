@@ -294,8 +294,7 @@ theorem physClose2_obstructionBoundary :
   obtain ⟨q₀, q₁⟩ := q
   by_cases h₀ : p₀ = q₀ <;> by_cases h₁ : p₁ = q₁
   · subst h₀ h₁
-    fin_cases p₀ <;> fin_cases p₁ <;> norm_num [obstructionBoundary, -SpinCover.pauli_two,
-        pauliZ_apply, siteSign]
+    fin_cases p₀ <;> fin_cases p₁ <;> norm_num [obstructionBoundary, siteSign]
   all_goals simp [-SpinCover.pauli_two, pauliZ_apply, h₀, h₁]
 
 /-- The two-site closure at `obstructionBoundary` is positive semidefinite. -/

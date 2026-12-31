@@ -119,7 +119,8 @@ structure StringEnds (A : MPOTensor d D) where
 /-! ### Localization of products -/
 
 /-- `X, X' ↦ X ⊗ X'` as a bilinear map. -/
-def pairMatrixₗ (D₁ D₂ : ℕ) : Matrix (Fin D₁) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin D₂) ℂ →ₗ[ℂ]
+noncomputable def pairMatrixₗ (D₁ D₂ : ℕ) : Matrix (Fin D₁) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin
+    D₂) ℂ →ₗ[ℂ]
     Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) ℂ :=
   LinearMap.mk₂ ℂ productBoundary
     (fun _ _ _ => by ext; simp [productBoundary, add_mul])

@@ -542,7 +542,7 @@ private theorem windingPotential_eq_of_missing_reachable {A : Finset (ℤ × ℤ
       ((SimpleGraph.addCayley {(1, 0), (0, 1)}).induce {a : ℤ × ℤ | a ∉ A}) a b) :
     windingPotential I a.val = windingPotential I b.val := by
   exact hab.apply_eq (f := fun a => windingPotential I a.val)
-    fun a b h => windingPotential_eq_of_missing_adj I hI _ _ a.property b.property h
+    fun a b h => windingPotential_eq_of_missing_adj I hI a.val b.val a.property b.property h
 
 private theorem windingPotential_eq_of_occupied_reachable {A : Finset (ℤ × ℤ)}
     (I : BoundaryDart A → ℤ) (hI : ∀ d, I (nextDart d) = I d)

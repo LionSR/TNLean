@@ -699,7 +699,7 @@ def refinementScalarCounterexample : MPSTensor 1 1 :=
 /-- The normalized one-dimensional block has period one. -/
 private theorem oneTensor_periodic : IsPeriodic 1 (1 : MPSTensor 1 1) := by
   have h1 : ∑ i, star ((1 : MPSTensor 1 1) i 0 0) * (1 : MPSTensor 1 1) i 0 0 = 1 := by
-      simp [Pi.one_apply]
+      simp
   have hNormal := isNormalTensor_of_dim_one (1 : MPSTensor 1 1) h1
   exact (IsPeriodic.one_iff_primitive (1 : MPSTensor 1 1)).2
     ⟨hNormal.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hNormal.primitive_transfer⟩

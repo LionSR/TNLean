@@ -42,7 +42,9 @@ private theorem degree_edgePairRegion_le {D : ℕ} (hD : ∀ v, G.degree v ≤ D
     obtain ⟨_, v, hv⟩ := SimpleGraph.overlapGraph_adj.mp hf
     obtain ⟨he, hf⟩ := Finset.mem_inter.mp hv
     simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at he
-    rcases he with rfl | rfl <;> simp [I, hf]
+    rcases he with rfl | rfl
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩)
   · exact (card_filter_mem_edgePairRegion _).trans_le (hD _)
   · exact (card_filter_mem_edgePairRegion _).trans_le (hD _)
 

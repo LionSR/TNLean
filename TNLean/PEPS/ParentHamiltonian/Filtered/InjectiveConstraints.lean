@@ -136,7 +136,7 @@ def constraints : Interaction (LocalVirtualConfig A) (edgePairRegion (G := Γ)) 
       refine ite_eq_right fun h ↦ hστ (funext fun ie ↦ ?_)
       have h1 : ie.val ≠ e := by
         rintro rfl
-        rcases ie.property with h | h <;> simp [ends, ← h] at hv
+        rcases ie.property with h | h <;> simp [edgePairRegion, ← h] at hv
       have h2 := h _ h1
       rcases ie with ⟨g, rfl | rfl⟩
       · exact congrArg Prod.fst h2

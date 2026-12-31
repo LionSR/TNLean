@@ -59,6 +59,7 @@ the operator tensor, its support projection is \(P_n=Q_n\), and so
 
 open scoped Matrix TensorProduct
 open Matrix (single)
+open MPSTensor (matrixUnitPhysicalTensor)
 
 noncomputable section
 
