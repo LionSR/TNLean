@@ -73,6 +73,6 @@ theorem rfp_implies_nncph_basisDirectSum
     exact groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1) P.basis (by simp) 2
   exact isNNCPH_of_hasOverlappingTwoSiteCommutation
     (hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup h
-      hU.residualFamilyPhysicalIsometryMatrix_isometry hground) hN
+      hU.blockPhysicalMatrix_isometry hground) hN
 
 end MPSTensor.IsLeftCanonicalBNTPresentation

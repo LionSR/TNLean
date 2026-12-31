@@ -203,7 +203,7 @@ theorem HasFixedEnds.hasZippers_mul [NeZero d] (hA : HasFixedEnds A X Y k)
     (hB : HasFixedEnds B U V k) (S : Finset ι) (Z : ∀ i : ι, MPOTensor d (dim i))
     (hZ : ∀ i ∈ S, IsAdmissible (Z i))
     (hf : ∀ n, 0 < n → mpo A n * mpo B n = ∑ i ∈ S, mpo (Z i) n) :
-    HasZippers (MPOTensor.mulTensor A B) Z S (pairMatrix X U) (pairMatrix Y V) k := by
+    HasZippers (MPOTensor.mulTensor A B) Z S (productBoundary X U) (productBoundary Y V) k := by
   apply (hA.mulTensor hB).hasZippers S Z hZ
   intro w hw
   simp only [trace_kraus_evalWord, mpo_mulTensor, hf _ (List.length_pos_iff.mpr hw),
@@ -218,7 +218,7 @@ theorem exists_zippers_of_periodic_fusion [NeZero d]
     (S : Finset ι) (Z : ∀ i : ι, MPOTensor d (dim i))
     (hZ : ∀ i ∈ S, Kraus.IsInjective (Z i)) (hdim : ∀ i ∈ S, 0 < dim i)
     (hf : ∀ n, 0 < n → mpo A n * mpo B n = ∑ i ∈ S, mpo (Z i) n) :
-    HasZippers (MPOTensor.mulTensor A B) Z S (pairMatrix X U) (pairMatrix Y V) 1 :=
+    HasZippers (MPOTensor.mulTensor A B) Z S (productBoundary X U) (productBoundary Y V) 1 :=
   hA.fixed.hasZippers_mul hB.fixed S Z
     (fun i hi => .of_isNormal (hZ i hi).isNormal (hdim i hi)) hf
 

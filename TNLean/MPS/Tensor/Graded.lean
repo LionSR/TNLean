@@ -9,6 +9,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
 import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # `ℤ₂`-graded matrix product states
@@ -59,21 +60,18 @@ def wordParity (p : α → ZMod 2) (w : List α) : ZMod 2 := (w.map p).sum
 /-- Source: arXiv:1610.07849, `eq:parity`, lines 222–224. Parity matrix `𝒫 = diag((-1)^{|α|})`. -/
 def parityMatrix (p : β → ZMod 2) : Matrix β β ℂ := Matrix.diagonal (fun a => paritySign (p a))
 
-/-- Every element of `ℤ/2` is `0` or `1`. -/
-lemma zmod2_cases : ∀ z : ZMod 2, z = 0 ∨ z = 1
-  | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
-
 @[simp] lemma paritySign_zero : paritySign 0 = 1 := rfl
 @[simp] lemma paritySign_one : paritySign 1 = -1 := by simp [paritySign]
 
 /-- The parity sign is multiplicative. -/
 lemma paritySign_add (a b : ZMod 2) :
     paritySign (a + b) = paritySign a * paritySign b := by
-  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
-    simp [ZMod.zmod2_one_add_one]
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases
+      ZMod.eq_zero_or_one b with rfl | rfl <;>
+    simp [(CharTwo.add_self_eq_zero (1 : ZMod 2))]
 
 private lemma paritySign_mul_self (a : ZMod 2) : paritySign a * paritySign a = 1 := by
-  rcases zmod2_cases a with rfl | rfl <;> simp
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> simp
 
 @[simp] lemma wordParity_nil (p : α → ZMod 2) : wordParity p [] = 0 := rfl
 @[simp] lemma wordParity_cons (p : α → ZMod 2) (i : α) (w : List α) :
@@ -210,10 +208,11 @@ theorem IsGradedMPSTensor.gradedCoeff_fermionic_shift (hA : IsGradedMPSTensor pP
     (i : α) (w : List α) :
     gradedCoeff pVirt A (i :: w) =
       koszulSign (pPhys i) (wordParity pPhys w) * gradedCoeff pVirt A (w ++ [i]) := by
-  rcases zmod2_cases (wordParity pPhys (i :: w)) with he | ho
+  rcases ZMod.eq_zero_or_one (wordParity pPhys (i :: w)) with he | ho
   · rw [hA.gradedCoeff_cons_eq_append i w]; congr 1; rw [wordParity_cons] at he
-    rcases zmod2_cases (pPhys i) with h₁ | h₁ <;>
-      rcases zmod2_cases (wordParity pPhys w) with h₂ | h₂ <;> simp [koszulSign, h₁, h₂] at he ⊢
+    rcases ZMod.eq_zero_or_one (pPhys i) with h₁ | h₁ <;>
+      rcases ZMod.eq_zero_or_one (wordParity pPhys w) with h₂ | h₂ <;> simp
+          [koszulSign, h₁, h₂] at he ⊢
   · rw [hA.gradedCoeff_eq_zero_of_odd ho,
       hA.gradedCoeff_eq_zero_of_odd (by simpa [wordParity, add_comm] using ho), mul_zero]
 
@@ -233,14 +232,15 @@ theorem IsGradedMPSTensor.twistedGradedCoeff_fermionic_shift (hA : IsGradedMPSTe
     (hY : IsOddGradedMatrix pVirt Y) (hComm : ∀ i : α, Y * A i = A i * Y) (i : α) (w : List α) :
     twistedGradedCoeff Y A (i :: w) =
       koszulSign (pPhys i) (wordParity pPhys w) * twistedGradedCoeff Y A (w ++ [i]) := by
-  rcases zmod2_cases (wordParity pPhys (i :: w)) with he | ho
+  rcases ZMod.eq_zero_or_one (wordParity pPhys (i :: w)) with he | ho
   · rw [hA.twistedGradedCoeff_eq_zero_of_even hY he,
       hA.twistedGradedCoeff_eq_zero_of_even hY (by simpa [wordParity, add_comm] using he), mul_zero]
   · rw [twistedGradedCoeff_cons_eq_append hComm i w, show koszulSign (pPhys i)
       (wordParity pPhys w) = 1 by
-      rw [wordParity_cons] at ho; rcases zmod2_cases (pPhys i) with h₁ | h₁ <;>
-        rcases zmod2_cases (wordParity pPhys w) with h₂ | h₂ <;>
-        simp [koszulSign, h₁, h₂, ZMod.zmod2_one_add_one] at ho ⊢, one_mul]
+      rw [wordParity_cons] at ho; rcases ZMod.eq_zero_or_one (pPhys i) with h₁ | h₁
+          <;>
+        rcases ZMod.eq_zero_or_one (wordParity pPhys w) with h₂ | h₂ <;>
+        simp [koszulSign, h₁, h₂, (CharTwo.add_self_eq_zero (1 : ZMod 2))] at ho ⊢, one_mul]
 
 /-! ### Graded irreducibility and graded injectivity (even and odd types) -/
 
@@ -511,13 +511,14 @@ def parityPow (p : β₂ → ZMod 2) (z : ZMod 2) : Matrix β₂ β₂ ℂ :=
 /-- Powers of the parity matrix multiply by adding exponents modulo two. -/
 lemma parityPow_add (p : β₂ → ZMod 2) (a b : ZMod 2) :
     parityPow p (a + b) = parityPow p a * parityPow p b := by
-  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
-    simp [parityPow, ZMod.zmod2_one_add_one]
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases
+      ZMod.eq_zero_or_one b with rfl | rfl <;>
+    simp [parityPow, (CharTwo.add_self_eq_zero (1 : ZMod 2))]
 
 private lemma parityPow_comm_of_isGraded (hB : IsGradedMPSTensor pPhys₂ pVirt₂ B)
     (j : α₂) (z : ZMod 2) :
     B j * parityPow pVirt₂ z = koszulSign (pPhys₂ j) z • (parityPow pVirt₂ z * B j) := by
-  rcases zmod2_cases z with rfl | rfl
+  rcases ZMod.eq_zero_or_one z with rfl | rfl
   · simp [parityPow, koszulSign]
   · simp only [parityPow, one_ne_zero, ↓reduceIte, koszulSign, mul_one]
     rw [hB.parityMatrix_mul j, smul_smul, paritySign_mul_self, one_smul]
@@ -529,7 +530,7 @@ lemma gradedTensorProd_eq_kronecker (pPhys₁ : α₁ → ZMod 2) (pVirt₂ : β
     (A : MPTensor α₁ β₁) (B : MPTensor α₂ β₂) (p : α₁ × α₂) :
     gradedTensorProd pPhys₁ pVirt₂ A B p = A p.1 ⊗ₖ (parityPow pVirt₂ (pPhys₁ p.1) * B p.2) := by
   ext ⟨a, c⟩ ⟨b, d⟩; simp only [gradedTensorProd, Matrix.of_apply, Matrix.kroneckerMap_apply]
-  rcases zmod2_cases (pPhys₁ p.1) with hp | hp
+  rcases ZMod.eq_zero_or_one (pPhys₁ p.1) with hp | hp
   · simp [hp, parityPow, koszulSign]
   · simp [hp, parityPow, koszulSign, parityMatrix, Matrix.diagonal_mul]; ring
 
@@ -548,7 +549,7 @@ theorem gradedTensorProd_isGradedMPSTensor (hA : IsGradedMPSTensor pPhys₁ pVir
     ← Matrix.mul_kronecker_mul, hA i]
   have hr : parityMatrix pVirt₂ * (parityPow pVirt₂ (pPhys₁ i) * B j) * parityMatrix pVirt₂ =
       paritySign (pPhys₂ j) • (parityPow pVirt₂ (pPhys₁ i) * B j) := by
-    rcases zmod2_cases (pPhys₁ i) with hp | hp
+    rcases ZMod.eq_zero_or_one (pPhys₁ i) with hp | hp
     · simp only [hp, parityPow, ↓reduceIte, Matrix.one_mul, hB j]
     · simp only [hp, parityPow, one_ne_zero, ↓reduceIte]
       rw [parityConj_mul, parityMatrix_mul_self, Matrix.one_mul, hB j, Matrix.mul_smul]
@@ -589,7 +590,7 @@ theorem gradedTensorProd_gradedCoeff (hA : IsGradedMPSTensor pPhys₁ pVirt₁ A
   unfold gradedCoeff
   rw [parityMatrix_prodParity, gradedTensorProd_evalWord hB w, Matrix.mul_smul,
     ← Matrix.mul_kronecker_mul, Matrix.trace_smul, Matrix.trace_kronecker, smul_eq_mul, mul_assoc]
-  rcases zmod2_cases (wordParity pPhys₁ (w.map Prod.fst)) with hw | hw
+  rcases ZMod.eq_zero_or_one (wordParity pPhys₁ (w.map Prod.fst)) with hw | hw
   · simp [hw, parityPow]
   · simp [show Matrix.trace (parityMatrix pVirt₁ * Kraus.evalWord A (w.map Prod.fst)) = 0 from
       hA.gradedCoeff_eq_zero_of_odd hw]
@@ -608,7 +609,7 @@ theorem gradedTensorProd_twistedGradedCoeff {Y₁ : Matrix β₁ β₁ ℂ} {Y�
   rw [gradedTensorProd_evalWord hB w, Matrix.neg_mul, Matrix.mul_smul,
     ← Matrix.mul_kronecker_mul, Matrix.trace_neg, Matrix.trace_smul,
     Matrix.trace_kronecker, smul_eq_mul]
-  rcases zmod2_cases (wordParity pPhys₁ (w.map Prod.fst)) with hw | hw
+  rcases ZMod.eq_zero_or_one (wordParity pPhys₁ (w.map Prod.fst)) with hw | hw
   · simp [show Matrix.trace (Y₁ * Kraus.evalWord A (w.map Prod.fst)) = 0 from
       hA.twistedGradedCoeff_eq_zero_of_even hY₁ hw]
   · simp only [hw, parityPow, one_ne_zero, ↓reduceIte]

@@ -41,21 +41,18 @@ namespace VaryingChainTensor
 
 variable {n : ℕ} [NeZero n]
 
-private abbrev glMat {m : ℕ} (g : GL (Fin m) ℂ) : Matrix (Fin m) (Fin m) ℂ := g
-private abbrev glInv {m : ℕ} (g : GL (Fin m) ℂ) : Matrix (Fin m) (Fin m) ℂ := (g⁻¹ : GL (Fin m) ℂ)
+private theorem glMat_mul_glInv {m : ℕ} (g : GL (Fin m) ℂ) : g.val * g⁻¹.val = 1 := by
+  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
 
-private theorem glMat_mul_glInv {m : ℕ} (g : GL (Fin m) ℂ) : glMat g * glInv g = 1 := by
-  rw [glMat, glInv, ← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-private theorem glInv_mul_glMat {m : ℕ} (g : GL (Fin m) ℂ) : glInv g * glMat g = 1 := by
-  rw [glMat, glInv, ← Units.val_mul, inv_mul_cancel, Units.val_one]
+private theorem glInv_mul_glMat {m : ℕ} (g : GL (Fin m) ℂ) : g⁻¹.val * g.val = 1 := by
+  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
 
 private theorem glMat_mul_glInv_cancel_left {m p : ℕ} (g : GL (Fin m) ℂ)
-    (M : Matrix (Fin m) (Fin p) ℂ) : glMat g * (glInv g * M) = M := by
+    (M : Matrix (Fin m) (Fin p) ℂ) : g.val * (g⁻¹.val * M) = M := by
   rw [← Matrix.mul_assoc, glMat_mul_glInv, Matrix.one_mul]
 
 private theorem glInv_mul_glMat_cancel_left {m p : ℕ} (g : GL (Fin m) ℂ)
-    (M : Matrix (Fin m) (Fin p) ℂ) : glInv g * (glMat g * M) = M := by
+    (M : Matrix (Fin m) (Fin p) ℂ) : g⁻¹.val * (g.val * M) = M := by
   rw [← Matrix.mul_assoc, glInv_mul_glMat, Matrix.one_mul]
 
 private theorem matReindex_one_eq {p q : ℕ} (h : p = q) :
@@ -576,11 +573,11 @@ private theorem exists_conjugation_of_sameBondDim {d D : Fin n → ℕ} {L : ℕ
     {A B : VaryingChainTensor d D} (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     (hAB : ∀ σ, coeff A σ = coeff B σ) (k : Fin n) :
     ∃ Z : GL (Fin (D k)) ℂ, ∀ w : ArcWord d k n,
-      cycleEval B k w = glMat Z * cycleEval A k w * glInv Z := by
+      cycleEval B k w = Z.val * cycleEval A k w * (Z)⁻¹.val := by
   obtain ⟨φ, hpair⟩ := exists_insertionAlgEquiv hL hn hD hD hA hB hAB k
   obtain ⟨P, hP⟩ := Matrix.skolemNoether_matrix φ
   refine ⟨P, fun w => ?_⟩
-  have hAw : cycleEval A k w = glInv P * cycleEval B k w * glMat P := by
+  have hAw : cycleEval A k w = (P)⁻¹.val * cycleEval B k w * P.val := by
     apply sub_eq_zero.mp; apply eq_zero_of_forall_trace_mul_right_rect; intro X
     rw [Matrix.sub_mul, Matrix.trace_sub, Matrix.trace_mul_comm (cycleEval A k w) X, hpair X w,
       hP X, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc,
@@ -606,17 +603,17 @@ private theorem exists_window_covariance {d D : Fin n → ℕ} {A B : VaryingCha
     (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     {Z : (k : Fin n) → GL (Fin (D k)) ℂ}
     (hZ : ∀ (k : Fin n) (w : ArcWord d k n),
-      cycleEval B k w = glMat (Z k) * cycleEval A k w * glInv (Z k))
+      cycleEval B k w = (Z k).val * cycleEval A k w * ((Z k))⁻¹.val)
     {m : ℕ} (hm : L ≤ m) (hmn : m + L ≤ n) (p : Fin n) :
     ∃ c : ℂ, c ≠ 0 ∧ ∀ u : ArcWord d p m,
-      arcEval B p m u = c • (glMat (Z p) * arcEval A p m u * glInv (Z (shiftSite p m))) := by
+      arcEval B p m u = c • ((Z p).val * arcEval A p m u * ((Z (shiftSite p m)))⁻¹.val) := by
   classical
   let q := n - m; have hmq : m + q = n := by omega
   let p' := shiftSite p m
   have hs_end : shiftSite p' q = p := by rw [← shiftSite_add, hmq, shiftSite_n]
   have hinter : ∀ (u : ArcWord d p m) (v : ArcWord d p' q),
-      (glInv (Z p) * arcEval B p m u) *
-        (matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * glMat (Z p)) =
+      ((Z p)⁻¹.val * arcEval B p m u) *
+        (matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * (Z p).val) =
       arcEval A p m u * matReindex rfl (congrArg D hs_end) (arcEval A p' q v) := fun u v => by
     have hword := hZ p (arcWordCast hmq (arcWordAppend u v))
     rw [← cycleEval_of_append A hmq, ← cycleEval_of_append B hmq] at hword
@@ -624,9 +621,9 @@ private theorem exists_window_covariance {d D : Fin n → ℕ} {A B : VaryingCha
     simp only [Matrix.mul_assoc, glInv_mul_glMat_cancel_left, glInv_mul_glMat, Matrix.mul_one]
     rfl
   have hW₂ : Submodule.span ℂ (Set.range fun v : ArcWord d p' q =>
-      matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * glMat (Z p)) = ⊤ := by
-    let f := mulRightLinearMap (Fin (D p')) ℂ (glMat (Z p))
-    have hf : Function.Surjective f := fun M => ⟨M * glInv (Z p), by
+      matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * (Z p).val) = ⊤ := by
+    let f := mulRightLinearMap (Fin (D p')) ℂ ((Z p).val)
+    have hf : Function.Surjective f := fun M => ⟨M * (Z p)⁻¹.val, by
       simp only [f, mulRightLinearMap_apply, Matrix.mul_assoc, glInv_mul_glMat,
         Matrix.mul_one]⟩
     refine (congrArg _ (Set.range_comp f _)).trans ?_
@@ -636,21 +633,22 @@ private theorem exists_window_covariance {d D : Fin n → ℕ} {A B : VaryingCha
     (hA.arc_span hL hD hm p) hW₂ _ _ hinter
   obtain ⟨Xu, rfl⟩ : IsUnit X := by
     refine isUnit_of_mul_span_rect (hD p) (G := fun v : ArcWord d p' q =>
-      matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * glMat (Z p)) ?_
+      matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * (Z p).val) ?_
     rw [show (fun v : ArcWord d p' q =>
-        X * (matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * glMat (Z p))) =
+        X * (matReindex rfl (congrArg D hs_end) (arcEval B p' q v) * (Z p).val)) =
         fun v => matReindex rfl (congrArg D hs_end) (arcEval A p' q v) from
         funext fun v => (hX2 v).symm]
     exact (matReindex_span_top rfl (congrArg D hs_end) _).mpr (hA.arc_span hL hD (by omega) p')
-  have hBu : ∀ u, arcEval B p m u = glMat (Z p) * (arcEval A p m u * glMat Xu) := fun u => by
+  have hBu : ∀ u, arcEval B p m u = (Z p).val * (arcEval A p m u * Xu.val) := fun u => by
     rw [← hX1 u, glMat_mul_glInv_cancel_left]
   have hBv : ∀ v, matReindex rfl (congrArg D hs_end) (arcEval B p' q v) =
-      glInv Xu * matReindex rfl (congrArg D hs_end) (arcEval A p' q v) * glInv (Z p) := fun v => by
+      (Xu)⁻¹.val * matReindex rfl (congrArg D hs_end) (arcEval A p' q v) * (Z p)⁻¹.val :=
+          fun v => by
     simp only [hX2 v, Matrix.mul_assoc, glInv_mul_glMat_cancel_left, glMat_mul_glInv,
       Matrix.mul_one]
   have hconj_fam : ∀ w : ArcWord d p' n,
-      glInv Xu * cycleEval A p' w * glMat Xu =
-        glMat (Z p') * cycleEval A p' w * glInv (Z p') := fun w => by
+      (Xu)⁻¹.val * cycleEval A p' w * Xu.val =
+        (Z p').val * cycleEval A p' w * ((Z p'))⁻¹.val := fun w => by
     let w' : ArcWord d p' (q + m) := arcWordCast (by omega) w
     have hfold' : ∀ T : VaryingChainTensor d D,
         matReindex rfl (congrArg D hs_end) (arcEval T p' q (arcWordTake w')) *
@@ -660,20 +658,20 @@ private theorem exists_window_covariance {d D : Fin n → ℕ} {A B : VaryingCha
     rw [← hZ p' w, ← hfold' B, ← hfold' A, hBv, hBu]
     simp only [Matrix.mul_assoc, glInv_mul_glMat_cancel_left]
   have hcomm : ∀ M ∈ Set.range (cycleEval A p'),
-      (glMat Xu * glMat (Z p')) * M = M * (glMat Xu * glMat (Z p')) := by
+      (Xu.val * (Z p').val) * M = M * (Xu.val * (Z p').val) := by
     rintro _ ⟨w, rfl⟩
     simpa only [Matrix.mul_assoc, glMat_mul_glInv_cancel_left, glInv_mul_glMat, Matrix.mul_one]
-      using (congrArg (fun M => glMat Xu * M * glMat (Z p')) (hconj_fam w)).symm
+      using (congrArg (fun M => Xu.val * M * (Z p').val) (hconj_fam w)).symm
   obtain ⟨c, hc⟩ := Matrix.isScalar_of_commute_span_eq_top
-    (glMat Xu * glMat (Z p')) (hA.cycleEval_span hL (by omega) hD p') hcomm
-  have hXZ : glMat Xu * glMat (Z p') = c • 1 := by
+    (Xu.val * (Z p').val) (hA.cycleEval_span hL (by omega) hD p') hcomm
+  have hXZ : Xu.val * (Z p').val = c • 1 := by
     rw [hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
   have hc0 : c ≠ 0 := by
     rintro rfl
     have : Nonempty (Fin (D p')) := ⟨⟨0, hD p'⟩⟩
     exact (Xu * Z p').ne_zero (hXZ.trans (zero_smul _ _))
-  have hXval : glMat Xu = c • glInv (Z p') := by
-    rw [← Matrix.mul_one (glMat Xu), ← glMat_mul_glInv (Z p'), ← Matrix.mul_assoc, hXZ,
+  have hXval : Xu.val = c • ((Z p'))⁻¹.val := by
+    rw [← Matrix.mul_one (Xu.val), ← glMat_mul_glInv (Z p'), ← Matrix.mul_assoc, hXZ,
       Matrix.smul_mul, Matrix.one_mul]
   exact ⟨c, hc0, fun u => by
     rw [hBu u, hXval, Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc]⟩
@@ -682,10 +680,10 @@ omit [NeZero n] in
 private theorem arcEval_eq_smul_conj_of_letter {d D : Fin n → ℕ}
     {A B : VaryingChainTensor d D} {Z : (k : Fin n) → GL (Fin (D k)) ℂ} {μ : Fin n → ℂ}
     (hrel : ∀ (k : Fin n) (i : Fin (d k)),
-      B k i = μ k • (glMat (Z k) * A k i * glInv (Z (finRotate n k))))
+      B k i = μ k • ((Z k).val * A k i * ((Z (finRotate n k)))⁻¹.val))
     (s : Fin n) (m : ℕ) (w : ArcWord d s m) :
     arcEval B s m w = (∏ j ∈ Finset.range m, μ (shiftSite s j)) •
-      (glMat (Z s) * arcEval A s m w * glInv (Z (shiftSite s m))) := by
+      ((Z s).val * arcEval A s m w * ((Z (shiftSite s m)))⁻¹.val) := by
   induction m with
   | zero =>
       rw [arcEval_zero, arcEval_zero, Finset.range_zero, Finset.prod_empty, one_smul,
@@ -702,7 +700,7 @@ private theorem exists_gaugeEquiv_of_sameBondDim {d D : Fin n → ℕ} {L : ℕ}
     (hAB : ∀ σ, coeff A σ = coeff B σ) :
     ∃ Z : (k : Fin n) → GL (Fin (D k)) ℂ,
       ∀ (k : Fin n) (i : Fin (d k)),
-        B k i = glMat (Z k) * A k i * glInv (Z (finRotate n k)) := by
+        B k i = (Z k).val * A k i * ((Z (finRotate n k)))⁻¹.val := by
   classical
   choose Z hZ using fun k => exists_conjugation_of_sameBondDim hL hn hD hA hB hAB k
   choose c₁ hc₁0 hc₁ using fun k =>
@@ -712,30 +710,30 @@ private theorem exists_gaugeEquiv_of_sameBondDim {d D : Fin n → ℕ} {L : ℕ}
   let μ : Fin n → ℂ := fun k => c₁ k / c₂ (finRotate n k)
   have hμ0 : ∀ k, μ k ≠ 0 := fun k => div_ne_zero (hc₁0 k) (hc₂0 _)
   have hZcast : ∀ {s₁ s₂ : Fin n} (hs : s₁ = s₂),
-      matReindex (congrArg D hs) (congrArg D hs) (glInv (Z s₁)) = glInv (Z s₂) := by
+      matReindex (congrArg D hs) (congrArg D hs) (((Z s₁))⁻¹.val) = ((Z s₂))⁻¹.val := by
     rintro s₁ _ rfl; simp [matReindex]
   have hrel : ∀ (k : Fin n) (i : Fin (d k)),
-      B k i = μ k • (glMat (Z k) * A k i * glInv (Z (finRotate n k))) := by
+      B k i = μ k • ((Z k).val * A k i * ((Z (finRotate n k)))⁻¹.val) := by
     intro k i
     let k' := finRotate n k
-    have hstrip : c₂ k' • (B k i * glMat (Z k')) = c₁ k • (glMat (Z k) * A k i) := by
+    have hstrip : c₂ k' • (B k i * (Z k').val) = c₁ k • ((Z k).val * A k i) := by
       apply eq_of_mul_span_right_rect (hD (shiftSite k' L)) (hA k')
       intro w
       have h1 := congrArg (matReindex rfl (congrArg D (shiftSite_succ' k L).symm))
         (hc₁ k (arcWordCons i w))
       rw [arcEval_cons, map_smul, hc₂ k' w] at h1
       have hZ_eq : matReindex rfl (congrArg D (shiftSite_succ' k L).symm)
-          (glMat (Z k) * arcEval A k (L + 1) (arcWordCons i w) * glInv (Z (shiftSite k (L + 1)))) =
-          glMat (Z k) * (A k i * arcEval A k' L w) * glInv (Z (shiftSite k' L)) := by
+          ((Z k).val * arcEval A k (L + 1) (arcWordCons i w) * ((Z (shiftSite k (L + 1))))⁻¹.val) =
+          (Z k).val * (A k i * arcEval A k' L w) * ((Z (shiftSite k' L)))⁻¹.val := by
         rw [Matrix.mul_assoc, ← matReindex_mul_right,
           ← matReindex_mul rfl (congrArg D (shiftSite_succ' k L).symm)
             (congrArg D (shiftSite_succ' k L).symm),
           hZcast (shiftSite_succ' k L).symm, arcEval_cons, ← Matrix.mul_assoc]
       rw [hZ_eq] at h1
-      have h2 := congrArg (fun M => M * glMat (Z (shiftSite k' L))) h1
+      have h2 := congrArg (fun M => M * (Z (shiftSite k' L)).val) h1
       simpa only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, glInv_mul_glMat,
         Matrix.mul_one] using h2
-    have h4 : B k i * glMat (Z k') = μ k • (glMat (Z k) * A k i) := by
+    have h4 : B k i * (Z k').val = μ k • ((Z k).val * A k i) := by
       have h5 := congrArg (fun M => (c₂ k')⁻¹ • M) hstrip
       rw [smul_smul, smul_smul, inv_mul_cancel₀ (hc₂0 k'), one_smul] at h5
       simpa [μ, k', div_eq_mul_inv, mul_comm] using h5
@@ -751,30 +749,30 @@ private theorem exists_gaugeEquiv_of_sameBondDim {d D : Fin n → ℕ} {L : ℕ}
       (arcEval_eq_smul_conj_of_letter hrel 0 n w₀)
     rw [map_smul] at hiter
     have hre : matReindex rfl (congrArg D (shiftSite_n 0))
-        (glMat (Z 0) * arcEval A 0 n w₀ * glInv (Z (shiftSite 0 n))) =
-        glMat (Z 0) * cycleEval A 0 w₀ * glInv (Z 0) := by
+        ((Z 0).val * arcEval A 0 n w₀ * ((Z (shiftSite 0 n)))⁻¹.val) =
+        (Z 0).val * cycleEval A 0 w₀ * ((Z 0))⁻¹.val := by
       rw [cycleEval, Matrix.mul_assoc, ← matReindex_mul_right,
         ← matReindex_mul rfl (congrArg D (shiftSite_n 0)) (congrArg D (shiftSite_n 0)),
         hZcast (shiftSite_n 0), Matrix.mul_assoc]
     change cycleEval B 0 w₀ = _ at hiter
     rw [hre, hZ 0 w₀] at hiter
-    have hV : glMat (Z 0) * cycleEval A 0 w₀ * glInv (Z 0) ≠ 0 := by
+    have hV : (Z 0).val * cycleEval A 0 w₀ * ((Z 0))⁻¹.val ≠ 0 := by
       intro h0; apply hw₀
       simpa only [Matrix.mul_assoc, glInv_mul_glMat_cancel_left, glInv_mul_glMat, Matrix.mul_one,
-        Matrix.mul_zero, Matrix.zero_mul] using congrArg (fun M => glInv (Z 0) * M * glMat (Z 0)) h0
+        Matrix.mul_zero, Matrix.zero_mul] using congrArg (fun M => ((Z 0))⁻¹.val * M * (Z 0).val) h0
     exact smul_left_injective ℂ hV (hiter.symm.trans (one_smul _ _).symm)
   have hν0 : ∀ m : ℕ, (∏ j ∈ Finset.range m, μ (shiftSite (0 : Fin n) j)) ≠ 0 := fun m =>
     Finset.prod_ne_zero_iff.mpr fun j _ => hμ0 _
   refine ⟨fun k => Units.mk
-      ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ • glMat (Z k))
-      ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j)) • glInv (Z k))
+      ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ • (Z k).val)
+      ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j)) • ((Z k))⁻¹.val)
       (by rw [smul_mul_smul_comm, inv_mul_cancel₀ (hν0 k.val), glMat_mul_glInv, one_smul])
       (by rw [smul_mul_smul_comm, mul_inv_cancel₀ (hν0 k.val), glInv_mul_glMat, one_smul]),
     fun k i => ?_⟩
   change B k i =
-    ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ • glMat (Z k)) * A k i *
+    ((∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ • (Z k).val) * A k i *
     ((∏ j ∈ Finset.range (finRotate n k).val, μ (shiftSite (0 : Fin n) j)) •
-      glInv (Z (finRotate n k)))
+      ((Z (finRotate n k)))⁻¹.val)
   rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   have hscal : (∏ j ∈ Finset.range k.val, μ (shiftSite (0 : Fin n) j))⁻¹ *
       (∏ j ∈ Finset.range (finRotate n k).val, μ (shiftSite (0 : Fin n) j)) =

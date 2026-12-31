@@ -211,10 +211,6 @@ theorem quadratic_re {A : Matrix (Config X) (Config X) ℂ} (hA : A.PosSemidef)
     (x : EuclideanSpace ℂ (Config X)) : 0 ≤ (inner ℂ x (toEuclideanCLM (𝕜 := ℂ) A x) : ℂ).re :=
   (isPositive_toEuclideanLin_iff.mpr hA).re_inner_nonneg_right x
 
-private theorem inner_self_ofReal {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℂ W]
-    (x : W) : (inner ℂ x x : ℂ) = ((‖x‖ ^ 2 : ℝ) : ℂ) := by
-  rw [inner_self_eq_norm_sq_to_K]; norm_cast
-
 omit [Fintype I] [DecidableEq I] [Fintype E] in
 /-- An operator `T ≥ q > 0` has an inverse of norm at most `1/q`. -/
 private theorem norm_inv_le {A : Matrix (Config X) (Config X) ℂ} (hA : A.PosDef) {q : ℝ}
@@ -229,7 +225,7 @@ private theorem norm_inv_le {A : Matrix (Config X) (Config X) ℂ} (hA : A.PosDe
     (by
       have h3 := quadratic_re h x
       rw [map_sub, map_smul, map_one, sub_apply, smul_apply, one_apply_eq_self, inner_sub_right,
-        inner_smul_right, inner_self_ofReal, Complex.sub_re, Complex.re_ofReal_mul,
+        inner_smul_right, inner_self_eq_norm_sq_to_K, Complex.sub_re, Complex.re_ofReal_mul,
         Complex.ofReal_re] at h3
       linarith)
   rw [h1] at h2
@@ -318,7 +314,7 @@ private theorem norm_le_apply_of_one_le {R : Matrix (Config X) (Config X) ℂ}
     ‖y‖ ≤ ‖toEuclideanCLM (𝕜 := ℂ) R y‖ := by
   have h3 := quadratic_re h y
   rw [map_sub, map_one, sub_apply, one_apply_eq_self, inner_sub_right,
-    inner_self_ofReal, Complex.sub_re, Complex.ofReal_re] at h3
+    inner_self_eq_norm_sq_to_K, Complex.sub_re, Complex.ofReal_re] at h3
   simpa using Adiabatic.norm_ge_of_quadratic_gap (H := toEuclideanCLM (𝕜 := ℂ) R) (Δ := 1)
     (x := y) (by linarith)
 

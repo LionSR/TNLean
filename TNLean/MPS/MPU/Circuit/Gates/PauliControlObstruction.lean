@@ -9,6 +9,7 @@ public import QICLean.Algebra.SpinCover.Basic
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TNLean.Algebra.QubitBasics
 
 /-!
 # A controlled Pauli unitary whose coefficient space contains no unitary
@@ -400,21 +401,21 @@ private theorem firstControl_mulVec (a b c : Fin 2) (k : Fin 3) :
   simp only [preparation]
   linear_combination -h / 45
 
-private def physicalPair (s : Fin 4) : Fin 2 × Fin 2 :=
-  (finProdFinEquiv (m := 2) (n := 2)).symm s
-
 private def leftLetter (s : Fin 4) : Matrix (Fin 1) (Fin 3) ℂ :=
-  fun _ k ↦ SpinCover.pauli k (physicalPair s).1 (physicalPair s).2
+  fun _ k ↦ SpinCover.pauli k (Fin.twoProdEquiv.symm s).1 (Fin.twoProdEquiv.symm s).2
 
 private def firstControlLetter (s : Fin 4) : Matrix (Fin 3) (Fin 3) ℂ :=
-  if (physicalPair s).1 = (physicalPair s).2 then firstControl (physicalPair s).1 else 0
+  if (Fin.twoProdEquiv.symm s).1 = (Fin.twoProdEquiv.symm s).2 then firstControl
+      (Fin.twoProdEquiv.symm s).1 else 0
 
 private def secondControlLetter (s : Fin 4) : Matrix (Fin 3) (Fin 2) ℂ :=
   fun k c ↦
-    if (physicalPair s).1 = (physicalPair s).2 then preparation (physicalPair s).1 c k else 0
+    if (Fin.twoProdEquiv.symm s).1 = (Fin.twoProdEquiv.symm s).2 then preparation
+        (Fin.twoProdEquiv.symm s).1 c k else 0
 
 private def lastControlLetter (s : Fin 4) : Matrix (Fin 2) (Fin 1) ℂ :=
-  fun c _ ↦ if (physicalPair s).1 = (physicalPair s).2 ∧ c = (physicalPair s).1 then 1 else 0
+  fun c _ ↦ if (Fin.twoProdEquiv.symm s).1 = (Fin.twoProdEquiv.symm s).2 ∧ c =
+      (Fin.twoProdEquiv.symm s).1 then 1 else 0
 
 private def witnessOBC : OBCChainTensor 4 3 4 where
   bondDim := ![1, 3, 3, 2, 1]
@@ -457,10 +458,10 @@ private theorem witnessOBC_coeff_eq_witness (x y : Fin 4 → Fin 2) :
           lastControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 3, y 3)) =
         Matrix.of (fun k (_ : Fin 1) ↦ preparation (y 2) (y 3) k) := by
       ext k j
-      simp [Matrix.mul_apply, secondControlLetter, lastControlLetter, physicalPair, h₂, h₃,
+      simp [Matrix.mul_apply, secondControlLetter, lastControlLetter, Fin.twoProdEquiv.symm, h₂, h₃,
         mul_ite, mul_zero, mul_one]
     rw [Matrix.mul_assoc, Matrix.mul_assoc, htail]
-    simp only [leftLetter, firstControlLetter, physicalPair, Equiv.symm_apply_apply,
+    simp only [leftLetter, firstControlLetter, Fin.twoProdEquiv.symm, Equiv.symm_apply_apply,
       Matrix.mul_apply, Matrix.of_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply, coefficient,
       Matrix.diagonal_apply, h₁, h₂, h₃, ↓reduceIte]
     apply Finset.sum_congr rfl
@@ -472,16 +473,16 @@ private theorem witnessOBC_coeff_eq_witness (x y : Fin 4 → Fin 2) :
       hctrl, ite_false, mul_zero, Finset.sum_const_zero]
     rw [not_and_or] at h
     rcases h with h₁ | h₂₃
-    · simp [firstControlLetter, physicalPair, h₁]
+    · simp [firstControlLetter, Fin.twoProdEquiv.symm, h₁]
     · rw [not_and_or] at h₂₃
       rcases h₂₃ with h₂ | h₃
       · have hz : secondControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 2, y 2)) = 0 := by
           ext k c
-          simp [secondControlLetter, physicalPair, h₂]
+          simp [secondControlLetter, Fin.twoProdEquiv.symm, h₂]
         simp [hz]
       · have hz : lastControlLetter (finProdFinEquiv (m := 2) (n := 2) (x 3, y 3)) = 0 := by
           ext k c
-          simp [lastControlLetter, physicalPair, h₃]
+          simp [lastControlLetter, Fin.twoProdEquiv.symm, h₃]
         simp [hz]
 
 

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.GaussOperator
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import QICLean.Representation.ZMod2Representation
@@ -258,9 +259,6 @@ theorem tildeLambda_mem_unitaryGroup :
         rw [I_mul_I, ← mul_pow]
         simp
 
-/-- The generator $g$ of $\mathbb Z_2=\{e,g\}$. -/
-abbrev gen : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
-
 /-- The displayed CZX circuit tuple
 $R^{\mathrm{CZX}}=(U_{0,0},U_{0,1},U_{1,0},U_{1,1})=
 (\mathrm{id},\mathrm{id},w,\tilde\lambda)$, indexed by the ordered pair of gauge
@@ -285,12 +283,14 @@ theorem circuitTuple_one (b : Multiplicative (ZMod 2)) : circuitTuple 1 b = 1 :=
 
 @[simp]
 theorem circuitTuple_gen_one :
-    (circuitTuple gen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) = matterMatrix w := by
+    (circuitTuple Multiplicative.zmodTwoGen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) =
+        matterMatrix w := by
   simp [circuitTuple]
 
 @[simp]
 theorem circuitTuple_gen_gen :
-    (circuitTuple gen gen : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) =
+    (circuitTuple Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : Matrix (Fin 2 →
+        Fin 4) (Fin 2 → Fin 4) ℂ) =
       matterMatrix tildeLambda := by
   simp [circuitTuple]
 
@@ -382,25 +382,26 @@ theorem eExponent_barFlip (x : Fin 4 → ZMod 2) : eExponent (barFlip x) = fExpo
 operator of the circuit tuple. -/
 def localPerm :
     Equiv.Perm ((Fin 2 → Fin 4) × (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :=
-  matterBarFlip.prodCongr (GaussLaw.gaussLegAction gen)
+  matterBarFlip.prodCongr (GaussLaw.gaussLegAction Multiplicative.zmodTwoGen)
 
 /-- The phase $i^{q(s)}$ of the local Gauss operator of the circuit tuple. -/
 def localPhase (s : (Fin 2 → Fin 4) × (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :
     ℂ :=
   iPow (phaseExponent (localBits s.1) (Multiplicative.toAdd s.2.1) (Multiplicative.toAdd s.2.2))
 
-theorem gen_inv : gen⁻¹ = gen := by decide
+theorem gen_inv : Multiplicative.zmodTwoGen⁻¹ = Multiplicative.zmodTwoGen := by decide
 
-theorem gen_mul_gen : gen * gen = 1 := by decide
+theorem gen_mul_gen : Multiplicative.zmodTwoGen * Multiplicative.zmodTwoGen = 1 := by decide
 
-theorem toAdd_gen_ne_zero : Multiplicative.toAdd gen ≠ 0 := by decide
+theorem toAdd_gen_ne_zero : Multiplicative.toAdd Multiplicative.zmodTwoGen ≠ 0 := by decide
 
 /-- **Local monomial action of the CZX Gauss operator.** Substituting the displayed
 circuit tuple into the local Gauss operator gives the monomial operator
 $G\ket{s}=i^{q(s)}\ket{\sigma(s)}$ with $\sigma(s)=(\overline x,a+1,a'+1)$ and
 the phase table defined by `phaseExponent`. -/
 theorem gaussOperator_circuitTuple_gen :
-    GaussLaw.gaussOperator circuitTuple gen = monomial localPerm localPhase := by
+    GaussLaw.gaussOperator circuitTuple Multiplicative.zmodTwoGen =
+        monomial localPerm localPhase := by
   let σ : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → Equiv.Perm (Fin 2 → Fin 4) :=
     fun a _ ↦ if Multiplicative.toAdd a = 0 then 1 else matterBarFlip
   let φ : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → (Fin 2 → Fin 4) → ℂ :=
@@ -420,7 +421,7 @@ theorem gaussOperator_circuitTuple_gen :
     · simp only [circuitTuple_gen_gen, tildeLambda_eq, matterMatrix_monomial, σ, φ, toAdd_ofAdd,
         one_ne_zero, ↓reduceIte]
       rfl
-  rw [GaussLaw.gaussOperator_eq_monomial circuitTuple σ φ hR gen]
+  rw [GaussLaw.gaussOperator_eq_monomial circuitTuple σ φ hR Multiplicative.zmodTwoGen]
   congr 1
   · ext ⟨i, a, b⟩ : 1
     rcases Multiplicative.zmod2_cases a with rfl | rfl

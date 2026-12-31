@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Basic
 public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # The unblocked network of Kitaev's code state
@@ -52,9 +53,9 @@ theorem kitaevElementaryTensor_add_one (turned : Bool) (η : Fin 4 → KitaevBit
 at the same vertex acts trivially. Source: arXiv:1001.3807, lines 2744–2752. -/
 theorem bitSign_mul_kitaevElementaryTensor (turned : Bool) (η : Fin 4 → KitaevBit)
     (s : KitaevBit) :
-    bitSign (η 0 + η (if turned then 3 else 1)) * kitaevElementaryTensor turned η s =
+    Fin.bitSign (η 0 + η (if turned then 3 else 1)) * kitaevElementaryTensor turned η s =
         kitaevElementaryTensor turned η s ∧
-      bitSign (η 2 + η (if turned then 1 else 3)) * kitaevElementaryTensor turned η s =
+      Fin.bitSign (η 2 + η (if turned then 1 else 3)) * kitaevElementaryTensor turned η s =
         kitaevElementaryTensor turned η s := by
   cases turned <;> simp only [kitaevElementaryTensor, Bool.false_eq_true, ite_false, ite_true] <;>
     constructor <;> split_ifs with h <;>

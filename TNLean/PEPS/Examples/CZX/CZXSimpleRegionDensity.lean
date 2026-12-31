@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
@@ -184,7 +185,7 @@ theorem regionPhysicalProductMatrix_boundaryMatrix_czxBoundaryFamily :
         Matrix.reindex
           (czxBoundaryPairing (P / 2) P (by obtain ⟨k, hk⟩ := B.even_perimeter; omega))
           (czxBoundaryPairing (P / 2) P (by obtain ⟨k, hk⟩ := B.even_perimeter; omega))
-          (mpo (czxBoundaryFamily.tensor orderTwoGen) (P / 2)) := by
+          (mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) (P / 2)) := by
   rw [← mpo_reviewCZXTensor_eq_reindex]
   exact B.regionPhysicalProductMatrix_boundaryMatrix_review
 

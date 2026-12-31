@@ -99,7 +99,7 @@ theorem destroy_vacuum (w : V → ℂ) :
   apply Finset.prod_eq_zero (Finset.mem_univ i)
   simp only [jordanWignerFactor, lt_self_iff_false, ↓reduceIte]
   generalize σ i = b
-  fin_cases b <;> simp [fermionLower]
+  fin_cases b <;> simp [qubitLowering]
 
 variable {W : Type*} [Fintype W]
 

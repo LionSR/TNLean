@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Worked
+public import TNLean.Algebra.ComplexOfInt
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 
 /-!
@@ -150,9 +151,6 @@ def aInvInt : Matrix (Fin 4) (Fin 4) ℤ := !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 1, 
 /-- `𝔄_tilde` (in the bond coordinates of `g_tilde`). -/
 def atInt : Matrix (Fin 4) (Fin 4) ℤ := !![1, 2, 1, -1; 0, 1, -1, 2; 0, 0, 1, 0; 0, 0, 0, 1]
 
-/-- `P_X` (rows in the coordinates of `g_tilde`, columns in those of `g`). -/
-def pxInt : Matrix (Fin 4) (Fin 4) ℤ := !![0, 0, 1, 0; 0, 0, 0, 1; 1, 1, 0, 0; 0, 1, 0, 0]
-
 /-- `Γ = 𝔄⁻¹ g`. -/
 def gammaInt : Matrix (Fin 4) (Fin 4) ℤ := !![2, 2, 1, 1; 0, 0, 0, 1; 1, 2, 1, 0; 0, -1, 0, 1]
 
@@ -168,28 +166,32 @@ theorem aInvInt_mul_aInt : aInvInt * aInt = 1 := by decide +kernel
 
 theorem aInt_mul_gammaInt : aInt * gammaInt = g0Int := by decide +kernel
 
-theorem atInt_mul_pxInt_mul_gammaInt : atInt * pxInt * gammaInt = gtInt := by decide +kernel
+theorem atInt_mul_pxInt_mul_gammaInt : atInt * permInt * gammaInt = gtInt := by decide +kernel
 
-theorem gtInt_mul_g0InvInt : gtInt * g0InvInt = atInt * pxInt * aInvInt := by decide +kernel
+theorem gtInt_mul_g0InvInt : gtInt * g0InvInt = atInt * permInt * aInvInt := by decide +kernel
 
 /-- `Γ` as a change of coordinates. -/
 noncomputable def gammaGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace dims labels 1 → ℂ) :=
-  gaugeOfMatrix tauG (toC gammaInt) (toC gammaInvInt)
+  gaugeOfMatrix tauG (complexOfInt gammaInt) (complexOfInt gammaInvInt)
     (Matrix.complexOfRing_mul_eq_one _ gammaInt_mul_gammaInvInt)
     (Matrix.complexOfRing_mul_eq_one _ gammaInvInt_mul_gammaInt)
 
-theorem gaugeMatrix_gammaGauge : gaugeMatrix gammaGauge = (toC gammaInt).submatrix tauG id :=
+theorem gaugeMatrix_gammaGauge : gaugeMatrix gammaGauge =
+    (complexOfInt gammaInt).submatrix tauG id :=
   gaugeMatrix_gaugeOfMatrix _ _ _ _ _
 
-theorem gaugeMatrix_redG : gaugeMatrix redG.gauge = (toC g0Int).submatrix tauG id := by
+theorem gaugeMatrix_redG : gaugeMatrix redG.gauge = (complexOfInt g0Int).submatrix tauG
+    id := by
   erw [gauge_redG, gaugeMatrix_gaugeOfMatrix]
   rfl
 
-theorem gaugeMatrix_redGt : gaugeMatrix redGt.gauge = (toC gtInt).submatrix tauGt id := by
+theorem gaugeMatrix_redGt : gaugeMatrix redGt.gauge = (complexOfInt gtInt).submatrix
+    tauGt id := by
   erw [gauge_redGt, gaugeMatrix_gaugeOfMatrix]
   rfl
 
-theorem gaugeMatrixInv_redG : gaugeMatrixInv redG.gauge = (toC g0InvInt).submatrix id tauG := by
+theorem gaugeMatrixInv_redG : gaugeMatrixInv redG.gauge =
+    (complexOfInt g0InvInt).submatrix id tauG := by
   erw [gauge_redG, gaugeMatrixInv_gaugeOfMatrix]
   rfl
 
@@ -225,10 +227,12 @@ theorem slot_cases {z : ℕ} (b : BlockIndex labels z) (hz : z = 1) :
   · exact Or.inr (Or.inl (by rw [Subsingleton.elim t ⟨0, Nat.one_pos⟩]))
 
 theorem toC_gammaInt_mulVec (v : Fin 4 → ℂ) :
-    toC gammaInt *ᵥ v = ![2 * v 0 + 2 * v 1 + v 2 + v 3, v 3, v 0 + 2 * v 1 + v 2, -v 1 + v 3] := by
+    complexOfInt gammaInt *ᵥ v = ![2 * v 0 + 2 * v 1 + v 2 + v 3, v 3,
+        v 0 + 2 * v 1 + v 2, -v 1 + v 3] := by
   ext i
   fin_cases i <;>
-    simp [gammaInt, toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    simp [gammaInt, complexOfInt, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_four]
 
 theorem blockEmbed_mulVec_apply {z : ℕ} (b : BlockIndex labels z) (f : BlockSpace dims labels z → ℂ)
     (y : BlockSpace dims labels z) :
@@ -245,15 +249,16 @@ theorem blockEmbed_mulVec_apply {z : ℕ} (b : BlockIndex labels z) (f : BlockSp
 /-- `P_X = ∑_b E_{π(b)} X_b P_b` is the printed permutation-like matrix. -/
 theorem sum_blockEmbed_mul_intertwiner_mul_blockProj :
     (∑ b, Matrix.blockEmbed (slotSize dims) b * intertwiner b *
-      Matrix.blockProj (slotSize dims) b) = (toC pxInt).submatrix tauGt tauG := by
+      Matrix.blockProj (slotSize dims) b) = (complexOfInt permInt).submatrix tauGt tauG
+          := by
   rw [Matrix.sum_blockEmbed_mul_mul_blockProj]
   ext x y
   obtain ⟨m, rfl⟩ := tauGt.symm.surjective x
   obtain ⟨n, rfl⟩ := tauG.symm.surjective y
   fin_cases m <;> fin_cases n <;>
-    simp [tauGt, tauG, Matrix.blockDiagonal'_apply, intertwiner, matY, toC,
+    simp [tauGt, tauG, Matrix.blockDiagonal'_apply, intertwiner, matY, complexOfInt,
         Matrix.complexOfRing_apply,
-      pxInt] <;>
+      permInt] <;>
     rfl
 
 theorem aInt_apply_eq_zero_of_lt : ∀ x y : BlockSpace dims labels 1, ordG y.1 < ordG x.1 →
@@ -318,12 +323,12 @@ theorem gammaGauge_apply_of_mem_complement (b : BlockIndex labels 1) (x : tensor
   erw [blockEmbed_mulVec_apply (z := 1) b (fun y => redG.gauge (WordModule.toVec tensorB x) y) y]
   obtain ⟨n, rfl⟩ := tauG.symm.surjective y
   have e1 : gammaGauge (WordModule.toVec tensorB x) (tauG.symm n) =
-      (toC gammaInt *ᵥ WordModule.toVec tensorB x) n := by
-    change (toC gammaInt *ᵥ _) (tauG (tauG.symm n)) = _
+      (complexOfInt gammaInt *ᵥ WordModule.toVec tensorB x) n := by
+    change (complexOfInt gammaInt *ᵥ _) (tauG (tauG.symm n)) = _
     rw [Equiv.apply_symm_apply]
   have e2 : redG.gauge (WordModule.toVec tensorB x) (tauG.symm n) =
-      (toC g0Int *ᵥ WordModule.toVec tensorB x) n := by
-    change (toC g0Int *ᵥ _) (tauG (tauG.symm n)) = _
+      (complexOfInt g0Int *ᵥ WordModule.toVec tensorB x) n := by
+    change (complexOfInt g0Int *ᵥ _) (tauG (tauG.symm n)) = _
     rw [Equiv.apply_symm_apply]
   rw [e1, e2, toC_gammaInt_mulVec, toC_g0Int_mulVec]
   rcases slot_cases b rfl with rfl | rfl | rfl
@@ -372,12 +377,12 @@ theorem intertwiner_spec (b : BlockIndex labels 1) :
     · exact (hl2 _ (Submodule.mem_map_of_mem hx)).trans (Matrix.one_mulVec _).symm
 
 theorem toC_aInt_apply_eq_zero_of_lt (x y : BlockSpace dims labels 1) (h : ordG y.1 < ordG x.1) :
-    toC aInt (tauG x) (tauG y) = 0 := by
+    complexOfInt aInt (tauG x) (tauG y) = 0 := by
   change Matrix.complexOfRing (Int.castRingHom ℂ) aInt (tauG x) (tauG y) = 0
   rw [Matrix.complexOfRing_apply, aInt_apply_eq_zero_of_lt x y h, map_zero]
 
 theorem toC_atInt_apply_eq_zero_of_lt (x y : BlockSpace dims labels 1) (h : ordGt y.1 < ordGt x.1) :
-    toC atInt (tauGt x) (tauGt y) = 0 := by
+    complexOfInt atInt (tauGt x) (tauGt y) = 0 := by
   change Matrix.complexOfRing (Int.castRingHom ℂ) atInt (tauGt x) (tauGt y) = 0
   rw [Matrix.complexOfRing_apply, atInt_apply_eq_zero_of_lt x y h, map_zero]
 
@@ -390,14 +395,14 @@ theorem atInt_apply_diag (b : BlockIndex labels 1) (p q : Fin (slotSize dims b))
   rcases slot_cases b rfl with rfl | rfl | rfl <;> revert p q <;> decide
 
 theorem toC_aInt_apply_diag (b : BlockIndex labels 1) (p q : Fin (slotSize dims b)) :
-    toC aInt (tauG ⟨b, p⟩) (tauG ⟨b, q⟩) =
+    complexOfInt aInt (tauG ⟨b, p⟩) (tauG ⟨b, q⟩) =
       (1 : Matrix (Fin (slotSize dims b)) (Fin (slotSize dims b)) ℂ) p q := by
   change Matrix.complexOfRing (Int.castRingHom ℂ) aInt (tauG ⟨b, p⟩) (tauG ⟨b, q⟩) = _
   rw [Matrix.complexOfRing_apply, aInt_apply_diag, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem toC_atInt_apply_diag (b : BlockIndex labels 1) (p q : Fin (slotSize dims b)) :
-    toC atInt (tauGt ⟨b, p⟩) (tauGt ⟨b, q⟩) =
+    complexOfInt atInt (tauGt ⟨b, p⟩) (tauGt ⟨b, q⟩) =
       (1 : Matrix (Fin (slotSize dims b)) (Fin (slotSize dims b)) ℂ) p q := by
   change Matrix.complexOfRing (Int.castRingHom ℂ) atInt (tauGt ⟨b, p⟩) (tauGt ⟨b, q⟩) = _
   rw [Matrix.complexOfRing_apply, atInt_apply_diag, Matrix.one_apply]
@@ -413,13 +418,14 @@ theorem ord_redGt_eq_matching (b : BlockIndex labels 1) :
 
 /-- `g = 𝔄 Γ`. -/
 theorem gaugeMatrix_redG_eq_mul : gaugeMatrix redG.gauge =
-    (toC aInt).submatrix tauG tauG * gaugeMatrix gammaGauge := by
+    (complexOfInt aInt).submatrix tauG tauG * gaugeMatrix gammaGauge := by
   rw [gaugeMatrix_redG, gaugeMatrix_gammaGauge, Matrix.submatrix_mul_equiv, ←
       Matrix.complexOfRing_mul,
     aInt_mul_gammaInt]
 
 /-- `g_tilde = 𝔄_tilde P_X Γ`. -/
-theorem gaugeMatrix_redGt_eq_mul : gaugeMatrix redGt.gauge = (toC atInt).submatrix tauGt tauGt *
+theorem gaugeMatrix_redGt_eq_mul : gaugeMatrix redGt.gauge =
+    (complexOfInt atInt).submatrix tauGt tauGt *
     (∑ b, Matrix.blockEmbed (slotSize dims) b * intertwiner b *
       Matrix.blockProj (slotSize dims) b) * gaugeMatrix gammaGauge := by
   rw [sum_blockEmbed_mul_intertwiner_mul_blockProj, gaugeMatrix_redGt, gaugeMatrix_gammaGauge,
@@ -427,30 +433,33 @@ theorem gaugeMatrix_redGt_eq_mul : gaugeMatrix redGt.gauge = (toC atInt).submatr
     ← Matrix.complexOfRing_mul, atInt_mul_pxInt_mul_gammaInt]
 
 theorem blockTriangular_aInt :
-    ((toC aInt).submatrix tauG tauG).BlockTriangular fun x => redG.ord x.1 :=
+    ((complexOfInt aInt).submatrix tauG tauG).BlockTriangular fun x => redG.ord x.1 :=
   fun x y hxy => toC_aInt_apply_eq_zero_of_lt x y hxy
 
 theorem blockDiag'_aInt (b : BlockIndex labels 1) :
-    ((toC aInt).submatrix tauG tauG).blockDiag' b = 1 := by
+    ((complexOfInt aInt).submatrix tauG tauG).blockDiag' b = 1 := by
   ext p q
   rw [Matrix.blockDiag'_apply, Matrix.submatrix_apply]
   exact toC_aInt_apply_diag b p q
 
 theorem blockTriangular_atInt :
-    ((toC atInt).submatrix tauGt tauGt).BlockTriangular fun x => redGt.ord x.1 :=
+    ((complexOfInt atInt).submatrix tauGt tauGt).BlockTriangular fun x => redGt.ord x.1 :=
   fun x y hxy => toC_atInt_apply_eq_zero_of_lt x y hxy
 
 theorem blockDiag'_atInt (b : BlockIndex labels 1) :
-    ((toC atInt).submatrix tauGt tauGt).blockDiag' b = 1 := by
+    ((complexOfInt atInt).submatrix tauGt tauGt).blockDiag' b = 1 := by
   ext p q
   rw [Matrix.blockDiag'_apply, Matrix.submatrix_apply]
   exact toC_atInt_apply_diag b p q
 
 /-- `g_tilde g⁻¹ = 𝔄_tilde P_X 𝔄⁻¹`, in the bond coordinates. -/
-theorem gt_mul_g0Inv_submatrix : (toC gtInt).submatrix tauGt id * (toC g0InvInt).submatrix id tauG =
-    (toC atInt).submatrix tauGt tauGt * (toC pxInt).submatrix tauGt tauG *
-      ((toC aInt).submatrix tauG tauG)⁻¹ := by
-  have hinvA : (toC aInvInt).submatrix tauG tauG * (toC aInt).submatrix tauG tauG = 1 := by
+theorem gt_mul_g0Inv_submatrix : (complexOfInt gtInt).submatrix tauGt id *
+    (complexOfInt g0InvInt).submatrix id tauG =
+    (complexOfInt atInt).submatrix tauGt tauGt * (complexOfInt
+        permInt).submatrix tauGt tauG *
+      ((complexOfInt aInt).submatrix tauG tauG)⁻¹ := by
+  have hinvA : (complexOfInt aInvInt).submatrix tauG tauG * (complexOfInt
+      aInt).submatrix tauG tauG = 1 := by
     rw [Matrix.submatrix_mul_equiv, ← Matrix.complexOfRing_mul, aInvInt_mul_aInt,
         Matrix.complexOfRing_one]
     exact Matrix.submatrix_one_equiv tauG
@@ -470,19 +479,19 @@ theorem gt_mul_g0Inv_submatrix : (toC gtInt).submatrix tauGt id * (toC g0InvInt)
 `0 ↦ 0`, `C₂ ↦ C₂`). -/
 theorem isAdaptedFactorization_redG_redGt :
     let 𝔄 : Matrix (BlockSpace dims labels 1) (BlockSpace dims labels 1) ℂ :=
-      (toC aInt).submatrix tauG tauG
+      (complexOfInt aInt).submatrix tauG tauG
     let 𝔄' : Matrix (BlockSpace dims labels 1) (BlockSpace dims labels 1) ℂ :=
-      (toC atInt).submatrix tauGt tauGt
+      (complexOfInt atInt).submatrix tauGt tauGt
     let PX : Matrix (BlockSpace dims labels 1) (BlockSpace dims labels 1) ℂ :=
-      (toC pxInt).submatrix tauGt tauG
+      (complexOfInt permInt).submatrix tauGt tauG
     IsAdaptedFactorization redG redGt isAdmissible_blocks
       isAdmissible_blocks'
       (Equiv.refl (BlockIndex labels 1)) complement gammaGauge 𝔄 𝔄' intertwiner ∧
     (∑ b, Matrix.blockEmbed (slotSize dims) b * intertwiner b *
       Matrix.blockProj (slotSize dims) b) = PX ∧
-    gaugeMatrix redG.gauge = (toC g0Int).submatrix tauG id ∧
-    gaugeMatrix redGt.gauge = (toC gtInt).submatrix tauGt id ∧
-    gaugeMatrix gammaGauge = (toC gammaInt).submatrix tauG id ∧
+    gaugeMatrix redG.gauge = (complexOfInt g0Int).submatrix tauG id ∧
+    gaugeMatrix redGt.gauge = (complexOfInt gtInt).submatrix tauGt id ∧
+    gaugeMatrix gammaGauge = (complexOfInt gammaInt).submatrix tauG id ∧
     gaugeMatrix redGt.gauge * gaugeMatrixInv redG.gauge = 𝔄' * PX * 𝔄⁻¹ :=
   ⟨⟨ord_redGt_eq_matching, disjoint_complement_and_sup_eq, gammaGauge_apply_of_mem_complement,
     intertwiner_spec, blockTriangular_aInt,

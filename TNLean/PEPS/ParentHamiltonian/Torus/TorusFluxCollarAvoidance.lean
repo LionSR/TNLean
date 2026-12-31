@@ -9,6 +9,7 @@ public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
+public import TNLean.PEPS.Graph.Cell.TorusExteriorPathApproximation
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
 import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
@@ -50,9 +51,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-local instance collarAvoidanceQuiver : Quiver X := torusDualQuiver width height
-
-private def intVertex (a : ℤ × ℤ) : X := ((a.1 : ZMod width), (a.2 : ZMod height))
+attribute [local instance] torusDualQuiver
 
 omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem step_zero (R : Finset X) {a b : X} (e : TorusDualStep a b)
@@ -166,29 +165,29 @@ private theorem near_vertical (q a : ℤ × ℤ)
 
 omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem forbidden_horizontal (R : Finset X) (q a : ℤ × ℤ)
-    (ha : intVertex a ∈ R)
+    (ha : integerVertex a ∈ R)
     (hx : a.1 = q.1 ∨ a.1 = q.1 + 1) (hy : a.2 = q.2 - 1 ∨ a.2 = q.2 + 1) :
-    intVertex q ∈ torusIncidentDualPlaquettes R ∨
-      ((intVertex q : X).1, (intVertex q : X).2 - 1) ∈ torusIncidentDualPlaquettes R := by
+    integerVertex q ∈ torusIncidentDualPlaquettes R ∨
+      ((integerVertex q : X).1, (integerVertex q : X).2 - 1) ∈ torusIncidentDualPlaquettes R := by
   rcases hx with hx | hx <;> rcases hy with hy | hy
   all_goals
     have hm := ha
-    simp [intVertex, hx, hy] at hm
-    simp only [intVertex, torusIncidentDualPlaquettes, Finset.mem_filter,
+    simp [integerVertex, hx, hy] at hm
+    simp only [integerVertex, torusIncidentDualPlaquettes, Finset.mem_filter,
       Finset.mem_univ, true_and, sub_add_cancel]
     tauto
 
 omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem forbidden_vertical (R : Finset X) (q a : ℤ × ℤ)
-    (ha : intVertex a ∈ R)
+    (ha : integerVertex a ∈ R)
     (hx : a.1 = q.1 - 1 ∨ a.1 = q.1 + 1) (hy : a.2 = q.2 ∨ a.2 = q.2 + 1) :
-    intVertex q ∈ torusIncidentDualPlaquettes R ∨
-      ((intVertex q : X).1 - 1, (intVertex q : X).2) ∈ torusIncidentDualPlaquettes R := by
+    integerVertex q ∈ torusIncidentDualPlaquettes R ∨
+      ((integerVertex q : X).1 - 1, (integerVertex q : X).2) ∈ torusIncidentDualPlaquettes R := by
   rcases hx with hx | hx <;> rcases hy with hy | hy
   all_goals
     have hm := ha
-    simp [intVertex, hx, hy] at hm
-    simp only [intVertex, torusIncidentDualPlaquettes, Finset.mem_filter,
+    simp [integerVertex, hx, hy] at hm
+    simp only [integerVertex, torusIncidentDualPlaquettes, Finset.mem_filter,
       Finset.mem_univ, true_and, sub_add_cancel]
     tauto
 
@@ -242,41 +241,41 @@ theorem torusDualFlux_graphLabels_eq_one_on_incident_of_avoids {G : Type*} [Grou
     simp only [hv v hi, inv_one, ite_self]
 
 private theorem right_transport {G : Type*} [Group G] (R : Finset X) (A : Finset (ℤ × ℤ))
-    (hA : ∀ a ∈ A, intVertex a ∈ R) {s t : X} (p : TorusDualPath s t)
+    (hA : ∀ a ∈ A, integerVertex a ∈ R) {s t : X} (p : TorusDualPath s t)
     (hp : ∀ v ∈ (torusDualPathGraphWalk p).support, v ∉ torusIncidentDualPlaquettes R)
     (g : G) (q a : ℤ × ℤ) (ha : a ∈ A) (hq : q ∉ A) (hr : q + (1, 0) ∉ A)
     (hnq : IsIntegerCellNear q a) (hnr : IsIntegerCellNear (q + (1, 0)) a)
-    (hΓ : (Γₜ).Adj (intVertex q) (intVertex (q + (1, 0)))) :
-    regularDirectedTransport (v := intVertex q) (w := intVertex (q + (1, 0)))
+    (hΓ : (Γₜ).Adj (integerVertex q) (integerVertex (q + (1, 0)))) :
+    regularDirectedTransport (v := integerVertex q) (w := integerVertex (q + (1, 0)))
       (torusGraphRegularLabels (torusDualFluxLabels g p).1
         (torusDualFluxLabels g p).2) hΓ = 1 := by
   obtain ⟨hx, hy⟩ := near_horizontal q a hnq hnr (fun h => hq (h ▸ ha))
     (fun h => hr (h ▸ ha))
-  have hz := (path_zero R p hp (intVertex q)).1 (forbidden_horizontal R q a (hA a ha) hx hy)
-  have hu : (torusDualFluxLabels g p).1 (intVertex q) = 1 := by
+  have hz := (path_zero R p hp (integerVertex q)).1 (forbidden_horizontal R q a (hA a ha) hx hy)
+  have hu : (torusDualFluxLabels g p).1 (integerVertex q) = 1 := by
     simp only [torusDualFluxLabels, torusFluxPowerLabels, hz, zpow_zero]
-  simp only [intVertex, Prod.fst_add, Prod.snd_add, Int.cast_add, Int.cast_one,
+  simp only [integerVertex, Prod.fst_add, Prod.snd_add, Int.cast_add, Int.cast_one,
     add_zero] at hΓ ⊢
-  change torusNativeRightTransport _ (intVertex q) = 1
+  change torusNativeRightTransport _ (integerVertex q) = 1
   rw [torusNativeRightTransport_torusGraphRegularLabels, hu]
 
 private theorem up_transport {G : Type*} [Group G] (R : Finset X) (A : Finset (ℤ × ℤ))
-    (hA : ∀ a ∈ A, intVertex a ∈ R) {s t : X} (p : TorusDualPath s t)
+    (hA : ∀ a ∈ A, integerVertex a ∈ R) {s t : X} (p : TorusDualPath s t)
     (hp : ∀ v ∈ (torusDualPathGraphWalk p).support, v ∉ torusIncidentDualPlaquettes R)
     (g : G) (q a : ℤ × ℤ) (ha : a ∈ A) (hq : q ∉ A) (hr : q + (0, 1) ∉ A)
     (hnq : IsIntegerCellNear q a) (hnr : IsIntegerCellNear (q + (0, 1)) a)
-    (hΓ : (Γₜ).Adj (intVertex q) (intVertex (q + (0, 1)))) :
-    regularDirectedTransport (v := intVertex q) (w := intVertex (q + (0, 1)))
+    (hΓ : (Γₜ).Adj (integerVertex q) (integerVertex (q + (0, 1)))) :
+    regularDirectedTransport (v := integerVertex q) (w := integerVertex (q + (0, 1)))
       (torusGraphRegularLabels (torusDualFluxLabels g p).1
         (torusDualFluxLabels g p).2) hΓ = 1 := by
   obtain ⟨hx, hy⟩ := near_vertical q a hnq hnr (fun h => hq (h ▸ ha))
     (fun h => hr (h ▸ ha))
-  have hz := (path_zero R p hp (intVertex q)).2 (forbidden_vertical R q a (hA a ha) hx hy)
-  have hu : (torusDualFluxLabels g p).2 (intVertex q) = 1 := by
+  have hz := (path_zero R p hp (integerVertex q)).2 (forbidden_vertical R q a (hA a ha) hx hy)
+  have hu : (torusDualFluxLabels g p).2 (integerVertex q) = 1 := by
     simp only [torusDualFluxLabels, torusFluxPowerLabels, hz, zpow_zero]
-  simp only [intVertex, Prod.fst_add, Prod.snd_add, Int.cast_add, Int.cast_one,
+  simp only [integerVertex, Prod.fst_add, Prod.snd_add, Int.cast_add, Int.cast_one,
     add_zero] at hΓ ⊢
-  change torusNativeUpTransport _ (intVertex q) = 1
+  change torusNativeUpTransport _ (integerVertex q) = 1
   rw [torusNativeUpTransport_torusGraphRegularLabels, hu, inv_one]
 
 /-- A native dual path avoiding every plaquette with an observed corner has
@@ -307,8 +306,8 @@ theorem torusDualFlux_transport_eq_one_on_integerExteriorCollar {G : Type*} [Gro
       exact right_transport R A hA p hp g q a ha hq.1 hr.1 hnq hnr hΓ
     · subst q
       have ht := right_transport R A hA p hp g r a ha hr.1 hq.1 hnr hnq hΓ.symm
-      apply (regularDirectedTransport_symm (v := intVertex r)
-        (w := intVertex (r + (1, 0)))
+      apply (regularDirectedTransport_symm (v := integerVertex r)
+        (w := integerVertex (r + (1, 0)))
         (torusGraphRegularLabels (torusDualFluxLabels g p).1
           (torusDualFluxLabels g p).2) hΓ.symm).trans
       simpa only [inv_one] using congrArg (fun z : G => z⁻¹) ht
@@ -317,43 +316,43 @@ theorem torusDualFlux_transport_eq_one_on_integerExteriorCollar {G : Type*} [Gro
       exact up_transport R A hA p hp g q a ha hq.1 hr.1 hnq hnr hΓ
     · subst q
       have ht := up_transport R A hA p hp g r a ha hr.1 hq.1 hnr hnq hΓ.symm
-      apply (regularDirectedTransport_symm (v := intVertex r)
-        (w := intVertex (r + (0, 1)))
+      apply (regularDirectedTransport_symm (v := integerVertex r)
+        (w := integerVertex (r + (0, 1)))
         (torusGraphRegularLabels (torusDualFluxLabels g p).1
           (torusDualFluxLabels g p).2) hΓ.symm).trans
       simpa only [inv_one] using congrArg (fun z : G => z⁻¹) ht
 
 private theorem integer_adj {q r : ℤ × ℤ}
     (h : (SimpleGraph.addCayley {(1, 0), (0, 1)}).Adj q r) :
-    (Γₜ).Adj (intVertex q) (intVertex r) := by
+    (Γₜ).Adj (integerVertex q) (integerVertex r) := by
   obtain ⟨_, d, hd, he⟩ := (SimpleGraph.addCayley_adj' _ q r).mp h
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hd
   rcases hd with rfl | rfl
   · rcases he with he | he
     · subst r
-      simpa [intVertex] using torusGraph_adj_right
+      simpa [integerVertex] using torusGraph_adj_right
         (q.1 : ZMod width) (q.2 : ZMod height)
     · subst q
-      simpa [intVertex] using (torusGraph_adj_right
+      simpa [integerVertex] using (torusGraph_adj_right
         (r.1 : ZMod width) (r.2 : ZMod height)).symm
   · rcases he with he | he
     · subst r
-      simpa [intVertex] using torusGraph_adj_up
+      simpa [integerVertex] using torusGraph_adj_up
         (q.1 : ZMod width) (q.2 : ZMod height)
     · subst q
-      simpa [intVertex] using (torusGraph_adj_up
+      simpa [integerVertex] using (torusGraph_adj_up
         (r.1 : ZMod width) (r.2 : ZMod height)).symm
 
 private def collarProjection (R : Finset X) (L : {v // v ∈ R} → ℤ × ℤ)
     (hπ : ∀ x ∈ integerExteriorCollar (Finset.univ.image L),
       torusRealProjection width height x ∉ torusRegionRealization R) :
     integerExteriorBand (Finset.univ.image L) → {v : X // v ∈ Finset.univ \ R} := fun q =>
-  ⟨intVertex q.val, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by
+  ⟨integerVertex q.val, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by
     intro hv
     apply hπ (integerCellCenter q.val)
       ((integerCellCenter_mem_exteriorCollar_iff _ _).mpr q.property)
-    simpa only [intVertex, torusVertexPoint_intCast, integerCellCenter] using
-      torusVertexPoint_mem_torusRegionRealization R (intVertex q.val) hv⟩⟩
+    simpa only [integerVertex, torusVertexPoint_intCast, integerCellCenter] using
+      torusVertexPoint_mem_torusRegionRealization R (integerVertex q.val) hv⟩⟩
 
 private theorem boundary_lifts (R : Finset X) (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : IsTorusRegionIntegerLift R L)

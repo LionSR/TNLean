@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.MPUPhases.TimeReversalTraceSigns
 public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
@@ -223,11 +224,12 @@ private theorem controlledZ_eq_monomial :
   split_ifs <;> simp_all
 
 private theorem pauliXX_eq_monomial :
-    pauliX ⊗ₖ pauliX = monomial ((Equiv.swap (0 : Fin 2) 1).prodCongr (Equiv.swap 0 1))
+    (SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0) = monomial ((Equiv.swap (0 : Fin 2) 1).prodCongr
+        (Equiv.swap 0 1))
       (fun _ ↦ ((1 : ℤ) : ℂ)) := by
   ext ⟨a, b⟩ ⟨c, e⟩
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-    simp [pauliX, monomial_apply]
+    simp [SpinCover.pauli_zero, monomial_apply]
 
 /-- A scalar on the unshifted gate enters the doubled unshifted gate squared. -/
 private theorem doubledU_smul_left {ℓ r : ℕ} (c : ℂ) (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
@@ -241,7 +243,8 @@ private theorem doubledU_smul_left {ℓ r : ℕ} (c : ℂ) (u : Matrix (Fin ℓ 
 
 /-- The time-reversal sign of the doubled gates of `CZ (X ⊗ X)` and `CZ`. -/
 private theorem timeReversalSign_doubled_czx :
-    timeReversalSign (doubledU (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ)
+    timeReversalSign (doubledU (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0)))
+        controlledZ)
       (doubledV controlledZ) = -1 := by
   rw [timeReversalSign_doubled_eq_staircase, timeReversalSign, timeReversalTrace,
     controlledZ_eq_monomial, pauliXX_eq_monomial, monomial_mul_monomial_intCast]
@@ -279,7 +282,8 @@ theorem isUnitaryBetween_controlledZ : controlledZ.IsUnitaryBetween := by
   exact isUnitaryBetween_monomial _ _ fun s ↦ by split_ifs <;> simp
 
 /-- The unshifted CZX two-qubit gate `CZ (X ⊗ X)` is unitary. -/
-theorem isUnitaryBetween_czx : (controlledZ * (pauliX ⊗ₖ pauliX)).IsUnitaryBetween := by
+theorem isUnitaryBetween_czx : (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli
+    0))).IsUnitaryBetween := by
   rw [controlledZ_eq_monomial, pauliXX_eq_monomial, monomial_mul_monomial_intCast]
   exact isUnitaryBetween_monomial _ _ fun s ↦ by split_ifs <;> simp
 
@@ -297,7 +301,8 @@ Source: arXiv:1703.09188, Example `example:czx`, lines 1913--1932, with the sign
 `eq:sigma-from-trace`, lines 1595--1611. -/
 theorem intrinsicTimeReversalSign_blockOp_two_czx :
     intrinsicTimeReversalSign ((standardFormTensorOfGates
-      (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ).blockOp 2) = -1 := by
+      (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))) controlledZ).blockOp 2) = -1 :=
+          by
   rw [← (standardFormTensorOfGatesData _ _ isUnitaryBetween_czx
     isUnitaryBetween_controlledZ).doubled.timeReversalSign_eq_intrinsic]
   exact timeReversalSign_doubled_czx
@@ -328,7 +333,8 @@ theorem intrinsicTimeReversalSign_blockOp_two_I_smul_one :
 Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 3, lines 1956--1958. -/
 theorem intrinsicTimeReversalSign_blockOp_two_I_smul_czx :
     intrinsicTimeReversalSign ((standardFormTensorOfGates
-      (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ).blockOp 2) = -1 := by
+      (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))))
+          controlledZ).blockOp 2) = -1 := by
   rw [← (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul isUnitaryBetween_czx)
     isUnitaryBetween_controlledZ).doubled.timeReversalSign_eq_intrinsic, doubledU_smul_left,
     timeReversalSign_smul_left, timeReversalSign_doubled_czx]
@@ -446,9 +452,11 @@ private theorem shiftedPerm_one [NeZero N] :
 /-- The circuit of `CZ (X ⊗ X)` and `CZ` is self-adjoint on every ring. -/
 private theorem circuit_czx_selfAdjoint [NeZero N] :
     (twoSiteShiftedLayer (N := N) controlledZ *
-        twoSiteUnshiftedLayer (N := N) (controlledZ * (pauliX ⊗ₖ pauliX)))ᴴ =
+        twoSiteUnshiftedLayer (N := N) (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli
+            0))))ᴴ =
       twoSiteShiftedLayer (N := N) controlledZ *
-        twoSiteUnshiftedLayer (N := N) (controlledZ * (pauliX ⊗ₖ pauliX)) := by
+        twoSiteUnshiftedLayer (N := N) (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0)))
+            := by
   rw [twoSiteShiftedLayer_eq_submatrix, controlledZ_eq_monomial, pauliXX_eq_monomial,
     monomial_mul_monomial_intCast, twoSiteUnshiftedLayer_monomial,
     twoSiteUnshiftedLayer_monomial, submatrix_monomial_intCast, shiftedPerm_one, one_mul,
@@ -498,8 +506,10 @@ preserves the product of the `CZ` phases on all `2N` bonds.
 
 Source: arXiv:1703.09188, Example `example:czx`, lines 1913--1930. -/
 theorem mpo_czx_eq_conjTranspose (N : ℕ) [NeZero N] :
-    mpo (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ) N =
-      (mpo (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ) N)ᴴ :=
+    mpo (standardFormTensorOfGates (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0)))
+        controlledZ) N =
+      (mpo (standardFormTensorOfGates (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0)))
+          controlledZ) N)ᴴ :=
   mpo_eq_conjTranspose_of_circuit
     (standardFormTensorOfGatesData _ _ isUnitaryBetween_czx isUnitaryBetween_controlledZ)
     circuit_czx_selfAdjoint
@@ -534,9 +544,11 @@ every ring of an even number of standard-form sites, where the global phase `i ^
 
 Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 3, lines 1956--1958. -/
 theorem mpo_I_smul_czx_eq_conjTranspose (N : ℕ) [NeZero N] (heven : Even N) :
-    mpo (standardFormTensorOfGates (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX)))
+    mpo (standardFormTensorOfGates (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ
+        (SpinCover.pauli 0))))
         controlledZ) N =
-      (mpo (standardFormTensorOfGates (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX)))
+      (mpo (standardFormTensorOfGates (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ
+          (SpinCover.pauli 0))))
         controlledZ) N)ᴴ :=
   mpo_eq_conjTranspose_of_circuit
     (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul isUnitaryBetween_czx)
@@ -555,11 +567,14 @@ standard-form tensor.
 Source: arXiv:1703.09188, Example `example:czx` and the sentence after it, lines 1913--1932. -/
 theorem timeReversalSigns_czx :
     (∀ N : ℕ, 0 < N → Even N →
-      mpo (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ) N =
-        (mpo (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ) N)ᴴ) ∧
-      timeReversalSign (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ = -1 ∧
+      mpo (standardFormTensorOfGates (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0)))
+          controlledZ) N =
+        (mpo (standardFormTensorOfGates (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli
+            0))) controlledZ) N)ᴴ) ∧
+      timeReversalSign (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))) controlledZ =
+          -1 ∧
       intrinsicTimeReversalSign ((standardFormTensorOfGates
-        (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ).blockOp 2) = -1 :=
+        (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))) controlledZ).blockOp 2) = -1 :=
   ⟨fun N hN _ ↦ have : NeZero N := ⟨hN.ne'⟩; mpo_czx_eq_conjTranspose N,
     timeReversalSign_czx, intrinsicTimeReversalSign_blockOp_two_czx⟩
 
@@ -601,13 +616,17 @@ time-reversal invariant on the rings of an even number of standard-form sites an
 Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 3, lines 1956--1958. -/
 theorem timeReversalSigns_I_smul_czx :
     (∀ N : ℕ, 0 < N → Even N →
-      mpo (standardFormTensorOfGates (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX)))
+      mpo (standardFormTensorOfGates (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ
+          (SpinCover.pauli 0))))
           controlledZ) N =
-        (mpo (standardFormTensorOfGates (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX)))
+        (mpo (standardFormTensorOfGates (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ
+            (SpinCover.pauli 0))))
           controlledZ) N)ᴴ) ∧
-      timeReversalSign (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ = 1 ∧
+      timeReversalSign (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))))
+          controlledZ = 1 ∧
       intrinsicTimeReversalSign ((standardFormTensorOfGates
-        (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ).blockOp 2) = -1 :=
+        (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))))
+            controlledZ).blockOp 2) = -1 :=
   ⟨fun N hN heven ↦ have : NeZero N := ⟨hN.ne'⟩; mpo_I_smul_czx_eq_conjTranspose N heven,
     timeReversalSign_I_smul_czx, intrinsicTimeReversalSign_blockOp_two_I_smul_czx⟩
 

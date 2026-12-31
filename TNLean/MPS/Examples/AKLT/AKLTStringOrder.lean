@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.Cluster.Cluster
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import TNLean.MPS.Tensor.Physical.Blocking

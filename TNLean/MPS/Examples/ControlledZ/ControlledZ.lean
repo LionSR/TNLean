@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Matrix.MatrixRankOfFactor
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
@@ -29,7 +30,7 @@ between next-nearest neighbours. The tensor itself is not simple, the blocking o
 simple with boundary vectors `Ω` and `Ω / 4`, and both cut ranks equal `4` for the tensor and
 for its blocking.
 
-The bond pair `(α₁, α₂)` is encoded in `Fin 4` as `2 α₁ + α₂` through `czBond`, which is
+The bond pair `(α₁, α₂)` is encoded in `Fin 4` as `2 α₁ + α₂` through `Fin.twoProdEquiv`, which is
 `finProdFinEquiv`.
 
 ## Main definitions
@@ -63,22 +64,20 @@ namespace MPOTensor
 
 /-! ### The tensor -/
 
-/-- The bond index `(α₁, α₂)` of the controlled-\(Z\) tensor, encoded as `2 α₁ + α₂`. -/
-def czBond : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-
 /-- The next-nearest-neighbour controlled-\(Z\) tensor of chapter Example 4.9:
 \(U^{ij}_{(\alpha_1\alpha_2),(\beta_1\beta_2)}
   = \delta_{ij}\delta_{\alpha_2\beta_1}\delta_{\beta_2 i}(-1)^{\alpha_1 i}\), with the bond pair
-encoded by `czBond`. -/
+encoded by `Fin.twoProdEquiv`. -/
 noncomputable def czTensor : MPOTensor 2 4 :=
   fun (i, j) ↦ Matrix.of fun α β ↦
-    if i = j ∧ (czBond.symm α).2 = (czBond.symm β).1 ∧ (czBond.symm β).2 = i then
-      (-1 : ℂ) ^ (((czBond.symm α).1 : ℕ) * (i : ℕ))
+    if i = j ∧ (Fin.twoProdEquiv.symm α).2 = (Fin.twoProdEquiv.symm β).1 ∧ (Fin.twoProdEquiv.symm
+        β).2 = i then
+      (-1 : ℂ) ^ (((Fin.twoProdEquiv.symm α).1 : ℕ) * (i : ℕ))
     else 0
 
 /-- The letters of `czTensor` in bond-pair coordinates (chapter Example 4.9). -/
 theorem czTensor_apply_czBond (i j a₁ a₂ b₁ b₂ : Fin 2) :
-    czTensor (i, j) (czBond (a₁, a₂)) (czBond (b₁, b₂)) =
+    czTensor (i, j) (Fin.twoProdEquiv (a₁, a₂)) (Fin.twoProdEquiv (b₁, b₂)) =
       if i = j ∧ a₂ = b₁ ∧ b₂ = i then (-1 : ℂ) ^ ((a₁ : ℕ) * (i : ℕ)) else 0 := by
   simp only [czTensor, of_apply, Equiv.symm_apply_apply]
 
@@ -89,7 +88,8 @@ theorem czTensor_of_ne {i j : Fin 2} (h : i ≠ j) : czTensor (i, j) = 0 := by
 
 /-- A letter of `czTensor` vanishes unless its right bond is `(α₂, i)`. -/
 theorem czTensor_apply_eq_zero {i j : Fin 2} {α β : Fin 4}
-    (h : ¬((czBond.symm α).2 = (czBond.symm β).1 ∧ (czBond.symm β).2 = i)) :
+    (h : ¬((Fin.twoProdEquiv.symm α).2 = (Fin.twoProdEquiv.symm β).1 ∧ (Fin.twoProdEquiv.symm β).2
+        = i)) :
     czTensor (i, j) α β = 0 :=
   ite_eq_right_iff.mpr fun h' ↦ absurd h'.2 h
 
@@ -106,8 +106,8 @@ theorem physicalAdjointTensor_czTensor : physicalAdjointTensor czTensor = czTens
 /-- The vector \(f_i\otimes f_k\) with \(f_i = |0\rangle + (-1)^i|1\rangle\), in bond-pair
 coordinates. -/
 noncomputable def czVec (i k : Fin 2) : Fin 4 → ℂ := fun α ↦
-  (-1 : ℂ) ^ (((czBond.symm α).1 : ℕ) * (i : ℕ)) *
-    (-1 : ℂ) ^ (((czBond.symm α).2 : ℕ) * (k : ℕ))
+  (-1 : ℂ) ^ (((Fin.twoProdEquiv.symm α).1 : ℕ) * (i : ℕ)) *
+    (-1 : ℂ) ^ (((Fin.twoProdEquiv.symm α).2 : ℕ) * (k : ℕ))
 
 /-- The entries of `czVec` square to one. -/
 theorem czVec_mul_self (i k : Fin 2) (α : Fin 4) : czVec i k α * czVec i k α = 1 := by
@@ -118,15 +118,15 @@ theorem czVec_mul_self (i k : Fin 2) (α : Fin 4) : czVec i k α * czVec i k α 
 \(U^{ii}U^{kk} = |f_i f_k\rangle\langle ik|\) (chapter Example 4.9, proof of (b)). -/
 theorem czTensor_mul_czTensor (i k : Fin 2) :
     czTensor (i, i) * czTensor (k, k) =
-      vecMulVec (czVec i k) (Pi.single (czBond (i, k)) 1) := by
+      vecMulVec (czVec i k) (Pi.single (Fin.twoProdEquiv (i, k)) 1) := by
   ext α β
-  obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
-  obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
-  rw [Matrix.mul_apply, Fintype.sum_eq_single (czBond (a₂, i))]
+  obtain ⟨⟨a₁, a₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective α
+  obtain ⟨⟨b₁, b₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective β
+  rw [Matrix.mul_apply, Fintype.sum_eq_single (Fin.twoProdEquiv (a₂, i))]
   · by_cases h : i = b₁ <;> by_cases h' : k = b₂ <;>
       simp [czTensor_apply_czBond, vecMulVec_apply, czVec, h, h', eq_comm]
   · intro γ hγ
-    obtain ⟨⟨c₁, c₂⟩, rfl⟩ := czBond.surjective γ
+    obtain ⟨⟨c₁, c₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective γ
     rw [czTensor_apply_czBond, ite_eq_right, zero_mul]
     rintro ⟨-, rfl, rfl⟩
     exact hγ rfl
@@ -143,7 +143,8 @@ theorem mpo_czTensor_apply (N : ℕ) [NeZero N] (s t : Fin N → Fin 2) :
   have h2 : ∀ n : Fin N, n - 2 + 1 = n - 1 := fun n ↦ by
     rw [show (2 : Fin N) = 1 + 1 from Fin.ext (by simp [Fin.val_add])]
     abel
-  rw [mpo_apply_eq_prod_of_forced_bond czTensor s t (fun n ↦ czBond (s (n - 2), s (n - 1)))
+  rw [mpo_apply_eq_prod_of_forced_bond czTensor s t (fun n ↦ Fin.twoProdEquiv (s (n - 2),
+      s (n - 1)))
     fun g hg ↦ ?_]
   · split_ifs with hst
     · subst hst
@@ -156,11 +157,11 @@ theorem mpo_czTensor_apply (N : ℕ) [NeZero N] (s t : Fin N → Fin 2) :
   · by_cases hst : s = t
     · subst hst
       obtain ⟨m, hm⟩ := Function.ne_iff.mp hg
-      have hm' : czBond.symm (g m) ≠ (s (m - 2), s (m - 1)) := fun h ↦
+      have hm' : Fin.twoProdEquiv.symm (g m) ≠ (s (m - 2), s (m - 1)) := fun h ↦
         hm (by rw [← h, Equiv.apply_symm_apply])
-      by_cases h₂ : (czBond.symm (g m)).2 = s (m - 1)
-      · have h₁ : (czBond.symm (g m)).1 ≠ s (m - 2) := fun h ↦ hm' (Prod.ext h h₂)
-        by_cases h₃ : (czBond.symm (g (m - 1))).2 = (czBond.symm (g m)).1
+      by_cases h₂ : (Fin.twoProdEquiv.symm (g m)).2 = s (m - 1)
+      · have h₁ : (Fin.twoProdEquiv.symm (g m)).1 ≠ s (m - 2) := fun h ↦ hm' (Prod.ext h h₂)
+        by_cases h₃ : (Fin.twoProdEquiv.symm (g (m - 1))).2 = (Fin.twoProdEquiv.symm (g m)).1
         · refine ⟨m - 2, czTensor_apply_eq_zero fun h ↦ h₁ ?_⟩
           rw [h2] at h
           exact h₃.symm.trans h.2
@@ -224,9 +225,10 @@ theorem doubleLayerTensor_czTensor_mul (i k : Fin 2) :
 \(\langle ik|\otimes\langle ik|\) (chapter Example 4.9, proof of (b)). -/
 theorem doubleLayerTensor_czTensor_mul_apply (i k : Fin 2) (y₁ y₂ : Fin 4) :
     (doubleLayerTensor czTensor (i, i) * doubleLayerTensor czTensor (k, k))
-        (finProdFinEquiv (czBond (0, 0), czBond (0, 0))) (finProdFinEquiv (y₁, y₂)) =
-      (Pi.single (czBond (i, k)) 1 : Fin 4 → ℂ) y₁ *
-        (Pi.single (czBond (i, k)) 1 : Fin 4 → ℂ) y₂ := by
+        (finProdFinEquiv (Fin.twoProdEquiv (0, 0), Fin.twoProdEquiv (0, 0))) (finProdFinEquiv (y₁,
+            y₂)) =
+      (Pi.single (Fin.twoProdEquiv (i, k)) 1 : Fin 4 → ℂ) y₁ *
+        (Pi.single (Fin.twoProdEquiv (i, k)) 1 : Fin 4 → ℂ) y₂ := by
   rw [doubleLayerTensor_czTensor_mul, submatrix_apply, Equiv.symm_apply_apply,
     Equiv.symm_apply_apply, kroneckerMap_apply, czTensor_mul_czTensor, vecMulVec_apply,
     vecMulVec_apply]
@@ -243,17 +245,17 @@ theorem not_isMPUSimple_czTensor : ¬IsMPUSimple czTensor := by
   have hc : c ⬝ᵥ b = 1 := by
     rw [hc_def, ← dotProduct_mulVec, h₁]
     simp
-  have key : ∀ i : Fin 2, ∀ y₁ y₂ : Fin 4, y₁ ≠ czBond (i, 0) →
+  have key : ∀ i : Fin 2, ∀ y₁ y₂ : Fin 4, y₁ ≠ Fin.twoProdEquiv (i, 0) →
       c (finProdFinEquiv (y₁, y₂)) = 0 := by
     intro i y₁ y₂ hy
     have h := h₂ i i 0 0
     rw [mul_vecMulVec, vecMulVec_mul] at h
     have e : ∀ q, (doubleLayerTensor czTensor (i, i) * doubleLayerTensor czTensor (0, 0))
-        (finProdFinEquiv (czBond (0, 0), czBond (0, 0))) q =
+        (finProdFinEquiv (Fin.twoProdEquiv (0, 0), Fin.twoProdEquiv (0, 0))) q =
           (doubleLayerTensor czTensor (i, i) *ᵥ b)
-            (finProdFinEquiv (czBond (0, 0), czBond (0, 0))) * c q := fun q ↦ by
+            (finProdFinEquiv (Fin.twoProdEquiv (0, 0), Fin.twoProdEquiv (0, 0))) * c q := fun q ↦ by
       rw [h, vecMulVec_apply]
-    have e₁ := e (finProdFinEquiv (czBond (i, 0), czBond (i, 0)))
+    have e₁ := e (finProdFinEquiv (Fin.twoProdEquiv (i, 0), Fin.twoProdEquiv (i, 0)))
     have e₂ := e (finProdFinEquiv (y₁, y₂))
     rw [doubleLayerTensor_czTensor_mul_apply] at e₁ e₂
     simp only [Pi.single_eq_same, mul_one] at e₁
@@ -262,9 +264,9 @@ theorem not_isMPUSimple_czTensor : ¬IsMPUSimple czTensor := by
   have hc0 : c = 0 := by
     funext q
     obtain ⟨⟨y₁, y₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-    by_cases hy : y₁ = czBond (0, 0)
+    by_cases hy : y₁ = Fin.twoProdEquiv (0, 0)
     · refine key 1 y₁ y₂ (hy ▸ fun h ↦ ?_)
-      simpa using czBond.injective h
+      simpa using Fin.twoProdEquiv.injective h
     · exact key 0 y₁ y₂ hy
   rw [hc0, zero_dotProduct] at hc
   exact zero_ne_one hc
@@ -273,7 +275,7 @@ theorem not_isMPUSimple_czTensor : ¬IsMPUSimple czTensor := by
 
 /-- The bond basis vector \(|i_1 i_2\rangle\) of a blocked index \(\mathbf i = (i_1, i_2)\). -/
 noncomputable def czBlockBond (I : Fin 2 → Fin 2) : Fin 4 :=
-  czBond (I 0, I 1)
+  Fin.twoProdEquiv (I 0, I 1)
 
 /-- The vector \(x_{\mathbf i} = f_{i_1} f_{i_2}\) of a blocked index
 \(\mathbf i = (i_1, i_2)\). -/
@@ -282,7 +284,7 @@ noncomputable def czBlockVec (I : Fin 2 → Fin 2) : Fin 4 → ℂ :=
 
 /-- The first entry of every `czBlockVec` is one. -/
 theorem czBlockVec_apply_zero (I : Fin 2 → Fin 2) :
-    czBlockVec I (czBond (0, 0)) = 1 := by
+    czBlockVec I (Fin.twoProdEquiv (0, 0)) = 1 := by
   simp [czBlockVec, czVec]
 
 /-- The letters of the blocking of two sites are
@@ -407,14 +409,15 @@ printed in the chapter). The first cut factors through the pairs `(i, β₁)`, a
 `(i, (b, i))` with the columns `((0, b), i)` form an identity submatrix. -/
 theorem rightRank_czTensor : r[czTensor] = 4 := by
   refine (rank_eq_card_of_eq_mul_of_submatrix_eq_one (k := Fin 2 × Fin 2) _
-    (Matrix.of fun iβ ib ↦ if iβ.1 = ib.1 ∧ czBond.symm iβ.2 = (ib.2, ib.1) then 1 else 0)
-    (Matrix.of fun ib αj ↦ if ib.1 = αj.2 ∧ (czBond.symm αj.1).2 = ib.2 then
-      (-1 : ℂ) ^ (((czBond.symm αj.1).1 : ℕ) * (αj.2 : ℕ)) else 0) ?_
-    (fun ib ↦ (ib.1, czBond (ib.2, ib.1))) (fun ib ↦ (czBond (0, ib.2), ib.1)) ?_).trans
+    (Matrix.of fun iβ ib ↦ if iβ.1 = ib.1 ∧ Fin.twoProdEquiv.symm iβ.2 = (ib.2, ib.1) then 1 else 0)
+    (Matrix.of fun ib αj ↦ if ib.1 = αj.2 ∧ (Fin.twoProdEquiv.symm αj.1).2 = ib.2 then
+      (-1 : ℂ) ^ (((Fin.twoProdEquiv.symm αj.1).1 : ℕ) * (αj.2 : ℕ)) else 0) ?_
+    (fun ib ↦ (ib.1, Fin.twoProdEquiv (ib.2, ib.1))) (fun ib ↦ (Fin.twoProdEquiv (0, ib.2),
+        ib.1)) ?_).trans
     (by simp)
   · ext ⟨i, β⟩ ⟨α, j⟩
-    obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
-    obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
+    obtain ⟨⟨a₁, a₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective α
+    obtain ⟨⟨b₁, b₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective β
     rw [Matrix.mul_apply, Fintype.sum_eq_single (i, b₁)]
     · by_cases h : i = j <;> by_cases h' : b₂ = j <;>
         simp [sourceCutM₁, czTensor_apply_czBond, h, h']
@@ -432,14 +435,16 @@ printed in the chapter). The second cut factors through the pairs `(i, α₂)`, 
 `((0, b), i)` with the columns `(i, (b, i))` form an identity submatrix. -/
 theorem leftRank_czTensor : ℓ[czTensor] = 4 := by
   refine (rank_eq_card_of_eq_mul_of_submatrix_eq_one (k := Fin 2 × Fin 2) _
-    (Matrix.of fun αi ib ↦ if αi.2 = ib.1 ∧ (czBond.symm αi.1).2 = ib.2 then
-      (-1 : ℂ) ^ (((czBond.symm αi.1).1 : ℕ) * (αi.2 : ℕ)) else 0)
-    (Matrix.of fun ib jβ ↦ if ib.1 = jβ.1 ∧ czBond.symm jβ.2 = (ib.2, ib.1) then 1 else 0) ?_
-    (fun ib ↦ (czBond (0, ib.2), ib.1)) (fun ib ↦ (ib.1, czBond (ib.2, ib.1))) ?_).trans
+    (Matrix.of fun αi ib ↦ if αi.2 = ib.1 ∧ (Fin.twoProdEquiv.symm αi.1).2 = ib.2 then
+      (-1 : ℂ) ^ (((Fin.twoProdEquiv.symm αi.1).1 : ℕ) * (αi.2 : ℕ)) else 0)
+    (Matrix.of fun ib jβ ↦ if ib.1 = jβ.1 ∧ Fin.twoProdEquiv.symm jβ.2 =
+        (ib.2, ib.1) then 1 else 0) ?_
+    (fun ib ↦ (Fin.twoProdEquiv (0, ib.2), ib.1)) (fun ib ↦ (ib.1, Fin.twoProdEquiv (ib.2,
+        ib.1))) ?_).trans
     (by simp)
   · ext ⟨α, i⟩ ⟨j, β⟩
-    obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
-    obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
+    obtain ⟨⟨a₁, a₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective α
+    obtain ⟨⟨b₁, b₂⟩, rfl⟩ := Fin.twoProdEquiv.surjective β
     rw [Matrix.mul_apply, Fintype.sum_eq_single (i, a₂)]
     · obtain rfl | h'' := eq_or_ne a₂ b₁
       · by_cases h : i = j <;> by_cases h' : b₂ = j <;>
@@ -462,7 +467,7 @@ theorem rightRank_blockOp_czTensor_two : r[czTensor.blockOp 2] = 4 := by
   refine (rank_eq_card_of_eq_mul_of_submatrix_eq_one _
     (Matrix.of fun Iβ K ↦ if Iβ.1 = K ∧ Iβ.2 = czBlockBond K then 1 else 0)
     (Matrix.of fun K αJ ↦ if K = αJ.2 then czBlockVec K αJ.1 else 0) ?_
-    (fun K ↦ (K, czBlockBond K)) (fun K ↦ (czBond (0, 0), K)) ?_).trans
+    (fun K ↦ (K, czBlockBond K)) (fun K ↦ (Fin.twoProdEquiv (0, 0), K)) ?_).trans
     (by simp)
   · ext ⟨I, β⟩ ⟨α, J⟩
     simp only [sourceCutM₁, blockOp_czTensor_two]
@@ -480,7 +485,7 @@ theorem leftRank_blockOp_czTensor_two : ℓ[czTensor.blockOp 2] = 4 := by
   refine (rank_eq_card_of_eq_mul_of_submatrix_eq_one _
     (Matrix.of fun αI K ↦ if αI.2 = K then czBlockVec K αI.1 else 0)
     (Matrix.of fun K Jβ ↦ if K = Jβ.1 ∧ Jβ.2 = czBlockBond K then 1 else 0) ?_
-    (fun K ↦ (czBond (0, 0), K)) (fun K ↦ (K, czBlockBond K)) ?_).trans
+    (fun K ↦ (Fin.twoProdEquiv (0, 0), K)) (fun K ↦ (K, czBlockBond K)) ?_).trans
     (by simp)
   · ext ⟨α, I⟩ ⟨J, β⟩
     simp only [sourceCutM₂, blockOp_czTensor_two]

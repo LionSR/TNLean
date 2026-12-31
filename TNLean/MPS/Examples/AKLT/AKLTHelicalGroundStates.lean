@@ -21,6 +21,7 @@ import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Transfer.Primitivity.Equivalence
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.Algebra.QubitBasics
 
 /-!
 # The two helical ground states
@@ -205,14 +206,12 @@ private lemma helicalAkltTensor_mapLM_half (α : ℝ) :
   rw [helicalAkltTensor, Matrix.mul_one, Matrix.mul_one, Matrix.conjTranspose_mul,
     Matrix.mul_assoc, ← Matrix.mul_assoc _ _ᴴ, mul_conjTranspose_rotation, Matrix.one_mul]
 
-private lemma posDef_half : ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)).PosDef :=
-  Matrix.PosDef.one.smul (by norm_num)
-
 /-- The state of the infinite chain given by the AKLT tensor with the twist `α` per site.
 Source: arXiv:cond-mat/9410110, lines 2999--3008. -/
 noncomputable def helicalAkltState (α : ℝ) : QuasiLocalAlgebra (Fin 3) →L[ℂ] ℂ :=
   quasiLocalExpectation (helicalAkltTensor α) (helicalAkltTensor_sum_conjTranspose_mul α)
-    posDef_half.posSemidef (helicalAkltTensor_mapLM_half α) posDef_half.trace_pos.ne'
+    Matrix.posDef_half_one_fin_two.posSemidef (helicalAkltTensor_mapLM_half α)
+        Matrix.posDef_half_one_fin_two.trace_pos.ne'
 
 private lemma hasComplementaryFixedPointGap_helicalAkltTensor (α : ℝ) :
     Kraus.HasComplementaryFixedPointGap (helicalAkltTensor α) ((1 / 2 : ℂ) • 1) := by
@@ -230,7 +229,8 @@ theorem helicalAkltState_eq_iff {α β : ℝ} : helicalAkltState α = helicalAkl
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨_, X, ζ, hζ, hX⟩ := exists_unitGaugePhaseEquiv_of_quasiLocalExpectation_eq
       ⟨2, two_pos, helicalAkltTensor_isNBlkInjective α⟩
-      ⟨2, two_pos, helicalAkltTensor_isNBlkInjective β⟩ _ _ posDef_half _ posDef_half _ h
+      ⟨2, two_pos, helicalAkltTensor_isNBlkInjective β⟩ _ _ Matrix.posDef_half_one_fin_two _
+          Matrix.posDef_half_one_fin_two _ h
     exact exp_eq_of_gaugePhaseEquiv_helicalAkltTensor
       ⟨X, ζ, by rintro rfl; simp at hζ, hX⟩
   · have : helicalAkltTensor α = helicalAkltTensor β := by
@@ -312,7 +312,8 @@ theorem helicalAkltState_reflection_iff (α : ℝ) :
         helicalAkltState α (quasiLocalIntervalObservable (Fin 3) a k Y)) ↔ Real.sin α = 0 := by
   have hq := Complex.exp_ne_zero (α * Complex.I)
   refine (quasiLocalExpectation_reflection_iff
-    ⟨2, two_pos, helicalAkltTensor_isNBlkInjective α⟩ _ posDef_half _).trans ⟨?_, fun h ↦ ?_⟩
+    ⟨2, two_pos, helicalAkltTensor_isNBlkInjective α⟩ _ Matrix.posDef_half_one_fin_two _).trans
+        ⟨?_, fun h ↦ ?_⟩
   · rintro ⟨X, ε, hε, hX⟩
     rw [← exp_eq_exp_neg_iff]
     refine exp_eq_of_gaugePhaseEquiv_helicalAkltTensor
@@ -370,10 +371,10 @@ theorem exists_interaction_helicalAkltState {α : ℝ} (hα : Real.sin α ≠ 0)
   have hP (j) : Kraus.HasComplementaryFixedPointGap (A j) ((1 / 2 : ℂ) • 1) :=
     hasComplementaryFixedPointGap_helicalAkltTensor _
   obtain ⟨γ, hγ, hgap, -⟩ := exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
-    _ A hμ _ hP (fun _ ↦ posDef_half) hDistinct (by norm_num) h hh hEv
+    _ A hμ _ hP (fun _ ↦ Matrix.posDef_half_one_fin_two) hDistinct (by norm_num) h hh hEv
   refine ⟨h, hh, fun φ ↦ ?_, γ, hγ, hgap⟩
   have h1 := isPure_groundSpace_supported_iff_sector_of_hasComplementaryFixedPointGap
-    _ A hμ _ hP (fun _ ↦ posDef_half) hDistinct φ
+    _ A hμ _ hP (fun _ ↦ Matrix.posDef_half_one_fin_two) hDistinct φ
   rw [Fin.exists_fin_two] at h1
   rw [mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel _ h (by norm_num) hh hEv]
   refine Iff.trans ⟨fun h2 ↦ ⟨h2.1.2, h2.2⟩, fun h2 ↦ ⟨⟨h2.2.1, h2.1⟩, h2.2⟩⟩ h1

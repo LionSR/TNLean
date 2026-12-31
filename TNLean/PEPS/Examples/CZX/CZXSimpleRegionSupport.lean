@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionBoundary
 public import TNLean.PEPS.Examples.CZX.CZXBoundaryChain
 public import TNLean.PEPS.Examples.CZX.CZXRegionSymmetry
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # Faithful effective boundary map for arbitrary simple-dual-boundary CZX regions
@@ -70,10 +71,10 @@ variable [Fact (2 < width)] [Fact (2 < height)]
 private theorem czx_component_constraints'
     (ζ : Edge (torusGraph width height) → Fin 4) (v : TorusVertex width height) (s : Fin 16)
     (hn : (czxPEPS width height).component v (fun e ↦ ζ e.val) s ≠ 0) :
-    ζ (torusUpEdge v) = czxBond (czxTopLeft s, czxTopRight s) ∧
-      ζ (torusRightEdge v) = czxBond (czxTopRight s, czxBottomRight s) ∧
-      ζ (torusDownEdge v) = czxBond (czxBottomLeft s, czxBottomRight s) ∧
-      ζ (torusLeftEdge v) = czxBond (czxTopLeft s, czxBottomLeft s) := by
+    ζ (torusUpEdge v) = Fin.twoProdEquiv (czxTopLeft s, czxTopRight s) ∧
+      ζ (torusRightEdge v) = Fin.twoProdEquiv (czxTopRight s, czxBottomRight s) ∧
+      ζ (torusDownEdge v) = Fin.twoProdEquiv (czxBottomLeft s, czxBottomRight s) ∧
+      ζ (torusLeftEdge v) = Fin.twoProdEquiv (czxTopLeft s, czxBottomLeft s) := by
   change czxSiteTensor (ζ (torusUpEdge v)) (ζ (torusRightEdge v))
     (czxBondSwap (ζ (torusDownEdge v))) (czxBondSwap (ζ (torusLeftEdge v))) s ≠ 0 at hn
   simp only [czxSiteTensor, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hn
@@ -92,7 +93,7 @@ private theorem czx_horizontal_qubits'
   have hr := (czx_component_constraints' ζ v s hs).2.1
   have hl := (czx_component_constraints' ζ (v.1 + 1, v.2) t ht).2.2.2
   rw [torusLeftEdge_add_one] at hl
-  exact Prod.mk.inj (czxBond.injective (hr.symm.trans hl))
+  exact Prod.mk.inj (Fin.twoProdEquiv.injective (hr.symm.trans hl))
 
 private theorem czx_vertical_qubits'
     (ζ : Edge (torusGraph width height) → Fin 4)
@@ -103,7 +104,7 @@ private theorem czx_vertical_qubits'
   have hu := (czx_component_constraints' ζ v s hs).1
   have hd := (czx_component_constraints' ζ (v.1, v.2 + 1) t ht).2.2.1
   rw [torusDownEdge_add_one] at hd
-  exact Prod.mk.inj (czxBond.injective (hu.symm.trans hd))
+  exact Prod.mk.inj (Fin.twoProdEquiv.injective (hu.symm.trans hd))
 
 /-- The value `x` is the qubit at plaquette `p` of one of the sites of `R` around `p`. -/
 private def IsPlaquetteQubit (R : Finset (TorusVertex width height))
@@ -122,9 +123,9 @@ private theorem czx_oriented_qubits
     (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σ v) ≠ 0)
     (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionBoundaryEdge R e) :
     IsPlaquetteQubit R σ (czxBoundaryTailPlaquette R e)
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).1 ∧
+        (Fin.twoProdEquiv.symm (czxOrientBoundaryBond R e (ζ e))).1 ∧
       IsPlaquetteQubit R σ (czxBoundaryHeadPlaquette R e)
-        (czxBond.symm (czxOrientBoundaryBond R e (ζ e))).2 := by
+        (Fin.twoProdEquiv.symm (czxOrientBoundaryBond R e (ζ e))).2 := by
   obtain ⟨v | v, rfl⟩ := torusEdgeEquiv.surjective e
   · rw [show torusEdgeEquiv (Sum.inl v) = torusRightEdge v from rfl] at he ⊢
     rcases (isRegionBoundaryEdge_torusRightEdge_iff ..).mp he with ⟨hv, _⟩ | ⟨hv, hw⟩
@@ -156,8 +157,8 @@ theorem czx_plaquette_qubit_eq_of_not_checkerboard
     (eIn eOut : Edge (torusGraph width height))
     (heIn : ManyBody.IsRegionBoundaryEdge R eIn) (heOut : ManyBody.IsRegionBoundaryEdge R eOut)
     (hpIn : czxBoundaryHeadPlaquette R eIn = p) (hpOut : czxBoundaryTailPlaquette R eOut = p) :
-    (czxBond.symm (czxOrientBoundaryBond R eIn (ζ eIn))).2 =
-      (czxBond.symm (czxOrientBoundaryBond R eOut (ζ eOut))).1 := by
+    (Fin.twoProdEquiv.symm (czxOrientBoundaryBond R eIn (ζ eIn))).2 =
+      (Fin.twoProdEquiv.symm (czxOrientBoundaryBond R eOut (ζ eOut))).1 := by
   let vTL : TorusVertex width height := (p.1 - 1, p.2)
   let vTR : TorusVertex width height := p
   let vBR : TorusVertex width height := (p.1, p.2 - 1)
@@ -282,7 +283,7 @@ theorem boundaryLabels_mem_range_of_openRegionWeight_ne_zero
     have htouch := ManyBody.isRegionBoundaryEdge_touches R (B.edgeEquiv i).property
     have h1 : ζ (B.edgeEquiv i).val = η ⟨(B.edgeEquiv i).val, htouch⟩ := dite_eq_left htouch
     exact h1.trans (congrFun hημ (B.edgeEquiv i))
-  let c : Fin P → Fin 2 := fun i ↦ (czxBond.symm (B.boundaryLabels μ i)).1
+  let c : Fin P → Fin 2 := fun i ↦ (Fin.twoProdEquiv.symm (B.boundaryLabels μ i)).1
   refine ⟨c, funext fun i ↦ ?_⟩
   have hnc := B.not_checkerboard (i + 1)
   have hq := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp (B.plaquette (i + 1))
@@ -290,9 +291,9 @@ theorem boundaryLabels_mem_range_of_openRegionWeight_ne_zero
       (B.edgeEquiv (i + 1)).property
     (B.head_eq i) (B.tail_eq (i + 1))
   rw [hζμ i, hζμ (i + 1)] at hq
-  change B.boundaryLabels μ i = czxBond (c i, c (i + 1))
-  rw [← Equiv.apply_symm_apply czxBond (B.boundaryLabels μ i)]
-  apply congrArg czxBond
+  change B.boundaryLabels μ i = Fin.twoProdEquiv (c i, c (i + 1))
+  rw [← Equiv.apply_symm_apply Fin.twoProdEquiv (B.boundaryLabels μ i)]
+  apply congrArg Fin.twoProdEquiv
   exact Prod.ext rfl hq
 
 /-- Any effective boundary spin configuration `c : Fin P → Fin 2` extends to a global plaquette

@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
@@ -54,7 +55,7 @@ the detector-separation step and the blocked family are recorded in
 
 ## Main definitions
 
-* `Z2Z2Condensation.xHom`, `Z2Z2Condensation.yHom`, `Z2Z2Condensation.xyHom`: the three
+* `Multiplicative.zmodTwoInl`, `Multiplicative.zmodTwoInr`, `Z2Z2Condensation.xyHom`: the three
   embeddings of `ℤ₂` onto the subgroups of order two.
 * `Z2Z2Condensation.xFusionData`, `Z2Z2Condensation.xyFusionData`: fusion tensors of the
   restrictions to `{e, x}` and `{e, xy}`, as instances of
@@ -151,14 +152,6 @@ theorem kleinTensor_xy : kleinTensor (Multiplicative.ofAdd (1, 1)) = kxyTensor :
 
 /-! ### The three subgroups of order two -/
 
-/-- The embedding of `ℤ₂` onto `{e, x}`, `x = (1,0)`. -/
-def xHom : Multiplicative (ZMod 2) →* Multiplicative (ZMod 2 × ZMod 2) :=
-  AddMonoidHom.toMultiplicative (AddMonoidHom.inl (ZMod 2) (ZMod 2))
-
-/-- The embedding of `ℤ₂` onto `{e, y}`, `y = (0,1)`. -/
-def yHom : Multiplicative (ZMod 2) →* Multiplicative (ZMod 2 × ZMod 2) :=
-  AddMonoidHom.toMultiplicative (AddMonoidHom.inr (ZMod 2) (ZMod 2))
-
 /-- The embedding of `ℤ₂` onto the diagonal `{e, xy}`, `xy = (1,1)`. -/
 def xyHom : Multiplicative (ZMod 2) →* Multiplicative (ZMod 2 × ZMod 2) :=
   AddMonoidHom.toMultiplicative ((AddMonoidHom.id (ZMod 2)).prod (AddMonoidHom.id (ZMod 2)))
@@ -168,9 +161,9 @@ agree by computation, and the tensors by `kleinTensor_one` and `hA`. -/
 private theorem comap_eq_orderTwoFamily
     (f : Multiplicative (ZMod 2) →* Multiplicative (ZMod 2 × ZMod 2))
     (hb0 : bondDim (kleinEquiv (f 1)) = 1)
-    (hb1 : bondDim (kleinEquiv (f GroupFamily.orderTwoGen)) = 2)
+    (hb1 : bondDim (kleinEquiv (f Multiplicative.zmodTwoGen)) = 2)
     (h1 : f 1 = 1) {A : MPOTensor 4 2}
-    (hA : HEq (kleinTensor (f GroupFamily.orderTwoGen)) A) :
+    (hA : HEq (kleinTensor (f Multiplicative.zmodTwoGen)) A) :
     kleinFamily.comap f = GroupFamily.orderTwoFamily eTensor A := by
   refine GroupFamily.ext_of_heq ?_ ?_
   · funext x
@@ -289,8 +282,9 @@ def xyFusionData : (GroupFamily.orderTwoFamily eTensor kxyTensor).FusionData :=
     mulTensor_eTensor_kxyTensor mulTensor_kxyTensor_eTensor kxy_isReduction
 
 /-- The restriction of the dressed family to `{e, x}` is the family `1 ↦ M_e`, `g ↦ M'_x`. -/
-theorem comap_xHom : kleinFamily.comap xHom = GroupFamily.orderTwoFamily eTensor kxTensor :=
-  comap_eq_orderTwoFamily xHom rfl rfl rfl (heq_of_eq kleinTensor_x)
+theorem comap_xHom : kleinFamily.comap Multiplicative.zmodTwoInl =
+    GroupFamily.orderTwoFamily eTensor kxTensor :=
+  comap_eq_orderTwoFamily Multiplicative.zmodTwoInl rfl rfl rfl (heq_of_eq kleinTensor_x)
 
 /-- The restriction of the dressed family to `{e, xy}` is the family `1 ↦ M_e`,
 `g ↦ M'_xy`. -/
@@ -301,7 +295,7 @@ theorem comap_xyHom : kleinFamily.comap xyHom = GroupFamily.orderTwoFamily eTens
 as a restriction of the dressed family. -/
 theorem orderTwoFamily_kx_isNormalRepresentation :
     (GroupFamily.orderTwoFamily eTensor kxTensor).IsNormalRepresentation :=
-  comap_xHom ▸ kleinFamily_isNormalRepresentation.comap xHom
+  comap_xHom ▸ kleinFamily_isNormalRepresentation.comap Multiplicative.zmodTwoInl
 
 /-- The family `1 ↦ M_e`, `g ↦ M'_xy` is an exact representation of `ℤ₂` by normal tensors,
 as a restriction of the dressed family. -/
@@ -377,15 +371,15 @@ theorem triple_complexOfInt (M : Fin 4 × Fin 4 → Matrix (Fin 2) (Fin 2) ℤ)
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`; the value is `ω_a = +1` of the
 type-II row of arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` lines 1856--1872. -/
 theorem xFusionData_isAssociator_gen_gen_gen :
-    xFusionData.IsAssociator GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen ((1 : ℤ) : ℂ) := by
+    xFusionData.IsAssociator Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen ((1 : ℤ) : ℂ) := by
   unfold GroupFamily.FusionData.IsAssociator
   rw [xFusionData, GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen,
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen, xXLeft, kronId_complexOfRing,
     idKron_complexOfRing]
   have hT : (GroupFamily.tripleTensor (GroupFamily.orderTwoFamily eTensor kxTensor)
-      GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen) =
+      Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen) =
       fun a ↦ complexOfInt (kxCubeInt a) := by
     funext a
     rw [← kxCube_int]
@@ -403,15 +397,15 @@ theorem xFusionData_isAssociator_gen_gen_gen :
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`; the value is `ω_ab = −1` of the
 type-II row of arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` lines 1856--1872. -/
 theorem xyFusionData_isAssociator_gen_gen_gen :
-    xyFusionData.IsAssociator GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen ((-1 : ℤ) : ℂ) := by
+    xyFusionData.IsAssociator Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen ((-1 : ℤ) : ℂ) := by
   unfold GroupFamily.FusionData.IsAssociator
   rw [xyFusionData, GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen,
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen, xyXyLeft, kronId_complexOfRing,
     idKron_complexOfRing]
   have hT : (GroupFamily.tripleTensor (GroupFamily.orderTwoFamily eTensor kxyTensor)
-      GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen) =
+      Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen) =
       fun a ↦ complexOfInt (kxyCubeInt a) := by
     funext a
     rw [← kxyCube_int]
@@ -446,7 +440,7 @@ def yFusionData :
 /-- The restriction of the dressed family to `{e, y}` is the bond-one family `1 ↦ M_e`,
 `g ↦ M_y`. -/
 theorem comap_yHom :
-    kleinFamily.comap yHom =
+    kleinFamily.comap Multiplicative.zmodTwoInr =
       GroupFamily.ofBondOne fun x : Multiplicative (ZMod 2) ↦ yLabelTensor x.toAdd := by
   refine GroupFamily.ext_of_heq ?_ ?_
   · funext x
@@ -463,16 +457,18 @@ theorem comap_yHom :
 /-- The cyclic invariant `ω(x,e,x) ω(x,x,x)` at `x = (1,0)` is `+1`. -/
 theorem cyclicInvariant_omega_kleinFamily_x (fd : kleinFamily.FusionData) :
     ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 0)) 2 = 1 := by
-  change ScalarCohomology.cyclicInvariant fd.omega (xHom GroupFamily.orderTwoGen) 2 = 1
+  change ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.zmodTwoInl
+      Multiplicative.zmodTwoGen) 2 = 1
   apply Units.ext
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo fd
-    kleinFamily_isNormalRepresentation xHom comap_xHom xFusionData_isAssociator_gen_gen_gen]
+    kleinFamily_isNormalRepresentation Multiplicative.zmodTwoInl comap_xHom
+        xFusionData_isAssociator_gen_gen_gen]
   simp
 
 /-- The cyclic invariant `ω(xy,e,xy) ω(xy,xy,xy)` at `xy = (1,1)` is `−1`. -/
 theorem cyclicInvariant_omega_kleinFamily_xy (fd : kleinFamily.FusionData) :
     ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 1)) 2 = -1 := by
-  change ScalarCohomology.cyclicInvariant fd.omega (xyHom GroupFamily.orderTwoGen) 2 = -1
+  change ScalarCohomology.cyclicInvariant fd.omega (xyHom Multiplicative.zmodTwoGen) 2 = -1
   apply Units.ext
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo fd
     kleinFamily_isNormalRepresentation xyHom comap_xyHom xyFusionData_isAssociator_gen_gen_gen]
@@ -481,18 +477,18 @@ theorem cyclicInvariant_omega_kleinFamily_xy (fd : kleinFamily.FusionData) :
 /-- The cyclic invariants on the restriction to `{e, y}` are one. -/
 private theorem cyclicInvariant_omega_kleinFamily_yHom (fd : kleinFamily.FusionData)
     (a : Multiplicative (ZMod 2)) :
-    ScalarCohomology.cyclicInvariant fd.omega (yHom a) 2 = 1 := by
+    ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.zmodTwoInr a) 2 = 1 := by
   have ha : a ^ 2 = 1 := by revert a; decide
   have h1 : yFusionData.omega = 1 := GroupFamily.FusionData.omega_ofBondOne
-    (comap_yHom ▸ kleinFamily_isNormalRepresentation.comap yHom)
-  rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd yHom
+    (comap_yHom ▸ kleinFamily_isNormalRepresentation.comap Multiplicative.zmodTwoInr)
+  rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd Multiplicative.zmodTwoInr
       kleinFamily_isNormalRepresentation comap_yHom yFusionData ha, h1]
   simp [ScalarCohomology.cyclicInvariant]
 
 /-- The cyclic invariant `ω(y,e,y) ω(y,y,y)` at `y = (0,1)` is `+1`. -/
 theorem cyclicInvariant_omega_kleinFamily_y (fd : kleinFamily.FusionData) :
     ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (0, 1)) 2 = 1 :=
-  cyclicInvariant_omega_kleinFamily_yHom fd GroupFamily.orderTwoGen
+  cyclicInvariant_omega_kleinFamily_yHom fd Multiplicative.zmodTwoGen
 
 /-- The cyclic invariant `ω(g,e,g) ω(g,g,g)` of `(−1)^{a₁ b₂ c₂}` is `(−1)^{g₁ g₂}`: `+1` at
 `e, x, y` and `−1` at `xy`.

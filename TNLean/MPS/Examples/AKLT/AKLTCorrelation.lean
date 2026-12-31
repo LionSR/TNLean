@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Transfer.Correlation.Correlations
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Kraus.Transfer
 

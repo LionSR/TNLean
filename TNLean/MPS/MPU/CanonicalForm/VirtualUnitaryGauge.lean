@@ -66,15 +66,9 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-/-- The normalized tensor relabelled to `Fin (card (α × α))`, on which the normal-tensor
-gauge and overlap statements used below are stated. -/
-private noncomputable abbrev flat {α : Type*} [Fintype α] {D : ℕ}
-    (U : MPTensor (α × α) (Fin D)) : MPSTensor (Fintype.card (α × α)) D :=
-  Kraus.reindexPhysical (Fintype.equivFin (α × α)).symm (normalizedFlattening U)
-
 private theorem isNormalTensor_flat {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) :
-    MPTensor.IsNormalTensor (flat U) := by
+    MPTensor.IsNormalTensor (flattenedTensor U) := by
   let : Nonempty α := hU.nonempty_phys
   let : NeZero D := hU.neZero_bond
   exact hU.isNormalTensor_normalizedFlattening.reindexPhysical _
@@ -82,7 +76,7 @@ private theorem isNormalTensor_flat {α : Type*} [Fintype α] [DecidableEq α] {
 private theorem trace_transferMatrix_flat_pow_eq_one {α : Type*} [Fintype α] [DecidableEq α]
     {D : ℕ} {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) {N : ℕ} (hN : 1 < N) :
-    Matrix.trace (transferMatrix (Kraus.mapLM (flat U)) ^ N) = 1 := by
+    Matrix.trace (transferMatrix (Kraus.mapLM (flattenedTensor U)) ^ N) = 1 := by
   let : Nonempty α := hU.nonempty_phys
   let : NeZero D := hU.neZero_bond
   rw [Kraus.transferMap_reindexPhysical_equiv]
@@ -93,15 +87,15 @@ periodic operator. -/
 private theorem mpv_normalizedFlattening {α : Type*} [Fintype α] {D : ℕ}
     (U : MPTensor (α × α) (Fin D)) {N : ℕ}
     (σ : Fin N → Fin (Fintype.card (α × α))) :
-    MPTensor.mpv (flat U) σ =
+    MPTensor.mpv (flattenedTensor U) σ =
       ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) ^ N *
         mpo U N (fun k ↦ ((Fintype.equivFin (α × α)).symm (σ k)).1)
           (fun k ↦ ((Fintype.equivFin (α × α)).symm (σ k)).2) := by
-  have hflat : flat U =
+  have hflat : flattenedTensor U =
       fun ij ↦ ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) •
         Kraus.reindexPhysical (Fintype.equivFin (α × α)).symm U ij := by
     funext ij
-    simp [flat, normalizedFlattening, Kraus.reindexPhysical]
+    simp [flattenedTensor, normalizedFlattening, Kraus.reindexPhysical]
   rw [hflat, MPSTensor.mpv_smul, MPTensor.mpv_reindexPhysical, mpv_eq_mpo]
 
 /-- Equality of periodic operators beyond one site gives equality of the
@@ -111,8 +105,8 @@ private theorem normalizedFlattening_mpv_eq_of_mpo_eq_gt_one
     {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     ∀ N : ℕ, 1 < N → ∀ σ : Fin N → Fin (Fintype.card (α × α)),
-      MPTensor.mpv (flat U) σ =
-        MPTensor.mpv (flat V) σ := by
+      MPTensor.mpv (flattenedTensor U) σ =
+        MPTensor.mpv (flattenedTensor V) σ := by
   intro N hN σ
   rw [mpv_normalizedFlattening, mpv_normalizedFlattening, hEq N hN]
 
@@ -124,12 +118,12 @@ private theorem normalizedFlattening_exists_phase_of_mpo_eq_gt_one
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     ∃ a : ℂ, ‖a‖ = 1 ∧ ∀ N : ℕ, 0 < N → ∀ σ : Fin N → Fin (Fintype.card (α × α)),
-      MPTensor.mpv (flat U) σ =
-        a ^ N * MPTensor.mpv (flat V) σ := by
+      MPTensor.mpv (flattenedTensor U) σ =
+        a ^ N * MPTensor.mpv (flattenedTensor V) σ := by
   let : NeZero D₁ := hU.neZero_bond
   let : NeZero D₂ := hV.neZero_bond
   have hProp : MPTensor.EventuallyNonzeroProportionalMPV₂
-      (flat U) (flat V) := by
+      (flattenedTensor U) (flattenedTensor V) := by
     filter_upwards [Filter.eventually_gt_atTop 1] with N hN
     exact ⟨1, one_ne_zero, fun σ => by
       simpa using normalizedFlattening_mpv_eq_of_mpo_eq_gt_one hEq N hN σ⟩
@@ -140,11 +134,11 @@ private theorem normalizedFlattening_exists_phase_of_mpo_eq_gt_one
 private theorem normalizedFlattening_exists_mpv_ne_zero
     {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) {N : ℕ} (hN : 1 < N) :
-    ∃ σ : Fin N → Fin (Fintype.card (α × α)), MPTensor.mpv (flat U) σ ≠ 0 := by
+    ∃ σ : Fin N → Fin (Fintype.card (α × α)), MPTensor.mpv (flattenedTensor U) σ ≠ 0 := by
   let : NeZero D := hU.neZero_bond
   by_contra hzero
   push Not at hzero
-  have hOverlap : MPTensor.mpvOverlap (flat U) (flat U) N = 1 := by
+  have hOverlap : MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor U) N = 1 := by
     rw [← MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap]
     exact trace_transferMatrix_flat_pow_eq_one hU hN
   simp only [MPTensor.mpvOverlap, hzero, star_zero, mul_zero, Finset.sum_const_zero] at hOverlap
@@ -157,13 +151,13 @@ private theorem normalizedFlattening_sameMPV₂Pos_of_mpo_eq_gt_one
     {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
-    MPTensor.SameMPV₂Pos (flat U) (flat V) := by
+    MPTensor.SameMPV₂Pos (flattenedTensor U) (flattenedTensor V) := by
   obtain ⟨a, ha, hphase⟩ := normalizedFlattening_exists_phase_of_mpo_eq_gt_one hU hV hEq
   have hpow : ∀ N : ℕ, 1 < N → a ^ N = 1 := by
     intro N hN
     obtain ⟨σ, hσ⟩ := normalizedFlattening_exists_mpv_ne_zero hU hN
     have hEqσ := normalizedFlattening_mpv_eq_of_mpo_eq_gt_one hEq N hN σ
-    have hVσ : MPTensor.mpv (flat V) σ ≠ 0 := by
+    have hVσ : MPTensor.mpv (flattenedTensor V) σ ≠ 0 := by
       rw [← hEqσ]
       exact hσ
     have hrel := hphase N (by omega) σ
@@ -186,12 +180,12 @@ private theorem normalizedFlattening_exists_gauge_of_mpo_eq_gt_one
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     ∃ hdim : D₁ = D₂,
       MPTensor.GaugeEquiv
-        (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U))
-        (flat V) := by
+        (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U))
+        (flattenedTensor V) := by
   let : NeZero D₁ := hU.neZero_bond
   let : NeZero D₂ := hV.neZero_bond
   have hSame := normalizedFlattening_sameMPV₂Pos_of_mpo_eq_gt_one hU hV hEq
-  have hPhase : MPSTensor.MPVBlockPhaseEquiv (flat U) (flat V) :=
+  have hPhase : MPSTensor.MPVBlockPhaseEquiv (flattenedTensor U) (flattenedTensor V) :=
     ⟨1, one_ne_zero, fun N hN σ => by simpa using (hSame N hN σ).symm⟩
   obtain ⟨hdim, X, ζ, hζ, hrel⟩ :=
     hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
@@ -200,9 +194,9 @@ private theorem normalizedFlattening_exists_gauge_of_mpo_eq_gt_one
     intro N hN
     obtain ⟨σ, hVσ⟩ := normalizedFlattening_exists_mpv_ne_zero hV hN
     have hConj := MPSTensor.mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U))
-      (B := (flat V)) X ζ hrel N σ
-    rw [MPSTensor.mpv_cast_dim hdim (flat U) N σ,
+      (A := cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U))
+      (B := (flattenedTensor V)) X ζ hrel N σ
+    rw [MPSTensor.mpv_cast_dim hdim (flattenedTensor U) N σ,
       hSame N (by omega) σ] at hConj
     apply mul_right_cancel₀ hVσ
     simpa using hConj.symm
@@ -279,8 +273,8 @@ theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
 private theorem normalizedFlattening_cast_dim
     {α : Type*} [Fintype α] {D₁ D₂ : ℕ} (hdim : D₁ = D₂)
     (U : MPTensor (α × α) (Fin D₁)) :
-    cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U) =
-      flat (cast (congrArg (fun E ↦ MPTensor (α × α) (Fin E)) hdim) U) := by
+    cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U) =
+      flattenedTensor (cast (congrArg (fun E ↦ MPTensor (α × α) (Fin E)) hdim) U) := by
   cases hdim
   rfl
 
@@ -304,12 +298,12 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_gauge_of_mpo_eq
   obtain ⟨hdim, X, hGauge⟩ :=
     normalizedFlattening_exists_gauge_of_mpo_eq_gt_one hU hV hEq
   have hLeftU : MPTensor.IsLeftCanonical
-      (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U)) :=
-    (MPSTensor.leftCanonical_cast_dim hdim (flat U)).2
+      (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U)) :=
+    (MPSTensor.leftCanonical_cast_dim hdim (flattenedTensor U)).2
       ((Kraus.isTP_reindexPhysical_iff _ _).2 hU.isLeftCanonical_normalizedFlattening)
-  have hLeftV : MPTensor.IsLeftCanonical (flat V) :=
+  have hLeftV : MPTensor.IsLeftCanonical (flattenedTensor V) :=
     ((Kraus.isTP_reindexPhysical_iff _ _).2 hV.isLeftCanonical_normalizedFlattening)
-  have hIrrV : Kraus.IsIrreducibleFamily (flat V) :=
+  have hIrrV : Kraus.IsIrreducibleFamily (flattenedTensor V) :=
     (isNormalTensor_flat hV).no_invariant_proj
   obtain ⟨z, -, -, -, -, hRel⟩ :=
     MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
@@ -318,7 +312,7 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_gauge_of_mpo_eq
   intro i j
   have h := hRel (Fintype.equivFin (α × α) (i, j))
   rw [normalizedFlattening_cast_dim hdim U] at h
-  simp only [flat, Kraus.reindexPhysical, Equiv.symm_apply_apply, normalizedFlattening,
+  simp only [flattenedTensor, Kraus.reindexPhysical, Equiv.symm_apply_apply, normalizedFlattening,
     one_smul] at h
   simp only [Matrix.mul_smul, Matrix.smul_mul] at h
   have hc : ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) ≠ 0 := by
@@ -358,8 +352,8 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
   let : Nonempty α := hU.nonempty_phys
   let : NeZero D₂ := hV.neZero_bond
   have hMPV : ∀ N : ℕ, 1 < N → Even N → ∀ w : Fin N → Fin (Fintype.card (α × α)),
-      MPTensor.mpv (flat U) w =
-        MPTensor.mpv (flat V) w := by
+      MPTensor.mpv (flattenedTensor U) w =
+        MPTensor.mpv (flattenedTensor V) w := by
     intro N hN heven w
     rw [mpv_normalizedFlattening, mpv_normalizedFlattening, hEq N hN heven]
   have hA := isNormalTensor_flat hU
@@ -370,8 +364,8 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
   obtain ⟨_, hzero | ⟨_, hdim, X, η, hη, hrel⟩⟩ := hA.overlap_dichotomy hB
   · exfalso
     have hCrossSelf : ∀ᶠ n : ℕ in Filter.atTop,
-        MPTensor.mpvOverlap (flat U) (flat V) (2 * n) =
-          MPTensor.mpvOverlap (flat U) (flat U) (2 * n) := by
+        MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor V) (2 * n) =
+          MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor U) (2 * n) := by
       filter_upwards [Filter.eventually_gt_atTop 0] with n hn
       unfold MPTensor.mpvOverlap
       apply Finset.sum_congr rfl
@@ -382,11 +376,11 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
     exact zero_ne_one (tendsto_nhds_unique (hzero.comp hEvenTop) hone)
   · have hη0 : η ≠ 0 := Complex.ne_zero_of_norm_eq_one hη
     have hηsq : η ^ 2 = 1 := by
-      have hSelf : MPTensor.mpvOverlap (flat U) (flat U) 2 = 1 := by
+      have hSelf : MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor U) 2 = 1 := by
         rw [← MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap]
         exact trace_transferMatrix_flat_pow_eq_one hU (by omega)
       have hNonzero : ∃ w : Fin 2 → Fin (Fintype.card (α × α)),
-          MPTensor.mpv (flat U) w ≠ 0 := by
+          MPTensor.mpv (flattenedTensor U) w ≠ 0 := by
         by_contra hall
         push Not at hall
         simp only [MPTensor.mpvOverlap, hall, star_zero, mul_zero,
@@ -394,15 +388,15 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
         exact zero_ne_one hSelf
       obtain ⟨w, hw⟩ := hNonzero
       have hphase := MPSTensor.mpv_eq_pow_mul_of_gaugePhase
-        (A := cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U))
-        (B := (flat V)) X η hrel 2 w
-      rw [MPSTensor.mpv_cast_dim hdim (flat U) 2 w,
+        (A := cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U))
+        (B := (flattenedTensor V)) X η hrel 2 w
+      rw [MPSTensor.mpv_cast_dim hdim (flattenedTensor U) 2 w,
         ← hMPV 2 (by omega) (by decide) w] at hphase
       apply mul_right_cancel₀ hw
       simpa only [one_mul] using hphase.symm
     have hLeftU : MPTensor.IsLeftCanonical
-        (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U)) :=
-      (MPSTensor.leftCanonical_cast_dim hdim (flat U)).2
+        (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U)) :=
+      (MPSTensor.leftCanonical_cast_dim hdim (flattenedTensor U)).2
         ((Kraus.isTP_reindexPhysical_iff _ _).2 hU.isLeftCanonical_normalizedFlattening)
     obtain ⟨z, -, -, -, -, hRel⟩ :=
       MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
@@ -412,12 +406,13 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
     refine ⟨hdim, η, z, sq_eq_one_iff.mp hηsq, ?_⟩
     intro i j
     have h := hRel (Fintype.equivFin (α × α) (i, j))
-    have hcast : cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U) =
-        flat (cast (congrArg (fun E ↦ MPTensor (α × α) (Fin E)) hdim) U) := by
+    have hcast : cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flattenedTensor U) =
+        flattenedTensor (cast (congrArg (fun E ↦ MPTensor (α × α) (Fin E)) hdim) U) := by
       cases hdim
       rfl
     rw [hcast] at h
-    simp only [flat, Kraus.reindexPhysical, Equiv.symm_apply_apply, normalizedFlattening] at h
+    simp only [flattenedTensor, Kraus.reindexPhysical, Equiv.symm_apply_apply,
+        normalizedFlattening] at h
     simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul] at h
     have hc : ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) ≠ 0 := by
       apply inv_ne_zero

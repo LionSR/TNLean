@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The logarithmic scale of the low-energy algorithm
@@ -57,3 +58,14 @@ theorem log_mul_sq_le_of_le_log_scale {K m g w v e : ℝ} (k : ℕ) (hK : 1 ≤ 
   linarith only [hloge, hlogv, hlogKv, hlogm, hlogg, hlogw, hv]
 
 end Real
+
+namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- `1 ≤ log (L + 2)` for `L ≥ 2`. -/
+theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) : 1 ≤ Real.log ((L : ℝ) + 2) := by
+  have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
+  rw [← Real.log_exp 1]
+  exact Real.log_le_log (Real.exp_pos 1)
+    ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
+
+end TNLean.MPS.AreaLaw.ALVV

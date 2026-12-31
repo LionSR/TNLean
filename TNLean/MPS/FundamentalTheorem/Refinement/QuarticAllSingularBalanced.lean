@@ -38,11 +38,6 @@ open scoped Matrix BigOperators
 
 namespace Matrix
 
-private abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
-private abbrev Vec4 := Fin 4 → ℂ
-private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
-private abbrev Vec3 := Fin 3 → ℂ
-
 private theorem map_mul_left_right_transpose (S : Submodule ℂ Mat4) (P Q : Mat4) :
     (S.map ((LinearMap.mulRight ℂ Q).comp (LinearMap.mulLeft ℂ P))).map
       (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap =

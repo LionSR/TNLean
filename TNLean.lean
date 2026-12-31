@@ -44,6 +44,7 @@ public import TNLean.Algebra.FaithfulTensorPower
 public import TNLean.Algebra.FermiCosine
 public import TNLean.Algebra.FermiIntegral
 public import TNLean.Algebra.FilledMomenta
+public import TNLean.Algebra.FinWindow
 public import TNLean.Algebra.FiniteGroupCohomology
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.FiniteSpectrum
@@ -91,8 +92,10 @@ public import TNLean.Algebra.ProjectiveTensorPower
 public import TNLean.Algebra.QuadraticMoments
 public import TNLean.Algebra.QuadraticPositive
 public import TNLean.Algebra.QuadraticTrial
+public import TNLean.Algebra.QubitBasics
 public import TNLean.Algebra.QueryProgram.ForallQueries
 public import TNLean.Algebra.QueryProgram.MatrixProgram
+public import TNLean.Algebra.ReachableInvariant
 public import TNLean.Algebra.RealFormAverage
 public import TNLean.Algebra.RealQuadraticForm
 public import TNLean.Algebra.ReducedProjectionSumGap
@@ -112,6 +115,7 @@ public import TNLean.Algebra.SymmetricAncilla
 public import TNLean.Algebra.TracePowers
 public import TNLean.Algebra.TruncationSpectralComparison
 public import TNLean.Algebra.UniqueGroundState
+public import TNLean.Algebra.UnitaryScalar
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation

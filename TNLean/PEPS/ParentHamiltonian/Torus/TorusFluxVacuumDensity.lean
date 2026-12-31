@@ -69,7 +69,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-local instance fluxDensityQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- The actual inserted group labels of a constructed dual detour are identity
 on every physical bond incident to the observation region. The group need not

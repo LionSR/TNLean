@@ -79,7 +79,7 @@ private theorem isMPU_tensorPhysicalId_iff {U : MPOTensor d D} {m : ℕ} (hm : 0
   refine ⟨fun hU N hN ↦ ?_, fun hU ↦ hU.tensorPhysicalId m hm⟩
   have hk := Matrix.reindex_mem_unitaryGroup (finTupleProdEquiv N d m) _
     (mpo_tensorPhysicalId U m N ▸ hU N hN)
-  rw [matrix_reindex_comp, Equiv.symm_trans_self, Matrix.reindex_refl_refl,
+  rw [← Equiv.trans_apply, Matrix.reindex_trans, Equiv.symm_trans_self, Matrix.reindex_refl_refl,
     Matrix.mem_unitaryGroup_iff] at hk
   rw [Matrix.mem_unitaryGroup_iff]; simp only [Matrix.star_eq_conjTranspose,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one] at hk ⊢
@@ -191,12 +191,13 @@ private theorem isInvariantUnderSymmetry_blockedTensorPhysicalId
   have hWN : S.action (Matrix.reindex e e (mpo W N)) = Matrix.reindex e e (mpo W N) := by
     have h1 : Matrix.reindex e e (Matrix.reindex e.symm e.symm _) = _ :=
       congrArg (Matrix.reindex e e) (hW hN)
-    rwa [matrix_reindex_comp, Equiv.symm_trans_self] at h1
+    rwa [← Equiv.trans_apply, Matrix.reindex_trans, Equiv.symm_trans_self] at h1
   rw [FiniteChainOperatorSymmetry.block_action]
   change Matrix.reindex e'.symm e'.symm (S.action (Matrix.reindex e' e' _)) = _
   rw [reindex_mpo_blockedTensorPhysicalId,
     ← S.tensorPhysicalId_semiconj m q (N * k) (Matrix.reindex e e (mpo W N))]
-  dsimp only; rw [hWN, ← reindex_mpo_blockedTensorPhysicalId, matrix_reindex_comp,
+  dsimp only; rw [hWN, ← reindex_mpo_blockedTensorPhysicalId, ← Equiv.trans_apply,
+      Matrix.reindex_trans,
     Equiv.self_trans_symm]; rfl
 
 private theorem strictlyEquivalentUnderSymmetry_eq_congr [Fintype α] [Fintype β] [DecidableEq β]

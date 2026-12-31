@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Examples.IdentityPlusZString.MaximallyMixedMarginals
 import TNLean.MPS.CanonicalForm.PhysicalReindex
@@ -69,10 +70,6 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor.KatoDeformedRFPObstruction
 
-/-- The Pauli $Z$ matrix on the physical two-dimensional space. -/
-noncomputable def pauliZ : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![1, 0; 0, -1]
-
 /-- Kato's $p=1/2$ tensor after a physical Hadamard conjugation.
 
 Thus $K^{00}=\operatorname{diag}(1/2,1/4)$,
@@ -89,12 +86,12 @@ noncomputable def tensor : MPOTensor 2 2 :=
 @[simp] lemma tensor_zero_zero :
     tensor (0, 0) = !![(1 / 2 : ℂ), 0; 0, (1 / 4 : ℂ)] := by
   ext a b
-  fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, pauliZ]
+  fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, SpinCover.pauli_two]
 
 @[simp] lemma tensor_one_one :
     tensor (1, 1) = !![(1 / 2 : ℂ), 0; 0, -(1 / 4 : ℂ)] := by
   ext a b
-  fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, pauliZ]
+  fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, SpinCover.pauli_two]
 
 @[simp] lemma tensor_zero_one : tensor (0, 1) = 0 := by
   simp [tensor]
@@ -221,8 +218,9 @@ theorem trace_mpo_tensor (N : ℕ) (hN : 0 < N) :
 
 /-! ### One- and two-site physical closures -/
 
-private lemma pauliZ_apply (i j : Fin 2) : pauliZ i j = if i = j then siteSign i else 0 := by
-  fin_cases i <;> fin_cases j <;> simp [pauliZ, siteSign]
+private lemma pauliZ_apply (i j : Fin 2) : (SpinCover.pauli 2) i j = if i =
+    j then siteSign i else 0 := by
+  fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_two, siteSign]
 
 /-- The one-site physical closure is
 $X_{00}I/2+X_{11}Z/4$.
@@ -233,7 +231,7 @@ Definition 4.1, lines 645--659. -/
 theorem physClose1_tensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
     physClose1 tensor X =
       (X 0 0 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-        (X 1 1 / 4) • pauliZ := by
+        (X 1 1 / 4) • (SpinCover.pauli 2) := by
   ext i j
   rw [physClose1_apply, tensor]
   by_cases h : i = j
@@ -251,7 +249,7 @@ Definition 4.1, lines 645--659. -/
 theorem physClose2_tensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
     physClose2 tensor X =
       (X 0 0 / 4) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) +
-        (X 1 1 / 16) • pauliZ.kronecker pauliZ := by
+        (X 1 1 / 16) • (SpinCover.pauli 2).kronecker (SpinCover.pauli 2) := by
   ext ⟨i₀, i₁⟩ ⟨j₀, j₁⟩
   rw [physClose2_apply]
   by_cases h₀ : i₀ = j₀ <;> by_cases h₁ : i₁ = j₁
@@ -279,7 +277,7 @@ theorem physClose1_obstructionBoundary :
   rw [physClose1_tensor]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionBoundary, pauliZ]
+    norm_num [obstructionBoundary, SpinCover.pauli_two]
 
 /-- At the obstruction boundary, the two-site closure is the projection onto
 the span of $\lvert 00\rangle$ and $\lvert 11\rangle$.

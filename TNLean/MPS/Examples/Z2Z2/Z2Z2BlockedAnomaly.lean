@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
@@ -257,8 +258,8 @@ private theorem block_tree {D m : ℕ} (T : MPOTensor 4 D)
 /-- The blocked `x` fusion trees have associator `+1`.
 Source: arXiv:2203.12563, type-II row, lines 1856–1872. -/
 theorem blockedXFusionData_isAssociator :
-    blockedXFusionData.IsAssociator GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen 1 := by
+    blockedXFusionData.IsAssociator Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen 1 := by
   unfold GroupFamily.FusionData.IsAssociator
   rw [blockedXFusionData, GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen,
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen]
@@ -270,8 +271,8 @@ theorem blockedXFusionData_isAssociator :
 /-- The blocked `xy` fusion trees have associator `−1`.
 Source: arXiv:2203.12563, type-II row, lines 1856–1872. -/
 theorem blockedXyFusionData_isAssociator :
-    blockedXyFusionData.IsAssociator GroupFamily.orderTwoGen GroupFamily.orderTwoGen
-      GroupFamily.orderTwoGen (-1) := by
+    blockedXyFusionData.IsAssociator Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen (-1) := by
   unfold GroupFamily.FusionData.IsAssociator
   rw [blockedXyFusionData, GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen,
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen]
@@ -283,9 +284,9 @@ theorem blockedXyFusionData_isAssociator :
 private theorem twoFamily_ext {α : Type*}
     {F F' : GroupFamily (Multiplicative (ZMod 2)) α}
     (hb0 : F.bondDim 1 = F'.bondDim 1)
-    (hb1 : F.bondDim GroupFamily.orderTwoGen = F'.bondDim GroupFamily.orderTwoGen)
+    (hb1 : F.bondDim Multiplicative.zmodTwoGen = F'.bondDim Multiplicative.zmodTwoGen)
     (ht0 : HEq (F.tensor 1) (F'.tensor 1))
-    (ht1 : HEq (F.tensor GroupFamily.orderTwoGen) (F'.tensor GroupFamily.orderTwoGen)) :
+    (ht1 : HEq (F.tensor Multiplicative.zmodTwoGen) (F'.tensor Multiplicative.zmodTwoGen)) :
     F = F' := by
   apply GroupFamily.ext_of_heq
   · exact funext (Multiplicative.forall_zmod_two hb0 hb1)
@@ -293,7 +294,7 @@ private theorem twoFamily_ext {α : Type*}
 
 /-- Restriction of the blocked family to `{e,x}`. -/
 theorem blockedFamily_comap_xHom :
-    blockedFamily.comap xHom = GroupFamily.orderTwoFamily
+    blockedFamily.comap Multiplicative.zmodTwoInl = GroupFamily.orderTwoFamily
       (eTensor.blockOp 2) (xTensor.blockOp 2) :=
   twoFamily_ext rfl rfl HEq.rfl HEq.rfl
 
@@ -318,23 +319,24 @@ def blockedYFusionData : blockedYFamily.FusionData :=
     · exact block_pair_eq _ _ _ (funext yYStacked_eq)
 
 /-- Restriction of the blocked family to `{e,y}`. -/
-theorem blockedFamily_comap_yHom : blockedFamily.comap yHom = blockedYFamily :=
+theorem blockedFamily_comap_yHom : blockedFamily.comap Multiplicative.zmodTwoInr = blockedYFamily :=
   twoFamily_ext rfl rfl HEq.rfl HEq.rfl
 
 /-- The `x` detector for every fusion choice of the original blocked family is `+1`. -/
 theorem cyclicInvariant_omega_blockedFamily_x (fd : blockedFamily.FusionData) :
     ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 0)) 2 = 1 := by
-  change ScalarCohomology.cyclicInvariant fd.omega (xHom GroupFamily.orderTwoGen) 2 = 1
+  change ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.zmodTwoInl
+      Multiplicative.zmodTwoGen) 2 = 1
   apply Units.ext
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo fd
-    blockedFamily_isNormalRepresentation xHom blockedFamily_comap_xHom
+    blockedFamily_isNormalRepresentation Multiplicative.zmodTwoInl blockedFamily_comap_xHom
     blockedXFusionData_isAssociator]
   simp
 
 /-- The `xy` detector for every fusion choice of the original blocked family is `−1`. -/
 theorem cyclicInvariant_omega_blockedFamily_xy (fd : blockedFamily.FusionData) :
     ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 1)) 2 = -1 := by
-  change ScalarCohomology.cyclicInvariant fd.omega (xyHom GroupFamily.orderTwoGen) 2 = -1
+  change ScalarCohomology.cyclicInvariant fd.omega (xyHom Multiplicative.zmodTwoGen) 2 = -1
   apply Units.ext
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo fd
     blockedFamily_isNormalRepresentation xyHom blockedFamily_comap_xyHom
@@ -343,19 +345,19 @@ theorem cyclicInvariant_omega_blockedFamily_xy (fd : blockedFamily.FusionData) :
 
 private theorem cyclicInvariant_blocked_yHom (fd : blockedFamily.FusionData)
     (a : Multiplicative (ZMod 2)) :
-    ScalarCohomology.cyclicInvariant fd.omega (yHom a) 2 = 1 := by
+    ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.zmodTwoInr a) 2 = 1 := by
   have ha : a ^ 2 = 1 := by revert a; decide
   have hy : blockedYFamily.IsNormalRepresentation :=
-    blockedFamily_comap_yHom ▸ blockedFamily_isNormalRepresentation.comap yHom
+    blockedFamily_comap_yHom ▸ blockedFamily_isNormalRepresentation.comap Multiplicative.zmodTwoInr
   have h1 : blockedYFusionData.omega = 1 := GroupFamily.FusionData.omega_ofBondOne hy
-  rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd yHom
+  rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd Multiplicative.zmodTwoInr
     blockedFamily_isNormalRepresentation blockedFamily_comap_yHom blockedYFusionData ha, h1]
   simp [ScalarCohomology.cyclicInvariant]
 
 /-- The `y` detector for every fusion choice of the original blocked family is `+1`. -/
 theorem cyclicInvariant_omega_blockedFamily_y (fd : blockedFamily.FusionData) :
     ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (0, 1)) 2 = 1 :=
-  cyclicInvariant_blocked_yHom fd GroupFamily.orderTwoGen
+  cyclicInvariant_blocked_yHom fd Multiplicative.zmodTwoGen
 
 /-- Every cyclic detector of the blocked family agrees with the type-II cocycle.
 The values are computed from the blocked fusion witnesses above. -/

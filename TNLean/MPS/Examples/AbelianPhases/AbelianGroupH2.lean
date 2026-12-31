@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # Second group cohomology for cyclic groups and the Klein four-group
@@ -299,8 +299,8 @@ def kleinH2Hom :
         simp [ScalarCocycle.commPhase, kleinHaldaneCocycle, ZMod.val_one]
       intro a b
       have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-      rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
-        rcases Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl
+      rcases ZMod.eq_zero_or_one a with rfl | rfl <;>
+        rcases ZMod.eq_zero_or_one b with rfl | rfl
       · simp
       · simp
       · simp
@@ -320,8 +320,8 @@ def kleinH2Equiv :
         (mul_comm ka kb) (by
           rw [commPhase_kleinHaldaneCocycle]
           intro h; exact absurd (congrArg Units.val h) (by norm_num))
-    rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
-      rcases Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl
+    rcases ZMod.eq_zero_or_one a with rfl | rfl <;>
+      rcases ZMod.eq_zero_or_one b with rfl | rfl
     · rfl
     · simp only [kleinH2Hom, AddMonoidHom.mk'_apply, ↓reduceIte, one_ne_zero] at hab
       exact (hne hab.symm).elim

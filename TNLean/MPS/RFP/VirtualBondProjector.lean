@@ -238,21 +238,14 @@ private lemma virtualBondInsertion_isometry {w : (Σ j, Fin (dim j)) → ℝ}
 
 variable {B : (j : Fin r) → MPTensor α (Fin (dim j))}
 
-/-- The physical matrix of a family of residual tensors, with one column for each virtual pair.
-
-Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-noncomputable def residualFamilyPhysicalIsometryMatrix
-    (U : (j : Fin r) → MPTensor α (Fin (dim j))) : Matrix α (BlockEntryIndex dim) ℂ :=
-  fun i x ↦ U x.1 i x.2.1 x.2.2
-
 /-- The physical matrix of a residual isometry family is an isometry.
 
 Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-theorem IsResidualIsometryFamily.residualFamilyPhysicalIsometryMatrix_isometry {d : ℕ}
+theorem IsResidualIsometryFamily.blockPhysicalMatrix_isometry {d : ℕ}
     {U : (j : Fin r) → MPSTensor d (dim j)} (hU : IsResidualIsometryFamily U) :
-    (residualFamilyPhysicalIsometryMatrix U)ᴴ * residualFamilyPhysicalIsometryMatrix U = 1 := by
+    (blockPhysicalMatrix U)ᴴ * blockPhysicalMatrix U = 1 := by
   ext x y
-  simpa [residualFamilyPhysicalIsometryMatrix, Matrix.mul_apply, Matrix.one_apply] using
+  simpa [blockPhysicalMatrix, Matrix.mul_apply, Matrix.one_apply] using
     hU.sum_star_mul_eq x y
 
 /-- The normalized bond weight `Λ j b / (∑ c, Λ j c ^ 2) ^ (1/2)`. -/
@@ -277,8 +270,8 @@ of a matrix. -/
 private noncomputable def twoSiteBondColumns
     (h : (j : Fin r) → AppendixBStructuralData (B j)) :
     Matrix (Fin 2 → α) (BlockEntryIndex dim) ℂ :=
-  ((residualFamilyPhysicalIsometryMatrix (fun j ↦ (h j).U) ⊗ₖ
-    residualFamilyPhysicalIsometryMatrix (fun j ↦ (h j).U)) *
+  ((blockPhysicalMatrix (fun j ↦ (h j).U) ⊗ₖ
+    blockPhysicalMatrix (fun j ↦ (h j).U)) *
       virtualBondInsertion (normalizedBondWeight h)).submatrix (finTwoArrowEquiv α) id
 
 private lemma twoSiteBondColumns_apply (h : (j : Fin r) → AppendixBStructuralData (B j))
@@ -292,7 +285,7 @@ private lemma twoSiteBondColumns_apply (h : (j : Fin r) → AppendixBStructuralD
   simp_rw [mul_comm _ (virtualBondInsertion _ _ _)]
   rw [id_eq, sum_virtualBondInsertion_mul, Matrix.mul_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
-  simp only [Matrix.kroneckerMap_apply, residualFamilyPhysicalIsometryMatrix, normalizedBondWeight,
+  simp only [Matrix.kroneckerMap_apply, blockPhysicalMatrix, normalizedBondWeight,
     Matrix.mul_diagonal, Complex.ofReal_div]
   ring
 
@@ -360,17 +353,17 @@ projector under two copies of the residual isometry.
 Source: arXiv:1606.00608, equations (43)--(47), lines 549--578. -/
 theorem coordinateRangeProjector_iSup_groundSpace_two
     (h : (j : Fin r) → AppendixBStructuralData (B j))
-    (hV : (residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U)ᴴ *
-      residualFamilyPhysicalIsometryMatrix (fun j ↦ (h j).U) = 1) :
+    (hV : (blockPhysicalMatrix fun j ↦ (h j).U)ᴴ *
+      blockPhysicalMatrix (fun j ↦ (h j).U) = 1) :
     Matrix.reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α)
         (Matrix.coordinateRangeProjector (⨆ j, groundSpace (B j) 2)) =
-      (residualFamilyPhysicalIsometryMatrix (fun j ↦ (h j).U) ⊗ₖ
-          residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U) *
+      (blockPhysicalMatrix (fun j ↦ (h j).U) ⊗ₖ
+          blockPhysicalMatrix fun j ↦ (h j).U) *
         virtualBondProjector (normalizedBondWeight h) *
-        ((residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U)ᴴ ⊗ₖ
-          (residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U)ᴴ) := by
+        ((blockPhysicalMatrix fun j ↦ (h j).U)ᴴ ⊗ₖ
+          (blockPhysicalMatrix fun j ↦ (h j).U)ᴴ) := by
   classical
-  set V := residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U
+  set V := blockPhysicalMatrix fun j ↦ (h j).U
   set T := twoSiteBondColumns h with hT
   have hiso : Tᴴ * T = 1 := by
     have : Tᴴ * T = (virtualBondInsertion (normalizedBondWeight h))ᴴ *
@@ -413,8 +406,8 @@ Source: arXiv:1606.00608, equations (43)--(47), lines 543--578, and Appendix B, 
 1305--1307. -/
 theorem hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup {D : ℕ}
     {A : MPTensor α (Fin D)} (h : (j : Fin r) → AppendixBStructuralData (B j))
-    (hV : (residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U)ᴴ *
-      residualFamilyPhysicalIsometryMatrix (fun j ↦ (h j).U) = 1)
+    (hV : (blockPhysicalMatrix fun j ↦ (h j).U)ᴴ *
+      blockPhysicalMatrix (fun j ↦ (h j).U) = 1)
     (hA : groundSpace A 2 = ⨆ j, groundSpace (B j) 2) :
     HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2) := by
   classical
@@ -449,7 +442,7 @@ theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation {D : ℕ}
     (B := fun _ ↦ A) (fun _ ↦ h) ?_ (by simp)
   ext ⟨j, p⟩ ⟨k, q⟩
   obtain rfl := Subsingleton.elim j k
-  simpa [residualFamilyPhysicalIsometryMatrix, Matrix.mul_apply, Matrix.one_apply, Prod.ext_iff]
+  simpa [blockPhysicalMatrix, Matrix.mul_apply, Matrix.one_apply, Prod.ext_iff]
     using h.hU_pair p q
 
 end MPSTensor

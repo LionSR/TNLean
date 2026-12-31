@@ -11,6 +11,7 @@ import QICLean.Circuit.Protocol.Teleportation.Hop
 import QICLean.Circuit.Compile.ChainUniversality
 import QICLean.Circuit.Gate.PartialIsometryDilation
 import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Compile.PortLightCone
 
 /-!
 # A GHZ-type state on the registers with measurements, in depth `O(L)`
@@ -384,9 +385,9 @@ private theorem forall_cyclic_eq_zero_iff {G : Type*} [AddCommGroup G] [NeZero M
     (∀ k, m k + (X (finRotate M k) - partialSum m (finRotate M k)) - (X k - partialSum m k) =
       0) ↔ ∑ k, m k = 0 ∧ ∀ k, X k = X 0 := by
   have hrot : ∀ k : Fin M, ∀ hk : k.val + 1 < M, finRotate M k = ⟨k.val + 1, hk⟩ :=
-    fun k hk => Fin.ext (by rw [finRotate_val, ite_eq_right (by omega)])
+    fun k hk => Fin.ext (by rw [Fin.val_finRotate, ite_eq_right (by omega)])
   have hrotl : ∀ k : Fin M, k.val + 1 = M → finRotate M k = 0 :=
-    fun k hk => Fin.ext (by rw [finRotate_val, ite_eq_left hk]; rfl)
+    fun k hk => Fin.ext (by rw [Fin.val_finRotate, ite_eq_left hk]; rfl)
   have hM : 0 < M := Nat.pos_of_ne_zero (NeZero.ne M)
   set kl : Fin M := ⟨M - 1, by omega⟩
   have hkl : kl.val + 1 = M := by simp [kl]; omega

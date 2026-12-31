@@ -330,11 +330,6 @@ noncomputable def pvbsWindowExpectation (q : Fin n → ℂ) (η : Fin n → Fin 
   ⟪ψOpen q η N S, toEuclideanLin (placeAlong (chainWindow a h) A) (ψOpen q η N S)⟫_ℂ /
     (‖ψOpen q η N S‖ ^ 2 : ℝ)
 
-private theorem inner_self_eq_ofReal {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (x : E) : ⟪x, x⟫_ℂ = ((‖x‖ ^ 2 : ℝ) : ℂ) := by
-  rw [Complex.ofReal_pow]
-  exact inner_self_eq_norm_sq_to_K x
-
 /-- The expectation value is at most the operator norm. -/
 theorem norm_pvbsWindowExpectation_le {L : ℕ} (A : Matrix (Cfg (n + 1) L) (Cfg (n + 1) L) ℂ)
     {N a : ℕ} (h : a + L ≤ N) (S : Finset (Fin n)) :
@@ -411,7 +406,8 @@ private theorem pvbsWindowExpectation_left_cut (hη : IsPVBSExchangePhase η) {L
   rw [place_append_left A h, inner_pvbsMultiAppendVec]
   split_ifs with hB
   · subst hB
-    rw [inner_eq_mul_pvbsWindowExpectation A h, inner_self_eq_ofReal]
+    rw [inner_eq_mul_pvbsWindowExpectation A h, inner_self_eq_norm_sq_to_K,
+        ← Complex.coe_algebraMap, ← map_pow]
     ring
   · rw [inner_pvbsMultiOpenGroundState_eq_zero q _ M hB, mul_zero]
 
@@ -431,7 +427,8 @@ private theorem pvbsWindowExpectation_right_cut (hη : IsPVBSExchangePhase η) {
   rw [place_append_right A h, inner_pvbsMultiAppendVec]
   split_ifs with hBB
   · subst hBB
-    rw [inner_eq_mul_pvbsWindowExpectation A h, inner_self_eq_ofReal]
+    rw [inner_eq_mul_pvbsWindowExpectation A h, inner_self_eq_norm_sq_to_K,
+        ← Complex.coe_algebraMap, ← map_pow]
     ring
   · rw [inner_pvbsMultiOpenGroundState_eq_zero q _ K fun hs ↦ hBB ?_, zero_mul]
     rw [← Finset.sdiff_sdiff_eq_self hB, hs, Finset.sdiff_sdiff_eq_self hB']

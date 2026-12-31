@@ -60,7 +60,8 @@ private theorem interval_cell_cover (x : ℝ) :
     subst j
     exact abs_sub_round x
 
-private def integerVertex {width height : ℕ} (a : ℤ × ℤ) : TorusVertex width height :=
+/-- The torus vertex below an integer lattice point. -/
+def integerVertex {width height : ℕ} (a : ℤ × ℤ) : TorusVertex width height :=
   ((a.1 : ZMod width), (a.2 : ZMod height))
 
 variable {width height : ℕ}

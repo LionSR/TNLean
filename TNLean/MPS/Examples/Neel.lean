@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Tensors of period two
@@ -42,19 +44,17 @@ private theorem neelTensor_transfer (X : Mat) :
     norm_num [Kraus.transferMap_apply, neelTensor, Fin.sum_univ_two, Matrix.mul_apply,
       Matrix.conjTranspose_apply, Matrix.single_apply, Fin.rev]
 
-private def neelDifference : Mat := !![1, 0; 0, -1]
-
 private theorem neelTensor_transfer_difference :
-    Kraus.mapLM neelTensor neelDifference = -neelDifference := by
+    Kraus.mapLM neelTensor (SpinCover.pauli 2) = -(SpinCover.pauli 2) := by
   rw [neelTensor_transfer]
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [neelDifference]
+  fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli_two]
 
 private theorem eq_smul_neelDifference_of_transfer_eq_neg (X : Mat)
-    (h : Kraus.mapLM neelTensor X = -X) : X = X 0 0 • neelDifference := by
+    (h : Kraus.mapLM neelTensor X = -X) : X = X 0 0 • (SpinCover.pauli 2) := by
   rw [neelTensor_transfer] at h
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [neelDifference]
+  fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_two]
   · simpa using (congrFun (congrFun h 0) 1).symm
   · simpa using (congrFun (congrFun h 1) 0).symm
   · simpa using congrFun (congrFun h 0) 0
@@ -67,24 +67,24 @@ theorem neelTensor_transfer_no_positive_squareRoot
   intro hroot
   have hComm : Kraus.mapLM neelTensor * F = F * Kraus.mapLM neelTensor := by
     rw [← hroot, pow_two, mul_assoc]
-  have hEigen : Kraus.mapLM neelTensor (F neelDifference) = -(F neelDifference) := calc
-    _ = F (Kraus.mapLM neelTensor neelDifference) := LinearMap.congr_fun hComm _
+  have hEigen : Kraus.mapLM neelTensor (F (SpinCover.pauli 2)) = -(F (SpinCover.pauli 2)) := calc
+    _ = F (Kraus.mapLM neelTensor (SpinCover.pauli 2)) := LinearMap.congr_fun hComm _
     _ = _ := by rw [neelTensor_transfer_difference, map_neg]
-  let c := F neelDifference 0 0
-  have hc : F neelDifference = c • neelDifference :=
+  let c := F (SpinCover.pauli 2) 0 0
+  have hc : F (SpinCover.pauli 2) = c • (SpinCover.pauli 2) :=
     eq_smul_neelDifference_of_transfer_eq_neg _ hEigen
-  have hHerm : neelDifference.IsHermitian := Matrix.IsHermitian.ext fun i j ↦ by
-    fin_cases i <;> fin_cases j <;> norm_num [neelDifference]
+  have hHerm : (SpinCover.pauli 2).IsHermitian := Matrix.IsHermitian.ext fun i j ↦ by
+    fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli_two]
   have hreal : c.im = 0 :=
     (Complex.im_eq_zero_iff_isSelfAdjoint c).mpr ((hF.map_isHermitian hHerm).apply 0 0)
-  have hsquare : (c * c) • neelDifference = -neelDifference := calc
-    _ = F (c • neelDifference) := by rw [map_smul, hc, smul_smul]
-    _ = F (F neelDifference) := congrArg F hc.symm
-    _ = -neelDifference := by
+  have hsquare : (c * c) • (SpinCover.pauli 2) = -(SpinCover.pauli 2) := calc
+    _ = F (c • (SpinCover.pauli 2)) := by rw [map_smul, hc, smul_smul]
+    _ = F (F (SpinCover.pauli 2)) := congrArg F hc.symm
+    _ = -(SpinCover.pauli 2) := by
       simpa only [pow_two, mul_apply_eq_comp, neelTensor_transfer_difference] using
-        LinearMap.congr_fun hroot neelDifference
+        LinearMap.congr_fun hroot (SpinCover.pauli 2)
   have hre := congrArg (fun X : Mat ↦ (X 0 0).re) hsquare
-  norm_num [neelDifference, Complex.mul_re, hreal] at hre
+  norm_num [SpinCover.pauli_two, Complex.mul_re, hreal] at hre
   nlinarith [sq_nonneg c.re]
 
 private theorem neelTensor_transfer_cube :
@@ -172,7 +172,7 @@ antiferromagnetic example of arXiv:1708.00029, Section 1. -/
 theorem neelTensor_isPeriodic : IsPeriodic 2 neelTensor :=
   isPeriodic_two_of_transfer_cube neelTensor_irreducible neelTensor_isTP neelTensor_transfer_cube
     one_ne_zero neelTensor_transfer_one
-    (fun h ↦ by simpa [neelDifference] using congrFun (congrFun h 0) 0)
+    (fun h ↦ by simpa [SpinCover.pauli_two] using congrFun (congrFun h 0) 0)
     neelTensor_transfer_difference
 
 /-! ### The period need not divide the bond dimension -/
@@ -183,15 +183,11 @@ noncomputable def alternatingThreeTensor : MPSTensor 4 3 :=
   ![Matrix.single 0 1 1, Matrix.single 0 2 1, Matrix.single 1 0 ((√2 : ℝ) : ℂ)⁻¹,
     Matrix.single 2 0 ((√2 : ℝ) : ℂ)⁻¹]
 
-private theorem inv_sqrt_two_sq : ((√2 : ℝ) : ℂ)⁻¹ * ((√2 : ℝ) : ℂ)⁻¹ = 1 / 2 := by
-  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt zero_le_two]
-  norm_num
-
 private theorem alternatingThreeTensor_transfer (X : Matrix (Fin 3) (Fin 3) ℂ) :
     Kraus.mapLM alternatingThreeTensor X =
       Matrix.diagonal ![X 1 1 + X 2 2, X 0 0 / 2, X 0 0 / 2] := by
   have h (x : ℂ) : ((√2 : ℝ) : ℂ)⁻¹ * x * ((√2 : ℝ) : ℂ)⁻¹ = x / 2 := by
-    rw [mul_right_comm, inv_sqrt_two_sq]
+    rw [mul_right_comm, (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)]
     ring
   rw [Kraus.transferMap_apply, Fin.sum_univ_four]
   simp only [alternatingThreeTensor, Matrix.cons_val, Matrix.conjTranspose_single,
@@ -205,7 +201,7 @@ private theorem alternatingThreeTensor_isTP : Kraus.IsTP alternatingThreeTensor 
   rw [Fin.sum_univ_four]
   simp only [alternatingThreeTensor, Matrix.cons_val, Matrix.conjTranspose_single,
     Matrix.single_mul_single_same, star_one, one_mul, star_inv₀, Complex.star_def,
-    Complex.conj_ofReal, inv_sqrt_two_sq]
+    Complex.conj_ofReal, (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.single_apply]
 

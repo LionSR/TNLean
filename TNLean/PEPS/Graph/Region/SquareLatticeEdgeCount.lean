@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Square
+public import TNLean.Algebra.FinWindow
 
 /-!
 # Number of edges in an open square lattice
@@ -100,20 +101,6 @@ def squareLatticeRectangle {width height : ℕ}
     (squareLatticeRectangle xs ys).card = xs.card * ys.card := by
   simp [squareLatticeRectangle]
 
-/-- A contiguous interval of coordinates in one axis of a finite square lattice.
-
-Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`, where the normal square-lattice theorem
-uses contiguous \(2\times3\) and \(3\times2\) rectangular blocks. -/
-def squareLatticeCoordinateInterval {size : ℕ} (start length : ℕ) : Finset (Fin size) :=
-  Finset.univ.filter fun i ↦ start ≤ i.val ∧ i.val < start + length
-
-@[simp] theorem mem_squareLatticeCoordinateInterval {size : ℕ}
-    (start length : ℕ) (i : Fin size) :
-    i ∈ squareLatticeCoordinateInterval start length ↔
-      start ≤ i.val ∧ i.val < start + length := by
-  simp [squareLatticeCoordinateInterval]
-
 /-- A contiguous coordinate rectangle in a finite square lattice.
 
 Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
@@ -123,8 +110,8 @@ def squareLatticeContiguousRectangle {width height : ℕ}
     (xStart yStart xLength yLength : ℕ) :
     Finset (SquareLatticeVertex width height) :=
   squareLatticeRectangle
-    (squareLatticeCoordinateInterval xStart xLength)
-    (squareLatticeCoordinateInterval yStart yLength)
+    (Fin.window width xStart xLength)
+    (Fin.window height yStart yLength)
 
 @[simp] theorem mem_squareLatticeContiguousRectangle {width height : ℕ}
     (xStart yStart xLength yLength : ℕ)

@@ -20,6 +20,7 @@ import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.Algebra.UnitaryScalar
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks
@@ -247,12 +248,9 @@ private theorem isUnit_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq 
     {u : Matrix n n ℂ} (hu : u ∈ Matrix.unitaryGroup n ℂ) : IsUnit u :=
   (Unitary.toUnits ⟨u, hu⟩).isUnit
 
-private theorem mem_unitary_of_norm_eq_one {c : ℂ} (hc : ‖c‖ = 1) : c ∈ unitary ℂ :=
-  Unitary.mem_iff_star_mul_self.mpr (by rw [RCLike.star_def, RCLike.conj_mul, hc]; simp)
-
 private theorem smul_star_smul_of_norm_eq_one {c : ℂ} (hc : ‖c‖ = 1)
     (u : Matrix (Fin d) (Fin d) ℂ) : c • (star c • u) = u := by
-  rw [smul_smul, Unitary.mul_star_self_of_mem (mem_unitary_of_norm_eq_one hc), one_smul]
+  rw [smul_smul, Unitary.mul_star_self_of_mem (Complex.mem_unitary_of_norm_eq_one hc), one_smul]
 
 variable {G : Type*} [Monoid G]
 
@@ -357,7 +355,7 @@ private theorem rescaled_rotation_data (A : (k : Fin r) → MPSTensor d (dim k))
         ∑ k, (Kraus.evalWord (rotatePhysical (star c • u) (A k)) w).trace) ∧
       ∀ (k : Fin r) (i : Fin d),
         rotatePhysical u (A k) i = c • rotatePhysical (star c • u) (A k) i := by
-  have hcu := mem_unitary_of_norm_eq_one hc
+  have hcu := Complex.mem_unitary_of_norm_eq_one hc
   have hstar : star c * c = 1 := (Unitary.mem_iff.mp hcu).1
   have hstar' : c * star c = 1 := (Unitary.mem_iff.mp hcu).2
   refine ⟨Unitary.smul_mem_of_mem (Unitary.star_mem hcu) hu, fun w => ?_, fun k i => ?_⟩
@@ -585,7 +583,7 @@ theorem exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetricUpToPh
   obtain ⟨σ, hdim, V, hVU, hV⟩ :=
     exists_perm_unitary_rotatePhysical_of_sum_trace_eq A hA hTP (star c • U g) hu' hTr'
   have hcov := blockPhysicalMatrix_mul_blockVirtualAction A (star c • U g) σ hdim V hV
-  have hcu := mem_unitary_of_norm_eq_one hc
+  have hcu := Complex.mem_unitary_of_norm_eq_one hc
   have hUg : U g = c • (star c • U g) := (smul_star_smul_of_norm_eq_one hc _).symm
   refine ⟨c • blockVirtualAction σ hdim V,
     Unitary.smul_mem_of_mem hcu (blockVirtualAction_mem_unitaryGroup σ hdim V hVU), ?_⟩

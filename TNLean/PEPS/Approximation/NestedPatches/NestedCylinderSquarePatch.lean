@@ -229,9 +229,9 @@ theorem integerCoordinates_add_one_eq_latticePos (L : ℕ) :
     (fun v : SquareLatticeVertex L L ↦
       (((ManyBody.rectangleSiteEquiv L L v).val.1 : ℝ),
         ((ManyBody.rectangleSiteEquiv L L v).val.2 : ℝ)) + (1, 1)) =
-      latticePos L := by
+      sitePosition L := by
   funext v
-  simp [latticePos, ManyBody.rectangleEmbedding]
+  simp [sitePosition, ManyBody.rectangleEmbedding]
 
 end TNLean.PEPS.Approximation
 

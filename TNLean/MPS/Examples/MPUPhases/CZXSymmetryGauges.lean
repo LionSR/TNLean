@@ -11,6 +11,7 @@ public import TNLean.MPS.Examples.MPUPhases.TimeReversalSecondSigns
 public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
 public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 public import TNLean.MPS.Operator.Unitary.Identity
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.MPU.Index.IdentityIndex
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalMPSClass
 import TNLean.MPS.Transfer.Scaling
@@ -78,15 +79,15 @@ namespace TimeReversalExamples
 
 /-- The unshifted CZX gate `u = CZ (X ⊗ X)`. -/
 abbrev czxGateU : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  controlledZ * (pauliX ⊗ₖ pauliX)
+  controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))
 
 /-- The shifted CZX gate `v = CZ`. -/
 abbrev czxGateV : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   controlledZ
 
 private theorem pauliX_apply (a b : Fin 2) :
-    pauliX a b = if a = b.rev then 1 else 0 := by
-  fin_cases a <;> fin_cases b <;> simp [pauliX, Fin.rev]
+    (SpinCover.pauli 0) a b = if a = b.rev then 1 else 0 := by
+  fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli_zero, Fin.rev]
 
 private theorem czxGateV_apply (p q : Fin 2 × Fin 2) :
     czxGateV p q = if p = q then (-1 : ℂ) ^ (p.1.val * p.2.val) else 0 := by
@@ -314,22 +315,22 @@ theorem mpo_blockOp_two_reviewCZXTensor_eq_conjTranspose (N : ℕ) [NeZero N] :
 /-! ### Virtual time-reversal gauge `G = σ_y` -/
 
 /-- The Pauli matrix `σ_y` is unitary. -/
-theorem pauliY_mem_unitaryGroup : MPSTensor.pauliY ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+theorem pauliY_mem_unitaryGroup : (SpinCover.pauli 1) ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
   rw [mem_unitaryGroup_iff, star_eq_conjTranspose]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [MPSTensor.pauliY, Matrix.mul_apply, Fin.sum_univ_two, Complex.I_mul_I]
+    simp [SpinCover.pauli_one, Matrix.mul_apply, Fin.sum_univ_two, Complex.I_mul_I]
 
 /-- One-site virtual time-reversal gauge relation for CZX: `conj(A^{ba}) = - σ_y† A^{ab} σ_y`.
 
 Source: arXiv:1703.09188, remark after Example `example:czx`, lines 1933--1937. -/
 theorem reviewCZXTensor_timeReversal_gauge (a b : Fin 2) :
     (CZXCompression.reviewCZXTensor (b, a)).map (starRingEnd ℂ) =
-      (-1 : ℂ) • (MPSTensor.pauliYᴴ * CZXCompression.reviewCZXTensor (a, b) *
-        MPSTensor.pauliY) := by
-  have hY : MPSTensor.pauliY = Complex.I • MPSTensor.complexOfInt !![0, -1; 1, 0] := by
+      (-1 : ℂ) • ((SpinCover.pauli 1)ᴴ * CZXCompression.reviewCZXTensor (a, b) *
+        (SpinCover.pauli 1)) := by
+  have hY : (SpinCover.pauli 1) = Complex.I • MPSTensor.complexOfInt !![0, -1; 1, 0] := by
     ext l r
-    fin_cases l <;> fin_cases r <;> simp [MPSTensor.pauliY]
+    fin_cases l <;> fin_cases r <;> simp [SpinCover.pauli_one]
   have hstar (M : Matrix (Fin 2) (Fin 2) ℤ) :
       (MPSTensor.complexOfInt M)ᴴ = MPSTensor.complexOfInt Mᵀ := by
     ext l r
@@ -354,11 +355,11 @@ theorem reviewCZXTensor_timeReversal_gauge (a b : Fin 2) :
 Source: arXiv:1703.09188, remark after Example `example:czx`, lines 1933--1937. -/
 theorem blockOp_two_reviewCZXTensor_timeReversal_gauge (a b : Fin 2 → Fin 2) :
     (CZXCompression.reviewCZXTensor.blockOp 2 (b, a)).map (starRingEnd ℂ) =
-      (1 : ℂ) • (MPSTensor.pauliYᴴ * CZXCompression.reviewCZXTensor.blockOp 2 (a, b) *
-        MPSTensor.pauliY) := by
-  have hG : MPSTensor.pauliY * MPSTensor.pauliYᴴ = 1 := by
+      (1 : ℂ) • ((SpinCover.pauli 1)ᴴ * CZXCompression.reviewCZXTensor.blockOp 2 (a, b) *
+        (SpinCover.pauli 1)) := by
+  have hG : (SpinCover.pauli 1) * (SpinCover.pauli 1)ᴴ = 1 := by
     simpa [star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp pauliY_mem_unitaryGroup
-  simpa using blockOp_two_timeReversal_gauge MPSTensor.pauliY hG (-1)
+  simpa using blockOp_two_timeReversal_gauge (SpinCover.pauli 1) hG (-1)
     reviewCZXTensor_timeReversal_gauge a b
 
 /-- **CZX virtual time-reversal gauge and second sign.** Instantiating Proposition
@@ -368,13 +369,13 @@ theorem blockOp_two_reviewCZXTensor_timeReversal_gauge (a b : Fin 2 → Fin 2) :
 Source: arXiv:1703.09188, remark after Example `example:czx`, lines 1933--1937, citing
 Proposition `prop:dagger-mps-class-and-mpu-class-equal`. -/
 theorem reviewCZXTensor_mps_timeReversal_sign_eq :
-    MPSTensor.pauliY * MPSTensor.pauliY.map (starRingEnd ℂ) =
+    (SpinCover.pauli 1) * (SpinCover.pauli 1).map (starRingEnd ℂ) =
       intrinsicTimeReversalSign ((CZXCompression.reviewCZXTensor.blockOp 2).blockOp 2) • 1 :=
   reviewCZXTensorCanonicalFormII.mps_timeReversal_sign_eq_of_gauge
     reviewCZXTensor_isMPUSimple
     (fun N hN _ ↦ have : NeZero N := ⟨by omega⟩;
       mpo_blockOp_two_reviewCZXTensor_eq_conjTranspose N)
-    ⟨MPSTensor.pauliY, pauliY_mem_unitaryGroup⟩ 1
+    ⟨(SpinCover.pauli 1), pauliY_mem_unitaryGroup⟩ 1
     blockOp_two_reviewCZXTensor_timeReversal_gauge
 
 /-- The nontrivial phase `σ_y conj(σ_y) = -1` matches the second sign `σ⁽²⁾ = -1` of the CZX
@@ -396,20 +397,20 @@ theorem czx_gates_real :
     ext p q
     simp only [czxGateV, controlledZ, Matrix.map_apply, Matrix.diagonal_apply]
     split_ifs <;> simp
-  have hX : pauliX.map (starRingEnd ℂ) = pauliX := by
+  have hX : (SpinCover.pauli 0).map (starRingEnd ℂ) = (SpinCover.pauli 0) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [pauliX]
+    fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero]
   refine ⟨?_, hV⟩
   rw [czxGateU, Matrix.map_mul, Matrix.map_star_kronecker, hX]
-  simpa [czxGateV] using congrArg (· * (pauliX ⊗ₖ pauliX)) hV
+  simpa [czxGateV] using congrArg (· * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))) hV
 
 /-- The determinant of `u = CZ (X ⊗ X)` is `-1`. -/
 theorem det_czxGateU : czxGateU.det = -1 := by
   have hCZ : controlledZ.det = -1 := by
     rw [controlledZ, Matrix.det_diagonal]
     simp
-  have hX : pauliX.det = -1 := by
-    rw [pauliX, Matrix.det_fin_two]
+  have hX : (SpinCover.pauli 0).det = -1 := by
+    rw [SpinCover.pauli_zero, Matrix.det_fin_two]
     norm_num
   rw [czxGateU, Matrix.det_mul, Matrix.det_kronecker, hCZ, hX]
   norm_num

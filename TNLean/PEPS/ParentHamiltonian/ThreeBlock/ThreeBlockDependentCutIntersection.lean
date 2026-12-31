@@ -53,6 +53,9 @@ def rightCut : Finset Bond := Finset.univ \ {1}
 /-- The core consists of precisely the three physical tensors of the source picture. -/
 def coreVertices : Finset Vertex := {0, 1, 2}
 
+/-- The three physical sites of the open region, with no exterior endpoint among them. -/
+abbrev Core := {v : Vertex // v ∈ coreVertices}
+
 /-- All three core tensors have four independent virtual incidences. -/
 theorem core_degree (v : Vertex) (hv : v ∈ coreVertices) :
     Fintype.card (IncidentEndpoint tail head v) = 4 := by

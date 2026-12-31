@@ -9,7 +9,11 @@ public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import QICLean.Representation.ZMod2Representation
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import Mathlib.Analysis.Real.Sqrt
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Circuit.Gate.TwoLevel
 import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.SpinCover.Basic
+import QICLean.Entropy.Relative.PauliDissipation
 
 /-!
 # AKLT state as a Matrix Product State
@@ -181,29 +185,23 @@ theorem aklt_isNormal : Kraus.IsNormal akltTensor :=
 
 /-! ### The virtual gauge of a `π`-rotation -/
 
-/-- The real antisymmetric matrix `[[0, 1], [-1, 0]]` of the AKLT gauge. -/
-def akltGaugeMat : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![0, 1; -1, 0]
-
 private lemma akltGaugeMat_det_ne_zero :
-    akltGaugeMat.det ≠ 0 := by
-  simp [akltGaugeMat, Matrix.det_fin_two]
+    QuantumCircuit.quarterTwo.det ≠ 0 := by
+  simp [QuantumCircuit.quarterTwo, Matrix.det_fin_two]
 
 /-- The AKLT gauge matrix as an invertible matrix. -/
 def akltGaugeGL : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero akltGaugeMat (by exact akltGaugeMat_det_ne_zero)
+  Matrix.GeneralLinearGroup.mkOfDetNeZero QuantumCircuit.quarterTwo (by exact
+      akltGaugeMat_det_ne_zero)
 
 @[simp] lemma akltGaugeGL_val :
-    (akltGaugeGL : Matrix (Fin 2) (Fin 2) ℂ) = akltGaugeMat :=
+    (akltGaugeGL : Matrix (Fin 2) (Fin 2) ℂ) = QuantumCircuit.quarterTwo :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
-private lemma akltGaugeMat_sq : akltGaugeMat * akltGaugeMat = -1 := by
-  simp [akltGaugeMat, Matrix.one_fin_two]
 
 private lemma akltGaugeGL_inv_val :
     ((akltGaugeGL⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = !![0, -1; 1, 0] := by
   rw [Matrix.GeneralLinearGroup.coe_inv, akltGaugeGL_val]
-  exact Matrix.inv_eq_right_inv (by simp [akltGaugeMat, Matrix.one_fin_two])
+  exact Matrix.inv_eq_right_inv (by simp [QuantumCircuit.quarterTwo, Matrix.one_fin_two])
 
 /-! ### Z₂ × Z₂ on-site symmetry
 
@@ -218,7 +216,9 @@ that distinguishes the AKLT phase.  The cohomological reading of that obstructio
 is recorded in `docs/paper-gaps/rmp_aklt_continuous_rotation_gap.tex`. -/
 
 /-- The first physical generator, a spin-1 `π`-rotation
-$\begin{pmatrix} -1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$. -/
+$\begin{pmatrix} -1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$.
+It is the rotation $e^{i\pi S_y}$ in the basis $(m = 0, m = +1, m = -1)$ of `akltTensor`
+(arXiv:2011.12127, §III.A). -/
 def akltPhysP1 : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(-1 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0]
 
@@ -277,15 +277,10 @@ def akltGaugeZ : GL (Fin 2) ℂ :=
     (akltGaugeZ : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
-private lemma akltGaugeZ_sq :
-    (!![(1 : ℂ), 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) *
-        !![(1 : ℂ), 0; 0, -1] = 1 := by
-  simp [Matrix.one_fin_two]
-
 private lemma akltGaugeZ_inv_val :
     ((akltGaugeZ⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] := by
   rw [Matrix.GeneralLinearGroup.coe_inv, akltGaugeZ_val]
-  exact Matrix.inv_eq_right_inv akltGaugeZ_sq
+  exact Matrix.inv_eq_right_inv (PauliDissipation.pauli_sq 2)
 
 /-- The virtual gauge for the combined element, `iσy · σz = [[0, -1], [-1, 0]]`. -/
 private def akltGaugeYZ : GL (Fin 2) ℂ :=
@@ -310,9 +305,9 @@ lemma aklt_gauge_anticomm :
   simp
 
 private lemma aklt_gauge_anticomm' :
-    (!![(1 : ℂ), 0; 0, -1]) * akltGaugeMat =
-      -(akltGaugeMat * !![(1 : ℂ), 0; 0, -1]) := by
-  rw [akltGaugeMat]
+    (!![(1 : ℂ), 0; 0, -1]) * QuantumCircuit.quarterTwo =
+      -(QuantumCircuit.quarterTwo * !![(1 : ℂ), 0; 0, -1]) := by
+  rw [QuantumCircuit.quarterTwo]
   have h := congrArg Neg.neg aklt_gauge_anticomm
   rw [neg_neg] at h
   exact h.symm
@@ -352,7 +347,7 @@ private lemma aklt_twist_P1 (i : Fin 3) :
         (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) i =
       (akltGaugeGL : Matrix (Fin 2) (Fin 2) ℂ) * akltTensor i *
         ((akltGaugeGL⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
-  rw [aklt_twisted_P1_eq, akltGaugeGL_inv_val, akltGaugeGL_val, akltGaugeMat]
+  rw [aklt_twisted_P1_eq, akltGaugeGL_inv_val, akltGaugeGL_val, QuantumCircuit.quarterTwo]
   fin_cases i <;> simp [akltTensor]
 
 private lemma aklt_twist_P2 (i : Fin 3) :
@@ -436,7 +431,7 @@ def akltProjRep : ProjectiveRepresentation (D := 2) akltOmega where
     have hY (p : Prop) [Decidable p] :
         ((if p then 1 else akltGaugeGL : GL (Fin 2) ℂ) :
           Matrix (Fin 2) (Fin 2) ℂ) =
-          if p then 1 else akltGaugeMat := by
+          if p then 1 else QuantumCircuit.quarterTwo := by
       split <;> simp
     have hZ (p : Prop) [Decidable p] :
         ((if p then 1 else akltGaugeZ : GL (Fin 2) ℂ) :
@@ -445,7 +440,7 @@ def akltProjRep : ProjectiveRepresentation (D := 2) akltOmega where
       split <;> simp
     simp only [akltRepX, Units.val_mul, hY, hZ]
     exact Matrix.mul_of_anticommuting_neg_involution _ _
-      akltGaugeMat_sq akltGaugeZ_sq aklt_gauge_anticomm' g h
+      QuantumCircuit.quarterTwo_mul_self (PauliDissipation.pauli_sq 2) aklt_gauge_anticomm' g h
 
 /-- The virtual action `akltProjRep` implements the on-site symmetry of the
 AKLT tensor: for every group element `g` and letter `i`,
@@ -460,7 +455,7 @@ theorem akltTensor_twist_intertwine (g : Multiplicative (ZMod 2 × ZMod 2)) (i :
     rw [h, mul_assoc, Units.inv_mul, mul_one]
   have hYZ : akltGaugeGL * akltGaugeZ = akltGaugeYZ := by
     apply Units.ext
-    simp [akltGaugeMat]
+    simp [QuantumCircuit.quarterTwo]
   rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl
   · simp [akltProjRep, akltRepX, twistedTensor_one]
   · simpa [akltProjRep, akltRepX] using key _ (aklt_twist_P1 i)
@@ -474,7 +469,7 @@ theorem akltProjRep_generators_anticomm :
         akltProjRep.X (Multiplicative.ofAdd (0, 1)) =
       -((akltProjRep.X (Multiplicative.ofAdd (0, 1)) : Matrix (Fin 2) (Fin 2) ℂ) *
         akltProjRep.X (Multiplicative.ofAdd (1, 0))) := by
-  simp [akltProjRep, akltRepX, akltGaugeMat]
+  simp [akltProjRep, akltRepX, QuantumCircuit.quarterTwo]
 
 /-- `akltOmega` is a genuine `2`-cocycle: it is the factor system of the
 projective representation `akltProjRep`, so its class lives in

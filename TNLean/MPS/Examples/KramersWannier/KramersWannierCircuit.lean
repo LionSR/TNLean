@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
@@ -77,21 +78,21 @@ variable {N : ℕ}
 
 /-- The Hadamard gate on every site, `⟨c|H^{⊗N}|b⟩ = 2^{-N/2} (-1)^{c · b}`. -/
 def hadamard (N : ℕ) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  fun c b => invSqrtTwo ^ N * ∏ j, bitSign (c j) (b j)
+  fun c b => invSqrtTwo ^ N * ∏ j, Fin.bitSign (c j) (b j)
 
 /-- Conjugating a diagonal sign operator by the Hadamard gate: the result is the permutation
 `b ↦ b + g`. -/
 theorem hadamard_mul_diagonal_mul_hadamard_apply (g c b : Fin N → Fin 2) :
-    (hadamard N * Matrix.diagonal (fun x : Fin N → Fin 2 => ∏ j, bitSign (x j) (g j)) *
+    (hadamard N * Matrix.diagonal (fun x : Fin N → Fin 2 => ∏ j, Fin.bitSign (x j) (g j)) *
         hadamard N) c b =
       if c + g + b = 0 then 1 else 0 := by
   classical
   rw [Matrix.mul_apply]
   simp_rw [Matrix.mul_diagonal, hadamard]
   have h (x : Fin N → Fin 2) :
-      invSqrtTwo ^ N * (∏ j, bitSign (c j) (x j)) * (∏ j, bitSign (x j) (g j)) *
-          (invSqrtTwo ^ N * ∏ j, bitSign (x j) (b j)) =
-        invSqrtTwo ^ N * invSqrtTwo ^ N * ∏ j, bitSign (x j) ((c + g + b) j) := by
+      invSqrtTwo ^ N * (∏ j, Fin.bitSign (c j) (x j)) * (∏ j, Fin.bitSign (x j) (g j)) *
+          (invSqrtTwo ^ N * ∏ j, Fin.bitSign (x j) (b j)) =
+        invSqrtTwo ^ N * invSqrtTwo ^ N * ∏ j, Fin.bitSign (x j) ((c + g + b) j) := by
     simp only [Pi.add_apply, bitSign_add_right, Finset.prod_mul_distrib, bitSign_comm (c _)]
     ring
   simp_rw [h, ← Finset.mul_sum, sum_prod_bitSign]
@@ -101,13 +102,14 @@ theorem hadamard_mul_diagonal_mul_hadamard_apply (g c b : Fin N → Fin 2) :
 
 /-- The diagonal sign operator with exponent vector `g`, `∏_j (-1)^{x_j g_j}`. -/
 theorem prod_bitSign_single (x : Fin N → Fin 2) (j : Fin N) :
-    ∏ k, bitSign (x k) ((Pi.single j 1 : Fin N → Fin 2) k) = (-1 : ℂ) ^ (x j).val := by
+    ∏ k, Fin.bitSign (x k) ((Pi.single j 1 : Fin N → Fin 2) k) = (-1 : ℂ) ^ (x j).val := by
   classical
   rw [Finset.prod_eq_single j (fun k _ hk => by simp [hk]) (by simp)]
   rw [Pi.single_eq_same, bitSign_comm, bitSign_one_left]
 
 theorem siteZ_eq_diagonal_prod_bitSign (j : Fin N) :
-    siteZ j = Matrix.diagonal fun x => ∏ k, bitSign (x k) ((Pi.single j 1 : Fin N → Fin 2) k) := by
+    Matrix.siteZ j = Matrix.diagonal fun x => ∏ k, Fin.bitSign (x k) ((Pi.single j 1 : Fin N →
+        Fin 2) k) := by
   simp_rw [prod_bitSign_single]
   rfl
 
@@ -126,7 +128,7 @@ theorem hadamard_mul_self : hadamard N * hadamard N = 1 := by
 
 /-- The Hadamard gate exchanges `Z_j` and `X_j`: `H Z_j H = X_j`. -/
 theorem hadamard_mul_siteZ_mul_hadamard (j : Fin N) :
-    hadamard N * siteZ j * hadamard N = siteX j := by
+    hadamard N * Matrix.siteZ j * hadamard N = siteX j := by
   ext c b
   rw [siteZ_eq_diagonal_prod_bitSign, hadamard_mul_diagonal_mul_hadamard_apply, siteX]
   refine if_congr ?_ rfl rfl
@@ -152,7 +154,7 @@ theorem eq_hadamard_conj_iff {A B : Matrix (Fin N → Fin 2) (Fin N → Fin 2) �
 
 /-- The Hadamard gate exchanges `X_j` and `Z_j`: `H X_j H = Z_j`. -/
 theorem hadamard_mul_siteX_mul_hadamard (j : Fin N) :
-    hadamard N * siteX j * hadamard N = siteZ j :=
+    hadamard N * siteX j * hadamard N = Matrix.siteZ j :=
   (eq_hadamard_conj_iff.mpr (hadamard_mul_siteZ_mul_hadamard j)).symm
 
 theorem hadamard_mul_one_add_smul_mul_hadamard (c : ℂ)
@@ -176,7 +178,7 @@ theorem hadamard_mul_list_prod_mul_hadamard
 
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` line 2434. -/
 def ssGateZ (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  invSqrtTwo • (1 + I • siteZ j)
+  invSqrtTwo • (1 + I • Matrix.siteZ j)
 
 /-- The local factor `d^x_j = (1 + i X_j X_{j+1})/√2 = e^{iπ X_j X_{j+1}/4}`.
 
@@ -188,7 +190,7 @@ def ssGateXX [NeZero N] (j : Fin N) : Matrix (Fin N → Fin 2) (Fin N → Fin 2)
 
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` line 2435. -/
 def ssEta (N : ℕ) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  (List.ofFn fun j : Fin N => siteZ j).prod
+  (List.ofFn fun j : Fin N => Matrix.siteZ j).prod
 
 /-- The non-invertible translation of Seiberg–Shao on `N = n + 1` sites,
 `𝖣 = e^{-2π i N/8} (d^z_1 d^x_1) ⋯ (d^z_{N-1} d^x_{N-1}) d^z_N (1 + η)/2`, with the source's
@@ -224,8 +226,9 @@ theorem hadamard_mul_ssGateXX_mul_hadamard [NeZero N] (j : Fin N) :
 
 /-- The Hadamard gate carries `η = ∏_j Z_j` to the global spin flip `∏_j X_j`. -/
 theorem hadamard_mul_ssEta_mul_hadamard : hadamard N * ssEta N * hadamard N = spinFlip N := by
-  have hdiag : ssEta N = Matrix.diagonal fun x => ∏ k, bitSign (x k) ((1 : Fin N → Fin 2) k) := by
-    have h : (List.ofFn fun j : Fin N => siteZ j) =
+  have hdiag : ssEta N = Matrix.diagonal fun x => ∏ k, Fin.bitSign (x k) ((1 : Fin N → Fin 2) k) :=
+      by
+    have h : (List.ofFn fun j : Fin N => Matrix.siteZ j) =
         (List.ofFn fun j : Fin N => fun x : Fin N → Fin 2 => (-1 : ℂ) ^ (x j).val).map
           (Matrix.diagonalRingHom (Fin N → Fin 2) ℂ) := by
       rw [List.map_ofFn]
@@ -410,13 +413,13 @@ private theorem prefix_mul_hGateX_last_apply (n : ℕ) (c b : Fin (n + 1) → Fi
 
 private theorem pathWeight_eq (x y z : Fin 2) :
     pathWeight x y z =
-      invSqrtTwo * invSqrtTwo * (1 + I) * (I ^ x.val * (-I) ^ z.val) * bitSign y (x + z) := by
-  fin_cases x <;> fin_cases y <;> fin_cases z <;> simp [pathWeight, bitSign] <;> ring_nf <;>
+      invSqrtTwo * invSqrtTwo * (1 + I) * (I ^ x.val * (-I) ^ z.val) * Fin.bitSign y (x + z) := by
+  fin_cases x <;> fin_cases y <;> fin_cases z <;> simp [pathWeight, Fin.bitSign] <;> ring_nf <;>
     simp only [Complex.I_sq] <;> ring_nf
 
 private theorem bitSign_rev_left (y w : Fin 2) :
-    bitSign y.rev w = bitSign y w * (-1 : ℂ) ^ w.val := by
-  fin_cases y <;> fin_cases w <;> simp [bitSign]
+    Fin.bitSign y.rev w = Fin.bitSign y w * (-1 : ℂ) ^ w.val := by
+  fin_cases y <;> fin_cases w <;> simp [Fin.bitSign]
 
 /-- A telescoping product `∏_{k<m} u_k v_{k+1} = u_0 v_m` when `v_k u_k = 1`. -/
 private theorem prod_range_mul_succ_eq (u v : ℕ → ℂ) (h : ∀ k, v k * u k = 1) (m : ℕ) :
@@ -450,9 +453,9 @@ private theorem boundary_phase (x y z : Fin 2) :
     (1 - I) * 2⁻¹ * (I ^ x.val * (-I) ^ z.val) *
         ((if z = y then 1 else I) + (if z = y.rev then 1 else I) *
           ((-1 : ℂ) ^ x.val * (-1 : ℂ) ^ z.val)) =
-      bitSign y (z + x) := by
+      Fin.bitSign y (z + x) := by
   fin_cases x <;> fin_cases y <;> fin_cases z <;>
-    (simp [bitSign]; ring_nf; simp only [Complex.I_sq, Complex.I_pow_three]; ring_nf)
+    (simp [Fin.bitSign]; ring_nf; simp only [Complex.I_sq, Complex.I_pow_three]; ring_nf)
 
 /-! ### The circuit is the Hadamard image of the rescaled transposed kernel -/
 
@@ -500,7 +503,7 @@ theorem hadamard_mul_ssCircuit_mul_hadamard (n : ℕ) :
         (invSqrtTwo * invSqrtTwo * (1 + I)) ^ n *
           (I ^ (c 0).val * (-I) ^ (c (Fin.last n)).val) *
           ∏ k ∈ Finset.range n,
-            bitSign (x (k : Fin (n + 1)))
+            Fin.bitSign (x (k : Fin (n + 1)))
               (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1))) := by
     have htel := prod_range_mul_succ_eq (fun k => I ^ (c (k : Fin (n + 1))).val)
       (fun k => (-I) ^ (c (k : Fin (n + 1))).val) (fun k => neg_I_pow_mul_I_pow _) n
@@ -509,10 +512,10 @@ theorem hadamard_mul_ssCircuit_mul_hadamard (n : ℕ) :
     rw [← htel, Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_const,
       Finset.card_range]
   have hB : ∏ k ∈ Finset.range n,
-        bitSign ((flipConfig b) (k : Fin (n + 1)))
+        Fin.bitSign ((flipConfig b) (k : Fin (n + 1)))
           (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1))) =
       (∏ k ∈ Finset.range n,
-        bitSign (b (k : Fin (n + 1))) (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))) *
+        Fin.bitSign (b (k : Fin (n + 1))) (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))) *
         ((-1 : ℂ) ^ (c 0).val * (-1 : ℂ) ^ (c (Fin.last n)).val) := by
     have hsign (x z : Fin 2) : (-1 : ℂ) ^ (x + z).val = (-1 : ℂ) ^ x.val * (-1 : ℂ) ^ z.val := by
       fin_cases x <;> fin_cases z <;> simp
@@ -520,12 +523,12 @@ theorem hadamard_mul_ssCircuit_mul_hadamard (n : ℕ) :
     rw [prod_range_mul_succ_eq (fun k => (-1 : ℂ) ^ (c (k : Fin (n + 1))).val)
       (fun k => (-1 : ℂ) ^ (c (k : Fin (n + 1))).val)
       (fun k => neg_one_pow_mul_neg_one_pow_self _) n, h0, hn]
-  have hK : ∏ j : Fin (n + 1), bitSign (b j) (c j + c (j + 1)) =
+  have hK : ∏ j : Fin (n + 1), Fin.bitSign (b j) (c j + c (j + 1)) =
       (∏ k ∈ Finset.range n,
-        bitSign (b (k : Fin (n + 1))) (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))) *
-        bitSign (b (Fin.last n)) (c (Fin.last n) + c 0) := by
+        Fin.bitSign (b (k : Fin (n + 1))) (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))) *
+        Fin.bitSign (b (Fin.last n)) (c (Fin.last n) + c 0) := by
     rw [Fin.prod_univ_castSucc, Fin.last_add_one,
-      ← Fin.prod_univ_eq_prod_range (fun k => bitSign (b (k : Fin (n + 1)))
+      ← Fin.prod_univ_eq_prod_range (fun k => Fin.bitSign (b (k : Fin (n + 1)))
         (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))) n]
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
@@ -547,7 +550,7 @@ theorem hadamard_mul_ssCircuit_mul_hadamard (n : ℕ) :
   rw [show (b (Fin.last n)).rev = flipConfig b (Fin.last n) from rfl] at hbd
   set E := Complex.exp (-(2 * Real.pi * I * ((n + 1 : ℕ) : ℂ) / 8))
   set B := ∏ k ∈ Finset.range n,
-    bitSign (b (k : Fin (n + 1))) (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))
+    Fin.bitSign (b (k : Fin (n + 1))) (c (k : Fin (n + 1)) + c ((k + 1 : ℕ) : Fin (n + 1)))
   set t₁ : ℂ := if c (Fin.last n) = b (Fin.last n) then 1 else I
   set t₂ : ℂ := if c (Fin.last n) = flipConfig b (Fin.last n) then 1 else I
   set φ := I ^ (c 0).val * (-I) ^ (c (Fin.last n)).val
@@ -582,7 +585,7 @@ closing bond `X_N X_1` that does not occur among the factors of the circuit.
 
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines 2442–2447. -/
 theorem ssCircuit_mul_siteZ (n : ℕ) (j : Fin (n + 1)) :
-    ssCircuit n * siteZ j = (siteX j * siteX (j + 1)) * ssCircuit n := by
+    ssCircuit n * Matrix.siteZ j = (siteX j * siteX (j + 1)) * ssCircuit n := by
   rw [ssCircuit_eq, ← hadamard_mul_siteX_mul_hadamard, siteXX_eq_hadamard_conj]
   exact hadamard_conj_intertwine (kwTranslation_mul_siteX j)
 
@@ -590,7 +593,7 @@ theorem ssCircuit_mul_siteZ (n : ℕ) (j : Fin (n + 1)) :
 
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines 2442–2447. -/
 theorem ssCircuit_mul_siteXX (n : ℕ) (j : Fin (n + 1)) :
-    ssCircuit n * (siteX j * siteX (j + 1)) = siteZ (j + 1) * ssCircuit n := by
+    ssCircuit n * (siteX j * siteX (j + 1)) = Matrix.siteZ (j + 1) * ssCircuit n := by
   rw [ssCircuit_eq, ← hadamard_mul_siteX_mul_hadamard, siteXX_eq_hadamard_conj]
   exact hadamard_conj_intertwine (kwTranslation_mul_siteZZ j)
 

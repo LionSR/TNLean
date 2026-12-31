@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Unitary
+public import TNLean.Algebra.QubitBasics
 import QICLean.Analysis.Isometry.UnitPhaseScalar
 import QICLean.ManyBody.Sites.Lattice.Ring
 import QICLean.ManyBody.Sites.RegionUnion
@@ -401,8 +402,8 @@ lemma mpo_combinedFamily_conjTranspose [NeZero N] (g : Multiplicative (ZMod 2 ×
   refine Finset.prod_congr rfl fun k _ ↦ ?_
   have hz : zSign (σ k) = 1 ∨ zSign (σ k) = -1 := by
     generalize σ k = a; fin_cases a <;> simp [zSign]
-  have hc : czSign (σ k) (σ (k + 1)) = 1 ∨ czSign (σ k) (σ (k + 1)) = -1 := by
-    generalize σ k = a; generalize σ (k + 1) = b; fin_cases a <;> fin_cases b <;> simp [czSign]
+  have hc : Fin.bitSign (σ k) (σ (k + 1)) = 1 ∨ Fin.bitSign (σ k) (σ (k + 1)) = -1 := by
+    generalize σ k = a; generalize σ (k + 1) = b; fin_cases a <;> fin_cases b <;> simp [Fin.bitSign]
   simp only [splitLegPhase]
   split_ifs <;> rcases hz with hz | hz <;> rcases hc with hc | hc <;> simp [hz, hc]
 

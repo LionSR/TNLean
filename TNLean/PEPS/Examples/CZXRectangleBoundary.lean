@@ -9,6 +9,7 @@ public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
 public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.Algebra.QubitBasics
 import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 
@@ -576,7 +577,7 @@ theorem regionPhysicalProductMatrix_czxRectangle_czxBoundaryFamily [NeZero (2 * 
     (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).boundaryMatrix *
       Matrix.reindex (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
         (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
-        (MPOTensor.mpo (czxBoundaryFamily.tensor MPOTensor.GroupFamily.orderTwoGen) (w + h)) := by
+        (MPOTensor.mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) (w + h)) := by
   rw [← mpo_reviewCZXTensor_eq_reindex]
   exact regionPhysicalProductMatrix_czxRectangle_review xStart yStart w h hw hh hx hy hwp hhp
 
@@ -644,7 +645,7 @@ theorem regionPhysicalProductMatrix_czxWrappingRectangle_czxBoundaryFamily
       (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).boundaryMatrix *
         Matrix.reindex (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
           (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
-          (MPOTensor.mpo (czxBoundaryFamily.tensor MPOTensor.GroupFamily.orderTwoGen) (w + h)) := by
+          (MPOTensor.mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) (w + h)) := by
   rw [← mpo_reviewCZXTensor_eq_reindex]
   exact regionPhysicalProductMatrix_czxWrappingRectangle_review s w h hw hh hwp hhp
 

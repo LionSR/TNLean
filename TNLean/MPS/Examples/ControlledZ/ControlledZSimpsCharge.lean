@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # Split-index MPS symmetry charge rigidity
@@ -85,7 +86,7 @@ def simpsWordProd {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
 /-- Controlled-`Z` sign `∏_{k=0}^m (-1)^{w_k w_{k+1}}` along the open word `(a, u, b)`. -/
 def simpsWordCZSign {m : ℕ} (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) : ℂ :=
   ∏ k : Fin (m + 1),
-    czSign (if h : k.val = 0 then a else u ⟨k.val - 1, by omega⟩)
+    Fin.bitSign (if h : k.val = 0 then a else u ⟨k.val - 1, by omega⟩)
       (if h : k.val < m then u ⟨k.val, h⟩ else b)
 
 /-- On-site `Z` sign `∏_{k=0}^m (-1)^{w_k}` along `(a, u)`. -/
@@ -115,7 +116,7 @@ theorem IsUniformBoundarySpanning.isPinnedZeroSpanning {D : ℕ}
 lemma simpsWordCZSign_zero (m : ℕ) :
     simpsWordCZSign (m := m) 0 (fun _ ↦ 0) 0 = 1 := by
   refine Finset.prod_eq_one fun k _ ↦ ?_
-  split_ifs <;> simp [czSign]
+  split_ifs <;> simp [Fin.bitSign]
 
 lemma simpsWordCZSign_mul_self {m : ℕ} (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) :
     simpsWordCZSign a u b * simpsWordCZSign a u b = 1 := by
@@ -388,10 +389,10 @@ theorem czPhase_winUpd_mul {s : ℕ} (hs : s + ℓ < N) (σ : Fin N → Fin 2) (
     czPhase (winUpd s σ u) * czPhase (winUpd s σ u') =
       simpsWordCZSign (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ)) *
         simpsWordCZSign (σ (s : ℕ)) u' (σ (s + ℓ + 1 : ℕ)) := by
-  -- The phase is the split-index state of the tensor `czSign` of bond dimension one.
-  let S : Fin 2 → Fin 2 → Matrix (Fin 1) (Fin 1) ℂ := fun a b ↦ czSign a b • 1
+  -- The phase is the split-index state of the tensor `Fin.bitSign` of bond dimension one.
+  let S : Fin 2 → Fin 2 → Matrix (Fin 1) (Fin 1) ℂ := fun a b ↦ Fin.bitSign a b • 1
   have hprod {n : ℕ} (f g : Fin n → Fin 2) : (List.ofFn fun k ↦ S (f k) (g k)).prod =
-      (∏ k, czSign (f k) (g k)) • 1 := by
+      (∏ k, Fin.bitSign (f k) (g k)) • 1 := by
     induction n with
     | zero => simp
     | succ n ih =>
@@ -603,7 +604,7 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
     have h := czPhase_winUpd_mul (N := N) (s := 0) (by omega) 0 u 0
     have h0 : winUpd 0 (0 : Fin N → Fin 2) (0 : Fin (2 * W + 1) → Fin 2) = 0 := by
       funext k; simp [winUpd]
-    have h1 : czPhase (0 : Fin N → Fin 2) = 1 := Finset.prod_eq_one fun _ _ ↦ by simp [czSign]
+    have h1 : czPhase (0 : Fin N → Fin 2) = 1 := Finset.prod_eq_one fun _ _ ↦ by simp [Fin.bitSign]
     have h2 : simpsWordCZSign (m := 2 * W + 1) 0 0 0 = 1 := simpsWordCZSign_zero _
     simpa only [h0, h1, h2, Pi.zero_apply, mul_one] using h
   have hQ : β • (X * Q_L * Xinv) = Q_L := by
@@ -616,7 +617,7 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
     have h := congrFun (congrFun hcharge 0) (winUpd 0 0 u)
     rw [hU2, Matrix.diagonal_mul, Matrix.smul_apply, Matrix.mul_diagonal, smul_eq_mul, hcz,
       show czPhase (0 : Fin N → Fin 2) = 1 from
-        Finset.prod_eq_one fun _ _ ↦ by simp [czSign], one_mul] at h
+        Finset.prod_eq_one fun _ _ ↦ by simp [Fin.bitSign], one_mul] at h
     exact h.symm
   let c : ℂ := (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)
   have hPZ : X * (P₀ * Z) * Xinv = c • (P₀ * Z) := by

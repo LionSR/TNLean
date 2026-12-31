@@ -17,7 +17,7 @@ twist~\cite[Appendix~A, ``The Kitaev chain'']{Cirac2021Matrix},
 \end{tntensors}
 
 \begin{definition}[Kitaev-chain tensor and twist]\label{def:kitaev_tensor}
-    \lean{MPSTensor.kitaevTensor, MPSTensor.kitaevTwist}
+    \lean{MPSTensor.kitaevTensor, QuantumCircuit.quarterTwo}
     \leanok
     \uses{def:mps_tensor}
     Following \cite[Appendix~A, ``The Kitaev chain'']{Cirac2021Matrix} and
@@ -62,7 +62,7 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
 \begin{lemma}[The twist squares to minus the identity]\label{lem:kitaev_twist_sq}
     \lean{MPSTensor.kitaevTensor_zero, MPSTensor.kitaevTensor_one,
-        MPSTensor.kitaevTwist_mul_self, MPSTensor.kitaevTensor_one_mul_self,
+        QuantumCircuit.quarterTwo_mul_self, MPSTensor.kitaevTensor_one_mul_self,
         MPSTensor.kitaevTwist_mul_kitaevTensor}
     \leanok
     \uses{def:kitaev_tensor}
@@ -737,7 +737,7 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
 
 \begin{definition}[Jordan--Wigner Majorana operators]%
     \label{def:kitaev_jw_majorana}
-    \lean{MPSTensor.kitaevSiteX, MPSTensor.kitaevSiteZ, MPSTensor.kitaevSiteY,
+    \lean{MPSTensor.kitaevSiteX, Matrix.siteZ, MPSTensor.kitaevSiteY,
         MPSTensor.kitaevZString, MPSTensor.kitaevMajorana}
     \leanok
     On the $N$-qubit Hilbert space $(\C^2)^{\otimes N}$ with computational

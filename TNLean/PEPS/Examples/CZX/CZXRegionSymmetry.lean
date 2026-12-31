@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+public import TNLean.Algebra.QubitBasics
 import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 
 /-!
@@ -45,13 +46,13 @@ private theorem czxLegPhase_mul_self (x : Fin 4) : czxLegPhase x * czxLegPhase x
 /-- Reversing a virtual bond pair does not change its controlled phase. -/
 theorem czxLegPhase_swap (x : Fin 4) :
     czxLegPhase (czxBondSwap x) = czxLegPhase x := by
-  obtain ⟨⟨a,b⟩, rfl⟩ := czxBond.surjective x
+  obtain ⟨⟨a,b⟩, rfl⟩ := Fin.twoProdEquiv.surjective x
   simp [mul_comm]
 
 /-- Simultaneous bit flips commute with reversal of a virtual bond pair. -/
 theorem czxLegFlip_swap (x : Fin 4) :
     czxLegFlip (czxBondSwap x) = czxBondSwap (czxLegFlip x) := by
-  obtain ⟨⟨a,b⟩, rfl⟩ := czxBond.surjective x
+  obtain ⟨⟨a,b⟩, rfl⟩ := Fin.twoProdEquiv.surjective x
   simp
 
 private theorem czx_phase_prod_legs (v : TorusVertex width height)

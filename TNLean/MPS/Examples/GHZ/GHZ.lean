@@ -9,7 +9,9 @@ public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Kraus.Transfer
+import QICLean.Entropy.Relative.PauliDissipation
 
 /-!
 # GHZ state as a Matrix Product State
@@ -53,18 +55,6 @@ namespace MPSTensor
 
 /-! ### Shared auxiliary lemmas for MPS examples -/
 
-/-- The Pauli X (swap / bit-flip) matrix `σx = !![0, 1; 1, 0]`. -/
-def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
-  Matrix.of fun i j => if i.val + j.val = 1 then 1 else 0
-
-/-- The Pauli \(X\) matrix, written out. -/
-theorem pauliX_literal : pauliX = !![0, 1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
-
-lemma pauliX_sq : pauliX * pauliX = 1 := by
-  simp [pauliX_literal, Matrix.one_fin_two]
-
 /-! ### Definition -/
 
 /-! ### Transfer map and RFP -/
@@ -106,26 +96,27 @@ theorem ghz_not_isInjective : ¬ Kraus.IsInjective ghzTensor :=
 identity matrix, the generator acts as $\sigma_x$. -/
 noncomputable def z2PhysicalAction :
     Multiplicative (ZMod 2) →* Matrix (Fin 2) (Fin 2) ℂ where
-  toFun g := if Multiplicative.toAdd g = 0 then 1 else pauliX
+  toFun g := if Multiplicative.toAdd g = 0 then 1 else (SpinCover.pauli 0)
   map_one' := by simp [toAdd_one]
   map_mul' a b := by
     rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
       rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
-      simp [toAdd_ofAdd, ZMod.zmod2_one_add_one, pauliX_sq]
+      simp [toAdd_ofAdd, (CharTwo.add_self_eq_zero (1 : ZMod 2)),
+          (PauliDissipation.pauli_sq 0)]
 
 /-- The virtual gauge `σx`. -/
 noncomputable def clusterGaugeX : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero pauliX (by
-    simp only [Matrix.det_fin_two, pauliX, Matrix.of_apply]; norm_num)
+  Matrix.GeneralLinearGroup.mkOfDetNeZero (SpinCover.pauli 0) (by
+    simp only [Matrix.det_fin_two, SpinCover.pauli_zero, Matrix.of_apply]; norm_num)
 
 @[simp] lemma swapGL_val :
-    (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
+    (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = (SpinCover.pauli 0) :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
 lemma swapGL_inv_val :
-    ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
+    ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = (SpinCover.pauli 0) := by
   rw [Matrix.GeneralLinearGroup.coe_inv, swapGL_val]
-  exact Matrix.inv_eq_right_inv pauliX_sq
+  exact Matrix.inv_eq_right_inv (PauliDissipation.pauli_sq 0)
 
 /-- The Z₂ twist at the generator swaps A⁰ ↔ A¹. -/
 private lemma ghz_twisted_generator_eq (i : Fin 2) :
@@ -134,7 +125,7 @@ private lemma ghz_twisted_generator_eq (i : Fin 2) :
   simp only [twistedTensor, z2PhysicalAction, MonoidHom.coe_mk, OneHom.coe_mk,
     toAdd_ofAdd, Fin.sum_univ_two]
   fin_cases i <;>
-    ext a b <;> simp [pauliX, Matrix.of_apply, ghzTensor, Matrix.diagonal_apply,
+    ext a b <;> simp [SpinCover.pauli_zero, Matrix.of_apply, ghzTensor, Matrix.diagonal_apply,
       Pi.single_apply, Fin.rev]
 
 /-- The swapped GHZ tensor is gauge equivalent to the original via σx. -/
@@ -143,7 +134,7 @@ private lemma ghz_gaugeEquiv_twisted :
       (twistedTensor ghzTensor z2PhysicalAction (Multiplicative.ofAdd 1)) := by
   refine ⟨clusterGaugeX, fun i => ?_⟩
   rw [ghz_twisted_generator_eq]
-  rw [swapGL_inv_val, swapGL_val, pauliX_literal, Matrix.eta_fin_two (ghzTensor i),
+  rw [swapGL_inv_val, swapGL_val, SpinCover.pauli_zero, Matrix.eta_fin_two (ghzTensor i),
     Matrix.eta_fin_two (ghzTensor (Fin.rev i))]
   fin_cases i <;> simp [ghzTensor]
 
@@ -165,28 +156,23 @@ bond (virtual) space, a virtual Z₂ symmetry that acts on each block by a phase
 This virtual symmetry, together with $\sigma_z$ being a fixed point of the
 transfer map, are the transfer-matrix fingerprints of long-range order. -/
 
-/-- The Pauli Z matrix `σz = diag(1, -1)` on the bond space. -/
-def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 0; 0, -1]
-
-lemma pauliZ_sq : pauliZ * pauliZ = 1 := by
-  simp [pauliZ, Matrix.one_fin_two]
-
 /-- Each GHZ matrix commutes with `σz`: both `A⁰` and `A¹` are diagonal. -/
 private lemma ghz_pauliZ_commutes (i : Fin 2) :
-    pauliZ * ghzTensor i = ghzTensor i * pauliZ := by
+    (SpinCover.pauli 2) * ghzTensor i = ghzTensor i * (SpinCover.pauli 2) := by
   rw [Matrix.eta_fin_two (ghzTensor i)]
-  simp [pauliZ, ghzTensor]
+  simp [SpinCover.pauli_two, ghzTensor]
 
 /-- The virtual Z₂ representation on the bond space: the identity acts as `1` and
 the generator as `σz = diag(1, -1)`. -/
 noncomputable def ghzVirtualZ2Action :
     Multiplicative (ZMod 2) →* Matrix (Fin 2) (Fin 2) ℂ where
-  toFun g := if Multiplicative.toAdd g = 0 then 1 else pauliZ
+  toFun g := if Multiplicative.toAdd g = 0 then 1 else (SpinCover.pauli 2)
   map_one' := by simp [toAdd_one]
   map_mul' a b := by
     rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
       rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
-      simp [toAdd_ofAdd, ZMod.zmod2_one_add_one, pauliZ_sq]
+      simp [toAdd_ofAdd, (CharTwo.add_self_eq_zero (1 : ZMod 2)),
+          (PauliDissipation.pauli_sq 2)]
 
 /-- The virtual Z₂ symmetry of the GHZ tensor: `σz` commutes with every GHZ
 matrix.  A non-scalar matrix commuting with all `Aⁱ` is the hallmark of a
@@ -194,7 +180,7 @@ non-injective (Z₂-injective) tensor: the on-site `σx` swaps the two injective
 blocks, while `σz` acts on each block by a phase. -/
 theorem ghz_virtual_Z2_symmetric (i : Fin 2) :
     Commute (ghzVirtualZ2Action (Multiplicative.ofAdd 1)) (ghzTensor i) := by
-  have hgen : ghzVirtualZ2Action (Multiplicative.ofAdd 1) = pauliZ := by
+  have hgen : ghzVirtualZ2Action (Multiplicative.ofAdd 1) = (SpinCover.pauli 2) := by
     simp [ghzVirtualZ2Action]
   rw [Commute, SemiconjBy, hgen]
   exact ghz_pauliZ_commutes i

@@ -204,29 +204,15 @@ end IsLeftCanonicalBNTPresentation
 
 namespace SectorDecomposition
 
-/-- Replace the basis tensors of a sector decomposition by tensors of the same
-bond dimensions, keeping the copies and the copy weights.
-
-Used with gauge-equivalent tensors: the two-layer display of arXiv:1606.00608,
-lines 281--301, depends on the basis tensors only through their matrix product
-vectors. -/
-@[reducible]
-def withBasis (P : SectorDecomposition α)
-    (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))) : SectorDecomposition α where
-  basisCount := P.basisCount
-  basisDim := P.basisDim
-  basis := B
-  sectors := P.sectors
-
 omit [Fintype α] in
 /-- Gauging every basis tensor does not change the assembled matrix product
 vectors (arXiv:1606.00608, lines 281--301). -/
 theorem sameMPV₂Pos_toTensor_withBasis (P : SectorDecomposition α)
     {B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))}
     (hB : ∀ j, GaugeEquiv (P.basis j) (B j)) :
-    SameMPV₂Pos P.toTensor (P.withBasis B).toTensor := by
+    SameMPV₂Pos P.toTensor (P.replaceBasis B).toTensor := by
   intro N _ σ
-  rw [P.mpv_toTensor_eq_sum_coeff σ, (P.withBasis B).mpv_toTensor_eq_sum_coeff σ]
+  rw [P.mpv_toTensor_eq_sum_coeff σ, (P.replaceBasis B).mpv_toTensor_eq_sum_coeff σ]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [GaugeEquiv.sameMPV (hB j) N σ]
   rfl
@@ -245,19 +231,19 @@ theorem IsBNTSectorPresentation.exists_leftCanonical_withBasis {D' : ℕ}
     {A : MPTensor α (Fin D')} {P : SectorDecomposition α} (h : IsBNTSectorPresentation A P) :
     ∃ B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)),
       (∀ j, GaugeEquiv (P.basis j) (B j)) ∧
-      IsLeftCanonicalBNTPresentation (P.withBasis B) ∧
-        IsBNTSectorPresentation A (P.withBasis B) := by
+      IsLeftCanonicalBNTPresentation (P.replaceBasis B) ∧
+        IsBNTSectorPresentation A (P.replaceBasis B) := by
   choose σ _hσ _hσfix hLeft hGauge hPrim hIrr using fun j => (h.basis_normal j).exists_tpGauge
   let B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)) := fun j =>
     Kraus.tpGauge (P.basis j) (σ j)
   have hNormal : ∀ j, IsNormalTensor (B j) := fun j => by
     have : NeZero (P.basisDim j) := ⟨(h.basis_normal j).bondDim_ne_zero⟩
     exact isNormalTensor_of_isIrreducibleFamily_leftCanonical _ (hIrr j) (hPrim j) (hLeft j)
-  have hLI : HasBNTSectorData (P.withBasis B) := by
+  have hLI : HasBNTSectorData (P.replaceBasis B) := by
     obtain ⟨N₀, hN₀⟩ := h.eventually_li
     refine ⟨N₀, fun N hN => ?_⟩
     have hState : (fun j => (EuclideanSpace.equiv (ι := Fin N → α) (𝕜 := ℂ)).symm
-        fun τ => mpv ((P.withBasis B).basis j) τ) =
+        fun τ => mpv ((P.replaceBasis B).basis j) τ) =
         fun j => (EuclideanSpace.equiv (ι := Fin N → α) (𝕜 := ℂ)).symm
           fun τ => mpv (P.basis j) τ := by
       funext j

@@ -84,9 +84,6 @@ private theorem latticeGauge_mem_regionFlat_iff (B : Finset TV) (u : E → G)
 
 /-! ### Geometry of the terms -/
 
-private theorem isNear_neg_one {n : ℕ} : IsNear 1 (-1 : ZMod n) :=
-  ManyBody.isNear_neg.mpr ManyBody.isNear_one
-
 omit [NeZero width] [NeZero height] in
 private theorem mem_plaquetteRegion_iff (v w : TV) :
     w ∈ torusPlaquetteRegion v ↔
@@ -116,12 +113,12 @@ private theorem isNear_of_mem_bondSupport {e : E} {v w : TV} (hv : v ∈ quantum
     change w ∈ quantumDoubleKBondSupport (torusRightEdge z) at hw
     rw [bondSupport_right, Finset.mem_insert, Finset.mem_singleton] at hv hw
     obtain rfl | rfl := hv <;> obtain rfl | rfl := hw <;>
-      simp [ManyBody.isNear_one, isNear_neg_one]
+      simp [ManyBody.isNear_one, ManyBody.isNear_neg_one]
   · change v ∈ quantumDoubleKBondSupport (torusUpEdge z) at hv
     change w ∈ quantumDoubleKBondSupport (torusUpEdge z) at hw
     rw [bondSupport_up, Finset.mem_insert, Finset.mem_singleton] at hv hw
     obtain rfl | rfl := hv <;> obtain rfl | rfl := hw <;>
-      simp [ManyBody.isNear_one, isNear_neg_one]
+      simp [ManyBody.isNear_one, ManyBody.isNear_neg_one]
 
 /-- The four bonds at a site. -/
 private theorem mem_bondSupport_iff {e : E} {v : TV} :
@@ -281,7 +278,7 @@ private theorem exists_regionGauge_eq {B : Finset TV} {x : TV} {r : ℕ} (hw : 2
       quantumDoubleKColTransport τ v = quantumDoubleKColTransport σ v := by
     rw [quantumDoubleKColTransport, quantumDoubleKColTransport, h v hv, h _ hv']
   have hsucc {t c : ZMod height} (h1 : IsNear r (t + 1 - c)) : IsNear (r + 1) (t - c) := by
-    have h2 := h1.add isNear_neg_one
+    have h2 := h1.add ManyBody.isNear_neg_one
     rwa [show t + 1 - c + -1 = t - c by ring] at h2
   have hmono (v : TV) (hv : ¬ (IsNear (r + 1) (v.1 - x.1) ∧ IsNear (r + 1) (v.2 - x.2))) :
       v ∉ torusBox id x r := (hout v).mpr fun h => hv ⟨h.1.mono r.le_succ, h.2.mono r.le_succ⟩
@@ -371,7 +368,7 @@ private theorem exists_regionGauge_eqOn {B : Finset TV} {x : TV} {r : ℕ} (hw :
         (hg2 (v.1, v.2 - 1) (h2.1.mono (by omega)) ?_ ?_)
       · have h3 := (h2.1.add ManyBody.isNear_one).mono (by omega : r + 1 ≤ r + 2)
         rwa [id, sub_add_eq_add_sub] at h3
-      · have h3 := (h2.2.add isNear_neg_one).mono (by omega : r + 1 ≤ r + 2)
+      · have h3 := (h2.2.add ManyBody.isNear_neg_one).mono (by omega : r + 1 ≤ r + 2)
         rwa [id, ← sub_eq_add_neg, sub_right_comm] at h3
       · simpa using h2.2.mono (by omega : r ≤ r + 2)
     rw [← h1]
@@ -441,7 +438,7 @@ private theorem isNear_of_mem_termSupport {i : QuantumDoubleKTermIndex width hei
     simp
   · obtain ⟨h1 | h1, h2 | h2⟩ := (mem_plaquetteRegion_iff z v).mp hv <;>
     obtain ⟨h3 | h3, h4 | h4⟩ := (mem_plaquetteRegion_iff z w).mp hw <;>
-    simp [h1, h2, h3, h4, ManyBody.isNear_one, isNear_neg_one]
+    simp [h1, h2, h3, h4, ManyBody.isNear_one, ManyBody.isNear_neg_one]
   · exact isNear_of_mem_bondSupport hv hw
 
 omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in

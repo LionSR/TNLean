@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 
 /-!
@@ -60,15 +61,15 @@ namespace MPOTensor.RescalingStableLengthDependentRFP
 
 /-! ### The Hadamard change of basis is a two-sided inverse up to `1/2` -/
 
-/-- `hadamard2` times its own half is the identity. -/
+/-- `Matrix.walshHadamard` times its own half is the identity. -/
 lemma hadamard2_mul_half_hadamard2 :
-    hadamard2 * ((1 / 2 : ℂ) • hadamard2) = 1 := by
+    Matrix.walshHadamard * ((1 / 2 : ℂ) • Matrix.walshHadamard) = 1 := by
   rw [Matrix.mul_smul, hadamard2_mul_self, smul_smul, show (1 / 2 : ℂ) * 2 = 1 by norm_num,
     one_smul]
 
-/-- Half of `hadamard2` times `hadamard2` is the identity. -/
+/-- Half of `Matrix.walshHadamard` times `Matrix.walshHadamard` is the identity. -/
 lemma half_hadamard2_mul_hadamard2 :
-    ((1 / 2 : ℂ) • hadamard2) * hadamard2 = 1 := by
+    ((1 / 2 : ℂ) • Matrix.walshHadamard) * Matrix.walshHadamard = 1 := by
   rw [Matrix.smul_mul, hadamard2_mul_self, smul_smul, show (1 / 2 : ℂ) * 2 = 1 by norm_num,
     one_smul]
 
@@ -79,20 +80,21 @@ a concretely typed `2x2` matrix (the same term as in
 `hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2`). This avoids working
 directly with the dependently-typed `oneLabelChi.matrix 0 0 0`
 (`Matrix (Fin (oneLabelChi.dim 0 0 0)) (Fin (oneLabelChi.dim 0 0 0)) ℂ`) in
-arithmetic with `wMat` and `hadamard2`. -/
+arithmetic with `wMat` and `Matrix.walshHadamard`. -/
 def oneLabelChiMatrix2 : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal (fun k : Fin 2 => oneLabelChi.entry 0 0 0 k)
 
 /-- The Hadamard change of basis intertwines `χ` and `wMat`:
-`hadamard2 * χ = wMat * hadamard2`. Derived from
+`Matrix.walshHadamard * χ = wMat * Matrix.walshHadamard`. Derived from
 `hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2` by cancelling one factor
-of `hadamard2` using `hadamard2_mul_half_hadamard2`. -/
+of `Matrix.walshHadamard` using `hadamard2_mul_half_hadamard2`. -/
 theorem hadamard2_mul_oneLabelChiMatrix2_eq_wMat_mul_hadamard2 :
-    hadamard2 * oneLabelChiMatrix2 = wMat * hadamard2 := by
-  have h : hadamard2 * oneLabelChiMatrix2 * hadamard2 = (2 : ℂ) • wMat :=
+    Matrix.walshHadamard * oneLabelChiMatrix2 = wMat * Matrix.walshHadamard := by
+  have h : Matrix.walshHadamard * oneLabelChiMatrix2 * Matrix.walshHadamard = (2 : ℂ) • wMat :=
     hadamard2_mul_diagonal_oneLabelChi_mul_hadamard2
-  have step : (hadamard2 * oneLabelChiMatrix2 * hadamard2) * ((1 / 2 : ℂ) • hadamard2) =
-      hadamard2 * oneLabelChiMatrix2 := by
+  have step : (Matrix.walshHadamard * oneLabelChiMatrix2 * Matrix.walshHadamard) * ((1 / 2 : ℂ) •
+      Matrix.walshHadamard) =
+      Matrix.walshHadamard * oneLabelChiMatrix2 := by
     rw [Matrix.mul_assoc, hadamard2_mul_half_hadamard2, Matrix.mul_one]
   rw [h, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     show (2 : ℂ) * (1 / 2 : ℂ) = 1 by norm_num, one_smul] at step

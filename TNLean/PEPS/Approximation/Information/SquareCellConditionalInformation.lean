@@ -75,7 +75,7 @@ theorem cell_conditionalMutualInformation_le_square_of_rectangle {q L : ℕ}
       E ⊆ (Finset.univ.filter (fun x : ↥(rectangularDomain L L) ↦
           x.val ∈ CellPartition.cellSample (o - (1, 1)) s m₀) ∪
         Finset.univ.filter (fun x : ↥(rectangularDomain L L) ↦
-          CellPartition.cellIndex (o - (1, 1)) s (integerPoint x.val) ∈ A))ᶜ →
+          AngularGrid.owner (o - (1, 1)) s (integerPoint x.val) ∈ A))ᶜ →
       (∀ x ∈ closure (CellPartition.box (CellPartition.cellCorner (o - (1, 1)) s m₀) s),
         ∀ y ∈ E, c * s ≤ dist x (integerPoint y.val)) →
       ManyBody.conditionalMutualInformation
@@ -83,7 +83,7 @@ theorem cell_conditionalMutualInformation_le_square_of_rectangle {q L : ℕ}
         (Finset.univ.filter (fun x : ↥(rectangularDomain L L) ↦
           x.val ∈ CellPartition.cellSample (o - (1, 1)) s m₀)) E
         (Finset.univ.filter (fun x : ↥(rectangularDomain L L) ↦
-          CellPartition.cellIndex (o - (1, 1)) s (integerPoint x.val) ∈ A)) ≤ C₀) :
+          AngularGrid.owner (o - (1, 1)) s (integerPoint x.val) ∈ A)) ≤ C₀) :
     let G : Finset (SquareLatticeVertex L L) :=
       Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
     let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
@@ -100,8 +100,8 @@ theorem cell_conditionalMutualInformation_le_square_of_rectangle {q L : ℕ}
       integerPoint (σ v).val + (1, 1) = sitePosition L v := by
     simp [σ, integerPoint, sitePosition, rectangleSiteEquiv_val, rectangleEmbedding]
   have hindex (x : ℝ × ℝ) :
-      CellPartition.cellIndex o' s x = AngularGrid.owner o s (x + (1, 1)) := by
-    unfold CellPartition.cellIndex AngularGrid.owner
+      AngularGrid.owner o' s x = AngularGrid.owner o s (x + (1, 1)) := by
+    unfold AngularGrid.owner
     congr 2 <;> simp only [o', Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add] <;>
       ring
   have hboxshift (x : ℝ × ℝ) :
@@ -120,7 +120,7 @@ theorem cell_conditionalMutualInformation_le_square_of_rectangle {q L : ℕ}
       Equiv.symm_apply_apply, G, CellPartition.cellSample, CellPartition.mem_latticeBox,
       hboxshift, hpos]
   have hB : (Finset.univ.filter (fun x : ↥(rectangularDomain L L) ↦
-      CellPartition.cellIndex o' s (integerPoint x.val) ∈ A)) = B.map σ.toEmbedding := by
+      AngularGrid.owner o' s (integerPoint x.val) ∈ A)) = B.map σ.toEmbedding := by
     ext y
     obtain ⟨v, rfl⟩ := σ.surjective y
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map_equiv,

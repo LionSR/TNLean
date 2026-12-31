@@ -95,10 +95,6 @@ open MPSTensor MPOTensor
 
 /-! ### The fusion ring and its regular representation -/
 
-/-- The Fibonacci fusion matrix `N_τ = [[0, 1], [1, 1]]`, the matrix of multiplication by `τ` in
-the basis `1, τ` of the fusion ring `ℤ[τ]/(τ² - τ - 1)` (data file §5). -/
-def fibFusionMatrix : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 1, 1]
-
 /-- The structure constants `N_{ab}^c` of the Fibonacci fusion ring, as the two matrices of its
 regular representation: `N_1 = 1` and `N_τ = fibFusionMatrix` (data file §5). -/
 def fibNim : Fin 2 → Fin 2 → Fin 2 → ℕ

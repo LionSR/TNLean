@@ -51,7 +51,7 @@ theorem one_sub_twoSiteBondInteraction_mulVec_sptFixedPointTensor
   simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply,
     twoSiteBondInteraction_mulVec_apply]
   erw [groundSpaceMap_sptFixedPointTensor_two_apply]
-  simp only [sptPair, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm]
+  simp only [finProdFinEquiv.symm, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm]
   simp only [bondPenalty, Matrix.sub_apply, Matrix.one_apply,
     bondVectorProjection, Matrix.vecMulVec_apply, sub_mul,
     Finset.sum_sub_distrib]

@@ -10,6 +10,7 @@ public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 public import TNLean.MPS.Examples.Shift.Shift
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+public import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.Examples.Shift.ShiftStandardForms
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
@@ -224,8 +225,8 @@ private theorem map_star_swapTensorSwapMatrix :
 
 private theorem map_star_reindex_shift {X : Matrix ((Fin d × Fin d) × (Fin d × Fin d))
     ((Fin d × Fin d) × (Fin d × Fin d)) ℂ} (hX : X.map (starRingEnd ℂ) = X) :
-    (reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) X).map
-      (starRingEnd ℂ) = reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) X := by
+    (reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) X).map
+      (starRingEnd ℂ) = reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) X := by
   change reindex _ _ (X.map (starRingEnd ℂ)) = _
   rw [hX]
 
@@ -238,13 +239,13 @@ private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZe
     {D : ℕ} {U : MPOTensor (d * d) D} (hU : IsMPUCanonicalFormII U) (hstar : mapStar U = U)
     {A B : Matrix ((Fin d × Fin d) × (Fin d × Fin d)) ((Fin d × Fin d) × (Fin d × Fin d)) ℂ}
     (S : TwoSiteStandardFormData (U.blockOp 2)
-      (reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) A)
-      (reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) B))
+      (reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) A)
+      (reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d) B))
     (hA : A.map (starRingEnd ℂ) = A) (hB : B.map (starRingEnd ℂ) = B)
     (hAB : A.det * B.det = 1) (hAe : Even d → A.det = 1) (hBe : Even d → B.det = 1) :
     StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin (d * d)))
       (U.blockOp 2) ((shiftExampleU₁ d).blockOp 2) (Equiv.refl _) := by
-  set P := shiftTwoSitePhysicalEquiv d
+  set P := MPOTensor.pairPairEquiv d
   have h₁ := shiftExampleU₁CanonicalFormII d
   have S₁ := shiftExampleU₁BlockedStandardForm d
   rcases Nat.even_or_odd d with hd | hd

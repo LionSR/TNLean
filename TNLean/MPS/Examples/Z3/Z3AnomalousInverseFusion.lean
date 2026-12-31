@@ -103,34 +103,36 @@ zero slots, the target, a zero slot. The remainder is nilpotent of order exactly
 sitewise intertwiner spaces vanish.
 -/
 
-/-- The change of bond coordinates of the block `U ⊗ U† → δ` (data file §2.2); its inverse
-`udGaugeInvEis` has the adapted basis as columns and unit determinant. -/
-def udGaugeEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
+/-- The change of bond coordinates of the two blocks `U ⊗ U† → δ` and `U† ⊗ U → δ` (data file
+§§2.2--2.3); its inverse
+`scalarGaugeInvEis` has the adapted basis as columns and unit determinant. -/
+def scalarGaugeEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
   !![⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨-1, -1⟩, ⟨1, 0⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩;
      ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, 0⟩]
 
-/-- The inverse change of bond coordinates of the block `U ⊗ U† → δ` (data file §2.2). -/
-def udGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
+/-- The inverse change of bond coordinates of the two blocks `U ⊗ U† → δ` and `U† ⊗ U → δ`
+(data file §§2.2--2.3). -/
+def scalarGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
   !![⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩;
      ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
      ⟨1, 1⟩, ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩]
 
-/-- The single target of the block `U ⊗ U† → δ`. -/
-def udTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
+/-- The single target of the blocks `U ⊗ U† → δ` and `U† ⊗ U → δ`. -/
+def scalarTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
 
 theorem udTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
-    udTarget s a = complexOfEisenstein (identityEis a) :=
+    scalarTarget s a = complexOfEisenstein (identityEis a) :=
   rfl
 
 /-- **The multi-block asymmetric compression datum of the block `U ⊗ U† → δ`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.2): the stacked tensor of `U ⊗ U†` compresses onto `δ` with `3`
 zero slots. -/
-def ud_compression : MultiBlockCompression udStack oneSlot udTarget :=
+def ud_compression : MultiBlockCompression udStack oneSlot scalarTarget :=
   .ofRingFlag eisensteinToComplex 3 scalarPos (by decide) (by decide) udStackEis udStack_eq
-    (fun _ => identityEis) udTarget_eq udGaugeEis udGaugeInvEis (by decide_sparse)
+    (fun _ => identityEis) udTarget_eq scalarGaugeEis scalarGaugeInvEis (by decide_sparse)
     (by decide_sparse)
 
 /-- **The word-trace form of `U ⊗ U† → δ`** (data file §2.2): at every positive length the stacked
@@ -172,23 +174,24 @@ theorem ud_remainder_eq (i : Fin 3 × Fin 3) :
     udTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_sub]
   rfl
 
-/-- The three letters carrying the nonzero remainder matrices of `U ⊗ U† → δ`. -/
-def udRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]
+/-- The three letters carrying the nonzero remainder matrices of `U ⊗ U† → δ` and of
+`U† ⊗ U → δ`. -/
+def scalarRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]
 
 private theorem udRemainder_support (a : Fin 3 × Fin 3) :
-    udRemainderEis a = 0 ∨ ∃ j, udRemainderSupport j = a := by
+    udRemainderEis a = 0 ∨ ∃ j, scalarRemainderSupport j = a := by
   revert a
   decide_sparse
 
 private theorem udRemainder_triple_support (i j l : Fin 3) :
-    udRemainderEis (udRemainderSupport i) * udRemainderEis (udRemainderSupport j) *
-      udRemainderEis (udRemainderSupport l) = 0 := by
+    udRemainderEis (scalarRemainderSupport i) * udRemainderEis (scalarRemainderSupport j) *
+      udRemainderEis (scalarRemainderSupport l) = 0 := by
   revert i j l
   decide_sparse
 
 private theorem udRemainder_triple (a b c : Fin 3 × Fin 3) :
     udRemainderEis a * udRemainderEis b * udRemainderEis c = 0 :=
-  triple_mul_eq_zero_of_support _ udRemainderSupport udRemainder_support
+  triple_mul_eq_zero_of_support _ scalarRemainderSupport udRemainder_support
     udRemainder_triple_support a b c
 
 /-- **Nilpotency of the remainder of `U ⊗ U† → δ`** (data file §2.2): every word of length three in
@@ -270,34 +273,16 @@ zero slots, the target, a zero slot. The remainder is nilpotent of order exactly
 sitewise intertwiner spaces vanish.
 -/
 
-/-- The change of bond coordinates of the block `U† ⊗ U → δ` (data file §2.3); its inverse
-`duGaugeInvEis` has the adapted basis as columns and unit determinant. -/
-def duGaugeEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
-  !![⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-     ⟨0, 0⟩, ⟨-1, -1⟩, ⟨1, 0⟩, ⟨0, 0⟩;
-     ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩;
-     ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, 0⟩]
-
-/-- The inverse change of bond coordinates of the block `U† ⊗ U → δ` (data file §2.3). -/
-def duGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
-  !![⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩;
-     ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-     ⟨1, 1⟩, ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-     ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩]
-
-/-- The single target of the block `U† ⊗ U → δ`. -/
-def duTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
-
 theorem duTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
-    duTarget s a = complexOfEisenstein (identityEis a) :=
+    scalarTarget s a = complexOfEisenstein (identityEis a) :=
   rfl
 
 /-- **The multi-block asymmetric compression datum of the block `U† ⊗ U → δ`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.3): the stacked tensor of `U† ⊗ U` compresses onto `δ` with `3`
 zero slots. -/
-def du_compression : MultiBlockCompression duStack oneSlot duTarget :=
+def du_compression : MultiBlockCompression duStack oneSlot scalarTarget :=
   .ofRingFlag eisensteinToComplex 3 scalarPos (by decide) (by decide) duStackEis duStack_eq
-    (fun _ => identityEis) duTarget_eq duGaugeEis duGaugeInvEis (by decide_sparse)
+    (fun _ => identityEis) duTarget_eq scalarGaugeEis scalarGaugeInvEis (by decide_sparse)
     (by decide_sparse)
 
 /-- **The word-trace form of `U† ⊗ U → δ`** (data file §2.3): at every positive length the stacked
@@ -339,23 +324,20 @@ theorem du_remainder_eq (i : Fin 3 × Fin 3) :
     duTarget_eq, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_sub]
   rfl
 
-/-- The three letters carrying the nonzero remainder matrices of `U† ⊗ U → δ`. -/
-def duRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]
-
 private theorem duRemainder_support (a : Fin 3 × Fin 3) :
-    duRemainderEis a = 0 ∨ ∃ j, duRemainderSupport j = a := by
+    duRemainderEis a = 0 ∨ ∃ j, scalarRemainderSupport j = a := by
   revert a
   decide_sparse
 
 private theorem duRemainder_triple_support (i j l : Fin 3) :
-    duRemainderEis (duRemainderSupport i) * duRemainderEis (duRemainderSupport j) *
-      duRemainderEis (duRemainderSupport l) = 0 := by
+    duRemainderEis (scalarRemainderSupport i) * duRemainderEis (scalarRemainderSupport j) *
+      duRemainderEis (scalarRemainderSupport l) = 0 := by
   revert i j l
   decide_sparse
 
 private theorem duRemainder_triple (a b c : Fin 3 × Fin 3) :
     duRemainderEis a * duRemainderEis b * duRemainderEis c = 0 :=
-  triple_mul_eq_zero_of_support _ duRemainderSupport duRemainder_support
+  triple_mul_eq_zero_of_support _ scalarRemainderSupport duRemainder_support
     duRemainder_triple_support a b c
 
 /-- **Nilpotency of the remainder of `U† ⊗ U → δ`** (data file §2.3): every word of length three in

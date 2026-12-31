@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+public import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Trace signs of the example time-reversal gates
@@ -79,9 +80,6 @@ local notation "Q" => Fin 2 × Fin 2
 /-- The four-qubit index type `(ℂ² ⊗ ℂ²) ⊗ (ℂ² ⊗ ℂ²)`. -/
 local notation "Q₄" => (Fin 2 × Fin 2) × (Fin 2 × Fin 2)
 
-/-- The Pauli matrix `X`. -/
-def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
 /-- The controlled-`Z` gate `CZ = diag(1, 1, 1, -1)` on `ℂ² ⊗ ℂ²`. -/
 def controlledZ : Matrix Q Q ℂ := Matrix.diagonal fun p ↦ if p = (1, 1) then -1 else 1
 
@@ -143,8 +141,8 @@ private theorem controlledZ_eq_map : controlledZ = controlledZZ.map ι := by
     by_cases h₁ : p = (1, 1) <;> simp [controlledZ, controlledZZ, h₁]
   · simp [controlledZ, controlledZZ, h]
 
-private theorem pauliXX_eq_map : pauliX ⊗ₖ pauliX = pauliXXZ.map ι := by
-  have hX (a b : Fin 2) : pauliX a b = if a = 1 - b then 1 else 0 := by
+private theorem pauliXX_eq_map : (SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0) = pauliXXZ.map ι := by
+  have hX (a b : Fin 2) : (SpinCover.pauli 0) a b = if a = 1 - b then 1 else 0 := by
     fin_cases a <;> fin_cases b <;> rfl
   ext ⟨a, b⟩ ⟨c, e⟩
   rw [Matrix.kroneckerMap_apply, hX, hX, ite_zero_mul_ite_zero, mul_one]
@@ -186,7 +184,8 @@ private theorem timeReversalTraceZ_one : timeReversalTraceZ 1 1 = 4 := by
 Source: arXiv:1703.09188, example CZX, lines 1906--1943, with the sign of equation
 `eq:sigma-from-trace`, lines 1595--1611; the source prints `σ⁽¹⁾ = -1`. -/
 theorem timeReversalSign_czx :
-    timeReversalSign (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ = -1 := by
+    timeReversalSign (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))) controlledZ =
+        -1 := by
   rw [timeReversalSign, pauliXX_eq_map, controlledZ_eq_map, ← Matrix.map_mul,
     timeReversalTrace_map, timeReversalTraceZ_czx]
   simp only [Fintype.card_fin]
@@ -214,7 +213,8 @@ theorem timeReversalSign_I_smul_one :
 Source: arXiv:1703.09188, lines 1945--1962, the third of the other three time-reversal
 classes, with the sign of equation `eq:sigma-from-trace`; the source prints `σ⁽¹⁾ = 1`. -/
 theorem timeReversalSign_I_smul_czx :
-    timeReversalSign (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ = 1 := by
+    timeReversalSign (Complex.I • (controlledZ * ((SpinCover.pauli 0) ⊗ₖ (SpinCover.pauli 0))))
+        controlledZ = 1 := by
   rw [timeReversalSign_smul_left, timeReversalSign_czx, Complex.I_sq]
   norm_num
 

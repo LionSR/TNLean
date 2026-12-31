@@ -31,12 +31,12 @@ theorem twoSiteBondInteraction_mulVec_apply {D : ℕ}
     (f : Cfg (D * D) 2 → ℂ) (s : Cfg (D * D) 2) :
     (twoSiteBondInteraction K).mulVec f s =
       ∑ b : Fin D, ∑ c : Fin D,
-        K ((sptPair (s 0)).2, (sptPair (s 1)).1) (b, c) *
-          f ![finProdFinEquiv ((sptPair (s 0)).1, b),
-            finProdFinEquiv (c, (sptPair (s 1)).2)] := by
+        K ((finProdFinEquiv.symm (s 0)).2, (finProdFinEquiv.symm (s 1)).1) (b, c) *
+          f ![finProdFinEquiv ((finProdFinEquiv.symm (s 0)).1, b),
+            finProdFinEquiv (c, (finProdFinEquiv.symm (s 1)).2)] := by
   simp only [Matrix.mulVec, dotProduct]
   rw [← Equiv.sum_comp (twoSiteBondEquiv D).symm]
-  simp [Fintype.sum_prod_type, twoSiteBondInteraction_apply, twoSiteBondEquiv, sptPair]
+  simp [Fintype.sum_prod_type, twoSiteBondInteraction_apply, twoSiteBondEquiv, finProdFinEquiv.symm]
 
 /-- A two-site bond operator acts only on the middle factor of a vector
 whose exterior dependence is arbitrary. Source: arXiv:1010.3732,
@@ -45,13 +45,13 @@ theorem twoSiteBondInteraction_mulVec_separable {D : ℕ}
     (K : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
     (η : Fin D × Fin D → ℂ) (F : Fin D → Fin D → ℂ) :
     (twoSiteBondInteraction K).mulVec
-      (fun s => η ((sptPair (s 0)).2, (sptPair (s 1)).1) *
-        F (sptPair (s 0)).1 (sptPair (s 1)).2) =
-      fun s => (K.mulVec η) ((sptPair (s 0)).2, (sptPair (s 1)).1) *
-        F (sptPair (s 0)).1 (sptPair (s 1)).2 := by
+      (fun s => η ((finProdFinEquiv.symm (s 0)).2, (finProdFinEquiv.symm (s 1)).1) *
+        F (finProdFinEquiv.symm (s 0)).1 (finProdFinEquiv.symm (s 1)).2) =
+      fun s => (K.mulVec η) ((finProdFinEquiv.symm (s 0)).2, (finProdFinEquiv.symm (s 1)).1) *
+        F (finProdFinEquiv.symm (s 0)).1 (finProdFinEquiv.symm (s 1)).2 := by
   ext s
   rw [twoSiteBondInteraction_mulVec_apply]
-  simp only [sptPair, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [finProdFinEquiv.symm, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, Equiv.symm_apply_apply, Matrix.mulVec, dotProduct,
     Fintype.sum_prod_type, ← mul_assoc, ← Finset.sum_mul]
 
@@ -75,8 +75,9 @@ theorem twoSiteBondPenalty_mulVec_separable {D : ℕ}
     (F : Fin D → Fin D → ℂ) :
     (twoSiteBondInteraction
       (Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm (bondPenalty η))).mulVec
-      (fun s => η (finProdFinEquiv ((sptPair (s 0)).2, (sptPair (s 1)).1)) *
-        F (sptPair (s 0)).1 (sptPair (s 1)).2) = 0 := by
+      (fun s => η (finProdFinEquiv ((finProdFinEquiv.symm (s 0)).2,
+          (finProdFinEquiv.symm (s 1)).1)) *
+        F (finProdFinEquiv.symm (s 0)).1 (finProdFinEquiv.symm (s 1)).2) = 0 := by
   have hK : (Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
       (bondPenalty η)).mulVec (η ∘ finProdFinEquiv) = 0 := by
     simp only [Matrix.reindex_apply, Equiv.symm_symm, Matrix.submatrix_mulVec_equiv,

@@ -36,7 +36,7 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} {G : Type*} [Group G]
 local notation "X" => TorusVertex width height
-local instance restrictedObstructionQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- The group element of a step of the dual lattice: `u` and `v` on the two seams through `c`, and
 one elsewhere. -/

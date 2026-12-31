@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Tensor.Words.CyclicTrace
 
@@ -138,13 +139,13 @@ theorem star_splitLegPhase_mul (g : Multiplicative (ZMod 2 × ZMod 2)) (a b : Fi
   have hz : star (zSign a) * zSign a = 1 := by
     simp only [zSign, star_pow, star_neg, star_one, ← mul_pow, neg_one_mul,
       neg_neg, one_pow]
-  have hc : star (czSign a b) * czSign a b = 1 := by
-    simp only [czSign, star_pow, star_neg, star_one, ← mul_pow, neg_one_mul,
+  have hc : star (Fin.bitSign a b) * Fin.bitSign a b = 1 := by
+    simp only [Fin.bitSign, star_pow, star_neg, star_one, ← mul_pow, neg_one_mul,
       neg_neg, one_pow]
   simp only [splitLegPhase]
   split_ifs <;> simp only [one_mul, mul_one, star_one, hz, hc, star_mul]
   calc
-    _ = (star (zSign a) * zSign a) * (star (czSign a b) * czSign a b) := by ring
+    _ = (star (zSign a) * zSign a) * (star (Fin.bitSign a b) * Fin.bitSign a b) := by ring
     _ = 1 := by rw [hz, hc, one_mul]
 
 /-- The combined periodic operators are unitary at every positive length. -/

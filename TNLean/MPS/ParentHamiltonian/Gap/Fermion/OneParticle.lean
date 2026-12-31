@@ -39,7 +39,7 @@ theorem creation_vacuum (i : V) :
     generalize σ j = x
     rcases lt_trichotomy j i with hij | rfl | hij
     · fin_cases x <;> simp [hij, hij.ne, fermionSign]
-    · fin_cases x <;> simp [fermionLower]
+    · fin_cases x <;> simp [qubitLowering]
     · fin_cases x <;> simp [not_lt_of_gt hij, hij.ne']
   simp only [h, Finset.prod_ite_zero, Finset.mem_univ, forall_const, ← funext_iff,
     Finset.prod_const_one, Pi.single_apply]

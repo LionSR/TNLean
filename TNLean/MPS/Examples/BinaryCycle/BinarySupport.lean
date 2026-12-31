@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
 import QICLean.Algebra.Matrix.MatrixCyclicTracePower
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Effective binary-support model for CPSV16 Example 4.11
@@ -178,28 +179,26 @@ theorem partitionFunction_eq_trace_pow {N : ℕ} [NeZero N] :
   rw [partitionFunction, trace_pow_eq_sum_cyclic_product]
   simp only [cycleWeight]
 
-private def hadamard : Matrix (Fin 2) (Fin 2) ℂ := !![1, 1; 1, -1]
-
 private def eigenvalueMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![3 / 2, 1 / 2]
 
 private lemma hadamard_mul_half_hadamard :
-    hadamard * ((1 / 2 : ℂ) • hadamard) = 1 := by
+    Matrix.walshHadamard * ((1 / 2 : ℂ) • Matrix.walshHadamard) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [hadamard, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+    simp [Matrix.walshHadamard, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
 
 private lemma half_hadamard_mul_hadamard :
-    ((1 / 2 : ℂ) • hadamard) * hadamard = 1 := by
+    ((1 / 2 : ℂ) • Matrix.walshHadamard) * Matrix.walshHadamard = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [hadamard, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+    simp [Matrix.walshHadamard, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
 
 private lemma hadamard_mul_eigenvalueMatrix_eq_weightMatrix_mul_hadamard :
-    hadamard * eigenvalueMatrix = weightMatrix * hadamard := by
+    Matrix.walshHadamard * eigenvalueMatrix = weightMatrix * Matrix.walshHadamard := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [hadamard, eigenvalueMatrix, weightMatrix, Matrix.mul_apply,
+    simp [Matrix.walshHadamard, eigenvalueMatrix, weightMatrix, Matrix.mul_apply,
       Fin.sum_univ_two] <;> norm_num
 
 /-- Every entry of a power of the binary weight matrix has its exact Hadamard-basis
@@ -208,19 +207,19 @@ theorem weightMatrix_pow_apply (N : ℕ) (a b : Fin 2) :
     (weightMatrix ^ N) a b =
       (((3 : ℂ) / 2) ^ N + (if a = b then 1 else -1) * ((1 : ℂ) / 2) ^ N) / 2 := by
   have hmatrix : weightMatrix ^ N =
-      hadamard * eigenvalueMatrix ^ N * ((1 / 2 : ℂ) • hadamard) := by
+      Matrix.walshHadamard * eigenvalueMatrix ^ N * ((1 / 2 : ℂ) • Matrix.walshHadamard) := by
     calc
       weightMatrix ^ N = weightMatrix ^ N * 1 := by rw [Matrix.mul_one]
-      _ = weightMatrix ^ N * (hadamard * ((1 / 2 : ℂ) • hadamard)) := by
+      _ = weightMatrix ^ N * (Matrix.walshHadamard * ((1 / 2 : ℂ) • Matrix.walshHadamard)) := by
         rw [hadamard_mul_half_hadamard]
-      _ = (weightMatrix ^ N * hadamard) * ((1 / 2 : ℂ) • hadamard) := by
+      _ = (weightMatrix ^ N * Matrix.walshHadamard) * ((1 / 2 : ℂ) • Matrix.walshHadamard) := by
         rw [Matrix.mul_assoc]
-      _ = hadamard * eigenvalueMatrix ^ N * ((1 / 2 : ℂ) • hadamard) := by
-        rw [(show SemiconjBy hadamard eigenvalueMatrix weightMatrix from
+      _ = Matrix.walshHadamard * eigenvalueMatrix ^ N * ((1 / 2 : ℂ) • Matrix.walshHadamard) := by
+        rw [(show SemiconjBy Matrix.walshHadamard eigenvalueMatrix weightMatrix from
           hadamard_mul_eigenvalueMatrix_eq_weightMatrix_mul_hadamard).pow_right N]
   rw [hmatrix]
   fin_cases a <;> fin_cases b <;>
-    simp [hadamard, eigenvalueMatrix, Matrix.diagonal_pow, Matrix.mul_apply,
+    simp [Matrix.walshHadamard, eigenvalueMatrix, Matrix.diagonal_pow, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.vecMul, dotProduct] <;> ring
 
 /-- A cycle with a nonempty retained prefix factors into its internal edges and

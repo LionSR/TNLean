@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import QICLean.Circuit.Model.Unitary
+public import TNLean.Algebra.FinWindow
 import QICLean.Analysis.Norm.ExpectationOverlap
 import TNLean.MPS.Preparation.Correlations.BlockVariance
 import QICLean.Circuit.Model.UnitaryRing
@@ -301,7 +302,7 @@ private theorem inner_window_mul_window_eq {T N L p r : ℕ} [NeZero N] {ψ : Cf
           (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (p + r) hpr) Y)
           (WithLp.toLp 2 ψ)⟫_ℂ := by
   have hsep : ManyBody.IsGraphSeparated (SimpleGraph.cycleGraph N)
-      (MPSPreparation.window N p L) (MPSPreparation.window N (p + r) L) (2 * T) :=
+      (Fin.window N p L) (Fin.window N (p + r) L) (2 * T) :=
     MPSPreparation.isGraphSeparated_window (by omega) (by omega)
   have hmX := ManyBody.placeAlong_mem_supportedOperators (X := fun _ ↦ Fin d)
     (ManyBody.chainWindow p hp) X

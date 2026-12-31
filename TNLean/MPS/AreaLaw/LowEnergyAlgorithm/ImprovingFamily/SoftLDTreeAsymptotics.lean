@@ -9,6 +9,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCa
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Algebra.Order.Star.Real
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 
 /-!
 # Cluster bond, tight window losses, and shrinking-buffer asymptotics
@@ -460,10 +461,7 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
   refine ⟨1162 * K, 11 * K ^ 2 * 111, 31 * K, by positivity, by positivity, by positivity, ?_⟩
   intro L q μ w hL hq hμ hμMax hw hwlo g S ell m t k Dc Dsingle Msoft xi
     heatWeight clusterBase order bond LL
-  have hLL1 : 1 ≤ Real.log ((L : ℝ) + 2) := by
-    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-    exact (Real.le_log_iff_exp_le (by positivity)).mpr
-      (by linarith only [Real.exp_one_lt_d9, h4])
+  have hLL1 : 1 ≤ Real.log ((L : ℝ) + 2) := one_le_log_add_two hL
   obtain ⟨hS20, hell_L, hbb⟩ := softLDTreeEll_shrinking_bounds (q := q) hL (by omega) hetaMax
     hμ hetaMax (hμMax.trans (le_mul_of_one_le_right hetaMax hLL1)) hw hwlo
   obtain ⟨hell100, _, hDsingle2, _, hlogD, _, hM, hbond⟩ :=

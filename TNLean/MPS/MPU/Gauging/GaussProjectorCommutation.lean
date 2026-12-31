@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.MPU.Gauging.GaussProjectorPlacement
 public import Mathlib.Analysis.Complex.Circle
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
-import QICLean.Algebra.Cohomology.KleinCocycleCircle
+import QICLean.Analysis.Cohomology.KleinCocycleCircle
 import QICLean.Analysis.Cohomology.CircleCohomology
 
 /-!

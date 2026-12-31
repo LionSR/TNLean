@@ -108,11 +108,6 @@ open scoped ScalarCohomology
 
 variable {D : ℕ}
 
-/-- The pair of bond labels `(a, b)` encoded by a physical index of `ℂ^D ⊗ ℂ^D`: the source
-parameterizes the local physical space as a tensor product `(a, b)` of two bond labels.
-Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex` line 1149). -/
-abbrev sptPair (i : Fin (D * D)) : Fin D × Fin D := finProdFinEquiv.symm i
-
 /-- The normalization `D^{-1/2}` of the letters `D^{-1/2} |a⟩⟨b|` of the fixed-point tensor.
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex` lines 1149–1150),
 with the local fix of the module docstring (`docs/paper-gaps/rmp_spt_fixed_point_tensor.tex`). -/
@@ -138,10 +133,10 @@ lemma sptScale_ne_zero [NeZero D] : sptScale D ≠ 0 := by
 (`Papers/2011.12127/TN-Review-main.tex` lines 1149–1150), with the local fix of the
 module docstring. -/
 def sptFixedPointTensor (D : ℕ) : MPSTensor (D * D) D := fun i =>
-  sptScale D • Matrix.single (sptPair i).1 (sptPair i).2 1
+  sptScale D • Matrix.single (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2 1
 
 private lemma sum_pair {M : Type*} [AddCommMonoid M] (f : Fin D × Fin D → M) :
-    ∑ i : Fin (D * D), f (sptPair i) = ∑ a : Fin D, ∑ b : Fin D, f (a, b) := by
+    ∑ i : Fin (D * D), f (finProdFinEquiv.symm i) = ∑ a : Fin D, ∑ b : Fin D, f (a, b) := by
   rw [← Fintype.sum_prod_type']
   exact Fintype.sum_equiv finProdFinEquiv.symm _ _ (fun _ => rfl)
 
@@ -330,7 +325,7 @@ theorem twistedTensor_sptFixedPointTensor (ρ : ProjectiveRepresentation (D := D
   rw [← finProdFinEquiv.sum_comp]
   simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type, ite_and, mul_ite, mul_one,
     mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  simp only [Matrix.kroneckerMap_apply, Matrix.transpose_apply, sptPair]
+  simp only [Matrix.kroneckerMap_apply, Matrix.transpose_apply, finProdFinEquiv.symm]
   rw [Finset.sum_eq_single x (fun b _ hb => by simp [hb]) (by simp),
     Finset.sum_eq_single y (fun b _ hb => by simp [hb]) (by simp)]
   simp only [ite_true]

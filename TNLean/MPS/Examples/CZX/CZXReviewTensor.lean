@@ -10,6 +10,7 @@ public import QICLean.Algebra.Matrix.MonomialMatrix
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 public import TNLean.MPS.Examples.CZX.CZXTensor
 public import TNLean.MPS.Tensor.Chain.BinaryPhase
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.Examples.CZX.CZXUnitary
 import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
@@ -131,7 +132,7 @@ theorem printed2017Tensor_eq_smul_reviewCZXTensor :
   change _ = (↑(Real.sqrt 2) : ℂ)⁻¹ * reviewCZXTensor (i, j) l r
   rw [reviewCZXTensor_apply]
   fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
-    simp [MPOTensor.CZX.printed2017Tensor, MPSTensor.pauliX, Fin.rev]
+    simp [MPOTensor.CZX.printed2017Tensor, SpinCover.pauli_zero, Fin.rev]
 
 /-! ### The periodic operator -/
 

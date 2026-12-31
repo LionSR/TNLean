@@ -114,7 +114,8 @@ a stack reverses its order. -/
 theorem HasLocalizedEnds.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {X Y : Matrix (Fin D₁) (Fin D₁) ℂ} {U V : Matrix (Fin D₂) (Fin D₂) ℂ}
     (hA : HasLocalizedEnds A X Y k) (hB : HasLocalizedEnds B U V l) :
-    HasLocalizedEnds (MPOTensor.mulTensor A B) (pairMatrix X U) (pairMatrix Y V) (k + l) where
+    HasLocalizedEnds (MPOTensor.mulTensor A B) (productBoundary X U) (productBoundary Y V) (k + l)
+        where
   posX := (hA.posX.kronecker hB.posX).submatrix finProdFinEquiv.symm.injective
   posY := (hA.posY.kronecker hB.posY).submatrix finProdFinEquiv.symm.injective
   left := hA.left.mulTensor hB.left
@@ -131,7 +132,7 @@ With a common range bound, stacking two layers costs no additional sites. -/
 theorem HasFixedEnds.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
     {X Y : Matrix (Fin D₁) (Fin D₁) ℂ} {U V : Matrix (Fin D₂) (Fin D₂) ℂ}
     (hA : HasFixedEnds A X Y k) (hB : HasFixedEnds B U V k) :
-    HasStableEnds (MPOTensor.mulTensor A B) (pairMatrix X U) (pairMatrix Y V) k where
+    HasStableEnds (MPOTensor.mulTensor A B) (productBoundary X U) (productBoundary Y V) k where
   posX := (hA.posX.kronecker hB.posX).submatrix finProdFinEquiv.symm.injective
   posY := (hA.posY.kronecker hB.posY).submatrix finProdFinEquiv.symm.injective
   left := IsStableAt.mulTensor (by rw [sum_gramEnd, hA.fixedX]) hB.left

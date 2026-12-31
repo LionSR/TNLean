@@ -121,26 +121,19 @@ private theorem mappedAdj (horizontal : Bool) (p : X) {i j : Fin 6}
       (actualRouteIso horizontal p j).val :=
   SimpleGraph.induce_adj.mp ((actualRouteIso horizontal p).map_rel_iff'.mpr h)
 
-private def next (ax : Bool) (q : X) : X :=
-  if ax then (q.1, q.2 + 1) else (q.1 + 1, q.2)
-private theorem step (ax : Bool) (q : X) : (Γₜ).Adj q (next ax q) := by
-  cases ax
-  · exact torusGraph_adj_right q.1 q.2
-  · exact torusGraph_adj_up q.1 q.2
-
 omit [Fintype G] in
 private theorem mappedTransport (horizontal : Bool) (p : X) (u : Edge Γₜ → G)
     (i j : Fin 6) (h : (Γₜ).Adj (actualRouteIso horizontal p i).val
       (actualRouteIso horizontal p j).val)
     (ax rev : Bool) (q : X)
-    (hi : (actualRouteIso horizontal p i).val = if rev then next ax q else q)
-    (hj : (actualRouteIso horizontal p j).val = if rev then q else next ax q) :
+    (hi : (actualRouteIso horizontal p i).val = if rev then nextVertex ax q else q)
+    (hj : (actualRouteIso horizontal p j).val = if rev then q else nextVertex ax q) :
     regularDirectedTransport u h =
       if rev then (torusDirectedBondTransport ax u q)⁻¹ else torusDirectedBondTransport ax u q := by
   cases rev
-  · exact regularDirectedTransport_eq_of_endpoints u h (step ax q) hi hj
-  · exact (regularDirectedTransport_eq_of_endpoints u h (step ax q).symm hi hj).trans
-      (regularDirectedTransport_symm u (step ax q))
+  · exact regularDirectedTransport_eq_of_endpoints u h (adj_nextVertex ax q) hi hj
+  · exact (regularDirectedTransport_eq_of_endpoints u h (adj_nextVertex ax q).symm hi hj).trans
+      (regularDirectedTransport_symm u (adj_nextVertex ax q))
 
 omit [Fintype G] in
 private theorem transportTable (horizontal : Bool) (p : X) (u : Edge Γₜ → G) :
@@ -161,25 +154,25 @@ private theorem transportTable (horizontal : Bool) (p : X) (u : Edge Γₜ → G
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine mappedTransport horizontal p u 0 1 _ (!horizontal) false
       p ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
   · refine mappedTransport horizontal p u 1 2 _ (!horizontal) false
       (actualRouteOffset horizontal p 1 0) ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
   · refine mappedTransport horizontal p u 2 3 _ horizontal false
       (actualRouteOffset horizontal p 2 0) ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
   · refine mappedTransport horizontal p u 3 4 _ (!horizontal) true
       (actualRouteOffset horizontal p 1 1) ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
   · refine mappedTransport horizontal p u 4 5 _ (!horizontal) true
       (actualRouteOffset horizontal p 0 1) ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
   · refine mappedTransport horizontal p u 0 5 _ horizontal false
       p ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
   · refine mappedTransport horizontal p u 1 4 _ horizontal false
       (actualRouteOffset horizontal p 1 0) ?_ ?_ <;> rw [coordinates] <;>
-      cases horizontal <;> norm_num [actualRouteOffset, next, add_assoc]
+      cases horizontal <;> norm_num [actualRouteOffset, nextVertex, add_assoc]
 
 private theorem chord_zero (horizontal : Bool) (p : X) :
     ManyBody.Edge.ofAdj (mappedAdj horizontal p (by decide : twoPlaquetteGraph.Adj 0 5)) =
@@ -405,12 +398,12 @@ theorem torusActualRouteFluxMove_transport_of_vacancy (horizontal reverse : Bool
 
 private theorem middleChord (horizontal : Bool) (p : X) :
     (actualRouteChord horizontal p 1).val.val =
-        ManyBody.Edge.ofAdj (step horizontal (actualRouteOffset horizontal p 1 0)) := by
+        ManyBody.Edge.ofAdj (adj_nextVertex horizontal (actualRouteOffset horizontal p 1 0)) := by
   rw [← chord_one horizontal p]
   apply ManyBody.Edge.ofAdj_eq_ofAdj _ _
   apply Or.inl
   constructor <;> rw [coordinates] <;> cases horizontal <;>
-    norm_num [actualRouteOffset, next, add_assoc]
+    norm_num [actualRouteOffset, nextVertex, add_assoc]
 
 /-- Actual target vacancy identifies the physical coordinate operation with
 the literal one-bond update, including all exterior and crossing coefficients.
@@ -422,10 +415,11 @@ theorem torusActualRouteFluxMove_eq_update_of_vacancy (horizontal reverse : Bool
     torusActualRouteFluxMove horizontal reverse p u =
       torusActualRouteFluxUpdate horizontal reverse p u := by
   funext e
-  by_cases he : e = ManyBody.Edge.ofAdj (step horizontal (actualRouteOffset horizontal p 1 0))
+  by_cases he : e = ManyBody.Edge.ofAdj (adj_nextVertex horizontal (actualRouteOffset horizontal p
+      1 0))
   · subst e
     apply regularDirectedTransport_injective_on_edge
-      (step horizontal (actualRouteOffset horizontal p 1 0))
+      (adj_nextVertex horizontal (actualRouteOffset horizontal p 1 0))
     change torusDirectedBondTransport horizontal
       (torusActualRouteFluxMove horizontal reverse p u) (actualRouteOffset horizontal p 1 0) =
       torusDirectedBondTransport horizontal

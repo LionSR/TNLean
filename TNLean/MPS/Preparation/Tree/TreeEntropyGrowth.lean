@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Tree.TreeEntropy
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Hermitian.EigenvalueTracePower
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Entropy.Renyi.VonNeumannBound
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # A tree tensor network with logarithmic entropy
@@ -18,9 +20,11 @@ A tree of isometries of virtual dimension four on `4^m` sites whose first `L` si
 `MPSPreparation.IsometryTree.vonNeumannEntropy_interval_le` this shows that the entropy of an
 interval in a tree tensor network can grow with the logarithm of its length, and not faster.
 
-The virtual index is a pair of bits. A vertex passes the first bit to the first bit of the left
+The virtual index is a pair of bits. A vertex passes the first bit to the first bit of
+the left
 descendant, the second bit to the first bit of the right descendant, and puts the two remaining
-bits in a maximally entangled state. So the vertex entangles the second and the fourth quarter of
+bits in a maximally entangled state. So the vertex entangles the second and the fourth
+quarter of
 its sites. The cut lies near two thirds of the tree, and alternately near one third and two thirds
 of the subtrees that contain it, so it separates such a pair at every depth.
 
@@ -119,20 +123,20 @@ private lemma openPurity_fork {n₁ n₂ : ℕ} (l : IsometryTree d χ 1 h n₁)
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   rw [Finset.sum_mul_sum, ← Fintype.sum_prod_type', Finset.mul_sum]
 
-/-- The virtual index as a pair of bits. -/
-private def bits : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-
-/-- The two indices after the vertex, for the bits `i` at the root and the bit `c` of the new
+/-- The two indices after the vertex, for the bits `i` at the root and the bit `c` of
+the new
 pair. -/
 private def pairIndex (i : Fin 4) (c : Fin 2) : Fin 2 → Fin 4 :=
-  ![bits ((bits.symm i).1, c), bits ((bits.symm i).2, c)]
+  ![Fin.twoProdEquiv ((Fin.twoProdEquiv.symm i).1, c), Fin.twoProdEquiv ((Fin.twoProdEquiv.symm
+      i).2, c)]
 
 private lemma pairIndex_injective {i j : Fin 4} {c c' : Fin 2} :
     pairIndex i c = pairIndex j c' ↔ i = j ∧ c = c' := by
   revert i j c c'
   decide
 
-/-- The vertex: the two bits at the root go to the first bits of the descendants, and the second
+/-- The vertex: the two bits at the root go to the first bits of the
+descendants, and the second
 bits of the descendants are maximally entangled. -/
 private noncomputable def pairVertex : Matrix (Fin 2 → Fin 4) (Fin 4) ℂ :=
   .of fun e i ↦ ∑ c, if e = pairIndex i c then ((√2 : ℝ) : ℂ)⁻¹ else 0
@@ -149,10 +153,6 @@ private lemma sum_pairVertex (i : Fin 4) (f : (Fin 2 → Fin 4) → ℂ) :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun c _ ↦ by simp [ite_mul]
 
-private lemma inv_sqrt_two_mul_self : ((√2 : ℝ) : ℂ)⁻¹ * ((√2 : ℝ) : ℂ)⁻¹ = 2⁻¹ := by
-  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-  norm_num
-
 private lemma pairVertex_isIsometry : pairVertex.IsIsometry := by
   change pairVertexᴴ * pairVertex = 1
   ext j i
@@ -162,7 +162,7 @@ private lemma pairVertex_isIsometry : pairVertex.IsIsometry := by
   by_cases hij : i = j
   · subst hij
     have h : ((√2 : ℝ) : ℂ)⁻¹ * (((√2 : ℝ) : ℂ)⁻¹ + ((√2 : ℝ) : ℂ)⁻¹) = 1 := by
-      linear_combination 2 * inv_sqrt_two_mul_self
+      linear_combination 2 * (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
     simpa using h
   · simp [hij, Ne.symm hij, eq_comm]
 
@@ -218,10 +218,10 @@ private lemma openPurity_pairTree (m : ℕ) (i j k l : Fin 4) :
   | succ m ih =>
     have hA (i j k l : Fin 4) : (pairTree (2 * m + 1)).openPurity (fun s ↦ s.val < cutPosition m)
         i j k l = 2⁻¹ * (4 : ℂ)⁻¹ ^ m *
-          (((if (bits.symm i).1 = (bits.symm l).1 then 1 else 0) *
-            if (bits.symm k).1 = (bits.symm j).1 then 1 else 0) *
-          ((if (bits.symm i).2 = (bits.symm j).2 then 1 else 0) *
-            if (bits.symm k).2 = (bits.symm l).2 then 1 else 0)) := by
+          (((if (Fin.twoProdEquiv.symm i).1 = (Fin.twoProdEquiv.symm l).1 then 1 else 0) *
+            if (Fin.twoProdEquiv.symm k).1 = (Fin.twoProdEquiv.symm j).1 then 1 else 0) *
+          ((if (Fin.twoProdEquiv.symm i).2 = (Fin.twoProdEquiv.symm j).2 then 1 else 0) *
+            if (Fin.twoProdEquiv.symm k).2 = (Fin.twoProdEquiv.symm l).2 then 1 else 0)) := by
       have h1 (i j k l : Fin 4) : (pairTree (2 * m)).openPurity
           (fun s ↦ (Fin.castAdd (leaves (2 * m)) s).val < cutPosition m) i j k l = _ := ih i j k l
       have h2 (i j k l : Fin 4) := (pairTree (2 * m)).openPurity_of_forall_not
@@ -230,15 +230,15 @@ private lemma openPurity_pairTree (m : ℕ) (i j k l : Fin 4) :
       refine (openPurity_fork (pairTree (2 * m)) (pairTree (2 * m)) pairVertex
         pairVertex_isIsometry (fun s ↦ s.val < cutPosition m) i j k l).trans ?_
       simp only [star_pairVertex, sum_pairVertex, h1, h2]
-      have hr := inv_sqrt_two_mul_self
+      have hr := (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
       generalize ((√2 : ℝ) : ℂ)⁻¹ = r at hr
       generalize (4 : ℂ)⁻¹ ^ m = q
       simp only [pairIndex, Matrix.cons_val_zero, Matrix.cons_val_one,
         EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
-      by_cases e1 : (bits.symm i).1 = (bits.symm l).1 <;>
-      by_cases e2 : (bits.symm k).1 = (bits.symm j).1 <;>
-      by_cases e3 : (bits.symm i).2 = (bits.symm j).2 <;>
-      by_cases e4 : (bits.symm k).2 = (bits.symm l).2 <;>
+      by_cases e1 : (Fin.twoProdEquiv.symm i).1 = (Fin.twoProdEquiv.symm l).1 <;>
+      by_cases e2 : (Fin.twoProdEquiv.symm k).1 = (Fin.twoProdEquiv.symm j).1 <;>
+      by_cases e3 : (Fin.twoProdEquiv.symm i).2 = (Fin.twoProdEquiv.symm j).2 <;>
+      by_cases e4 : (Fin.twoProdEquiv.symm k).2 = (Fin.twoProdEquiv.symm l).2 <;>
       simp [e1, e2, e3, e4]
       linear_combination (2 * q * (r * r + 2⁻¹)) * hr
     have h1 (i j k l : Fin 4) : (pairTree (2 * m + 1)).openPurity
@@ -251,19 +251,20 @@ private lemma openPurity_pairTree (m : ℕ) (i j k l : Fin 4) :
     refine (openPurity_fork (pairTree (2 * m + 1)) (pairTree (2 * m + 1)) pairVertex
       pairVertex_isIsometry (fun s ↦ s.val < cutPosition (m + 1)) i j k l).trans ?_
     simp only [star_pairVertex, sum_pairVertex, h1, h2]
-    have hr := inv_sqrt_two_mul_self
+    have hr := (Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two)
     generalize ((√2 : ℝ) : ℂ)⁻¹ = r at hr
     rw [pow_succ]
     generalize (4 : ℂ)⁻¹ ^ m = q
-    have hi (i j : Fin 4) : i = j ↔ (bits.symm i).1 = (bits.symm j).1 ∧
-        (bits.symm i).2 = (bits.symm j).2 := by rw [← Prod.ext_iff, bits.symm.injective.eq_iff]
+    have hi (i j : Fin 4) : i = j ↔ (Fin.twoProdEquiv.symm i).1 = (Fin.twoProdEquiv.symm j).1 ∧
+        (Fin.twoProdEquiv.symm i).2 = (Fin.twoProdEquiv.symm j).2 := by
+            rw [← Prod.ext_iff, Fin.twoProdEquiv.symm.injective.eq_iff]
     simp only [hi i l, hi k j]
     simp only [pairIndex, Matrix.cons_val_zero, Matrix.cons_val_one,
       EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq, Equiv.symm_apply_apply]
-    by_cases e1 : (bits.symm i).1 = (bits.symm l).1 <;>
-    by_cases e2 : (bits.symm k).1 = (bits.symm j).1 <;>
-    by_cases e3 : (bits.symm i).2 = (bits.symm l).2 <;>
-    by_cases e4 : (bits.symm k).2 = (bits.symm j).2 <;>
+    by_cases e1 : (Fin.twoProdEquiv.symm i).1 = (Fin.twoProdEquiv.symm l).1 <;>
+    by_cases e2 : (Fin.twoProdEquiv.symm k).1 = (Fin.twoProdEquiv.symm j).1 <;>
+    by_cases e3 : (Fin.twoProdEquiv.symm i).2 = (Fin.twoProdEquiv.symm l).2 <;>
+    by_cases e4 : (Fin.twoProdEquiv.symm k).2 = (Fin.twoProdEquiv.symm j).2 <;>
     simp [e1, e2, e3, e4]
     linear_combination (q * (r * r + 2⁻¹)) * hr
 

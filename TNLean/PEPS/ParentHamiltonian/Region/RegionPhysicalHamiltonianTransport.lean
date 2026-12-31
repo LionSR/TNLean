@@ -36,14 +36,6 @@ namespace TNLean.PEPS
 
 variable {V : Type*} [Fintype V] [LinearOrder V] {d e : ℕ}
 
-/-- Equality of every complementary slice determines a full physical vector. -/
-theorem regionSliceMap_ext (R : Finset V) {ψ φ : (V → Fin d) → ℂ}
-    (h : ∀ τ : RegionPhysicalConfig (d := d) (Finset.univ \ R),
-      regionSliceMap R τ ψ = regionSliceMap R τ φ) : ψ = φ := by
-  funext ξ
-  obtain ⟨⟨σ, τ⟩, rfl⟩ := (regionConfigEquiv R).symm.surjective ξ
-  exact congrFun (h τ) σ
-
 /-- A regional interaction acts on each slice by its local matrix. -/
 theorem regionSliceMap_place (R : Finset V)
     (h : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ)

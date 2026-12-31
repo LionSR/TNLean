@@ -25,7 +25,7 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ}
 local notation "X" => TorusVertex width height
-local instance rectangleTorusQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- A common initial path can be cancelled using elementary backtracks. -/
 theorem TorusDualHomotopy.cancel_prefix {R : Set X} {r a b : X}

@@ -11,6 +11,7 @@ public import QICLean.ManyBody.Sites.Lattice.RingDistance
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.Algebra.FinWindow
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
@@ -157,22 +158,6 @@ private theorem inner_move_adj {n : Type*} [Fintype n] [DecidableEq n] (A : Matr
     (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).map_star' A
   rw [h, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
-private theorem inner_cutoff_limit_deg {n : Type*} [Fintype n] [DecidableEq n]
-    {q Δ : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) {H : Matrix n n ℂ} (hH : H.IsHermitian)
-    (A : Matrix n n ℂ) {v w : EuclideanSpace ℂ n} {E E' : ℝ}
-    (hv : H *ᵥ WithLp.ofLp v = (E : ℂ) • WithLp.ofLp v)
-    (hw : H *ᵥ WithLp.ofLp w = (E' : ℂ) • WithLp.ofLp w) :
-    Tendsto (fun ε : ℝ ↦
-      ⟪v, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
-        (gaussianNegativeFrequencyOperator (q / Δ ^ 2).toNNReal ε H A) w⟫_ℂ)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (𝓝 ((gaussianNegativeFrequencyCutoff q Δ (E - E') : ℂ) *
-        ⟪v, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A w⟫_ℂ)) := by
-  apply ((tendsto_normalized_gaussianCauchyTransform_cutoff hq hΔ (E - E')).mul_const
-    ⟪v, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A w⟫_ℂ).congr'
-  filter_upwards [self_mem_nhdsWithin] with ε hε
-  exact (inner_gaussianNegativeFrequencyOperator _ hH A hε hv hw).symm
-
 private theorem norm_degenerate_ground_commutator_le_gaussian
     {n : Type*} [Fintype n] [DecidableEq n]
     {q Δ T C v : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) (hT : 0 < T) (hC : 0 ≤ C) (hv : 0 ≤ v)
@@ -207,11 +192,11 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
       Tendsto (fun ε : ℝ ↦ ⟪b i, L (F ε)ᴴ ψ⟫_ℂ) (nhdsWithin 0 (Set.Ioi 0))
         (𝓝 ((gaussianNegativeFrequencyCutoff q Δ (E₀ - hH.eigenvalues i) : ℂ) *
           ⟪b i, L Aᴴ ψ⟫_ℂ)) := by
-    have h := (inner_cutoff_limit_deg hq hΔ hH A hψ' (hb i)).star
+    have h := (tendsto_inner_gaussianNegativeFrequencyOperator hq hΔ hH A hψ' (hb i)).star
     dsimp only [L, F]
     simpa only [star_mul', ← hadj, Complex.star_def, Complex.conj_ofReal, mul_comm] using h
   obtain ⟨ξ, hξ, hξc⟩ := exists_vector_limit_of_inner_limits' b (fun ε ↦ L (F ε) ψ) _
-    (fun i ↦ inner_cutoff_limit_deg hq hΔ hH A (hb i) hψ')
+    (fun i ↦ tendsto_inner_gaussianNegativeFrequencyOperator hq hΔ hH A (hb i) hψ')
   obtain ⟨η, hη, hηc⟩ :=
     exists_vector_limit_of_inner_limits' b (fun ε ↦ L (F ε)ᴴ ψ) _ hminus
   have hP_eq (i : n) (hi : hH.eigenvalues i = E₀) (x : EuclideanSpace ℂ n) :
@@ -862,16 +847,16 @@ private theorem exists_uniform_unital_transfer_bound_of_norm_le_one {Δ : ℝ} (
             (Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mp
               (Module.End.hasEigenvalue_iff.mpr hGap₁.1)))
     subst hEeq
-    let F := window N 0 (L x); let F' := window N (L x + t) (L x)
-    have hF : F.Nonempty := ⟨⟨0, by omega⟩, by simp [F, window, hL x]⟩
+    let F := Fin.window N 0 (L x); let F' := Fin.window N (L x + t) (L x)
+    have hF : F.Nonempty := ⟨⟨0, by omega⟩, by simp [F, Fin.window, hL x]⟩
     have hF' : F'.Nonempty :=
-      ⟨⟨L x + t, by dsimp only [N]; omega⟩, by simp [F', window, hL x]⟩
+      ⟨⟨L x + t, by dsimp only [N]; omega⟩, by simp [F', Fin.window, hL x]⟩
     have hDist : (t : ℝ) ≤ ringSupportDistance (F : Set (Fin N)) (F' : Set (Fin N)) hF hF' := by
       exact_mod_cast ((isGraphSeparated_iff_lt_ringSupportDistance _ _ hF hF' t).mp
         (isGraphSeparated_window (by omega) (by dsimp only [N]; omega))).le
     have hDisj : Disjoint (F : Set (Fin N)) (F' : Set (Fin N)) :=
       Set.disjoint_left.mpr fun k hk hk' ↦ by
-        simp only [F, F', window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
+        simp only [F, F', Fin.window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
           true_and] at hk hk'; omega
     let wX := chainWindow (N := N) (k := L x) 0 (by dsimp only [N]; omega)
     let wY := chainWindow (N := N) (k := L x) (L x + t) (by dsimp only [N]; omega)

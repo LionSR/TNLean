@@ -43,9 +43,11 @@ theorem groundSpaceMap_weightedMatrixUnitInterpolation_two_apply (D₀ D₁ : �
     (X : Matrix (Fin (D₀ + D₁)) (Fin (D₀ + D₁)) ℂ)
     (s : Fin 2 → Fin ((D₀ + D₁) * (D₀ + D₁))) :
     groundSpaceMap (weightedMatrixUnitInterpolation D₀ D₁ γ) 2 X s =
-      normalizedBondInterpolationMatrix D₀ D₁ γ (sptPair (s 0)).1 (sptPair (s 0)).1 *
-      normalizedBondInterpolationMatrix D₀ D₁ γ (sptPair (s 0)).2 (sptPair (s 1)).1 *
-      X (sptPair (s 1)).2 (sptPair (s 0)).1 := by
+      normalizedBondInterpolationMatrix D₀ D₁ γ (finProdFinEquiv.symm (s 0)).1
+          (finProdFinEquiv.symm (s 0)).1 *
+      normalizedBondInterpolationMatrix D₀ D₁ γ (finProdFinEquiv.symm (s 0)).2
+          (finProdFinEquiv.symm (s 1)).1 *
+      X (finProdFinEquiv.symm (s 1)).2 (finProdFinEquiv.symm (s 0)).1 := by
   simp only [groundSpaceMap_apply, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one,
     List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one,
     finProdFinEquiv_symm_apply, weightedMatrixUnitInterpolation, Matrix.mul_assoc]
@@ -68,13 +70,13 @@ theorem twoSiteBondInteraction_groundSpaceMap_weightedMatrixUnitInterpolation
       (groundSpaceMap (weightedMatrixUnitInterpolation D₀ D₁ γ) 2 X) = 0 := by
   have hform : groundSpaceMap (weightedMatrixUnitInterpolation D₀ D₁ γ) 2 X =
       fun s => normalizedBondInterpolationVector D₀ D₁ γ
-        (finProdFinEquiv ((sptPair (s 0)).2, (sptPair (s 1)).1)) *
+        (finProdFinEquiv ((finProdFinEquiv.symm (s 0)).2, (finProdFinEquiv.symm (s 1)).1)) *
         (normalizedBondInterpolationMatrix D₀ D₁ γ
-          (sptPair (s 0)).1 (sptPair (s 0)).1 *
-          X (sptPair (s 1)).2 (sptPair (s 0)).1) := by
+          (finProdFinEquiv.symm (s 0)).1 (finProdFinEquiv.symm (s 0)).1 *
+          X (finProdFinEquiv.symm (s 1)).2 (finProdFinEquiv.symm (s 0)).1) := by
     funext s
     rw [groundSpaceMap_weightedMatrixUnitInterpolation_two_apply]
-    simp [normalizedBondInterpolationVector, sptPair, mul_assoc, mul_left_comm]
+    simp [normalizedBondInterpolationVector, finProdFinEquiv.symm, mul_assoc, mul_left_comm]
   simpa only [hform] using twoSiteBondPenalty_mulVec_separable
     (normalizedBondInterpolationVector D₀ D₁ γ)
     (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ)

@@ -206,11 +206,6 @@ private theorem honeycombUp_add_fst [Fact (Even width)] (v : TorusVertex width h
   generalize (v.1.val + 1) % width = k at *
   omega
 
-/-- The vertical neighbour of `v` in the labelled brick-wall honeycomb: above when `x + y` is
-even and below when `x + y` is odd. -/
-def honeycombBrickVertical (v : TorusVertex width height) : TorusVertex width height :=
-  if honeycombUp width height v then (v.1, v.2 + 1) else (v.1, v.2 - 1)
-
 /-- The three incident labelled bond endpoints at a site `v` of the brick-wall honeycomb for any
 positive `width` and even `height ≥ 2`: `0` is the right horizontal bond, `1` is the left
 horizontal bond, and `2` is the unique vertical bond. -/
@@ -467,7 +462,7 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
     (ψ : (TorusVertex width height → Fin 2) → ℂ) (s : TorusVertex width height → Fin 2) :
     honeycombMultigraphStabilizer width height v ψ s =
       (-1 : ℂ) ^ ((s (v.1 + 1, v.2)).val + (s (v.1 - 1, v.2)).val +
-        (s (honeycombBrickVertical v)).val) * ψ (graphFlip v s) := by
+        (s (honeycombVertical width height v)).val) * ψ (graphFlip v s) := by
   rw [honeycombMultigraphStabilizer, graphStabilizer]
   congr 1
   unfold graphNeighborSign
@@ -498,10 +493,10 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
       (∏ u : {u : TorusVertex width height // honeycombUp width height u},
         if u.val = v then (-1 : ℂ) ^ (s (u.val.1, u.val.2 + 1)).val
         else if (u.val.1, u.val.2 + 1) = v then (-1 : ℂ) ^ (s u.val).val else 1) =
-      (-1 : ℂ) ^ (s (honeycombBrickVertical v)).val := by
+      (-1 : ℂ) ^ (s (honeycombVertical width height v)).val := by
     by_cases hv : honeycombUp width height v
     · rw [Finset.prod_eq_single ⟨v, hv⟩]
-      · simp [honeycombBrickVertical, hv]
+      · simp [honeycombVertical, hv]
       · rintro ⟨u, hu⟩ _ hne
         have h1 : u ≠ v := fun h => hne (Subtype.ext h)
         have h2 : (u.1, u.2 + 1) ≠ v := fun h => by
@@ -519,7 +514,7 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
           have : Fact (1 < height) := ⟨one_lt_of_neZero_even Fact.out⟩
           have h2 := (Prod.ext_iff.mp h).2
           simp at h2
-        simp [honeycombBrickVertical, hv, hne]
+        simp [honeycombVertical, hv, hne]
       · rintro ⟨u, hu⟩ _ hne
         have h1 : u ≠ v := fun h => hv (h ▸ hu)
         have h2 : (u.1, u.2 + 1) ≠ v := fun h => by
@@ -601,14 +596,6 @@ section SimpleGraphAgreement
 
 variable [Fact (1 < width)] [Fact (1 < height)] [Fact (2 < width)] [Fact (Even height)]
 
-omit [NeZero width] [Fact (1 < width)] in
-private theorem two_ne_zero_zmod_width : (2 : ZMod width) ≠ 0 := by
-  intro h
-  have hdvd := (ZMod.natCast_eq_zero_iff 2 width).mp (by exact_mod_cast h)
-  have hle := Nat.le_of_dvd (by norm_num) hdvd
-  have hlt : 2 < width := Fact.out
-  omega
-
 open Classical in
 /-- For `width ≥ 3` and even `height ≥ 2`, the labelled bonds of the brick-wall honeycomb
 multigraph are in bijection with the edges of the simple graph `honeycombGraph width height`. -/
@@ -633,7 +620,7 @@ noncomputable def honeycombLabelledBondEquivEdge :
         · exact absurd hu h2
         · exact hu⟩
   left_inv e := by
-    have h2ne : (2 : ZMod width) ≠ 0 := two_ne_zero_zmod_width width
+    have h2ne : (2 : ZMod width) ≠ 0 := zmod_two_ne_zero
     rcases e with v | ⟨v, hv⟩
     · dsimp only
       have hend := ManyBody.Edge.ofAdj_endpoints
@@ -666,7 +653,7 @@ noncomputable def honeycombLabelledBondEquivEdge :
         (Or.inl ⟨rfl, Prod.ext h1.symm hy⟩)
     · have hne : e.val.2.1 ≠ e.val.1.1 + 1 := by
         intro h
-        apply two_ne_zero_zmod_width width
+        apply zmod_two_ne_zero
         have : (2 : ZMod width) = (e.val.1.1 + 1) - e.val.2.1 + (e.val.2.1 + 1 - e.val.1.1) :=
             by ring
         rw [this, ← h, sub_self, zero_add, ← h1, sub_self]
@@ -727,7 +714,7 @@ theorem honeycombMultigraphStabilizer_eq (v : TorusVertex width height) :
   rw [honeycombMultigraphStabilizer_apply, honeycombStabilizer_apply,
     honeycombGraph_neighborFinset]
   have h1 : (1 : ZMod width) ≠ 0 := one_ne_zero
-  have h2 : (2 : ZMod width) ≠ 0 := two_ne_zero_zmod_width width
+  have h2 : (2 : ZMod width) ≠ 0 := zmod_two_ne_zero
   have hvert : (honeycombVertical width height v).1 = v.1 := by
     unfold honeycombVertical
     split_ifs <;> rfl
@@ -746,8 +733,7 @@ theorem honeycombMultigraphStabilizer_eq (v : TorusVertex width height) :
       rw [this, h, sub_self]
     · simp at h
   rw [Finset.prod_insert hmem2, Finset.prod_insert hmem1, Finset.prod_singleton]
-  have hveq : honeycombBrickVertical v = honeycombVertical width height v := rfl
-  rw [hveq, pow_add, pow_add]
+  rw [pow_add, pow_add]
   ring
 
 end SimpleGraphAgreement

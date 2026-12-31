@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Representation.ZMod2Representation
 import TNLean.Algebra.CyclicSuccessor
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # A second displayed circuit tuple and its gauge-invariant subspace at three and four sites
@@ -184,12 +185,14 @@ theorem circuitTupleStar_one (b : Multiplicative (ZMod 2)) : circuitTupleStar 1 
 
 @[simp]
 theorem circuitTupleStar_gen_one :
-    (circuitTupleStar gen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) = matterMatrix w := by
+    (circuitTupleStar Multiplicative.zmodTwoGen 1 : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) =
+        matterMatrix w := by
   simp [circuitTupleStar]
 
 @[simp]
 theorem circuitTupleStar_gen_gen :
-    (circuitTupleStar gen gen : Matrix (Fin 2 → Fin 4) (Fin 2 → Fin 4) ℂ) =
+    (circuitTupleStar Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : Matrix (Fin 2 →
+        Fin 4) (Fin 2 → Fin 4) ℂ) =
       matterMatrix tildeLambdaStar := by
   simp [circuitTupleStar]
 
@@ -257,7 +260,8 @@ monomial operator $G^\star\ket{s}=i^{q^\star(s)}\ket{\sigma(s)}$ with the same
 permutation part $\sigma(s)=(\overline x,a+1,a'+1)$ as the first displayed
 tuple. -/
 theorem gaussOperator_circuitTupleStar_gen :
-    GaussLaw.gaussOperator circuitTupleStar gen = monomial localPerm localPhaseStar := by
+    GaussLaw.gaussOperator circuitTupleStar Multiplicative.zmodTwoGen =
+        monomial localPerm localPhaseStar := by
   let σ : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → Equiv.Perm (Fin 2 → Fin 4) :=
     fun a _ ↦ if Multiplicative.toAdd a = 0 then 1 else matterBarFlip
   let φ : Multiplicative (ZMod 2) → Multiplicative (ZMod 2) → (Fin 2 → Fin 4) → ℂ :=
@@ -277,7 +281,7 @@ theorem gaussOperator_circuitTupleStar_gen :
     · simp only [circuitTupleStar_gen_gen, tildeLambdaStar_eq, matterMatrix_monomial, σ, φ,
         toAdd_ofAdd, one_ne_zero, ↓reduceIte]
       rfl
-  rw [GaussLaw.gaussOperator_eq_monomial circuitTupleStar σ φ hR gen]
+  rw [GaussLaw.gaussOperator_eq_monomial circuitTupleStar σ φ hR Multiplicative.zmodTwoGen]
   congr 1
   · ext ⟨i, a, b⟩ : 1
     rcases Multiplicative.zmod2_cases a with rfl | rfl
@@ -420,7 +424,7 @@ theorem isTrivialHolonomy_fiberPhaseStar_iff (hN : 3 ≤ N)
     have hhol := fiberPhaseStar_holonomy hN j pb 0
     rw [hhol, mul_comm, mul_eq_right₀ (mul_ne_zero (fiberPhaseStar_ne_zero _ _)
       (fiberPhaseStar_ne_zero _ _))] at hk
-    rcases Hypercube.zmod_two_eq_zero_or_one (starFiberLabel j pb) with h0 | h1
+    rcases ZMod.eq_zero_or_one (starFiberLabel j pb) with h0 | h1
     · exact h0
     · rw [h1, show ((1 : ZMod 2)).val = 1 from rfl] at hk
       exfalso
@@ -450,13 +454,13 @@ def placedGaussOperatorStar (N : ℕ) (hN : 2 ≤ N) (j : Fin N) :
   ManyBody.placeAlong (X := fun _ ↦ Fin (Fintype.card (Fin 4 × Multiplicative (ZMod 2))))
     (ManyBody.ringWindow hN j)
     (Matrix.reindexAlgEquiv ℂ ℂ windowCoordinates
-      (GaussLaw.gaussOperator circuitTupleStar gen))
+      (GaussLaw.gaussOperator circuitTupleStar Multiplicative.zmodTwoGen))
 
 /-- For $\mathbb Z_2$ the local Gauss projector of the second displayed tuple is
 $P^\star=(\mathrm{id}+G^\star)/2$. -/
 theorem gaussProjector_circuitTupleStar :
     GaussLaw.gaussProjector circuitTupleStar =
-      (2 : ℂ)⁻¹ • (1 + GaussLaw.gaussOperator circuitTupleStar gen) := by
+      (2 : ℂ)⁻¹ • (1 + GaussLaw.gaussOperator circuitTupleStar Multiplicative.zmodTwoGen) := by
   rw [GaussLaw.gaussProjector_eq_average, sum_multiplicative_zmod_two,
     GaussLaw.gaussOperator_one, show Fintype.card (Multiplicative (ZMod 2)) = 2 by decide]
   push_cast

@@ -33,7 +33,7 @@ the block used here is the admissibility projector of `Examples/Fibonacci.lean`,
 
 ## Main definitions
 
-* `FibonacciCompression.fibAdjacency`: the adjacency matrix `K = [[0, 1], [1, 1]]`.
+* `FibonacciCompression.fibFusionMatrix`: the adjacency matrix `K = [[0, 1], [1, 1]]`.
 * `FibonacciCompression.fibAdmissibility`: the cyclic admissibility weight `p_N`.
 
 ## Main results
@@ -63,19 +63,15 @@ namespace FibonacciCompression
 
 open MPSTensor
 
-/-- The adjacency matrix `K = [[0, 1], [1, 1]]` of the Fibonacci chain: `K_{ab} = 0` exactly for
-the neighbouring pair `ab = 00` of trivial labels. -/
-def fibAdjacency : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 1, 1]
-
 theorem fibAdjacency_apply (a b : Fin 2) :
-    fibAdjacency a b = if ¬(a = 0 ∧ b = 0) then 1 else 0 := by
+    fibFusionMatrix a b = if ¬(a = 0 ∧ b = 0) then 1 else 0 := by
   fin_cases a <;> fin_cases b <;> rfl
 
 variable {N : ℕ} [NeZero N]
 
 /-- The cyclic admissibility weight `p_N(x) = ∏_v K_{x_v x_{v+1}}` of a configuration of `N`
 labels, the last-to-first pair included. -/
-def fibAdmissibility (x : Fin N → Fin 2) : ℕ := ∏ v : Fin N, fibAdjacency (x v) (x (v + 1))
+def fibAdmissibility (x : Fin N → Fin 2) : ℕ := ∏ v : Fin N, fibFusionMatrix (x v) (x (v + 1))
 
 theorem fibAdmissibility_eq (x : Fin N → Fin 2) :
     fibAdmissibility x = if ∀ v, ¬(x v = 0 ∧ x (v + 1) = 0) then 1 else 0 := by
@@ -102,9 +98,9 @@ theorem fibAdmissibility_zero : fibAdmissibility (fun _ : Fin N ↦ (0 : Fin 2))
 
 /-- The entries of the vacuum block: `(B_1^{ij})_{lr} = δ_{ij} δ_{lj} K_{jr}`. -/
 theorem fibOne_apply (i j l r : Fin 2) :
-    fibOne (i, j) l r = if i = j ∧ l = j then (fibAdjacency j r : ℂ) else 0 := by
+    fibOne (i, j) l r = if i = j ∧ l = j then (fibFusionMatrix j r : ℂ) else 0 := by
   fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
-    simp [fibOne, fibOneGolden, fibAdjacency]
+    simp [fibOne, fibOneGolden, fibFusionMatrix]
 
 /-- Project result: blueprint `lem:asymex_fib_vacuum`,
 equation `eq:asymex_fib_vacuum_kernel`. **The kernel of the vacuum operator**:
@@ -112,7 +108,7 @@ equation `eq:asymex_fib_vacuum_kernel`. **The kernel of the vacuum operator**:
 lemma mpo_fibOne_apply (y x : Fin N → Fin 2) :
     MPOTensor.mpo fibOne N y x = if y = x then (fibAdmissibility x : ℂ) else 0 := by
   rw [MPOTensor.mpo_apply_of_forced_left_bond (π := id) (β := fun _ j ↦ j)
-    (φ := fun _ j r ↦ (fibAdjacency j r : ℂ)) fun i j l r ↦ fibOne_apply i j l r]
+    (φ := fun _ j r ↦ (fibFusionMatrix j r : ℂ)) fun i j l r ↦ fibOne_apply i j l r]
   by_cases h : y = x
   · subst h
     simp [fibAdmissibility]

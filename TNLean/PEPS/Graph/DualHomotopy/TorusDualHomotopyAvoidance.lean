@@ -202,7 +202,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-local instance dualAvoidanceQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- A step of the dual lattice as a walk of length one on the torus. -/
 def dualStepWalk {a b : X} : TorusDualStep a b → (Γₜ).Walk a b
@@ -449,7 +449,7 @@ section PhysicalAvoidance
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 local notation "X" => TorusVertex width height
-local instance physicalAvoidanceQuiver : Quiver X := torusDualQuiver width height
+attribute [local instance] torusDualQuiver
 
 /-- Dual plaquettes whose four physical corners meet the observation region.
 Source: SCP10, the native string incidence in Definition 6.13. -/

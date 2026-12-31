@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
 public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.Algebra.QubitBasics
 import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 
 /-!
@@ -253,7 +254,7 @@ theorem regionPhysicalProductMatrix_czxLShape_czxBoundaryFamily :
     (czxLShapeSimpleDualBoundary (width := width) (height := height)).boundaryMatrix *
       Matrix.reindex (czxBoundaryPairing 4 8 (by norm_num))
         (czxBoundaryPairing 4 8 (by norm_num))
-        (mpo (czxBoundaryFamily.tensor orderTwoGen) 4) :=
+        (mpo (czxBoundaryFamily.tensor Multiplicative.zmodTwoGen) 4) :=
   SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_czxBoundaryFamily
     (czxLShapeSimpleDualBoundary (width := width) (height := height))
 

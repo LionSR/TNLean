@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import TNLean.MPS.Examples.Cluster.ClusterReview
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
@@ -218,17 +219,17 @@ length, including the empty and short rings. Source: arXiv:0802.0447,
 Example 2, lines 406–411. -/
 theorem clusterTensorRMP_fullRing (L : ℕ) :
     mpvExpectation clusterTensorRMP L
-      (Matrix.piKronecker fun _ : Fin L => -pauliX) = 1 := by
+      (Matrix.piKronecker fun _ : Fin L => -(SpinCover.pauli 0)) = 1 := by
   have hunit : SpinCover.pauli 1 * (SpinCover.pauli 1)ᴴ = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli, Matrix.mul_apply, Fin.sum_univ_two]
-  have hInter (i : Fin 2) : ∑ j : Fin 2, (-pauliX) i j • clusterTensorRMP j =
+  have hInter (i : Fin 2) : ∑ j : Fin 2, (-(SpinCover.pauli 0)) i j • clusterTensorRMP j =
       (1 : ℂ) • (SpinCover.pauli 1 * clusterTensorRMP i * (SpinCover.pauli 1)ᴴ) := by
     have hi := congrArg (fun M : Mat₂ => M * (SpinCover.pauli 1)ᴴ)
       (clusterTensorRMP_pauliY_intertwine i)
     simpa only [Matrix.mul_assoc, hunit, Matrix.mul_one, one_smul] using hi
   simpa only [one_pow] using mpvExpectation_piKronecker_const_eq_phase_pow
-    clusterTensorRMP (-pauliX) (SpinCover.pauli 1) 1 hunit hInter L
+    clusterTensorRMP (-(SpinCover.pauli 0)) (SpinCover.pauli 1) 1 hunit hInter L
     (clusterTensorRMP_mpvState_ne_zero L)
 
 end MPSTensor

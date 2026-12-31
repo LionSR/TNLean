@@ -11,6 +11,7 @@ public import TNLean.MPS.Examples.Shift.ShiftStandardForms
 public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
 import QICLean.Algebra.Kronecker.PiKronecker
@@ -310,16 +311,16 @@ theorem shiftExampleU₁BlockedStandardForm_eq_sourceFactors (d : ℕ) [NeZero d
     rw [show shiftExampleU₁SourceURowEquiv d ((l.divNat, l.modNat), (r.divNat, r.modNat)) =
         (shiftExampleU₁LeftRankEquiv d (finProdFinEquiv.symm l),
           shiftExampleU₁RightRankEquiv d (finProdFinEquiv.symm r)) by rfl,
-      show shiftTwoSitePhysicalEquiv d ((i₁.divNat, i₁.modNat), (i₂.divNat, i₂.modNat)) =
-        (i₁, i₂) by simp [shiftTwoSitePhysicalEquiv, hdecode]] at h
+      show MPOTensor.pairPairEquiv d ((i₁.divNat, i₁.modNat), (i₂.divNat, i₂.modNat)) =
+        (i₁, i₂) by simp [MPOTensor.pairPairEquiv, hdecode]] at h
     rw [h, identityTensorIdentityMatrix_apply]
     simp [Matrix.one_apply, ← finProdFinEquiv.symm.injective.eq_iff,
       Fin.ext_iff, Prod.ext_iff, and_assoc]
   · intro i₁ i₂ r l
     have h := shiftExampleU₁_sourceV_fourSpin_apply d i₁.divNat i₁.modNat i₂.divNat i₂.modNat
       r.divNat r.modNat l.divNat l.modNat
-    rw [show shiftTwoSitePhysicalEquiv d ((i₁.divNat, i₁.modNat), (i₂.divNat, i₂.modNat)) =
-        (i₁, i₂) by simp [shiftTwoSitePhysicalEquiv, hdecode],
+    rw [show MPOTensor.pairPairEquiv d ((i₁.divNat, i₁.modNat), (i₂.divNat, i₂.modNat)) =
+        (i₁, i₂) by simp [MPOTensor.pairPairEquiv, hdecode],
       show shiftExampleU₁SourceVColumnEquiv d ((r.divNat, r.modNat), (l.divNat, l.modNat)) =
         (shiftExampleU₁RightRankEquiv d (finProdFinEquiv.symm r),
           shiftExampleU₁LeftRankEquiv d (finProdFinEquiv.symm l)) by rfl] at h
@@ -453,7 +454,7 @@ theorem shiftExampleTildeU₁Paper_sourceU_fourSpin_apply (d : ℕ) (a b c e i j
     SourceFactors.sourceU (shiftExampleTildeU₁ d) (shiftExampleTildeU₁PaperSourceFactors d)
         (shiftExampleTildeU₁LeftRankEquiv d (a, b),
           shiftExampleTildeU₁RightRankEquiv d (c, e))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       swapTensorSwapMatrix d ((a, b), (c, e)) ((i, j), (k, l)) := by
   have h := SourceFactors.sourceU_ketLeftMul_apply (shiftExampleU₁SourceFactors d)
     (shiftPhysicalSwap_mem_unitaryGroup d)
@@ -461,9 +462,9 @@ theorem shiftExampleTildeU₁Paper_sourceU_fourSpin_apply (d : ℕ) (a b c e i j
     (finProdFinEquiv (i, j)) (finProdFinEquiv (k, l))
   change SourceFactors.sourceU (shiftExampleTildeU₁ d) (shiftExampleTildeU₁PaperSourceFactors d)
       (shiftExampleTildeU₁LeftRankEquiv d (a, b), shiftExampleTildeU₁RightRankEquiv d (c, e))
-      (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) = _ at h
+      (MPOTensor.pairPairEquiv d ((i, j), (k, l))) = _ at h
   rw [h]
-  simpa [shiftExampleU₁SourceURowEquiv, shiftTwoSitePhysicalEquiv, swapTensorSwapMatrix_apply,
+  simpa [shiftExampleU₁SourceURowEquiv, MPOTensor.pairPairEquiv, swapTensorSwapMatrix_apply,
     identityTensorIdentityMatrix_apply, and_assoc, and_left_comm, and_comm] using
     shiftExampleU₁_sourceU_fourSpin_apply d b a e c i j k l
 
@@ -471,7 +472,7 @@ theorem shiftExampleTildeU₁Paper_sourceU_fourSpin_apply (d : ℕ) (a b c e i j
 Source: arXiv:1703.09188, `SFu1u3` (lines 2090--2099). -/
 theorem shiftExampleTildeU₁Paper_sourceV_fourSpin_apply (d : ℕ) (i j k l a b c e : Fin d) :
     SourceFactors.sourceV (shiftExampleTildeU₁ d) (shiftExampleTildeU₁PaperSourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleTildeU₁RightRankEquiv d (a, b),
           shiftExampleTildeU₁LeftRankEquiv d (c, e)) =
       identityTensorIdentityMatrix d ((i, j), (k, l)) ((a, b), (c, e)) := by
@@ -480,11 +481,11 @@ theorem shiftExampleTildeU₁Paper_sourceV_fourSpin_apply (d : ℕ) (i j k l a b
     (finProdFinEquiv (i, j)) (finProdFinEquiv (k, l))
     (shiftExampleU₁RightRankEquiv d (b, a)) (shiftExampleU₁LeftRankEquiv d (e, c))
   change SourceFactors.sourceV (shiftExampleTildeU₁ d) (shiftExampleTildeU₁PaperSourceFactors d)
-      (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+      (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
       (shiftExampleTildeU₁RightRankEquiv d (a, b), shiftExampleTildeU₁LeftRankEquiv d (c, e)) =
     _ at h
   rw [h, kronecker_shiftPhysicalSwap_mul_apply]
-  simpa [shiftTwoSitePhysicalEquiv, shiftExampleU₁SourceVColumnEquiv,
+  simpa [MPOTensor.pairPairEquiv, shiftExampleU₁SourceVColumnEquiv,
     identityTensorIdentityMatrix_apply, and_assoc, and_left_comm, and_comm] using
     shiftExampleU₁_sourceV_fourSpin_apply d j i l k b a e c
 
@@ -495,7 +496,7 @@ theorem shiftExampleTildeU₂Paper_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceU (shiftExampleTildeU₂ d) (shiftExampleTildeU₂PaperSourceFactors d)
         (shiftExampleTildeU₂LeftRankEquiv d (a, b),
           shiftExampleTildeU₂RightRankEquiv d (c, e))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       identitySwapIdentityMatrix d ((a, b), (c, e)) ((i, j), (k, l)) := by
   have h := SourceFactors.sourceU_ketLeftMul_apply (shiftExampleU₂PaperSourceFactors d)
     (shiftPhysicalSwap_mem_unitaryGroup d)
@@ -503,7 +504,7 @@ theorem shiftExampleTildeU₂Paper_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
     (finProdFinEquiv (i, j)) (finProdFinEquiv (k, l))
   change SourceFactors.sourceU (shiftExampleTildeU₂ d) (shiftExampleTildeU₂PaperSourceFactors d)
       (shiftExampleTildeU₂LeftRankEquiv d (a, b), shiftExampleTildeU₂RightRankEquiv d (c, e))
-      (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) = _ at h
+      (MPOTensor.pairPairEquiv d ((i, j), (k, l))) = _ at h
   rw [h]
   exact shiftExampleU₂Paper_sourceU_fourSpin_apply d a b c e i j k l
 
@@ -514,7 +515,7 @@ Source: arXiv:1703.09188, `eq:uv2_U2` and `SFu1u3` (lines 2018--2026 and 2090--2
 theorem shiftExampleTildeU₂Paper_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     (i j k l a b c e : Fin d) :
     SourceFactors.sourceV (shiftExampleTildeU₂ d) (shiftExampleTildeU₂PaperSourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleTildeU₂RightRankEquiv d (a, b),
           shiftExampleTildeU₂LeftRankEquiv d (c, e)) =
       identitySwapIdentityMatrix d ((i, j), (k, l)) ((a, b), (c, e)) := by
@@ -523,11 +524,11 @@ theorem shiftExampleTildeU₂Paper_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     (finProdFinEquiv (i, j)) (finProdFinEquiv (k, l))
     (shiftExampleU₂RightRankEquiv d (a, b)) (shiftExampleU₂LeftRankEquiv d (c, e))
   change SourceFactors.sourceV (shiftExampleTildeU₂ d) (shiftExampleTildeU₂PaperSourceFactors d)
-      (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+      (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
       (shiftExampleTildeU₂RightRankEquiv d (a, b), shiftExampleTildeU₂LeftRankEquiv d (c, e)) =
     _ at h
   rw [h, kronecker_shiftPhysicalSwap_mul_apply]
-  simpa [shiftTwoSitePhysicalEquiv, shiftExampleU₂SourceVColumnEquiv,
+  simpa [MPOTensor.pairPairEquiv, shiftExampleU₂SourceVColumnEquiv,
     swapTensorSwapMatrix_mul_identitySwapIdentityMatrix_apply,
     identitySwapIdentityMatrix_apply, and_assoc, and_left_comm, and_comm] using
     shiftExampleU₂Paper_sourceV_fourSpin_apply d j i l k a b c e
@@ -537,9 +538,9 @@ theorem shiftExampleTildeU₂Paper_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
 Source: arXiv:1703.09188, Definition `SF` (lines 603--622) and `SFu1u3` (2090--2099). -/
 noncomputable def shiftExampleTildeU₁BlockedStandardForm (d : ℕ) [NeZero d] :
     TwoSiteStandardFormData ((shiftExampleTildeU₁ d).blockOp 2)
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (swapTensorSwapMatrix d))
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (identityTensorIdentityMatrix d)) :=
   blockedStandardFormOfSourceFactors Nat.one_pos (shiftExampleTildeU₁PaperSourceFactors d)
     (shiftExampleTildeU₁LeftRankEquiv d) (shiftExampleTildeU₁RightRankEquiv d)
@@ -568,9 +569,9 @@ theorem shiftExampleTildeU₁BlockedStandardForm_normalized (d : ℕ) [NeZero d]
 Source: arXiv:1703.09188, Definition `SF` (lines 603--622) and `SFu1u3` (2090--2099). -/
 noncomputable def shiftExampleTildeU₂BlockedStandardForm (d : ℕ) [NeZero d] :
     TwoSiteStandardFormData ((shiftExampleTildeU₂ d).blockOp 2)
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (identitySwapIdentityMatrix d))
-      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
+      (Matrix.reindex (MPOTensor.pairPairEquiv d) (MPOTensor.pairPairEquiv d)
         (identitySwapIdentityMatrix d)) :=
   blockedStandardFormOfSourceFactors (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
     (shiftExampleTildeU₂PaperSourceFactors d)

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Operator tensors on the pair alphabet
@@ -140,5 +141,10 @@ theorem sameMPV₂Pos_iff_mpo_eq
     exact h N hN _
   · intro h N hN w
     rw [mpv_eq_mpo, mpv_eq_mpo, h N hN]
+
+/-- Two pairs of letters, each enumerated by one letter of dimension `d * d`. -/
+def pairPairEquiv (d : ℕ) :
+    ((Fin d × Fin d) × (Fin d × Fin d)) ≃ (Fin (d * d) × Fin (d * d)) :=
+  finProdFinEquiv.prodCongr finProdFinEquiv
 
 end MPOTensor

@@ -96,11 +96,6 @@ theorem sum_mul_gate_mul_star_eq
         simp only [hδ, mul_ite, mul_one, mul_zero, Prod.mk.injEq]
         simp [ite_and, Finset.sum_ite_eq']
 
-/-- The slice of a gate at one physical output pair, as an `ℓ × r` matrix. -/
-def gateSlice (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (j : α × α) :
-    Matrix (Fin ℓ) (Fin r) ℂ :=
-  fun t s => u (t, s) j
-
 omit [DecidableEq α] in
 /-- Matrix form of `sum_mul_gate_mul_star_eq`. -/
 theorem sum_mul_gateSlice_mul_star_eq
@@ -149,14 +144,6 @@ namespace TwoSiteStandardFormData
 variable {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
   {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
   {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
-
-/-- The left half factor at one physical input, a `D × ℓ` matrix. -/
-def halfLeft (T : TwoSiteStandardFormData W u v) (i : α) : Matrix (Fin D) (Fin ℓ) ℂ :=
-  fun a t => T.X₂ (a, i) t
-
-/-- The right half factor at one physical input, an `r × D` matrix. -/
-def halfRight (T : TwoSiteStandardFormData W u v) (i : α) : Matrix (Fin r) (Fin D) ℂ :=
-  fun s c => T.X₁ (i, c) s
 
 /-- The standard-form tensor is the product `A u B` of the left half factor,
 a gate slice, and the right half factor. Source: arXiv:1703.09188,

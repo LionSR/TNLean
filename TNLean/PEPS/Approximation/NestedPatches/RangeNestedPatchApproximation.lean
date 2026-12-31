@@ -155,7 +155,7 @@ theorem SquareEntropyAreaLawAt.rangeAdaptivePatchSupply
     (hp : 0 < p) :
     ∀ L : ℕ, 2 ≤ L → ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)),
         IsRangeSquareGroundState q R J Δ L Ω →
-        AdaptivePatchSupply (latticePos L) Ω B₀ (adaptivePatchPrefactor q B₀)
+        AdaptivePatchSupply (sitePosition L) Ω B₀ (adaptivePatchPrefactor q B₀)
           (rangeAdaptivePatchExponent q R J Δ B₀ p C_A) p L := by
   intro L hL Ω hΩ
   refine adaptivePatchSupply_of_closedSquare_cylinders hq hB₀

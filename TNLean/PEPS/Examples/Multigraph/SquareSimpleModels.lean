@@ -70,17 +70,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 
 section Core
 
-open Classical in
-/-- Source: arXiv:2011.12127, Appendix A, `Papers/2011.12127/TN-Review-main.tex` line 2415.
-Place a four-leg site tensor `a` (virtual arguments ordered top, right, down, left) at each site
-of the labelled torus multigraph `TorusLabelledBond width height`, retaining all four incidences
-for every positive `width` and `height`. -/
-noncomputable def labelledTorusSiteTensor {V Phys : Type*}
-    (a : V → V → V → V → Phys → ℂ) (v : TorusVertex width height)
-    (η : LocalConfig torusLabelledBondTail torusLabelledBondHead (fun _ => V) v) (s : Phys) : ℂ :=
-  let c := torusLocalTupleEquiv v η
-  a c.1 c.2.1 c.2.2.1 c.2.2.2 s
-
 /-- Closed multigraph contraction of a four-leg site tensor on `TorusLabelledBond width height`
 with arbitrary bond matrices `O`, retaining parallel bonds and self-loops for all positive
 `width` and `height`. -/
@@ -88,7 +77,7 @@ noncomputable def labelledTorusBondStateCoeff {V Phys : Type*} [Fintype V] [Deci
     (a : V → V → V → V → Phys → ℂ) (O : TorusLabelledBond width height → Matrix V V ℂ)
     (σ : TorusVertex width height → Phys) : ℂ :=
   network torusLabelledBondTail torusLabelledBondHead (fun _ => V)
-    (labelledTorusSiteTensor a) O σ
+    (torusLabelledSiteTensor a) O σ
 
 /-- Closed multigraph contraction of a four-leg site tensor on `TorusLabelledBond width height`
 with identity contractions on every labelled bond, for all positive `width` and `height`.

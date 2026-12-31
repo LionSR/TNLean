@@ -51,10 +51,6 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
-/-- The two endpoints of an actual graph edge. Source: the nearest-neighbor
-regions in CPGSV21, Section IV.C.1, lines 2032–2044. -/
-def edgePairRegion (e : Edge Γ) : Finset V := {e.val.1, e.val.2}
-
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- A simple graph has only one edge internal to a given edge pair. -/
 theorem eq_of_mem_edgePairRegion (e f : Edge Γ)

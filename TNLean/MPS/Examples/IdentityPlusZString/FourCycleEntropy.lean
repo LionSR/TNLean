@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
 public import TNLean.MPS.MPDO.CommutingForm.FourCycleMarkov
+public import TNLean.Algebra.QubitBasics
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
@@ -51,13 +52,6 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor.CPSVExample412Literal
 
-/-- Decode the two-site subsystem $B=\{1,3\}$ from one four-dimensional
-basis label.
-
-Source state: CPSV16, arXiv:1606.00608, Example 4.12, lines 932--937. -/
-def fourCycleMiddleBits (b : Fin 4) : Fin 2 × Fin 2 :=
-  (finProdFinEquiv (m := 2) (n := 2)).symm b
-
 /-- The real eigenvalue of $\sigma_z$ at a binary basis label.
 
 Source: CPSV16, arXiv:1606.00608, Example 4.12, lines 935--937. -/
@@ -78,16 +72,16 @@ Source state: CPSV16, arXiv:1606.00608, Example 4.12, lines 932--937. -/
 def fourCycleTripartiteEquiv :
     (Fin 2 × Fin 4 × Fin 2) ≃ (Fin 4 → Fin 2) where
   toFun x := ![x.1,
-    (fourCycleMiddleBits x.2.1).1,
+    (Fin.twoProdEquiv.symm x.2.1).1,
     x.2.2,
-    (fourCycleMiddleBits x.2.1).2]
+    (Fin.twoProdEquiv.symm x.2.1).2]
   invFun σ := (σ 0, finProdFinEquiv (m := 2) (n := 2) (σ 1, σ 3), σ 2)
   left_inv x := by
     obtain ⟨a, b, c⟩ := x
-    ext <;> simp [fourCycleMiddleBits]
+    ext <;> simp [Fin.twoProdEquiv.symm]
   right_inv σ := by
     funext i
-    fin_cases i <;> simp [fourCycleMiddleBits]
+    fin_cases i <;> simp [Fin.twoProdEquiv.symm]
 
 /-- The normalized four-site Example 4.12 state in the tripartite basis
 $A=\{0\}$, $B=\{1,3\}$, $C=\{2\}$.
@@ -103,8 +97,8 @@ four-site state: $1/8$ for even parity and zero for odd parity.
 
 Source formula: CPSV16, arXiv:1606.00608, Example 4.12, lines 933--937. -/
 noncomputable def fourCycleWeight (x : Fin 2 × Fin 4 × Fin 2) : ℝ :=
-  (1 + siteSignReal x.1 * siteSignReal (fourCycleMiddleBits x.2.1).1 *
-    siteSignReal x.2.2 * siteSignReal (fourCycleMiddleBits x.2.1).2) / 16
+  (1 + siteSignReal x.1 * siteSignReal (Fin.twoProdEquiv.symm x.2.1).1 *
+    siteSignReal x.2.2 * siteSignReal (Fin.twoProdEquiv.symm x.2.1).2) / 16
 
 private lemma siteSign_eq_siteSignReal (i : Fin 2) :
     MPOTensor.siteSign i = (siteSignReal i : ℂ) := by
@@ -112,11 +106,11 @@ private lemma siteSign_eq_siteSignReal (i : Fin 2) :
 
 private lemma configurationSign_fourCycle (x : Fin 2 × Fin 4 × Fin 2) :
     MPOTensor.configurationSign (fourCycleTripartiteEquiv x) =
-      (siteSignReal x.1 * siteSignReal (fourCycleMiddleBits x.2.1).1 *
-        siteSignReal x.2.2 * siteSignReal (fourCycleMiddleBits x.2.1).2 : ℝ) := by
+      (siteSignReal x.1 * siteSignReal (Fin.twoProdEquiv.symm x.2.1).1 *
+        siteSignReal x.2.2 * siteSignReal (Fin.twoProdEquiv.symm x.2.1).2 : ℝ) := by
   rw [MPOTensor.configurationSign, Fin.prod_univ_four]
-  change MPOTensor.siteSign x.1 * MPOTensor.siteSign (fourCycleMiddleBits x.2.1).1 *
-      MPOTensor.siteSign x.2.2 * MPOTensor.siteSign (fourCycleMiddleBits x.2.1).2 = _
+  change MPOTensor.siteSign x.1 * MPOTensor.siteSign (Fin.twoProdEquiv.symm x.2.1).1 *
+      MPOTensor.siteSign x.2.2 * MPOTensor.siteSign (Fin.twoProdEquiv.symm x.2.1).2 = _
   simp only [siteSign_eq_siteSignReal]
   push_cast
   ring
@@ -258,7 +252,7 @@ theorem fourCycleTripartiteState_entropy :
   simp_rw [Fintype.sum_prod_type]
   rw [Fin.sum_univ_two]
   simp_rw [Fin.sum_univ_two]
-  norm_num [fourCycleWeight, fourCycleMiddleBits, siteSignReal,
+  norm_num [fourCycleWeight, Fin.twoProdEquiv.symm, siteSignReal,
     Real.negMulLog_zero]
   rw [Real.negMulLog]
   rw [show (1 / 8 : ℝ) = (8 : ℝ)⁻¹ by norm_num, Real.log_inv]

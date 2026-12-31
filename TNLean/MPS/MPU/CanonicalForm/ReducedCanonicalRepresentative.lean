@@ -67,15 +67,9 @@ private theorem mpvOverlap_two_eq_zero_of_bondDim_eq_zero
   subst E
   simp [MPTensor.mpvOverlap, MPTensor.mpv, MPTensor.coeff, Matrix.trace]
 
-/-- The normalized tensor relabelled to the finite alphabet `Fin (card (α × α))`, on which the
-irreducible block decomposition used below is stated. -/
-private noncomputable abbrev flat (U : MPTensor (α × α) (Fin D)) :
-    MPSTensor (Fintype.card (α × α)) D :=
-  Kraus.reindexPhysical (Fintype.equivFin (α × α)).symm (normalizedFlattening U)
-
 private theorem trace_transferMatrix_flat_pow_eq_one [Nonempty α] [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {N : ℕ} (hN : 1 < N) :
-    Matrix.trace (transferMatrix (Kraus.mapLM (flat U)) ^ N) = 1 := by
+    Matrix.trace (transferMatrix (Kraus.mapLM (flattenedTensor U)) ^ N) = 1 := by
   rw [Kraus.transferMap_reindexPhysical_equiv]
   exact hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
 
@@ -87,20 +81,20 @@ Source: arXiv:1703.09188, lines 344--356. -/
 private theorem trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {E : ℕ} {A : MPSTensor (Fintype.card (α × α)) E}
-    (hSame : MPTensor.SameMPV₂Pos (flat U) A)
+    (hSame : MPTensor.SameMPV₂Pos (flattenedTensor U) A)
     (N : ℕ) (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1 := by
   calc
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) =
         MPTensor.mpvOverlap A A N :=
       MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap A N
-    _ = MPTensor.mpvOverlap (flat U) (flat U) N :=
+    _ = MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor U) N :=
       (MPTensor.mpvOverlap_eq_of_pos_mpv_eq
         (fun {N} hN => hSame N hN) (fun {N} hN => hSame N hN)
         (Nat.zero_lt_of_lt hN)).symm
     _ = Matrix.trace
-        (transferMatrix (Kraus.mapLM (flat U)) ^ N) :=
-      (MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap (flat U) N).symm
+        (transferMatrix (Kraus.mapLM (flattenedTensor U)) ^ N) :=
+      (MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap (flattenedTensor U) N).symm
     _ = 1 := trace_transferMatrix_flat_pow_eq_one hU hN
 
 /-- Assemble a canonical-form-II presentation of a matrix product unitary from
@@ -190,25 +184,25 @@ private theorem IsMPU.exists_reduced_flat_cfii
       (cfii : MPSTensor.CanonicalFormIIData Ared)
       (ρ : Matrix (Fin Dred) (Fin Dred) ℂ),
       Dred ≤ D ∧
-      MPTensor.SameMPV₂Pos (flat U) Ared ∧
+      MPTensor.SameMPV₂Pos (flattenedTensor U) Ared ∧
       MPTensor.IsNormalTensor Ared ∧
       (∑ k, cfii.toCanonicalFormData.dim k = Dred) ∧
       ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
       Kraus.mapLM Ared ρ = ρ := by
   classical
   obtain ⟨r, dim, blocks, hIrr, hNonzero, hDim, hSame, hDimLe⟩ :=
-    MPSTensor.exists_irreducible_blockDecomp_nonzeroBlocks (flat U)
+    MPSTensor.exists_irreducible_blockDecomp_nonzeroBlocks (flattenedTensor U)
   let Dred : ℕ := ∑ k : Fin r, dim k
   let Ared : MPSTensor (Fintype.card (α × α)) Dred :=
     MPTensor.toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) blocks
   have hOriginalOverlap :
-      MPTensor.mpvOverlap (flat U) (flat U) 2 = 1 := by
+      MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor U) 2 = 1 := by
     rw [← MPSTensor.trace_transferMatrix_transferMap_pow_eq_mpvOverlap]
     exact trace_transferMatrix_flat_pow_eq_one hU (by omega)
   have hReducedOverlap : MPTensor.mpvOverlap Ared Ared 2 = 1 := by
     calc
       MPTensor.mpvOverlap Ared Ared 2 =
-          MPTensor.mpvOverlap (flat U) (flat U) 2 :=
+          MPTensor.mpvOverlap (flattenedTensor U) (flattenedTensor U) 2 :=
         (MPTensor.mpvOverlap_eq_of_pos_mpv_eq
           (fun {N} hN => hSame N hN) (fun {N} hN => hSame N hN) (by omega)).symm
       _ = 1 := hOriginalOverlap
@@ -233,7 +227,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
     data.exists_gaugeEquiv_canonicalFormIIData
   have hGaugePos : MPTensor.SameMPV₂Pos Ared B :=
     MPTensor.SameMPV.toSameMPV₂Pos (fun N σ => hGauge.sameMPV N σ)
-  have hSameB : MPTensor.SameMPV₂Pos (flat U) B :=
+  have hSameB : MPTensor.SameMPV₂Pos (flattenedTensor U) B :=
     hSame.trans hGaugePos
   have hTraceB : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.mapLM B) ^ N) = 1 :=
@@ -349,7 +343,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
           B i = (W * Wᴴ) * B i * (W * Wᴴ) := by
             rw [hWWstar, Matrix.one_mul, Matrix.mul_one]
           _ = W * C i * Wᴴ := by rw [hCdef]; simp only [Matrix.mul_assoc])
-  have hSameC : MPTensor.SameMPV₂Pos (flat U) C :=
+  have hSameC : MPTensor.SameMPV₂Pos (flattenedTensor U) C :=
     hSameB.trans hSameBC
   have hTraceC : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.mapLM C) ^ N) = 1 :=

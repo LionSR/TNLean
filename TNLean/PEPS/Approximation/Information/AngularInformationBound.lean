@@ -82,11 +82,6 @@ open Set
 
 open ManyBody (IsGapped groundSpace)
 
-/-- The site `(i, j)` of the open square of side `L`, placed in the plane at `(i + 1, j + 1)`, so
-that the sites form `Λ_L = {1, …, L}²`. Source: `00-introduction.tex`, line 21. -/
-def sitePosition (L : ℕ) (v : SquareLatticeVertex L L) : ℝ × ℝ :=
-  (((v.1 : ℕ) : ℝ) + 1, ((v.2 : ℕ) : ℝ) + 1)
-
 /-- **Proposition 3.4 (information under angular separation).** Fix `q`, `J` and `Δ`. For every
 `a > 0`, `A₀ ≥ 1`, integer `m₀ ≥ 0` and `p > 0` there are `D` and a size threshold `L₀` such that
 the following holds for every `L ≥ L₀`, every Hamiltonian of the model on the open square of

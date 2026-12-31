@@ -8,8 +8,10 @@ module
 public import TNLean.MPS.Examples.MultiBlock.ParityGraded
 public import TNLean.MPS.Examples.GHZ.GHZ
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.Tensor.Words.Basic
 import TNLean.MPS.Tensor.Words.CyclicRotation
+import QICLean.Entropy.Relative.PauliDissipation
 
 /-!
 # Occupation parity and cyclic runs of the sign-weighted pair tensor
@@ -40,31 +42,32 @@ namespace ParityGraded
 
 /-- The bond grading of the pair tensor agrees with its physical occupation sign. -/
 theorem pauliZ_mul_parA (i : Fin 2) :
-    pauliZ * parA i = (-1 : ℂ) ^ i.val • (parA i * pauliZ) := by
+    (SpinCover.pauli 2) * parA i = (-1 : ℂ) ^ i.val • (parA i * (SpinCover.pauli 2)) := by
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    norm_num [parA, parAInt, complexOfInt, Matrix.complexOfRing, pauliZ,
+    norm_num [parA, parAInt, complexOfInt, Matrix.complexOfRing, SpinCover.pauli_two,
       Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- The grading passes through a word with the sign of its occupation. -/
 theorem pauliZ_mul_evalWord_parA (w : List (Fin 2)) :
-    pauliZ * Kraus.evalWord parA w =
-      (-1 : ℂ) ^ (w.map Fin.val).sum • (Kraus.evalWord parA w * pauliZ) := by
+    (SpinCover.pauli 2) * Kraus.evalWord parA w =
+      (-1 : ℂ) ^ (w.map Fin.val).sum • (Kraus.evalWord parA w * (SpinCover.pauli 2)) := by
   have hc : (w.map fun i => (-1 : ℂ) ^ i.val).prod = (-1 : ℂ) ^ (w.map Fin.val).sum := by
     induction w with
     | nil => simp
     | cons i w ih => simp [ih, pow_add]
   simpa only [hc] using
-    mul_evalWord_of_mul_eq_smul_letter parA pauliZ (fun i => (-1 : ℂ) ^ i.val)
+    mul_evalWord_of_mul_eq_smul_letter parA (SpinCover.pauli 2) (fun i => (-1 : ℂ) ^ i.val)
       pauliZ_mul_parA w
 
 /-- The periodic amplitude is unchanged by the physical occupation sign. -/
 theorem occupation_sign_mul_trace_evalWord_parA (w : List (Fin 2)) :
     (-1 : ℂ) ^ (w.map Fin.val).sum * Matrix.trace (Kraus.evalWord parA w) =
       Matrix.trace (Kraus.evalWord parA w) := by
-  have h := congrArg (fun M => Matrix.trace (M * pauliZ)) (pauliZ_mul_evalWord_parA w)
-  rw [Matrix.trace_mul_cycle, pauliZ_sq, Matrix.one_mul, Matrix.smul_mul,
-    Matrix.mul_assoc, pauliZ_sq, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at h
+  have h := congrArg (fun M => Matrix.trace (M * (SpinCover.pauli 2))) (pauliZ_mul_evalWord_parA w)
+  rw [Matrix.trace_mul_cycle, (PauliDissipation.pauli_sq 2), Matrix.one_mul, Matrix.smul_mul,
+    Matrix.mul_assoc, (PauliDissipation.pauli_sq 2), Matrix.mul_one, Matrix.trace_smul,
+        smul_eq_mul] at h
   exact h.symm
 
 /-- Odd occupation forces the periodic amplitude to vanish. -/
@@ -75,8 +78,8 @@ theorem trace_evalWord_parA_eq_zero_of_odd (w : List (Fin 2))
 
 /-- The local conjugation identity of the occupation-parity symmetry. -/
 theorem pauliZ_mul_parA_mul_pauliZ (i : Fin 2) :
-    pauliZ * parA i * pauliZ = (-1 : ℂ) ^ i.val • parA i := by
-  simp [pauliZ_mul_parA, Matrix.mul_assoc, pauliZ_sq]
+    (SpinCover.pauli 2) * parA i * (SpinCover.pauli 2) = (-1 : ℂ) ^ i.val • parA i := by
+  simp [pauliZ_mul_parA, Matrix.mul_assoc, (PauliDissipation.pauli_sq 2)]
 
 /-- In the computational basis, physical occupation parity fixes the periodic vector. -/
 theorem occupation_sign_mul_mpv_parA {N : ℕ} (σ : Fin N → Fin 2) :
@@ -169,13 +172,13 @@ theorem exists_parA_cyclic_runs (w : List (Fin 2)) (hw : 0 ∈ w) :
   exact List.isRotated_append
 
 private theorem pauliZ_eq_diagonal_sign :
-    pauliZ = Matrix.diagonal (fun i : Fin 2 => (-1 : ℂ) ^ i.val) := by
+    (SpinCover.pauli 2) = Matrix.diagonal (fun i : Fin 2 => (-1 : ℂ) ^ i.val) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [pauliZ, Matrix.diagonal]
+  fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli_two, Matrix.diagonal]
 
 /-- The tensor product of physical parity operators fixes the periodic vector. -/
 theorem piKronecker_pauliZ_mulVec_mpv_parA (N : ℕ) :
-    (Matrix.piKronecker fun _ : Fin N => pauliZ) *ᵥ (fun σ => mpv parA σ) =
+    (Matrix.piKronecker fun _ : Fin N => (SpinCover.pauli 2)) *ᵥ (fun σ => mpv parA σ) =
       (fun σ : Fin N → Fin 2 => mpv parA σ) := by
   rw [pauliZ_eq_diagonal_sign, Matrix.piKronecker_diagonal]
   ext σ

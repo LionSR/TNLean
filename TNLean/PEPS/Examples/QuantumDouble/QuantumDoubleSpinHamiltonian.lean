@@ -174,18 +174,12 @@ private theorem reindex_one_sub_diagonal {X Y : Type*} [DecidableEq X] [Decidabl
   simp only [reindex_apply, submatrix_apply, Matrix.sub_apply, Matrix.one_apply, diagonal_apply,
     h, Equiv.apply_symm_apply, e.symm.injective.eq_iff]
 
-private theorem permMatrixHom_apply' {Z : Type*} [Fintype Z] [DecidableEq Z] (ρ : Equiv.Perm Z)
-    (i j : Z) : (permMatrixHom ρ : Matrix Z Z ℂ) i j = if i = ρ j then 1 else 0 := by
-  change (ρ⁻¹.permMatrix ℂ) i j = _
-  simp only [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
-    Option.mem_some_iff, Equiv.Perm.inv_eq_iff_eq]
-
 private theorem reindex_permMatrixHom {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
     [DecidableEq Y] (e : X ≃ Y) (σ : Equiv.Perm X) (τ : Equiv.Perm Y)
     (h : ∀ x, e (σ x) = τ (e x)) :
     reindex e e (permMatrixHom σ : Matrix X X ℂ) = permMatrixHom τ := by
   ext i j
-  rw [reindex_apply, submatrix_apply, permMatrixHom_apply', permMatrixHom_apply']
+  rw [reindex_apply, submatrix_apply, permMatrixHom_apply_eq_ite, permMatrixHom_apply_eq_ite]
   refine if_congr ?_ rfl rfl
   rw [Equiv.symm_apply_eq, h, Equiv.apply_symm_apply]
 

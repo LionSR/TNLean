@@ -15,6 +15,7 @@ import QICLean.Analysis.Norm.FrobeniusHilbert
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Two-operator simultaneous SVD and bipartite rank-two controlled sectors
@@ -55,8 +56,6 @@ namespace Matrix
 private theorem unitary_mul_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
     (U : unitaryGroup n ℂ) : (U : Matrix n n ℂ) * (U : Matrix n n ℂ)ᴴ = 1 := by
   simpa only [Unitary.coe_star, star_eq_conjTranspose] using Unitary.coe_mul_star_self U
-
-private theorem fin2_eq_zero_or_one (x : Fin 2) : x = 0 ∨ x = 1 := by fin_cases x <;> simp
 
 private theorem star_mul_self_mul {a b : ℂ} (ha : star a * a = 1) (hb : star b * b = 1) :
     star (a * b) * (a * b) = 1 := by
@@ -688,7 +687,7 @@ private theorem hasTwoControlledSectors_of_diagonal_col_types
       simp only [P, diagonal_mul_diagonal, Matrix.add_apply, kroneckerMap_apply, diagonal_apply,
         Prod.mk.injEq]
       by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂
-      · subst hi; subst hj; rcases fin2_eq_zero_or_one (q j₁) with hq | hq <;> simp [hM, hq]
+      · subst hi; subst hj; rcases Fin.two_eq_zero_or_one (q j₁) with hq | hq <;> simp [hM, hq]
       · simp [hi, hj]
       · simp [hi, hj]
       · simp [hi, hj]
@@ -698,10 +697,10 @@ private theorem hasTwoControlledSectors_of_diagonal_col_types
   let S : Matrix n n ℂ := diagonal (fun j ↦ if q j = 0 then (1 : ℂ) else -1)
   have hP_add : P 0 + P 1 = 1 := by
     rw [← diagonal_one, diagonal_add]; congr 1; funext j
-    rcases fin2_eq_zero_or_one (q j) with hq | hq <;> simp [hq]
+    rcases Fin.two_eq_zero_or_one (q j) with hq | hq <;> simp [hq]
   have hP_sub : P 0 - P 1 = S := by
     rw [diagonal_sub]; congr 1; funext j
-    rcases fin2_eq_zero_or_one (q j) with hq | hq <;> simp [hq]
+    rcases Fin.two_eq_zero_or_one (q j) with hq | hq <;> simp [hq]
   have hS_herm : S.IsHermitian := by
     change Sᴴ = S; rw [diagonal_conjTranspose]; congr 1; funext j
     by_cases hq : q j = 0 <;> simp [hq]

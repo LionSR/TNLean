@@ -12,6 +12,7 @@ import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.Algebra.ReachableInvariant
 
 /-!
 # Actual initial regions in the eight open sectors
@@ -475,19 +476,6 @@ Manuscript file:
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
 
-/-- An identifier preserved by graph edges is preserved by reachability.
-The proof uses reflexive transitive closure, without a new walk induction.
-Auxiliary to Section 11, `prop:two-families`, lines 313–323, and
-`geometry:initial-stars`, lines 361–370. -/
-private theorem identifier_eq_of_reachable {J I : Type*} (G : SimpleGraph J)
-    (σ : J → I) (hedge : ∀ s t, G.Adj s t → σ s = σ t)
-    {s t : J} (h : G.Reachable s t) : σ s = σ t := by
-  have hg : Relation.ReflTransGen G.Adj s t :=
-    (SimpleGraph.reachable_iff_reflTransGen s t).mp h
-  have hi : Relation.ReflTransGen (fun i j : I ↦ i = j) (σ s) (σ t) :=
-    Relation.ReflTransGen.lift σ hedge s t hg
-  simpa only [Relation.reflTransGen_eq_self] using hi
-
 /-- The actual sector assignment descends uniquely to the existing fan runs.
 For every actual initial identifier, its birth region in the smaller closed
 square is exactly the union of the run regions with that identifier. The
@@ -516,7 +504,7 @@ theorem exists_unique_initialRegion_sector_run_assignment :
     (initialRegion_sector_assignment_adjacent_colors_eq_iff
       o k₀ Z C a b hC h₀ k z v hk₀ hz hv s t h.2.1).mp h.2.2
   have hpath (s t : J) (p : G.Walk s t) (_ : p.IsPath) : σ s = σ t :=
-    identifier_eq_of_reachable G σ hedge p.reachable
+    p.reachable.apply_eq fun _ _ h ↦ hedge _ _ h
   let runLabel : G.ConnectedComponent → I := SimpleGraph.ConnectedComponent.lift σ hpath
   have hRunLabel (s : J) : runLabel (G.connectedComponentMk s) = σ s := rfl
   have hdecomp (i : I) :

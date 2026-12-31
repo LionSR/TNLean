@@ -347,11 +347,6 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
 
 /-! ### The initial relation -/
 
-/-- Restrict a global physical configuration to the region `R`. -/
-def regionPhysicalConfigOf (R : Finset V) (τ : V → Fin d) :
-    RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => τ w.val
-
 /-- At the full region `R`, the exposed indicator is identically `1`: no edge
 touches `R` while having both endpoints outside `R`. -/
 theorem rbExposedIndicator_full (ζ ζ₀ : VirtualConfig A) :
@@ -383,7 +378,7 @@ given boundary label. -/
 theorem regionBlockedTensorFamily_eq_fiber_sum
     (ρ : RegionBoundaryConfig (G := G) A R) (τ : V → Fin d) :
     regionBlockedTensorFamily (G := G) A R ρ
-        (regionPhysicalConfigOf (V := V) (d := d) R τ) =
+        (restrictRegionσ (V := V) (d := d) R τ) =
       ∑ ζ ∈ Finset.univ.filter
           (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = ρ),
         ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val) := by
@@ -417,7 +412,7 @@ theorem region_initial_kernelCondition (c : RegionBoundaryConfig (G := G) A R �
         c (regionBoundaryLabel (G := G) A R ζ) *
           ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val)) =
         c ρ * regionBlockedTensorFamily (G := G) A R ρ
-          (regionPhysicalConfigOf (V := V) (d := d) R τ) := by
+          (restrictRegionσ (V := V) (d := d) R τ) := by
     intro ρ
     rw [regionBlockedTensorFamily_eq_fiber_sum A R ρ τ, Finset.mul_sum]
     refine Finset.sum_congr rfl ?_
@@ -427,9 +422,9 @@ theorem region_initial_kernelCondition (c : RegionBoundaryConfig (G := G) A R �
   simp_rw [hfib]
   have hval : (∑ ρ : RegionBoundaryConfig (G := G) A R,
         c ρ * regionBlockedTensorFamily (G := G) A R ρ
-          (regionPhysicalConfigOf (V := V) (d := d) R τ)) =
+          (restrictRegionσ (V := V) (d := d) R τ)) =
       (Finsupp.linearCombination ℂ (regionBlockedTensorFamily (G := G) A R) c)
-        (regionPhysicalConfigOf (V := V) (d := d) R τ) := by
+        (restrictRegionσ (V := V) (d := d) R τ) := by
     rw [Finsupp.linearCombination_apply, Finsupp.sum_fintype]
     · simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     · intro i; simp

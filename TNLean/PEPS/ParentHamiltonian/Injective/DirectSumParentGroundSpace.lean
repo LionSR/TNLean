@@ -123,13 +123,6 @@ private lemma regionSliceMap_siteOp {R : Finset V} {v : V} (hv : v ∈ R)
       · simp only [assembleRegionσ, dite_eq_right hw]
   rw [h1, h2]
 
-/-- Vectors with the same slices on a region agree. -/
-private lemma eq_of_regionSliceMap_eq (R : Finset V) {ψ φ : (V → Fin d) → ℂ}
-    (h : ∀ τ, regionSliceMap R τ ψ = regionSliceMap R τ φ) : ψ = φ := by
-  funext η
-  obtain ⟨⟨σ, τ⟩, rfl⟩ := (regionConfigEquiv (d := d) R).symm.surjective η
-  exact congrFun (h τ) σ
-
 omit [Fintype V] [Fintype κ] in
 /-- Site matrices that select one tensor of the family. -/
 private lemma exists_selector {A : κ → Tensor Γ d} [DecidableEq κ] (v : V)
@@ -210,7 +203,7 @@ theorem iInf_comap_iSup_regionGroundSpace_eq_span [Nonempty V] [Finite κ]
       · simp only [map_add, Finset.sum_add_distrib, hx.2.2 v hv, hy.2.2 v hv]
   have hpair (i : ι) {v w : V} (hv : v ∈ R i) (hw : w ∈ R i) (k : κ) :
       siteOp v (Q v k) ψ = siteOp w (Q w k) ψ :=
-    eq_of_regionSliceMap_eq (R i) fun τ ↦ by
+    regionSliceMap_ext (R i) fun τ ↦ by
       rw [regionSliceMap_siteOp hv, regionSliceMap_siteOp hw]
       exact (hreg i (hψ i τ)).2.1 k v hv w hw
   have hconst (k : κ) (v w : V) : siteOp v (Q v k) ψ = siteOp w (Q w k) ψ := by
@@ -225,7 +218,7 @@ theorem iInf_comap_iSup_regionGroundSpace_eq_span [Nonempty V] [Finite κ]
   obtain ⟨v₀⟩ := ‹Nonempty V›
   have hsum : ∑ k, siteOp v₀ (Q v₀ k) ψ = ψ := by
     obtain ⟨i, hi⟩ := hvertices v₀
-    refine eq_of_regionSliceMap_eq (R i) fun τ ↦ ?_
+    refine regionSliceMap_ext (R i) fun τ ↦ ?_
     simp only [map_sum, regionSliceMap_siteOp hi]
     exact (hreg i (hψ i τ)).2.2 v₀ hi
   rw [← hsum]
@@ -245,7 +238,7 @@ theorem iInf_comap_iSup_regionGroundSpace_eq_span [Nonempty V] [Finite κ]
 private lemma siteOp_stateCoeff {A : Tensor Γ d} {v : V} {Q : Matrix (Fin d) (Fin d) ℂ} {c : ℂ}
     (h : ∀ η, Q.mulVec (A.component v η) = c • A.component v η) :
     siteOp v Q (stateCoeff A) = c • stateCoeff A :=
-  eq_of_regionSliceMap_eq {v} fun τ ↦ by
+  regionSliceMap_ext {v} fun τ ↦ by
     rw [regionSliceMap_siteOp (Finset.mem_singleton_self v), map_smul]
     exact siteOp_of_mem_regionGroundSpace _ h (stateCoeff_slice_mem_regionGroundSpace A {v} τ)
 

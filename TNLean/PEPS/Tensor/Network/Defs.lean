@@ -125,5 +125,8 @@ omit [Fintype V] in
     (reindexTensor (G := G) B h).component v η σ =
       B.component v (fun ie => Fin.cast (congr_fun h ie.val) (η ie)) σ := rfl
 
+/-- The two endpoints of a graph edge, as a region. -/
+abbrev edgePairRegion (e : Edge G) : Finset V := {e.val.1, e.val.2}
+
 end PEPS
 end TNLean

@@ -8,11 +8,12 @@ module
 public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 public import TNLean.MPS.Examples.ControlledZ.MPOIntertwiningEmbedding
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Combinatorics.ZModIntCast
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.Tactic.MatrixReciprocalSmul
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+public import QICLean.Algebra.Combinatorics.ZModTwo
 
 /-!
 # The extended `ℤ₂ × ℤ₂` symmetry family on a common physical space
@@ -467,8 +468,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
     · obtain ⟨hV1, hW1⟩ := (combinedFusion_entries g h).2 h11
       have hdim : combinedFamily.bondDim g * combinedFamily.bondDim h =
           combinedFamily.bondDim (g * h) := by
-        rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-          rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh <;>
+        rcases ZMod.eq_zero_or_one g.toAdd.2 with hg | hg <;>
+          rcases ZMod.eq_zero_or_one h.toAdd.2 with hh | hh <;>
           first | exact (h11 ⟨hg, hh⟩).elim | simp [combinedFamily_bondDim_eq, hg, hh]
       have hB_eq (p : Fin m × Fin m)
           (x y : Fin (combinedFamily.bondDim g * combinedFamily.bondDim h)) :
@@ -477,8 +478,8 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         obtain ⟨⟨l₁, l₂⟩, rfl⟩ := finProdFinEquiv.surjective x
         obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective y
         rw [hmul_e]; simp only [extFamily, Matrix.of_apply, extMat]
-        rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-          rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh
+        rcases ZMod.eq_zero_or_one g.toAdd.2 with hg | hg <;>
+          rcases ZMod.eq_zero_or_one h.toAdd.2 with hh | hh
         · simp only [hg, hh, hgh, add_zero, ite_true]; rw [hU_mul]
         · have hbdg : combinedFamily.bondDim g = 1 := by rw [combinedFamily_bondDim_eq, hg]; rfl
           have hl : (Fin.cast hdim (finProdFinEquiv (l₁, l₂))).val = l₂.val := by
@@ -647,7 +648,7 @@ private lemma evalWord_combinedFamily_entry (g : Multiplicative (ZMod 2 × ZMod 
       if s = t then
         (if g.toAdd.2 = 0 then 1 else (if l.val = 0 then 1 else zSign (t 0)) *
           (if r.val = (t (Fin.last k)).val then 1 else 0) *
-          ∏ u : Fin k, czSign (t u.castSucc) (t u.succ)) *
+          ∏ u : Fin k, Fin.bitSign (t u.castSucc) (t u.succ)) *
         ∏ u, (if g.toAdd.1 = 0 then 1 else zSign (t u))
       else 0 := by
   induction k generalizing l with
@@ -665,8 +666,8 @@ private lemma evalWord_combinedFamily_entry (g : Multiplicative (ZMod 2 × ZMod 
     by_cases h1 : (fun u : Fin (k + 1) ↦ s u.succ) = fun u ↦ t u.succ
     swap
     · simp [hst, h1]
-    have hcz (a b : Fin 2) : (if a.val = 0 then (1 : ℂ) else zSign b) = czSign a b := by
-      fin_cases a <;> fin_cases b <;> simp [czSign, zSign]
+    have hcz (a b : Fin 2) : (if a.val = 0 then (1 : ℂ) else zSign b) = Fin.bitSign a b := by
+      fin_cases a <;> fin_cases b <;> simp [Fin.bitSign, zSign]
     simp only [ite_eq_left (hst.2 ⟨h0, h1⟩), h0, h1, ite_true]
     by_cases hq : g.toAdd.2 = 0
     · have hbd : combinedFamily.bondDim g = 1 := by simp [combinedFamily_bondDim_eq, hq]
@@ -686,7 +687,7 @@ private lemma groupFamilyBlockFin_combinedFamily_entry (g : Multiplicative (ZMod
         (if g.toAdd.2 = 0 then 1 else
           (if l.val = 0 then 1 else zSign ((blockFinEquiv 2 (k + 1)).symm j 0)) *
           (if r.val = ((blockFinEquiv 2 (k + 1)).symm j (Fin.last k)).val then 1 else 0) *
-          ∏ u : Fin k, czSign ((blockFinEquiv 2 (k + 1)).symm j u.castSucc)
+          ∏ u : Fin k, Fin.bitSign ((blockFinEquiv 2 (k + 1)).symm j u.castSucc)
             ((blockFinEquiv 2 (k + 1)).symm j u.succ)) *
         ∏ u, (if g.toAdd.1 = 0 then 1 else zSign ((blockFinEquiv 2 (k + 1)).symm j u))
       else 0 := by
@@ -783,7 +784,7 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
     rw [hMw, hZ0, hQ0, hQ1, hbit, hU, ite_eq_left rfl, ite_eq_right hq]
     simp only [hq, ite_false, Fin.val_zero, lt_irrefl, dite_false, Fin.val_succ, Nat.succ_pos,
       dite_true, one_mul]
-    change _ * (_ * ∏ u : Fin k₀, czSign ((blockFinEquiv 2 (k₀ + 1)).symm j u.castSucc)
+    change _ * (_ * ∏ u : Fin k₀, Fin.bitSign ((blockFinEquiv 2 (k₀ + 1)).symm j u.castSucc)
       ((blockFinEquiv 2 (k₀ + 1)).symm j u.succ)) * _ = _
     exact (mul_right_comm _ _ _).trans ((congrArg _ (mul_comm _ _)).trans (mul_assoc _ _ _).symm)
   refine (sum_smul_matrix_apply (fun k ↦ (E0 * Eblk) k j)
@@ -893,8 +894,8 @@ theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
       rw [hm1 g, hm1 h, hm1 (g * h), Matrix.submatrix_mul_equiv]; congr 1
       have hne1 : (1 : ZMod 2) ≠ 0 := by decide
       have hgh : (g * h).toAdd.2 = g.toAdd.2 + h.toAdd.2 := rfl
-      rcases Hypercube.zmod_two_eq_zero_or_one g.toAdd.2 with hg | hg <;>
-        rcases Hypercube.zmod_two_eq_zero_or_one h.toAdd.2 with hh | hh
+      rcases ZMod.eq_zero_or_one g.toAdd.2 with hg | hg <;>
+        rcases ZMod.eq_zero_or_one h.toAdd.2 with hh | hh
       · simp only [hg, hh, hgh, add_zero, ite_true, Matrix.one_mul, hU_mul]
       · simp only [hg, hh, hgh, zero_add, ite_true, hne1, ite_false, Matrix.one_mul]
         rw [← Matrix.mul_assoc, ← hW_comm g, Matrix.mul_assoc, hU_mul]

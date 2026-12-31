@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Circuit.Gate.TwoLevel
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 
 /-!
@@ -519,25 +522,18 @@ private theorem splitFourEquiv_symm_apply (a b : Fin 4 → Fin 2) (v : Fin 8) :
   · rw [dite_eq_right hv, ManyBody.cutEquiv_symm_apply_not_mem _ _ (by simp [mem_interval, hv])]
     rfl
 
-/-- Single-qubit Pauli `X` matrix (`eq:ff_rank_two_qubit_matrices`). -/
-private def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
-
-/-- Single-qubit skew-symmetric matrix `W = i Y` (`eq:ff_rank_two_qubit_matrices`). -/
-private def pauliW : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]
-
-/-- Single-qubit Pauli `Z` matrix (`eq:ff_rank_two_qubit_matrices`). -/
-private def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
-
 /-- Entrywise identity `I - |ψ⁻⟩⟨ψ⁻| = (3 I⊗I + X⊗X - W⊗W + Z⊗Z) / 4`
 (`eq:ff_rank_singlet_complement`). -/
 private theorem one_sub_twoQubitSingletProj_apply (a a' b b' : Fin 2) :
     ((1 : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ) - twoQubitSingletProj) ![a, b] ![a', b'] =
       (3 / 4 : ℂ) * ((1 : Matrix (Fin 2) (Fin 2) ℂ) a a' * (1 : Matrix (Fin 2) (Fin 2) ℂ) b b') +
-      (1 / 4 : ℂ) * (pauliX a a' * pauliX b b') -
-      (1 / 4 : ℂ) * (pauliW a a' * pauliW b b') +
-      (1 / 4 : ℂ) * (pauliZ a a' * pauliZ b b') := by
+      (1 / 4 : ℂ) * ((SpinCover.pauli 0) a a' * (SpinCover.pauli 0) b b') -
+      (1 / 4 : ℂ) * (QuantumCircuit.quarterTwo a a' * QuantumCircuit.quarterTwo b b') +
+      (1 / 4 : ℂ) * ((SpinCover.pauli 2) a a' * (SpinCover.pauli 2) b b') := by
   fin_cases a <;> fin_cases a' <;> fin_cases b <;> fin_cases b' <;>
-    simp [Matrix.sub_apply, twoQubitSingletProj, singletAmp, pauliX, pauliW, pauliZ] <;>
+    simp [Matrix.sub_apply, twoQubitSingletProj, singletAmp, SpinCover.pauli_zero,
+        QuantumCircuit.quarterTwo,
+        SpinCover.pauli_two] <;>
     norm_num
 
 /-- Left four-qubit operator `E_{L,σ} = I ⊗ p ⊗ p ⊗ σ`. -/
@@ -554,9 +550,9 @@ private def rightOddFactor (σ : Matrix (Fin 2) (Fin 2) ℂ) :
 (`eq:ff_rank_seven`). -/
 private def leftFactors : Fin 7 → Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) ℂ
   | ⟨0, _⟩ => leftOddFactor 1
-  | ⟨1, _⟩ => leftOddFactor pauliX
-  | ⟨2, _⟩ => leftOddFactor pauliW
-  | ⟨3, _⟩ => leftOddFactor pauliZ
+  | ⟨1, _⟩ => leftOddFactor (SpinCover.pauli 0)
+  | ⟨2, _⟩ => leftOddFactor QuantumCircuit.quarterTwo
+  | ⟨3, _⟩ => leftOddFactor (SpinCover.pauli 2)
   | ⟨4, _⟩ => Matrix.diagonal fun a ↦ if a 2 = 0 ∧ a 3 = 0 then (1 : ℂ) else 0
   | ⟨5, _⟩ => (2 : ℂ) • (1 : Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) ℂ) +
       Matrix.diagonal fun a ↦ if a 0 = 0 ∧ a 1 = 0 then (0 : ℂ) else 1
@@ -566,9 +562,9 @@ private def leftFactors : Fin 7 → Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) �
 (`eq:ff_rank_seven`). -/
 private def rightFactors : Fin 7 → Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) ℂ
   | ⟨0, _⟩ => rightOddFactor 1
-  | ⟨1, _⟩ => rightOddFactor pauliX
-  | ⟨2, _⟩ => rightOddFactor pauliW
-  | ⟨3, _⟩ => rightOddFactor pauliZ
+  | ⟨1, _⟩ => rightOddFactor (SpinCover.pauli 0)
+  | ⟨2, _⟩ => rightOddFactor QuantumCircuit.quarterTwo
+  | ⟨3, _⟩ => rightOddFactor (SpinCover.pauli 2)
   | ⟨4, _⟩ => Matrix.diagonal fun b ↦ if b 0 = 0 ∧ b 1 = 0 then (1 : ℂ) else 0
   | ⟨5, _⟩ => 1
   | ⟨6, _⟩ => Matrix.diagonal fun b ↦ if b 2 = 0 ∧ b 3 = 0 then (0 : ℂ) else 1
@@ -598,9 +594,10 @@ private theorem diagonal_reindex_splitFourEquiv
 private theorem oddParityProj_reindex_splitFourEquiv :
     oddParityProj.reindex splitFourEquiv splitFourEquiv =
       (3 / 4 : ℂ) • (leftOddFactor 1 ⊗ₖ rightOddFactor 1) +
-      (1 / 4 : ℂ) • (leftOddFactor pauliX ⊗ₖ rightOddFactor pauliX) -
-      (1 / 4 : ℂ) • (leftOddFactor pauliW ⊗ₖ rightOddFactor pauliW) +
-      (1 / 4 : ℂ) • (leftOddFactor pauliZ ⊗ₖ rightOddFactor pauliZ) := by
+      (1 / 4 : ℂ) • (leftOddFactor (SpinCover.pauli 0) ⊗ₖ rightOddFactor (SpinCover.pauli 0)) -
+      (1 / 4 : ℂ) • (leftOddFactor QuantumCircuit.quarterTwo ⊗ₖ rightOddFactor
+          QuantumCircuit.quarterTwo) +
+      (1 / 4 : ℂ) • (leftOddFactor (SpinCover.pauli 2) ⊗ₖ rightOddFactor (SpinCover.pauli 2)) := by
   ext ⟨a, b⟩ ⟨a', b'⟩
   rw [Matrix.reindex_apply, Matrix.submatrix_apply, oddParityProj,
     one_sub_ffRankCounterexample_term_of_ne_three (i := 5) (by decide),
@@ -708,7 +705,9 @@ private theorem linearIndependent_leftFactors : LinearIndependent ℂ leftFactor
   have h10 := e ![0, 0, 0, 1] ![0, 0, 0, 0]; have h11 := e ![0, 0, 0, 1] ![0, 0, 0, 1]
   have h44 := e ![0, 1, 0, 0] ![0, 1, 0, 0]; have h22 := e ![0, 0, 1, 0] ![0, 0, 1, 0]
   have h55 := e ![0, 1, 0, 1] ![0, 1, 0, 1]
-  simp only [leftFactors, leftOddFactor, pauliX, pauliW, pauliZ, Matrix.add_apply,
+  simp only [leftFactors, leftOddFactor, SpinCover.pauli_zero, QuantumCircuit.quarterTwo,
+      SpinCover.pauli_two,
+      Matrix.add_apply,
     Matrix.smul_apply, Matrix.diagonal_apply, Matrix.one_apply,
     show (![0, 0, 0, 0] : Fin 4 → Fin 2) ≠ ![0, 0, 0, 1] by decide,
     show (![0, 0, 0, 1] : Fin 4 → Fin 2) ≠ ![0, 0, 0, 0] by decide]
@@ -731,7 +730,8 @@ private theorem linearIndependent_rightFactors : LinearIndependent ℂ rightFact
   have h80 := e ![1, 0, 0, 0] ![0, 0, 0, 0]; have h88 := e ![1, 0, 0, 0] ![1, 0, 0, 0]
   have h22 := e ![0, 0, 1, 0] ![0, 0, 1, 0]; have h44 := e ![0, 1, 0, 0] ![0, 1, 0, 0]
   have h11 := e ![0, 0, 0, 1] ![0, 0, 0, 1]
-  simp only [rightFactors, rightOddFactor, pauliX, pauliW, pauliZ, Matrix.diagonal_apply,
+  simp only [rightFactors, rightOddFactor, SpinCover.pauli_zero, QuantumCircuit.quarterTwo,
+      SpinCover.pauli_two, Matrix.diagonal_apply,
     Matrix.one_apply,
     show (![0, 0, 0, 0] : Fin 4 → Fin 2) ≠ ![1, 0, 0, 0] by decide,
     show (![1, 0, 0, 0] : Fin 4 → Fin 2) ≠ ![0, 0, 0, 0] by decide]

@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZX
 public import Mathlib.Basic.Complex.Basic
+public import TNLean.Algebra.QubitBasics
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.ZMod.Basic
 
@@ -194,8 +195,8 @@ theorem stateCoeff_czxLiteralPrintedPEPS (σ : TorusVertex width height → Fin 
           czxBottomRight (σ v) = czxTopLeft (σ (v.1 + 1, v.2)) ∧
           czxTopLeft (σ v) = czxBottomRight (σ (v.1, v.2 + 1)) then 1 else 0 := by
   rw [czxLiteralPrintedPEPS, stateCoeff_torusSiteTensor,
-    Fintype.sum_eq_single (fun v => czxBond (czxTopRight (σ v), czxBottomRight (σ v))),
-    Fintype.sum_eq_single (fun v => czxBond (czxTopLeft (σ v), czxTopRight (σ v)))]
+    Fintype.sum_eq_single (fun v => Fin.twoProdEquiv (czxTopRight (σ v), czxBottomRight (σ v))),
+    Fintype.sum_eq_single (fun v => Fin.twoProdEquiv (czxTopLeft (σ v), czxTopRight (σ v)))]
   · simp only [czxSiteTensor, EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq,
       true_and, Finset.prod_boole, Finset.mem_univ, forall_const]
     have key := czxLiteral_bond_iff_constraints

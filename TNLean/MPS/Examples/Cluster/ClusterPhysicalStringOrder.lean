@@ -10,6 +10,8 @@ public import QICLean.Algebra.SpinCover.Basic
 public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Kraus.Transfer
+import TNLean.Algebra.QubitBasics
+import QICLean.Entropy.Relative.PauliDissipation
 
 /-!
 # Physical string order in the cluster state
@@ -105,22 +107,23 @@ theorem clusterTensorRMP_maximallyMixed_posDef_trace :
     Matrix.PosDef ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ∧
       Matrix.trace ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 1 := by
   constructor
-  · exact Matrix.PosDef.one.smul (by norm_num)
+  · exact Matrix.posDef_half_one_fin_two
   · norm_num [Matrix.trace, Fin.sum_univ_two]
 
 /-- The virtual matrix `σy` is fixed by the physical twist `-σx`.
 Source: arXiv:0802.0447, Example 2. -/
 theorem clusterTensorRMP_twistedTransferMap_pauliY :
-    twistedTransferMap clusterTensorRMP (-pauliX) (SpinCover.pauli 1) = SpinCover.pauli 1 := by
-  rw [clusterTensorRMP_twistedTransferMap, pauliX_literal, SpinCover.pauli_one]
+    twistedTransferMap clusterTensorRMP (-(SpinCover.pauli 0)) (SpinCover.pauli 1) =
+        SpinCover.pauli 1 := by
+  rw [clusterTensorRMP_twistedTransferMap, SpinCover.pauli_zero, SpinCover.pauli_one]
   norm_num
 
 /-- The physical twist `-σx` is implemented on the printed cluster tensor
 by the virtual Pauli matrix `σy`. Source: arXiv:0802.0447, Example 2. -/
 theorem clusterTensorRMP_pauliY_intertwine (i : Fin 2) :
-    (∑ j : Fin 2, (-pauliX) i j • clusterTensorRMP j) * SpinCover.pauli 1 =
+    (∑ j : Fin 2, (-(SpinCover.pauli 0)) i j • clusterTensorRMP j) * SpinCover.pauli 1 =
       SpinCover.pauli 1 * clusterTensorRMP i := by
-  rw [pauliX_literal, SpinCover.pauli_one, Fin.sum_univ_two, clusterTensorRMP_zero_smul,
+  rw [SpinCover.pauli_zero, SpinCover.pauli_one, Fin.sum_univ_two, clusterTensorRMP_zero_smul,
     clusterTensorRMP_one_smul]
   fin_cases i <;>
     simp [clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul, funext_iff, mul_comm]
@@ -140,12 +143,12 @@ theorem clusterTensorRMP_trace_pauliY_mul_letter_mul_conjTranspose (n j : Fin 2)
 /-- Every one-site physical endpoint is killed by two applications of the twist.
 Source: arXiv:0802.0447, Example 2. -/
 lemma clusterTensorRMP_twist_twice_endpoint (y : Matrix (Fin 2) (Fin 2) ℂ) :
-    twistedTransferMap clusterTensorRMP (-pauliX)
-      (twistedTransferMap clusterTensorRMP (-pauliX)
+    twistedTransferMap clusterTensorRMP (-(SpinCover.pauli 0))
+      (twistedTransferMap clusterTensorRMP (-(SpinCover.pauli 0))
         (twistedTransferMap clusterTensorRMP y 1)) = 0 := by
   simp only [clusterTensorRMP_twistedTransferMap]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
+  fin_cases i <;> fin_cases j <;> simp [SpinCover.pauli_zero]
 
 /-- With the fixed twist `u = -σx`, arbitrary one-site physical endpoints have
 zero string correlator for every middle length `N ≥ 2`.
@@ -153,7 +156,7 @@ Source: arXiv:0802.0447, Example 2 and display `SOPMP`. -/
 theorem clusterTensorRMP_physicalStringOrderParam_eq_zero
     (x y : Matrix (Fin 2) (Fin 2) ℂ) {N : ℕ} (hN : 2 ≤ N) :
     physicalStringOrderParam clusterTensorRMP ((1 / 2 : ℂ) • 1)
-      x y (-pauliX) N = 0 := by
+      x y (-(SpinCover.pauli 0)) N = 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hN
   rw [physicalStringOrderParam, twistedTransferIter, pow_add]
   simp only [mul_apply_eq_comp, pow_two, clusterTensorRMP_twist_twice_endpoint,
@@ -164,11 +167,11 @@ This fixes the twist; it does not quantify over other possible twists.
 Source: arXiv:0802.0447, Example 2. -/
 theorem clusterTensorRMP_not_hasPhysicalStringOrderWith
     (x y : Matrix (Fin 2) (Fin 2) ℂ) :
-    ¬ HasPhysicalStringOrderWith clusterTensorRMP ((1 / 2 : ℂ) • 1) x y (-pauliX) := by
+    ¬ HasPhysicalStringOrderWith clusterTensorRMP ((1 / 2 : ℂ) • 1) x y (-(SpinCover.pauli 0)) := by
   rintro ⟨s, hs, hlim⟩
   have hzero : Filter.Tendsto
       (fun N => ‖physicalStringOrderParam clusterTensorRMP ((1 / 2 : ℂ) • 1)
-        x y (-pauliX) N‖) Filter.atTop (nhds 0) := by
+        x y (-(SpinCover.pauli 0)) N‖) Filter.atTop (nhds 0) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [Filter.eventually_ge_atTop 2] with N hN
     rw [clusterTensorRMP_physicalStringOrderParam_eq_zero x y hN, norm_zero]
@@ -196,7 +199,7 @@ least-significant blocked index, as for `clusterBlockedRMP`.
 Source: arXiv:0802.0447, Example 2. -/
 def clusterStringLeft : Matrix (Fin 4) (Fin 4) ℂ :=
   fun i j =>
-    pauliZ (Fin.modNat (m := 2) (n := 2) i) (Fin.modNat (m := 2) (n := 2) j) *
+    (SpinCover.pauli 2) (Fin.modNat (m := 2) (n := 2) i) (Fin.modNat (m := 2) (n := 2) j) *
       SpinCover.pauli 1 (Fin.divNat (m := 2) (n := 2) i) (Fin.divNat (m := 2) (n := 2) j)
 
 /-- The two-site physical endpoint `σy ⊗ σz`, in the same blocked basis.
@@ -204,20 +207,20 @@ Source: arXiv:0802.0447, Example 2. -/
 def clusterStringRight : Matrix (Fin 4) (Fin 4) ℂ :=
   fun i j =>
     SpinCover.pauli 1 (Fin.modNat (m := 2) (n := 2) i) (Fin.modNat (m := 2) (n := 2) j) *
-      pauliZ (Fin.divNat (m := 2) (n := 2) i) (Fin.divNat (m := 2) (n := 2) j)
+      (SpinCover.pauli 2) (Fin.divNat (m := 2) (n := 2) i) (Fin.divNat (m := 2) (n := 2) j)
 
 /-- The two-site physical twist `(-σx) ⊗ (-σx)`, in the same blocked basis.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 def clusterStringTwist : Matrix (Fin 4) (Fin 4) ℂ :=
   fun i j =>
-    (-pauliX) (Fin.modNat (m := 2) (n := 2) i) (Fin.modNat (m := 2) (n := 2) j) *
-      (-pauliX) (Fin.divNat (m := 2) (n := 2) i) (Fin.divNat (m := 2) (n := 2) j)
+    (-(SpinCover.pauli 0)) (Fin.modNat (m := 2) (n := 2) i) (Fin.modNat (m := 2) (n := 2) j) *
+      (-(SpinCover.pauli 0)) (Fin.divNat (m := 2) (n := 2) i) (Fin.divNat (m := 2) (n := 2) j)
 
 /-- The left endpoint acts on the decoded sites by `σz ⊗ σy`.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterStringLeft_apply_decode (i j : Fin 4) :
     clusterStringLeft i j =
-      pauliZ ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 0)
+      (SpinCover.pauli 2) ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 0)
           ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 0) *
         SpinCover.pauli 1 ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 1)
           ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 1) := by
@@ -230,7 +233,7 @@ lemma clusterStringRight_apply_decode (i j : Fin 4) :
     clusterStringRight i j =
       SpinCover.pauli 1 ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 0)
           ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 0) *
-        pauliZ ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 1)
+        (SpinCover.pauli 2) ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 1)
           ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 1) := by
   simp [clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
     clusterStringRight]
@@ -238,7 +241,7 @@ lemma clusterStringRight_apply_decode (i j : Fin 4) :
 /-- The blocked physical twist is the tensor square of `-σx`.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterStringTwist_eq_blockKron :
-    clusterStringTwist = (Matrix.piKronecker fun _ : Fin 2 ↦ -pauliX).submatrix
+    clusterStringTwist = (Matrix.piKronecker fun _ : Fin 2 ↦ -(SpinCover.pauli 0)).submatrix
       (finFunctionFinEquiv (m := 2) (n := 2)).symm
       (finFunctionFinEquiv (m := 2) (n := 2)).symm := by
   ext i j
@@ -269,7 +272,7 @@ lemma clusterBlockedRMP_twistedTransferMap_right :
     twistedTransferMap clusterBlockedRMP clusterStringRight 1 = -(SpinCover.pauli 1) := by
   refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
   rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap,
-    SpinCover.pauli_one, pauliZ, Matrix.one_fin_two]
+    SpinCover.pauli_one, SpinCover.pauli_two, Matrix.one_fin_two]
   norm_num
   ring
 
@@ -279,7 +282,7 @@ lemma clusterBlockedRMP_twistedTransferMap_left :
     twistedTransferMap clusterBlockedRMP clusterStringLeft (SpinCover.pauli 1) = -1 := by
   refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
   rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap,
-    SpinCover.pauli_one, pauliZ, Matrix.one_fin_two]
+    SpinCover.pauli_one, SpinCover.pauli_two, Matrix.one_fin_two]
   norm_num
   constructor <;> linear_combination Complex.I_mul_I
 
@@ -290,9 +293,9 @@ Source: arXiv:0802.0447, Example 2 and display `SOPMP`. -/
 theorem clusterTensorRMP_twoSite_physicalStringOrderParam (N : ℕ) :
     Matrix.trace (((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) *
       twistedTransferMap clusterBlockedRMP clusterStringLeft
-        (twistedTransferIter clusterTensorRMP (-pauliX) N
+        (twistedTransferIter clusterTensorRMP (-(SpinCover.pauli 0)) N
           (twistedTransferMap clusterBlockedRMP clusterStringRight 1))) = 1 := by
-  have hN : twistedTransferIter clusterTensorRMP (-pauliX) N (SpinCover.pauli 1) =
+  have hN : twistedTransferIter clusterTensorRMP (-(SpinCover.pauli 0)) N (SpinCover.pauli 1) =
       SpinCover.pauli 1 := by
     simpa only [twistedTransferIter, pow_apply_eq_iterate] using
       Function.iterate_fixed clusterTensorRMP_twistedTransferMap_pauliY N
@@ -340,17 +343,17 @@ theorem clusterBlockedRMP_hasPhysicalStringOrder :
     HasPhysicalStringOrder clusterBlockedRMP ((1 / 2 : ℂ) • 1) := by
   refine ⟨clusterStringTwist, clusterStringLeft, clusterStringRight, ?_, ?_,
     clusterBlockedRMP_hasPhysicalStringOrderWith⟩
-  · have hX : -pauliX * (-pauliX)ᴴ = 1 := by
-      have h : pauliXᴴ = pauliX := by
-        rw [Matrix.eta_fin_two (_ᴴ), pauliX_literal]
+  · have hX : -(SpinCover.pauli 0) * (-(SpinCover.pauli 0))ᴴ = 1 := by
+      have h : (SpinCover.pauli 0)ᴴ = (SpinCover.pauli 0) := by
+        rw [Matrix.eta_fin_two (_ᴴ), SpinCover.pauli_zero]
         simp
-      rw [Matrix.conjTranspose_neg, h, neg_mul_neg, pauliX_sq]
+      rw [Matrix.conjTranspose_neg, h, neg_mul_neg, (PauliDissipation.pauli_sq 0)]
     rw [clusterStringTwist_eq_blockKron, Matrix.conjTranspose_submatrix,
       Matrix.conjTranspose_piKronecker, Matrix.submatrix_mul_equiv, Matrix.piKronecker_mul, hX,
       Matrix.piKronecker_one, Matrix.submatrix_one_equiv]
   · intro c h
     have h03 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ => M 0 3) h
-    norm_num [clusterStringTwist, pauliX, Fin.divNat, Fin.modNat] at h03
+    norm_num [clusterStringTwist, SpinCover.pauli_zero, Fin.divNat, Fin.modNat] at h03
 
 end MPSTensor
 

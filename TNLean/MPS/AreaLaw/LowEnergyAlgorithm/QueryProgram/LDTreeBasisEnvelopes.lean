@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ExpGrowth
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -34,14 +35,6 @@ namespace TNLean.MPS.AreaLaw.ALVV
 open Asymptotics TNLean.MPS.AreaLaw
 
 section ElementaryBounds
-
-/-- For `L ≥ 2`, `1 ≤ log (L + 2)`. -/
-theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
-  have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-  rw [← Real.log_exp 1]
-  exact Real.log_le_log (Real.exp_pos 1)
-    ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
 
 /-- If `1 ≤ x`, then `1 ≤ log (x + 2)`. -/
 theorem one_le_log_add_two_of_one_le {x : ℝ} (hx : 1 ≤ x) : 1 ≤ Real.log (x + 2) :=

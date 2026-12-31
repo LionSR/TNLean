@@ -249,6 +249,12 @@ theorem torusGraph_adj_up {width height : ℕ} [NeZero width] [NeZero height]
     (torusGraph width height).Adj (x, y) (x, y + 1) :=
   Or.inr ⟨rfl, Or.inl rfl⟩
 
+/-- The element `g` on the bond from `v` to the north, inverted if the bond has the opposite
+orientation. -/
+def orderedTorusUpElement {width height : ℕ} {G : Type*} [Inv G] (v : TorusVertex width height)
+    (g : G) : G :=
+  if v.2.val < (v.2 + 1).val then g else g⁻¹
+
 /-! ### Orientation of torus edges
 
 Each edge of the torus graph is horizontal or vertical, and no edge is both.  As
@@ -415,6 +421,11 @@ theorem zmod_not_add_one_eq_and_add_one_eq {n : ℕ} [Fact (2 < n)] (x y : ZMod 
 /-- In `ZMod n` with `2 < n`, two steps do not return to the starting point. -/
 theorem zmod_add_one_add_one_ne {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x + 1 + 1 ≠ x :=
   fun h ↦ zmod_not_add_one_eq_and_add_one_eq (x + 1) x ⟨rfl, h⟩
+
+/-- `2 ≠ 0` in `ZMod n` when `2 < n`. -/
+theorem zmod_two_ne_zero {n : ℕ} [Fact (2 < n)] : (2 : ZMod n) ≠ 0 := fun h ↦ by
+  have hn := Fact.out (p := 2 < n)
+  have := (small_natCast_eq_iff hn (by omega : 0 < n)).mp (by simpa using h); omega
 
 /-- In `ZMod n` with `2 < n`, the two neighbors of a point differ. -/
 theorem zmod_sub_one_ne_add_one {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x - 1 ≠ x + 1 :=

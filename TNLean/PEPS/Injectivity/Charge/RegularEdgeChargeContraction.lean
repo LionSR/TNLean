@@ -43,11 +43,8 @@ open scoped BigOperators Matrix
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-/-- The actual region of the two endpoints of one bond. Source: SCP10,
-charge detection, lines 2464–2486. -/
-abbrev regularEdgeRegion (e : Edge Γ) : Finset V := {e.val.1,e.val.2}
 private abbrev Internal (e : Edge Γ) :=
-  {f : Edge Γ // f.val.1 ∈ regularEdgeRegion e ∧ f.val.2 ∈ regularEdgeRegion e}
+  {f : Edge Γ // f.val.1 ∈ edgePairRegion e ∧ f.val.2 ∈ edgePairRegion e}
 /-- The shared bond at its ordered tail. Auxiliary coordinates for SCP10,
 charge detection, lines 2464–2486. -/
 def regularEdgeTailLeg (e : Edge Γ) : IncidentEdge Γ e.val.1 := ⟨e,Or.inl rfl⟩
@@ -56,9 +53,9 @@ charge detection, lines 2464–2486. -/
 def regularEdgeHeadLeg (e : Edge Γ) : IncidentEdge Γ e.val.2 := ⟨e,Or.inr rfl⟩
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem internal_eq (e f : Edge Γ)
-    (hf : f.val.1 ∈ regularEdgeRegion e ∧ f.val.2 ∈ regularEdgeRegion e) : f = e := by
+    (hf : f.val.1 ∈ edgePairRegion e ∧ f.val.2 ∈ edgePairRegion e) : f = e := by
   apply Subtype.ext
-  simp only [regularEdgeRegion, Finset.mem_insert, Finset.mem_singleton] at hf
+  simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at hf
   rcases hf with ⟨h₀|h₀,h₁|h₁⟩
   · have hlt := f.property.1
     rw [h₀,h₁] at hlt
@@ -71,24 +68,24 @@ private theorem internal_eq (e f : Edge Γ)
     rw [h₀,h₁] at hlt
     exact (lt_irrefl _ hlt).elim
 private abbrev internalUnique (e : Edge Γ) : Unique (Internal e) where
-  default := ⟨e,by simp [regularEdgeRegion]⟩
+  default := ⟨e,by simp [edgePairRegion]⟩
   uniq f := Subtype.ext (internal_eq e f.val f.property)
 omit [Fintype V] [DecidableRel Γ.Adj] in
-private theorem boundary_of_other (e : Edge Γ) (v : V) (hv : v ∈ regularEdgeRegion e)
+private theorem boundary_of_other (e : Edge Γ) (v : V) (hv : v ∈ edgePairRegion e)
     (f : IncidentEdge Γ v) (hne : f.val ≠ e) : ManyBody.IsRegionBoundaryEdge
-      (regularEdgeRegion e) f.val :=
+      (edgePairRegion e) f.val :=
   ManyBody.IsRegionIncidentEdge.isRegionBoundaryEdge
     (isRegionIncidentEdge_of_regionVertex _ ⟨v, hv⟩ f)
     (fun h => hne (internal_eq e f.val h))
-private def vertices (e : Edge Γ) : Bool ≃ {v : V // v ∈ regularEdgeRegion e} where
-  toFun b := if b then ⟨e.val.2,by simp [regularEdgeRegion]⟩ else
-    ⟨e.val.1,by simp [regularEdgeRegion]⟩
+private def vertices (e : Edge Γ) : Bool ≃ {v : V // v ∈ edgePairRegion e} where
+  toFun b := if b then ⟨e.val.2,by simp [edgePairRegion]⟩ else
+    ⟨e.val.1,by simp [edgePairRegion]⟩
   invFun v := decide (v.val = e.val.2)
   left_inv b := by cases b <;> simp [ne_of_lt e.property.1]
   right_inv v := by
     apply Subtype.ext
     have hv := v.property
-    simp only [regularEdgeRegion, Finset.mem_insert, Finset.mem_singleton] at hv
+    simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with hv|hv <;> simp [hv,ne_of_lt e.property.1]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 /-- Multiply exactly one endpoint by the diagonal character weight on the actual
@@ -101,64 +98,64 @@ def regularEdgeCharacterSite
 /-- Read the remaining native crossing labels at the two actual endpoint sites.
 Source: SCP10, the two adjacent vertices in charge detection, lines 2464–2486. -/
 def regularEdgeChargeBoundaryLabels (e : Edge Γ)
-    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (regularEdgeRegion e) f} → G) :
+    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (edgePairRegion e) f} → G) :
     ({f : IncidentEdge Γ e.val.1 // f ≠ regularEdgeTailLeg e} → G) ×
       ({f : IncidentEdge Γ e.val.2 // f ≠ regularEdgeHeadLeg e} → G) :=
   (fun f => θ ⟨f.val.val, by
-    exact boundary_of_other e e.val.1 (by simp [regularEdgeRegion]) f.val
+    exact boundary_of_other e e.val.1 (by simp [edgePairRegion]) f.val
       (fun h => f.property (Subtype.ext h))⟩,
    fun f => θ ⟨f.val.val, by
-    exact boundary_of_other e e.val.2 (by simp [regularEdgeRegion]) f.val
+    exact boundary_of_other e e.val.2 (by simp [edgePairRegion]) f.val
       (fun h => f.property (Subtype.ext h))⟩)
 /-- The two actual original-spin coordinates are their ordered endpoint pair.
 Source: SCP10, two-site charge measurement, lines 2464–2486. -/
 def regularEdgePhysicalPairEquiv (e : Edge Γ) :
-    RegionPhysicalConfig (d := d) (regularEdgeRegion e) ≃ Fin d × Fin d where
-  toFun σ := (σ ⟨e.val.1,by simp [regularEdgeRegion]⟩,σ ⟨e.val.2,by simp [regularEdgeRegion]⟩)
+    RegionPhysicalConfig (d := d) (edgePairRegion e) ≃ Fin d × Fin d where
+  toFun σ := (σ ⟨e.val.1,by simp [edgePairRegion]⟩,σ ⟨e.val.2,by simp [edgePairRegion]⟩)
   invFun s v := if v.val = e.val.1 then s.1 else s.2
   left_inv σ := by
     funext v
     rcases v with ⟨v,hv⟩
-    simp only [regularEdgeRegion,Finset.mem_insert,Finset.mem_singleton] at hv
+    simp only [edgePairRegion,Finset.mem_insert,Finset.mem_singleton] at hv
     rcases hv with hv|hv <;> subst v <;> simp [ne_of_gt e.property.1]
   right_inv s := by simp [ne_of_gt e.property.1]
-private def remainingBoundary (e : Edge Γ) (v : V) (hv : v ∈ regularEdgeRegion e)
+private def remainingBoundary (e : Edge Γ) (v : V) (hv : v ∈ edgePairRegion e)
     (i : IncidentEdge Γ v) (hi : i.val = e)
-    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (regularEdgeRegion e) f} → G) :
+    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (edgePairRegion e) f} → G) :
     {f : IncidentEdge Γ v // f ≠ i} → G :=
   fun f => θ ⟨f.val.val,boundary_of_other e v hv f.val
     (fun h => f.property (Subtype.ext (h.trans hi.symm)))⟩
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] [DecidableEq G] in
-private theorem labels_at_vertex (e : Edge Γ) (v : V) (hv : v ∈ regularEdgeRegion e)
+private theorem labels_at_vertex (e : Edge Γ) (v : V) (hv : v ∈ edgePairRegion e)
     (i : IncidentEdge Γ v) (hi : i.val = e)
     (ξ : Internal e → G)
-    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (regularEdgeRegion e) f} → G) :
-    (fun f : IncidentEdge Γ v => (graphRegionIncidentConfigEquiv (regularEdgeRegion e)).symm (ξ,θ)
-      ⟨f.val,isRegionIncidentEdge_of_regionVertex (regularEdgeRegion e) ⟨v,hv⟩ f⟩) =
+    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (edgePairRegion e) f} → G) :
+    (fun f : IncidentEdge Γ v => (graphRegionIncidentConfigEquiv (edgePairRegion e)).symm (ξ,θ)
+      ⟨f.val,isRegionIncidentEdge_of_regionVertex (edgePairRegion e) ⟨v,hv⟩ f⟩) =
       (Equiv.funSplitAt i G).symm
-        (ξ ⟨e,by simp [regularEdgeRegion]⟩,remainingBoundary e v hv i hi θ) := by
-  let η := (graphRegionIncidentConfigEquiv (regularEdgeRegion e)).symm (ξ,θ)
+        (ξ ⟨e,by simp [edgePairRegion]⟩,remainingBoundary e v hv i hi θ) := by
+  let η := (graphRegionIncidentConfigEquiv (edgePairRegion e)).symm (ξ,θ)
   apply (Equiv.funSplitAt i G).injective
   rw [Equiv.apply_symm_apply]
   apply Prod.ext
   · change η ⟨i.val,_⟩ = _
-    have htag : (⟨i.val,isRegionIncidentEdge_of_regionVertex (regularEdgeRegion e) ⟨v,hv⟩ i⟩ :
-        {f : Edge Γ // ManyBody.IsRegionIncidentEdge (regularEdgeRegion e) f}) =
-        ⟨e,Or.inl (by simp [regularEdgeRegion])⟩ :=
+    have htag : (⟨i.val,isRegionIncidentEdge_of_regionVertex (edgePairRegion e) ⟨v,hv⟩ i⟩ :
+        {f : Edge Γ // ManyBody.IsRegionIncidentEdge (edgePairRegion e) f}) =
+        ⟨e,Or.inl (by simp [edgePairRegion])⟩ :=
       Subtype.ext hi
     rw [htag]
-    rw [← graphRegionIncidentConfigEquiv_apply_internal (regularEdgeRegion e) η
-      ⟨e,by simp [regularEdgeRegion]⟩]
-    exact congrArg (fun z => z.1 ⟨e,by simp [regularEdgeRegion]⟩)
-      ((graphRegionIncidentConfigEquiv (regularEdgeRegion e)).apply_symm_apply (ξ,θ))
+    rw [← graphRegionIncidentConfigEquiv_apply_internal (edgePairRegion e) η
+      ⟨e,by simp [edgePairRegion]⟩]
+    exact congrArg (fun z => z.1 ⟨e,by simp [edgePairRegion]⟩)
+      ((graphRegionIncidentConfigEquiv (edgePairRegion e)).apply_symm_apply (ξ,θ))
   · funext f
     change η ⟨f.val.val,_⟩ = θ ⟨f.val.val,_⟩
-    rw [← graphRegionIncidentConfigEquiv_apply_boundary (regularEdgeRegion e) η
+    rw [← graphRegionIncidentConfigEquiv_apply_boundary (edgePairRegion e) η
       ⟨f.val.val,boundary_of_other e v hv f.val
         (fun h => f.property (Subtype.ext (h.trans hi.symm)))⟩]
     exact congrArg (fun z => z.2 ⟨f.val.val,boundary_of_other e v hv f.val
       (fun h => f.property (Subtype.ext (h.trans hi.symm)))⟩)
-      ((graphRegionIncidentConfigEquiv (regularEdgeRegion e)).apply_symm_apply (ξ,θ))
+      ((graphRegionIncidentConfigEquiv (edgePairRegion e)).apply_symm_apply (ξ,θ))
 omit [DecidableEq G] in
 /-- The literal native region coefficient is the charged two-site column,
 without assuming a contraction comparison. Both endpoint orders are retained.
@@ -166,10 +163,10 @@ Source: SCP10, `eq:anyons:measure-chargeon`, lines 2464–2486. -/
 theorem openRegionWeight_regularEdgeCharacterSite
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (e : Edge Γ) (χ : G → ℂ) (p : G)
-    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (regularEdgeRegion e) f} → G)
-    (σ : RegionPhysicalConfig (d := d) (regularEdgeRegion e)) :
+    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (edgePairRegion e) f} → G)
+    (σ : RegionPhysicalConfig (d := d) (edgePairRegion e)) :
     openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e χ p))
-        (regularEdgeRegion e) (fun f => Fintype.equivFin G (θ f)) σ =
+        (edgePairRegion e) (fun f => Fintype.equivFin G (θ f)) σ =
       regularTwoSitePhysicalChargeColumn (regularEdgeTailLeg e) (regularEdgeHeadLeg e)
         (a e.val.1) (a e.val.2) χ p (regularEdgeChargeBoundaryLabels e θ)
         (regularEdgePhysicalPairEquiv e σ) := by
@@ -182,19 +179,19 @@ theorem openRegionWeight_regularEdgeCharacterSite
   apply Finset.sum_congr rfl
   intro k _
   let ξ := (Equiv.funUnique (Internal e) G).symm k
-  have ht := labels_at_vertex e e.val.1 (by simp [regularEdgeRegion]) (regularEdgeTailLeg e) rfl ξ θ
-  have hh := labels_at_vertex e e.val.2 (by simp [regularEdgeRegion]) (regularEdgeHeadLeg e) rfl ξ θ
+  have ht := labels_at_vertex e e.val.1 (by simp [edgePairRegion]) (regularEdgeTailLeg e) rfl ξ θ
+  have hh := labels_at_vertex e e.val.2 (by simp [edgePairRegion]) (regularEdgeHeadLeg e) rfl ξ θ
   rw [← (vertices e).prod_comp, Fintype.prod_bool]
   change regularEdgeCharacterSite a e χ p e.val.2
-      (fun f => (graphRegionIncidentConfigEquiv (regularEdgeRegion e)).symm (ξ,θ)
-        ⟨f.val,isRegionIncidentEdge_of_regionVertex (regularEdgeRegion e)
-          ⟨e.val.2,by simp [regularEdgeRegion]⟩ f⟩)
-      (σ ⟨e.val.2,by simp [regularEdgeRegion]⟩) *
+      (fun f => (graphRegionIncidentConfigEquiv (edgePairRegion e)).symm (ξ,θ)
+        ⟨f.val,isRegionIncidentEdge_of_regionVertex (edgePairRegion e)
+          ⟨e.val.2,by simp [edgePairRegion]⟩ f⟩)
+      (σ ⟨e.val.2,by simp [edgePairRegion]⟩) *
     regularEdgeCharacterSite a e χ p e.val.1
-      (fun f => (graphRegionIncidentConfigEquiv (regularEdgeRegion e)).symm (ξ,θ)
-        ⟨f.val,isRegionIncidentEdge_of_regionVertex (regularEdgeRegion e)
-          ⟨e.val.1,by simp [regularEdgeRegion]⟩ f⟩)
-      (σ ⟨e.val.1,by simp [regularEdgeRegion]⟩) = _
+      (fun f => (graphRegionIncidentConfigEquiv (edgePairRegion e)).symm (ξ,θ)
+        ⟨f.val,isRegionIncidentEdge_of_regionVertex (edgePairRegion e)
+          ⟨e.val.1,by simp [edgePairRegion]⟩ f⟩)
+      (σ ⟨e.val.1,by simp [edgePairRegion]⟩) = _
   rw [ht,hh]
   change regularEdgeCharacterSite a e χ p e.val.2
       ((Equiv.funSplitAt (regularEdgeHeadLeg e) G).symm

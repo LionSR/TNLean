@@ -49,14 +49,6 @@ variable {G V : Type*} [Group G] [Fintype V]
 local notation "TV" => TorusVertex width height
 local notation "TB" => TorusLabelledBond width height
 
-open Classical in
-/-- Place a four-leg site tensor `a` (top, right, down, left) at every site of
-`TorusLabelledBond width height` for all positive `width, height`. Source: SCP10, Def. 5.1. -/
-def torusLabelledSiteTensor {Phys : Type*} (a : V → V → V → V → Phys → ℂ) (v : TV)
-    (η : LocalConfig torusLabelledBondTail torusLabelledBondHead (fun _ ↦ V) v)
-    (s : Phys) : ℂ :=
-  let c := torusLocalTupleEquiv v η; a c.1 c.2.1 c.2.2.1 c.2.2.2 s
-
 omit [NeZero width] [NeZero height] [Fintype V] in
 /-- Evaluating `torusLabelledSiteTensor` on `endpointSiteEquiv` reads the four incident legs. -/
 theorem torusLabelledSiteTensor_endpointSiteEquiv {Phys : Type*}

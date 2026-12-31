@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Supplied source gates for the cyclic-shift examples
@@ -61,14 +62,14 @@ theorem shiftExampleU₂_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
     (a b c e i j k l : Fin d) :
     SourceFactors.sourceU (shiftExampleU₂ d) (shiftExampleU₂SourceFactors d)
         (shiftExampleU₂SourceURowEquiv d ((a, b), (c, e)))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       (d : ℂ) • identitySwapIdentityMatrix d ((a, b), (c, e)) ((i, j), (k, l)) := by
   rw [show shiftExampleU₂SourceURowEquiv d ((a, b), (c, e)) =
       (tensorProductLeftRankEquiv (leftShiftTensor d) (rightShiftTensor d)
           (leftShiftLeftRankEquiv d (a, b), rightShiftLeftRankEquiv d 0),
         tensorProductRightRankEquiv (leftShiftTensor d) (rightShiftTensor d)
           (leftShiftRightRankEquiv d 0, rightShiftRightRankEquiv d (c, e))) by rfl,
-    show shiftTwoSitePhysicalEquiv d ((i, j), (k, l)) =
+    show MPOTensor.pairPairEquiv d ((i, j), (k, l)) =
       (finProdFinEquiv (i, j), finProdFinEquiv (k, l)) by rfl]
   calc
     _ = SourceFactors.sourceU (leftShiftTensor d) (leftShiftSourceFactors d)
@@ -96,11 +97,11 @@ theorem shiftExampleU₂_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     (i j k l a b c e : Fin d) :
     (d : ℂ) * SourceFactors.sourceV (shiftExampleU₂ d)
         (shiftExampleU₂SourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleU₂SourceVColumnEquiv d ((a, b), (c, e))) =
       (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)
         ((i, j), (k, l)) ((a, b), (c, e)) := by
-  rw [show shiftTwoSitePhysicalEquiv d ((i, j), (k, l)) =
+  rw [show MPOTensor.pairPairEquiv d ((i, j), (k, l)) =
       (finProdFinEquiv (i, j), finProdFinEquiv (k, l)) by rfl,
     show shiftExampleU₂SourceVColumnEquiv d ((a, b), (c, e)) =
       (tensorProductRightRankEquiv (leftShiftTensor d) (rightShiftTensor d)
@@ -154,7 +155,7 @@ theorem shiftExampleU₃_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
     (a b c e i j k l : Fin d) :
     SourceFactors.sourceU (shiftExampleU₃ d) (shiftExampleU₃SourceFactors d)
         (shiftExampleU₃SourceURowEquiv d ((a, b), (c, e)))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       (d : ℂ) • (identitySwapIdentityMatrix d * swapTensorSwapMatrix d)
         ((a, b), (c, e)) ((i, j), (k, l)) := by
   rw [show shiftExampleU₃SourceURowEquiv d ((a, b), (c, e)) =
@@ -162,7 +163,7 @@ theorem shiftExampleU₃_sourceU_fourSpin_apply (d : ℕ) [NeZero d]
           (rightShiftLeftRankEquiv d 0, leftShiftLeftRankEquiv d (a, b)),
         tensorProductRightRankEquiv (rightShiftTensor d) (leftShiftTensor d)
           (rightShiftRightRankEquiv d (c, e), leftShiftRightRankEquiv d 0)) by rfl,
-    show shiftTwoSitePhysicalEquiv d ((i, j), (k, l)) =
+    show MPOTensor.pairPairEquiv d ((i, j), (k, l)) =
       (finProdFinEquiv (i, j), finProdFinEquiv (k, l)) by rfl]
   calc
     _ = SourceFactors.sourceU (rightShiftTensor d) (rightShiftSourceFactors d)
@@ -193,10 +194,10 @@ theorem shiftExampleU₃_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     (i j k l a b c e : Fin d) :
     (d : ℂ) * SourceFactors.sourceV (shiftExampleU₃ d)
         (shiftExampleU₃SourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleU₃SourceVColumnEquiv d ((a, b), (c, e))) =
       identitySwapIdentityMatrix d ((i, j), (k, l)) ((a, b), (c, e)) := by
-  rw [show shiftTwoSitePhysicalEquiv d ((i, j), (k, l)) =
+  rw [show MPOTensor.pairPairEquiv d ((i, j), (k, l)) =
       (finProdFinEquiv (i, j), finProdFinEquiv (k, l)) by rfl,
     show shiftExampleU₃SourceVColumnEquiv d ((a, b), (c, e)) =
       (tensorProductRightRankEquiv (rightShiftTensor d) (leftShiftTensor d)
@@ -247,14 +248,14 @@ theorem shiftExampleU₁_sourceU_fourSpin_apply (d : ℕ)
     (a b c e i j k l : Fin d) :
     SourceFactors.sourceU (shiftExampleU₁ d) (shiftExampleU₁SourceFactors d)
         (shiftExampleU₁SourceURowEquiv d ((a, b), (c, e)))
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) =
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l))) =
       identityTensorIdentityMatrix d ((a, b), (c, e)) ((i, j), (k, l)) := by
   rw [show shiftExampleU₁SourceURowEquiv d ((a, b), (c, e)) =
       (tensorProductLeftRankEquiv (identityMPUTensor d) (identityMPUTensor d)
           (identityLeftRankEquiv d a, identityLeftRankEquiv d b),
         tensorProductRightRankEquiv (identityMPUTensor d) (identityMPUTensor d)
           (identityRightRankEquiv d c, identityRightRankEquiv d e)) by rfl,
-    show shiftTwoSitePhysicalEquiv d ((i, j), (k, l)) =
+    show MPOTensor.pairPairEquiv d ((i, j), (k, l)) =
       (finProdFinEquiv (i, j), finProdFinEquiv (k, l)) by rfl]
   calc
     _ = SourceFactors.sourceU (identityMPUTensor d) (identitySourceFactors d)
@@ -277,10 +278,10 @@ Source: arXiv:1703.09188, equation `eq:SF_u1_u3` (lines 2009--2016). -/
 theorem shiftExampleU₁_sourceV_fourSpin_apply (d : ℕ)
     (i j k l a b c e : Fin d) :
     SourceFactors.sourceV (shiftExampleU₁ d) (shiftExampleU₁SourceFactors d)
-        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l)))
+        (MPOTensor.pairPairEquiv d ((i, j), (k, l)))
         (shiftExampleU₁SourceVColumnEquiv d ((a, b), (c, e))) =
       identityTensorIdentityMatrix d ((i, j), (k, l)) ((a, b), (c, e)) := by
-  rw [show shiftTwoSitePhysicalEquiv d ((i, j), (k, l)) =
+  rw [show MPOTensor.pairPairEquiv d ((i, j), (k, l)) =
       (finProdFinEquiv (i, j), finProdFinEquiv (k, l)) by rfl,
     show shiftExampleU₁SourceVColumnEquiv d ((a, b), (c, e)) =
       (tensorProductRightRankEquiv (identityMPUTensor d) (identityMPUTensor d)

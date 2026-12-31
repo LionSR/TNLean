@@ -13,6 +13,7 @@ public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.Algebra.QubitBasics
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
@@ -244,16 +245,20 @@ against every nonempty word of the triple product.
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines 1506--1535, and
 the anomaly of lines 4695--4698. -/
 theorem fusionData_isAssociator :
-    fusionData.IsAssociator orderTwoGen orderTwoGen orderTwoGen ((-1 : ℤ) : ℂ) := by
+    fusionData.IsAssociator Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+        Multiplicative.zmodTwoGen ((-1 : ℤ) : ℂ) := by
   unfold GroupFamily.FusionData.IsAssociator
-  have hL : fusionData.leftV orderTwoGen orderTwoGen orderTwoGen = kronId fusionV 2 :=
+  have hL : fusionData.leftV Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen = kronId fusionV 2 :=
     GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen
-  have hR : fusionData.rightV orderTwoGen orderTwoGen orderTwoGen = idKron 2 fusionV :=
+  have hR : fusionData.rightV Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen = idKron 2 fusionV :=
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen
   rw [hL, hR, fusionV_eq_smul, kronId_smul,
     idKron_smul, kronId_complexOfRing, idKron_complexOfRing]
   refine isDressedProportional_smul _ ?_
-  have hT : GroupFamily.tripleTensor family orderTwoGen orderTwoGen orderTwoGen =
+  have hT : GroupFamily.tripleTensor family Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen =
       fun a ↦ complexOfInt (cubeInt a) := by
     funext a
     change mulTensor (mulTensor tensor tensor) tensor a = _
@@ -278,7 +283,8 @@ theorem fusionData_isAssociator :
 
 Source: arXiv:2502.20257, `main.tex` lines 4695--4698. -/
 theorem fusionData_omega_gen_gen_gen :
-    fusionData.omega (orderTwoGen, orderTwoGen, orderTwoGen) = -1 := by
+    fusionData.omega (Multiplicative.zmodTwoGen, Multiplicative.zmodTwoGen,
+        Multiplicative.zmodTwoGen) = -1 := by
   apply Units.ext
   rw [← GroupFamily.FusionData.eq_omega_of_isAssociator family_isNormalRepresentation
     fusionData_isAssociator]
@@ -309,7 +315,8 @@ private theorem fusionV_mul_idKron_one :
 Source: arXiv:2502.20257, `main.tex` lines 4695--4698. -/
 theorem fusionData_omega (h₁ h₂ h₃ : Multiplicative (ZMod 2)) :
     fusionData.omega (h₁, h₂, h₃) =
-      if h₁ = orderTwoGen ∧ h₂ = orderTwoGen ∧ h₃ = orderTwoGen then -1 else 1 := by
+      if h₁ = Multiplicative.zmodTwoGen ∧ h₂ = Multiplicative.zmodTwoGen ∧ h₃ =
+          Multiplicative.zmodTwoGen then -1 else 1 := by
   revert h₁ h₂ h₃
   refine Multiplicative.forall_zmod_two (Multiplicative.forall_zmod_two
     (Multiplicative.forall_zmod_two ?_ ?_) (Multiplicative.forall_zmod_two ?_ ?_))
@@ -405,7 +412,7 @@ product `ω(g,e,g) ω(g,g,g)` is `-1`.
 Source: arXiv:2502.20257, `eq:omegagauge`, `main.tex` lines 1541--1546, and lines
 4695--4698. -/
 theorem cyclicInvariant_omega (fd : family.FusionData) :
-    ScalarCohomology.cyclicInvariant fd.omega orderTwoGen 2 = -1 := by
+    ScalarCohomology.cyclicInvariant fd.omega Multiplicative.zmodTwoGen 2 = -1 := by
   apply Units.ext
   have h := GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo fd
     family_isNormalRepresentation (MonoidHom.id _) rfl fusionData_isAssociator
@@ -599,7 +606,8 @@ def successiveActionInt (x : Fin 2) : Matrix (Fin 1) (Fin 4) ℤ :=
 
 /-- The bra of two successive actions of the generator. -/
 theorem actV_gen_gen (x : Fin 2) :
-    blockActionData.actV orderTwoGen orderTwoGen (Multiplicative.ofAdd x) =
+    blockActionData.actV Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen (Multiplicative.ofAdd
+        x) =
       Complex.I • complexOfInt (successiveActionInt x) := by
   have h : ∀ x : Fin 2, dressedActionBra (1 - x) * idKron 2 (dressedActionBra x) *
       mulTensorAssocInvMatrix 2 2 1 = Complex.I • complexOfInt (successiveActionInt x) := by
@@ -618,8 +626,10 @@ theorem actV_gen_gen (x : Fin 2) :
 
 /-- The bra of the fusion of two generators followed by the trivial action. -/
 theorem fuseV_gen_gen (x : Multiplicative (ZMod 2)) :
-    blockActionData.fuseV fusionData orderTwoGen orderTwoGen x = fusionV := by
-  have h : castIndex (fun _ : Multiplicative (ZMod 2) ↦ 1) (mul_smul orderTwoGen orderTwoGen x) *
+    blockActionData.fuseV fusionData Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen x =
+        fusionV := by
+  have h : castIndex (fun _ : Multiplicative (ZMod 2) ↦ 1) (mul_smul Multiplicative.zmodTwoGen
+      Multiplicative.zmodTwoGen x) *
       (((finCongr (one_mul 1)).symm.toPEquiv.toMatrix : Matrix (Fin 1) (Fin (1 * 1)) ℂ) *
         kronId fusionV 1) = fusionV := by
     rw [castIndex_const, finCongr_one_mul_one_toMatrix, kronId_fusionV_one, Matrix.one_mul,
@@ -642,10 +652,13 @@ Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1905--1913, with the fusio
 tensors of lines 4671--4694. -/
 theorem isDressedProportional_actV_fuseV_gen_gen (x : Fin 2) :
     IsDressedProportional
-      (actTensor (mulTensor (family.tensor orderTwoGen) (family.tensor orderTwoGen))
+      (actTensor (mulTensor (family.tensor Multiplicative.zmodTwoGen) (family.tensor
+          Multiplicative.zmodTwoGen))
         (block (Multiplicative.ofAdd x)))
-      (blockActionData.actV orderTwoGen orderTwoGen (Multiplicative.ofAdd x))
-      (blockActionData.fuseV fusionData orderTwoGen orderTwoGen (Multiplicative.ofAdd x))
+      (blockActionData.actV Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+          (Multiplicative.ofAdd x))
+      (blockActionData.fuseV fusionData Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+          (Multiplicative.ofAdd x))
       (if x = 0 then 1 else -1) := by
   rw [actV_gen_gen, fuseV_gen_gen]
   change IsDressedProportional (actTensor (mulTensor tensor tensor) (blockedSector x)) _ _ _
@@ -698,10 +711,12 @@ Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1905--1913, and lines 4671
 theorem blockActionData_lSymbol (x g h : Multiplicative (ZMod 2)) :
     ((PermutationCochains.twoCochainEquiv.symm
         (blockActionData.lSymbol fusionData) x g h : ℂˣ) : ℂ) =
-      if g = orderTwoGen ∧ h = orderTwoGen then (-1) ^ (Multiplicative.toAdd x).val else 1 := by
+      if g = Multiplicative.zmodTwoGen ∧ h = Multiplicative.zmodTwoGen then (-1) ^
+          (Multiplicative.toAdd x).val else 1 := by
   have hc := (PermutationCochains.d₂₃_eq_constCochain_iff _ _).1 blockActionData_d₂₃_lSymbol
-  have hω : ∀ a b c : Multiplicative (ZMod 2), ¬ (a = orderTwoGen ∧ b = orderTwoGen ∧
-      c = orderTwoGen) → fusionData.omega (a, b, c) = 1 := fun a b c habc ↦ by
+  have hω : ∀ a b c : Multiplicative (ZMod 2), ¬ (a = Multiplicative.zmodTwoGen ∧ b =
+      Multiplicative.zmodTwoGen ∧
+      c = Multiplicative.zmodTwoGen) → fusionData.omega (a, b, c) = 1 := fun a b c habc ↦ by
     rw [fusionData_omega, ite_eq_right_iff.mpr fun h ↦ absurd h habc]
   have hee : ∀ y,
       PermutationCochains.twoCochainEquiv.symm (blockActionData.lSymbol fusionData) y 1 1 = 1 :=
@@ -710,23 +725,23 @@ theorem blockActionData_lSymbol (x g h : Multiplicative (ZMod 2)) :
   -- L-symbols at the identity to `L^y_{e,e} = 1`.
   have heg : ∀ y,
       PermutationCochains.twoCochainEquiv.symm
-        (blockActionData.lSymbol fusionData) y 1 orderTwoGen = 1 := fun y ↦ by
-    have h := hc y 1 1 orderTwoGen
-    simp only [one_mul, hee, hω 1 1 orderTwoGen (by decide)] at h
+        (blockActionData.lSymbol fusionData) y 1 Multiplicative.zmodTwoGen = 1 := fun y ↦ by
+    have h := hc y 1 1 Multiplicative.zmodTwoGen
+    simp only [one_mul, hee, hω 1 1 Multiplicative.zmodTwoGen (by decide)] at h
     simpa using h
   have hge : ∀ y,
       PermutationCochains.twoCochainEquiv.symm
-        (blockActionData.lSymbol fusionData) y orderTwoGen 1 = 1 := fun y ↦ by
-    have h := hc y orderTwoGen 1 1
-    simp only [mul_one, one_mul, one_smul, hee, hω orderTwoGen 1 1 (by decide)] at h
+        (blockActionData.lSymbol fusionData) y Multiplicative.zmodTwoGen 1 = 1 := fun y ↦ by
+    have h := hc y Multiplicative.zmodTwoGen 1 1
+    simp only [mul_one, one_mul, one_smul, hee, hω Multiplicative.zmodTwoGen 1 1 (by decide)] at h
     simpa using h
   have hgg : ∀ y : ZMod 2,
       ((PermutationCochains.twoCochainEquiv.symm (blockActionData.lSymbol fusionData)
-        (Multiplicative.ofAdd y) orderTwoGen orderTwoGen : ℂˣ) : ℂ) =
+        (Multiplicative.ofAdd y) Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen : ℂˣ) : ℂ) =
       if y = 0 then 1 else -1 := fun y ↦
     (BlockActionData.eq_lSymbol_of_isDressedProportional block_isNormal (fun _ ↦ one_pos)
       carriesMPV (isDressedProportional_actV_fuseV_gen_gen y)).symm
-  by_cases hgh : g = orderTwoGen ∧ h = orderTwoGen
+  by_cases hgh : g = Multiplicative.zmodTwoGen ∧ h = Multiplicative.zmodTwoGen
   · obtain ⟨rfl, rfl⟩ := hgh
     simp only [and_self, ite_true]
     revert x
@@ -753,12 +768,13 @@ Source: arXiv:2502.20257, `eq:omega_and_Ls`, `main.tex` lines 1920--1923, at `(g
 in line 5121. -/
 theorem omega_eq_lSymbol_ratio (fd : family.FusionData) (ad : BlockActionData family block)
     (x : Multiplicative (ZMod 2)) :
-    fd.omega (orderTwoGen, orderTwoGen, orderTwoGen) =
-      PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x orderTwoGen orderTwoGen *
-          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x orderTwoGen 1 /
+    fd.omega (Multiplicative.zmodTwoGen, Multiplicative.zmodTwoGen, Multiplicative.zmodTwoGen) =
+      PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x Multiplicative.zmodTwoGen
+          Multiplicative.zmodTwoGen *
+          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x Multiplicative.zmodTwoGen 1 /
         (PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd)
-            (orderTwoGen • x) orderTwoGen orderTwoGen *
-          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x 1 orderTwoGen) :=
+            (Multiplicative.zmodTwoGen • x) Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen *
+          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x 1 Multiplicative.zmodTwoGen) :=
   PermutationCochains.eq_div_of_d₂₃_eq_const_of_mul_self_eq_one
     (ad.d₂₃_lSymbol family_isNormalRepresentation block_isNormal (fun _ ↦ one_pos)
       carriesMPV)
@@ -773,12 +789,13 @@ identity, this is `L⁰_{g,g} / L¹_{g,g} = -1`; no gauge transformation makes b
 Source: arXiv:2502.20257, `main.tex` lines 4695--4699 and 5121. -/
 theorem lSymbol_ratio_mul_omega_eq_neg_one (fd : family.FusionData)
     (ad : BlockActionData family block) :
-    PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) 1 orderTwoGen orderTwoGen *
-          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) 1 orderTwoGen 1 /
+    PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) 1 Multiplicative.zmodTwoGen
+        Multiplicative.zmodTwoGen *
+          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) 1 Multiplicative.zmodTwoGen 1 /
         (PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd)
-            orderTwoGen orderTwoGen orderTwoGen *
-          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) 1 1 orderTwoGen) *
-      fd.omega (orderTwoGen, 1, orderTwoGen) = -1 := by
+            Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen *
+          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) 1 1 Multiplicative.zmodTwoGen) *
+      fd.omega (Multiplicative.zmodTwoGen, 1, Multiplicative.zmodTwoGen) = -1 := by
   have hr := omega_eq_lSymbol_ratio fd ad 1
   rw [smul_eq_mul, mul_one] at hr
   rw [← hr, mul_comm]

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Cells.CellColouredGeneration
+public import TNLean.PEPS.Approximation.Cells.AngularGridCells
 
 /-!
 # The recursion of coloured partitions of a cell
@@ -55,10 +56,6 @@ namespace TNLean.PEPS.Approximation.CellPartition
 Source: Lemma 3.2, `02-information.tex`, lines 165–166. -/
 def cellCorner (o : ℝ × ℝ) (s : ℝ) (m : ℤ × ℤ) : ℝ × ℝ := (o.1 + m.1 * s, o.2 + m.2 * s)
 
-/-- The grid cell containing an ambient point. -/
-def cellIndex (o : ℝ × ℝ) (s : ℝ) (p : ℝ × ℝ) : ℤ × ℤ :=
-  (⌊(p.1 - o.1) / s⌋, ⌊(p.2 - o.2) / s⌋)
-
 /-- The lattice sample of the grid cell `m`. Source: Lemma 3.2, `02-information.tex`,
 lines 166–167. -/
 def cellSample (o : ℝ × ℝ) (s : ℝ) (m : ℤ × ℤ) : Finset (ℤ × ℤ) :=
@@ -70,24 +67,24 @@ theorem floor_div_eq_of_le_of_lt {a o s : ℝ} (hs : 0 < s) {n : ℤ} (h₁ : o 
   constructor <;> linarith
 
 theorem cellIndex_eq_iff {o : ℝ × ℝ} {s : ℝ} (hs : 0 < s) {p : ℝ × ℝ} {m : ℤ × ℤ} :
-    cellIndex o s p = m ↔ p ∈ box (cellCorner o s m) s := by
+    AngularGrid.owner o s p = m ↔ p ∈ box (cellCorner o s m) s := by
   have key : ∀ a o' : ℝ, ∀ n : ℤ, ⌊(a - o') / s⌋ = n ↔ o' + n * s ≤ a ∧ a < o' + n * s + s := by
     intro a o' n
     rw [Int.floor_eq_iff, le_div_iff₀ hs, div_lt_iff₀ hs]
     constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
-  rw [cellIndex, Prod.ext_iff, key, key]
+  rw [AngularGrid.owner, Prod.ext_iff, key, key]
   simp only [box, cellCorner, Set.mem_ofPred_eq]
   tauto
 
 theorem mem_cellSample {o : ℝ × ℝ} {s : ℝ} (hs : 0 < s) {m : ℤ × ℤ} {p : ℤ × ℤ} :
-    p ∈ cellSample o s m ↔ cellIndex o s (integerPoint p) = m := by
+    p ∈ cellSample o s m ↔ AngularGrid.owner o s (integerPoint p) = m := by
   rw [cellSample, mem_latticeBox, cellIndex_eq_iff hs]
 
 open Classical in
 /-- The initial labels: the chosen cell is allowed and every other cell `m` has
 forbidden colour `c m`. Source: Lemma 3.2, `02-information.tex`, lines 181–184. -/
 def initialColouring (o : ℝ × ℝ) (s : ℝ) (m₀ : ℤ × ℤ) (c : ℤ × ℤ → Fin 2) : Colouring :=
-  fun p ↦ if cellIndex o s p = m₀ then none else some (c (cellIndex o s p))
+  fun p ↦ if AngularGrid.owner o s p = m₀ then none else some (c (AngularGrid.owner o s p))
 
 /-- The chosen cell as the initial active square, with its sides as chamber lines.
 Source: Lemma 3.2, `02-information.tex`, lines 233–236. -/
@@ -151,7 +148,7 @@ theorem initialGeneration_isValid {o : ℝ × ℝ} {s : ℝ} (hs : 0 < s) (m₀ 
     obtain ⟨hp1, hp2, hp3, hp4⟩ := hp
     obtain ⟨hq1, hq2, hq3, hq4⟩ := hq
     simp only [initialSquare, cellCorner] at hp1 hp2 hp3 hp4 hq1 hq2 hq3 hq4 hpq
-    have hidx : cellIndex o s p = cellIndex o s q := by
+    have hidx : AngularGrid.owner o s p = AngularGrid.owner o s q := by
       refine Prod.ext (floor_div_eq_of_sameSide hs hp1 hp2 hq1 hq2 (hpq.1 _ (by simp))
         (hpq.1 _ (by simp))) (floor_div_eq_of_sameSide hs hp3 hp4 hq3 hq4 (hpq.2 _ (by simp))
         (hpq.2 _ (by simp)))

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Algebra.Order.Star.Real
 
@@ -106,8 +107,8 @@ theorem kitaevRingState_pairing {N : ℕ} (hN : 2 ≤ N) :
   · rw [(kitaevEdgeParity_identities_and_props hN).2.1, ← Matrix.mulVec_mulVec,
       kitaevSiteX_mul_mulVec_ringState, (kitaevFermionParity_props N).2.2.1]
     ext σ
-    have hZ : ∀ a : Fin 2, pauliZ a a = (-1) ^ a.val := by
-      intro a; fin_cases a <;> simp [pauliZ]
+    have hZ : ∀ a : Fin 2, (SpinCover.pauli 2) a a = (-1) ^ a.val := by
+      intro a; fin_cases a <;> simp [SpinCover.pauli_two]
     rw [physicalParityAction_kitaevParity_eq_prod_pauliZ, Pi.neg_apply]
     simp only [hZ]
     rw [Finset.prod_pow_eq_pow_sum, ← count_ofFn_eq_sum, kitaevRingState_eq]

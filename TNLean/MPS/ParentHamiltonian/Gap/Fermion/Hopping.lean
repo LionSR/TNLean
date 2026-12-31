@@ -32,7 +32,7 @@ variable [DecidableEq V]
 
 /-- Lowering the occupation at one site without a parity string. -/
 def spinLower (i : V) : Matrix (V → Fin 2) (V → Fin 2) ℂ :=
-  piKronecker (Function.update (fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℂ)) i fermionLower)
+  piKronecker (Function.update (fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℂ)) i qubitLowering)
 
 private theorem spinLower_adjoint (i : V) :
     (spinLower i)ᴴ = piKronecker
@@ -46,13 +46,13 @@ theorem spinLower_mulVec (i : V) (x : (V → Fin 2) → ℂ) (σ : V → Fin 2) 
     (spinLower i *ᵥ x) σ = if σ i = 0 then x (Function.update σ i 1) else 0 := by
   rw [spinLower, piKronecker_update_one_mulVec_apply, Fin.sum_univ_two]
   generalize σ i = b
-  fin_cases b <;> simp [fermionLower]
+  fin_cases b <;> simp [qubitLowering]
 
 theorem spinRaise_mulVec (i : V) (x : (V → Fin 2) → ℂ) (σ : V → Fin 2) :
     ((spinLower i)ᴴ *ᵥ x) σ = if σ i = 1 then x (Function.update σ i 0) else 0 := by
   rw [spinLower_adjoint, piKronecker_update_one_mulVec_apply, Fin.sum_univ_two]
   generalize σ i = b
-  fin_cases b <;> simp [fermionLower]
+  fin_cases b <;> simp [qubitLowering]
 
 /-- On-site number in the computational basis. -/
 theorem spinNumber_mulVec (i : V) (x : (V → Fin 2) → ℂ) (σ : V → Fin 2) :
@@ -77,13 +77,13 @@ end Spins
 variable [LinearOrder V]
 
 private theorem raise_mul_sign : fermionLowerᴴ * fermionSign = fermionLowerᴴ := by
-  rw [conjTranspose_fermionLower]
+  rw [conjTranspose_qubitLowering]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [fermionSign]
 
-private theorem sign_mul_lower : fermionSign * fermionLower = fermionLower := by
+private theorem sign_mul_lower : fermionSign * qubitLowering = qubitLowering := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fermionSign, fermionLower]
+  fin_cases i <;> fin_cases j <;> simp [fermionSign, qubitLowering]
 
 /-- The Jordan--Wigner strings cancel in a number operator. -/
 theorem number_eq_spinNumber (i : V) :
@@ -136,7 +136,7 @@ theorem hopping_mul_parity_eq_neg_spinHop {a b : V} (hab : a < b)
   · simp [c, jordanWignerFactor, hab, hab.ne, raise_mul_sign]
   rcases (hb k).eq_or_lt with rfl | hkb
   · simp [c, jordanWignerFactor, not_lt_of_gt hak, hak.ne',
-      ← neg_eq_iff_eq_neg.mpr fermionSign_mul_fermionLower, sign_mul_lower]
+      ← neg_eq_iff_eq_neg.mpr fermionSign_mul_qubitLowering, sign_mul_lower]
   · simp [c, jordanWignerFactor, not_lt_of_gt hak, hak.ne', hkb, hkb.ne,
       fermionSign_mul_self]
 

@@ -121,11 +121,8 @@ private theorem edgeConstraint_mulVec_eq_zero_iff (e : Edge Γ) (x : EdgePairVir
 /-- The virtual registers at a vertex as one site. -/
 abbrev VertexSites (A : Tensor Γ d) := Config (LocalVirtualConfig A)
 
-/-- The two endpoints of an edge. -/
-def ends (e : Edge Γ) : Finset V := {e.val.1, e.val.2}
-
 /-- The constraints `P_e` of Eq. (6) of arXiv:1508.00570v2 on the endpoints of the edges. -/
-def constraints : Interaction (LocalVirtualConfig A) (ends (Γ := Γ)) where
+def constraints : Interaction (LocalVirtualConfig A) (edgePairRegion (Γ := Γ)) where
   term e := (edgeConstraint A e).submatrix (vertexVirtualConfigEquivEdgePair A)
     (vertexVirtualConfigEquivEdgePair A)
   mem e := by
@@ -145,8 +142,8 @@ def constraints : Interaction (LocalVirtualConfig A) (ends (Γ := Γ)) where
       · exact congrArg Prod.fst h2
       · exact congrArg Prod.snd h2
     · intro σ τ σ' τ' hσ hτ h h'
-      have h1 : e.val.1 ∈ ends e := by simp [ends]
-      have h2 : e.val.2 ∈ ends e := by simp [ends]
+      have h1 : e.val.1 ∈ edgePairRegion e := by simp [ends]
+      have h2 : e.val.2 ∈ edgePairRegion e := by simp [ends]
       have hσe := hne σ σ' e (hσ _ h1) (hσ _ h2)
       have hτe := hne τ τ' e (hτ _ h1) (hτ _ h2)
       have key : ∀ (g : Edge Γ), vertexVirtualConfigEquivEdgePair A σ g =
@@ -154,7 +151,7 @@ def constraints : Interaction (LocalVirtualConfig A) (ends (Γ := Γ)) where
             vertexVirtualConfigEquivEdgePair A τ' g := fun g ↦ by
         have hv : ∀ (v : V) (i : IncidentEdge Γ v), σ v i = τ v i ↔ σ' v i = τ' v i :=
           fun v i ↦ by
-            by_cases hv : v ∈ ends e
+            by_cases hv : v ∈ edgePairRegion e
             · rw [hσ v hv, hτ v hv]
             · rw [h v hv, h' v hv]; simp
         rw [Prod.ext_iff, Prod.ext_iff]

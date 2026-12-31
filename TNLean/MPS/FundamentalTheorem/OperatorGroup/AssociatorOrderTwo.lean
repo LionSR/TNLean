@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
 public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # Order-two families with a bond-two generator
@@ -50,12 +51,8 @@ namespace MPOTensor.GroupFamily
 
 variable {α : Type*} [Fintype α]
 
-/-- The generator of `ℤ₂`, written multiplicatively. Naming it keeps rewriting by the lemmas
-below independent of the instance path through which a numeral of `ZMod 2` is elaborated. -/
-def orderTwoGen : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
-
 /-- The generator of `ℤ₂` has order two. -/
-theorem orderTwoGen_pow_two : orderTwoGen ^ 2 = 1 := by decide
+theorem orderTwoGen_pow_two : Multiplicative.zmodTwoGen ^ 2 = 1 := by decide
 
 /-- The bond dimension attached to a label of `ℤ₂`: one for the identity and two for the
 generator. -/
@@ -135,7 +132,8 @@ variable {E : MPTensor (α × α) (Fin 1)} {A : MPTensor (α × α) (Fin 2)}
 omit [Fintype α] in
 private theorem castMat_gen_gen_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
     (orderTwoFamily E A).castMat
-        (mul_assoc orderTwoGen orderTwoGen orderTwoGen).symm =
+        (mul_assoc Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+            Multiplicative.zmodTwoGen).symm =
       (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [GroupFamily.castMat_eq_finCongr]
   exact finCongr_toMatrix_eq_one _
@@ -143,21 +141,23 @@ private theorem castMat_gen_gen_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTen
 omit [Fintype α] in
 private theorem castMat_gen_one_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
     (orderTwoFamily E A).castMat
-        (mul_assoc orderTwoGen 1 orderTwoGen).symm =
+        (mul_assoc Multiplicative.zmodTwoGen 1 Multiplicative.zmodTwoGen).symm =
       (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
   rw [GroupFamily.castMat_eq_finCongr]
   exact finCongr_toMatrix_eq_one _
 
 /-- The tree fusing the first two of three generators first is `V ⊗ 1`. -/
 theorem orderTwo_leftV_gen_gen_gen :
-    (orderTwo E A V W hEE hEA hAE hAA).leftV orderTwoGen orderTwoGen orderTwoGen =
+    (orderTwo E A V W hEE hEA hAE hAA).leftV Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+        Multiplicative.zmodTwoGen =
       kronId V 2 := by
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * kronId V 2 = _
   rw [Matrix.one_mul]
 
 /-- The tree fusing the last two of three generators first is `1 ⊗ V`. -/
 theorem orderTwo_rightV_gen_gen_gen :
-    (orderTwo E A V W hEE hEA hAE hAA).rightV orderTwoGen orderTwoGen orderTwoGen =
+    (orderTwo E A V W hEE hEA hAE hAA).rightV Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
+        Multiplicative.zmodTwoGen =
       idKron 2 V := by
   rw [GroupFamily.FusionData.rightV, castMat_gen_gen_gen]
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * ((1 : Matrix (Fin 2) (Fin 2) ℂ) *
@@ -167,7 +167,8 @@ theorem orderTwo_rightV_gen_gen_gen :
 /-- `ω(g,1,g) = 1` for the fusion tensors of `FusionData.orderTwo`, which are trivial whenever
 a factor is the identity: both fusion trees are `V`. -/
 theorem orderTwo_omega_gen_one_gen (hF : (orderTwoFamily E A).IsNormalRepresentation) :
-    (orderTwo E A V W hEE hEA hAE hAA).omega (orderTwoGen, 1, orderTwoGen) = 1 := by
+    (orderTwo E A V W hEE hEA hAE hAA).omega (Multiplicative.zmodTwoGen, 1,
+        Multiplicative.zmodTwoGen) = 1 := by
   refine GroupFamily.FusionData.omega_eq_one_of_leftV_eq_rightV hF ?_
   rw [GroupFamily.FusionData.rightV, castMat_gen_one_gen]
   change V * kronId (1 : Matrix (Fin 2) (Fin 2) ℂ) 2 = (1 : Matrix (Fin 1) (Fin 1) ℂ) *
@@ -178,8 +179,9 @@ theorem orderTwo_omega_gen_one_gen (hF : (orderTwoFamily E A).IsNormalRepresenta
 /-- The cyclic invariant of `FusionData.orderTwo` at the generator is `ω(g,g,g)`. -/
 theorem cyclicInvariant_orderTwo (hF : (orderTwoFamily E A).IsNormalRepresentation) :
     ScalarCohomology.cyclicInvariant (orderTwo E A V W hEE hEA hAE hAA).omega
-        orderTwoGen 2 =
-      (orderTwo E A V W hEE hEA hAE hAA).omega (orderTwoGen, orderTwoGen, orderTwoGen) := by
+        Multiplicative.zmodTwoGen 2 =
+      (orderTwo E A V W hEE hEA hAE hAA).omega (Multiplicative.zmodTwoGen,
+          Multiplicative.zmodTwoGen, Multiplicative.zmodTwoGen) := by
   simp only [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ,
     Finset.prod_range_zero, one_mul, pow_zero, pow_one, orderTwo_omega_gen_one_gen hF]
 
@@ -187,10 +189,11 @@ theorem cyclicInvariant_orderTwo (hF : (orderTwoFamily E A).IsNormalRepresentati
 trees of three generators are dressed proportional with scalar `z`. -/
 theorem cyclicInvariant_orderTwo_of_isAssociator
     (hF : (orderTwoFamily E A).IsNormalRepresentation) {z : ℂ}
-    (h : (orderTwo E A V W hEE hEA hAE hAA).IsAssociator orderTwoGen orderTwoGen orderTwoGen
+    (h : (orderTwo E A V W hEE hEA hAE hAA).IsAssociator Multiplicative.zmodTwoGen
+        Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
       z) :
     ((ScalarCohomology.cyclicInvariant
-      (orderTwo E A V W hEE hEA hAE hAA).omega orderTwoGen 2 : ℂˣ) : ℂ) = z := by
+      (orderTwo E A V W hEE hEA hAE hAA).omega Multiplicative.zmodTwoGen 2 : ℂˣ) : ℂ) = z := by
   rw [cyclicInvariant_orderTwo hF]
   exact (GroupFamily.FusionData.eq_omega_of_isAssociator hF h).symm
 
@@ -204,9 +207,10 @@ lines 1541--1546, with the display preceding `eq:3-cocycle`, lines 1506--1535. -
 theorem cyclicInvariant_omega_map_of_comap_eq_orderTwo {G : Type} [Group G]
     {F : GroupFamily G α} (fd : F.FusionData) (hF : F.IsNormalRepresentation)
     (f : Multiplicative (ZMod 2) →* G) (hc : F.comap f = orderTwoFamily E A) {z : ℂ}
-    (h : (orderTwo E A V W hEE hEA hAE hAA).IsAssociator orderTwoGen orderTwoGen orderTwoGen
+    (h : (orderTwo E A V W hEE hEA hAE hAA).IsAssociator Multiplicative.zmodTwoGen
+        Multiplicative.zmodTwoGen Multiplicative.zmodTwoGen
       z) :
-    ((ScalarCohomology.cyclicInvariant fd.omega (f orderTwoGen) 2 : ℂˣ) :
+    ((ScalarCohomology.cyclicInvariant fd.omega (f Multiplicative.zmodTwoGen) 2 : ℂˣ) :
       ℂ) = z := by
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd f hF hc
     (orderTwo E A V W hEE hEA hAE hAA) orderTwoGen_pow_two]

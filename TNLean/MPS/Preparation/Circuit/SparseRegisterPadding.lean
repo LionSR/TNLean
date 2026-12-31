@@ -9,6 +9,7 @@ public import TNLean.MPS.Preparation.Circuit.WindowGHZ
 public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 import QICLean.Circuit.Compile.SwapRouting
 import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Compile.PortLightCone
 
 /-!
 # Parity padding for sparse physical registers
@@ -59,7 +60,7 @@ theorem padding_first (hq : r + 1 ≤ q) (i : Fin r) :
   rcases Nat.mod_two_eq_zero_or_one q with h | h
   · simp [h, prefixEmbedding]
   · simp only [h, pow_one, prefixEmbedding, Function.Embedding.coeFn_mk, Fin.val_castLE,
-      finRotate_val, Fin.val_castSucc]
+      Fin.val_finRotate, Fin.val_castSucc]
     rw [ite_eq_right (by have := i.isLt; omega)]
     omega
 

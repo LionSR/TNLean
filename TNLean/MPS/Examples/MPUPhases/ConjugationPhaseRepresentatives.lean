@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 import QICLean.Analysis.Isometry.ConjugationDeterminant
@@ -207,18 +207,9 @@ private theorem symplecticOrthogonalR_mem_unitaryGroup :
   rw [mem_unitaryGroup_iff, star_eq_conjTranspose]
   exact symplecticOrthogonalR_aux.1
 
-/-- The matrix `1_{ℓr/4} ⊗ R` on `ℂ^ℓ ⊗ ℂ^r`, with the two factors `Y` of
-`Σ_ℓ ⊗ Σ_r` acting on the factor of `R`. Source: arXiv:1703.09188,
-`cor:sympl-to-orthogonal`, lines 1168--1181. -/
-noncomputable def regroupedR (hℓ : Even ℓ) (hr : Even r) :
-    Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
-  reindex (evenPairRegroupEquiv hℓ hr).symm (evenPairRegroupEquiv hℓ hr).symm
-    ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) (Fin (ℓ / 2) × Fin (r / 2)) ℂ) ⊗ₖ
-      symplecticOrthogonalR)
-
 /-- The matrix `1 ⊗ R` is unitary. -/
 theorem regroupedR_mem_unitaryGroup (hℓ : Even ℓ) (hr : Even r) :
-    regroupedR hℓ hr ∈ unitaryGroup (Fin ℓ × Fin r) ℂ :=
+    Matrix.regroupedR hℓ hr ∈ unitaryGroup (Fin ℓ × Fin r) ℂ :=
   reindex_mem_unitaryGroup _ _
     (kronecker_mem_unitary (one_mem _) symplecticOrthogonalR_mem_unitaryGroup)
 
@@ -232,31 +223,33 @@ private theorem reindex_symm_one_kronecker_YY (hℓ : Even ℓ) (hr : Even r) :
 
 /-- Complex conjugation of `1 ⊗ R` multiplies it by `Σ_ℓ ⊗ Σ_r` on either side. -/
 theorem map_star_regroupedR (hℓ : Even ℓ) (hr : Even r) :
-    (regroupedR hℓ hr).map (starRingEnd ℂ) =
-        (sourceSkewForm hℓ ⊗ₖ sourceSkewForm hr) * regroupedR hℓ hr ∧
-      (regroupedR hℓ hr).map (starRingEnd ℂ) =
-        regroupedR hℓ hr * (sourceSkewForm hℓ ⊗ₖ sourceSkewForm hr) := by
-  have hmap : (regroupedR hℓ hr).map (starRingEnd ℂ) =
+    (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
+        (sourceSkewForm hℓ ⊗ₖ sourceSkewForm hr) * Matrix.regroupedR hℓ hr ∧
+      (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
+        Matrix.regroupedR hℓ hr * (sourceSkewForm hℓ ⊗ₖ sourceSkewForm hr) := by
+  have hmap : (Matrix.regroupedR hℓ hr).map (starRingEnd ℂ) =
       reindex (evenPairRegroupEquiv hℓ hr).symm (evenPairRegroupEquiv hℓ hr).symm
         ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) (Fin (ℓ / 2) × Fin (r / 2)) ℂ) ⊗ₖ
           symplecticOrthogonalR.map (starRingEnd ℂ)) := by
-    rw [regroupedR]
+    rw [Matrix.regroupedR]
     change reindex _ _ (((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ
       symplecticOrthogonalR).map (starRingEnd ℂ)) = _
     rw [Matrix.map_star_kronecker, Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _)]
   obtain ⟨h₁, h₂⟩ := map_star_symplecticOrthogonalR
   refine ⟨?_, ?_⟩
-  · rw [hmap, h₁, ← reindex_symm_one_kronecker_YY hℓ hr, regroupedR, ← one_mul (1 : Matrix _ _ ℂ),
+  · rw [hmap, h₁, ← reindex_symm_one_kronecker_YY hℓ hr, Matrix.regroupedR,
+      ← one_mul (1 : Matrix _ _ ℂ),
       mul_kronecker_mul, one_mul]
     simp only [reindex_apply, submatrix_mul_equiv]
-  · rw [hmap, h₂, ← reindex_symm_one_kronecker_YY hℓ hr, regroupedR, ← one_mul (1 : Matrix _ _ ℂ),
+  · rw [hmap, h₂, ← reindex_symm_one_kronecker_YY hℓ hr, Matrix.regroupedR,
+      ← one_mul (1 : Matrix _ _ ℂ),
       mul_kronecker_mul, one_mul]
     simp only [reindex_apply, submatrix_mul_equiv]
 
 /-- `det (1_{rℓ/4} ⊗ R) = (-1)^{rℓ/4}`, from `det R = -1`; arXiv:1703.09188, lines 1874--1876. -/
 theorem det_regroupedR (hℓ : Even ℓ) (hr : Even r) :
-    (regroupedR hℓ hr).det = (-1) ^ ((ℓ / 2) * (r / 2)) := by
-  rw [regroupedR, det_reindex_self, det_kronecker, det_one, one_pow, one_mul,
+    (Matrix.regroupedR hℓ hr).det = (-1) ^ ((ℓ / 2) * (r / 2)) := by
+  rw [Matrix.regroupedR, det_reindex_self, det_kronecker, det_one, one_pow, one_mul,
     det_symplecticOrthogonalR, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
 /-! ### The example gates -/
@@ -310,21 +303,22 @@ lines 1863--1869, with the verification at lines 1871--1876. -/
 theorem conjugation_caseII_gates (hℓ : Even ℓ) (hr : Even r) (s₁ s₂ : Bool) :
     IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d))
         (reindexPhysical (Equiv.refl _)
-          (standardFormTensorOfGates (regroupedR hℓ hr * gateU e (signGate s₁))
-            (gateV e (signGate s₂) * regroupedR hr hℓ))) ∧
-      IsConjugationCaseII (regroupedR hℓ hr * gateU e (signGate s₁))
-        (gateV e (signGate s₂) * regroupedR hr hℓ) ∧
-      ((regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e).det =
+          (standardFormTensorOfGates (Matrix.regroupedR hℓ hr * gateU e (signGate s₁))
+            (gateV e (signGate s₂) * Matrix.regroupedR hr hℓ))) ∧
+      IsConjugationCaseII (Matrix.regroupedR hℓ hr * gateU e (signGate s₁))
+        (gateV e (signGate s₂) * Matrix.regroupedR hr hℓ) ∧
+      ((Matrix.regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e).det =
         (-1) ^ ((ℓ / 2) * (r / 2)) * boolSign s₁ ∧
-      ((gateV e (signGate s₂) * regroupedR hr hℓ).submatrix id (inputEquiv e)).det =
+      ((gateV e (signGate s₂) * Matrix.regroupedR hr hℓ).submatrix id (inputEquiv e)).det =
         (-1) ^ ((r / 2) * (ℓ / 2)) * boolSign s₂ := by
   have hu := map_star_gateU e (map_star_signGate (d := d) s₁)
   have hv := map_star_gateV e (map_star_signGate (d := d) s₂)
-  have hcu : (regroupedR hℓ hr * gateU e (signGate s₁)).map (starRingEnd ℂ) =
-      (sourceSkewForm hℓ ⊗ₖ sourceSkewForm hr) * (regroupedR hℓ hr * gateU e (signGate s₁)) := by
+  have hcu : (Matrix.regroupedR hℓ hr * gateU e (signGate s₁)).map (starRingEnd ℂ) =
+      (sourceSkewForm hℓ ⊗ₖ sourceSkewForm hr) * (Matrix.regroupedR hℓ hr * gateU e (signGate s₁))
+          := by
     rw [Matrix.map_mul, (map_star_regroupedR hℓ hr).1, hu, Matrix.mul_assoc]
-  have hcv : (gateV e (signGate s₂) * regroupedR hr hℓ).map (starRingEnd ℂ) =
-      (gateV e (signGate s₂) * regroupedR hr hℓ) *
+  have hcv : (gateV e (signGate s₂) * Matrix.regroupedR hr hℓ).map (starRingEnd ℂ) =
+      (gateV e (signGate s₂) * Matrix.regroupedR hr hℓ) *
         ((sourceSkewForm hr)ᴴ ⊗ₖ (sourceSkewForm hℓ)ᴴ) := by
     rw [Matrix.map_mul, (map_star_regroupedR hr hℓ).2, hv, Matrix.mul_assoc,
       conjTranspose_sourceSkewForm_kronecker hℓ hr]
@@ -337,12 +331,12 @@ theorem conjugation_caseII_gates (hℓ : Even ℓ) (hr : Even r) (s₁ s₂ : Bo
       ((gateV_isUnitaryBetween e (signGate_mem_unitaryGroup s₂)).mul _ _
         ((isUnitaryBetween_iff_mem_unitaryGroup _).mpr (regroupedR_mem_unitaryGroup hr hℓ)))
       ⟨_, sourceSkewForm_mem_unitaryGroup hℓ⟩ ⟨_, sourceSkewForm_mem_unitaryGroup hr⟩ hcu hcv
-  · have h : (regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e =
-        regroupedR hℓ hr * (gateU e (signGate s₁)).submatrix id e := rfl
+  · have h : (Matrix.regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e =
+        Matrix.regroupedR hℓ hr * (gateU e (signGate s₁)).submatrix id e := rfl
     rw [h, det_mul, det_gateU, det_signGate, det_regroupedR, boolSign]
-  · have h : (gateV e (signGate s₂) * regroupedR hr hℓ).submatrix id (inputEquiv e) =
+  · have h : (gateV e (signGate s₂) * Matrix.regroupedR hr hℓ).submatrix id (inputEquiv e) =
         (gateV e (signGate s₂)).submatrix id (inputEquiv e) *
-          (regroupedR hr hℓ).submatrix (inputEquiv e) (inputEquiv e) :=
+          (Matrix.regroupedR hr hℓ).submatrix (inputEquiv e) (inputEquiv e) :=
       (submatrix_mul_equiv _ _ _ _ _).symm
     rw [h, det_mul, det_gateV, det_submatrix_equiv_self, det_signGate, det_regroupedR, boolSign,
       mul_comm]
@@ -494,12 +488,12 @@ variable [NeZero d] [NeZero ℓ] [NeZero r]
 /-- The unshifted example gate at even ranks: `u_s` in Case I and `u'_s = (1 ⊗ R) u_s` in Case II,
 the case being chosen by `c`. Source: arXiv:1703.09188, lines 1851--1865. -/
 noncomputable def exampleU (c s : Bool) : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ :=
-  if c then regroupedR hℓ hr * gateU e (signGate s) else gateU e (signGate s)
+  if c then Matrix.regroupedR hℓ hr * gateU e (signGate s) else gateU e (signGate s)
 
 /-- The shifted example gate at even ranks: `v_s` in Case I and `v'_s = v_s (1 ⊗ R)` in Case II.
 Source: arXiv:1703.09188, lines 1851--1865. -/
 noncomputable def exampleV (c s : Bool) : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ :=
-  if c then gateV e (signGate s) * regroupedR hr hℓ else gateV e (signGate s)
+  if c then gateV e (signGate s) * Matrix.regroupedR hr hℓ else gateV e (signGate s)
 
 /-- The example gates are unitary, generate an MPU invariant under conjugation, lie in the chosen
 case, and satisfy `det(u v) = s₁ s₂`: the two factors `det R = -1` cancel between `u'` and `v'`. -/
@@ -525,8 +519,8 @@ theorem exampleGates_props (c s₁ s₂ : Bool) :
       hinv, Bool.noConfusion, fun _ ↦ hcase, ?_⟩
     have h := Matrix.det_mul_swap_eq (exampleU hℓ hr e true s₁) (exampleV hℓ hr e true s₂) e
     refine h.trans ?_
-    change ((regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e).det *
-      ((gateV e (signGate s₂) * regroupedR hr hℓ).submatrix id (inputEquiv e)).det = _
+    change ((Matrix.regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e).det *
+      ((gateV e (signGate s₂) * Matrix.regroupedR hr hℓ).submatrix id (inputEquiv e)).det = _
     rw [hdu, hdv, Nat.mul_comm (r / 2)]
     linear_combination (boolSign s₁ * boolSign s₂) *
       (pow_mul_pow_eq_one ((ℓ / 2) * (r / 2)) (by norm_num : (-1 : ℂ) * -1 = 1))

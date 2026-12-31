@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.Algebra.QubitBasics
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-!
@@ -56,7 +57,7 @@ the boundary symmetry is the subject of the matrix product unitary modules
 
 ## Main definitions
 
-* `TNLean.PEPS.czxBond`, `TNLean.PEPS.czxQubits`: the bond label of a pair of qubits and the
+* `Fin.twoProdEquiv`, `TNLean.PEPS.czxQubits`: the bond label of a pair of qubits and the
   physical label `|ijkl⟩` of a site.
 * `TNLean.PEPS.czxSiteTensor`: the review's tensor
   $\sum_{ijkl}\lvert ijkl\rangle((i,j),(j,k),(k,l),(l,i)\rvert$.
@@ -86,14 +87,9 @@ namespace PEPS
 
 /-! ### Qubit labels -/
 
-/-- The bond label `(a, b)` of a pair of qubits, a basis index of the bond of dimension
-`4 = 2 × 2`. -/
-def czxBond : Fin 2 × Fin 2 ≃ Fin 4 :=
-  finProdFinEquiv
-
 /-- The physical label `|ijkl⟩` of the four qubits of a site, read as `((i, j), (k, l))`. -/
 def czxQubits : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 16 :=
-  (czxBond.prodCongr czxBond).trans finProdFinEquiv
+  (Fin.twoProdEquiv.prodCongr Fin.twoProdEquiv).trans finProdFinEquiv
 
 /-- The top-left qubit `i` of a site. -/
 def czxTopLeft (s : Fin 16) : Fin 2 := (czxQubits.symm s).1.1
@@ -112,16 +108,18 @@ The review's CZX tensor $\sum_{i,j,k,l}\lvert ijkl\rangle((i,j),(j,k),(k,l),(l,i
 virtual arguments ordered top, right, down, left. The sum over `i, j, k, l` collapses to
 the four qubits of the physical label `s`. -/
 def czxSiteTensor (t r b l : Fin 4) (s : Fin 16) : ℂ :=
-  if t = czxBond (czxTopLeft s, czxTopRight s) ∧ r = czxBond (czxTopRight s, czxBottomRight s) ∧
-      b = czxBond (czxBottomRight s, czxBottomLeft s) ∧
-      l = czxBond (czxBottomLeft s, czxTopLeft s) then 1 else 0
+  if t = Fin.twoProdEquiv (czxTopLeft s, czxTopRight s) ∧ r =
+      Fin.twoProdEquiv (czxTopRight s, czxBottomRight s) ∧
+      b = Fin.twoProdEquiv (czxBottomRight s, czxBottomLeft s) ∧
+      l = Fin.twoProdEquiv (czxBottomLeft s, czxTopLeft s) then 1 else 0
 
-/-- The bond label of the reversed pair: `czxBondSwap (czxBond (a, b)) = czxBond (b, a)`. -/
+/-- The bond label of the reversed pair: `czxBondSwap (Fin.twoProdEquiv (a, b)) =
+Fin.twoProdEquiv (b, a)`. -/
 def czxBondSwap : Fin 4 ≃ Fin 4 :=
-  czxBond.symm.trans ((Equiv.prodComm _ _).trans czxBond)
+  Fin.twoProdEquiv.symm.trans ((Equiv.prodComm _ _).trans Fin.twoProdEquiv)
 
 @[simp] theorem czxBondSwap_czxBond (a b : Fin 2) :
-    czxBondSwap (czxBond (a, b)) = czxBond (b, a) := by
+    czxBondSwap (Fin.twoProdEquiv (a, b)) = Fin.twoProdEquiv (b, a) := by
   simp [czxBondSwap]
 
 variable (width height : ℕ) [NeZero width] [NeZero height]
@@ -173,8 +171,8 @@ theorem sum_prod_czxSiteTensor (σ : TorusVertex width height → Fin 16) :
       ∏ v, if czxTopRight (σ v) = czxTopLeft (σ (v.1 + 1, v.2)) ∧
           czxTopRight (σ v) = czxBottomRight (σ (v.1, v.2 + 1)) ∧
           czxTopRight (σ v) = czxBottomLeft (σ (v.1 + 1, v.2 + 1)) then 1 else 0 := by
-  rw [Fintype.sum_eq_single (fun v => czxBond (czxTopRight (σ v), czxBottomRight (σ v))),
-    Fintype.sum_eq_single (fun v => czxBond (czxTopLeft (σ v), czxTopRight (σ v)))]
+  rw [Fintype.sum_eq_single (fun v => Fin.twoProdEquiv (czxTopRight (σ v), czxBottomRight (σ v))),
+    Fintype.sum_eq_single (fun v => Fin.twoProdEquiv (czxTopLeft (σ v), czxTopRight (σ v)))]
   · simp only [czxSiteTensor, czxBondSwap_czxBond, EmbeddingLike.apply_eq_iff_eq,
       Prod.mk.injEq, true_and, Finset.prod_boole, Finset.mem_univ, forall_const]
     have key := czx_bond_iff_plaquette (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))

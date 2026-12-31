@@ -7,6 +7,8 @@ module
 
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.Algebra.QubitBasics
+public import QICLean.Algebra.Kronecker.JordanWigner
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Tensor.Tactic
 import QICLean.Algebra.Combinatorics.FinSum
@@ -135,22 +137,18 @@ private theorem cpsvExample34_invSqrtTwo_ne_half :
   rw [h] at hsquare
   norm_num at hsquare
 
-/-- The off-diagonal matrix unit $E_{01}$. -/
-private def offDiagonalUnit : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![(0 : ℂ), 1; 0, 0]
-
 private theorem cpsvExample34_transferMap_offDiagonalUnit :
-    Kraus.mapLM cpsvExample34Tensor offDiagonalUnit =
-      invSqrtTwo • offDiagonalUnit := by
+    Kraus.mapLM cpsvExample34Tensor Matrix.qubitLowering =
+      invSqrtTwo • Matrix.qubitLowering := by
   ext a b
   transfer_simp
-  change (∑ i : Fin 2, (cpsvExample34Tensor i * offDiagonalUnit *
+  change (∑ i : Fin 2, (cpsvExample34Tensor i * Matrix.qubitLowering *
     (cpsvExample34Tensor i)ᴴ) a b) =
-      (invSqrtTwo • offDiagonalUnit) a b
+      (invSqrtTwo • Matrix.qubitLowering) a b
   simp_rw [cpsvExample34_letter_diagonal, Matrix.diagonal_conjTranspose,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
   fin_cases a <;> fin_cases b <;>
-    simp [cpsvExample34WordDiag, offDiagonalUnit]
+    simp [cpsvExample34WordDiag, Matrix.qubitLowering]
 
 /-- The transfer map of the tensor in CPSV16, Example 3.4 is not idempotent.
 The off-diagonal matrix unit has transfer eigenvalue $1/\sqrt2$, whose square
@@ -158,13 +156,13 @@ is $1/2$, so the second transfer application differs from the first. -/
 theorem cpsvExample34_not_isTransferIdempotent :
     ¬ IsTransferIdempotent cpsvExample34Tensor := by
   intro hIdem
-  have h := congr_fun (congr_arg DFunLike.coe hIdem) offDiagonalUnit
+  have h := congr_fun (congr_arg DFunLike.coe hIdem) Matrix.qubitLowering
   simp only [mul_apply_eq_comp, cpsvExample34_transferMap_offDiagonalUnit,
     map_smul] at h
   have h01 := congrFun (congrFun h 0) 1
   have hscalar : invSqrtTwo * invSqrtTwo =
       invSqrtTwo := by
-    simpa [offDiagonalUnit] using h01
+    simpa [Matrix.qubitLowering] using h01
   rw [← pow_two, invSqrtTwo_sq] at hscalar
   exact cpsvExample34_invSqrtTwo_ne_half hscalar.symm
 

@@ -9,6 +9,7 @@ public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
 public import TNLean.MPS.Tensor.Chain.BinaryPhase
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+public import TNLean.Algebra.QubitBasics
 
 /-!
 # Group matrix product operators from a three-cocycle: cyclic and Klein instances
@@ -71,14 +72,11 @@ open ScalarCohomology
 
 local notation "s₂" => (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))
 
-/-- Bridge: the identification of `ℤ₂` with the qubit basis `Fin 2`, arXiv:2203.12563,
-line 2070 (`L_g = X`). -/
-def bitEquiv : Multiplicative (ZMod 2) ≃ Fin 2 := Multiplicative.toAdd
-
 /-- The gate value of the generator on the bit pair `(k,l)` is the sign of `CZ (1 ⊗ Z)`,
 `(−1)^{kl + l}`. -/
 private theorem cyclicTwo_site (k l : Fin 2) :
-    (cyclicTwoCocycle 1 (s₂, bitEquiv.symm l, (bitEquiv.symm l)⁻¹ * bitEquiv.symm k) : ℂ) =
+    (cyclicTwoCocycle 1 (s₂, Multiplicative.zmodTwoEquivFin.symm l,
+        (Multiplicative.zmodTwoEquivFin.symm l)⁻¹ * Multiplicative.zmodTwoEquivFin.symm k) : ℂ) =
       (-1) ^ (k.val * l.val) * (-1) ^ l.val := by
   dsimp only [cyclicTwoCocycle]
   fin_cases k <;> fin_cases l <;> split_ifs with h <;>
@@ -90,11 +88,13 @@ Source: arXiv:2203.12563, line 2070. -/
 theorem wGate_cyclicTwo :
     wGate (cyclicTwoCocycle 1) s₂ =
       Matrix.diagonal fun kl : Multiplicative (ZMod 2) × Multiplicative (ZMod 2) ↦
-        (-1 : ℂ) ^ ((bitEquiv kl.1).val * (bitEquiv kl.2).val) * (-1) ^ (bitEquiv kl.2).val := by
+        (-1 : ℂ) ^ ((Multiplicative.zmodTwoEquivFin kl.1).val * (Multiplicative.zmodTwoEquivFin
+            kl.2).val) * (-1) ^ (Multiplicative.zmodTwoEquivFin kl.2).val := by
   rw [wGate]
   congr 1
   funext kl
-  have h := cyclicTwo_site (bitEquiv kl.1) (bitEquiv kl.2)
+  have h := cyclicTwo_site (Multiplicative.zmodTwoEquivFin kl.1) (Multiplicative.zmodTwoEquivFin
+      kl.2)
   rwa [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h
 
 /-- The operator `∏ CZ_{i,i+1} Z_i ∏ X_i` on a periodic chain of `N` qubits: all spins are
@@ -124,9 +124,9 @@ nonempty periodic chain.
 
 Source: arXiv:2203.12563, line 2224. -/
 theorem mpo_tensor_cyclicTwo (N : ℕ) [NeZero N] :
-    mpo (tensor bitEquiv (cyclicTwoCocycle 1) s₂) N = czxDecorated N := by
+    mpo (tensor Multiplicative.zmodTwoEquivFin (cyclicTwoCocycle 1) s₂) N = czxDecorated N := by
   ext s t
-  have hshift : shift bitEquiv s₂ N t = CZXCompression.spinFlip N t := by
+  have hshift : shift Multiplicative.zmodTwoEquivFin s₂ N t = CZXCompression.spinFlip N t := by
     funext i
     rw [shift_apply, CZXCompression.spinFlip_apply]
     generalize t i = a

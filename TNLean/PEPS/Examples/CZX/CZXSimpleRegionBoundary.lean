@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
 public import TNLean.PEPS.Tensor.Region.RegionTransport
 public import TNLean.PEPS.Graph.Torus.TorusTranslation
+public import TNLean.Algebra.QubitBasics
 import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 
@@ -45,7 +46,7 @@ pairs; see `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
 * `TNLean.PEPS.even_card_regionBoundaryEdges`: every torus region has an even number of crossing
   edges.
 * `TNLean.PEPS.czxBoundaryOrientedPlaquetteBond`: clockwise-oriented plaquette-copying labels
-  equal `czxBond (q tail, q head)`.
+  equal `Fin.twoProdEquiv (q tail, q head)`.
 * `TNLean.PEPS.SimpleDualBoundary.even_perimeter`: every simple dual boundary has even perimeter.
 * `TNLean.PEPS.SimpleDualBoundary.not_checkerboard`: every plaquette on a simple dual boundary is
   free of four-valent checkerboard pinches.
@@ -199,18 +200,18 @@ noncomputable def czxOrientBoundaryBond (R : Finset (TorusVertex width height))
 theorem czxBoundaryOrientedPlaquetteBond (R : Finset (TorusVertex width height))
     (q : TorusVertex width height → Fin 2) (e : Edge (torusGraph width height)) :
     czxOrientBoundaryBond R e (czxPlaquetteBondConfig q e) =
-      czxBond (q (czxBoundaryTailPlaquette R e), q (czxBoundaryHeadPlaquette R e)) := by
+      Fin.twoProdEquiv (q (czxBoundaryTailPlaquette R e), q (czxBoundaryHeadPlaquette R e)) := by
   obtain ⟨c, rfl⟩ := torusEdgeEquiv.surjective e
   rcases c with v | v
   · change czxOrientBoundaryBond R (torusRightEdge v)
         (czxPlaquetteBondConfig q (torusRightEdge v)) =
-      czxBond (q (czxBoundaryTailPlaquette R (torusRightEdge v)),
+      Fin.twoProdEquiv (q (czxBoundaryTailPlaquette R (torusRightEdge v)),
         q (czxBoundaryHeadPlaquette R (torusRightEdge v)))
     by_cases hv : v ∈ R <;>
       simp [czxOrientBoundaryBond, hv, Equiv.refl_apply, czxBondSwap_czxBond]
   · change czxOrientBoundaryBond R (torusUpEdge v)
         (czxPlaquetteBondConfig q (torusUpEdge v)) =
-      czxBond (q (czxBoundaryTailPlaquette R (torusUpEdge v)),
+      Fin.twoProdEquiv (q (czxBoundaryTailPlaquette R (torusUpEdge v)),
         q (czxBoundaryHeadPlaquette R (torusUpEdge v)))
     by_cases hv : v ∈ R <;>
       simp [czxOrientBoundaryBond, hv, Equiv.refl_apply, czxBondSwap_czxBond]

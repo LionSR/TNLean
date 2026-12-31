@@ -81,6 +81,12 @@ noncomputable def normalizedFlattening [Fintype α] (U : MPTensor (α × α) (Fi
     MPTensor (α × α) (Fin D) :=
   fun ij => ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) • U ij
 
+/-- The normalized tensor relabelled to the finite alphabet `Fin (card (α × α))`, on which the
+block decomposition, gauge and overlap statements for normal tensors are stated. -/
+noncomputable abbrev flattenedTensor [Fintype α] (U : MPTensor (α × α) (Fin D)) :
+    MPSTensor (Fintype.card (α × α)) D :=
+  Kraus.reindexPhysical (Fintype.equivFin (α × α)).symm (normalizedFlattening U)
+
 /-- Multiplying the normalized tensor back by `sqrt |α|` gives `U`. -/
 theorem sqrt_smul_normalizedFlattening [Fintype α] [Nonempty α]
     (U : MPTensor (α × α) (Fin D)) :

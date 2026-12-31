@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import TNLean.Algebra.QubitBasics
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Kraus.Transfer
 
@@ -126,24 +127,22 @@ lemma A_trace (k : Fin 4) : Matrix.trace (A k) = if k = 0 ∨ k = 1 then (4/5 : 
 
 /-! ### The MPO tensor (undone-vertical reading) -/
 
-/-- The index `(x, y) ↦ 2 x + y` of `Fin 4`. -/
-def bondEquiv : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
-
 /-- The rescaling-stable length-dependent example.
 
 The vertical letters are `B^{ab} = A^a ⊗ conj(A^b)`.  Undoing the vertical
 view gives the MPO tensor `R^{pq}_{ab} = (25/32)·B^{ab}_{pq}`, i.e.
 `(R p q) a b = (25/32)·(A^a ⊗ conj(A^b)) (p₁,p₂) (q₁,q₂)` where
-`(p₁,p₂) = bondEquiv⁻¹ p` etc.
+`(p₁,p₂) = Fin.twoProdEquiv⁻¹ p` etc.
 
 Source: arXiv:1606.00608, lines 995--1010 (project example). -/
 def R : MPOTensor 4 4 :=
   fun (p, q) a b => (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ))
-    (bondEquiv.symm p) (bondEquiv.symm q)
+    (Fin.twoProdEquiv.symm p) (Fin.twoProdEquiv.symm q)
 
 @[simp]
 lemma R_apply (p q a b : Fin 4) : R (p, q) a b =
-    (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ)) (bondEquiv.symm p) (bondEquiv.symm q) := rfl
+    (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ)) (Fin.twoProdEquiv.symm p)
+        (Fin.twoProdEquiv.symm q) := rfl
 
 /-! ### Physical-trace transfer idempotence -/
 
@@ -151,7 +150,7 @@ lemma physTraceTransfer_R_entry (a b : Fin 4) : physTraceTransfer R a b =
     (25/32 : ℂ) * (Matrix.trace (A a)) * (Matrix.trace (A b)) := by
   rw [physTraceTransfer, Matrix.sum_apply]
   simp only [R_apply, A_map_star]
-  rw [← Finset.mul_sum, bondEquiv.symm.sum_comp fun x => (A a ⊗ₖ A b) x x, mul_assoc,
+  rw [← Finset.mul_sum, Fin.twoProdEquiv.symm.sum_comp fun x => (A a ⊗ₖ A b) x x, mul_assoc,
     ← Matrix.trace_kronecker]
   rfl
 
@@ -319,8 +318,8 @@ direct analysis of the cyclic sum: the bond‑chain constraints collapse the
 sum to at most one term.  Positivity is `R_isMPDO`. -/
 
 /-- The first bit of a bond label `k : Fin 4` under the Kronecker
-identification `bondEquiv : Fin 2 × Fin 2 ≃ Fin 4`:
-`bondBit1 k = (bondEquiv.symm k).1` (`bondBit1_eq_bondEquiv_symm_fst`).
+identification `Fin.twoProdEquiv : Fin 2 × Fin 2 ≃ Fin 4`:
+`bondBit1 k = (Fin.twoProdEquiv.symm k).1` (`bondBit1_eq_bondEquiv_symm_fst`).
 Together with `bondBit2` it reads a bond
 label as the pair of bits indexing the two tensor factors of the vertical
 (Kronecker) reading `B^{ab} = A^a ⊗ conj(A^b)`.
@@ -332,8 +331,8 @@ def bondBit1 : Fin 4 → Fin 2
   | 2 => 1
   | 3 => 1
 
-/-- The second bit of a bond label `k : Fin 4` under `bondEquiv`:
-`bondBit2 k = (bondEquiv.symm k).2` (`bondBit2_eq_bondEquiv_symm_snd`).
+/-- The second bit of a bond label `k : Fin 4` under `Fin.twoProdEquiv`:
+`bondBit2 k = (Fin.twoProdEquiv.symm k).2` (`bondBit2_eq_bondEquiv_symm_snd`).
 See `bondBit1`.
 
 Project example; not from CPSV16. -/
@@ -344,15 +343,15 @@ def bondBit2 : Fin 4 → Fin 2
   | 3 => 1
 
 /-- The first bit of a bond label is the first component of its preimage
-under `bondEquiv`. -/
+under `Fin.twoProdEquiv`. -/
 @[simp] lemma bondBit1_eq_bondEquiv_symm_fst (k : Fin 4) :
-    bondBit1 k = (bondEquiv.symm k).1 := by
+    bondBit1 k = (Fin.twoProdEquiv.symm k).1 := by
   fin_cases k <;> rfl
 
 /-- The second bit of a bond label is the second component of its preimage
-under `bondEquiv`. -/
+under `Fin.twoProdEquiv`. -/
 @[simp] lemma bondBit2_eq_bondEquiv_symm_snd (k : Fin 4) :
-    bondBit2 k = (bondEquiv.symm k).2 := by
+    bondBit2 k = (Fin.twoProdEquiv.symm k).2 := by
   fin_cases k <;> rfl
 
 /-- The cyclic bond-matching condition on a physical-index string

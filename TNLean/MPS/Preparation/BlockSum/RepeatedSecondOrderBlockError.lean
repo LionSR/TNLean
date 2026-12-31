@@ -17,6 +17,7 @@ import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 import TNLean.MPS.Preparation.BlockSum.BlockErrorEstimates
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+import TNLean.MPS.Tensor.Reduction.ReductionCrossMatrix
 
 /-!
 # The approximation error for repeated overlapping blocks
@@ -256,17 +257,13 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
 
 /-! ### One block of sites -/
 
-/-- The unnormalized maximally entangled vector `∑_a |a, a⟩` in pair coordinates. -/
-private def tracePairVec (n : ℕ) : Fin n × Fin n → ℂ :=
-  fun p => if p.1 = p.2 then 1 else 0
-
 /-- Right-multiplying a pair-coordinate matrix by `∑_a |a, a⟩` gives the one-site periodic
 coefficients of the tensor read from its rows. -/
 private theorem mulVec_tracePairVec_eq_mpv {n' n : ℕ}
     (M : Matrix (Fin n' × Fin n') (Fin n × Fin n) ℂ) (p : Fin n' × Fin n') :
-    (M *ᵥ tracePairVec n) p =
+    (M *ᵥ diagonalBondVector n) p =
       mpv (ofPhysicalMatrixLM M) (fun _ : Fin 1 => (virtualPairEquiv n').symm p) := by
-  simp only [Matrix.mulVec, dotProduct, tracePairVec, Fintype.sum_prod_type, mul_ite, mul_one,
+  simp only [Matrix.mulVec, dotProduct, diagonalBondVector, Fintype.sum_prod_type, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, mpv_eq, coeff_eq, List.ofFn_succ,
     List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.trace, Matrix.diag]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -277,10 +274,10 @@ private theorem mulVec_tracePairVec_eq_mpv {n' n : ℕ}
 vector. -/
 private theorem conjTranspose_pairEmbedding_mulVec_tracePairVec {D' : ℕ} {ι' : Fin D' → Fin D}
     (hι' : Function.Injective ι') :
-    (pairEmbedding ι')ᴴ *ᵥ tracePairVec D = tracePairVec D' := by
+    (pairEmbedding ι')ᴴ *ᵥ diagonalBondVector D = diagonalBondVector D' := by
   ext r
   simp only [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, pairEmbedding_apply,
-    tracePairVec]
+    diagonalBondVector]
   rw [Finset.sum_eq_single (ι' r.1, ι' r.2)]
   · simp [hι'.eq_iff]
   · intro p _ hp
@@ -293,13 +290,13 @@ private theorem conjTranspose_pairEmbedding_mulVec_tracePairVec {D' : ℕ} {ι' 
 private theorem conjTranspose_copyIsometry_mulVec_tracePairVec
     (hι : ∀ j k, Function.Injective (ι j k))
     (μ : (j : Fin b) → Fin (m j) → ℂ) (q : ℕ) (j : Fin b) :
-    (copyIsometry ι μ q j)ᴴ *ᵥ tracePairVec D =
-      (bntWeight μ q j / (copyNorm μ q j : ℂ)) • tracePairVec (Dj j) := by
+    (copyIsometry ι μ q j)ᴴ *ᵥ diagonalBondVector D =
+      (bntWeight μ q j / (copyNorm μ q j : ℂ)) • diagonalBondVector (Dj j) := by
   rw [conjTranspose_copyIsometry]
   have hsum : (∑ k, (μ j k ^ q / (copyNorm μ q j : ℂ)) • (pairEmbedding (ι j k))ᴴ) *ᵥ
-      tracePairVec D =
+      diagonalBondVector D =
       ∑ k, (μ j k ^ q / (copyNorm μ q j : ℂ)) •
-        ((pairEmbedding (ι j k))ᴴ *ᵥ tracePairVec D) := by
+        ((pairEmbedding (ι j k))ᴴ *ᵥ diagonalBondVector D) := by
     ext p
     simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
       Finset.sum_mul, Finset.sum_apply, Pi.smul_apply, Finset.mul_sum, mul_assoc]
@@ -360,38 +357,38 @@ private theorem polarPos_sub_copyPosLimit_mul_copyScaleInv_mulVec
     (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :
     let P := Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q))
     let β := bntWeight μ q
-    let η := ∑ j, β j • (copyIsometry ι μ q j *ᵥ tracePairVec (Dj j))
+    let η := ∑ j, β j • (copyIsometry ι μ q j *ᵥ diagonalBondVector (Dj j))
     let W := ∑ j, β j • (copyIsometry ι μ q j *ᵥ
       (((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) *ᵥ
-        tracePairVec (Dj j)))
-    ((P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q) *ᵥ η = P *ᵥ tracePairVec D - W := by
+        diagonalBondVector (Dj j)))
+    ((P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q) *ᵥ η = P *ᵥ diagonalBondVector D - W := by
   dsimp only
   set P := Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q))
   set β := bntWeight μ q
-  set η := ∑ j, β j • (copyIsometry ι μ q j *ᵥ tracePairVec (Dj j))
+  set η := ∑ j, β j • (copyIsometry ι μ q j *ᵥ diagonalBondVector (Dj j))
   set F : (j : Fin b) → Matrix (Fin (Dj j) × Fin (Dj j)) (Fin (Dj j) × Fin (Dj j)) ℂ :=
     fun j => (CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)
-  set W := ∑ j, β j • (copyIsometry ι μ q j *ᵥ (F j *ᵥ tracePairVec (Dj j)))
+  set W := ∑ j, β j • (copyIsometry ι μ q j *ᵥ (F j *ᵥ diagonalBondVector (Dj j)))
   have hCiη : copyScaleInv ι μ q *ᵥ η =
-      (∑ j, copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ) *ᵥ tracePairVec D := by
+      (∑ j, copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ) *ᵥ diagonalBondVector D := by
     have hL : copyScaleInv ι μ q *ᵥ η =
         ∑ j, β j •
-          ((copyScaleInv ι μ q * copyIsometry ι μ q j) *ᵥ tracePairVec (Dj j)) := by
+          ((copyScaleInv ι μ q * copyIsometry ι μ q j) *ᵥ diagonalBondVector (Dj j)) := by
       simp only [η, Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_mulVec]
-    have hR : (∑ j, copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ) *ᵥ tracePairVec D =
-        ∑ j, copyIsometry ι μ q j *ᵥ ((copyIsometry ι μ q j)ᴴ *ᵥ tracePairVec D) := by
+    have hR : (∑ j, copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ) *ᵥ diagonalBondVector D =
+        ∑ j, copyIsometry ι μ q j *ᵥ ((copyIsometry ι μ q j)ᴴ *ᵥ diagonalBondVector D) := by
       ext p
       simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, Finset.sum_mul, Finset.sum_apply]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ => ?_
-      exact congrFun (Matrix.mulVec_mulVec (tracePairVec D) (copyIsometry ι μ q j)
+      exact congrFun (Matrix.mulVec_mulVec (diagonalBondVector D) (copyIsometry ι μ q j)
         (copyIsometry ι μ q j)ᴴ).symm p
     rw [hL, hR]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [copyScaleInv_mul_copyIsometry hι hdisj μ q j,
       conjTranspose_copyIsometry_mulVec_tracePairVec hι μ q j,
       Matrix.smul_mulVec, Matrix.mulVec_smul, smul_smul, div_eq_mul_inv]
-  have hPη : (P * copyScaleInv ι μ q) *ᵥ η = P *ᵥ tracePairVec D := by
+  have hPη : (P * copyScaleInv ι μ q) *ᵥ η = P *ᵥ diagonalBondVector D := by
     rw [← Matrix.mulVec_mulVec, hCiη, Matrix.mulVec_mulVec,
       polarPos_mul_sum_copyIsometry hι hdisj μ hq]
   have hPinfL : ∀ j, copyPosLimit ι μ q σ * (copyScaleInv ι μ q * copyIsometry ι μ q j) =
@@ -453,12 +450,12 @@ theorem norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le
     exact ⟨fun h => by subst h; exact (ι j₀ ⟨0, μ.mult_pos j₀⟩ 0).elim0⟩
   set f : (j : Fin b) → Fin (Dj j) × Fin (Dj j) → ℂ := fun j =>
     ((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) *ᵥ
-      tracePairVec (Dj j)
-  set u : EuclideanSpace ℂ (Fin D × Fin D) := WithLp.toLp 2 (P *ᵥ tracePairVec D)
+      diagonalBondVector (Dj j)
+  set u : EuclideanSpace ℂ (Fin D × Fin D) := WithLp.toLp 2 (P *ᵥ diagonalBondVector D)
   set W : EuclideanSpace ℂ (Fin D × Fin D) :=
     WithLp.toLp 2 (∑ j, β j • (copyIsometry ι μ q j *ᵥ f j))
   set η : EuclideanSpace ℂ (Fin D × Fin D) :=
-    WithLp.toLp 2 (∑ j, β j • (copyIsometry ι μ q j *ᵥ tracePairVec (Dj j)))
+    WithLp.toLp 2 (∑ j, β j • (copyIsometry ι μ q j *ᵥ diagonalBondVector (Dj j)))
   have hfeq : ∀ j r, f j r =
       mpv (fixedPointTensor (σ j)) (fun _ : Fin 1 => (virtualPairEquiv (Dj j)).symm r) :=
     fun j r => by
@@ -485,10 +482,10 @@ theorem norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le
     rw [norm_sq_sum_smul_copyIsometry_mulVec hι hdisj μ q β f]
     simp only [hf, mul_one, B]
   have hη2 : ‖η‖ ^ 2 ≤ (∑ j, (Dj j : ℝ)) * B := by
-    rw [norm_sq_sum_smul_copyIsometry_mulVec hι hdisj μ q β (fun j => tracePairVec (Dj j))]
-    have htrv : ∀ j, ∑ r, ‖tracePairVec (Dj j) r‖ ^ 2 = (Dj j : ℝ) := fun j => by
+    rw [norm_sq_sum_smul_copyIsometry_mulVec hι hdisj μ q β (fun j => diagonalBondVector (Dj j))]
+    have htrv : ∀ j, ∑ r, ‖diagonalBondVector (Dj j) r‖ ^ 2 = (Dj j : ℝ) := fun j => by
       rw [Fintype.sum_prod_type]
-      simp [tracePairVec, apply_ite norm]
+      simp [diagonalBondVector, apply_ite norm]
     simp_rw [htrv]
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun j _ => ?_
@@ -503,7 +500,7 @@ theorem norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le
     have h1 : ‖u‖ ^ 2 = ‖mpvState (polarPosTensor (Kraus.block A q)) 1‖ ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
       refine Fintype.sum_equiv e _ _ fun p => ?_
-      change ‖(P *ᵥ tracePairVec D) p‖ ^ 2 = _
+      change ‖(P *ᵥ diagonalBondVector D) p‖ ^ 2 = _
       rw [mulVec_tracePairVec_eq_mpv, mpvState_apply]
       rfl
     rw [h1, norm_mpvState_polarPosTensor_block, mul_one]

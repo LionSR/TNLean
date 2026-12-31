@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.Tensor.OpenBoundary
+public import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
@@ -206,5 +207,15 @@ lemma groundSpace_ne_top [Fintype α] (A : MPTensor α (Fin D)) (L : ℕ)
   rw [hTop] at hLe'
   have hLe : Fintype.card α ^ L ≤ D ^ 2 := by simpa [nSiteSpace_finrank] using hLe'
   omega
+
+/-- The exchange of the sites `a` and `b` on coefficient vectors. -/
+def swapSites {N : ℕ} (a b : Fin N) (ψ : NSiteSpace α N) : NSiteSpace α N :=
+  fun σ ↦ ψ (σ ∘ Equiv.swap a b)
+
+/-- Three physical letters, grouped as the first two and the third. Source: arXiv:1606.00608,
+Appendix C.2, Proposition `4to2`, lines 1599--1605; Beigi, J. Phys. A 45 (2012) 025306,
+Lemma 2.1 (`lem:comm`), pages 2--3. -/
+def threeSiteEquiv (n : Type*) : (Fin 3 → n) ≃ ((n × n) × n) :=
+  (finThreeArrowEquiv n).trans (Equiv.prodAssoc n n n).symm
 
 end MPSTensor

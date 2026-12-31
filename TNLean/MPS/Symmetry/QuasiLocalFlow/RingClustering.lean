@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.Algebra.FinWindow
 import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
@@ -62,7 +63,7 @@ around the ring. -/
 theorem image_finRotate_pow_graphBall_subset {N : ℕ} [NeZero N] {a : Fin N} {k s c : ℕ}
     (hs : ((finRotate N ^ s) a).val = c + k) (hc : c + (2 * k + 1) ≤ N) :
     (graphBall (SimpleGraph.cycleGraph N) a k).image (finRotate N ^ s) ⊆
-      window N c (2 * k + 1) := by
+      Fin.window N c (2 * k + 1) := by
   open Fin.CommRing in
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
@@ -78,7 +79,7 @@ theorem image_finRotate_pow_graphBall_subset {N : ℕ} [NeZero N] {a : Fin N} {k
       Int.toNat_of_nonneg (by omega)]
     push_cast
     ring
-  rw [e, window, Finset.mem_filter, Fin.val_natCast, Nat.mod_eq_of_lt (by omega)]
+  rw [e, Fin.window, Finset.mem_filter, Fin.val_natCast, Nat.mod_eq_of_lt (by omega)]
   exact ⟨Finset.mem_univ _, by omega, by omega⟩
 
 namespace MPSTensor

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+public import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
@@ -486,22 +487,18 @@ end NeZero
 
 /-! ### The Bell-pair state tensor -/
 
-/-- The matrix units \(E_{ij}\) of \(M_r\), indexed by the flattened pair \((i,j)\). -/
-def unitTensor : MPSTensor (r * r) r :=
-  fun σ ↦ single (finProdFinEquiv.symm σ).1 (finProdFinEquiv.symm σ).2 1
-
 /-- The Bell-pair state tensor \(A^{ij}=E_{ij}/\sqrt r\) of
 `docs/paper-gaps/glm23_wha_parent_completion.tex`, section "An elementary
 fusion-compatible test"; its states with boundary \(Y\) are the vectors
 obtained from \(Y\) by inserting \(n-1\) normalized Bell pairs. -/
 def stateTensor : MPSTensor (r * r) r :=
-  fun σ ↦ ((Real.sqrt r : ℝ) : ℂ)⁻¹ • unitTensor r σ
+  fun σ ↦ ((Real.sqrt r : ℝ) : ℂ)⁻¹ • matrixUnitPhysicalTensor r σ
 
 /-- The entry \((E_{\sigma_1}\cdots E_{\sigma_n})_{ij}\) of a word of matrix units,
 with `p = (i, j)`: it is one when consecutive letters chain from `i` to `j`, and
 zero otherwise. -/
 def unitWordEntry {n : ℕ} (p : Fin r × Fin r) (σ : Fin n → Fin (r * r)) : ℂ :=
-  Kraus.evalWord (unitTensor r) (List.ofFn σ) p.1 p.2
+  Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn σ) p.1 p.2
 
 theorem unitWordEntry_zero (p : Fin r × Fin r) (σ : Fin 0 → Fin (r * r)) :
     unitWordEntry r p σ = if p.1 = p.2 then 1 else 0 := by
@@ -514,7 +511,7 @@ theorem unitWordEntry_succ {n : ℕ} (p : Fin r × Fin r) (σ : Fin (n + 1) → 
         unitWordEntry r ((finProdFinEquiv.symm (σ 0)).2, p.2) (Fin.tail σ)
       else 0 := by
   rw [unitWordEntry, List.ofFn_succ, Kraus.evalWord_cons]
-  dsimp only [unitTensor]
+  dsimp only [matrixUnitPhysicalTensor]
   split_ifs with h
   · rw [← h, Matrix.single_mul_apply_same, one_mul]
     rfl
@@ -525,10 +522,12 @@ trace moves the letter into the boundary. -/
 private theorem sum_unitWordEntry_mul_trace_succ (n : ℕ) (q : Fin r × Fin r)
     (Y : Matrix (Fin r) (Fin r) ℂ) :
     ∑ τ : Fin (n + 1) → Fin (r * r),
-        unitWordEntry r q τ * (Y * Kraus.evalWord (unitTensor r) (List.ofFn τ)).trace =
+        unitWordEntry r q τ * (Y * Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn τ)).trace
+            =
       ∑ a : Fin r, ∑ w : Fin n → Fin (r * r),
         unitWordEntry r (a, q.2) w *
-          (Y * single q.1 a 1 * Kraus.evalWord (unitTensor r) (List.ofFn w)).trace := by
+          (Y * single q.1 a 1 * Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn w)).trace :=
+              by
   have hsplit : ∀ G : (Fin (n + 1) → Fin (r * r)) → ℂ, ∑ τ, G τ =
       ∑ s : Fin r × Fin r, ∑ w : Fin n → Fin (r * r), G (Fin.cons (finProdFinEquiv s) w) := by
     intro G
@@ -542,7 +541,8 @@ private theorem sum_unitWordEntry_mul_trace_succ (n : ℕ) (q : Fin r × Fin r)
       zero_mul, Finset.sum_const_zero]
   · refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun w _ ↦ ?_
     simp only [unitWordEntry_succ, Fin.cons_zero, Fin.tail_cons, Equiv.symm_apply_apply,
-      ↓reduceIte, List.ofFn_cons, Kraus.evalWord_cons, unitTensor, Matrix.mul_assoc]
+      ↓reduceIte, List.ofFn_cons, Kraus.evalWord_cons, matrixUnitPhysicalTensor,
+      Matrix.mul_assoc]
 
 /-- The overlap of a word-entry vector with a state of boundary \(Y\) on
 \(n+1\) sites: the \(r^n\) chains from `q.1` to `q.2` each contribute
@@ -550,7 +550,8 @@ private theorem sum_unitWordEntry_mul_trace_succ (n : ℕ) (q : Fin r × Fin r)
 theorem sum_unitWordEntry_mul_trace (n : ℕ) (q : Fin r × Fin r)
     (Y : Matrix (Fin r) (Fin r) ℂ) :
     ∑ τ : Fin (n + 1) → Fin (r * r),
-        unitWordEntry r q τ * (Y * Kraus.evalWord (unitTensor r) (List.ofFn τ)).trace =
+        unitWordEntry r q τ * (Y * Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn τ)).trace
+            =
       (r : ℂ) ^ n * Y q.2 q.1 := by
   induction n generalizing q Y with
   | zero =>
@@ -567,14 +568,14 @@ theorem sum_unitWordEntry_mul_trace (n : ℕ) (q : Fin r × Fin r)
 
 theorem evalWord_stateTensor (w : List (Fin (r * r))) :
     Kraus.evalWord (stateTensor r) w =
-      (((Real.sqrt r : ℝ) : ℂ)⁻¹ ^ w.length) • Kraus.evalWord (unitTensor r) w :=
-  Kraus.evalWord_smul (((Real.sqrt r : ℝ) : ℂ)⁻¹) (unitTensor r) w
+      (((Real.sqrt r : ℝ) : ℂ)⁻¹ ^ w.length) • Kraus.evalWord (matrixUnitPhysicalTensor r) w :=
+  Kraus.evalWord_smul (((Real.sqrt r : ℝ) : ℂ)⁻¹) (matrixUnitPhysicalTensor r) w
 
 theorem mpvWithBoundary_stateTensor {n : ℕ} (Y : Matrix (Fin r) (Fin r) ℂ)
     (τ : Fin n → Fin (r * r)) :
     MPSTensor.mpvWithBoundary (stateTensor r) Y τ =
       ((Real.sqrt r : ℝ) : ℂ)⁻¹ ^ n *
-        (Y * Kraus.evalWord (unitTensor r) (List.ofFn τ)).trace := by
+        (Y * Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn τ)).trace := by
   rw [MPSTensor.mpvWithBoundary, evalWord_stateTensor, List.length_ofFn, Matrix.mul_smul,
     Matrix.trace_smul, smul_eq_mul]
 
@@ -729,18 +730,19 @@ theorem rep_single_mulVec_mpvWithBoundary {n : ℕ} (hn : 0 < n) (p q : Fin r ×
   simp only [Matrix.smul_mul, Matrix.trace_smul, Matrix.trace_single_mul, smul_eq_mul, one_mul]
   calc ∑ τ, (r : ℂ)⁻¹ ^ m * unitWordEntry r p σ * unitWordEntry r q τ *
           (((Real.sqrt r : ℝ) : ℂ)⁻¹ ^ (m + 1) *
-            (Y * Kraus.evalWord (unitTensor r) (List.ofFn τ)).trace)
+            (Y * Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn τ)).trace)
       = (r : ℂ)⁻¹ ^ m * unitWordEntry r p σ * ((Real.sqrt r : ℝ) : ℂ)⁻¹ ^ (m + 1) *
           ∑ τ, unitWordEntry r q τ *
-            (Y * Kraus.evalWord (unitTensor r) (List.ofFn τ)).trace := by
+            (Y * Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn τ)).trace := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun τ _ ↦ by ring
     _ = _ := by
         have hinv : (r : ℂ)⁻¹ ^ m * (r : ℂ) ^ m = 1 := by rw [inv_pow, inv_mul_cancel₀ hr]
         rw [sum_unitWordEntry_mul_trace,
-          show unitWordEntry r p σ = Kraus.evalWord (unitTensor r) (List.ofFn σ) p.1 p.2 from rfl]
+          show unitWordEntry r p σ = Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn σ) p.1
+              p.2 from rfl]
         linear_combination (((Real.sqrt r : ℝ) : ℂ)⁻¹ ^ (m + 1) * Y q.2 q.1 *
-          Kraus.evalWord (unitTensor r) (List.ofFn σ) p.1 p.2) * hinv
+          Kraus.evalWord (matrixUnitPhysicalTensor r) (List.ofFn σ) p.1 p.2) * hinv
 
 /-- The Bell-pair state tensor is compatible with the Bell-pair operator tensor,
 with one output boundary for all positive lengths, in the sense of GLM23
@@ -772,7 +774,7 @@ theorem isNBlkInjective_stateTensor : Kraus.IsNBlkInjective (stateTensor r) 1 :=
     rw [evalWord_stateTensor, List.length_ofFn, pow_one, smul_smul, mul_inv_cancel₀ hc,
       one_smul, List.ofFn_succ, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil,
       Matrix.mul_one]
-    dsimp only [unitTensor]
+    dsimp only [matrixUnitPhysicalTensor]
     rw [Equiv.symm_apply_apply]
   rw [h]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)

@@ -134,9 +134,9 @@ theorem mpv_fibChain_eq_prod (x : Fin N → Fin 2) :
 /-- The entries of `H` split into the admissibility factor, a factor `σ` for each zero and a
 factor `-σ²` for each pair `11`. -/
 theorem fibChainWeight_eq (a b : Fin 2) :
-    fibChainWeight a b = (fibAdjacency a b : ℂ) * (if a = 0 then goldenSigmaComplex else 1) *
+    fibChainWeight a b = (fibFusionMatrix a b : ℂ) * (if a = 0 then goldenSigmaComplex else 1) *
       (if a = 1 ∧ b = 1 then -goldenSigmaComplex ^ 2 else 1) := by
-  fin_cases a <;> fin_cases b <;> simp [fibChainWeight, fibAdjacency]
+  fin_cases a <;> fin_cases b <;> simp [fibChainWeight, fibFusionMatrix]
 
 /-- Project result: blueprint `lem:asymex_fib_amplitudes`, equation `eq:asymex_fib_chain_amplitude`.
 **The chain amplitudes**: `V^{(N)}(C)_x = p_N(x) σ^{n_0(x)} (-σ²)^{n_{11}(x)}`. -/

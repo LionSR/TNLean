@@ -9,6 +9,7 @@ public import QICLean.Analysis.TraceInequality.FalkBruch
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Convexity.OperatorConvexJensen
 
 /-!
 # Gap bounds from diagonal fluctuations
@@ -65,15 +66,10 @@ private lemma norm_doubleCommutator_le (H A : Matrix n n ℂ) (hA : A.IsHermitia
   exact (mul_le_mul_of_nonneg_left (comm H A) (by positivity : 0 ≤ 2 * ‖A‖)).trans_eq
     (by ring)
 
-omit [Fintype n] in
-private lemma diagonal_real_hermitian (f : n → ℝ) :
-    (diagonal fun x ↦ (f x : ℂ)).IsHermitian :=
-  isHermitian_diagonal_iff.mpr fun _ ↦ by simp [IsSelfAdjoint]
-
 private lemma doubleCommutator_diagonal_apply (H : Matrix n n ℂ) (f : n → ℝ) (x y : n) :
     doubleCommutator H (diagonal fun z ↦ (f z : ℂ)) x y =
       -H x y * ((f x - f y : ℝ) : ℂ) ^ 2 := by
-  simp only [doubleCommutator, (diagonal_real_hermitian f).eq, Matrix.sub_apply,
+  simp only [doubleCommutator, (Matrix.isHermitian_diagonal_ofReal f).eq, Matrix.sub_apply,
     Matrix.diagonal_mul, Matrix.mul_diagonal, Complex.ofReal_sub]
   ring
 
@@ -113,7 +109,7 @@ theorem gap_mul_diagonal_sq_le {H : Matrix n n ℂ} (hH : H.IsHermitian) (hgap :
     (ho : toEuclideanLin (diagonal fun x ↦ (f x : ℂ)) ψ ∈ (groundSpace H E)ᗮ) :
     2 * (δ * ∑ x, ‖ψ x‖ ^ 2 * f x ^ 2) ≤
       ∑ x, ∑ y, ‖ψ x‖ * ‖ψ y‖ * ‖H x y‖ * (f x - f y) ^ 2 := by
-  have h := gap_mul_norm_sq_le_doubleCommutator hH hgap (diagonal_real_hermitian f) hψ ho
+  have h := gap_mul_norm_sq_le_doubleCommutator hH hgap (Matrix.isHermitian_diagonal_ofReal f) hψ ho
   rw [norm_diagonal_sq] at h
   refine h.trans ((Complex.re_le_norm _).trans ?_)
   rw [EuclideanSpace.inner_eq_star_dotProduct, toLpLin_apply, WithLp.ofLp_toLp, dotProduct]
@@ -195,7 +191,8 @@ private lemma norm_doubleCommutator_onSite_le (a : (v : V) → X v → ℝ)
     rw [Complex.norm_real, Real.norm_eq_abs]
     exact (Finset.abs_sum_le_sum_abs _ _).trans
       ((Finset.sum_le_sum fun v _ ↦ ha v (x v)).trans_eq (by simp))
-  refine le_trans ?_ ((norm_doubleCommutator_le (Φ.term i) _ (diagonal_real_hermitian g)).trans
+  refine le_trans ?_ ((norm_doubleCommutator_le (Φ.term i) _ (Matrix.isHermitian_diagonal_ofReal
+      g)).trans
     (by gcongr))
   apply le_of_eq
   congr 1
@@ -226,7 +223,7 @@ theorem gap_mul_diagonal_fluctuation_le (hH : Φ.hamiltonian.IsHermitian)
   have he : doubleCommutator Φ.hamiltonian A = ∑ i, doubleCommutator (Φ.term i) A := by
     simp only [LocalInteraction.hamiltonian, doubleCommutator, Finset.sum_mul, Finset.mul_sum,
       ← Finset.sum_sub_distrib]
-  have h := gap_mul_norm_sq_le_doubleCommutator hH hgap (diagonal_real_hermitian f) hψ ho
+  have h := gap_mul_norm_sq_le_doubleCommutator hH hgap (Matrix.isHermitian_diagonal_ofReal f) hψ ho
   rw [norm_diagonal_sq] at h
   apply le_of_mul_le_mul_left _ (by norm_num : (0 : ℝ) < 2)
   refine h.trans ((Complex.re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_))

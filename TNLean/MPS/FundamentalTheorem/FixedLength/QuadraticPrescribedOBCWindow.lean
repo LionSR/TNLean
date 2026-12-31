@@ -52,9 +52,6 @@ private theorem toMatrix_reindex_reindex_apply {ι κ ι' κ' M₁ M₂ : Type*}
       LinearMap.toMatrix b₁ b₂ f (e₂.symm a) (e₁.symm b) := by
   simp [LinearMap.toMatrix_apply]
 
-private theorem prescribedOBCBondNeZero (B : OBCChainTensor d (D * D) N) : NeZero D :=
-  ⟨fun hD ↦ by have h := B.bondBound_pos; simp [hD] at h⟩
-
 /-- The `j`-th cut inside the reconstruction window. -/
 def reconstructionCut (hN : 2 * L + D ^ 4 < N)
     (j : Fin (D ^ 4 + 1)) : Fin (N + 1) :=

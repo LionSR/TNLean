@@ -10,6 +10,7 @@ public import QICLean.Circuit.Compile.PermGate
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.UnitaryRegion
 public import QICLean.ManyBody.Sites.PairSwap
+import TNLean.Algebra.QubitBasics
 
 /-!
 # Lifting a circuit on a ring to two copies of the ring
@@ -227,9 +228,6 @@ variable {N : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 private theorem fin_two_eq_add_one {a b : Fin 2} (h : a ≠ b) : a = b + 1 := by
   revert a b; decide
 
-private theorem add_one_add_one (a : Fin 2) : a + 1 + 1 = a := by
-  revert a; decide
-
 /-- The splitting of a configuration of two copies along a choice of copy `c s` at each site. -/
 def copyEquiv (c : Fin N → Fin 2) :
     Config (fun _ : Fin N × Fin 2 ↦ α) ≃ Config (fun _ : Fin N ↦ α) × Config (fun _ : Fin N ↦ α)
@@ -290,7 +288,7 @@ theorem commute_lift_lift_add_one :
   have he : ∀ σ, copyEquiv (α := α) (fun s ↦ c s + 1) σ = (copyEquiv c σ).swap := fun σ ↦
     Prod.ext rfl (funext fun s ↦ by
       simp only [copyEquiv_apply, Prod.snd_swap]
-      exact congrArg σ (Prod.ext rfl (add_one_add_one (c s))))
+      exact congrArg σ (Prod.ext rfl (Fin.add_one_add_one (c s))))
   have hY : lift (fun s ↦ c s + 1) Y =
       ((1 : Matrix (Config (fun _ : Fin N ↦ α)) _ ℂ) ⊗ₖ Y).submatrix (copyEquiv c)
         (copyEquiv c) := by

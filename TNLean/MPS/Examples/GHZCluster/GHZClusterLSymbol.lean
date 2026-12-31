@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
 public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
 public import QICLean.Algebra.Cohomology.LSymbol
+public import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Cohomology.CocycleCommPhase
 import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
@@ -124,7 +125,7 @@ theorem z4z2ActionMatrix_ne_zero (g : Multiplicative (ZMod 4 × ZMod 2)) (x : Fi
 
 /-- The Pauli word `i^{αβ} X^α Z^β`. The four words are `1`, `X`, `Z` and `Y = i X Z`. -/
 noncomputable def z4z2PauliWord (α β : ZMod 2) : Matrix (Fin 2) (Fin 2) ℂ :=
-  Complex.I ^ (α.val * β.val) • (pauliX ^ α.val * pauliZ ^ β.val)
+  Complex.I ^ (α.val * β.val) • ((SpinCover.pauli 0) ^ α.val * (SpinCover.pauli 2) ^ β.val)
 
 /-- The `X` exponent of the action tensor `S_{(a,b),x}`; the `Z` exponent is `b`. -/
 def z4z2XCode (a : ZMod 4) (x : Fin 2) : ZMod 2 := ![![0, 1, 1, 0], ![0, 0, 1, 1]] x a
