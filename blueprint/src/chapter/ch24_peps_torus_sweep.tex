@@ -1,0 +1,277 @@
+\chapter{Testing two seams with local filters}
+\label{ch:peps_torus_sweep}
+
+Suppose a ket and a bra have small energy in different parts of a
+system. The following discrete estimate turns a lower bound on their
+overlap into a variational bound. When a second comparison controls
+the energy shift, it also gives a trace norm estimate.
+
+\begin{definition}[An ordered pass]
+    \label{def:peps_torus_pass}
+    \lean{TNLean.PEPS.TorusSweep.Effects,
+        TNLean.PEPS.TorusSweep.gate,
+        TNLean.PEPS.TorusSweep.pass,
+        TNLean.PEPS.TorusSweep.cost,
+        TNLean.PEPS.TorusSweep.cost_nil,
+        TNLean.PEPS.TorusSweep.cost_cons,
+        TNLean.PEPS.TorusSweep.cost_append,
+        TNLean.PEPS.TorusSweep.cost_reverse,
+        TNLean.PEPS.TorusSweep.pass_nil,
+        TNLean.PEPS.TorusSweep.pass_cons,
+        TNLean.PEPS.TorusSweep.pass_append,
+        TNLean.PEPS.TorusSweep.pass_reverse,
+        TNLean.PEPS.TorusSweep.roundTrip,
+        TNLean.PEPS.TorusSweep.roundTrip_nonneg,
+        TNLean.PEPS.TorusSweep.schedule,
+        TNLean.PEPS.TorusSweep.cost_schedule,
+        TNLean.PEPS.TorusSweep.pass_schedule,
+        TNLean.PEPS.TorusSweep.Degree}
+    \leanok
+    For effects $0\le a_i\le1$ put $g_i=\sqrt{1-a_i}$.
+    For a list $l$ let $D_l$ be the product of $g_i$ in list order,
+    with the last entry acting first. The cost on $x$ is
+    $E_l(x)=\sum_{i\in l}\langle x,a_i x\rangle$ with multiplicities.
+    Set $K=D_lD_l^\dagger$. One round has word $l$ followed by its
+    reverse. The degree is at most $d$ when each effect fails to
+    commute with at most $d$ other effects.
+\end{definition}
+
+\begin{lemma}[Displacing a low-energy vector]
+    \label{lem:peps_torus_pass_move}
+    \lean{TNLean.PEPS.TorusSweep.gate_nonneg,
+        TNLean.PEPS.TorusSweep.gate_le_one,
+        TNLean.PEPS.TorusSweep.gate_norm,
+        TNLean.PEPS.TorusSweep.gate_sq,
+        TNLean.PEPS.TorusSweep.gate_loss,
+        TNLean.PEPS.TorusSweep.energy_nonneg,
+        TNLean.PEPS.TorusSweep.square_le_energy,
+        TNLean.PEPS.TorusSweep.gate_step,
+        TNLean.PEPS.TorusSweep.Effects.cost_mono,
+        TNLean.PEPS.TorusSweep.Effects.cost_nonneg,
+        TNLean.PEPS.TorusSweep.Effects.pass_apply_le,
+        TNLean.PEPS.TorusSweep.Effects.pass_norm,
+        TNLean.PEPS.TorusSweep.Effects.roundTrip_norm,
+        TNLean.PEPS.TorusSweep.Effects.roundTrip_le_one,
+        TNLean.PEPS.TorusSweep.Effects.sublist_defect,
+        TNLean.PEPS.TorusSweep.Effects.schedule_defect}
+    \leanok
+    \uses{def:peps_torus_pass}
+    Every subword $D'$ of $K^t$ satisfies
+    $\|x-D'x\|^2\le 2t E_l(x)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    One step obeys
+    $\|x-g_i y\|^2\le\|x-y\|^2+\langle x,a_i x\rangle$.
+    Expand the nonnegative form of $1-g_i$ on $x-y$ and use
+    $g_i^2=1-a_i\le g_i$. Telescope and count each contribution
+    at most $2t$ times.
+\end{proof}
+
+\begin{lemma}[Last round energy]
+    \label{lem:peps_torus_round_energy}
+    \lean{TNLean.PEPS.TorusSweep.detect,
+        TNLean.PEPS.TorusSweep.detect_round,
+        TNLean.PEPS.TorusSweep.loss_decreases,
+        TNLean.PEPS.TorusSweep.last_loss,
+        TNLean.PEPS.TorusSweep.filtered_energy,
+        TNLean.PEPS.TorusSweep.filtered_cost_le}
+    \leanok
+    \uses{def:peps_torus_pass}
+    For a list without repeated labels,
+    \[
+      t E_l(K^t x)\le(d+1)^2(\|x\|^2-\|K^t x\|^2).
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    QICLean's positive-contraction detectability estimate bounds
+    the energy after the last pass by $(d+1)^2$ times the squared
+    norm lost in that pass. This loss is at most the loss in the
+    last round. The latter is at most the average loss, since
+    $\|x-K^2 x\|^2\ge0$ gives convexity of the squared norms.
+\end{proof}
+
+\begin{definition}[Layers and coordinates]
+    \label{def:peps_torus_layers}
+    \lean{TNLean.PEPS.TorusSweep.Layered,
+        TNLean.PEPS.TorusSweep.Complete,
+        TNLean.PEPS.TorusSweep.RangeBound,
+        TNLean.PEPS.TorusSweep.rounds,
+        TNLean.PEPS.TorusSweep.rounds_length,
+        TNLean.PEPS.TorusSweep.rounds_flatten,
+        TNLean.PEPS.TorusSweep.Layered.rounds,
+        TNLean.PEPS.TorusSweep.Bands,
+        TNLean.PEPS.TorusSweep.budget,
+        TNLean.PEPS.TorusSweep.budget_eq_sum,
+        TNLean.PEPS.TorusSweep.Complete.cost_eq,
+        TNLean.PEPS.TorusSweep.Complete.output,
+        TNLean.PEPS.TorusSweep.Complete.cost_filter}
+    \leanok
+    \uses{def:peps_torus_pass}
+    A complete schedule lists every label once. Each layer consists
+    of commuting effects. A coordinate $f$ has range bound $g$ when
+    $f(j)+g<f(i)$ implies commutation. For a subset $S$ write
+    $E_S(x)=\langle x,(\sum_{i\in S}a_i)x\rangle$.
+\end{definition}
+
+\begin{lemma}[Splitting the power]
+    \label{lem:peps_torus_pass_split}
+    \lean{TNLean.PEPS.TorusSweep.Degree.layers,
+        TNLean.PEPS.TorusSweep.gate_commute,
+        TNLean.PEPS.TorusSweep.pass_commute,
+        TNLean.PEPS.TorusSweep.split_layer,
+        TNLean.PEPS.TorusSweep.separate,
+        TNLean.PEPS.TorusSweep.separate_power,
+        TNLean.PEPS.TorusSweep.schedule_filter,
+        TNLean.PEPS.TorusSweep.sublist_restrict,
+        TNLean.PEPS.TorusSweep.Complete.subword,
+        TNLean.PEPS.TorusSweep.Complete.subword_star}
+    \leanok
+    \uses{def:peps_torus_layers}
+    There is a complete schedule with $d+1$ layers. Take
+    $S\supseteq\{f<b+2t(d+1)g\}$ and $T\supseteq\{f\ge b\}$.
+    Then $K^t=MN$ where $M,N$ are subwords on $S,T$ respectively.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_pass_move}
+    Colour the graph of noncommuting pairs greedily. In the repeated
+    word assign a layer with $j$ layers to its right the threshold
+    $b+(j+1)g$. Move all labels at or above that threshold to the
+    right. Every crossed label lies in the same commuting layer or
+    differs in coordinate by more than $g$. Restricting the schedule
+    to a set of labels commutes with repetition and reversal, so the
+    displacement estimate uses only the corresponding energy.
+\end{proof}
+
+\begin{theorem}[A two-band test]
+    \label{thm:peps_torus_pass_bridge}
+    \lean{TNLean.PEPS.TorusSweep.Bridge,
+        TNLean.PEPS.TorusSweep.energyBound,
+        TNLean.PEPS.TorusSweep.displacement,
+        TNLean.PEPS.TorusSweep.element_error,
+        TNLean.PEPS.TorusSweep.filtered_element,
+        TNLean.PEPS.TorusSweep.bridge,
+        TNLean.PEPS.TorusSweep.Bridge.overlap,
+        TNLean.PEPS.TorusSweep.Bridge.variational,
+        TNLean.PEPS.TorusSweep.BandTests,
+        TNLean.PEPS.TorusSweep.BandTests.filter,
+        TNLean.PEPS.TorusSweep.BandTests.variational}
+    \leanok
+    \uses{def:peps_torus_layers}
+    Let $\|x\|,\|y\|\le1$, $E_S(x),E_T(y)\le\eta$ and $t>0$.
+    With $\epsilon=(d+1)^2/t$ and $\delta=\sqrt{2t\eta}$, there
+    is a subunit $z$ satisfying
+    \[
+       E_{\rm all}(z)\le\epsilon,\quad
+       |\langle x,z-y\rangle|\le2\delta,\quad
+       \|z-My\|\le\delta.
+    \]
+    Thus if $|\langle x,y\rangle|\ge r+2\delta$, $r>0$, any
+    lower bound $\mu I\le\sum_i a_i$ has $\mu\le\epsilon/r^2$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_round_energy,lem:peps_torus_pass_split}
+    Take $z=K^t y$. Use the two subword estimates on $M^\dagger x$
+    and $Ny$. The overlap gives $\|z\|\ge r$.
+\end{proof}
+
+\begin{lemma}[A sector and the reverse test]
+    \label{lem:peps_torus_pass_sector}
+    \lean{TNLean.PEPS.TorusSweep.Controls,
+        TNLean.PEPS.TorusSweep.Bridge.projection,
+        TNLean.PEPS.TorusSweep.Bridge.transition,
+        TNLean.PEPS.TorusSweep.Bridge.orthogonal,
+        TNLean.PEPS.TorusSweep.Bridge.survives,
+        TNLean.PEPS.TorusSweep.Bridge.localized_projection,
+        TNLean.PEPS.TorusSweep.BandTests.orthogonal,
+        TNLean.PEPS.TorusSweep.Bridge.no_drop,
+        TNLean.PEPS.TorusSweep.Bridge.controls,
+        TNLean.PEPS.TorusSweep.shiftBound,
+        TNLean.PEPS.TorusSweep.BandTests.reverse,
+        TNLean.PEPS.TorusSweep.budget_amplitude,
+        TNLean.PEPS.TorusSweep.amplitude_mono,
+        TNLean.PEPS.TorusSweep.amplitude_weight,
+        TNLean.PEPS.TorusSweep.amplitude_excited,
+        TNLean.PEPS.TorusSweep.lower_bound,
+        TNLean.PEPS.TorusSweep.sector_bound}
+    \leanok
+    \uses{thm:peps_torus_pass_bridge}
+    For a projection $P$ and $\gamma>0$ suppose
+    \[
+       \gamma(1-P)\le\sum_i a_i+(\beta-e)I,\qquad
+       (-e/\kappa-\alpha)I\le\sum_j a'_j .
+    \]
+    Let $\kappa>0$, $\alpha,\beta\ge0$. If a reverse experiment
+    survives with amplitude $r'>0$ after subtracting $2\delta'$,
+    then with
+    $B=\beta+\kappa(\alpha+\epsilon'/(r')^2)$ and
+    $\tau=\sqrt{(\epsilon+B)/\gamma}$, we have
+    $\|z-Pz\|\le\tau$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Use the reverse variational estimate to eliminate $-e$. The
+    forward inequality then gives the result on $z$. In particular,
+    $|\langle x,y\rangle-\langle x,Pz\rangle|\le2\delta+\tau$.
+\end{proof}
+
+\begin{lemma}[Conditioning on a distant region]
+    \label{lem:peps_torus_pass_condition}
+    \lean{TNLean.PEPS.TorusSweep.actions,
+        TNLean.PEPS.TorusSweep.effects_of_matrices,
+        TNLean.PEPS.TorusSweep.matrix_gate,
+        TNLean.PEPS.TorusSweep.checks,
+        TNLean.PEPS.TorusSweep.checks_cons,
+        TNLean.PEPS.TorusSweep.checks_action,
+        TNLean.PEPS.TorusSweep.checks_norm,
+        TNLean.PEPS.TorusSweep.checks_support,
+        TNLean.PEPS.TorusSweep.correlation,
+        TNLean.PEPS.TorusSweep.condition,
+        TNLean.PEPS.TorusSweep.expectation_error,
+        TNLean.PEPS.TorusSweep.sector_test,
+        TNLean.PEPS.TorusSweep.sector_agrees}
+    \leanok
+    \uses{def:peps_torus_pass}
+    If $\|y\|=1$ and $M,O$ are contractions supported on disjoint
+    regions $U,J$, then
+    \[
+       |\langle My,(O-\langle y,Oy\rangle I)My\rangle|
+          \le\sqrt{2I_y(J:U)}.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    This is the connected correlation of $O$ and $M^\dagger M$,
+    bounded by QICLean's mutual information estimate. Each square
+    root retains its effect's support, so a subword supported in
+    $U$ is such a contraction.
+\end{proof}
+
+\begin{theorem}[Paired comparison in trace norm]
+    \label{thm:peps_torus_pass_pair}
+    \lean{TNLean.PEPS.TorusSweep.Bridge.agrees,
+        TNLean.PEPS.TorusSweep.marginal,
+        TNLean.PEPS.TorusSweep.BandTests.pair}
+    \leanok
+    \uses{lem:peps_torus_pass_sector,lem:peps_torus_pass_condition}
+    Suppose the forward ket is normalized, all checks in $S$ act on
+    $U$, and $P O P=\langle u,Ou\rangle P$ for tests on $J$ disjoint
+    from $U$. If $|\langle x,y\rangle|\ge r+2\delta+\tau$, $r>0$,
+    then
+    \[
+      \|\rho_J(u)-\rho_J(y)\|_1
+        \le\frac{4(\tau+\delta)+\sqrt{2 I_y(J:U)}}{r^2}.
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    The surviving vector has $\|Pz\|\ge r$ and
+    $\|Pz-My\|\le\tau+\delta$. A centered contraction has norm at
+    most two, so its expectation changes by at most $4(\tau+\delta)$.
+    Compress to $P$, divide by the surviving weight and apply
+    trace norm duality. Constructing both experiments for a particular
+    family of Hamiltonians is a separate task.
+\end{proof}

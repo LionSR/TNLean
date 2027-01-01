@@ -380,6 +380,14 @@ gates yield a positive overlap for every replica count. On the
 rectangle the cycle differs from the flat physical cycle by two
 separate corrections, one for each collar.
 
+## Testing two seams with local filters
+
+[How to compare two states that pass different tests](torus-sweep.md)
+gives a discrete filter argument. A low-energy vector can be
+extracted even if neither input has small total energy. A reverse
+comparison and a conditioning estimate then give a local trace
+norm bound.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)

@@ -5739,6 +5739,24 @@ use the TorusPreparation namespace.
   horizontal cycle score. The result makes no claim that the
   swap error vanishes.
 
+## Testing two seams with local filters
+
+The [proof and two-spin example](new-results/torus-sweep.md) use
+the TorusSweep namespace.
+
+- `TNLean.PEPS.TorusSweep.pass` is the ordered product of retained
+  branches. `TNLean.PEPS.TorusSweep.roundTrip` pairs it with its
+  adjoint. `TNLean.PEPS.TorusSweep.filtered_energy` bounds the final
+  energy without a common zero vector assumption.
+- `TNLean.PEPS.TorusSweep.BandTests` records complementary local
+  energy bounds for two vectors, a commutation degree and enough
+  space between the bands to split a product of tests.
+  `TNLean.PEPS.TorusSweep.bridge` constructs a low-energy vector.
+- `TNLean.PEPS.TorusSweep.BandTests.pair` uses a second comparison
+  with the energy shift reversed to control the trace norm of a
+  local marginal. The required experiments must be constructed for
+  the particular Hamiltonians under study.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |
