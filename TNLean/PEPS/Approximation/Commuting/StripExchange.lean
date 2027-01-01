@@ -107,7 +107,8 @@ theorem Compatible.exchange_trace_ne_zero (h : Compatible P) (hr : (joint P).ran
         trace (joint P * placeAlong (X := fun _ ↦ α) g A)) :
     trace (joint P * sitePermOp (exchange f g hd)) ≠ 0 := by
   classical
-  let c (a b : V → α) := trace (joint P * placeAlong (X := fun _ ↦ α) f (single a b (1 : ℂ)))
+  let c (a b : V → α) :=
+    trace (joint P * placeAlong (X := fun _ ↦ α) f (single a b (1 : ℂ)))
   have hs' (a b : V → α) : c b a = star (c a b) := by
     have hu : (joint P)ᴴ = joint P := h.isStarProjection.isSelfAdjoint
     dsimp only [c]

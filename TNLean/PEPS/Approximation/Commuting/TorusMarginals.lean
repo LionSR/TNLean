@@ -79,7 +79,8 @@ theorem translate_joint {hm : r ≤ m} {hn : r ≤ n} (h : Compatible (translate
       joint (translates hm hn P) := by
   rw [← joint_place]
   apply (h.place _).joint_eq h
-  · exact fun x ↦ ⟨v + x, by rw [translates, translates, placeAlong_placeAlong, window_translate]⟩
+  · exact fun x ↦ ⟨v + x, by
+      rw [translates, translates, placeAlong_placeAlong, window_translate]⟩
   · exact fun x ↦ ⟨-v + x, by
       rw [translates, translates, placeAlong_placeAlong, window_translate, add_neg_cancel_left]⟩
 

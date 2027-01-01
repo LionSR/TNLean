@@ -132,23 +132,36 @@ omit [DecidableEq Y] in
 private theorem firstStrip_mem (x : ZMod n) (y : Y) :
     (x, y) ∈ firstStrip n r Y ↔ x.val < r := by simp [firstStrip]
 
-/-- Cutting before column zero and reconnecting creates precisely the periodic
-tests of period `k * n`. The strip rotation is independent of the anchor. -/
-theorem joined_ringTests (hr : r ≤ n) (hk : r ≤ k * n) (hn : 2 * r ≤ n)
-    (P : ι → Matrix (Fin r × Y → α) (Fin r × Y → α) ℂ) :
-    Joined (ringTests hr P) (ringTests hk P) (joinSites k n Y) (firstStrip n r Y) := by
-  rintro ⟨z, t⟩
-  obtain ⟨⟨i, x⟩, rfl⟩ := (concatenate k n).surjective z
-  refine ⟨(x, t), i, ?_⟩
+/-- Advancing by one column carries into the next copy only at the right endpoint. -/
+theorem concatenate_add_one (hn : 2 ≤ n) (i : Fin k) (x : ZMod n) :
+    concatenate k n (i, x) + 1 =
+      concatenate k n (if x.val + 1 < n then i else i + 1, x + 1) := by
+  have hk : 2 ≤ k * n := hn.trans (Nat.le_mul_of_pos_left n (NeZero.pos k))
+  split
+  · simpa [arc_apply] using (arc_inside_copy hn hk i x ⟨1, by omega⟩ (by simp; omega)).symm
+  · simpa [arc_apply] using (arc_next_copy hn hk i x ⟨1, by omega⟩ (by simp; omega)).symm
+
+/-- In copy coordinates, each test lies either inside a block or across its right seam. -/
+theorem pullback_ring_test (hr : r ≤ n) (hk : r ≤ k * n) (hn : 2 * r ≤ n)
+    (P : ι → Matrix (Fin r × Y → α) (Fin r × Y → α) ℂ)
+    (i : Fin k) (x : ZMod n) (t : ι) :
+    placeAlong (X := fun _ ↦ α) (joinSites k n Y).symm.toEmbedding
+        (ringTests hk P (concatenate k n (i, x), t)) =
+      if x.val + r ≤ n then
+        placeAlong (X := fun _ ↦ α) (copySites i) (ringTests hr P (x, t))
+      else
+        placeAlong (X := fun _ ↦ α)
+          ((copySites i).trans (seamCycle k (firstStrip n r Y)).toEmbedding)
+          (ringTests hr P (x, t)) := by
   simp only [ringTests, placeAlong_placeAlong]
   by_cases hx : x.val + r ≤ n
-  · left
+  · rw [ite_eq_left hx]
     congr 1
     ext1 a
     apply (joinSites k n Y).injective
     rw [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.apply_symm_apply]
     exact Prod.ext (arc_inside_copy hr hk i x a.1 (by omega)).symm rfl
-  · right
+  · rw [ite_eq_right hx]
     congr 1
     ext1 a
     apply (joinSites k n Y).injective
@@ -162,5 +175,16 @@ theorem joined_ringTests (hr : r ≤ n) (hk : r ≤ k * n) (hn : 2 * r ≤ n)
       exact Prod.ext (arc_inside_copy hr hk i x a.1 ha).symm rfl
     · rw [ite_eq_left (by rw [arc_val_of_le _ _ _ (le_of_not_gt ha)]; omega)]
       exact Prod.ext (arc_next_copy hr hk i x a.1 (le_of_not_gt ha)).symm rfl
+
+/-- Cutting before column zero and reconnecting creates precisely the periodic
+tests of period `k * n`. The strip rotation is independent of the anchor. -/
+theorem joined_ringTests (hr : r ≤ n) (hk : r ≤ k * n) (hn : 2 * r ≤ n)
+    (P : ι → Matrix (Fin r × Y → α) (Fin r × Y → α) ℂ) :
+    Joined (ringTests hr P) (ringTests hk P) (joinSites k n Y) (firstStrip n r Y) := by
+  rintro ⟨z, t⟩
+  obtain ⟨⟨i, x⟩, rfl⟩ := (concatenate k n).surjective z
+  refine ⟨(x, t), i, ?_⟩
+  rw [pullback_ring_test hr hk hn]
+  split <;> simp
 
 end TNLean.PEPS.CommutingTorus

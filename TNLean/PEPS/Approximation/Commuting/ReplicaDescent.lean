@@ -78,6 +78,8 @@ theorem finrank_le_one_of_copies [Finite Y]
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hm
     rw [← hc, Pi.smul_apply, smul_eq_mul] at hz
     exact hn (hc.symm.trans (by rw [(mul_eq_zero.mp hz).resolve_right hi, zero_smul]))
-  exact ⟨-z, Subtype.ext (by change -z • u = v.val; rw [neg_smul, ← eq_neg_of_add_eq_zero_left hv])⟩
+  exact ⟨-z, Subtype.ext (by
+    change -z • u = v.val
+    rw [neg_smul, ← eq_neg_of_add_eq_zero_left hv])⟩
 
 end TNLean.PEPS.CommutingTorus

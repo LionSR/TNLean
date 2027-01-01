@@ -76,7 +76,8 @@ theorem Compatible.mul_test (h : Compatible P) (i : ι) : joint P * P i = joint 
   (commute_test_list h i _).eq.symm.trans (h.test_mul i)
 
 /-- A vector passing all tests passes their product. -/
-theorem joint_mulVec_of_forall {u : X → ℂ} (hu : ∀ i, P i *ᵥ u = u) : joint P *ᵥ u = u := by
+theorem joint_mulVec_of_forall {u : X → ℂ} (hu : ∀ i, P i *ᵥ u = u) :
+    joint P *ᵥ u = u := by
   unfold joint
   induction (univ : Finset ι).toList with
   | nil => simp

@@ -44,7 +44,8 @@ structure UniqueSquares (B : ℕ) (H : Matrix (Fin r × Fin r → α) (Fin r × 
   unique : ∀ (n : ℕ) [NeZero n] (hn : B ≤ n),
     finrank ℂ (groundSpace
       (torusInteraction (show r ≤ n by omega) (show r ≤ n by omega) H).hamiltonian
-      (minEigenvalue (hermitian_torus (show r ≤ n by omega) (show r ≤ n by omega) hermitian))) = 1
+      (minEigenvalue (hermitian_torus (show r ≤ n by omega) (show r ≤ n by omega)
+        hermitian))) = 1
 
 theorem UniqueSquares.fits (h : UniqueSquares B H) (hn : B ≤ n) : r ≤ n := by
   have := h.large
