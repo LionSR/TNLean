@@ -34,9 +34,7 @@ for the charges that can end at a cut.
     its readings are faithful at every positive length.
     If $R_l(v)\subseteq R_l(u)$ for $l=1,2$, there is a linear
     $L:E\to G$ such that
-    \[
-       v_l=T^{l-1}L(u_l),\qquad T(g)=gL(1).
-    \]
+    $v_l=T^{l-1}L(u_l)$ with $T(g)=gL(1)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:open_rectangle_readouts}
@@ -56,13 +54,12 @@ for the charges that can end at a cut.
     Suppose $u,v$ are site products, the one-site coefficients of
     $u$ span a unital algebra, $u$ has a fixed splitting for stacking,
     and the coefficient algebra of $v$ has dimension $q$.
-    Then
-    \begin{align*}
-        K_l(v)=R_l(u)\ \text{for all }l\ge1\quad
-        &\Longleftrightarrow\quad
-        R_1(v)\subseteq R_1(u),\quad R_2(v)\subseteq R_2(u),\\
-        &\hspace{40mm}R_{q+1}(u)\subseteq K_{q+1}(v).
-    \end{align*}
+    Then $K_l(v)=R_l(u)$ for every $l\ge1$ if and only if
+    \begin{align}
+        R_1(v)&\subseteq R_1(u),\\
+        R_2(v)&\subseteq R_2(u),\\
+        R_{q+1}(u)&\subseteq K_{q+1}(v).
+    \end{align}
     Replacing both occurrences of $K$ by $R$ gives a test for
     linear spans, requiring no splitting. For the simultaneous
     coefficients of all stacks, a rectangular rank plateau gives $q$.
@@ -102,10 +99,10 @@ for the charges that can end at a cut.
     Given bounds $b_a$, a repair of cost $C$ takes each joint unit
     eigenvector $x$ with nonempty violation set $s=\{i:Q_ix=x\}$ to
     a legal unit vector $y$ and a set $t$ of discarded terms with
-    \[
-        \sum_{a\in t}b_a\le C|s|,\qquad
-        \sum_{a\notin t}e_a(y)\le\sum_{a\notin t}e_a(x).
-    \]
+    \begin{align}
+        \sum_{a\in t}b_a&\le C|s|,\\
+        \sum_{a\notin t}e_a(y)&\le\sum_{a\notin t}e_a(x).
+    \end{align}
 \end{definition}
 
 \begin{theorem}[Preserving the low eigenspaces]\leanok
@@ -118,9 +115,9 @@ for the charges that can end at a cut.
     a linear map $V$ carries $S$ bijectively to the legal space,
     intertwining $T$ there with $\sum_a K_a$. If $W\ge0$ and
     $\Delta>2C+W$, then for real $\lambda\le E_0+W$,
-    \[
-        \ker(H_\Delta-\lambda)=V(S\cap\ker(T-\lambda)).
-    \]
+    \begin{align}
+        \ker(H_\Delta-\lambda)&=V(S\cap\ker(T-\lambda)).
+    \end{align}
 \end{theorem}
 \begin{proof}\leanok
     A violating eigenvector yields a joint one by successive projections.
@@ -157,10 +154,10 @@ for the charges that can end at a cut.
     be linear. The coordinates $\langle A_x(f)\Omega,\Omega\rangle$
     for a fixed $\Omega$ separate fields. For each $n$ take label maps
     $s_n$ and linear isometries $U_n$ on $F$ satisfying
-    \[
-       \langle A_{s_n x}(f)\Omega,\Omega\rangle
-       =\langle A_x(U_n f)\Omega,\Omega\rangle .
-    \]
+    \begin{align}
+        \langle A_{s_n x}(f)\Omega,\Omega\rangle
+        &=\langle A_x(U_n f)\Omega,\Omega\rangle .
+    \end{align}
     For fixed $x,f$ the $A_{s_n x}(f)$ are uniformly bounded and
     eventually commute with each fixed local observable.
 \end{definition}
@@ -171,9 +168,9 @@ for the charges that can end at a cut.
     \uses{def:mpo_separated_fields}
     Suppose $\sum_j g_jg_j^*=1$ for finitely many bounded operators
     on $H$. If for each $x$ and all sufficiently large $n$,
-    \[
-          A_{s_n x}(u)=\sum_j g_j A_{s_n x}(f) g_j^*,
-    \]
+    \begin{align}
+        A_{s_n x}(u)&=\sum_j g_j A_{s_n x}(f) g_j^*,
+    \end{align}
     then $u=f$. In particular, if $m:F\to K$ is a linear isometry into
     a finite-dimensional inner product space, $u=m^*t$ and
     $\|t\|=\|f\|$, then $t=mf$.
@@ -211,11 +208,11 @@ satisfy.
     Suppose given finitely many $b_i\in B$, $x_j\in L$ and coordinates
     $P_i:B\to D$, $Q_j:L\to D$, $C_{ij}:W\to B$, the last linear.
     Require
-    \[
-         a=\sum_i b_i\rho(P_i(a)),\qquad
-         x=\sum_j x_j Q_j(x),\qquad
-         w=\sum_{i,j}b_i J(x_j) C_{ij}(w)
-    \]
+    \begin{align}
+        a&=\sum_i b_i\rho(P_i(a)),\\
+        x&=\sum_j x_j Q_j(x),\\
+        w&=\sum_{i,j}b_i J(x_j) C_{ij}(w)
+    \end{align}
     and $C_{ij}(aJ(x)c)=\rho(Q_j(P_i(a)x))c$.
 \end{definition}
 
@@ -232,9 +229,9 @@ satisfy.
 \end{theorem}
 \begin{proof}\leanok
     A field $S$ on $L$ forces
-    \[
-        F(w)=\sum_{i,j}\sigma(b_i)S(x_j)\pi(C_{ij}(w)).
-    \]
+    \begin{align}
+        F(w)&=\sum_{i,j}\sigma(b_i)S(x_j)\pi(C_{ij}(w)).
+    \end{align}
     On $aJ(x)c$ first sum over $j$ to recover $S(P_i(a)x)$, then
     sum over $i$ to get $\sigma(a)S(x)\pi(c)$. Taking $a=c=1$
     proves restriction. Expanding any $w$ by the last frame proves
@@ -252,11 +249,9 @@ satisfy.
     For nonnegative integer action matrices $M_a$ and a nonnegative
     integer multiplicity matrix $P$ whose rows index the sectors of
     the action, put
-    \[
-        D=\sum_a d_a^2,\quad R=\sum_a d_a M_a,\quad
-        n_a=\operatorname{tr}(P^{\mathsf T}M_a P),\quad
-        d(P)=\sum_a d_a n_a .
-    \]
+    $D=\sum_a d_a^2$ and $R=\sum_a d_a M_a$.
+    Define $n_a=\operatorname{tr}(P^{\mathsf T}M_a P)$ and
+    $d(P)=\sum_a d_a n_a$.
 \end{definition}
 
 \begin{lemma}[Branching at a cut]\leanok
@@ -289,9 +284,7 @@ satisfy.
     Then $D>0$, $R$ is symmetric and nonnegative with positive
     diagonal, $\sum_b d_bN_{ab}^c=d_a d_c$,
     $R M_a=d_a R$ and $R R^{\mathsf T}=D R$. In particular
-    \[
-          R_{ii}\le D\le\operatorname{tr}R .
-    \]
+    $R_{ii}\le D\le\operatorname{tr}R$.
     If $R_{ii}=D$, the $i$th row of every $M_a$ vanishes off the
     diagonal and $(M_a)_{ii}=d_a$.
 \end{lemma}
@@ -337,11 +330,11 @@ satisfy.
     $P=D^{-1}\sum_a d_a O_a$.
     Two families $L_a,R_a:H\to K$ of linear maps into another
     inner product space give an open pairing if
-    \begin{align*}
+    \begin{align}
         \langle L_a x,L_a y\rangle
         &=\langle R_a x,R_a y\rangle=d_a\langle x,y\rangle,\\
         \langle R_a x,L_a y\rangle&=\langle x,O_a y\rangle .
-    \end{align*}
+    \end{align}
 \end{definition}
 
 \begin{lemma}[Averaging closed lines]\leanok
@@ -372,9 +365,9 @@ satisfy.
     $P x=x$ precisely when $L_a x=R_a x$ for every $a$.
     For such $x$ and arbitrary $y$ one has $\langle x,y-Py\rangle=0$.
     For all $y$,
-    \[
-      \sum_a d_a\|R_a y-L_a y\|^2=2D\|y-Py\|^2 .
-    \]
+    \begin{align}
+        \sum_a d_a\|R_a y-L_a y\|^2&=2D\|y-Py\|^2 .
+    \end{align}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:mpo_vacuum_average}
@@ -395,11 +388,8 @@ satisfy.
     complex inner product space. Tests $A_i(z)$ satisfy
     $A_i(z)^*=A_i(\bar z)$ as a pairing identity. For $v\in W$ and
     arbitrary $x$, the functions $\langle x,A_i(z)v\rangle$ are entire,
-    \[
-        \langle U_t x,A_i(0)v\rangle=\langle x,A_i(-t)v\rangle,
-        \qquad \|A_i(z)v\|\le\|A_i(0)v\|\quad
-                            (\operatorname{Im}z\ge0).
-    \]
+    $\langle U_t x,A_i(0)v\rangle=\langle x,A_i(-t)v\rangle$ for real $t$,
+    and $\|A_i(z)v\|\le\|A_i(0)v\|$ in the closed upper half-plane.
     Only zero is orthogonal to all $A_i(0)v$ with $v\in W$.
 \end{definition}
 
@@ -415,9 +405,7 @@ satisfy.
 \end{theorem}
 \begin{proof}\leanok
     For $u,v\in W$ and a commuting operator $T$ the entire function
-    \[
-           \langle Tu,A_i(z)v\rangle=\langle T A_i(\bar z)u,v\rangle
-    \]
+    $\langle Tu,A_i(z)v\rangle=\langle T A_i(\bar z)u,v\rangle$
     is bounded on the upper half-plane by the left side and on the
     lower half-plane by the right side. Liouville's theorem makes it
     constant. Thus $U_t Tu-Tu$ is orthogonal to the generating family
@@ -435,10 +423,8 @@ satisfy.
     Let $j:X\to H$ be a linear map with dense range in a Hilbert space,
     and $A_n,B_n$ linear maps from $X$ to an inner product space.
     Suppose $C\ge0$ and for each $x,y$ there are bounds
-    \[
-        |\langle A_nx,B_ny\rangle|\le b_n(x,y),
-        \qquad b_n(x,y)\longrightarrow C\|jx\|\|jy\| .
-    \]
+    $|\langle A_nx,B_ny\rangle|\le b_n(x,y)$ with
+    $b_n(x,y)\to C\|jx\|\|jy\|$.
     Along any ultrafilter tending to infinity there is a bounded
     operator $T$ on $H$ such that
     $\langle A_nx,B_ny\rangle\to\langle Tjx,jy\rangle$ for all $x,y$.
@@ -506,10 +492,10 @@ satisfy.
     \uses{def:mpo_fusion_channel}
     A set $P$ of pairs $(v,w)$ in a Hilbert space has threshold $g$
     relative to $\Omega$ if for each pair
-    \[
-      g(\|v\|^2-|\langle v,\Omega\rangle|^2)
-           \le\operatorname{Re}\langle w,v\rangle .
-    \]
+    \begin{align}
+        g(\|v\|^2-|\langle v,\Omega\rangle|^2)
+        &\le\operatorname{Re}\langle w,v\rangle .
+    \end{align}
     An insertion of energy $e$ from $P$ to $Q$ relative to $\Omega$
     comprises uniformly bounded sequences $T_j,S_j$ and actions $a_i,b_i$.
     Assume the $a_i$ have scalar commutant and all intertwiners from
@@ -520,10 +506,8 @@ satisfy.
     $(T_j v,S_j v+T_j w)\in Q$ for all $j$.
     For one fixed unit vector $u$, a fusion channel test of positive
     weight $\lambda$ and preparations $x,y$ satisfy
-    \[
-        \|jx\|=1,\qquad \langle jy,jx\rangle=e,\qquad
-        T_n u=F_n x,\qquad S_n u=F_n y .
-    \]
+    $\|jx\|=1$ and $\langle jy,jx\rangle=e$.
+    On the probe $u$ we require $T_n u=F_n x$ and $S_n u=F_n y$.
 \end{definition}
 
 \begin{theorem}[Energy bound along a return]\leanok
@@ -559,9 +543,7 @@ satisfy.
     Let $u:X\to G$ be linear preparations in an inner product space,
     and $d:X\to X$ a linear derivative. Let $\Sigma(u,d)$ consist of
     all real $a$ such that for every $\varepsilon>0$ some $x$ satisfies
-    \[
-                  \|u(dx-ax)\| < \varepsilon \|ux\| .
-    \]
+    $\|u(dx-ax)\|<\varepsilon \|ux\|$.
 \end{definition}
 
 \begin{theorem}[Energy addition in one channel]\leanok
@@ -571,9 +553,9 @@ satisfy.
     \uses{def:mpo_local_spectrum,def:mpo_fusion_channel}
     Take three such pairs $(u,d),(v,f),(w,k)$ on $X,Y,Z$.
     Suppose bilinear maps $T_n:X\times Y\to Z$ obey
-    \[
-         k T_n(x,y)=T_n(dx,y)+T_n(x,fy).
-    \]
+    \begin{align}
+        k T_n(x,y)&=T_n(dx,y)+T_n(x,fy).
+    \end{align}
     Let $c>0$. For each fixed $y$ suppose that the preparation $u$
     and outputs $x\mapsto w T_n(x,y)$ satisfy the fusion channel test
     with weight $c^2\|vy\|^2$. Then
