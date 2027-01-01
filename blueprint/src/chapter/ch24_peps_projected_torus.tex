@@ -1,0 +1,198 @@
+\chapter{Pure patches from torus samples}
+\label{ch:peps_projected_torus}
+
+Fix $q\ge2$ and a labelled test $R$ in a window of side $r\ge1$
+as in Definition~\ref{def:peps_periodic_test}. We give an explicit
+bound for any cluster point of homogeneous samples and a polynomial
+comparison with a single even torus for finite-range interactions.
+The latter extends the nearest-neighbour comparison of
+\cite[Sections~2--4]{Titov2026PeriodicPatch}. The final theorem
+retains the two convergence hypotheses. This chapter does not
+deduce either hypothesis from the gap in Question~9 of
+\cite[Section~2.2]{Cirac2019OpenProblems}.
+
+\section{Retaining an ensemble}
+
+\begin{lemma}[Recording a mean marginal]
+    \label{lem:peps_recording_mean}
+    \lean{TNLean.PEPS.Approximation.Projection.marginal_trans,
+        TNLean.PEPS.Approximation.Projection.compress_sum,
+        TNLean.PEPS.Approximation.Projection.records,
+        TNLean.PEPS.Approximation.Projection.short_list,
+        TNLean.PEPS.Approximation.Projection.tagged_marginal,
+        TNLean.PEPS.Approximation.Projection.exists_mean_ket,
+        TNLean.PEPS.Approximation.Projection.LocalRead,
+        TNLean.PEPS.Approximation.Projection.exists_mean_patch}
+    \leanok
+    \uses{def:peps_periodic_test}
+    Embed a finite set $B$ of data spins into each of two systems
+    $V,U$. Specify any nonempty finite list of placements of $R$ in
+    $B$. Suppose there are at least $s=2q^{2|R|}+1$ basis words on
+    the unused sites of $U$. For every pure ket on $V$ there is a
+    pure ket on $U$ of the same norm with the same mean marginal
+    over the list.
+
+    Suppose further that $U$ is a nonempty open square and the
+    input amplitudes come from an open PEPS on this square, up to
+    a common scalar and a map of physical configurations. After
+    all unused input spins are fixed, suppose each mapped letter
+    depends only on the data spin at that site, if present. Then
+    the new ket can be chosen with each bond at most $s$ times the
+    corresponding input bond.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_coherent_sum_connected}
+    For each word $z$ off the data in $V$, write $v_z$ for the
+    unnormalized conditional ket on $B$. The mean $F(v_z)$ of its
+    marginals has trace $\|v_z\|^2$. Summing over $z$ gives the input
+    mean. Apply Carath\'eodory's theorem in the real space of complex
+    matrices of size $q^{|R|}$ to the uniform average of $F(v_z)$,
+    then restore the number of words. We obtain
+    $\sum_z F(v_z)=\sum_{i=1}^t F(c_i v_{z_i})$ with $t\le s$.
+    Store distinct basis words $u_i$ on the unused sites of $U$ and
+    take $\sum_i c_i v_{z_i}\otimes |u_i\rangle$. Tracing the words
+    kills all cross terms. Taking the trace proves equality of norms.
+
+    Under the local dependence assumption each column is obtained
+    by selecting physical arguments in the input tensors. Enforce
+    the prescribed word at the unused output sites. The coherent
+    sum on the connected square adds the bond dimensions.
+\end{proof}
+
+\begin{theorem}[An explicit bond for cluster points]
+    \label{thm:peps_cluster_explicit}
+    \lean{TNLean.PEPS.Approximation.Projection.room,
+        TNLean.PEPS.Approximation.Projection.rim_error,
+        TNLean.PEPS.Approximation.Projection.from_sample,
+        TNLean.PEPS.Approximation.Projection.patchSide,
+        TNLean.PEPS.Approximation.Projection.universal,
+        TNLean.PEPS.Approximation.Projection.of_cluster,
+        TNLean.PEPS.Approximation.Projection.of_limit}
+    \leanok
+    \uses{def:peps_periodic_test}
+    Let $\rho$ be any cluster point of the test marginals of pure
+    unit samples on growing square tori, homogeneous on translates
+    of this test at every sufficiently large size. For $\epsilon>0$
+    put
+    \[
+      m=\max\{r+1,\,2|R|+2,\,\lceil(16r+24)/\epsilon\rceil\}.
+    \]
+    One tensor of bond $(m+r+3)^2 q^{\lfloor m^2/2\rfloor}$
+    realizes a marginal within full trace norm $\epsilon$ of $\rho$.
+    For unit samples with a full local limit at moving anchors, the
+    same bound gives accuracy $\epsilon$ against the samples even
+    without exact finite-size homogeneity.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_recording_mean,thm:peps_patch_transfer,thm:peps_open_square_window_approximation}
+    Choose a large sample with every translated marginal within
+    $\epsilon/2$ of $\rho$. Retain the initial square of side $m-1$
+    and use the last row of a square of side $m$ for the records,
+    since $q^m\ge s$. Apply Lemma~\ref{lem:peps_recording_mean} to
+    the $(m-r)^2$ placements of the window in that initial square.
+    Use the exact open snake and Theorem~\ref{thm:peps_patch_transfer}.
+    The kept placements have limiting weight $(m-r)^2/(m+r+2)^2$.
+    All other phases cost at most two each, so their combined cost
+    is at most $(8r+12)/m\le\epsilon/2$.
+\end{proof}
+
+\section{Finite-range periodic interactions}
+
+\begin{definition}[Periodic samples of one interaction]
+    \label{def:peps_projected_sample}
+    \lean{TNLean.PEPS.Approximation.Projection.model,
+        TNLean.PEPS.Approximation.Projection.Ground,
+        TNLean.PEPS.Approximation.Projection.GappedFamily,
+        TNLean.PEPS.Approximation.Projection.EvenRate,
+        TNLean.PEPS.Approximation.Projection.PolynomialAt}
+    \leanok
+    \uses{def:peps_periodic_test}
+    Fix $k\ge1$, a Hermitian matrix $h$ on a $k\times k$ square
+    with operator norm at most $J>0$, and $\Delta>0$.
+    At side $L\ge k$ sum all translates of $h$ modulo $L$.
+    A sample is a unit vector spanning the ground space when the
+    gap is at least $\Delta$. Write $\rho_L$ for its test marginal
+    at the origin. A gapped family has this property for every
+    sufficiently large $L$ with the same $h$ and $\Delta$.
+\end{definition}
+
+\begin{lemma}[Four sheets with bounded strength]
+    \label{lem:peps_projected_fold}
+    \lean{TNLean.PEPS.Approximation.Projection.Ground.homogeneous,
+        TNLean.PEPS.Approximation.Projection.Fold.owner_offset,
+        TNLean.PEPS.Approximation.Projection.Fold.admissible,
+        TNLean.PEPS.Approximation.Projection.Fold.anchors_le,
+        TNLean.PEPS.Approximation.Projection.Fold.reindex_supported,
+        TNLean.PEPS.Approximation.Projection.Fold.collect_sum,
+        TNLean.PEPS.Approximation.Projection.Ground.fold}
+    \leanok
+    \uses{def:peps_projected_sample,def:square_range_ground_states}
+    The test marginal of any sample is homogeneous. A side-$2m$
+    sample folds to a range-$4k$ ground state on the open square
+    of side $m$, with dimension $q^4$, strength $4k^2J$ and gap
+    $\Delta$.
+\end{lemma}
+\begin{proof}\leanok
+    A translation preserves the ground line and acts by a unit
+    scalar on the unit ket. Fold each coordinate $j$ to
+    $\min(j,2m-1-j)$. This groups four spins at each open site
+    by a basis permutation. It preserves the gap and ground line.
+    A unit step maps to a unit step or a stationary step. A support
+    lies within distance $2k$ of its folded anchor. Choose one point
+    of a fixed folded support. Each anchor producing it arises by
+    taking one of the four preimages and subtracting one of $k^2$
+    offsets. Collect these terms to get the asserted strength.
+\end{proof}
+
+\begin{theorem}[Polynomial cost against one even sample]
+    \label{thm:peps_finite_torus_comparison}
+    \lean{TNLean.PEPS.Approximation.Projection.Fold.localRead,
+        TNLean.PEPS.Approximation.Projection.project_first_sheet,
+        TNLean.PEPS.Approximation.Projection.transfer,
+        TNLean.PEPS.Approximation.Projection.bond_le,
+        TNLean.PEPS.Approximation.Projection.Ground.finite_comparison}
+    \leanok
+    \uses{def:peps_projected_sample,def:polynomial_peps_range_constants}
+    Let $m>r$ and $q^m\ge s=2q^{2|R|}+1$. Let $C,c$ be the open
+    prefactor and exponent at $(q^4,4k,4k^2J,\Delta)$. Given a
+    sample at side $2m$, one tensor realizes $\sigma_m$ with
+    \begin{align*}
+        \|\sigma_m-\rho_{2m}\|_1 &\le (8r+14)/m,\\
+        D&=(m+r+3)^2s(\lfloor C m^c\rfloor+1)
+          \le16s(C+1)m^{c+2}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_projected_fold,thm:polynomial_peps_range_explicit_constants,lem:peps_recording_mean,thm:peps_patch_transfer}
+    Apply Corollary~\ref{thm:polynomial_peps_range_explicit_constants}
+    to the folded sample. Vector error $1/m$ after normalization
+    and a phase costs at most $2/m$ on each marginal. Retain the
+    initial square of side $m-1$ on the first sheet. Fixing all other
+    spins leaves at most one free physical argument at each open site.
+    Apply Lemma~\ref{lem:peps_recording_mean} and the same phase count
+    as in Theorem~\ref{thm:peps_cluster_explicit}. The two counters
+    contribute $(m+r+3)^2$ to the bond.
+\end{proof}
+
+\begin{theorem}[Power rate at the even samples]
+    \label{thm:peps_polynomial_even_rate}
+    \lean{TNLean.PEPS.Approximation.Projection.GappedFamily.even_comparison,
+        TNLean.PEPS.Approximation.Projection.polynomial_scale,
+        TNLean.PEPS.Approximation.Projection.polynomial_of_comparison,
+        TNLean.PEPS.Approximation.Projection.GappedFamily.polynomial}
+    \leanok
+    \uses{def:peps_projected_sample,def:polynomial_peps_range_constants}
+    For a gapped family assume $\rho_L\to\rho$ and, eventually,
+    $\|\rho_{2m}-\rho\|_1\le B/m^\alpha$ with $B\ge0$ and $\alpha>0$.
+    For each $0<\epsilon\le1$ one tensor of bond
+    $O(\epsilon^{-(c+2)/\min(\alpha,1)})$ approximates the family to
+    accuracy $\epsilon$, with $c$ as above.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_finite_torus_comparison,lem:peps_projected_fold}
+    Take $m$ of order $\epsilon^{-1/\min(\alpha,1)}$ large enough
+    that $(8r+14)/m+B/m^\alpha\le\epsilon$ and all fixed thresholds
+    hold. Apply Theorem~\ref{thm:peps_finite_torus_comparison}.
+    Homogeneity and continuity of the trace norm give a common
+    limit of the errors at all moving anchors.
+\end{proof}

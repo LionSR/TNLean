@@ -49,6 +49,13 @@ finite-size error. This gives existence for every locally convergent
 pure family. The [exact example](check-periodic-patch.py) traces a coherent
 sum of Bell-pair configurations.
 
+[A small physical record for local PEPS approximation](projected-torus.md)
+gives a sample-size independent bound for any homogeneous cluster point,
+then a polynomial comparison to one finite-range gapped torus. Full
+convergence with a power rate on the even samples gives polynomial cost
+for the entire family. The [hand calculation](check-projected-torus.py)
+shows why retaining several projected outcomes matters.
+
 ## Periodic representations of translation-invariant chains
 
 [The cost of closing a translation-invariant chain](periodic-bond/README.md)
