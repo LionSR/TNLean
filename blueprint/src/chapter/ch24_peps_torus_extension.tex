@@ -1,0 +1,209 @@
+\chapter{Joining square tori along a common seam}
+\label{ch:peps_torus_extension}
+
+The preceding construction shortens a circumference. In the reverse
+direction a single change of labels joins any finite number of copies.
+This gives a long rectangle for Question~9 of Cirac, Garre-Rubio
+and P\'erez-Garc\'ia, arXiv:1903.09439, \S2.2. The other circumference
+stays fixed throughout.
+
+\begin{lemma}[Repeated regions]
+    \label{lem:peps_torus_copies}
+    \lean{TNLean.PEPS.TorusExtension.across,
+        TNLean.PEPS.TorusExtension.mem_across,
+        TNLean.PEPS.TorusExtension.across_compl,
+        TNLean.PEPS.TorusExtension.across_disjoint,
+        TNLean.PEPS.TorusExtension.across_union,
+        TNLean.PEPS.TorusExtension.copies,
+        TNLean.PEPS.TorusExtension.copies_apply,
+        TNLean.PEPS.TorusExtension.copies_norm,
+        TNLean.PEPS.TorusExtension.copies_permute,
+        TNLean.PEPS.TorusExtension.slot,
+        TNLean.PEPS.TorusExtension.slot_action,
+        TNLean.PEPS.TorusExtension.factors,
+        TNLean.PEPS.TorusExtension.factors_inner,
+        TNLean.PEPS.TorusExtension.slot_inner,
+        TNLean.PEPS.TorusExtension.slot_matches,
+        TNLean.PEPS.TorusExtension.separate,
+        TNLean.PEPS.TorusExtension.separate_left,
+        TNLean.PEPS.TorusExtension.separate_right,
+        TNLean.PEPS.TorusExtension.separate_across,
+        TNLean.PEPS.TorusExtension.copies_separate,
+        TNLean.PEPS.TorusExtension.copies_entropy,
+        TNLean.PEPS.TorusExtension.copies_information}
+    \leanok
+    For a finite index set $I$ and a unit vector $\Omega$ on $V$,
+    the tensor power on $I\times V$ is a unit vector invariant under
+    permuting copies. Its restriction to any one copy is exact.
+    Entropy on $I\times A$ and mutual information between $I\times A$
+    and $I\times C$ are $|I|$ times the respective single-copy values.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Factor matrix elements on a single copy, with unit overlaps
+    on all other copies. Separate one label at a time and use
+    entropy additivity for a product state. Apply this to $A,C$
+    and their union.
+\end{proof}
+
+\begin{definition}[Joined copies]
+    \label{def:peps_torus_joined}
+    \lean{TNLean.PEPS.TorusExtension.partialPerm,
+        TNLean.PEPS.TorusExtension.partialPerm_on,
+        TNLean.PEPS.TorusExtension.partialPerm_off,
+        TNLean.PEPS.TorusExtension.partialPerm_across,
+        TNLean.PEPS.TorusExtension.joinAt,
+        TNLean.PEPS.TorusExtension.joinAt_apply,
+        TNLean.PEPS.TorusExtension.Joined}
+    \leanok
+    \uses{def:peps_torus_match}
+    For a permutation $\pi$ of the labels, let $v_c$ apply $\pi$ on
+    columns $x\ge c$ and fix the rest. A state on an embedded family
+    of copies is joined with error $\varepsilon$ if for every
+    $2b\le c\le n-3b$ each labelled test avoiding $[c,c+b)$ in
+    every copy matches the tensor power after applying $v_c$, to
+    full trace error $\varepsilon$.
+\end{definition}
+
+\begin{lemma}[Simultaneous joins]
+    \label{lem:peps_torus_join_copies}
+    \lean{TNLean.PEPS.TorusExtension.partial_region,
+        TNLean.PEPS.TorusExtension.partial_error,
+        TNLean.PEPS.TorusExtension.position_fixed,
+        TNLean.PEPS.TorusExtension.joined_information,
+        TNLean.PEPS.TorusExtension.joined_error,
+        TNLean.PEPS.TorusExtension.join_copies}
+    \leanok
+    \uses{def:peps_torus_joined,def:peps_torus_bands}
+    Given a unit vector on an $n\times H$ torus with band bound
+    $\mu$ and $8b\le n$, there is a purification of joined copies
+    for every $\pi$ with error
+    \[
+      2\big(\sqrt{2\sqrt{2|I|\mu}}+2(|I|\mu)^{1/4}\big).
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_copies,lem:peps_torus_change_chart,lem:peps_torus_arms}
+    Take the chart $v_{2b}$ as reference. All changes to $v_c$
+    fix the first gap and its collar. On each of the two retained
+    arms $v_c$ acts by a uniform permutation, preserving the marginal.
+    Each mutual information used in the gluing estimate costs at most
+    $|I|\mu$ since the repeated regions are preserved as sets.
+    Glue once, keeping the choice of $c$ free.
+\end{proof}
+
+\begin{lemma}[An arc belongs to one copy]
+    \label{lem:peps_torus_single_copy}
+    \lean{TNLean.PEPS.TorusExtension.splitBlocks,
+        TNLean.PEPS.TorusExtension.block,
+        TNLean.PEPS.TorusExtension.block_start,
+        TNLean.PEPS.TorusExtension.block_interval,
+        TNLean.PEPS.TorusExtension.block_offset,
+        TNLean.PEPS.TorusExtension.single_copy,
+        TNLean.PEPS.TorusExtension.Joined.strips,
+        TNLean.PEPS.TorusExtension.extend}
+    \leanok
+    \uses{def:peps_torus_joined,def:peps_torus_strips}
+    For the cycle $\pi(j)=j+1$ on $k$ copies of an invariant
+    square density, the joined state gives every labelled strip of
+    width $w+8b\le n$ on the $kn\times n$ torus with the same error.
+    The physical marginal can be made translation invariant.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_join_copies,lem:peps_torus_twirl}
+    Write the starting column as $jn+s$ with $0\le s<n$.
+    For $s<3b$ use $c=\max(2b,s+w)$, and otherwise use
+    $c=\max(2b,s+w-n)$. In the first case all columns are low.
+    In the second case high columns of $j$ and low columns of
+    $j+1$ both map to $j+1$. Read out that copy and average the
+    physical density over both translations.
+\end{proof}
+
+\begin{lemma}[Two families of buffered regions]
+    \label{lem:peps_torus_family_entropy}
+    \lean{TNLean.PEPS.TorusExtension.family_information,
+        TNLean.PEPS.TorusExtension.interiors,
+        TNLean.PEPS.TorusExtension.all_interiors,
+        TNLean.PEPS.TorusExtension.complementary_interiors,
+        TNLean.PEPS.TorusExtension.family_entropy}
+    \leanok
+    \uses{def:peps_torus_cover,def:peps_torus_match}
+    Let $P$ purify the physical sites in $k$ blocks partitioned
+    into two families $X_i,Y_i$. Suppose each $X_i$ admits a
+    comparison of error $\varepsilon$ and clearance $b$ in the
+    gapped square, away from $P$ and all other $X_j$. Assume
+    the same for $Y_i$ relative to its family. For $n\le Db$,
+    with constants from the information transfer estimate,
+    \[
+      S(P)\le k\big(C e^{-db}
+        +12\sqrt{\varepsilon/2}\,(1+n^2\log q)\big).
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_transfer,thm:peps_torus_extract}
+    Expand $I(\bigcup_i X_i:P)$ by the chain rule. Each term
+    is bounded by the mutual information of $X_i$ with $P$ and
+    its predecessors. Use the buffered comparison. Repeat on the
+    other family. The two sums together equal $2S(P)$ by purity.
+\end{proof}
+
+\begin{lemma}[Two halves per block]
+    \label{lem:peps_torus_long_entropy}
+    \lean{TNLean.PEPS.TorusExtension.around,
+        TNLean.PEPS.TorusExtension.segment_val,
+        TNLean.PEPS.TorusExtension.segment_matches,
+        TNLean.PEPS.TorusExtension.grid,
+        TNLean.PEPS.TorusExtension.grid_range,
+        TNLean.PEPS.TorusExtension.block_buffer,
+        TNLean.PEPS.TorusExtension.lower,
+        TNLean.PEPS.TorusExtension.lower_buffer,
+        TNLean.PEPS.TorusExtension.upper_buffer,
+        TNLean.PEPS.TorusExtension.long_entropy}
+    \leanok
+    \uses{def:peps_torus_strips}
+    For $20b\le n$ the strip estimate on the long rectangle
+    supplies both families with clearance $b$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_family_entropy}
+    Split each block at $\lfloor n/2\rfloor$. Extending either
+    half by $b$ at both ends misses every other half in its own
+    family and has width at most $n-8b$.
+\end{proof}
+
+\begin{theorem}[An exponentially long pure rectangle]
+    \label{thm:peps_torus_long_rectangle}
+    \lean{TNLean.PEPS.TorusExtension.reduced_rate,
+        TNLean.PEPS.TorusExtension.error_mono,
+        TNLean.PEPS.TorusExtension.joined_rate,
+        TNLean.PEPS.TorusExtension.total_rate,
+        TNLean.PEPS.TorusExtension.extension_cost,
+        TNLean.PEPS.TorusExtension.long_rectangle}
+    \leanok
+    \uses{def:peps_torus_cover,def:peps_torus_strips}
+    Fix $q\ge1$, range $R$, incident norm bound $J\ge0$, gap
+    $\Delta>0$ and $D>0$. There exist $a>0$ and $b_0$ such that
+    for every unique gapped ground state on the square with
+    translation-invariant density and
+    \[
+      b\ge b_0,\qquad 20b\le n\le Db,\qquad 1\le k\le e^{ab},
+    \]
+    one pure state on the original $kn\times n$ spins has
+    translation-invariant density and matches every cyclic strip
+    of width $w+8b\le n$ to full trace error at most $e^{-ab}$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_single_copy,lem:peps_torus_long_entropy,lem:peps_torus_seam_cost,thm:peps_torus_extract}
+    If the band estimate is $C_0 e^{-rb}$, take $a\le r/2$ to
+    absorb $k$ inside the gluing error. The resulting strip error
+    plus twice the entropy bound per block is at most $e^{-db}$
+    for some $d>0$ and large $b$. Restrict $a$ also by $d/2$.
+    The full error including extraction is then at most
+    $k e^{-db}\le e^{-ab}$. The purifier entropy is below
+    $\log 2$, so extraction preserves both translation symmetries.
+\end{proof}
