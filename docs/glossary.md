@@ -5023,6 +5023,42 @@ the extraction problem and the assumptions needed at each step.
   rather than assuming a bound on their sum. It has no private-memory or
   source-Schmidt-rank dimension bound.
 
+## A single tensor from a finite open patch
+
+[Periodic patches](new-results/periodic-patch.md) gives a
+finite-to-periodic construction for the local question in
+arXiv:1903.09439, Section 2.2.
+
+- `TNLean.PEPS.Approximation.Periodic.Next` allows one clock step
+  or a reset after a permitted length. `TNLean.PEPS.Approximation.Periodic.Legal`
+  matches the phases on the four edges. `TNLean.PEPS.Approximation.Periodic.ValidAt`
+  imposes this at a site. `TNLean.PEPS.Approximation.Periodic.Grid.realize`
+  recovers two cyclic clocks from validity everywhere.
+  `TNLean.PEPS.Approximation.Periodic.Grid.Separated` asks for a physical
+  marker discrepancy off the test. `TNLean.PEPS.Approximation.Periodic.Grid.separated`
+  obtains it for distinct grids on sufficiently large tori.
+- `TNLean.PEPS.Approximation.Periodic.OpenBonds.Ends` pins
+  absent outgoing edges. `TNLean.PEPS.Approximation.Periodic.OpenBonds.Allowed`
+  also enforces the actual virtual ranges. `TNLean.PEPS.Approximation.Periodic.OpenBonds.value`
+  recovers the original open coefficients with padding.
+  `TNLean.PEPS.Approximation.Periodic.Test.Fits` fixes the ket and bra
+  letters at tested sites and identifies them elsewhere.
+  `TNLean.PEPS.Approximation.Periodic.Test.Match` tests the record letters
+  when a label is absent from the patch. `TNLean.PEPS.Approximation.Periodic.Test.one_patch`
+  evaluates a test supported inside one patch.
+- `TNLean.PEPS.Approximation.Periodic.HasLocalLimit` requires
+  convergence to a single labelled marginal along every choice of
+  positions. `TNLean.PEPS.Approximation.Periodic.Entry.Realizes` also
+  requires the repeated tensor to be eventually nonzero.
+  `TNLean.PEPS.Approximation.Periodic.Entry.Approximates` asks instead
+  for eventual nonvanishing and a common limit of the full trace-norm
+  errors at most the prescribed tolerance. It does not require
+  convergence of the target itself.
+  `TNLean.PEPS.Approximation.Periodic.synthesize` gives a tensor realizing
+  the patch construction's limit. `TNLean.PEPS.Approximation.Periodic.synthesize_approximation`
+  uses a target limit to bound the error by the interior mean error
+  plus a boundary term.
+
 ## Nested regional cylinders
 
 ### `ManyBody.dependentRegionCylinder`
