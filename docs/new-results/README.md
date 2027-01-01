@@ -1,5 +1,14 @@
 # New results
 
+## Local ground states on growing square tori
+
+[One local limit at almost every translated field](torus-typical-marginals.md)
+proves a full trace-norm rate of $C/\sqrt L$ for fixed local tests at almost
+every field, with no gap assumption. It gives the consequence for polynomial
+TI PEPS under a gap at the selected field, and separates that argument from
+the Lean-checked rate. Run
+[the finite checks](check-torus-fields.py) with Python 3.
+
 ## Quantum Wielandt indices, finite rings and spectral gaps
 
 [Exact quantum Wielandt indices and finite-size scaling](sharp-index-and-scaling.md)

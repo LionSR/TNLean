@@ -1,0 +1,124 @@
+\subsection{A local limit at almost every translated field}
+\label{sec:peps_torus_typical_marginals}
+
+Question~9 in \cite[Section~2.2]{Cirac2019OpenProblems} asks for a
+single repeated tensor that approximates a local ground-state marginal
+as the square torus grows. A preliminary issue is whether the target
+marginal itself has a limit. Fixing the test region, one can prove a
+rate for almost every interaction in the directions tested by that region.
+
+\begin{definition}[Translated fields and averaged marginals]
+    \label{def:peps_torus_energy_density}
+    \lean{TNLean.PEPS.TorusEnergy.patch,TNLean.PEPS.TorusEnergy.hamiltonian,
+        TNLean.PEPS.TorusEnergy.energyDensity,TNLean.PEPS.TorusEnergy.patchState,
+        TNLean.PEPS.TorusEnergy.meanState,TNLean.PEPS.TorusEnergy.withField,
+        TNLean.PEPS.TorusEnergy.IsGroundMean}
+    \leanok
+    Embed a finite labelled set $R$ in an $r\times r$ square of offsets
+    with $r\geq1$. Each spin has dimension $q\geq1$. For a Hermitian
+    matrix $h$ on the square and an arbitrary complex matrix $z$ on $R$,
+    put $h_z=h+(z+z^\dagger)_R$, extending by identities. For every
+    $n\geq r$, let $H_n(h)$ be the sum of the $n^2$ translates of $h$
+    on the side-$n$ torus and put $e_n(h)=n^{-2}\lambda_{\min}(H_n(h))$.
+    For each unit ground vector, identify its regional states at different
+    anchors by translation and average all $n^2$ matrices. Denote the set
+    of such averages by $\mathcal M_n(h)$.
+\end{definition}
+
+\begin{lemma}[Comparison through a common multiple]
+    \label{lem:peps_torus_surface}
+    \lean{TNLean.PEPS.TorusEnergy.energyDensity_multiple,
+        TNLean.PEPS.TorusEnergy.energyDensity_sub_le,
+        TNLean.PEPS.TorusEnergy.energyDensity_lipschitz}
+    \leanok
+    \uses{def:peps_torus_energy_density}
+    For $r\leq n\leq m$ one has
+    $|e_n(h)-e_m(h)|\leq8r\|h\|/n$. Also,
+    $|e_n(h)-e_n(k)|\leq\|h-k\|$ for Hermitian $h,k$.
+\end{lemma}
+\begin{proof}\leanok
+    Replace the side-$nm$ torus by $m^2$ copies of the side-$n$ torus.
+    Their disjoint supports let them attain all their ground energies
+    together. At most $2rn$ translates per copy change, each by at most
+    $2\|h\|$. Divide by $(nm)^2$, repeat with $n,m$ exchanged and add.
+    For the second estimate, compare the two Hamiltonians on the same
+    torus by the variational principle.
+\end{proof}
+
+\begin{lemma}[Maximal estimate for supporting slopes]
+    \label{lem:peps_torus_slope_tail}
+    \lean{TNLean.PEPS.TorusEnergy.Supports,TNLean.PEPS.TorusEnergy.SurfaceBound,
+        TNLean.PEPS.TorusEnergy.largeDiscrepancy,
+        TNLean.PEPS.TorusEnergy.volume_largeDiscrepancy_le,
+        TNLean.PEPS.TorusEnergy.ae_bounded_discrepancy}
+    \leanok
+    Suppose $f_n\colon\mathbb R\to\mathbb R$, $n\geq r\geq1$,
+    have upper supporting slopes bounded in modulus by $B$ at every
+    point. This means that at each $t$ some $a\in[-B,B]$ satisfies
+    $f_n(s)\leq f_n(t)+(s-t)a$ for all $s$.
+    Suppose $|f_n-f_m|\leq A/n$ on $[-T-1,T+1]$ for $r\leq n\leq m$,
+    with $A>0$ and $T\geq0$. For $K>0$ with $K\geq16AB$ the set
+    of $t\in[-T,T]$ where some two bounded supporting slopes $a,b$
+    at sides $n\leq m$ satisfy $n|a-b|^2\geq K$ has measure
+    at most $256AB/K$.
+\end{lemma}
+\begin{proof}\leanok
+    At each such $t$ let $d=|a-b|$ and $u=8A/(nd)\leq1$.
+    For any $N\geq m$ choose bounded supporting slopes $p$ of $f_N$.
+    They are nonincreasing. Compare the supports at $t$ with those at
+    $t\pm u$, using the energy estimate at both ends. This gives
+    $p(t-u)\geq\max(a,b)-2A/(nu)$ and
+    $p(t+u)\leq\min(a,b)+2A/(nu)$. The drop is at least $d/2$,
+    so $u\leq(16A/K)(p(t-u)-p(t+u))$.
+    By the Vitali covering lemma choose disjoint open intervals
+    $(t-u,t+u)$ whose fourfold enlargements cover the centers.
+    In any finite subfamily take a common $N$ above all the witness
+    sides. The drops sum to at most $2B$. The enlarged lengths thus
+    sum to at most $8(16A/K)2B$, as required.
+\end{proof}
+
+\begin{theorem}[A single limiting regional state at almost every field]
+    \label{thm:peps_torus_typical_marginals}
+    \lean{TNLean.PEPS.TorusEnergy.ae_field_discrepancy,
+        TNLean.PEPS.TorusEnergy.supports_meanState,
+        TNLean.PEPS.TorusEnergy.meanState_eq_patchState,
+        TNLean.PEPS.TorusEnergy.ae_observable_discrepancy,
+        TNLean.PEPS.TorusEnergy.ae_traceNorm_groundMean_sub,
+        TNLean.PEPS.TorusEnergy.exists_limit_of_groundMean_rate,
+        TNLean.PEPS.TorusEnergy.ae_groundMean_rate,
+        TNLean.PEPS.TorusEnergy.ae_unique_patchState_rate}
+    \leanok
+    \uses{def:peps_torus_energy_density,lem:peps_torus_surface,lem:peps_torus_slope_tail}
+    Fix $h$ and $R$. For Lebesgue almost every $z$ there is a density
+    matrix $\sigma$ on $R$ and a finite $C\geq0$ such that
+    \begin{align}
+        \|\rho-\sigma\|_1 &\leq C/\sqrt n
+        \qquad(n\geq r,\ \rho\in\mathcal M_n(h_z)). \notag
+    \end{align}
+    At every side with a unique ground line, the estimate holds for
+    each anchor separately. The assertion needs no spectral gap.
+\end{theorem}
+\begin{proof}\leanok
+    Vary $z$ along $z+tM$. The variational principle makes
+    $\operatorname{Tr}(\rho(M+M^\dagger))$ an upper supporting slope
+    of $e_n(h_{z+tM})$ at $t$ for each corresponding ground mean $\rho$.
+    Its modulus is bounded by $\|M+M^\dagger\|$. Apply
+    Lemma~\ref{lem:peps_torus_surface} on each bounded field interval.
+    Sending $K$ to infinity in Lemma~\ref{lem:peps_torus_slope_tail}
+    bounds $n|a-b|^2$ over all pairs for almost every point of each line.
+
+    For fixed sides and threshold the inequalities defining the exceptional
+    set are closed in the parameter and the slopes. Projecting away the
+    compact slope intervals preserves closedness. Fubini and translation
+    invariance of Lebesgue measure now give the bound at almost every $z$.
+    Use the finitely many directions $E_{ij}$ and $\mathrm i E_{ij}$
+    to bound real and imaginary parts. The trace norm is at most the sum
+    of the entry moduli. Compare all ground means to one convergent
+    subsequence, available by compactness, to obtain the asserted rate.
+    Translations preserve a unique ground line, hence all its translated
+    regional states agree.
+\end{proof}
+
+The exceptional set may contain a prescribed field such as $z=0$.
+The theorem supplies a rate at the indicated fields. Construction
+of the repeated tensor is a separate step.
