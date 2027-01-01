@@ -4583,6 +4583,66 @@ statement assumes access to a physical operation that sets a virtual bond.
   `MPSTensor.IsBiorthogonalDecomposition.multiplicity_eq_of_isNormal` proves uniqueness
   of multiplicities under positive dimensions and normal block separation.
 
+## Local observations and boundary spectra
+
+### `MPOTensor.Rectangle.IsSiteProduct`
+
+In `TNLean/MPS/Operator/Boundary/IntervalReadout.lean` the value for a
+nonempty interval factors as the value at its first site times the value
+on the remaining sites when those sites are nonempty. Index zero refers
+to one site. The [interval test](new-results/symmetry-boundary/intervals.md)
+uses the ordered product from MPO word evaluation, as proved by
+`MPOTensor.Rectangle.isSiteProduct_evalWord` and
+`MPOTensor.Rectangle.isSiteProduct_mark`.
+`MPOTensor.Rectangle.IsStackCoproduct.readoutAlgebra_eq_all_iff`
+requires this identity on both sides, a spanning one-site reference
+and a stacking coproduct on the reference. It compares the algebras on
+every interval by three tests. It does not infer adjoints, a physical
+support or a seam from closed traces.
+
+### `MPOTensor.Rectangle.HasBoundaryRepair`
+
+In `TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryEnergyWindow.lean`
+each unit vector with a definite nonempty violation set can be replaced
+by a legal unit vector without increasing the total energy away from terms
+of summed bound at most $C$ per violation. The source is the
+[disk construction](new-results/symmetry-boundary/disk.md).
+`MPOTensor.Rectangle.HasBoundaryRepair.eigenspace_eq_map` gives
+eigenspace equality through a window of width $W$ for penalty $J>2C+W$.
+It also needs commuting checks, conservation by the local terms, the term
+bounds, the legal energy lower bound and the injective identification
+of the legal sector. A constraint code alone supplies no repair estimate
+or full-spectrum equivalence.
+
+### `MPOTensor.IsOpenPairing`
+
+The [untwisted ring argument](new-results/symmetry-boundary/minimum.md)
+uses two open insertions for each label. Their equal-side Gram operators
+are the dimension times the identity and their mixed Gram operator is
+the closed MPO. These are the three identities in
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/VacuumProjection.lean`.
+For a representation of the fusion ring,
+`MPOTensor.IsOpenPairing.invariant_iff` and
+`MPOTensor.IsFusionRing.fusionAverage_eq_self_iff` identify agreement
+at the cut with simultaneous dimension eigenvalues.
+`MPOTensor.IsOpenPairing.distance_sq` gives the quantitative version
+under the same hypotheses. A fusion table on
+closed operators need not specify either open insertion.
+
+### `MPOTensor.HasEnergyThreshold`
+
+The [charged trial argument](new-results/symmetry-boundary/charged.md)
+bounds the real energy form of each pair in a given relation below by
+$g$ times the squared norm after subtracting the squared overlap with
+a specified vector. In
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/ChargedThreshold.lean`
+the zero vector omits the subtraction. Given the separation, channel
+weight, disjointness and energy data of `MPOTensor.ChargeInsertion`,
+`MPOTensor.ChargeInsertion.lower` transfers the bound through one
+fusion step and `MPOTensor.ChargeInsertion.gap_le_return_mul` iterates it.
+To interpret the relation as a Hamiltonian gap one must justify the
+domain, the vacuum and the core of trial vectors independently.
+
 ## Virtual regular group boundaries
 
 The state here is `TNLean.PEPS.regularBoundaryDensity`, with $n+1$
