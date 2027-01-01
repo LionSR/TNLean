@@ -1,0 +1,606 @@
+% Project results. Proofs and applications in docs/new-results/symmetry-boundary/.
+\section{Testing a symmetry on the boundary}
+\label{sec:mpo_boundary_tests}
+
+Open readings can generate the correct algebra of operators on each interval
+even when they carry extra information across lengths. We give a finite
+test for this algebra, then derive consequences for local energies and
+for the charges that can end at a cut.
+
+\subsection{An interval test}
+
+\begin{definition}[Products of open readings]\leanok
+    \label{def:open_interval_product}
+    \lean{MPOTensor.Rectangle.IsSiteProduct,
+        MPOTensor.Rectangle.readoutAlgebra}
+    \uses{def:open_rectangle_intervention}
+    A coefficient family $u$ is a site product if prefixing one
+    physical pair multiplies on the left by its coefficient.
+    Let $R_l(u)$ consist of the readings $\rho_l(f)$ on $l\ge1$ sites.
+    Write $K_l(u)$ for the span of products of one or more such readings.
+\end{definition}
+
+\begin{lemma}[Extension from two sites]\leanok
+    \label{lem:open_interval_extension}
+    \lean{MPOTensor.Rectangle.isSiteProduct_evalWord,
+        MPOTensor.Rectangle.isSiteProduct_mark,
+        MPOTensor.Rectangle.IsSiteProduct.readout_injective,
+        MPOTensor.Rectangle.IsSiteProduct.exists_extension}
+    \uses{def:open_interval_product,def:open_rectangle_table}
+    Both the word coefficients of one layer and the simultaneous
+    coefficients of all positive stacks are site products.
+    Consider site products $u,v$ in complex algebras $E,G$.
+    If $E$ has a unit and the one-site coefficients of $u$ span $E$,
+    its readings are faithful at every positive length.
+    If $R_l(v)\subseteq R_l(u)$ for $l=1,2$, there is a linear
+    $L:E\to G$ such that
+    \[
+       v_l=T^{l-1}L(u_l),\qquad T(g)=gL(1).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_readouts}
+    Word evaluation multiplies under concatenation. Pad by the
+    linear combination giving $1$ for faithfulness. Dual separation
+    gives one- and two-site maps $L,Q$. Bilinearity gives
+    $L(x)L(y)=Q(xy)=L(xy)L(1)$. Induct on length.
+\end{proof}
+
+\begin{theorem}[Equality of interval algebras]\leanok
+    \label{thm:open_interval_test}
+    \lean{MPOTensor.Rectangle.IsSiteProduct.readout_stable,
+        MPOTensor.Rectangle.IsSiteProduct.range_eq_all_iff,
+        MPOTensor.Rectangle.IsStackCoproduct.readoutAlgebra_eq_all_iff,
+        MPOTensor.Rectangle.range_mark_eq_all_iff}
+    \uses{def:open_interval_product,def:open_rectangle_split}
+    Suppose $u,v$ are site products, the one-site coefficients of
+    $u$ span a unital algebra, $u$ has a fixed splitting for stacking,
+    and the coefficient algebra of $v$ has dimension $q$.
+    Then
+    \begin{align*}
+        K_l(v)=R_l(u)\ \text{for all }l\ge1\quad
+        &\Longleftrightarrow\quad
+        R_1(v)\subseteq R_1(u),\quad R_2(v)\subseteq R_2(u),\\
+        &\hspace{40mm}R_{q+1}(u)\subseteq K_{q+1}(v).
+    \end{align*}
+    Replacing both occurrences of $K$ by $R$ gives a test for
+    linear spans, requiring no splitting. For the simultaneous
+    coefficients of all stacks, a rectangular rank plateau gives $q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_interval_extension,lem:open_rectangle_plateau,thm:open_rectangle_intervention}
+    The available labels are the annihilator of $\ker(T^{l-1}L)$.
+    These spaces decrease and stabilize by $l=q+1$. Products use
+    the same splitting at each length.
+\end{proof}
+
+\begin{corollary}[Testing an insertion against one layer]\leanok
+    \label{cor:open_interval_insertion}
+    \lean{MPOTensor.Rectangle.IsStackCoproduct.inserted_mem_range_iff_of_readoutAlgebra}
+    \uses{def:open_interval_product,def:open_rectangle_intervention}
+    Suppose $u$ has a splitting $\delta$ with dual unit,
+    and $K_l(v)=R_l(u)$ at the length in question.
+    All $z^X_{IJ}$ lie in the image of $\delta$ precisely when
+    $PXP$ commutes with every element of $R_l(v)$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:open_rectangle_intervention}
+    Commutation with the generators extends to their sums and products.
+\end{proof}
+
+\subsection{A fixed energy window}
+
+\begin{definition}[Repair of a boundary violation]\leanok
+    \label{def:open_boundary_repair}
+    \lean{MPOTensor.Rectangle.penalizedBoundary,
+        MPOTensor.Rectangle.HasBoundaryRepair}
+    Let $Q_i$ be commuting idempotents on a complex inner product space.
+    A vector is legal when every $Q_i$ annihilates it.
+    Let $K_a$ be interaction terms and
+    $H_\Delta=\sum_a K_a+\Delta\sum_i Q_i$.
+    Write $e_a(x)=\operatorname{Re}\langle x,K_a x\rangle$.
+    Given bounds $b_a$, a repair of cost $C$ takes each joint unit
+    eigenvector $x$ with nonempty violation set $s=\{i:Q_ix=x\}$ to
+    a legal unit vector $y$ and a set $t$ of discarded terms with
+    \[
+        \sum_{a\in t}b_a\le C|s|,\qquad
+        \sum_{a\notin t}e_a(y)\le\sum_{a\notin t}e_a(x).
+    \]
+\end{definition}
+
+\begin{theorem}[Preserving the low eigenspaces]\leanok
+    \label{thm:open_boundary_window}
+    \lean{MPOTensor.Rectangle.HasBoundaryRepair.eigenspace_eq_map}
+    \uses{def:open_boundary_repair}
+    Suppose a repair exists, each $K_a$ commutes with each $Q_i$,
+    $|e_a(x)|\le b_a$ on unit vectors and $\sum_a e_a(y)\ge E_0$
+    on legal unit vectors. Suppose $T$ preserves a subspace $S$ and
+    a linear map $V$ carries $S$ bijectively to the legal space,
+    intertwining $T$ there with $\sum_a K_a$. If $W\ge0$ and
+    $\Delta>2C+W$, then for real $\lambda\le E_0+W$,
+    \[
+        \ker(H_\Delta-\lambda)=V(S\cap\ker(T-\lambda)).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    A violating eigenvector yields a joint one by successive projections.
+    Restoring the discarded terms costs at most $C|s|$ on each vector,
+    so its energy is at least $E_0+(\Delta-2C)|s|$.
+    Apply the intertwining relation on the legal space.
+\end{proof}
+
+\begin{corollary}[An open sector]\leanok
+    \label{cor:open_reading_window}
+    \lean{MPOTensor.Rectangle.readoutSector,MPOTensor.Rectangle.supportedTerm,
+        MPOTensor.Rectangle.IsStackCoproduct.supportedTerm_mem_sector,
+        MPOTensor.Rectangle.IsStackCoproduct.eigenspace_eq_map_of_repair}
+    \uses{def:open_rectangle_intervention,def:open_boundary_repair}
+    For a splitting with dual unit, take $S=\operatorname{im}\rho(f)$.
+    If every insertion coefficient of each $X_a$ belongs to
+    $\operatorname{im}\delta$, then $P X_a P$ preserves $S$.
+    The energy window holds for $T=\sum_a P X_a P$ under the same
+    bounds and bijection if $K_a V=V P X_a P$ on $S$ for every $a$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:open_rectangle_intervention,thm:open_boundary_window}
+    Each supported term commutes with $\rho(f)$. Sum the intertwiners.
+\end{proof}
+
+\subsection{Separated charge insertions}
+
+\begin{definition}[Readings of a translated field]\leanok
+    \label{def:mpo_separated_fields}
+    \lean{MPOTensor.SeparatedFields}
+    Let $F$ be a finite-dimensional complex inner product space of
+    fields and $H$ a complex Hilbert space with local observables of
+    scalar commutant. For each label $x$ let $A_x:F\to\mathcal B(H)$
+    be linear. The coordinates $\langle A_x(f)\Omega,\Omega\rangle$
+    for a fixed $\Omega$ separate fields. For each $n$ take label maps
+    $s_n$ and linear isometries $U_n$ on $F$ satisfying
+    \[
+       \langle A_{s_n x}(f)\Omega,\Omega\rangle
+       =\langle A_x(U_n f)\Omega,\Omega\rangle .
+    \]
+    For fixed $x,f$ the $A_{s_n x}(f)$ are uniformly bounded and
+    eventually commute with each fixed local observable.
+\end{definition}
+
+\begin{theorem}[Exchange after contraction]\leanok
+    \label{thm:mpo_separated_exchange}
+    \lean{MPOTensor.SeparatedFields.contract,MPOTensor.SeparatedFields.exchange}
+    \uses{def:mpo_separated_fields}
+    Suppose $\sum_j g_jg_j^*=1$ for finitely many bounded operators
+    on $H$. If for each $x$ and all sufficiently large $n$,
+    \[
+          A_{s_n x}(u)=\sum_j g_j A_{s_n x}(f) g_j^*,
+    \]
+    then $u=f$. In particular, if $m:F\to K$ is a linear isometry into
+    a finite-dimensional inner product space, $u=m^*t$ and
+    $\|t\|=\|f\|$, then $t=mf$.
+\end{theorem}
+\begin{proof}\leanok
+    Along a free ultrafilter the bounded operators have a weak limit
+    by scalar compactness and Riesz representation. That limit is scalar,
+    hence fixed by the sum of conjugations. Every coordinate of the
+    limit of $U_n(u-f)$ vanishes. Its norm is $\|u-f\|$.
+    Finally expand $\|t-mf\|^2$.
+\end{proof}
+
+\subsection{Inserting a field in an interval}
+
+Remove an interval from the chain. Let $D$ consist of observables on
+the exterior and $B$ of observables on the whole chain. The following
+algebraic result explains when a local insertion recovers all operators
+intertwining the exterior. In the fusion-chain application the insertion
+uses central induction. Here we specify the frame identities it must
+satisfy.
+
+\begin{definition}[Two-sided fields]\leanok
+    \label{def:mpo_field_space}
+    \lean{MPOTensor.fieldSpace}
+    For algebras $B,R$ over a field, homomorphisms $\sigma,\pi:B\to R$
+    and a $B$-bimodule $W$, a field is a linear map $F:W\to R$
+    satisfying $F(awc)=\sigma(a)F(w)\pi(c)$.
+\end{definition}
+
+\begin{definition}[Frames for an exterior insertion]\leanok
+    \label{def:mpo_exterior_frame}
+    \lean{MPOTensor.ExteriorFrame}
+    Let $\rho:D\to B$ be an algebra homomorphism, $L$ a $D$-bimodule
+    and $J:L\to W$ a linear map with $J(dxe)=\rho(d)J(x)\rho(e)$.
+    Suppose given finitely many $b_i\in B$, $x_j\in L$ and coordinates
+    $P_i:B\to D$, $Q_j:L\to D$, $C_{ij}:W\to B$, the last linear.
+    Require
+    \[
+         a=\sum_i b_i\rho(P_i(a)),\qquad
+         x=\sum_j x_j Q_j(x),\qquad
+         w=\sum_{i,j}b_i J(x_j) C_{ij}(w)
+    \]
+    and $C_{ij}(aJ(x)c)=\rho(Q_j(P_i(a)x))c$.
+\end{definition}
+
+\begin{theorem}[All exterior intertwiners]\leanok
+    \label{thm:mpo_exterior_intertwiners}
+    \lean{MPOTensor.ExteriorFrame.restrict,
+        MPOTensor.ExteriorFrame.restrict_bijective,
+        MPOTensor.ExteriorFrame.intertwines_iff_existsUnique}
+    \uses{def:mpo_field_space,def:mpo_exterior_frame}
+    Restriction along $J$ is a linear bijection from fields on $W$
+    to fields on $L$ for $\sigma\rho,\pi\rho$.
+    When $L=D$, $\sigma(\rho(d))r=r\pi(\rho(d))$ for all $d$
+    if and only if there is a unique field $F$ with $F(J(1))=r$.
+\end{theorem}
+\begin{proof}\leanok
+    A field $S$ on $L$ forces
+    \[
+        F(w)=\sum_{i,j}\sigma(b_i)S(x_j)\pi(C_{ij}(w)).
+    \]
+    On $aJ(x)c$ first sum over $j$ to recover $S(P_i(a)x)$, then
+    sum over $i$ to get $\sigma(a)S(x)\pi(c)$. Taking $a=c=1$
+    proves restriction. Expanding any $w$ by the last frame proves
+    both module identities. In the last assertion use
+    $S(d)=\sigma(\rho(d))r$.
+\end{proof}
+
+\subsection{Counting pairs of half-chain sectors}
+
+\begin{definition}[Dimension at a cut]\leanok
+    \label{def:mpo_cut_dimension}
+    \lean{MPOTensor.fusionDimension,MPOTensor.regularAction,
+        MPOTensor.cutMultiplicity,MPOTensor.cutDimension}
+    \uses{def:mposym_pf_dimension,def:fusion_character_nimrep}
+    For nonnegative integer action matrices $M_a$ and a nonnegative
+    integer multiplicity matrix $P$ whose rows index the sectors of
+    the action, put
+    \[
+        D=\sum_a d_a^2,\quad R=\sum_a d_a M_a,\quad
+        n_a=\operatorname{tr}(P^{\mathsf T}M_a P),\quad
+        d(P)=\sum_a d_a n_a .
+    \]
+\end{definition}
+
+\begin{lemma}[Branching at a cut]\leanok
+    \label{lem:mpo_cut_branching}
+    \lean{MPOTensor.cutDimension_eq_of_branching,MPOTensor.cutDimension_eq_sum}
+    \uses{def:mpo_cut_dimension}
+    We have $d(P)=\operatorname{tr}(P^{\mathsf T}R P)$.
+    If $n_a=\sum_z b_{za}h_z$ for nonnegative integers $b_{za},h_z$,
+    then $d(P)=\sum_z(\sum_a d_a b_{za})h_z$.
+\end{lemma}
+\begin{proof}\leanok
+    Exchange the finite sums.
+\end{proof}
+
+\begin{lemma}[The regular element on a sector]\leanok
+    \label{lem:mpo_cut_regular}
+    \lean{MPOTensor.IsFusionRing.fusionDimension_pos,
+        MPOTensor.IsFusionRing.regularAction_nonneg,
+        MPOTensor.IsFusionRing.regularAction_diag_pos,
+        MPOTensor.IsFusionRing.regularAction_symm,
+        MPOTensor.IsFusionRing.sum_dim_mul,
+        MPOTensor.IsFusionRing.regularAction_mul,
+        MPOTensor.IsFusionRing.regularAction_dot,
+        MPOTensor.IsFusionRing.fusionDimension_le_trace,
+        MPOTensor.IsFusionRing.regularAction_diag_le,
+        MPOTensor.IsFusionRing.sector_of_regularAction_diag_eq}
+    \uses{def:mpo_cut_dimension,def:mposym_fusion_ring,def:mposym_dual_nimrep}
+    Take a fusion ring and a nonempty action with transpose duals
+    and $(M_e)_{ii}=1$ at the unit.
+    Then $D>0$, $R$ is symmetric and nonnegative with positive
+    diagonal, $\sum_b d_bN_{ab}^c=d_a d_c$,
+    $R M_a=d_a R$ and $R R^{\mathsf T}=D R$. In particular
+    \[
+          R_{ii}\le D\le\operatorname{tr}R .
+    \]
+    If $R_{ii}=D$, the $i$th row of every $M_a$ vanishes off the
+    diagonal and $(M_a)_{ii}=d_a$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mposym_pf_dim_hom,lem:mposym_fusion_ring_frobenius}
+    Reciprocity gives $\sum_b d_b N_{ab}^c=d_a d_c$. Sum the action
+    identities for the two products. Each row has squared norm
+    $D R_{ii}$, so $R_{ii}\le D$, with equality forcing zero
+    off-diagonal entries. Sum $R_{ij}^2\le R_{ii}R_{jj}$ for the trace bound.
+\end{proof}
+
+\begin{theorem}[A cut with a connected boundary]\leanok
+    \label{thm:mpo_cut_connected}
+    \lean{MPOTensor.IsFusionRing.trace_le_cutDimension,
+        MPOTensor.IsFusionRing.fusionDimension_le_cutDimension,
+        MPOTensor.IsFusionRing.pairing_of_cutDimension_le,
+        MPOTensor.IsFusionRing.cut_of_connected_boundary}
+    \uses{def:mpo_cut_dimension,def:mposym_fusion_ring,def:mposym_dual_nimrep}
+    Under the same action hypotheses, if $P$ has no empty row,
+    then $D\le\operatorname{tr}R\le d(P)$.
+    If in addition every column occurs and $d(P)\le D$, then
+    $P$ is a permutation matrix.
+    In particular if $d(P)=R'_{pp}$ for another such action of
+    a fusion ring of the same global dimension, then $d(P)=D$,
+    $P$ is a permutation and the second action isolates $p$ with
+    its Perron--Frobenius dimensions on the diagonal.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_cut_branching,lem:mpo_cut_regular}
+    Retain the diagonal contributions, each counted at least once.
+    Equality in the trace bound forces $R_{ij}^2=R_{ii}R_{jj}>0$.
+    Equality in the first count now forces one entry $1$ per row
+    and disjoint row supports. Apply the diagonal bound to $R'$.
+\end{proof}
+
+\subsection{The symmetry-invariant subspace of a ring}
+
+\begin{definition}[The dimension average and two open maps]\leanok
+    \label{def:mpo_open_pairing}
+    \lean{MPOTensor.fusionAverage,MPOTensor.IsOpenPairing}
+    \uses{def:mpo_cut_dimension}
+    For operators $O_a$ on a complex inner product space $H$ put
+    $P=D^{-1}\sum_a d_a O_a$.
+    Two families $L_a,R_a:H\to K$ of linear maps into another
+    inner product space give an open pairing if
+    \begin{align*}
+        \langle L_a x,L_a y\rangle
+        &=\langle R_a x,R_a y\rangle=d_a\langle x,y\rangle,\\
+        \langle R_a x,L_a y\rangle&=\langle x,O_a y\rangle .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Averaging closed lines]\leanok
+    \label{lem:mpo_vacuum_average}
+    \lean{MPOTensor.IsMPOFusionAlgebra.mul_periodic_end,
+        MPOTensor.IsFusionRing.mul_fusionAverage,
+        MPOTensor.IsFusionRing.fusionAverage_eq_self_iff,
+        MPOTensor.IsFusionRing.fusionAverage_idempotent}
+    \uses{def:mpo_open_pairing,def:mposym_fusion_ring,def:mpo_fusion_algebra}
+    Suppose $O_a O_b=\sum_c N_{ab}^c O_c$ for a fusion ring,
+    as for the linear operators of a periodic fusion algebra at
+    any positive length. Then $O_a P=d_aP$, $P^2=P$ and
+    $P x=x$ precisely when $O_a x=d_a x$ for all $a$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpo_cut_regular}
+    Sum the fusion equation using $\sum_b d_b N_{ab}^c=d_a d_c$.
+    On the common eigenspace the normalization gives the identity.
+\end{proof}
+
+\begin{theorem}[Distance to the invariant space]\leanok
+    \label{thm:mpo_vacuum_distance}
+    \lean{MPOTensor.IsOpenPairing.invariant_iff,
+        MPOTensor.IsOpenPairing.inner_sub_average,
+        MPOTensor.IsOpenPairing.distance_sq}
+    \uses{def:mpo_open_pairing,def:mposym_fusion_ring}
+    If the fusion operators also admit an open pairing, then
+    $P x=x$ precisely when $L_a x=R_a x$ for every $a$.
+    For such $x$ and arbitrary $y$ one has $\langle x,y-Py\rangle=0$.
+    For all $y$,
+    \[
+      \sum_a d_a\|R_a y-L_a y\|^2=2D\|y-Py\|^2 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_vacuum_average}
+    Expand each square to obtain
+    $2d_a\|y\|^2-2\operatorname{Re}\langle y,O_a y\rangle$.
+    Equality of the open maps on $x$ gives
+    $\langle x,O_a y\rangle=d_a\langle x,y\rangle$.
+    Conversely the eigenvalue equations make the squares vanish.
+    Replace $y$ by $y-Py$ and sum.
+\end{proof}
+
+\subsection{Counting sectors in a finite vacuum space}
+
+\begin{definition}[Analytic tests on the vacuum]\leanok
+    \label{def:mpo_analytic_vacuum}
+    \lean{MPOTensor.VacuumTests}
+    Let $W$ be the fixed subspace of real-time operators $U_t$ on a
+    complex inner product space. Tests $A_i(z)$ satisfy
+    $A_i(z)^*=A_i(\bar z)$ as a pairing identity. For $v\in W$ and
+    arbitrary $x$, the functions $\langle x,A_i(z)v\rangle$ are entire,
+    \[
+        \langle U_t x,A_i(0)v\rangle=\langle x,A_i(-t)v\rangle,
+        \qquad \|A_i(z)v\|\le\|A_i(0)v\|\quad
+                            (\operatorname{Im}z\ge0).
+    \]
+    Only zero is orthogonal to all $A_i(0)v$ with $v\in W$.
+\end{definition}
+
+\begin{theorem}[Vacuum multiplicity bound]\leanok
+    \label{thm:mpo_vacuum_multiplicity}
+    \lean{MPOTensor.VacuumTests.inner_eq,MPOTensor.VacuumTests.mapsTo,
+        MPOTensor.VacuumTests.eq_zero,MPOTensor.VacuumTests.card_le_finrank}
+    \uses{def:mpo_analytic_vacuum}
+    In a Hilbert space, every bounded operator commuting with the tests
+    preserves $W$ and vanishes if its restriction to $W$ vanishes.
+    If $W$ is finite dimensional, every finite family of such nonzero
+    operators with pairwise orthogonal ranges has size at most $\dim W$.
+\end{theorem}
+\begin{proof}\leanok
+    For $u,v\in W$ and a commuting operator $T$ the entire function
+    \[
+           \langle Tu,A_i(z)v\rangle=\langle T A_i(\bar z)u,v\rangle
+    \]
+    is bounded on the upper half-plane by the left side and on the
+    lower half-plane by the right side. Liouville's theorem makes it
+    constant. Thus $U_t Tu-Tu$ is orthogonal to the generating family
+    and vanishes. If $T$ kills $W$, it kills the generating family,
+    so $T^*=0$. Each nonzero operator therefore supplies a nonzero
+    vector of $W$ in its range. These vectors are linearly independent
+    by orthogonality.
+\end{proof}
+
+\subsection{Adding a distant charge}
+
+\begin{lemma}[Weak limits on local preparations]\leanok
+    \label{lem:mpo_weak_form}
+    \lean{MPOTensor.exists_weak_form}
+    Let $j:X\to H$ be a linear map with dense range in a Hilbert space,
+    and $A_n,B_n$ linear maps from $X$ to an inner product space.
+    Suppose $C\ge0$ and for each $x,y$ there are bounds
+    \[
+        |\langle A_nx,B_ny\rangle|\le b_n(x,y),
+        \qquad b_n(x,y)\longrightarrow C\|jx\|\|jy\| .
+    \]
+    Along any ultrafilter tending to infinity there is a bounded
+    operator $T$ on $H$ such that
+    $\langle A_nx,B_ny\rangle\to\langle Tjx,jy\rangle$ for all $x,y$.
+\end{lemma}
+\begin{proof}\leanok
+    The bounded matrix elements have limits. By the limiting bound
+    this sesquilinear form vanishes on the kernel of $j$ in both
+    variables. Extend continuously from the dense image, and use
+    the Riesz representation theorem.
+\end{proof}
+
+\begin{lemma}[Weak limits of localized insertions]\leanok
+    \label{lem:mpo_weak_intertwiner}
+    \lean{MPOTensor.exists_weak_intertwiner}
+    Let $a_i,b_i$ be two families of bounded operators on a Hilbert
+    space and $(T_j)$ a uniformly bounded sequence. Suppose for each $i$
+    that $b_i T_j=T_j a_i$ for all sufficiently large $j$. Along any
+    ultrafilter tending to infinity there is a weak operator limit $T$
+    satisfying $b_i T=T a_i$ for every $i$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpo_weak_form}
+    Take $j$ and $B_n$ to be the identity, $A_n=T_n$, and use the
+    uniform bound on the operator norms. Moving $b_i$
+    to the other side by its adjoint gives the intertwining identity.
+\end{proof}
+
+\begin{definition}[Test of a fusion channel]\leanok
+    \label{def:mpo_fusion_channel}
+    \lean{MPOTensor.FusionChannel}
+    Write $j:X\to G$ for a linear preparation of a moving charge
+    with dense image in a Hilbert space. Let $F_n:X\to H$ be linear
+    output maps with the other charge fixed. Suppose
+    \begin{itemize}
+        \item For some $C\ge0$ and each $x$ there are bounds
+        $\|F_n x\|\le b_n(x)\to C\|jx\|$.
+        \item There are self-adjoint tests $a_i$ on $G$ with scalar
+        commutant and actions $p_i$ on $X$ with $j p_i=a_i j$ and
+        $\langle F_n p_i x,F_n y\rangle=\langle F_n x,F_n p_i y\rangle$.
+        \item There are finitely many $x_l$ with
+        $\sum_l\|jx_l\|^2=1$ and $\sum_l\|F_n x_l\|^2=\lambda$
+        for every $n$.
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}[Weight of a fusion channel]\leanok
+    \label{thm:mpo_fusion_channel}
+    \lean{MPOTensor.FusionChannel.inner_tendsto}
+    \uses{def:mpo_fusion_channel}
+    Under these conditions
+    $\langle F_nx,F_ny\rangle\to\lambda\langle jx,jy\rangle$
+    for every $x,y$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_weak_form}
+    Along each free ultrafilter the limiting form is bounded, using
+    the majorant $b_n(x)b_n(y)$. Its representing operator commutes
+    with all $a_i$ by density. It is scalar and the finite test sum
+    determines the scalar independently of the ultrafilter.
+\end{proof}
+
+\begin{definition}[Energy threshold and charge insertion]\leanok
+    \label{def:mpo_charge_insertion}
+    \lean{MPOTensor.HasEnergyThreshold,MPOTensor.ChargeInsertion}
+    \uses{def:mpo_fusion_channel}
+    A set $P$ of pairs $(v,w)$ in a Hilbert space has threshold $g$
+    relative to $\Omega$ if for each pair
+    \[
+      g(\|v\|^2-|\langle v,\Omega\rangle|^2)
+           \le\operatorname{Re}\langle w,v\rangle .
+    \]
+    An insertion of energy $e$ from $P$ to $Q$ relative to $\Omega$
+    comprises uniformly bounded sequences $T_j,S_j$ and actions $a_i,b_i$.
+    Assume the $a_i$ have scalar commutant and all intertwiners from
+    $a$ to $b$ have range orthogonal to $\Omega$.
+    For each $i$ eventually
+    $b_iT_j=T_j a_i$, $b_iS_j=S_j a_i$ and $a_iT_j^*=T_j^*b_i$.
+    Every pair of $P$ gives
+    $(T_j v,S_j v+T_j w)\in Q$ for all $j$.
+    For one fixed unit vector $u$, a fusion channel test of positive
+    weight $\lambda$ and preparations $x,y$ satisfy
+    \[
+        \|jx\|=1,\qquad \langle jy,jx\rangle=e,\qquad
+        T_n u=F_n x,\qquad S_n u=F_n y .
+    \]
+\end{definition}
+
+\begin{theorem}[Energy bound along a return]\leanok
+    \label{thm:mpo_charge_return}
+    \lean{MPOTensor.ChargeInsertion.lower,
+        MPOTensor.ChargeInsertion.gap_le_return_mul}
+    \uses{def:mpo_charge_insertion}
+    For such an insertion, a threshold $g$ on $Q$ relative to $\Omega$
+    implies a threshold $g-e$ on $P$ relative to zero.
+    Suppose $P_0$ has threshold $g$ relative to $\Omega$ and for
+    $j=1,\ldots,n$ there are insertions of energy $e$ from $P_j$
+    to $P_{j-1}$ relative to $\Omega$ for $j=1$ and to zero otherwise.
+    If $n\ge1$ and $(v,w)\in P_n$ has $\|v\|=1$ and
+    $\operatorname{Re}\langle w,v\rangle=e$, then $g\le(n+1)e$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_weak_intertwiner,thm:mpo_fusion_channel}
+    Along a free ultrafilter the limits of $T_j^*T_j$ and $T_j^*S_j$
+    are scalar. Testing on $u$ gives $\lambda,\lambda e$ by the
+    weight of the fusion channel.
+    The limit of $T_j$ has range orthogonal to $\Omega$. Pass to the
+    limit in the threshold inequality on the image pair and divide
+    by $\lambda>0$. The right side becomes $e\|v\|^2+\operatorname{Re}\langle w,v\rangle$.
+    Subtraction gives the first claim. Iteration gives threshold
+    $g-ne$ on $P_n$, which is at most $e$ by the given pair.
+\end{proof}
+
+\subsection{Adding spectral energies}
+
+\begin{definition}[Spectrum on local preparations]\leanok
+    \label{def:mpo_local_spectrum}
+    \lean{MPOTensor.localSpectrum}
+    Let $u:X\to G$ be linear preparations in an inner product space,
+    and $d:X\to X$ a linear derivative. Let $\Sigma(u,d)$ consist of
+    all real $a$ such that for every $\varepsilon>0$ some $x$ satisfies
+    \[
+                  \|u(dx-ax)\| < \varepsilon \|ux\| .
+    \]
+\end{definition}
+
+\begin{theorem}[Energy addition in one channel]\leanok
+    \label{thm:mpo_channel_spectrum}
+    \lean{MPOTensor.FusionChannel.norm_tendsto,
+        MPOTensor.add_mem_localSpectrum}
+    \uses{def:mpo_local_spectrum,def:mpo_fusion_channel}
+    Take three such pairs $(u,d),(v,f),(w,k)$ on $X,Y,Z$.
+    Suppose bilinear maps $T_n:X\times Y\to Z$ obey
+    \[
+         k T_n(x,y)=T_n(dx,y)+T_n(x,fy).
+    \]
+    Let $c>0$. For each fixed $y$ suppose that the preparation $u$
+    and outputs $x\mapsto w T_n(x,y)$ satisfy the fusion channel test
+    with weight $c^2\|vy\|^2$. Then
+    $\Sigma(u,d)+\Sigma(v,f)\subseteq\Sigma(w,k)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpo_fusion_channel}
+    The diagonal limit gives $\|w T_n(x,y)\|\to c\|ux\|\|vy\|$.
+    Take preparations at $a,b$ of relative residual less than
+    $\varepsilon/2$ each. The residual at $a+b$ is the sum of the
+    outputs with one input replaced by its residual. By the same norm
+    limit the sum of their norms is eventually less than
+    $\varepsilon\|w T_n(x,y)\|$.
+\end{proof}
+
+\begin{theorem}[Filling the positive half-line]\leanok
+    \label{thm:mpo_channel_halfline}
+    \lean{MPOTensor.isClosed_localSpectrum,MPOTensor.ici_subset_localSpectrum}
+    \uses{def:mpo_local_spectrum}
+    Each $\Sigma=\Sigma(v,f)$ is closed. If $S+\Sigma\subseteq\Sigma$
+    and $S$ contains arbitrarily small strictly positive numbers, then
+    $[b,\infty)\subseteq\Sigma$ for every $b\in\Sigma$.
+\end{theorem}
+\begin{proof}\leanok
+    Changing the trial energy by $\delta$ increases relative residual
+    by at most $|\delta|$, giving closedness. For $a\ge b$ and
+    $0<t<\varepsilon$ in $S$ use the integer part of $(a-b)/t$ as
+    the number of additions of $t$ to $b$. This gives points of
+    $\Sigma$ arbitrarily close to $a$.
+\end{proof}
