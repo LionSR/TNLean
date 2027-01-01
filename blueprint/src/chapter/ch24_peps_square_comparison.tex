@@ -1,0 +1,244 @@
+\chapter{Local comparison across two periodic seams}
+\label{ch:peps_square_comparison}
+
+Question~9 of \cite[Section~2.2]{Cirac2019OpenProblems} asks about a
+single tensor on growing tori. A local comparison between two volumes
+can use two vectors with errors at different seams. We give finite
+bounds on their overlap, the action of all partial Hamiltonians and
+the error of a local test. The spectral estimate uses a comparison
+in each direction to distinguish a ground level from an excited one.
+
+\section{Preparing the missing regions}
+
+\begin{definition}[Independent insertions]
+    \label{def:peps_independent_insertions}
+    \lean{TNLean.PEPS.TorusCover.Piece,TNLean.PEPS.TorusCover.Split,
+        TNLean.PEPS.TorusCover.IsInsertion,TNLean.PEPS.TorusCover.preparation,
+        TNLean.PEPS.TorusCover.recoveryCost,TNLean.PEPS.TorusCover.informationCost}
+    \leanok
+    Partition a finite spin system into $A,C,B_1,\ldots,B_m$.
+    For each $i$ choose $S_i\subset A\cup C$ with the regions
+    $S_iB_i=S_i\cup B_i$ pairwise disjoint. An insertion on $S_i$
+    has the form $X\mapsto K_i(X\otimes I_{B_i})K_i^\dagger$ with
+    $\operatorname{tr}_{B_i}K_i^\dagger K_i=I_{S_i}$.
+    For a unit vector $\psi$ with marginals $\rho$ write
+    \begin{align}
+        d&=S(A)+S(C)+\sum_i\bigl(S(S_iB_i)-S(S_i)\bigr),\notag\\
+        D&=I(A:C)+\sum_i I(B_i:(S_iB_i)^c).\notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Preparing a pure state from two independent inputs]
+    \label{thm:peps_seam_preparation}
+    \lean{TNLean.PEPS.TorusCover.Split.recoveryCost_eq,
+        TNLean.PEPS.TorusCover.Split.recoveryCost_le,
+        TNLean.PEPS.TorusCover.Split.exists_preparation}
+    \leanok
+    \uses{def:peps_independent_insertions}
+    Some independent insertions applied to $\rho_A\otimes\rho_C$
+    produce a state $\sigma$ with
+    $\langle\psi,\sigma\psi\rangle\geq e^{-d}\geq e^{-D}$.
+\end{theorem}
+\begin{proof}\leanok
+    By purity, $D-d=\sum_i S(B_i)-S(\bigcup_i B_i)\geq0$.
+    Regularize the marginal states by mixing in the normalized identity.
+    For $\tau=\bigotimes_i\rho_{S_i B_i}$, $\nu=\bigotimes_i\rho_{S_i}$
+    and $\xi=\rho_A\otimes\rho_C$, apply the three-lines theorem to
+    $\langle\psi,\tau^{z/2}\nu^{-z/2}\xi^{z/2}\psi\rangle$.
+    The logarithmic derivative at zero tends to $-d/2$.
+    At $\operatorname{Re}z=1$ the squared modulus is at most the
+    overlap with the output for $K_i=\rho_{S_i B_i}^{z/2}
+    (\rho_{S_i}^{-z/2}\otimes I_{B_i})$. The trace condition bounds
+    the Hilbert--Schmidt norms, so a convergent subsequence removes the noise.
+\end{proof}
+
+\begin{lemma}[Cycling a purified input]
+    \label{lem:peps_seam_cycle_weight}
+    \lean{TNLean.PEPS.TorusCover.cycleOverlap_eq,
+        TNLean.PEPS.TorusCover.cycleOverlap_lower,
+        TNLean.PEPS.TorusCover.cycleOverlap_of_preparation}
+    \leanok
+    Let $\phi$ have norm one and Schmidt rank one across $S$.
+    If $|\langle\psi,U\phi\rangle|^2\geq e^{-D}$, put $w=U^\dagger\psi$.
+    On $k\geq1$ copies of $w$ the expectation of cycling the $S$
+    registers is at least $e^{-kD}$.
+\end{lemma}
+\begin{proof}\leanok
+    Contracting the complementary registers gives
+    $\operatorname{tr}(\rho_S(w)^k)$. This is at least $\|\rho_S(w)\|^k$
+    and $\|\rho_S(w)\|\geq|\langle w,\phi\rangle|^2$. The marginal
+    retains the squared norm of $w$.
+\end{proof}
+
+\section{A common stopping time on the torus}
+
+\begin{definition}[Two layers of strips]
+    \label{def:peps_torus_strip_layers}
+    \lean{TNLean.PEPS.TorusCover.InBand,TNLean.PEPS.TorusCover.StripCover,
+        TNLean.PEPS.TorusCover.bands,TNLean.PEPS.TorusCover.torusCover,
+        TNLean.PEPS.TorusCover.TermBounds,TNLean.PEPS.TorusCover.torusSweep}
+    \leanok
+    On an $n\times h$ torus with $n,h\geq2$ let $A_i\geq0$ have
+    specified supports of graph diameter at most $a$ and cardinality
+    at most $\ell$. Each site belongs to terms of total norm at most
+    $b$. Mark an anchor in each support. Divide the first circle into
+    $m\geq1$ equal intervals on the real circle. The first layer
+    consists of strips about the midpoints and the second of strips
+    about the endpoints, each with radius $8n/(20m)$.
+    For a strip let $B$ be the sum of terms anchored in it. One sweep
+    applies $W_s(B)=\exp(-s B^2/2)$ on the first layer and then on the
+    second, with $s\geq0$.
+\end{definition}
+
+\begin{theorem}[Simultaneous invariance under partial evolutions]
+    \label{thm:peps_stable_torus_pair}
+    \lean{TNLean.PEPS.TorusCover.InBand.unique,TNLean.PEPS.TorusCover.InBand.move,
+        TNLean.PEPS.TorusCover.covered_column,TNLean.PEPS.TorusCover.separated_bands,
+        TNLean.PEPS.TorusCover.IsLayer.output_energy,
+        TNLean.PEPS.TorusCover.exists_filtered_pair,
+        TNLean.PEPS.TorusCover.StripCover.factorize,
+        TNLean.PEPS.TorusCover.Filtered.three_evolutions,
+        TNLean.PEPS.TorusCover.exists_stable_torus_pair,
+        TNLean.PEPS.TorusCover.torus_pair_at_precision}
+    \leanok
+    \uses{def:peps_torus_strip_layers}
+    Suppose $20m(d+1)a\leq n$ for $d\geq0$ integral,
+    $\delta>0$, $s\delta^2\geq1$, and $r\geq1$ is an integer.
+    Given two vectors of norm at most one, some common $j\in[1,r]$
+    sweeps give outputs $v$ satisfying, for both outputs, all subsums
+    $H$ of the interaction and $|t|\leq T$,
+    \begin{align}
+       \|(e^{itH}-I)v\|
+       &\leq \frac{2nhb(2\ell b)^{d+1}T^{d+2}}{(d+2)!}
+           +2\sqrt{2/r}+3\sqrt{2Tm\delta}.\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Each support fits in its strip enlarged to radius $9n/(20m)$,
+    so terms on distinct strips of one layer commute.
+    Since $|x|e^{-sx^2/2}\leq\delta$, each layer leaves at most
+    $m\delta$ energy in its sum. At one sweep the two losses of
+    squared norm add to at most $2/r$. The output is within
+    $\sqrt{2/r}$ of the preceding first-layer output.
+    Delete the terms within $4n/(20m)$ of endpoints. The remaining
+    sum is bounded above by the first layer. Truncating the relative
+    propagator to radius $6n/(20m)$ about the endpoints gives the
+    factorial error and two evolutions bounded in energy by the second
+    layer. Use $|e^{itx}-1|^2\leq2|t|x$ for $x\geq0$ on all three factors.
+\end{proof}
+
+\begin{lemma}[Testing an orthogonal vector on a second geometry]
+    \label{lem:peps_seam_sector_transfer}
+    \lean{TNLean.PEPS.TorusCover.SplitEvolution,
+        TNLean.PEPS.TorusCover.SplitEvolution.ground_detected,
+        TNLean.PEPS.TorusCover.RepresentsOn,TNLean.PEPS.TorusCover.FilterTest,
+        TNLean.PEPS.TorusCover.small_transition,TNLean.PEPS.TorusCover.AgreesOn.lift_bound,
+        TNLean.PEPS.TorusCover.sector_transfer}
+    \leanok
+    Let $A,G$ be Hermitian, $\operatorname{spec}G\subset\{0\}\cup[d,\infty)$,
+    $d>0$, and $P$ the projection below $d$. Take $p,w,Q$ of norm
+    at most one with $w\perp p$, a region $J$, and $R=Cw$ for a
+    contraction $C$ outside $J$. Assume the following bounds at
+    $s>0$, $T\geq0$ with nonnegative errors.
+    \begin{itemize}
+        \item For contractions $Z$ on $J$ assume
+        $\|PZP-\langle p,Zp\rangle P\|\leq\mu$.
+        For contractions $O$ outside $J$ some scalar $x$ satisfies
+        $\|W_s(A)Op-xp\|\leq\alpha$.
+        \item For $|t|\leq T$ assume $\|e^{itA}w-w\|\leq\eta$
+        and suppose there are $U,V$ with $\|V\|\leq1$ and
+        $\|e^{itG}-UV\|+\|U^\dagger Q-Q\|+\|VR-R\|\leq\delta$.
+    \end{itemize}
+    Then
+    \begin{align}
+        |\langle Q,R\rangle|&\leq
+        \alpha+\sqrt\mu+\eta+\delta+e^{-sd^2/2}+4e^{-T^2/(2s)}.\notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Average the split evolution with a Gaussian to replace the overlap
+    by $\langle PQ,R\rangle$. A unitary outside $J$ takes
+    $\|PQ\|p$ within $\sqrt\mu$ of $PQ$ by the purification bound.
+    In the resulting transition $\langle w,Op\rangle$ insert $W_s(A)$
+    on $w$, move it to $Op$ and use $w\perp p$.
+\end{proof}
+
+\section{The forward and reverse comparisons}
+
+\begin{definition}[Complementary estimates]
+    \label{def:peps_seam_witness}
+    \lean{TNLean.PEPS.TorusCover.SmallOnOneSide,TNLean.PEPS.TorusCover.Witness,
+        TNLean.PEPS.TorusCover.windowError,TNLean.PEPS.TorusCover.isolationError}
+    \leanok
+    Write $G=\sum_{i=1}^m M_i$ with $G$ Hermitian.
+    For $\|Q\|,\|R\|\leq1$ assume that for each $i$ either
+    $\|M_i^\dagger Q\|\leq\delta$ or
+    $\|M_i e^{itG}R\|\leq\delta$ throughout $|t|\leq T$.
+    For $T,\delta\geq0$ and $s,d>0$ put
+    \begin{align}
+        z&=|\langle Q,R\rangle|,\quad
+        u_s=m\delta T+2e^{-T^2/(2s)},\quad
+        b=\max(u_s,u_{2s})+e^{-sd^2/2}.\notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Two comparisons in full trace norm]
+    \label{thm:peps_seam_marginal}
+    \lean{TNLean.PEPS.TorusCover.amplitude_evolution_le,
+        TNLean.PEPS.TorusCover.witness_of_filtered_terms,
+        TNLean.PEPS.TorusCover.Witness.spectrum_near,
+        TNLean.PEPS.TorusCover.Witness.no_drop,
+        TNLean.PEPS.TorusCover.Witness.energy_bound,
+        TNLean.PEPS.TorusCover.Witness.filtered_test,
+        TNLean.PEPS.TorusCover.Witness.marginal_comparison}
+    \leanok
+    \uses{def:peps_seam_witness}
+    Take two instances of Definition~\ref{def:peps_seam_witness},
+    with generators $G,H$ and primed parameters in the second.
+    Let $a>0$ and $e\in\mathbb R$ satisfy
+    \begin{align}
+        \operatorname{spec}G&\subset\{e\}\cup[e+2d,\infty),
+        &\operatorname{spec}H&\subset[-e/a,\infty).\notag
+    \end{align}
+    Suppose $z>b$ and $z'>u'_{s'}+e^{-s'(d/a)^2/2}$.
+    Let $P$ be the projection of $G$ below $d$ and $p,\Omega$ unit vectors.
+    For every contraction $O$ on a region $J$ assume
+    $POP=\langle\Omega,O\Omega\rangle P$. Let $B$ be the Gaussian
+    average of $e^{itG}(O-\langle p,Op\rangle I)e^{-itG}$
+    at fixed variance. Suppose $\|Be^{itG}R\|\leq\epsilon$
+    throughout $|t|\leq T$. Then
+    \begin{align}
+        (z-b)se^2&\leq4b,\notag\\
+        \|\rho_J(\Omega)-\rho_J(p)\|_1
+        &\leq\frac{\epsilon+2e^{-T^2/(2s)}+2e^{-sd^2/2}}{z-b}.\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Differentiating $\langle Q,e^{itG}R\rangle$ gives a derivative of
+    modulus at most $m\delta$. Integrating and averaging replaces
+    $e^{itG}$ by $W_s(G)$ with error $u_s$ relative to the initial
+    overlap. On $H$ this locates spectrum within $d/a$ of zero,
+    hence $e>-d$. Now $W_s(G)$ is within $e^{-sd^2/2}$ of
+    $e^{-se^2/2}P$. The estimates at $s,2s$ give the energy bound and
+    $e^{-se^2/2}|\langle Q,PR\rangle|\geq z-b$.
+    Average the test on $R$ and use
+    $PBP=(\langle\Omega,O\Omega\rangle-\langle p,Op\rangle)P$.
+    Duality gives the trace norm.
+\end{proof}
+
+\begin{lemma}[A single limit over all sizes]
+    \label{lem:peps_seam_common_limit}
+    \lean{TNLean.PEPS.TorusCover.common_multiple_limit,
+        TNLean.PEPS.TorusCover.common_limit}
+    \leanok
+    Let $f(n)$ lie in a complete metric space. For some $0\leq r<1$
+    suppose $\operatorname{dist}(f(n),f(2n))\leq r^n$ eventually.
+    If $\operatorname{dist}(f(n),f(kn))\to0$ for every fixed integer
+    $k\geq2$, then $f(n)$ has a limit $x$ with
+    $\operatorname{dist}(f(n),x)\leq2r^n$ eventually.
+\end{lemma}
+\begin{proof}\leanok
+    Summing the doubling errors from any large $n$ gives at most
+    $2r^n$. Two such sequences starting at $n$ and $m$ have the
+    same limit by comparison to the one starting at $mn$.
+\end{proof}

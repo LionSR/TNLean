@@ -11,6 +11,15 @@ with ordered group constraints and separates the Lean proofs from the
 analytic torus classification for two local blocking equations.
 [Exact finite checks](check-radial-fusion.py) also test the ordered $S_3$ examples.
 
+## Comparing square tori across two seams
+
+[Can a larger square choose a different ground state?](torus-square-comparison.md)
+gives a proposed route to exponential local convergence and a polynomial
+single-tensor approximation in Question 9 of Cirac, Garre-Rubio and
+Pérez-García. The proof map distinguishes the finite theorems in Lean
+from the geometric arguments still to be formalized. The [finite checks](check-square-comparison.py)
+include a noncommuting spin model with size-dependent marginals.
+
 ## Quantum Wielandt indices, finite rings and spectral gaps
 
 [Exact quantum Wielandt indices and finite-size scaling](sharp-index-and-scaling.md)
