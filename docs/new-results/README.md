@@ -412,6 +412,14 @@ unchanged at every anchor. For one fixed interaction, two sets of
 local charts and overlap estimates then suffice to compare ground
 state marginals without assuming a rate of convergence in energy.
 
+## A two-copy swap alternative
+
+[What can prevent an approximate swap?](torus-swap.md)
+isolates a possible obstruction to turning a positive overlap
+into agreement of joint marginals. A large discrepancy requires
+a low-energy vector in one copy, orthogonal to the original state
+and still visible in the corrected exchange.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)
