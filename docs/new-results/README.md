@@ -49,6 +49,22 @@ period-dependent spanning bound, the all-ring ground-state dichotomy,
 the optimal $L^3/N^2$ law for W, finite-size Dicke gaps and the
 entanglement estimates from projector decay.
 
+## One periodic PEPS from an open patch
+
+[From an open patch to one tensor on every large square torus](periodic-patch.md)
+transfers a mean interior marginal to a pure PEPS on the original alphabet.
+The tensor works without a divisibility condition, with an explicit
+finite-size error. This gives existence for every locally convergent
+pure family. The [exact example](check-periodic-patch.py) traces a coherent
+sum of Bell-pair configurations.
+
+[A small physical record for local PEPS approximation](projected-torus.md)
+gives a sample-size independent bound for any homogeneous cluster point,
+then a polynomial comparison to one finite-range gapped torus. Full
+convergence with a power rate on the even samples gives polynomial cost
+for the entire family. The [hand calculation](check-projected-torus.py)
+shows why retaining several projected outcomes matters.
+
 ## Periodic representations of translation-invariant chains
 
 [The cost of closing a translation-invariant chain](periodic-bond/README.md)

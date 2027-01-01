@@ -4899,6 +4899,42 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   rather than assuming a bound on their sum. It has no private-memory or
   source-Schmidt-rank dimension bound.
 
+## A single tensor from a finite open patch
+
+[Periodic patches](new-results/periodic-patch.md) gives a
+finite-to-periodic construction for the local question in
+arXiv:1903.09439, Section 2.2.
+
+- `TNLean.PEPS.Approximation.Periodic.Next` allows one clock step
+  or a reset after a permitted length. `TNLean.PEPS.Approximation.Periodic.Legal`
+  matches the phases on the four edges. `TNLean.PEPS.Approximation.Periodic.ValidAt`
+  imposes this at a site. `TNLean.PEPS.Approximation.Periodic.Grid.realize`
+  recovers two cyclic clocks from validity everywhere.
+  `TNLean.PEPS.Approximation.Periodic.Grid.Separated` asks for a physical
+  marker discrepancy off the test. `TNLean.PEPS.Approximation.Periodic.Grid.separated`
+  obtains it for distinct grids on sufficiently large tori.
+- `TNLean.PEPS.Approximation.Periodic.OpenBonds.Ends` pins
+  absent outgoing edges. `TNLean.PEPS.Approximation.Periodic.OpenBonds.Allowed`
+  also enforces the actual virtual ranges. `TNLean.PEPS.Approximation.Periodic.OpenBonds.value`
+  recovers the original open coefficients with padding.
+  `TNLean.PEPS.Approximation.Periodic.Test.Fits` fixes the ket and bra
+  letters at tested sites and identifies them elsewhere.
+  `TNLean.PEPS.Approximation.Periodic.Test.Match` tests the record letters
+  when a label is absent from the patch. `TNLean.PEPS.Approximation.Periodic.Test.one_patch`
+  evaluates a test supported inside one patch.
+- `TNLean.PEPS.Approximation.Periodic.HasLocalLimit` requires
+  convergence to a single labelled marginal along every choice of
+  positions. `TNLean.PEPS.Approximation.Periodic.Entry.Realizes` also
+  requires the repeated tensor to be eventually nonzero.
+  `TNLean.PEPS.Approximation.Periodic.Entry.Approximates` asks instead
+  for eventual nonvanishing and a common limit of the full trace-norm
+  errors at most the prescribed tolerance. It does not require
+  convergence of the target itself.
+  `TNLean.PEPS.Approximation.Periodic.synthesize` gives a tensor realizing
+  the patch construction's limit. `TNLean.PEPS.Approximation.Periodic.synthesize_approximation`
+  uses a target limit to bound the error by the interior mean error
+  plus a boundary term.
+
 ## Nested regional cylinders
 
 ### `ManyBody.dependentRegionCylinder`
@@ -5602,6 +5638,37 @@ and
 | `Matrix.IsKoszulSubspace S` | A subspace `S ≤ M_4(ℂ)` admits a linear isomorphism `φ : (Fin 4 → ℂ) ≃ₗ[ℂ] S` satisfying `(φ x).1 *ᵥ x = 0` for every `x : Fin 4 → ℂ` (equivalently `(φ x) y = -(φ y) x`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Second non-compressed irreducible singular class in `Matrix.allSingular_classification_fin_four`; every irreducible `S ≤ M_4(ℂ)` satisfies `HasWordExpansion` (`Matrix.hasWordExpansion_of_irreducible_le_four`), whose proof does not use the classification. |
 | `Matrix.wordExpand S K p` | For `S, K ≤ R` in a `ℂ`-algebra `R` and `p : ℕ`, the length-`p` word-insertion subspace `⨆ a : Fin p, S ^ a.1 * K * S ^ (p - 1 - a.1)` (equal to `S ^ p` when `K = S` and `0 < p`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Inductive multi-block lifting operator (`Matrix.finrank_le_wordExpand_pi`). |
 | `Matrix.HasWordExpansion S₀` | For a subspace `S₀ ≤ M_d(ℂ)`, every `p > 0` and every `K ≤ S₀` satisfy `finrank ℂ K ≤ finrank ℂ (wordExpand S₀ K p)` | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Established unconditionally for all irreducible `S₀ ≤ M_d(ℂ)` with `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`), yielding unconditional `D ≤ 4` Theorem 4.1 equivalence, arbitrary-`D` multi-4-block lifting, and reducible faithful `D = 5` root bounds (`QuarticRootRank.lean`); for arbitrary matrix dimension `d` across irreducible matrix-rank-`≤ 2` subspaces (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`, `QutritRootRank.lean`), irreducible subspaces of dimension `≤ 4` (`Matrix.hasWordExpansion_of_irreducible_finrank_le_four`, `LowDimWordExpansion.lean`), full left-right skew-symmetric subspaces `P⁻¹ * Skew_d(ℂ) * Q⁻¹` with `d ≥ 3` (`Matrix.hasWordExpansion_of_equiv_skew`, `LowDimWordExpansion.lean`), and irreducible subspaces sending a subspace `U` with `2 ≤ dim U < d ≤ dim U + 2` into a line (`Matrix.hasWordExpansion_of_compressed_line`, `LineCompression.lean`), yielding arbitrary-`D` low-rank root-channel bounds (`LowRankRootRank.lean`) and unconditional qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence across all bond dimensions `D ∈ ℕ` (`QuquartRootRank.lean`); and at `d = 5` for all irreducible matrix-rank-`≤ 3`, `(3, 1)`-compressed, and `(4, 2)`-compressed subspaces (`QuinticCompressedExpansion.lean`, `QuinticRankThreeRootRank.lean`). |
+
+## Projected samples and quantitative local approximation
+
+[Projected tori](new-results/projected-torus.md) separates an estimate
+against a specified finite sample from a comparison with the full
+target family in Question 9 of arXiv:1903.09439.
+
+- `TNLean.PEPS.Approximation.Projection.Ground` asks for a normalized
+  vector spanning the ground line of the sum of translates of one
+  fixed interaction, with the given gap.
+  `TNLean.PEPS.Approximation.Projection.GappedFamily` imposes this
+  at all sufficiently large sides with one gap parameter.
+  `TNLean.PEPS.Approximation.Projection.Ground.homogeneous` gives
+  equality of translated marginals. `TNLean.PEPS.Approximation.Projection.Ground.fold`
+  transports an even sample to a square with four spins per site
+  under the stated Hermiticity and norm bounds.
+- `TNLean.PEPS.Approximation.Projection.LocalRead` requires that,
+  after fixing the recorded outcome, the physical letter at each
+  patch site depend only on the input letter assigned there.
+  `TNLean.PEPS.Approximation.Projection.exists_mean_patch` uses it
+  to retain prescribed data when passing to one pure patch.
+- `TNLean.PEPS.Approximation.Projection.EvenRate` is a power-law
+  estimate on the origin marginals of the even samples.
+  `TNLean.PEPS.Approximation.Projection.PolynomialAt` bounds the
+  bond by a polynomial in inverse accuracy at a fixed test.
+  `TNLean.PEPS.Approximation.Projection.GappedFamily.even_comparison`
+  gives a tensor for each sufficiently large even sample.
+  `TNLean.PEPS.Approximation.Projection.GappedFamily.polynomial`
+  additionally assumes full convergence at the origin and a power
+  rate on even samples to the same limit. A rate on even samples
+  alone leaves convergence on odd samples open.
 
 ## Settings of the two-dimensional area law and PEPS approximation
 

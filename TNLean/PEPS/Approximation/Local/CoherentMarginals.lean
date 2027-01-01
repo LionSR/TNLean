@@ -149,6 +149,27 @@ private theorem HasExteriorRecord.smul {R : Finset V} {u v : EuclideanSpace ℂ 
   refine ⟨P, hP, ?_, ?_⟩ <;>
     simp only [WithLp.ofLp_smul, cutMatrix_smul, Matrix.smul_mul, hu, hv, smul_zero]
 
+omit [DecidableEq I] in
+/-- When every pair is separated off the same test, the normalized coherent
+sum has precisely the convex combination of the branch marginals. -/
+theorem norm_regionState_sum_of_exteriorRecords (R : Finset V)
+    (u : I → EuclideanSpace ℂ (Config X)) (hu : ∀ i, ‖u i‖ = 1)
+    (c : I → ℂ) (hc : ∑ i, ‖c i‖ ^ 2 = 1)
+    (record : ∀ i j, i ≠ j → HasExteriorRecord R (u i) (u j)) :
+    ‖∑ i, c i • u i‖ = 1 ∧
+    regionState (∑ i, c i • u i) R = ∑ i, (‖c i‖ ^ 2 : ℝ) • regionState (u i) R := by
+  classical
+  constructor
+  · have h := orthonormal_of_exteriorRecords u hu fun i j hij ↦ ⟨R, record i j hij⟩
+    apply (sq_eq_one_iff.mp ((norm_sq_sum_weights h c Finset.univ).trans hc)).resolve_right
+    exact (neg_one_lt_zero.trans_le (norm_nonneg _)).ne'
+  · rw [regionState_sum_of_exteriorRecords R _ Finset.univ
+      (fun i _ j hij ↦ (record i j hij).smul (c i) (c j))]
+    simp only [regionState_smul_weight, Complex.coe_smul, Finset.compl_univ, Finset.sum_empty]
+    rw [regionState_eq_cutMatrix_mul_conjTranspose (0 : EuclideanSpace ℂ (Config X)) R,
+      WithLp.ofLp_zero, cutMatrix_zero,
+      Matrix.zero_mul, add_zero]
+
 /-- The full trace-norm error is bounded by the weighted errors of the good branches and twice
 the total probability of the bad branches. Global orthonormality computes the trace of the bad
 remainder even when it retains off-diagonal terms. -/
