@@ -1,163 +1,115 @@
-# A gap seen through a symmetry
+# Which charges must become gapless?
 
-Why is it hard to read a gap from symmetric measurements? On a qubit
-chain, let each flipped spin cost one unit of energy and allow only
-operators that preserve parity. The cheapest physical excitation costs
-one. The cheapest excitation that can be made from the all-zero state
-by a symmetric operator costs **two**. Two separated flips are allowed
-even though one is forbidden.
+On a qubit chain let each flipped spin cost one, and allow only
+operators that preserve parity. The cheapest physical excitation
+costs one. The cheapest excitation a symmetric operator can make
+from the all-zero state costs **two**. Two separated flips are
+allowed even when one is forbidden. Conversely, a gapless neutral
+mode can coexist with a positive cost to change parity.
 
-We ask the same question for matrix product operator (MPO) symmetry.
-Several charges may fuse in more than one way, and the symmetry line
-may have no inverse. There are two problems. Can a cheap excitation
-disappear when projected to a chosen fusion channel? Can a finite set
-of ordered vacua account for all the low levels?
+Can we tell which charges have arbitrarily cheap excitations by
+looking at the ground state? For finite fusion chains we propose a
+[necessary and sufficient rule](classification.md).
 
-**The result in brief.** Under the assumptions below the projection
-retains a calculable positive fraction. A gap above finitely many
-vacua exists for the physical model exactly when it exists for the
-symmetric observables. The sizes of the gaps and the number of vacua
-can differ. Nontrivial residual topological order precludes either gap.
-
-## The model and what is measured
+## Read the state first
 
 A site carries an object $X$ of a finite unitary fusion category
-$\mathcal C$. After fixed blocking $X$ contains every simple charge.
-Symmetric operators on $\ell$ sites form
-$B_\ell=\mathrm{End}_{\mathcal C}(X^{\otimes\ell})$. Write $B$ for
-their infinite chain. A physical basis consists of paths in a
-finite indecomposable unitary right module $\mathcal M$ for $\mathcal C$.
-The symmetry lines are its module endofunctors. Their common
-topological bulk has charges in the center $Z(\mathcal C)$.
+$\mathcal C$, with $d_X>1$. Some power contains every simple object.
+The symmetric observables on $n$ sites form
+$B_n=\operatorname{End}_{\mathcal C}(X^{\otimes n})$. Allow fixed
+blocking. Use a bounded periodic finite-range Hamiltonian in this
+chain and a pure periodic ground state. No matrix product assumption
+is made on that state.
 
-The [open MPO test](intervals.md) checks this description on **every**
-interval with finitely many tests. It needs endpoint readings, adjoints
-and a specified physical support. One layer of the proposed MPO
-suffices even if its stacks require unbounded memory. The reference
-category, paths, junctions and transport across a twisted seam are
-inputs. Periodic traces alone do not give these data.
+A charge in $\mathcal U=Z(\mathcal C)$ can sometimes end on the
+state without changing its representation. Collect **all** these
+endings, including multiplicities and their products, in the
+absorption algebra $A$. [Periodicity and purity](locality.md) make
+it commutative in the braided sense. After adjoining the endings
+there are two kinds of simple lines.
 
-For a pure state $\omega$ of $B$, count the independent ways each
-bulk charge $z$ can be absorbed. Precisely, count intertwiners from
-the representation with $z$ added back to the original representation.
-With these multiplicities the charges form an algebra $A_\omega$.
-Use the **whole** algebra. Set
-$D=\sum_{a\ \mathrm{simple\ in}\ \mathcal C}d_a^2$.
-For a pure state invariant under a fixed shift power the algebra is
-[braided commutative](locality.md). The residual order then has
-dimension $D^2/d(A_\omega)^2$. It is trivial exactly when
-$d(A_\omega)=D$.
+* A **local** line is invisible away from its endpoint on both
+  sides. These are the residual charges $\mathcal R=\mathcal U_A^0$.
+* Other lines can leave a detectable string on one side. Both kinds
+  together form the right modules $\mathcal T=\mathcal U_A$.
 
-## The gap on the infinite line
-
-Take a bounded periodic finite-range Hamiltonian in $B$ and a pure
-periodic ground state. Energies refer to local excitations completed
-in the state's Hilbert space, with the ground energy set to zero.
-For a physical path model use the state extended by the canonical
-conditional expectation onto $B$. This specifies the state being
-compared even in a broken phase.
-
-* [Gap transfer](infinite.md) holds in both directions for a gap
-  above a finite vacuum space. If the symmetric gap is $g$, the
-  physical gap is at least $g/n_*$, with $n_*$ a finite return
-  length. The number of physical vacua equals
-  $\dim\mathrm{Hom}_{Z(\mathcal C)}(L,A_\omega)$, where $L$ is
-  the physical boundary algebra. The maps here are maps of objects.
-* If the symmetric vacuum space is finite and **the residual order
-  is nontrivial**, the two spectra are both $[0,\infty)$. In
-  particular the low energies are bulk excitations. A trivial
-  residual order does not guarantee a gap.
-
-### Two calculations explain why
-
-**Fuse far apart.** Include the fields the state can already absorb.
-Put two remaining simple charges $Y,V$ far apart. The fraction of
-squared norm that survives projection to one specified copy of
-$Z\subset YV$ tends to
+Write $e_a$ for the bottom of the infinite-chain energy spectrum
+in sector $a$, using the same local Hamiltonian and the vacuum as
+energy zero. For each connected commutative Q-system $A$ the allowed
+tables of finite thresholds obey just three rules.
 
 $$
-                         \frac{d_Z}{d_Y d_V}.
+ \boxed{\quad e_a\ge0,\qquad e_z=0\ (z\in\mathcal R),\qquad
+      e_c\le e_a+e_b\ (c\subset ab).\quad}
 $$
 
-[The calculation](charged.md) only needs the moving charge to be on
-one specified side of the spectator. If $n$ copies of $Y$ first
-return to the vacuum, a charged excitation of energy $e$ would give
-a neutral one of energy $ne$. The projection has positive weight
-and the vacuum overlap vanishes, so $ne\ge g$. The initial qubit
-example attains equality. [It is sharp for every return length](examples.md).
-The same argument adds spectral energies in any allowed channel.
-Small positive neutral energies therefore fill the positive half-line
-by taking sums and limits.
+The zero need not be an eigenvalue. With nontrivial residual order
+and finite vacuum dimension, the neutral spectrum and **each**
+residual spectrum fill $[0,\infty)$. A finite set of ordered
+vacua cannot explain this. Other lines can stay massive, even
+when their fusion [does not split off an independent system](dyon.md).
 
-**Cut once.** With a physical gap, a local correction of mismatched
-paths lets us apply the spin-chain split theorem. Now the two halves
-have separate representation labels. Let $P_{ij}$ count occurrences
-of a left and right pair, keeping only occupied rows and columns.
-Let $M_a$ count how adding charge $a$ changes the left label.
-For $R=\sum_a d_a M_a$, [opening a charge at the cut](cut.md) gives
+## Three ideas behind the rule
 
-$$
-  d(A_\omega)=\mathrm{tr}(P^{\mathsf T}RP)
-          \ \ge\ \mathrm{tr}(R)\ \ge\ D .
-$$
+1. [Fuse far apart](charged.md). The fraction of squared norm that
+   survives projection to one specified copy of $c\subset ab$ tends
+   to $d_c/(d_a d_b)$. No allowed channel loses all the amplitude.
+2. [Swap two copies](residual.md). Insert a local charge and its
+   dual while swapping a long interior. A positive threshold would
+   suppress the overlap with every exterior operation exponentially
+   in the buffer width. Optimize the exterior. The information cost
+   then counts correlations between the interior and the buffers.
+   Even an extensive entropy contribution cancels in that difference.
+3. [Build a model](classification.md). Mobile particles give the
+   chosen costs. Nested pairs remove unwanted ways of ending charge
+   lines. Identifying their common residual order leaves exactly
+   $A$. For each $A$ one state works for all its allowed tables.
 
-Keep the diagonal terms for the first inequality. For the second,
-$R/D$ is a nonzero projection by the fusion rules. This rules out a
-gap for nontrivial residual order.
+## Can we open a gap continuously?
 
-### Which boundary does the state select?
+Fix a list of charges to keep above a **uniform** positive
+threshold and a limit on the number of physical vacuum sectors.
+[The path theorem](paths.md) gives a second proposed rule. Keep
+the allowed absorption algebras and join any two related by
+inclusion. Two vertices admit continuously connected microscopic
+representatives exactly when they lie in one component. One
+can reach a gapped representative if the component contains a
+Lagrangian algebra. The path includes a continuous choice of pure
+symmetric state.
 
-[Remove an interval](exterior.md). All operators commuting with the
-symmetric observables to its left and right can be expanded using
-local charge tensors and the maps that absorb them. The same formula
-between two different representations describes changes of sector.
-For a gapped state the recovered algebras give a [physical path
-boundary on each interval](recovery.md). Every such boundary occurs
-after fixed blocking. This classifies the inclusion of observable
-algebras and leaves the detailed many-body state undetermined.
+In a [four-point example](four.md) a gapped endpoint meets
+every individual charge test and has one vacuum. To get there
+continuously requires **two** physical sectors somewhere along
+the way. This is why the products of charge endings matter.
 
-## What can a finite sample establish?
+There is also a [directed version](persistent.md) if a charge must
+stay massive from the time it becomes massive. Two distinct
+algebras can have exactly the same list of soft charges. In a
+[second example](reverse.md) forgetting some charge endings
+while retaining that list lets us open a gap with one vacuum.
 
-The finite and infinite arguments are independent. A finite ring may
-have a tiny splitting of two ordered vacua. An open sample may have
-soft end modes.
+A failed boundary test has a [finite certificate](local_certificate.md).
+One needs symmetric local expectations, the interaction and the
+marked algebra data. Success of a finite test alone cannot establish
+a gap. [The Ising example](ising_test.md) takes just one bond.
 
-* **Actual boundary Hamiltonian.** The [disk construction](disk.md)
-  puts the symmetric action, with specified ends or twists, on a
-  gappable Levin–Wen boundary. The constrained spectra agree exactly.
-  If the term norms at each site sum to at most $J$, a penalty
-  $\Delta>16J+W$ per violation protects the entire window through
-  $E_1+W$ in the ambient system for large sizes. Additional levels
-  can occur higher up.
-* **Test every fixed band.** Suppose states of energy $E_1+o(1)$
-  converge in the bulk to a pure $\omega$ with $d(A_\omega)<D$.
-  Then [every fixed $r$](spectrum.md) satisfies
-  $E_{r+1}-E_1\to0$. No periodicity or exact matrix product ground
-  state is assumed. This excludes a gap above finitely many ordered
-  levels. Growing exact degeneracy is still possible.
-* **Count the cost of symmetry breaking.** A [single endpoint](corners.md)
-  gives the least nonzero module rank $p$ of the symmetry category as a lower
-  bound on the number of collapsing levels. This holds on the
-  [untwisted ring](minimum.md) if the vacuum lies at $E_1+o(1)$, or
-  [over all twists](twists.md) without this requirement. The numbers
-  are one for $\mathrm{Rep}(S_3)$, two for Fibonacci and three for
-  Ising. [Dualities](orbits.md) can exchange phases and raise the cost.
+## Reading by question
 
-**Application.** For the critical [Temperley–Lieb–Jones chains](tlj.md)
-at every integer $k\ge2$, the bulk spectrum fills $[0,\infty)$. On
-long open chains the vacuum block alone has arbitrarily many levels
-within any fixed resolution of any prescribed excitation energy.
-This uses [D. E. Evans's charge calculation](https://arxiv.org/abs/2611.27892)
-and does not give a scaling rate.
-
-## Status and sources
+| Question | Argument |
+|---|---|
+| What must be supplied about a matrix product operator? | [Open interval test](intervals.md), [exterior maps](exterior.md), [path recovery](recovery.md) |
+| Is the physical gap the symmetric gap? | [Transfer and vacuum count](infinite.md), [sharp examples](examples.md), [split cut](cut.md) |
+| What does a finite boundary measure? | [Disk and protected window](disk.md), [fixed bands](spectrum.md), [open models](open_models.md) |
+| How much degeneracy is forced? | [Single end](corners.md), [rings](minimum.md), [twists](twists.md), [duality orbits](orbits.md) |
+| What can charge measurements see? | [Independent register](control.md), [soft sectors](soft.md), [two-copy signal](readout.md), [momentum](momentum.md) |
+| What can change continuously? | [Paths](paths.md), [fixed resolution](resolution.md), [matching](matching.md), [finite groups](groups.md) |
+| What hides at infinity? | [Entropy and half-chain duality](duality.md) |
+| What happens in critical examples? | [Temperley–Lieb–Jones](tlj.md), [finite levels](strip.md), [speed](speed.md), [sectors](tlj_sectors.md), [Heisenberg ring](xxx.md) |
 
 [Chatterjee–Wen, §II](https://arxiv.org/abs/2205.06244) pose the
-correspondence. [Evans–Jones, §5](https://arxiv.org/abs/2507.05185)
-already give the state framework, sector count and anomaly obstruction.
-The Hamiltonian implications above are proposed paper deductions.
-[Sources and checks](checks.md) distinguish the parts checked in
-Lean, the finite diagnostics and the external results used. This
-addresses [#11724](https://github.com/LionSR/TNLean/issues/11724)
-for the specified fusion chains. The classification of arbitrary
-periodic MPO tensors remains open.
+boundary question. [Evans–Jones, §5](https://arxiv.org/abs/2507.05185)
+supply the state framework and anomaly obstructions. These notes
+present paper arguments for [#11724](https://github.com/LionSR/TNLean/issues/11724).
+[Sources and checks](checks.md) separate prior work and Lean proofs
+from the proposed deductions. A phase classification and the recovery
+of local junctions from periodic traces alone remain outside the result.

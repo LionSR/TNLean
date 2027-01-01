@@ -586,3 +586,671 @@ satisfy.
     the number of additions of $t$ to $b$. This gives points of
     $\Sigma$ arbitrarily close to $a$.
 \end{proof}
+
+\subsection{Which charges have arbitrarily small energy?}
+
+Our paper argument predicts the following rule for a finite unitary
+fusion chain with a generating site after blocking. In a pure
+periodic ground state of a bounded periodic finite range interaction,
+adjoin all charge endings absorbed by the state. Among the remaining
+lines, those that are local on both sides must have zero threshold.
+Other lines can be massive. The proposed proof uses a charged swap
+on two copies and a bound on the mutual information of two buffers
+with a long interval between them. Here we give the formalized
+ingredients, including the role of the individual fusion channels.
+The analysis of the infinite chain is separate.
+
+\begin{definition}[Momenta of local preparations]\leanok
+    \label{def:mpo_local_momenta}
+    \lean{MPOTensor.localMomenta}
+    \uses{def:mpo_local_spectrum}
+    Given also a linear map $s:X\to X$, take $P(u,d,s;a)$ to be
+    the set of phases $p$ for which the test for $a\in\Sigma(u,d)$
+    can meet the additional bound $\|u(sx-px)\|<\varepsilon\|ux\|$
+    with the same $x$.
+\end{definition}
+
+\begin{theorem}[Joint addition]\leanok
+    \label{thm:mpo_joint_addition}
+    \lean{MPOTensor.isClosed_localMomenta,
+        MPOTensor.one_mem_localMomenta_iff,MPOTensor.mul_mem_localMomenta}
+    \uses{def:mpo_local_momenta,thm:mpo_channel_spectrum}
+    The phase sets are closed. For the identity shift, phase $1$
+    occurs exactly at the local spectrum. In the setting of energy
+    addition let $s,t,r$ be linear maps on $X,Y,Z$ with
+    $rT_n(x,y)=\chi T_n(sx,ty)$ for a phase $\chi$, and
+    $\|v(ty)\|=\|vy\|$. Then
+    \begin{align}
+        \chi P(u,d,s;a)P(v,f,t;b)&\subseteq P(w,k,r;a+b).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpo_fusion_channel}
+    The phase residual varies by at most the distance between phases
+    times the original norm. It vanishes for phase $1$ and identity
+    shift. For the product use the same norm limits as for energy
+    and write $T_n(sx,ty)-pqT_n(x,y)$ as
+    $T_n(sx-px,ty)+pT_n(x,ty-qy)$. Both relative residual bounds
+    hold eventually, so they can be met simultaneously.
+\end{proof}
+
+\begin{theorem}[A soft charge transports the whole support]\leanok
+    \label{thm:mpo_soft_charge}
+    \lean{MPOTensor.IsFusionRing.backward_closed,
+        MPOTensor.IsFusionRing.momentum_shift_iff}
+    In a finite fusion ring fix $a$ and draw $b\to c$ when $N_{ab}^c>0$.
+    Every forward closed set of labels is backward closed.
+    Give each $b$ a closed set $P_b(E)$ in a compact topological group
+    at each real $E$. If on each edge some left translation takes
+    $P_b(E)$ into $P_c(E)$ simultaneously at all energies, each such
+    inclusion is equality.
+\end{theorem}
+\begin{proof}\leanok
+    Give $b\to c$ weight $d_b N_{ab}^c d_c$. Incoming and outgoing
+    weights at each $b$ both total $d_a d_b^2$ by dimension and
+    duality. No edge can enter a forward closed set. Thus there is
+    a return translation on each edge by applying this to the labels
+    reachable from its target. The composite maps a closed set into
+    itself. Its positive powers have the inverse in their closure
+    by compactness, so the composite maps onto that set.
+\end{proof}
+
+\begin{definition}[Costs of ordered particles]\leanok
+    \label{def:mpo_particle_costs}
+    \lean{MPOTensor.particleCosts,MPOTensor.particleCosts.floorEnergy}
+    In a finite fusion ring with $m$ labels give particle $a$ a
+    price $p_a$. Start at the unit. A step from $b$ to $c$ using
+    $a$ costs $p_a$ and requires $N_{ab}^c>0$.
+    Let $C_n(c)$ consist of the costs of paths of at most $n$ steps
+    to $c$, and set $t_c=\min C_{m-1}(c)$.
+\end{definition}
+
+\begin{theorem}[All particle thresholds from a finite calculation]\leanok
+    \label{thm:mpo_particle_costs}
+    \lean{MPOTensor.particleCosts.shorten,MPOTensor.particleCosts.fuse,
+        MPOTensor.particleCosts.least,MPOTensor.particleCosts.greatest,
+        MPOTensor.particleCosts.exact_iff,MPOTensor.particleCosts.soft_fusion}
+    \uses{def:mpo_particle_costs}
+    Suppose $p_a\ge0$. Then $t_c$ minimizes cost over paths of
+    \emph{all} lengths. It is the greatest table below $p$ with
+    $t_1=0$ and $t_c\le t_a+t_b$ whenever $N_{ab}^c>0$.
+    Thus $t=p$ exactly when $p$ meets those conditions.
+    If $t_a=0$ then $t_c=t_b$ for each such output.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpo_soft_charge}
+    There is a single step to each label. Loop removal never
+    increases cost, leaving at most $m-1$ steps. Associativity
+    lets us combine two paths into one realizing each allowable
+    output at the sum of the costs. Any competing table bounds all
+    path costs from below by induction. For the last claim apply
+    backward closure to each sublevel set of $t$.
+\end{proof}
+
+\begin{corollary}[Continuous bands]\leanok
+    \label{cor:mpo_particle_bands}
+    \lean{MPOTensor.particleCosts.path_iff,MPOTensor.particleCosts.union_bands}
+    \uses{def:mpo_particle_costs,thm:mpo_particle_costs}
+    Suppose also $p_1=0$ and let $W>0$. Attach to every path
+    of cost $x$ with exactly $n$ particles the interval $[x,x+nW]$.
+    For paths ending at $c$ their union is $[t_c,\infty)$.
+\end{corollary}
+\begin{proof}\leanok
+    The minimum is attained. Any allowed path may be padded
+    with unit particles to arbitrary greater length at the same
+    cost, so the widths at the minimum are unbounded.
+\end{proof}
+
+\begin{lemma}[Two tests for the nested pair construction]\leanok
+    \label{lem:mpo_enclosing_pair}
+    \lean{MPOTensor.EnclosingPair.offset,MPOTensor.EnclosingPair.measurableSet_offset,
+        MPOTensor.EnclosingPair.unique_offset,MPOTensor.IsOpenPairing.enclosing_zero_iff}
+    \uses{def:mpo_open_pairing}
+    For two infinite sequences over a finite discrete alphabet, a
+    match from positions $i,j$ means all subsequent entries agree
+    in order. For each $h$ the event of a match with $j-i=h$ is
+    measurable. If the second sequence has no atoms, almost surely
+    there is at most one such $h$. Separately, for an open pairing
+    whose closed operators obey fusion, the fusion average is zero
+    exactly when no nonzero vector has equal left and right insertions
+    for every label.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpo_vacuum_average,thm:mpo_vacuum_distance}
+    The test involves countably many coordinate equalities.
+    Two distinct offsets imply eventual periodicity of the second
+    sequence, a countable exceptional set. For the last test the
+    average is idempotent and its fixed vectors are precisely the
+    vectors with coinciding insertions.
+\end{proof}
+
+\subsection{Two copies and the cost of correlations}
+
+The next matrix identities separate the algebra of the charged swap
+from the analysis needed to pass to an infinite chain. All index
+sets in this subsection are finite. Use the Hilbert--Schmidt norm
+$\|\cdot\|_2$ and the convention that inner products are linear in
+their second argument.
+
+\begin{definition}[Charged swap]\leanok
+    \label{def:mpo_charged_swap}
+    \lean{MPOTensor.ChargeSwap.density,MPOTensor.ChargeSwap.experiment,
+        MPOTensor.ChargeSwap.signal}
+    For arrays of vectors $x_{ia}, y_{jb}$ put
+    $\rho_{aa'}=\sum_i\langle x_{ia'},x_{ia}\rangle$ and
+    $\sigma_{bb'}=\sum_j\langle y_{jb'},y_{jb}\rangle$.
+    For a rectangular matrix $F$ with rows $b$ and columns $a$ the
+    experiment sums
+    $F_{ba}\overline{F_{b'a'}}\langle x_{ia'},x_{ia}\rangle
+     \langle y_{jb},y_{jb'}\rangle$
+    over all six indices. Write
+    $S(\rho,\sigma;F)=\operatorname{tr}(\sigma F\rho F^*)$,
+    also for arbitrary square inputs.
+\end{definition}
+
+\begin{theorem}[What an exterior swap measures]\leanok
+    \label{thm:mpo_charged_swap}
+    \lean{MPOTensor.ChargeSwap.experiment_eq,MPOTensor.ChargeSwap.weighted_sum,
+        MPOTensor.ChargeSwap.purity_le,MPOTensor.ChargeSwap.window_weight}
+    \uses{def:mpo_charged_swap}
+    The experiment equals $S(\rho,\sigma;F)$.
+    Let $\rho$ be Hermitian, $\sum_u F_u^*F_u=1$ and
+    $F_u\rho=w_u\sigma_u F_u$ for real $w_u$. Then
+    \begin{align}
+        \sum_u w_u\operatorname{Re}S(\rho,\sigma_u;F_u)
+        &=\|\rho\|_2^2 .
+    \end{align}
+    A principal block $c(L\otimes R)$, $c$ real, contributes
+    $c^2\|L\|_2^2\|R\|_2^2$ to this sum. If $L=VV^*,R=WW^*$
+    and $s,t$ are column sets, then
+    $(c\|V_s\|_2^2\|W_t\|_2^2)^2\le |s||t|\|\rho\|_2^2$.
+\end{theorem}
+\begin{proof}\leanok
+    Expand the trace to recover the experiment. Use transport under
+    the trace and sum the resulting terms with $F_u^*F_u$.
+    Restrict the sum of squares to the indicated block.
+    Cauchy--Schwarz on the diagonal of $V^*V$ over $s$ and the
+    corresponding bound for $W$ give the last assertion by cyclicity.
+\end{proof}
+
+\begin{definition}[Affinity and retained blocks]\leanok
+    \label{def:mpo_charge_affinity}
+    \lean{MPOTensor.ChargeSwap.affinity,MPOTensor.ChargeSwap.spectralBlock,
+        MPOTensor.ChargeSwap.clipped,MPOTensor.ChargeSwap.kept}
+    For block matrices $M,N$ and rectangular $F$, set
+    \begin{align}
+        Q(M,N;F)&=\sum_{v,w,i,j}\operatorname{Re}\operatorname{tr}
+        \big[(N_{jw}\otimes M_{iv})
+                (FM_{vi}F^*\otimes F^*N_{wj}F)\big].
+    \end{align}
+    For a family of matrices $X_v$ with common column indices $r$,
+    set $M(X,a)_{vi}=X_v\operatorname{diag}(a)X_i^*$.
+    Given weights $p_v$ and a cutoff $L$, write
+    $G(X,a,p)=\sum_v X_v\operatorname{diag}
+         (a_r\mathbf{1}_{a_r\le Lp_v})X_v^*$.
+\end{definition}
+
+\begin{theorem}[A bound independent of the interior dimension]\leanok
+    \label{thm:mpo_charge_affinity}
+    \lean{MPOTensor.ChargeSwap.affinity_eq,MPOTensor.ChargeSwap.block_weight,
+        MPOTensor.ChargeSwap.kept_signal_sq,MPOTensor.ChargeSwap.kept_norm_fourth}
+    \uses{def:mpo_charged_swap,def:mpo_charge_affinity}
+    For Hermitian block matrices,
+    $Q(M,N;F)=\sum_{v,w,i,j}|S(M_{vi},N_{jw};F)|^2$.
+    Take nonnegative $a,b,L$ and subprobabilities $p,q$. If
+    $HH^*=G(X,a,p)$ and $K^*K=G(Y,b,q)$, then
+    \begin{align}
+        \|KFH\|_2^4
+        &=\big(\operatorname{Re}S(HH^*,K^*K;F)\big)^2\\
+        &\le L^2 Q\big(M(X,\sqrt a),M(Y,\sqrt b);F\big).
+    \end{align}
+    The inequality for $S$ holds directly for the retained matrices.
+\end{theorem}
+\begin{proof}\leanok
+    Factor the tensor trace. Its two factors are conjugates.
+    For diagonal blocks the signal is the sum of
+    $a_r b_s |(Y_w^* F X_v)_{sr}|^2$. On retained entries,
+    $a_r b_s\le L\sqrt{p_v q_w}\sqrt{a_r b_s}$.
+    Apply Cauchy--Schwarz to the sum over $v,w$ with
+    $\sum_{v,w}p_v q_w\le1$. The remaining sum uses only diagonal
+    terms of the affinity. Cyclicity gives the fourth power.
+\end{proof}
+
+\begin{lemma}[Discarded probability and retained mass]\leanok
+    \label{lem:mpo_charge_mass}
+    \lean{MPOTensor.ChargeSwap.high_likelihood,MPOTensor.ChargeSwap.mass_estimate}
+    Let $p,q$ be nonnegative arrays with $\sum q_i\le1$ and
+    $p_i>0$ implying $q_i>0$. If $\log(p_i/q_i)\ge l\ge0$
+    on $B\setminus D$ wherever $p_i>0$, then
+    \begin{align}
+         l(p(B)-p(D))&\le 1+\sum_{p_i>0}p_i\log(p_i/q_i).
+    \end{align}
+    Next let $F,P$ be contractions in operator norm,
+    $\|U\|_2,\|K\|_2\le1$, $c$ real and $L,q\ge0$.
+    If $\|KFH\|_2^4\le L^2 q$, then
+    \begin{align}
+        c\operatorname{Re}\operatorname{tr}((FP)^*FU^2)
+        &\le\|P\|_2\sqrt{L}\,q^{1/4}
+            +\|V-K\|_2+\|U-H\|_2+\|cFU-VF\|_2 .
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    On the remaining indices bound $p_i\log(p_i/q_i)$ from
+    below by $-q_i$. For the trace, first replace $cFU$ by $VF$,
+    then $V$ by $K$ and $U$ by $H$. Bound the errors by trace
+    Cauchy--Schwarz and the contraction estimates, and the final
+    trace by $\|P\|_2\|KFH\|_2$. No simultaneous diagonalization
+    is needed.
+\end{proof}
+
+\begin{definition}[Two weighted ensembles]\leanok
+    \label{def:mpo_weighted_ensemble}
+    \lean{MPOTensor.ChargeSwap.mixture,MPOTensor.ChargeSwap.cost}
+    For finite families of positive matrices $X_i$ and numbers
+    $r_i\ge0$, write $\tau_X=\sum_i r_i X_i$ and
+    $C_X=\sum_i r_i\log(r_i)\operatorname{tr}X_i$, with zero
+    contribution for $r_i=0$. Put $A_X=\delta 1+\sum_i X_i$.
+\end{definition}
+
+\begin{theorem}[An overlap forced by the weighted states]\leanok
+    \label{thm:mpo_weighted_overlap}
+    \lean{MPOTensor.ChargeSwap.mixture_posSemidef,
+        MPOTensor.ChargeSwap.mixture_entropy_le,
+        MPOTensor.ChargeSwap.log_overlap,MPOTensor.ChargeSwap.stationary_overlap}
+    \uses{def:mpo_weighted_ensemble}
+    Use the same $r_i$ for positive families $X_i,Y_i$ and
+    suppose $\operatorname{tr}\tau_Y=1$. For $\delta>0$,
+    \begin{align}
+       -\log\operatorname{tr}(A_X A_Y)
+       &\le S(\tau_X)+C_X+C_Y+
+            \operatorname{tr}((\tau_X-\tau_Y)\log A_X),
+    \end{align}
+    where $S(U)=-\operatorname{tr}(U\log U)$. If $\tau_X=\tau_Y$
+    then $\operatorname{tr}((\sum_i X_i)(\sum_i Y_i))\ge
+    \exp(-S(\tau_X)-C_X-C_Y)$.
+\end{theorem}
+\begin{proof}\leanok
+    Forgetting the preparation index bounds
+    $D(\tau_X\Vert A_X)$ by $C_X$. Include $\delta 1$ as an
+    additional preparation with weight zero. The same estimate
+    applies to $Y$. The relative entropy bound from
+    Golden--Thompson with reference state $\tau_Y$ gives
+    $-\log\operatorname{tr}(A_XA_Y)\le
+       S(\tau_Y)+D(\tau_Y\Vert A_X)+D(\tau_Y\Vert A_Y)$.
+    Change the first logarithm expectation to $\tau_X$,
+    retaining the displayed correction. For a common state
+    exponentiate before sending $\delta$ to zero.
+\end{proof}
+
+\subsection{Boundary algebras along a path}
+
+A closed embedding test at one fixed energy resolution is useful
+even when zero-threshold labels jump. The next results separate
+the analytic tests from the finite categorical hypotheses.
+They do not assume continuous spectra or a fixed list of simple
+sectors.
+
+\begin{definition}[Generated low-energy labels]\leanok
+    \label{def:mpo_generated_charges}
+    \lean{MPOTensor.ChargeResolution.generated}
+    \uses{def:mpo_particle_costs}
+    Let $G_\delta$ be the least set of labels containing the unit
+    and all $i$ with $p_i<\delta$, closed under every allowed
+    fusion output.
+\end{definition}
+
+\begin{lemma}[Uniform cost of resolving labels]\leanok
+    \label{lem:mpo_charge_resolution}
+    \lean{MPOTensor.ChargeResolution.generated_iff,
+        MPOTensor.ChargeResolution.price_le,MPOTensor.ChargeResolution.full_lt}
+    \uses{def:mpo_generated_charges,thm:mpo_particle_costs}
+    Write $m$ for the number of labels. A label belongs to
+    $G_\delta$ exactly when at most $m-1$ cheap letters can
+    reach it. Suppose $\delta>0$, $p_e=0$ at the unit, and
+    $p_c\le p_a+p_b$ for $N_{ab}^c>0$. If $g\le p_i$ for
+    some $i\in G_\delta$, then $g\le(m-1)\delta<M\delta$
+    whenever $m\le M$.
+\end{lemma}
+\begin{proof}\leanok
+    Assign price zero to cheap letters and one to the rest.
+    The zero-cost configurations contain the unit and all cheap
+    letters and are closed under fusion by concatenation.
+    Shorten a zero-cost configuration without increasing its cost.
+    Conversely every zero-cost word stays in the generated set.
+    Bound its original price step by step.
+\end{proof}
+
+\begin{definition}[An excluded sector]\leanok
+    \label{def:mpo_excluded_sector}
+    \lean{MPOTensor.ChargeResolution.SectorCorner}
+    \uses{def:mpo_charge_insertion}
+    Local tests $i$ give triples $(x_i,y_i,z_i)$ of full vectors,
+    derivatives and excluded vectors in a Hilbert space $K$.
+    The energy and mass readings are $E_i=\operatorname{Re}
+    \langle y_i,x_i\rangle$ and $M_i=\|z_i\|^2$. A sector with
+    trial pairs $P$ in $H$ has an insertion $T:H\to K$ and
+    families of bounded operators $a_j,b_j$ with
+    $b_j T=T a_j$, $a_j T^*=T^* b_j$ and scalar commutant
+    for $a$. Require $(Tv,Tw,Tv)$ to be in the closure of the
+    local triples for each $(v,w)\in P$.
+\end{definition}
+
+\begin{lemma}[No loss from multiplicity]\leanok
+    \label{lem:mpo_excluded_threshold}
+    \lean{MPOTensor.ChargeResolution.SectorCorner.threshold,
+        MPOTensor.ChargeResolution.compressed_core}
+    \uses{def:mpo_excluded_sector}
+    If $T\ne0$ and $\delta M_i\le E_i$ for all tests, then $P$
+    has threshold $\delta$ relative to zero.
+    For the closure hypothesis one may start with pairs $(u_i,w_i)$
+    approaching a pair $(u,w)$ in closure and use the triples
+    $(Qu_i,Qw_i,Du_i)$ for bounded linear maps $Q,D$ with
+    $Du=Qu$. These triples have $(Qu,Qw,Qu)$ in their closure.
+\end{lemma}
+\begin{proof}\leanok
+    The operator $T^*T$ belongs to the commutant and hence is
+    $r1$ with $r>0$. The inequality passes to the closure.
+    Both sides acquire the same factor $r$, which cancels.
+    The assertion on compressed pairs follows by continuity.
+\end{proof}
+
+\begin{theorem}[Closed embedding test]\leanok
+    \label{thm:mpo_closed_embedding}
+    \lean{MPOTensor.ChargeResolution.tests_closed,
+        MPOTensor.ChargeResolution.embedding_closed}
+    \uses{lem:mpo_excluded_threshold}
+    For parameter $t$ and candidate state $z$ in a compact space,
+    assume compatibility is closed in $(t,z)$ and all local readings
+    $E_i,M_i$ are continuous in these variables.
+    Suppose $v\le q(t)$ implies the existence of a compatible $z$
+    passing all tests $\delta M_i\le E_i$. If $v\not\le q(t)$,
+    assume that each compatible $z$ exposes an excluded sector as
+    above with nonzero insertion whose trial pairs fail the
+    threshold $\delta$. Then the times with $v\le q(t)$ form
+    a closed set.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_excluded_threshold}
+    By the sector estimate, passing all tests is impossible for
+    every compatible state at an excluded time. The required set
+    is the projection of the closed set of compatible successful
+    pairs. Projection along a compact factor is closed.
+\end{proof}
+
+\begin{definition}[Boundary graph]\leanok
+    \label{def:mpo_boundary_graph}
+    \lean{MPOTensor.ChargeResolution.Edge,MPOTensor.ChargeResolution.Reaches}
+    A finite poset of vertices has a monotone count $n$ and an
+    antitone set $\Gamma$ of tracked labels. Write $v\to w$ when
+    they are comparable, both counts are at most $k$ and
+    $\Gamma(w)\subseteq\Gamma(v)$. A vertex reaches a target
+    set if a finite directed walk, possibly empty, ends in it.
+\end{definition}
+
+\begin{theorem}[A spectral path forces a graph walk]\leanok
+    \label{thm:mpo_charge_path}
+    \lean{MPOTensor.ChargeResolution.near_le,MPOTensor.ChargeResolution.walk,
+        MPOTensor.ChargeResolution.future_support,
+        MPOTensor.ChargeResolution.walk_of_fusion}
+    \uses{def:mpo_boundary_graph,lem:mpo_charge_resolution}
+    For $0\le t\le1$ take vertices $b(t)$ and $q_\delta(t)$
+    for $\delta>0$ with $n(b(t))\le k$ and $q_\delta(t)\le b(t)$,
+    equal for all sufficiently small $\delta$ at each $t$.
+    Suppose $\{t:v\le q_\delta(t)\}$ is closed for every fixed
+    $v,\delta$. A finite list has nonnegative thresholds $g_x(t)$,
+    with zero set $\Gamma(b(t))$. Every $g_x(t)>0$ must admit
+    a positive lower bound on $[t,1]$.
+
+    At each time take a finite fusion ring of rank at most $M$,
+    with prices zero at its unit and subadditive on every channel.
+    Suppose $x\in\Gamma(q_\delta(t))$ implies that some
+    $a\in G_\delta$ has $g_x(t)\le p_a$. Then there is a
+    directed walk from $b(0)$ to $b(1)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_charge_resolution}
+    At a fixed resolution every nearby vertex embeds into
+    $q_\delta(t)$, by finiteness and closedness.
+    For each $s$ small enough resolutions obey
+    $\Gamma(q_\delta(u))\subseteq\Gamma(b(s))$ for all $u\ge s$,
+    by the bound $M\delta$ on detected thresholds.
+
+    Take the greatest point $t$ of the closure of times reached.
+    If it is not reached, choose a vertex occurring arbitrarily
+    close on the reached side, first at some $s<t$ and again at
+    $u$ sufficiently near $t$. Fix the resolution for $s$ and $t$
+    before choosing $u$. Then $q_\delta(u)\le b(t)$ and its
+    label set is contained in $\Gamma(b(s))=\Gamma(b(u))$.
+    This gives $b(u)\to q_\delta(u)\to b(t)$, a contradiction.
+    If $t<1$, use the resolution at $t$ and take $u>t$ close.
+    Now $b(t)\to q_\delta(u)\to b(u)$, again a contradiction.
+\end{proof}
+
+\begin{theorem}[A finite witness excluding every destination]\leanok
+    \label{thm:mpo_finite_obstruction}
+    \lean{MPOTensor.ChargeResolution.finite_violation,
+        MPOTensor.ChargeResolution.finite_local,
+        MPOTensor.ChargeResolution.reaches_iff,
+        MPOTensor.ChargeResolution.finite_obstruction_iff}
+    \uses{def:mpo_boundary_graph,thm:mpo_closed_embedding}
+    At an observed point take $q\le b$, with $\Gamma(q)\subseteq
+    \Gamma(b)$ and $n(b)\le k$. For each candidate $v$ use
+    the realization and excluded-sector hypotheses of the closed
+    embedding test for $v\le q$. Impose compatibility by vanishing
+    of continuous marginal discrepancies. Fix a target set.
+    The vertex $b$ does not reach it if and only if for each $v$
+    reaching the target with $\Gamma(v)\subseteq\Gamma(b)$,
+    finitely many marginal and energy tests rule out success
+    throughout a common neighborhood of the observed point.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_excluded_threshold}
+    If $b$ reaches the target then $q$ does too and passes every
+    test at the observed point. Conversely any such $v\le q$
+    gives an edge from $b$ to $v$. When none exists, every
+    candidate state strictly violates a test, counting the
+    negative absolute discrepancy as another reading.
+    Take a finite subcover of the compact state space.
+    The existence of a state passing this finite list is closed.
+    Intersect the resulting neighborhoods for the finite set
+    of candidates.
+\end{proof}
+
+\begin{theorem}[A broken match enforces a threshold]\leanok
+    \label{thm:mpo_match_gap}
+    \lean{MPOTensor.BoundaryMatch.one_le_sum,
+        MPOTensor.BoundaryMatch.propagate,
+        MPOTensor.BoundaryMatch.agree,
+        MPOTensor.BoundaryMatch.threshold}
+    \uses{def:mpo_charge_insertion}
+    Take commuting orthogonal bond projections $q_i$, $i\in\mathbb Z$.
+    Suppose $p_i q_i=p_{i+1}q_i$ and $r_i q_i=r_{i+1}q_i$,
+    with $p_i,r_i$ converging strongly to the identity along
+    possibly different sequences. Assume two different readings
+    $L,R$ and operators $A_a$ with $\{A_a v\}_a$ dense for any
+    nonzero $v$. For each $a$ suppose there are $j,C$ with
+    $L A_a p_j=Cp_j$ and $R A_a r_j=Cr_j$.
+    Here all operators are bounded linear.
+    For each trial pair $(v,w)$ suppose $q_i v=v$ outside
+    a finite $F$ and
+    \begin{align}
+          \operatorname{Re}\langle w,v\rangle
+            &\ge J\sum_{i\in F}\|v-q_i v\|^2,\qquad J\ge0 .
+    \end{align}
+    The trial pairs have threshold $J$ relative to zero.
+\end{theorem}
+\begin{proof}\leanok
+    A common fixed vector of the $q_i$ has constant $p_i v$
+    and $r_i v$, both equal to $v$ by the limits. If $v\ne0$,
+    the reading identities give $L=R$ on a dense set. Hence
+    only zero is fixed. Induct on $F$ to bound the sum of
+    squared deficits below by $\|v\|^2$. Passing to $q_i v$
+    removes one deficit and cannot increase any other by
+    commutation and contractivity. The removed deficit equals
+    the loss in squared norm.
+\end{proof}
+
+\subsection{How many levels can be resolved at a boundary?}
+
+The application to open Temperley--Lieb--Jones chains uses crossing
+probabilities to give the data of the following finite estimates.
+Here energies are relative to a common reference and repetitions
+count towards $M(h)=\#\{j:E_j\le h\}$.
+
+\begin{definition}[Detection by facing contacts]\leanok
+    \label{def:mpo_facing_contacts}
+    \lean{MPOTensor.BoundaryLevelCount.contrast,
+        MPOTensor.BoundaryLevelCount.DetectsContacts}
+    For a real function $F(x,y)$ of two strings of $m$ bits use
+    the mixed difference in $x_i$ and $y_j$, taking either order
+    of subtraction at each contact. Fix real $\delta$ and costs
+    $w_{ij}$ with $w_{ii}\ge0$. At facing contacts $i=j$ require
+    mixed difference at least $\delta+\sum_j w_{ij}$ when both
+    bits change in the same direction. Off the diagonal require
+    mixed difference at least $-w_{ij}$ in either direction.
+\end{definition}
+
+\begin{theorem}[Counting by overlap]\leanok
+    \label{thm:mpo_facing_count}
+    \lean{MPOTensor.BoundaryLevelCount.count_levels,
+        MPOTensor.BoundaryLevelCount.DetectsContacts.overlap_le,
+        MPOTensor.BoundaryLevelCount.DetectsContacts.count_levels}
+    \uses{def:mpo_facing_contacts}
+    Take $F$ as above and a complex matrix $V$ with unit rows
+    indexed by the strings. For $t,C\ge0$ suppose
+    \begin{align}
+        2\sum_j e^{tE_j}|V_{uj}|^2&\le e^{th},\\
+        |(VV^*)_{uv}|^2&\le C e^{F(u,v)+F(v,u)-F(u,u)-F(v,v)} .
+    \end{align}
+    Then $2^m\le4 M(h)C(1+e^{-\delta})^m$.
+\end{theorem}
+\begin{proof}\leanok
+    Change each string one bit at a time. Summing the mixed
+    differences bounds the exponential by $e^{-\delta d(u,v)}$,
+    where $d$ counts unequal bits. The first estimate puts at
+    least half of each row's mass below or at $h$.
+    Square their total low mass and apply Cauchy--Schwarz over
+    those columns. This gives at most $M(h)\|V^*V\|_2^2$.
+    Use $\|V^*V\|_2^2=\|VV^*\|_2^2$ and sum the product bound.
+\end{proof}
+
+\begin{definition}[Strip comparison]\leanok
+    \label{def:mpo_strip_comparison}
+    \lean{MPOTensor.BoundaryLevelCount.StripComparison}
+    Let $K$ be symmetric with strictly positive entries on a finite
+    index set, $o$ a reference index and $b>0$. Each row has
+    average $1$ for a common probability distribution. Require
+    $bK_{ij}K_{ok}\le K_{ik}K_{oj}$ for all $i,j,k$.
+\end{definition}
+
+\begin{theorem}[Strip to spectral counts]\leanok
+    \label{thm:mpo_strip_counts}
+    \lean{MPOTensor.BoundaryLevelCount.StripComparison.entry,
+        MPOTensor.BoundaryLevelCount.StripComparison.cylinder,
+        MPOTensor.BoundaryLevelCount.StripComparison.count_upper,
+        MPOTensor.BoundaryLevelCount.StripComparison.count_lower}
+    \uses{def:mpo_strip_comparison,def:mpo_facing_contacts}
+    Each $K_{ij}$ lies between $b^2$ and $b^{-2}$. Take $t\ge0$.
+    If $b\sum_j d_j e^{-tE_j}$ with $d_j\ge1$ is bounded by a
+    subprobability average of entries, then $b^3 M(h)\le e^{th}$.
+    For the reverse estimate take two comparisons $K,L$ at $b$
+    and select contacts indexed by strings, denoting the selected
+    entries by $K_{uv},L_{uv}$. Suppose $\log K_{uv}$ meets the
+    facing contact test. Let $V$ have unit rows, $p>0$ and
+    $p b^4 e^{th}\ge2$. If
+    \begin{align}
+        pK_{uu}\sum_j e^{tE_j}|V_{uj}|^2&\le L_{uu},\\
+        p^2 K_{uu}K_{vv}|(VV^*)_{uv}|^2&\le K_{uv} K_{vu},
+    \end{align}
+    then $2^m p^2\le4 M(h)(1+e^{-\delta})^m$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpo_facing_count}
+    Average the comparison over one index, then use symmetry and
+    average again. The upper estimate follows by keeping only
+    $E_j\le h$. The entry bounds give $L_{uu}/K_{uu}\le b^{-4}$.
+    Apply the overlap count with $C=p^{-2}$.
+\end{proof}
+
+\subsection{A rational transfer estimate}
+
+At the rational limit the transfer calculation has a scalar form.
+The step from the Heisenberg Hamiltonian to such transfer functions
+is given separately in the paper argument.
+
+\begin{lemma}[Two boundary values]\leanok
+    \label{lem:mpo_transfer_slope}
+    \lean{MPOTensor.TransferRow.disc_slope,MPOTensor.TransferRow.strip_slope}
+    Suppose $f$ is holomorphic and bounded by one on
+    $0<\operatorname{Re}z<1$, satisfies
+    $f(1-\bar z)=\overline{f(z)}$ there, and has $|f(0)|=1$
+    and $f'(0)=-d f(0)$ with $d$ real. Then
+    $\pi|\operatorname{Im}f(0)|\le d$.
+\end{lemma}
+\begin{proof}\leanok
+    Map the disc to the strip by
+    $s(z)=1/2+(i/\pi)\log((1+iz)/(1-iz))$.
+    Apply the Schwarz lemma after disc automorphisms at the two
+    points $r,-r$. For $g=f\circ s$ the values are conjugate.
+    Taking $r$ to $1$ gives $|\operatorname{Im}g(1)|\le g'(1)/g(1)$.
+    Now $s(1)=0$ and $s'(1)=-1/\pi$.
+\end{proof}
+
+\begin{definition}[Growth of a row]\leanok
+    \label{def:mpo_row_growth}
+    \lean{MPOTensor.TransferRow.RowGrowth}
+    A row of order $n$ is an entire scalar function bounded by
+    $B(1+|z|)^n$ for some $B\ge0$.
+\end{definition}
+
+\begin{lemma}[Inversion on the middle line]\leanok
+    \label{lem:mpo_row_inversion}
+    \lean{MPOTensor.TransferRow.strip_max,MPOTensor.TransferRow.strip_power,
+        MPOTensor.TransferRow.inversion_estimate}
+    \uses{def:mpo_row_growth}
+    Let $n>0$, let $F$ be a row of order $n$ and assume
+    \begin{align}
+        T(1-\bar z)&=\overline{T(z)},&
+        T(z+1)T(z)&=(1-z^2)^n+(-z)^n F(z),\\
+        |F(z)|&\le3|3/2+i\operatorname{Im}z|^n
+            &&\text{if } |\operatorname{Re}z|=1/2 .
+    \end{align}
+    Then $|T(iy)|^2\le (1+y^2)^n(1+3|\tanh(\pi y/2)|^n)$.
+\end{lemma}
+\begin{proof}\leanok
+    The function $(-z/(1-z^2))^n F(z)$ is bounded on the closed
+    strip of half width $1/2$ with modulus at most three on its
+    boundary. After mapping from the disc, the zero at its center
+    gives a factor of the radius to the power $n$ by the higher
+    order Schwarz lemma. On the middle line the radius is
+    $|\tanh(\pi y/2)|$. Use inversion and reflection.
+\end{proof}
+
+\begin{theorem}[Lower energy at given momentum]\leanok
+    \label{thm:mpo_row_energy}
+    \lean{MPOTensor.TransferRow.bulkFactor_square,
+        MPOTensor.TransferRow.bulkSlope_le,MPOTensor.TransferRow.correction_square,
+        MPOTensor.TransferRow.energy_momentum_bound}
+    \uses{def:mpo_row_growth,lem:mpo_row_inversion}
+    With the same assumptions suppose $n$ is even, $T$ also
+    has order $n$, $|T(0)|=1$ and $T'(0)=-(2E+n)T(0)$.
+    Then
+    \begin{align}
+        E+n\log 2&\ge\frac{\pi}{2}|\operatorname{Im}T(0)|
+                         -\frac{\sqrt{3}\pi}{2n}.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpo_transfer_slope,lem:mpo_row_inversion}
+    Put $Q_j(z)=1+z(1-z)/(j(j+1))$ and
+    $B_m=Q_1^{-1}\prod_{j=1}^m Q_{2j}/Q_{2j+1}$.
+    Telescoping gives $|B_m(iy)|^2=(1+y^2)^{-1}
+      (1+y^2/(2m+2)^2)^{-1}$ and a harmonic sum bounds
+    $-B_m'(0)\le2\log2-1+1/(2m+2)$.
+    Set $b(z)=1+\sqrt3\sin(\pi z)/n$. Then $|b|\ge1$ on the
+    closed strip from $0$ to $1$, and
+    $|b(iy)|^2\ge1+3|\tanh(\pi y/2)|^n$ by the geometric sum
+    estimate. Thus $T B_m^n/b$ is bounded by one on both edges
+    and hence throughout by the strip maximum principle.
+    Apply the slope lemma and let $m$ grow.
+\end{proof}

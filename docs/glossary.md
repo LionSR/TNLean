@@ -4643,6 +4643,61 @@ fusion step and `MPOTensor.ChargeInsertion.gap_le_return_mul` iterates it.
 To interpret the relation as a Hamiltonian gap one must justify the
 domain, the vacuum and the core of trial vectors independently.
 
+### `MPOTensor.ChargeResolution.Edge` and `MPOTensor.ChargeResolution.Reaches`
+
+In `TNLean/MPS/Symmetry/MPOSymmetry/Action/ChargePath.lean` an edge
+joins comparable boundary algebras below a count cap when the second
+has no tracked soft labels absent at the first. A directed walk may
+use the reverse of inclusion for equal sets. In
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryObstruction.lean` a
+vertex reaches a target set if some finite walk ends there. An empty
+walk is allowed. See blueprint `def:mpo_boundary_graph`.
+`MPOTensor.ChargeResolution.walk_of_fusion` requires a closed embedding
+test at positive resolution and persistence of positive thresholds.
+`MPOTensor.ChargeResolution.finite_obstruction_iff` uses in addition
+the stated realizability and sector separation hypotheses at the
+observed point. See [the directed test](new-results/symmetry-boundary/persistent.md).
+
+### `MPOTensor.ChargeResolution.SectorCorner`
+
+In `TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryChargeTest.lean`
+the trial pairs of a simple charge embed into the closure of triples
+of local readings with the whole vector in an excluded subspace.
+The insertion can be unnormalized. See `def:mpo_excluded_sector`.
+For a nonzero insertion,
+`MPOTensor.ChargeResolution.SectorCorner.threshold` transfers a
+uniform energy bound on the excluded component with no loss in the
+constant. `MPOTensor.ChargeResolution.embedding_closed` still needs
+an algebraic separation property for compatible extensions, including
+mixed states, as explained in [the limit proof](new-results/symmetry-boundary/resolution_limit.md).
+
+### `MPOTensor.BoundaryLevelCount.DetectsContacts`
+
+Measure the mixed difference of a log partition function when one
+binary contact changes at each end of a strip. In
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryLevelCount.lean`
+the gain at a facing pair exceeds the possible losses in that row by
+at least $\delta$, allowing either direction at other contacts.
+`MPOTensor.BoundaryLevelCount.DetectsContacts.overlap_le` gives a
+bound exponential in the Hamming distance by summing the differences.
+`MPOTensor.BoundaryLevelCount.DetectsContacts.count_levels` also needs
+unit trial vectors, an exponential energy moment and the stated
+comparison of their Gram entries. The [strip estimates](new-results/symmetry-boundary/strip.md)
+supply the geometric input separately.
+
+### `MPOTensor.TransferRow.RowGrowth`
+
+In `TNLean/MPS/Operator/Boundary/TransferInversion.lean` a row of
+order $n$ is an entire scalar function bounded by $B(1+|z|)^n$
+for some nonnegative $B$. Finite sums preserve the order and products
+add orders. For positive even $n$,
+`MPOTensor.TransferRow.energy_momentum_bound` additionally requires
+reflection, the inversion equation, the fused boundary norm bound
+and the value and logarithmic derivative conditions at zero.
+The [Heisenberg argument](new-results/symmetry-boundary/xxx_lower.md)
+obtains those hypotheses from transfer matrices. The growth bound
+alone does not constrain the energy.
+
 ## Virtual regular group boundaries
 
 The state here is `TNLean.PEPS.regularBoundaryDensity`, with $n+1$

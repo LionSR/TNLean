@@ -5,6 +5,13 @@ from itertools import permutations, product
 
 from sympy import I, Matrix, diag, eye, kronecker_product, simplify, sqrt, zeros
 
+import charge_checks
+import path_checks
+import realization_checks
+import row_checks
+import tlj_checks
+import xxx_checks
+
 
 def interval_readings():
     # Independent endpoints of the regular Vec(Z2) module. The path basis is
@@ -234,12 +241,7 @@ def ising_twists():
     # stand for the unit, psi and sigma. All multiplicities are one or zero.
     dim = [1, 1, sqrt(2)]
 
-    def fusion(a, b):
-        if a == b == 2:
-            return (0, 1)
-        if 2 in (a, b):
-            return (2,)
-        return (a ^ b,)
+    fusion = realization_checks.ising_fusion
 
     def f(a, b, c, r, left, right):
         if left not in fusion(a, b) or r not in fusion(left, c):
@@ -408,56 +410,6 @@ def return_channels():
     print("Charge return: exact Ising, Fibonacci and Rep(S3) channel weights.")
 
 
-def tlj_open():
-    # Evans, section 8.1. Similarity by the square roots of the path
-    # weights removes square roots of individual quantum dimensions.
-    counts = []
-    for k, delta in [(2, sqrt(2)), (3, (1 + sqrt(5)) / 2), (4, sqrt(3))]:
-        weights = [0, 1]
-        for _ in range(k + 1):
-            weights.append(simplify(delta * weights[-1] - weights[-2]))
-        assert weights[-1] == 0
-        paths = [(1,)]
-        for _ in range(8):
-            paths = [(*run, j) for run in paths for j in (run[-1] - 1, run[-1] + 1)
-                     if 1 <= j <= k + 1]
-        paths = [run for run in paths if run[-1] == 1]
-        counts.append(len(paths))
-        labels = {path: i for i, path in enumerate(paths)}
-        bonds = []
-        for i in range(1, 8):
-            mat = zeros(len(paths))
-            for x, col in labels.items():
-                if x[i - 1] != x[i + 1]:
-                    continue
-                a, b = x[i - 1:i + 1]
-                val = simplify(weights[b] / (delta * weights[a]))
-                for j in (a - 1, a + 1):
-                    to = (*x[:i], j, *x[i + 1:])
-                    if to in labels:
-                        mat[labels[to], col] = val
-                if b == a + 1 and a > 1:
-                    lower = (*x[:i], a - 1, *x[i + 1:])
-                    assert mat[labels[lower], col].is_positive
-            assert simplify(mat**2 - mat).is_zero_matrix
-            bonds.append(mat)
-        for i, m in enumerate(bonds):
-            for j, n in enumerate(bonds):
-                if abs(i - j) == 1:
-                    assert simplify(delta**2 * m * n * m - m).is_zero_matrix
-                if abs(i - j) > 1:
-                    assert m * n == n * m
-        graph = sum(bonds, zeros(len(paths)))
-        reached = [0]
-        for i in reached:
-            for j in range(len(paths)):
-                if graph[j, i] != 0 and j not in reached:
-                    reached.append(j)
-        assert len(reached) == len(paths)
-    assert counts == [8, 13, 14]
-    print(f"Open TLJ: exact relations and connected vacuum blocks of dimensions {counts}.")
-
-
 def disk():
     # Vec(Z2) on 3x3 vertices. Keep one exterior bit per perimeter vertex,
     # with the other corner stubs trivial. Interior even parity is compulsory.
@@ -580,7 +532,12 @@ if __name__ == "__main__":
     duality_orbit()
     cyclic_cost()
     return_channels()
-    tlj_open()
     disk()
     energy_window()
     fermions()
+    charge_checks.run()
+    path_checks.run()
+    realization_checks.run()
+    tlj_checks.run()
+    row_checks.run()
+    xxx_checks.run()

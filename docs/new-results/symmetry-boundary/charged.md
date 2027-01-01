@@ -147,67 +147,84 @@ $\partial^n y$ in the module norm. Thus these vectors are analytic
 and $K_Y$ has a self-adjoint closure, denoted by the same letter.
 Only $K_{\mathbf1}$ is known to be positive at this stage.
 
-Suppose $q(b)\ge g(N(b)-|\eta(b)|^2)$ on the unit sector, $g\ge0$.
-Then each nontrivial simple $Y$ satisfies
+## Remove just the original vacuum
+
+Write $\Sigma_Y=\operatorname{Spec}(K_Y)$. Also use $\Sigma_Y^\circ$
+with one change in the neutral sector. Restrict $K_{\mathbf1}$ to
+$\Omega^\perp$ before taking its spectrum. Other zero vectors, if
+present, remain in this test.
+
+Suppose $\Sigma_{\mathbf1}^\circ\subset[g,\infty)$ with $g\ge0$.
+For each nontrivial simple $Y$ we claim
 
 $$
   K_Y\ \ge\ (g/n_Y)1,\qquad
   n_Y=\min\{n>0:\mathbf1\subset Y^n\}.                          \tag{4}
 $$
 
-The [finite return argument](intervals.md) gives existence. In
-particular taking $g=0$ proves positivity for every sector.
-
-To see this, fix $x$ in $Y$ with $N(x)=1$ and $q(x)=e$. For
-$V\ne\mathbf1$ put $z_j=i^*(s^j x\otimes v)$. By the product rule
-and (3),
+Here $g=0$ is allowed, so this includes positivity for every sector.
+The whole argument follows from **one addition rule**. For each
+simple $Z\subset YV$,
 
 $$
-    N(z_j)\longrightarrow\lambda N(v),\qquad
-    q(z_j)\longrightarrow\lambda(eN(v)+q(v)).
+   \Sigma_Y+\Sigma_V\subseteq\Sigma_Z,\qquad
+   \Sigma_Y^\circ+\Sigma_V\subseteq\Sigma_Z^\circ.               \tag{5}
 $$
 
-Here the two terms come from $T_j(\partial x)$ on $v\otimes\Omega$
-and $T_j(x)$ on $\partial v\otimes\Omega$. A lower threshold $c$ on
-$Z$ gives threshold $c-e$ on $V$ after cancelling $\lambda$.
-When $Z=\mathbf1$ use the vacuum subtraction above, whose correction
-vanishes in the limit. Resolve the first return of $Y$ into simple
-channels $V_1=Y$, $V_{a+1}\subset YV_a$, $V_{n_Y}=\mathbf1$.
-There are no earlier units. Starting at $g$, the threshold on
-$Y$ is at least $g-(n_Y-1)e$. Apply this to $x$ to obtain
-$n_Y e\ge g$. Rescaling and passage from the core prove (4).
+Indeed [a finite return exists](intervals.md). Resolve a return into
+simple channels $V_1=Y$, $V_{j+1}\subset Y V_j$, $V_{n_Y}=\mathbf1$.
+For each $e\in\Sigma_Y$, (5) puts $n_Y e$ in
+$\Sigma_{\mathbf1}^\circ$. This proves (4).
 
-In the Lean proof of (1) use the coordinates $y_l/\sqrt{d_Y}$ and
-any fixed unit spectator. Equation (2) supplies the finite test sum
-$\lambda$. For (3) one can use a **single** such spectator since any
-weak limit of $T_j(y)^*T_j(y')$ commutes with $B$ on $H_V$ and is
-therefore scalar. The formal proof of (4) uses this version.
+**Proof of (5).** For $a\in\Sigma_Y$, $b\in\Sigma_V$ take normalized
+local preparations $x,v$ with residuals $\|(\partial-a)x\otimes\Omega\|$
+and $\|(\partial-b)v\otimes\Omega\|$ below $\varepsilon$. They exist
+by the spectral theorem and the core property. For the second inclusion
+take $x\otimes\Omega$ orthogonal to $\Omega$ if $Y=\mathbf1$.
+This remains a core on the complement since one can subtract the
+vacuum component locally.
 
-## Beyond a threshold
-
-Write $\Sigma_Y=\operatorname{Spec}(K_Y)$. The same calculation gives
+Put $z_j=i^*(s^j x\otimes v)$. By (1) its prepared norm tends to
+$\sqrt\lambda$. The product rule gives
 
 $$
-                 \Sigma_Y+\Sigma_V\subseteq \Sigma_Z
-                 \quad\text{for every simple }Z\subset YV.       \tag{5}
+ (\partial-a-b)z_j
+ =i^*(s^j(\partial-a)x\otimes v)
+  +i^*(s^j x\otimes(\partial-b)v).
 $$
 
-For $a\in\Sigma_Y$, $b\in\Sigma_V$ take normalized local preparations
-$x,v$ with residuals $\|(\partial-a)x\otimes\Omega\|$ and
-$\|(\partial-b)v\otimes\Omega\|$ below $\varepsilon$. These exist
-by the spectral theorem and the core property. For $z_j$ as above,
-$\|z_j\otimes\Omega\|\to\sqrt\lambda$. By the product rule the
-residual at $a+b$ is the sum of the two insertions with one
-preparation replaced by its residual. Each has limiting norm at most
-$\sqrt\lambda\,\varepsilon$ by (1). Normalize and let $\varepsilon$
-go to zero. This proves (5).
+Each term has limiting prepared norm at most
+$\sqrt\lambda\,\varepsilon$ by (1). For the second inclusion with
+$Z=\mathbf1$, subtract the vacuum component of the output. It tends
+to zero by disjointness if $V\ne\mathbf1$, as proved after (3). If
+$V=\mathbf1$, then $Y=\mathbf1$ as well, and weak clustering gives
+$\eta((s^j x)v)\to\eta(x)\eta(v)=0$. Subtraction can only decrease
+the residual norm because the projection commutes with $K$.
+Normalize and let $\varepsilon$ tend to zero. This proves (5).
 
-In particular the neutral spectrum is closed under addition. If it
-has arbitrarily small **positive** energies, it is all of
-$[0,\infty)$, by taking integer multiples and limits. Then every
-simple sector has spectrum $[\inf\Sigma_Y,\infty)$ by (5) with
-one neutral input. These statements about spectral sets imply
-neither absolute continuity nor scattering completeness.
+The neutral spectrum is closed under addition. If it has arbitrarily
+small **positive** energies, it is all of $[0,\infty)$, by taking
+integer multiples and limits. Then every simple sector has spectrum
+$[\inf\Sigma_Y,\infty)$ by (5) with one neutral input. These spectral
+sets imply neither absolute continuity nor scattering completeness.
+
+### A direct check with mean energies
+
+The Lean proof of the threshold uses just one normalized spectator as
+a probe. In (1) use the coordinates $y_l/\sqrt{d_Y}$. Equation (2)
+supplies the finite test sum $\lambda$. For (3) any weak limit
+commutes with $B$ on $H_V$, so a single unit probe determines it.
+For $N(x)=1$, $q(x)=e$ and arbitrary $v$ the product rule gives
+
+$$
+   N(z_j)\to\lambda N(v),\qquad
+   q(z_j)\to\lambda(eN(v)+q(v)).
+$$
+
+Thus a lower bound $c$ on $Z$ gives a lower bound $c-e$ on $V$.
+At the last return subtract the vacuum as above. There are no earlier
+units on a first return. Starting at $g$ and applying the resulting
+bound $g-(n_Y-1)e$ to $x$ again gives $n_Ye\ge g$.
 
 For ordinary spin systems compare the neutral energy-momentum
 addition in [Bachmann–Dybalski–Naaijkens, Proposition 5.3](https://arxiv.org/abs/1412.2970).

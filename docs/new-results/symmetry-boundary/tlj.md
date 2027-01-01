@@ -104,7 +104,9 @@ theorems as inputs. We have not formalized or independently reconstructed
 their loop estimates. The physical critical behavior has long been
 studied, including [Feiguin et al.](https://arxiv.org/abs/cond-mat/0612341)
 for the golden chain. We make no claim of first predicting criticality,
-of a conformal scaling limit, of a rate, or of an open neighborhood of
-stable Hamiltonians. The $k=3$ even category is Fibonacci. The results
+of a conformal scaling limit or of an open neighborhood of stable
+Hamiltonians. This qualitative argument has no rate. For the specific
+unperturbed chain see the separate estimates on [open levels](strip.md),
+[bulk velocity](speed.md) and [charged sectors](tlj_sectors.md). The $k=3$ even category is Fibonacci. The results
 here do not assume or establish a gap estimate in a specified periodic
 hoop sector.
