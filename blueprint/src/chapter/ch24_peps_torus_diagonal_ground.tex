@@ -1,0 +1,111 @@
+\section{Exact local approximation for conjugates of diagonal interactions}
+\label{sec:peps_torus_diagonal_ground}
+
+Question~9 of \cite[Section~2.2]{Cirac2019OpenProblems} asks for one
+translation-invariant pure PEPS tensor, chosen before the side length $L$,
+whose reduced state on a fixed region approximates that of the unique gapped
+torus ground state. The open-square approximation theorem of \cite[Theorem~1.1]{OpenAI2026PolynomialPEPS}
+controls whole-vector error with a bond polynomial in the side length. Here a fixed
+local interaction instead gives one exact tensor before a region or accuracy is chosen,
+under an explicit circuit hypothesis.
+
+Take a finite list $F$ of integer offsets and a real function $h$ of the
+$q$-valued spins at those offsets. On the square torus put
+\[
+ E_L(\sigma)=\sum_v h\big((\sigma_{v+f})_{f\in F}\big),
+ \qquad H_L=\operatorname{diag} E_L .
+\]
+Fix a one-site unitary $U$ and two functions $x,y$ of ordered pairs of
+spins with values of modulus one. Let $W_L$ apply $U$ at each site, then
+multiply the coefficient of $\sigma$ by the product of
+$x(\sigma_v,\sigma_{v-e_1})y(\sigma_v,\sigma_{v-e_2})$ over $v$.
+Each diagonal pair gate commutes with every other. Conjugating a local term
+by $W_L$ enlarges its support by at most one nearest-neighbour layer.
+
+\begin{theorem}[A common tensor for all simple ground spaces]
+\label{thm:peps_torus_diagonal_ground}
+\lean{TNLean.PEPS.TorusDiagonalInteraction.exists_uniform_groundTensor}
+\leanok
+There is a single site tensor with physical and virtual dimensions $q$ such
+that for every $L\ge3$ at which $W_LH_LW_L^*$ has a nondegenerate gapped
+ground energy, its torus contraction is a unit vector spanning the ground space.
+In particular all its local reduced states are exact, with bond $q$
+independent of the accuracy.
+\end{theorem}
+
+\begin{proof}\leanok
+Choose $a$ minimizing $h(b,\ldots,b)$ over single spins $b$.
+Conjugation preserves eigenvalues and multiplicities, so $E_L$ has a unique
+minimizer $\sigma$. All its translates are also minimizers. Transitivity
+forces $\sigma$ to be constant. Since $E_L(b,\ldots,b)=L^2h(b,\ldots,b)$,
+the constant configuration with value $a$ attains the same minimum. Thus
+$\sigma_v=a$ on every volume with simple ground energy. This proves the
+size-independent choice even when the gap sizes vary.
+
+In top, right, bottom, left order take
+\[
+ A^{s}_{trbl}=\delta_{t,s}\delta_{r,s}\,U_{sa}\,x(s,l)y(s,b).
+\]
+For a fixed physical configuration the two outgoing legs at each site are
+forced, leaving precisely one virtual assignment. Its weight is the
+coefficient of $W_L\lvert a\rangle^{\otimes L^2}$, a unit vector by
+unitarity. Every normalized ground vector differs from it by a scalar of
+modulus one, which cancels under partial trace.
+\end{proof}
+
+\begin{lemma}[Two operations on repeated site tensors]
+\label{lem:peps_uniform_torus_tensor_operations}
+\lean{TNLean.PEPS.stateCoeff_mappedSiteTensor,
+      TNLean.PEPS.stateCoeff_productSiteTensor}
+\leanok
+Applying a common matrix to the physical leg at each site applies its tensor
+power to the torus state. Multiplying the entries of two site tensors with
+independent virtual indices multiplies their contracted state coefficients
+pointwise, with bond dimension the product of the two bond dimensions.
+\end{lemma}
+
+\begin{proof}\leanok
+For the first identity expand the product of local sums over physical indices.
+For the second, a virtual assignment of pairs is precisely a pair of virtual
+assignments. The two sums therefore factor.
+\end{proof}
+
+\begin{theorem}[A fixed sequence of uniform gates]
+\label{thm:peps_torus_diagonal_layers}
+\lean{TNLean.PEPS.TorusDiagonalInteraction.exists_uniform_groundTensor_layers}
+\leanok
+Let $W_L$ now be the product of $n$ layers of the form above, with fixed
+gate data for each layer. One tensor of bond $q^n$ has unit norm after
+contraction and reproduces every regional ground state of $W_LH_LW_L^*$
+on every square torus $L\ge3$ with a simple gapped ground energy.
+\end{theorem}
+
+\begin{proof}\leanok
+\uses{thm:peps_torus_diagonal_ground,lem:peps_uniform_torus_tensor_operations}
+Start with the bond-one tensor for the constant minimizing configuration.
+A uniform on-site matrix acts directly on the physical leg of the current
+tensor. The next two families of phase gates multiply each configuration
+coefficient by a product of bond phases. The tensor in the preceding proof
+with on-site amplitude $1$ gives exactly this multiplier. At each edge take
+the pair of its virtual index and the old virtual index. The two independent
+bond sums factor, so the updated tensor has bond $Dq$ when the old one has
+bond $D$. After $n$ layers it gives the desired column of $W_L$ at bond
+$q^n$. The ground-space and partial-trace arguments apply to this unitary
+product as before.
+\end{proof}
+
+For a qubit example let $E_L$ count the ones and the disagreeing horizontal
+neighbour pairs. Only the all-zero configuration has energy zero, and every
+other energy is at least one. Take $U$ to be Hadamard and
+$x(s,t)=y(s,t)=i^{st}$. The contraction at $\sigma$ is
+$2^{-L^2/2}i^{n_{11}(\sigma)}$, where $n_{11}$ counts bonds with two ones.
+Fix all spins except two horizontal neighbours to zero. Their four
+coefficients, after removing the common factor, form the matrix
+$\left(\begin{smallmatrix}1&1\\1&i\end{smallmatrix}\right)$.
+Its determinant $i-1$ certifies entanglement across a cut separating the two
+sites. The example uses one physical qubit and two virtual values per bond.
+
+The bound is independent of both $L$ and the accuracy at fixed depth.
+The hypothesis supplies a specified local circuit that conjugates a diagonal
+interaction. Question~9 asks whether finite range, uniqueness, and a uniform
+gap alone suffice, and whether they give polynomial accuracy dependence.
