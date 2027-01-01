@@ -5573,6 +5573,39 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | `TNLean.PEPS.Approximation.DirectRepaintingSetting` | The same data for the direct repainting of one block | `06-geometry.tex`, lines 507–527. |
 | `TNLean.PEPS.Approximation.PointTreatmentSetting` | The same data for the treatment of one point, with the two-owner condition in a region about that point | `06-geometry.tex`, lines 328–339 and 481–505. |
 
+## Two windows on a torus
+
+The [two-window note](new-results/torus-information.md) describes
+finite-volume estimates motivated by [Cirac, Garre-Rubio and
+Pérez-García, Question 9](https://arxiv.org/pdf/1903.09439#page=15).
+The following predicates use the namespace `TNLean.PEPS.TorusInformation`.
+
+- `TNLean.PEPS.TorusInformation.LocalTerms` means Hermitian terms with nonempty supports, bounded
+  cyclic sup diameter and bounded incident sum of norms. `TNLean.PEPS.TorusInformation.LocalTerms.square`
+  supplies this for translates of one square term. `TNLean.PEPS.TorusInformation.IsTorusGround`
+  requires such an interaction with a normalized unique ground line
+  and QICLean's global gap. `TNLean.PEPS.TorusInformation.IsTorusGround.open_square` gives
+  `TNLean.PEPS.Approximation.IsRangeSquareGroundState` by relabelling
+  with range multiplied by four. These hypotheses allow nonuniform
+  couplings and say nothing about a gap on a restriction.
+- `TNLean.PEPS.TorusInformation.Covered` bounds the number of balls at each scale needed for
+  sites of an inner region close to a rectangle's exterior. `TNLean.PEPS.TorusInformation.Covered.near`
+  gives `TNLean.PEPS.Approximation.Tips.NearPairs` after opening both
+  cycles. The distance comparison for individual exterior points
+  works in only one direction. `TNLean.PEPS.TorusInformation.Covered.of_clearance` suffices for
+  a buffer of fixed positive fractional width.
+- `TNLean.PEPS.TorusInformation.Matches` compares all contraction expectations in two embeddings
+  of a common label set. `TNLean.PEPS.TorusInformation.matches_iff` gives precisely full trace
+  norm error on the labelled reduced states. `TNLean.PEPS.TorusInformation.Matches.restrict` and
+  `TNLean.PEPS.TorusInformation.Matches.trans` reflect restriction and the triangle inequality.
+  This comparison imposes no identification of the two exteriors.
+- `TNLean.PEPS.TorusInformation.Buffered` requires a matched rectangle around a target region,
+  avoiding a specified target register. Clearance is measured on the
+  source torus. `TNLean.PEPS.TorusInformation.transferred_information` gives the information bound
+  for a macroscopic buffer. `TNLean.PEPS.TorusInformation.extract_physical` needs two such comparisons
+  with complementary physical interiors and a small entropy bound.
+  Neither comparison follows from the target being pure alone.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |
