@@ -404,6 +404,14 @@ extracted even if neither input has small total energy. A reverse
 comparison and a conditioning estimate then give a local trace
 norm bound.
 
+## Positive tests on square tori
+
+[One local test on two periodic squares](torus-constraints.md)
+constructs a positive contraction on an open patch and places it
+unchanged at every anchor. For one fixed interaction, two sets of
+local charts and overlap estimates then suffice to compare ground
+state marginals without assuming a rate of convergence in energy.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)

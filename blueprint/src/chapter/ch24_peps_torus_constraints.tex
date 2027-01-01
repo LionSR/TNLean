@@ -1,0 +1,298 @@
+\chapter{Positive tests on square tori}
+\label{ch:peps_torus_constraints}
+
+On every large square use all translates of a single Hermitian
+$k\times k$ interaction of norm at most $J$, with $k\ge1$.
+A unit ground vector $\Omega_n$ has a unique ground line and gap
+at least $\Delta>0$. The aim is to compare physical marginals
+on two sizes without assuming their energy densities coincide.
+
+\begin{lemma}[Center for the whole ground line]
+    \label{lem:peps_torus_center}
+    \lean{TNLean.PEPS.TorusConstraints.term_hermitian,
+        TNLean.PEPS.TorusConstraints.model_hermitian,
+        TNLean.PEPS.TorusConstraints.term_norm,
+        TNLean.PEPS.TorusConstraints.fixed_terms,
+        TNLean.PEPS.TorusConstraints.density,
+        TNLean.PEPS.TorusConstraints.density_eq,
+        TNLean.PEPS.TorusConstraints.density_bound,
+        TNLean.PEPS.TorusConstraints.density_ground,
+        TNLean.PEPS.TorusConstraints.strip_input,
+        TNLean.PEPS.TorusConstraints.square_card}
+    \leanok
+    Each translated term $h_x$ has expectation $u_n=E_n/n^2$.
+    We have $|u_n|\le J$, diameter at most $k$ and incident strength
+    at most $k^2J$. The pure density is translation invariant.
+\end{lemma}
+\begin{proof}
+    \leanok
+    A translation preserves the ground line. Its phase cancels
+    in expectations. Sum over the $n^2$ anchors.
+\end{proof}
+
+\begin{definition}[The patch and its center]
+    \label{def:peps_torus_probe_patch}
+    \lean{TNLean.PEPS.TorusConstraints.side,
+        TNLean.PEPS.TorusConstraints.fits,
+        TNLean.PEPS.TorusConstraints.center,
+        TNLean.PEPS.TorusConstraints.patch,
+        TNLean.PEPS.TorusConstraints.anchors,
+        TNLean.PEPS.TorusConstraints.anchors_center,
+        TNLean.PEPS.TorusConstraints.inside_patch,
+        TNLean.PEPS.TorusConstraints.anchors_cover,
+        TNLean.PEPS.TorusConstraints.window,
+        TNLean.PEPS.TorusConstraints.window_card,
+        TNLean.PEPS.TorusConstraints.window_box,
+        TNLean.PEPS.TorusConstraints.patch_box,
+        TNLean.PEPS.TorusConstraints.localModel,
+        TNLean.PEPS.TorusConstraints.kept,
+        TNLean.PEPS.TorusConstraints.truncated,
+        TNLean.PEPS.TorusConstraints.local_hermitian,
+        TNLean.PEPS.TorusConstraints.place_generator,
+        TNLean.PEPS.TorusConstraints.truncated_hermitian,
+        TNLean.PEPS.TorusConstraints.place_center}
+    \leanok
+    A patch extends $d$ sites before the original window and $d$
+    sites after it in each coordinate. It has side $2d+k$. Take
+    $K_x$ to be the sum of all translated terms fitting in that
+    open patch. The anchors are at displacements in $[-d,d]^2$.
+    Translating the patch into either square gives exactly this
+    partial sum even across a seam.
+\end{definition}
+
+\begin{definition}[A positive probe]
+    \label{def:peps_torus_probe}
+    \lean{TNLean.PEPS.TorusConstraints.residual,
+        TNLean.PEPS.TorusConstraints.probe,
+        TNLean.PEPS.TorusConstraints.residual_hermitian,
+        TNLean.PEPS.TorusConstraints.probe_nonneg,
+        TNLean.PEPS.TorusConstraints.probe_le_one,
+        TNLean.PEPS.TorusConstraints.residual_le_probe,
+        TNLean.PEPS.TorusConstraints.localTest,
+        TNLean.PEPS.TorusConstraints.torusTest,
+        TNLean.PEPS.TorusConstraints.localTest_nonneg,
+        TNLean.PEPS.TorusConstraints.localTest_le_one,
+        TNLean.PEPS.TorusConstraints.torusTest_nonneg,
+        TNLean.PEPS.TorusConstraints.torusTest_le_one,
+        TNLean.PEPS.TorusConstraints.localTest_norm}
+    \leanok
+    Use the spectral filter with $p=1$ and frequency cutoff
+    $\Delta$. Write $F_K$ for its integral with generator $K$,
+    $f$ for the time kernel and $c_*=\max(1,J(\|f\|_1+1))$.
+    For an external center $|e|\le J$ form
+    \[
+      B_x=F_{K_x}(h_x)-eI,\qquad a_x=|B_x|/c_*.
+    \]
+    Thus $0\le a_x\le I$ and $B_x/c_*\le a_x$.
+\end{definition}
+
+\begin{lemma}[Moving the computation onto physical sites]
+    \label{lem:peps_torus_probe_place}
+    \lean{TNLean.PEPS.TorusConstraints.place_path,
+        TNLean.PEPS.TorusConstraints.place_filter,
+        TNLean.PEPS.TorusConstraints.place_abs,
+        TNLean.PEPS.TorusConstraints.place_probe,
+        TNLean.PEPS.TorusConstraints.torusTest_eq,
+        TNLean.PEPS.TorusConstraints.torusTest_support,
+        TNLean.PEPS.TorusConstraints.readTest,
+        TNLean.PEPS.TorusConstraints.readTest_eq,
+        TNLean.PEPS.TorusConstraints.read_nonneg,
+        TNLean.PEPS.TorusConstraints.read_le_one,
+        TNLean.PEPS.TorusConstraints.read_support}
+    \leanok
+    \uses{def:peps_torus_probe_patch,def:peps_torus_probe}
+    Each $a_x$ is the placement of a single patch matrix. Its
+    support lies in the box of radius $d+k$ about $x$. The
+    placement may include any physical injection into a larger
+    system with spectators.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Placement preserves exponentials, intertwines the integral by
+    linearity and continuity, and preserves positive square roots
+    by uniqueness. The support follows from the offset description.
+\end{proof}
+
+\begin{theorem}[One error for all volumes]
+    \label{thm:peps_torus_probe_uniform}
+    \lean{TNLean.PEPS.TorusConstraints.speed,
+        TNLean.PEPS.TorusConstraints.speed_pos,
+        TNLean.PEPS.TorusConstraints.cut_dynamics,
+        TNLean.PEPS.TorusConstraints.discarded,
+        TNLean.PEPS.TorusConstraints.discarded_far,
+        TNLean.PEPS.TorusConstraints.velocity,
+        TNLean.PEPS.TorusConstraints.velocity_pos,
+        TNLean.PEPS.TorusConstraints.agrees_off_discarded,
+        TNLean.PEPS.TorusConstraints.dynamics,
+        TNLean.PEPS.TorusConstraints.filter_difference,
+        TNLean.PEPS.TorusConstraints.two_filters,
+        TNLean.PEPS.TorusConstraints.Accurate,
+        TNLean.PEPS.TorusConstraints.uniform,
+        TNLean.PEPS.TorusConstraints.tail}
+    \leanok
+    \uses{lem:peps_torus_center,def:peps_torus_probe_patch}
+    For constants $C,c>0$ depending only on $k,J,\Delta$, if
+    $(l+2)k\le d$ and the patch fits, then
+    \[
+      \|F_H(h_x)-F_{K_x}(h_x)\|
+        \le \epsilon=CJ\exp(-c\sqrt l).
+    \]
+    Only the full Hamiltonian $H$ enters the first filter.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Any chain with $l$ steps of length $k$ misses the removed
+    supports. The two extra ranges pay for the first and last
+    supports. The factorial propagation estimate bounds the
+    difference of the two evolutions by $2\|h_x\|\exp(v|t|-l)$.
+    It is also bounded by $2\|h_x\|$. Integrate against the kernel,
+    whose absolute value decays as a stretched exponential with
+    exponent $1/2$. No estimate uses a gap of $K_x$.
+\end{proof}
+
+\begin{lemma}[A small score on the source]
+    \label{lem:peps_torus_probe_source}
+    \lean{TNLean.PEPS.TorusConstraints.norm_probe,
+        TNLean.PEPS.TorusConstraints.source_action,
+        TNLean.PEPS.TorusConstraints.Accurate.source,
+        TNLean.PEPS.TorusConstraints.Accurate.matching,
+        TNLean.PEPS.TorusConstraints.strip_patch,
+        TNLean.PEPS.TorusConstraints.Accurate.rectangle,
+        TNLean.PEPS.TorusConstraints.strips_matched}
+    \leanok
+    \uses{lem:peps_torus_center,thm:peps_torus_probe_uniform,lem:peps_torus_probe_place}
+    With $e=u_n$, we have $\|a_x\Omega_n\|\le\epsilon/c_*$.
+    The expectation on a labelled patch whose marginal matches to
+    error $\mu$ is at most $\epsilon/c_*+\mu$. This includes the
+    rectangular samples when the patch fits in an accurate strip.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The full filter eliminates every excited component on the
+    ground state. Its ground component is $u_n\Omega_n$.
+    Apply the cut estimate and $\||B|v\|=\|Bv\|$.
+\end{proof}
+
+\begin{lemma}[Keeping the sign of the energy shift]
+    \label{lem:peps_torus_probe_sign}
+    \lean{TNLean.PEPS.TorusConstraints.full_le_probe,
+        TNLean.PEPS.TorusConstraints.sum_probes,
+        TNLean.PEPS.TorusConstraints.cost,
+        TNLean.PEPS.TorusConstraints.shift,
+        TNLean.PEPS.TorusConstraints.cost_nonneg,
+        TNLean.PEPS.TorusConstraints.forward,
+        TNLean.PEPS.TorusConstraints.reverse,
+        TNLean.PEPS.TorusConstraints.Accurate.forward,
+        TNLean.PEPS.TorusConstraints.Accurate.reverse,
+        TNLean.PEPS.TorusConstraints.gap,
+        TNLean.PEPS.TorusConstraints.gap_pos,
+        TNLean.PEPS.TorusConstraints.Accurate.placed_forward,
+        TNLean.PEPS.TorusConstraints.Accurate.placed_reverse,
+        TNLean.PEPS.TorusConstraints.Accurate.controls,
+        TNLean.PEPS.TorusConstraints.exchange_shift}
+    \leanok
+    \uses{lem:peps_torus_center,thm:peps_torus_probe_uniform,def:peps_torus_probe}
+    Let $\kappa=N^2/n^2$, $z=N^2(u_N-u_n)/c_*$ and
+    $\beta_j=j^2\epsilon/c_*$. With $a$ centered at $u_n$ on
+    the $N$ square and $a'$ centered at $u_N$ on the $n$ square,
+    \[
+      (\Delta/c_*)(I-P_N)\le\sum_x a_x+(\beta_N-z)I,
+      \qquad (-z/\kappa-\beta_n)I\le\sum_x a'_x .
+    \]
+    $P_N$ projects on the ground state of the physical spins
+    and leaves every spectator free.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The full filters sum to $H$ since filtering is linear and
+    fixes its generator. Sum the one-sided cut errors and use
+    $B_x\le c_* a_x$. Apply the gap in the forward direction and
+    the lower bound by the ground energy in the reverse direction.
+\end{proof}
+
+\begin{definition}[The two charts]
+    \label{def:peps_torus_probe_charts}
+    \lean{TNLean.PEPS.TorusConstraints.Matched,
+        TNLean.PEPS.TorusConstraints.Charts,
+        TNLean.PEPS.TorusConstraints.Slow,
+        TNLean.PEPS.TorusConstraints.width,
+        TNLean.PEPS.TorusConstraints.degree,
+        TNLean.PEPS.TorusConstraints.allowance,
+        TNLean.PEPS.TorusConstraints.FitsInside,
+        TNLean.PEPS.TorusConstraints.disturbance,
+        TNLean.PEPS.TorusConstraints.leakage,
+        TNLean.PEPS.TorusConstraints.information,
+        TNLean.PEPS.TorusConstraints.error}
+    \leanok
+    Put $g=2(d+k)$ and $D_0=(2g+1)^2$. Use a nonnegative
+    integer coordinate increasing by at most the sup distance.
+    In the forward experiment the bra matches the $n$ square
+    on a band $S$ containing all anchors with coordinate below
+    $b+2t(D_0+1)g$. The ket matches on $T$ containing those with
+    coordinate at least $b$. Matching is in full trace norm on
+    each patch separately, up to $\mu$. The bra has norm at most
+    one and the ket norm one. In the reverse experiment exchange
+    the sizes. The two coordinates and thresholds may differ.
+\end{definition}
+
+\begin{lemma}[Supplying the sweep]
+    \label{lem:peps_torus_probe_schedule}
+    \lean{TNLean.PEPS.TorusConstraints.read_commute,
+        TNLean.PEPS.TorusConstraints.read_degree,
+        TNLean.PEPS.TorusConstraints.read_range,
+        TNLean.PEPS.TorusConstraints.matched_budget,
+        TNLean.PEPS.TorusConstraints.matched_bands,
+        TNLean.PEPS.TorusConstraints.Charts.experiment,
+        TNLean.PEPS.TorusConstraints.Charts.controls,
+        TNLean.PEPS.TorusConstraints.physical_projection,
+        TNLean.PEPS.TorusConstraints.exists_extension,
+        TNLean.PEPS.TorusConstraints.represents,
+        TNLean.PEPS.TorusConstraints.marginal_extension,
+        TNLean.PEPS.TorusConstraints.read_marginals}
+    \leanok
+    \uses{def:peps_torus_probe_charts,lem:peps_torus_probe_source,lem:peps_torus_probe_sign}
+    Each chart gives a sweep experiment of degree at most $D_0$,
+    range $g$ and energy allowance $j^2(\epsilon/c_*+\mu)$ on
+    side $j$. Local tests compressed to $P_N$ give the expectations
+    of $\Omega_N$ even if the trial space contains spectators.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Distant probes commute by disjoint support. Count the anchors
+    inside one box of radius $g$, and sum the matched scores.
+    For the last assertion sandwich a physical matrix between
+    the two copies of the rank-one physical projection.
+\end{proof}
+
+\begin{theorem}[Comparison from physical charts]
+    \label{thm:peps_torus_probe_squares}
+    \lean{TNLean.PEPS.TorusConstraints.compare,
+        TNLean.PEPS.TorusConstraints.two_squares}
+    \leanok
+    \uses{lem:peps_torus_probe_schedule,lem:peps_torus_transfer,thm:peps_torus_pass_pair}
+    Put $E=(D_0+1)^2/t$,
+    $\delta_j=\sqrt{2t j^2(\epsilon/c_*+\mu)}$ and
+    \[
+      \tau=\sqrt{\frac{E+\beta_N+\kappa(\beta_n+E/(r')^2)}
+                         {\Delta/c_*}}.
+    \]
+    Suppose the reverse and forward overlaps are at least
+    $r'+2\delta_n$ and $r+2\delta_N+\tau$ respectively, with
+    $r,r'>0$. Let the forward ket match the labelled test to
+    within $\mu$, with a matched surrounding box of clearance
+    $s$ missing all left probe supports. At fixed $n/s$ bounded
+    above, constants $L,a>0$ give
+    \[
+      \nu=L e^{-as}+12\sqrt{\mu/2}(1+n^2\log q),\qquad
+      \|\rho_N-\rho_n\|_1\le
+        \frac{4(\tau+\delta_N)+\sqrt{2\nu}}{r^2}+\mu .
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use the reverse row to control the signed shift. The buffered
+    comparison bounds the forward mutual information by $\nu$.
+    Apply the paired sweep estimate and transfer the labelled
+    marginal back to the two physical ground states. Constructing
+    the two charts with the required overlaps is a further step.
+\end{proof}

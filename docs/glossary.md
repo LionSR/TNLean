@@ -5824,6 +5824,23 @@ the TorusSweep namespace.
   local marginal. The required experiments must be constructed for
   the particular Hamiltonians under study.
 
+## Positive tests on square tori
+
+The [fixed-interaction comparison](new-results/torus-constraints.md)
+uses the TorusConstraints namespace.
+
+- `TNLean.PEPS.TorusConstraints.localTest` is a positive contraction
+  computed entirely in an open patch. Its scalar center is the
+  energy density of a reference square. `TNLean.PEPS.TorusConstraints.uniform`
+  bounds the filter error for every size admitting the patch.
+- `TNLean.PEPS.TorusConstraints.Charts` records local marginal
+  agreement on two overlapping bands for a pair of trial vectors.
+  `TNLean.PEPS.TorusConstraints.Charts.experiment` constructs the
+  corresponding sweep experiment.
+- `TNLean.PEPS.TorusConstraints.two_squares` bounds the full trace
+  norm between two labelled ground state marginals given charts
+  in both directions, nonvanishing overlaps and a matched buffer.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |
