@@ -5606,6 +5606,32 @@ The following predicates use the namespace `TNLean.PEPS.TorusInformation`.
   with complementary physical interiors and a small entropy bound.
   Neither comparison follows from the target being pure alone.
 
+## Shortening one circumference
+
+The [construction and example](new-results/torus-seams.md) use one
+square ground state with the hypotheses of `TNLean.PEPS.TorusInformation.IsTorusGround`.
+
+- `TNLean.PEPS.TorusSeams.BandBound` bounds mutual information
+  between a subset of a full-height band around the origin and
+  a subset of its exterior, given a fixed clearance. The definition
+  applies to rectangles. `TNLean.PEPS.TorusSeams.square_bands` proves
+  the estimate on gapped squares for a buffer of fixed fractional width.
+- `TNLean.PEPS.TorusSeams.StripCharts` tests all placements
+  `TNLean.PEPS.TorusSeams.align` whose gap misses the test.
+  `TNLean.PEPS.TorusSeams.Strips` compares every labelled subset of
+  a cyclic strip at arbitrary starting columns, allowing a common
+  shift of the row labels. `TNLean.PEPS.TorusSeams.StripCharts.strips`
+  passes to these tests with translation symmetry of the source.
+  `TNLean.PEPS.TorusSeams.Strips.charts` goes back at eight times
+  the buffer scale.
+- `TNLean.PEPS.TorusSeams.ExpBound` is an eventual exponential
+  upper bound with an unspecified positive rate. It controls
+  the loss in `TNLean.PEPS.TorusSeams.extraction_cost`.
+  `TNLean.PEPS.TorusSeams.pure_rectangle` yields a pure state
+  with both translation symmetries of its density. This supplies no
+  spectral assumption on the rectangle and does not identify a
+  ground state on a smaller square.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |
