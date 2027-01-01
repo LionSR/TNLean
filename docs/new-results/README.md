@@ -347,6 +347,14 @@ both translation symmetries and its full-height strips agree with
 the square up to exponentially small trace error. No divisibility or
 rectangular gap assumption is needed.
 
+## Joining square tori
+
+[How many squares fit on one pure rectangle?](torus-extension.md)
+joins exponentially many copies along one axis. One pure state with
+translation-invariant density matches every full-height strip of
+admissible width, including strips crossing the join. The proof uses
+only the gap of the source square.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)

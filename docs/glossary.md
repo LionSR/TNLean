@@ -5632,6 +5632,23 @@ square ground state with the hypotheses of `TNLean.PEPS.TorusInformation.IsTorus
   spectral assumption on the rectangle and does not identify a
   ground state on a smaller square.
 
+## Joining torus copies
+
+The [construction and example](new-results/torus-extension.md)
+start with identical copies of one square, indexed by a finite set.
+
+- `TNLean.PEPS.TorusExtension.Joined` compares the physical state
+  to the tensor power after applying a chosen copy permutation on
+  columns from a cut onwards. Each test may use any admissible cut
+  whose gap it avoids. For a cyclic permutation,
+  `TNLean.PEPS.TorusExtension.Joined.strips` gives
+  `TNLean.PEPS.TorusSeams.Strips` on the long rectangle.
+- `TNLean.PEPS.TorusExtension.family_entropy` controls the entropy
+  of a purifier using two families of buffered comparisons.
+  `TNLean.PEPS.TorusExtension.long_rectangle` gives a pure state
+  with translation-invariant density, for up to exponentially
+  many blocks. The second circumference stays fixed.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |
