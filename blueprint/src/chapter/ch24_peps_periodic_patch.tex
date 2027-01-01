@@ -1,0 +1,172 @@
+\chapter{One tensor for all large square tori from an open patch}
+\label{ch:peps_periodic_patch}
+
+Question~9 of \cite[Section~2.2]{Cirac2019OpenProblems} asks for a
+single tensor on all sufficiently large tori. Theorem~\ref{thm:peps_patch_transfer}
+transfers the mean interior accuracy of an open patch to such a tensor.
+Theorem~\ref{thm:peps_convergent_targets} applies this to any family
+with a common local limit. We use the two cyclic words
+of \cite[Section~4]{Titov2026PeriodicPatch} with an initial interval of
+blank sites and a penalty for each extra line.
+
+\section{Local tests and periodic grids}
+
+\begin{definition}[Local convergence on growing tori]
+    \label{def:peps_periodic_test}
+    \lean{TNLean.PEPS.Approximation.Periodic.Window.atSite,
+        TNLean.PEPS.Approximation.Periodic.marginal,
+        TNLean.PEPS.Approximation.Periodic.observation,
+        TNLean.PEPS.Approximation.Periodic.HasLocalLimit,
+        TNLean.PEPS.Approximation.Periodic.Entry.Realizes,
+        TNLean.PEPS.Approximation.Periodic.Entry.Approximates}
+    \leanok
+    \uses{def:peps_torus_site_tensor}
+    Fix $r\ge1$ and an injection of a finite set $R$ into
+    $\{0,\ldots,r-1\}^2$. Observe the labelled sites at any translate
+    on each torus. A family has local limit $\rho$ if the marginals
+    converge to $\rho$ for every sequence of translates.
+    A tensor realizes $\sigma$ if its periodic contractions are
+    eventually nonzero and their normalized vectors have local limit
+    $\sigma$. It approximates the family to accuracy $\epsilon$ if
+    the contractions are eventually nonzero and, for every sequence
+    of translates, the full trace distances to the target marginals
+    tend to the same number in $[0,\epsilon]$.
+\end{definition}
+
+\begin{definition}[Clock readings and physical records]
+    \label{def:peps_patch_clock}
+    \lean{TNLean.PEPS.Approximation.Periodic.Next,
+        TNLean.PEPS.Approximation.Periodic.Clock,
+        TNLean.PEPS.Approximation.Periodic.period,
+        TNLean.PEPS.Approximation.Periodic.Grid.layout,
+        TNLean.PEPS.Approximation.Periodic.record,
+        TNLean.PEPS.Approximation.Periodic.branchKet}
+    \leanok
+    For $q\ge2$ and $1\le r\le m$, put $b=m+r+2$.
+    A clock runs cyclically from $0$ to $b-1$ with an optional
+    extra step $b$ before each return to zero. A pair $c,d$ of
+    clocks of length $L$ labels each site $(x,y)$ by $(c(x),d(y))$.
+    Put an independent copy of a unit vector $\psi$ on each product
+    of intervals of readings $r+2,\ldots,b-1$. The remaining spins
+    are fixed to $1$ if $d(y)=r$ and $c(x)\ne r$, to $0$ otherwise.
+    Denote the resulting vector by $u_{c,d}$.
+\end{definition}
+
+\begin{lemma}[Frequency of the extra step]
+    \label{lem:peps_patch_frequency}
+    \lean{TNLean.PEPS.Approximation.Periodic.Clock.exists_minimal,
+        TNLean.PEPS.Approximation.Periodic.Clock.regular_formula,
+        TNLean.PEPS.Approximation.Periodic.Clock.last_le,
+        TNLean.PEPS.Approximation.Periodic.Clock.tendsto_grid_mean}
+    \leanok
+    \uses{def:peps_patch_clock}
+    For $L\ge b^2$, weight $c$ proportionally to $(b+1)^{-2Le(c)}$,
+    where $e(c)$ counts its extra steps. The extra reading has
+    probability $p_L\le b/L+(b+1)^{-L}$ and each regular reading
+    has probability $(1-p_L)/b$ at any fixed coordinate.
+\end{lemma}
+\begin{proof}\leanok
+    Each interval contains every regular step once. Rotation
+    invariance gives $p_L=\mathbb E[e(c)]/L$. The minimum count
+    $L\bmod b$ is attained by distributing the remainder among
+    $\lfloor L/b\rfloor$ intervals. Each other count costs at least
+    a factor $(b+1)^{-2L}$ relative to one minimum word and there
+    are at most $(b+1)^L$ words.
+\end{proof}
+
+\begin{lemma}[Coherent sum with a fixed site tensor]
+    \label{lem:peps_patch_contraction}
+    \lean{TNLean.PEPS.Approximation.Periodic.Rule.bond_eq,
+        TNLean.PEPS.Approximation.Periodic.Grid.realize,
+        TNLean.PEPS.Approximation.Periodic.Rule.coefficient,
+        TNLean.PEPS.Approximation.Periodic.OpenBonds.value,
+        TNLean.PEPS.Approximation.Periodic.Patch.coefficient,
+        TNLean.PEPS.Approximation.Periodic.Grid.separated,
+        TNLean.PEPS.Approximation.norm_regionState_sum_of_exteriorRecords,
+        TNLean.PEPS.Approximation.Periodic.Patch.mixture}
+    \leanok
+    \uses{def:peps_patch_clock,def:peps_torus_site_tensor}
+    Suppose $\psi$ is an open PEPS of bond at most $D\ge1$.
+    One tensor of bond $(b+1)^2D$ contracts for every $L\ge3$ to
+    \[
+        \sum_{c,d}(b+1)^{-L(e(c)+e(d))}u_{c,d}.
+    \]
+    For $L\ge b^2$ this vector is nonzero. On any $R$ with
+    $(b+1)|R|<L$, its normalized marginal is the independent
+    average of the branch marginals with the squared weights.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_site_tensor_contraction,lem:peps_exterior_record_remainder,
+        lem:peps_patch_frequency}
+    In the contraction of Lemma~\ref{lem:peps_torus_site_tensor_contraction},
+    both outgoing edges carry the two site readings. The horizontal
+    step advances the first and copies the second. The vertical step
+    does the reverse. Pad the open bonds to $D$ by zero, fix missing
+    outgoing indices to a default and charge $(b+1)^{-1}$ per extra
+    reading at each site. The data sums separate by patch.
+
+    Distinct horizontal words differ at some marked column. Intersect
+    that column with a marked row of the other word. For unequal vertical
+    words alone use a distinguishing row and a common column of reading
+    $r+1$. Each regular reading occurs at least $L/(b+1)$ times, so
+    some witness lies outside $R$. Apply Lemma~\ref{lem:peps_exterior_record_remainder}
+    to all branches, including at the empty test, and
+    Lemma~\ref{lem:peps_patch_frequency} for existence of a word.
+\end{proof}
+
+\section{The local limit}
+
+\begin{theorem}[Transfer of the average interior marginal]
+    \label{thm:peps_patch_transfer}
+    \lean{TNLean.PEPS.Approximation.Periodic.Window.marginal_branch,
+        TNLean.PEPS.Approximation.Periodic.Window.phase_average,
+        TNLean.PEPS.Approximation.Periodic.Window.finite_error,
+        TNLean.PEPS.Approximation.Periodic.Window.limit_error,
+        TNLean.PEPS.Approximation.Periodic.synthesize,
+        TNLean.PEPS.Approximation.Periodic.synthesize_approximation}
+    \leanok
+    \uses{def:peps_periodic_test,def:peps_patch_clock}
+    For the patch and tensor of Lemma~\ref{lem:peps_patch_contraction},
+    the marginal $\sigma_L$ has a limit $\sigma$ at every labelled
+    test. Write $\bar\rho$ for the average patch marginal over the
+    $(m-r+1)^2$ offsets at which the full window fits. For any density
+    matrix $\rho$ and $L\ge b^2$ with $(b+1)|R|<L$,
+    \begin{align}
+        \|\sigma_L-\sigma\|_1 &\le 4\bigl(b/L+(b+1)^{-L}\bigr),\notag\\
+        \|\sigma-\rho\|_1 &\le \|\bar\rho-\rho\|_1+(8r+4)/m.\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_patch_contraction,lem:peps_patch_frequency}
+    At offsets less than $r$, a reset cannot be followed by a
+    reading in $[r,b-1]$. Each test sees at most one patch and its
+    marginal depends only on the two starting readings.
+    In the mixture of Lemma~\ref{lem:peps_patch_contraction},
+    replacing each law by the uniform regular law costs at most
+    $2p_L$ by Lemma~\ref{lem:peps_patch_frequency}.
+    The uniform average contains the desired interior average with
+    weight $(m-r+1)^2/b^2$. Each remaining phase costs at most two.
+\end{proof}
+
+\begin{theorem}[A single tensor for convergent targets]
+    \label{thm:peps_convergent_targets}
+    \lean{TNLean.PEPS.Approximation.Periodic.HasLocalLimit.uniform,
+        TNLean.PEPS.Approximation.Periodic.sample_realization,
+        TNLean.PEPS.Approximation.Periodic.exists_tensor_of_localLimit,
+        TNLean.PEPS.Approximation.Periodic.Entry.approximates_one_letter}
+    \leanok
+    \uses{def:peps_periodic_test}
+    Given a family of unit pure targets with a local limit on $R$
+    and $\epsilon>0$, there is a single four-leg tensor approximating
+    it to accuracy $\epsilon$ on the original physical alphabet.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_patch_transfer,thm:peps_open_square_window_approximation}
+    The scalar tensor $1$ suffices for $q=1$. Otherwise choose
+    $m\ge r$ with $(8r+4)/m\le\epsilon/2$ and every translate on
+    the side-$m$ torus within $\epsilon/2$ of the limit. A violating
+    sequence of anchors would contradict local convergence. Open
+    that sample at zero and use the exact snake from the proof of
+    Theorem~\ref{thm:peps_open_square_window_approximation}. Apply
+    Theorem~\ref{thm:peps_patch_transfer} and continuity of the trace norm.
+\end{proof}

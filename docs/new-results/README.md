@@ -11,6 +11,26 @@ with ordered group constraints and separates the Lean proofs from the
 analytic torus classification for two local blocking equations.
 [Exact finite checks](check-radial-fusion.py) also test the ordered $S_3$ examples.
 
+## Symmetry topological orders and compact bosons
+
+[What does a symmetry bulk remember?](what-a-symmetry-bulk-remembers.md)
+gives a one-page example. Two rational bosons can have exactly the
+same collection of symmetry bulks and different local fields. Under
+explicit sewing assumptions the
+[circle classification](circle-defect-classification.md) determines
+all such pairs, including noninvertible lines and the comparison after
+condensation. The proof uses a positive measure built from two-line
+traces and transport of a finite family by a gauging interface.
+
+[Which local fields can a twisted ring identify?](finite-shift-spectra.md)
+gives two tests for compact bosons. At order three, the lightest energy
+and the phase after three shears determine all charge products. For
+rational theories, common finite-index sectors are classified by a
+rational quadratic space. The notes give an open MPO measurement,
+a counterexample at order two, and sharp counts for verifying a proposal.
+They separate the algebraic proofs in Lean from the continuum arguments
+and give [exact checks](check-finite-shift-spectra.py).
+
 ## Quantum Wielandt indices, finite rings and spectral gaps
 
 [Exact quantum Wielandt indices and finite-size scaling](sharp-index-and-scaling.md)
@@ -19,6 +39,15 @@ a trace-preserving two-letter witness. It links the proofs of the
 period-dependent spanning bound, the all-ring ground-state dichotomy,
 the optimal $L^3/N^2$ law for W, finite-size Dicke gaps and the
 entanglement estimates from projector decay.
+
+## One periodic PEPS from an open patch
+
+[From an open patch to one tensor on every large square torus](periodic-patch.md)
+transfers a mean interior marginal to a pure PEPS on the original alphabet.
+The tensor works without a divisibility condition, with an explicit
+finite-size error. This gives existence for every locally convergent
+pure family. The [exact example](check-periodic-patch.py) traces a coherent
+sum of Bell-pair configurations.
 
 ## Periodic representations of translation-invariant chains
 
@@ -30,6 +59,16 @@ It gives a conversion from site-dependent open chains, characterizes the
 bounded case when every bipartition has bounded rank, and treats tangent
 states and cyclic word functionals. The note links the formal proofs and
 independent finite checks.
+
+## A pure patch from empirical counts
+
+[Can one use a very large sample at polynomial bond cost?](empirical-patches.md)
+proves a finite extraction theorem. A coarse approximation of a gapped
+sample's reduced state with low-bond columns gives one pure open PEPS
+with the prescribed mean marginal to inverse polynomial accuracy. Its
+bond overhead depends only on the patch size and the test. The note
+separates this theorem from a proposed uniform compression argument for
+Question 9 and includes an [exact two-qubit check](check-empirical-patches.py).
 
 ## Asymptotic spectrum of quantum matter
 
@@ -125,6 +164,14 @@ with [exact rational checks](check-peps-box-weights.py).
 open-boundary square-plaquette gap test with optimal leading coefficient
 and combines it with bounded-rectangle boundary tests to certify bulk
 parent Hamiltonian gaps above possibly degenerate ground spaces.
+
+## Commuting ground states on square tori
+
+[Local stabilization and a single exact tensor](commuting-torus-grounds.md)
+compares all large periods by joining and closing cylinders. Lean proves
+exact stabilization of every fixed marginal and vanishing translation
+momentum on the square ground lines. The note gives the separate tensor
+construction and [small exact checks](check-commuting-torus.py).
 
 ## Physical refinement in two dimensions
 
@@ -282,6 +329,15 @@ and the [dimension checks](length-dependent-fusion-dimensions.py).
 These results concern the vertical basis of normal tensors. The Gibbs
 sector coefficients above can stay fixed throughout.
 
+## Mutual information near a bounded number of points
+
+[How much information can pass through a point?](information-near-points.md)
+proves a uniform bound at contact and exponential decay away from
+contact for unique gapped square ground states. At each distance scale
+only the sites with a nearby partner across the gap must fit in
+boundedly many boxes. A single Bell pair between opposing wedges
+shows why the bound at contact need not vanish.
+
 ## Local PEPS approximation on open squares
 
 The following results are already formalized in
@@ -397,6 +453,18 @@ least fixed linear boundary dimensions at every depth. From three layers
 onward the input dimension is twice the output dimension, even after
 blocking. A last-site map retains all entries using only the smaller
 dimension in the interior.
+
+## Symmetry and boundary spectra
+
+[A gap seen through a symmetry](symmetry-boundary/README.md) gives a finite
+test of a proposed open MPO observable algebra. For a specified fusion
+path realization it constructs a disk with a protected energy window.
+The cut count and a translation argument give conditions under which
+every fixed number of low levels must collapse. The note separates
+this obstruction from a finite set of symmetry-breaking vacua.
+A second argument fuses distant charges to test the gap directly
+in the bulk. It applies to the critical Temperley–Lieb–Jones chains
+using D. E. Evans's calculation of the charges their states absorb.
 
 ## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
 
