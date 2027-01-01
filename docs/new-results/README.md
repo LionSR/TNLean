@@ -11,6 +11,26 @@ with ordered group constraints and separates the Lean proofs from the
 analytic torus classification for two local blocking equations.
 [Exact finite checks](check-radial-fusion.py) also test the ordered $S_3$ examples.
 
+## Symmetry topological orders and compact bosons
+
+[What does a symmetry bulk remember?](what-a-symmetry-bulk-remembers.md)
+gives a one-page example. Two rational bosons can have exactly the
+same collection of symmetry bulks and different local fields. Under
+explicit sewing assumptions the
+[circle classification](circle-defect-classification.md) determines
+all such pairs, including noninvertible lines and the comparison after
+condensation. The proof uses a positive measure built from two-line
+traces and transport of a finite family by a gauging interface.
+
+[Which local fields can a twisted ring identify?](finite-shift-spectra.md)
+gives two tests for compact bosons. At order three, the lightest energy
+and the phase after three shears determine all charge products. For
+rational theories, common finite-index sectors are classified by a
+rational quadratic space. The notes give an open MPO measurement,
+a counterexample at order two, and sharp counts for verifying a proposal.
+They separate the algebraic proofs in Lean from the continuum arguments
+and give [exact checks](check-finite-shift-spectra.py).
+
 ## Quantum Wielandt indices, finite rings and spectral gaps
 
 [Exact quantum Wielandt indices and finite-size scaling](sharp-index-and-scaling.md)
