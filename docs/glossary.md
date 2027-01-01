@@ -5336,6 +5336,36 @@ The construction uses an actual first excitation gap. The final entropy
 estimate retains its inverse-gap logarithms. Regional support and normalization
 corrections are documented in `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 
+## Unique commuting ground states on tori
+
+[Commuting square tori, Sections 1–4](new-results/commuting-torus-grounds.md)
+explains how exact local stabilization uses a common eigenvalue of
+the translated interactions.
+
+- `TNLean.PEPS.CommutingTorus.Compatible` requires pairwise
+  commuting orthogonal projections. `TNLean.PEPS.CommutingTorus.LayerOf`
+  allows identities and repetitions from the given family. It does
+  not ensure that a layer contains every constraint.
+  `TNLean.PEPS.CommutingTorus.Joined` means each test on the
+  joined system is a test on one copy, possibly moved by the seam
+  permutation. `TNLean.PEPS.CommutingTorus.Joined.project_ne_zero`
+  and `TNLean.PEPS.CommutingTorus.Joined.rank_le_one` compare the
+  joint spaces under their respective hypotheses.
+- `TNLean.PEPS.CommutingTorus.UniqueSquares` assumes one
+  Hermitian interaction, commuting translates and a unique ground
+  line on every sufficiently large square torus.
+  `TNLean.PEPS.CommutingTorus.SimpleTori` instead requires the
+  joint projection of translated tests to have rank one on **all**
+  sufficiently large rectangles.
+  `TNLean.PEPS.CommutingTorus.UniqueSquares.select_level`
+  obtains the latter condition for the common local spectral
+  projection. The chosen level need not be the lowest local level.
+- `TNLean.PEPS.CommutingTorus.UniqueSquares.stable_ground_marginal`
+  gives exact equality at labelled placements past the size threshold.
+  `TNLean.PEPS.CommutingTorus.UniqueSquares.translate_ground`
+  fixes ground vectors including their phase. These bridges use
+  commutation and give no corresponding statement from a gap alone.
+
 ## Open-boundary square-lattice flux strings and endpoint immobility
 
 Dual flux-string deformation, endpoint immobility, avoiding-detour existence,

@@ -137,6 +137,14 @@ open-boundary square-plaquette gap test with optimal leading coefficient
 and combines it with bounded-rectangle boundary tests to certify bulk
 parent Hamiltonian gaps above possibly degenerate ground spaces.
 
+## Commuting ground states on square tori
+
+[Local stabilization and a single exact tensor](commuting-torus-grounds.md)
+compares all large periods by joining and closing cylinders. Lean proves
+exact stabilization of every fixed marginal and vanishing translation
+momentum on the square ground lines. The note gives the separate tensor
+construction and [small exact checks](check-commuting-torus.py).
+
 ## Physical refinement in two dimensions
 
 [Exact physical blocking and chirality](exact-physical-blocking/README.md)
