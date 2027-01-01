@@ -1,0 +1,252 @@
+\chapter{From full-height strips to horizontal bands}
+\label{ch:peps_torus_horizontal}
+
+A strip comparison on an $m\times n$ rectangle can miss every
+test winding in the horizontal direction. The following argument
+controls mutual information for such tests by a sum over cells.
+Only the $n\times n$ source needs a Hamiltonian.
+
+\begin{definition}[Marked rectangles]
+    \label{def:peps_torus_marks}
+    \lean{TNLean.PEPS.TorusHorizontal.Edge,
+        TNLean.PEPS.TorusHorizontal.Marked,
+        TNLean.PEPS.TorusHorizontal.ContactBound}
+    \leanok
+    \uses{def:peps_torus_cover}
+    Write $(s,t)$ for offsets from the start of a rectangle $V$
+    of width $w$ and height $H$. A set $X\subseteq V$ has
+    $k$ marks at scale $h$ if there are at most $k$ points such
+    that every site of $X$ with
+    \[
+        s<d\quad\text{or}\quad w\le s+d\quad\text{or}\quad
+        t<d\quad\text{or}\quad H\le t+d
+    \]
+    lies within sup distance $d+1$ of a mark, for every integer
+    $0\le d<h$. A contact bound $C$ at $(k,b,h)$ requires
+    $I(X:E)\le C$ for every such $X$, every $E\subseteq V^c$ and
+    $w+8b\le\min(m,n)$.
+\end{definition}
+
+\begin{lemma}[Paying for a contact]
+    \label{lem:peps_torus_contact}
+    \lean{TNLean.PEPS.TorusHorizontal.origin,
+        TNLean.PEPS.TorusHorizontal.offset,
+        TNLean.PEPS.TorusHorizontal.offset_apply,
+        TNLean.PEPS.TorusHorizontal.mem_origin,
+        TNLean.PEPS.TorusHorizontal.offset_image,
+        TNLean.PEPS.TorusHorizontal.offset_matches,
+        TNLean.PEPS.TorusHorizontal.edge_of_exterior,
+        TNLean.PEPS.TorusHorizontal.arc_cast,
+        TNLean.PEPS.TorusHorizontal.Marked.covered,
+        TNLean.PEPS.TorusHorizontal.contact_bound,
+        TNLean.PEPS.TorusHorizontal.uniform_contacts}
+    \leanok
+    \uses{def:peps_torus_marks,def:peps_torus_strips}
+    Fix $k,D$ and the square ground-state parameters. Suppose
+    $n\le Dh$. For a pure state with strip error $\varepsilon$ the
+    contact bound holds with
+    \[
+      C_0 + 12\sqrt{\varepsilon/2}\,(1+n^2\log q).
+    \]
+    In particular for $k=6$, $n\le Db$, $b\le h$ and
+    $\varepsilon=e^{-ab}$ with $a>0$, one constant suffices
+    uniformly at large $b$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_torus_information,lem:peps_torus_transfer,lem:peps_torus_seam_cost}
+    Move the offsets to a rectangle at the square origin. At
+    distances below $h$ the marks control all exterior partners.
+    At larger distances one further mark covers the square. Use
+    the square information bound at clearance zero, then the entropy
+    comparison on at most $n^2$ spins.
+\end{proof}
+
+\begin{lemma}[Two families]
+    \label{lem:peps_torus_two_families}
+    \lean{TNLean.PEPS.TorusHorizontal.ContactBound.two_families}
+    \leanok
+    \uses{def:peps_torus_marks}
+    Let $A$ be disjoint from $E$. Partition $A$ into $p$ interiors
+    $X_i$ and $p$ wedges $W_i$, each marked in a tested rectangle.
+    Interior rectangles are pairwise disjoint and avoid $E$.
+    Wedge rectangles are pairwise disjoint and contained in $A$.
+    Under the contact bound $C$ one has $I(A:E)\le2pC$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Add interiors in any order and then wedges. The chain rule
+    charges each interior its information with $E$ and preceding
+    interiors. By pure-state conditional information duality
+    each wedge can instead be charged its information with
+    $A^c$ and preceding wedges. In both cases the second region
+    misses the corresponding rectangle.
+\end{proof}
+
+\begin{definition}[Horizontal cuts and profiles]
+    \label{def:peps_torus_profile}
+    \lean{TNLean.PEPS.TorusHorizontal.Cells,
+        TNLean.PEPS.TorusHorizontal.Cells.mid,
+        TNLean.PEPS.TorusHorizontal.Rows,
+        TNLean.PEPS.TorusHorizontal.Rows.line,
+        TNLean.PEPS.TorusHorizontal.rows,
+        TNLean.PEPS.TorusHorizontal.depth,
+        TNLean.PEPS.TorusHorizontal.Profile,
+        TNLean.PEPS.TorusHorizontal.gap,
+        TNLean.PEPS.TorusHorizontal.wedge,
+        TNLean.PEPS.TorusHorizontal.slab,
+        TNLean.PEPS.TorusHorizontal.slice,
+        TNLean.PEPS.TorusHorizontal.shield,
+        TNLean.PEPS.TorusHorizontal.holes,
+        TNLean.PEPS.TorusHorizontal.inside,
+        TNLean.PEPS.TorusHorizontal.outside,
+        TNLean.PEPS.TorusHorizontal.wedges,
+        TNLean.PEPS.TorusHorizontal.interior}
+    \leanok
+    Let a band of $H$ consecutive rows have $4h\le H\le n-4h$.
+    Divide the columns into consecutive cells of lengths $L$
+    in $[8h,16h]$. At column offset $s$ of a cell, delete the
+    $2r$ rows $[-r,r)$ around each of the two cuts, where
+    $r=\min(h,s,L-1-s)$. Use a supporting slab of half-height
+    $2h$ around each cut. Denote the two retained regions
+    inside and outside the band by $A,E$.
+
+    Shift the columns of the partition by $4h$. The resulting
+    slices span all $H$ rows of the band. Around each new vertical
+    boundary place a rectangle of half-width $2h$ over the rows
+    $[h,H-h)$, and a wedge given by the same profile turned through
+    a right angle. Each interior consists of the retained sites in
+    a slice after removing all wedges.
+\end{definition}
+
+\begin{lemma}[Geometry at all circumferences]
+    \label{lem:peps_torus_partition}
+    \lean{TNLean.PEPS.TorusHorizontal.retreat,
+        TNLean.PEPS.TorusHorizontal.advance,
+        TNLean.PEPS.TorusHorizontal.passed,
+        TNLean.PEPS.TorusHorizontal.advance_iff,
+        TNLean.PEPS.TorusHorizontal.Cells.cover_shift,
+        TNLean.PEPS.TorusHorizontal.Cells.unique_shift,
+        TNLean.PEPS.TorusHorizontal.Cells.mid_next,
+        TNLean.PEPS.TorusHorizontal.Cells.locate,
+        TNLean.PEPS.TorusHorizontal.partition,
+        TNLean.PEPS.TorusHorizontal.Rows.fits,
+        TNLean.PEPS.TorusHorizontal.mem_rows,
+        TNLean.PEPS.TorusHorizontal.mem_slice,
+        TNLean.PEPS.TorusHorizontal.mem_shield,
+        TNLean.PEPS.TorusHorizontal.in_profile,
+        TNLean.PEPS.TorusHorizontal.gap_at_cut,
+        TNLean.PEPS.TorusHorizontal.wedge_at_mid,
+        TNLean.PEPS.TorusHorizontal.gap_start,
+        TNLean.PEPS.TorusHorizontal.gap_end,
+        TNLean.PEPS.TorusHorizontal.separate_rows,
+        TNLean.PEPS.TorusHorizontal.shield_column,
+        TNLean.PEPS.TorusHorizontal.slabs_disjoint,
+        TNLean.PEPS.TorusHorizontal.slices_disjoint,
+        TNLean.PEPS.TorusHorizontal.shields_disjoint}
+    \leanok
+    \uses{def:peps_torus_profile}
+    For $h>0$ and $8h\le m$ there is a partition into
+    $p=\lfloor m/(8h)\rfloor$ cells. Slabs, slices and wedge
+    rectangles are each pairwise disjoint within their own family.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Append the remainder to the last cell. Translating all cells
+    by the same amount preserves the partition. Each wedge
+    rectangle lies within the original cell in the column direction.
+    Slabs on opposite cuts use disjoint row intervals.
+\end{proof}
+
+\begin{lemma}[Six possible tips]
+    \label{lem:peps_torus_six_tips}
+    \lean{TNLean.PEPS.TorusHorizontal.Profile.tips,
+        TNLean.PEPS.TorusHorizontal.Profile.plateau,
+        TNLean.PEPS.TorusHorizontal.mem_gap,
+        TNLean.PEPS.TorusHorizontal.mem_wedge,
+        TNLean.PEPS.TorusHorizontal.gap_marked,
+        TNLean.PEPS.TorusHorizontal.wedge_marked,
+        TNLean.PEPS.TorusHorizontal.retained_disjoint,
+        TNLean.PEPS.TorusHorizontal.retained_union,
+        TNLean.PEPS.TorusHorizontal.away,
+        TNLean.PEPS.TorusHorizontal.middle_inside,
+        TNLean.PEPS.TorusHorizontal.middle_outside,
+        TNLean.PEPS.TorusHorizontal.shield_inside,
+        TNLean.PEPS.TorusHorizontal.outside_slice,
+        TNLean.PEPS.TorusHorizontal.two_families,
+        TNLean.PEPS.TorusHorizontal.separate_families,
+        TNLean.PEPS.TorusHorizontal.Cells.available,
+        TNLean.PEPS.TorusHorizontal.inside_clearance,
+        TNLean.PEPS.TorusHorizontal.no_wedge,
+        TNLean.PEPS.TorusHorizontal.side_clearance,
+        TNLean.PEPS.TorusHorizontal.tips,
+        TNLean.PEPS.TorusHorizontal.tips_card,
+        TNLean.PEPS.TorusHorizontal.interior_marked}
+    \leanok
+    \uses{def:peps_torus_profile,def:peps_torus_marks}
+    The two families partition $A$ as required. Every missing piece,
+    wedge and interior is marked at scale $h$ with at most six marks.
+    For an interior they are
+    \[
+       \{0,L\}\times\{h,H-h\}\ \cup\
+       \{L-4h\}\times\{0,H\}.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_partition}
+    A tapered piece approaches its rectangle boundary only at
+    the two endpoints. Its depth is capped by the distance to
+    either end. The wedge rectangles lie entirely in $A$.
+    In a slice the gap depth is at least $d\le h$ whenever the
+    offset is farther than $d$ from $L-4h$. Thus proximity to a
+    horizontal edge forces proximity to a gap tip. Near a vertical
+    edge the gap is flat. A retained site there lies in the middle
+    rows and avoiding the wedge forces it near a wedge endpoint.
+\end{proof}
+
+\begin{theorem}[Information across the other circumference]
+    \label{thm:peps_torus_horizontal_information}
+    \lean{TNLean.PEPS.TorusHorizontal.ContactBound.missing,
+        TNLean.PEPS.TorusHorizontal.ContactBound.retained,
+        TNLean.PEPS.TorusHorizontal.ContactBound.flat,
+        TNLean.PEPS.TorusHorizontal.ContactBound.horizontal,
+        TNLean.PEPS.TorusHorizontal.horizontal_information}
+    \leanok
+    \uses{def:peps_torus_profile,def:peps_torus_strips}
+    Suppose $16h+8b\le\min(m,n)$ and the contact bound is $C$
+    for six marks. With $p$ cells, $I(A:E)\le2pC$ and each
+    missing piece has information at most $C$ with the exterior
+    of its own slab. The first bound applies to any two tests in
+    row intervals $[h,H-h)$ and $[H+h,n-h)$.
+    In particular for strip error $e^{-ab}$, $n\le Db$ and
+    $b\le h$, at large $b$ the latter information is at most
+    $K\lfloor m/(8h)\rfloor$ for fixed $K$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_two_families,lem:peps_torus_six_tips,lem:peps_torus_contact}
+    Use the two families for $A$ and one slab per missing piece.
+    Both row intervals avoid the gaps, so monotonicity gives
+    the assertion for arbitrary tests in these intervals.
+\end{proof}
+
+\begin{theorem}[One state for both directions of testing]
+    \label{thm:peps_torus_horizontal_rectangle}
+    \lean{TNLean.PEPS.TorusHorizontal.rectangle}
+    \leanok
+    \uses{def:peps_torus_marks,def:peps_torus_strips,def:peps_torus_cover}
+    There exist $a,C>0$ and $b_0$ depending only on the square
+    parameters and $D$ such that for $b\ge b_0$, $n\le Db$ and
+    either $64b\le m\le n$ or $20b\le n$ and $m=kn$ with
+    $1\le k\le e^{ab}$, every gapped square source as above with
+    invariant density admits one pure $m\times n$ state with invariant
+    density, strip error $e^{-ab}$ and contact bound $C$ for six
+    marks at every $h\ge b$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_torus_pure_rectangle,thm:peps_torus_long_rectangle,lem:peps_torus_contact}
+    Use the smaller rate of shortening and extension. Apply the
+    uniform contact estimate to that very same state.
+\end{proof}

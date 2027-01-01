@@ -5649,6 +5649,26 @@ start with identical copies of one square, indexed by a finite set.
   with translation-invariant density, for up to exponentially
   many blocks. The second circumference stays fixed.
 
+## Horizontal information from vertical tests
+
+The [proof and wrapping example](new-results/torus-horizontal.md)
+use the namespace `TNLean.PEPS.TorusHorizontal`.
+
+- `Edge` detects a possible exterior partner within a specified
+  distance. `Marked` confines such sites to finitely many marked
+  points at every small scale. `ContactBound` bounds their
+  information with the exterior of the shielding rectangle.
+- `Cells` partitions the column circle. `Rows` specifies the
+  horizontal band, with room around both cuts. `Profile` is
+  the tapered shape used for horizontal gaps and vertical wedges.
+- `TNLean.PEPS.TorusHorizontal.horizontal_information` controls
+  mutual information between separated bands of rows from
+  comparisons on vertical strips. Its cost scales with the number
+  of cells. `TNLean.PEPS.TorusHorizontal.rectangle` supplies the
+  same pure state for both vertical tests and the contact bound.
+  These estimates give a bounded information cost at fixed aspect
+  ratio. They leave decay of horizontal correlations open.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |

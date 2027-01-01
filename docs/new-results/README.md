@@ -355,6 +355,14 @@ translation-invariant density matches every full-height strip of
 admissible width, including strips crossing the join. The proof uses
 only the gap of the source square.
 
+## From vertical strips to horizontal bands
+
+[Six points control a horizontal cut](torus-horizontal.md)
+bounds information between two regions winding around the new
+circumference. The cost is constant per cell, including for
+the tapered gaps used to reconstruct a band from its two sides.
+The proof gives the exact positions of the six possible contacts.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)
