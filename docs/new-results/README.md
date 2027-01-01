@@ -320,6 +320,15 @@ and the [dimension checks](length-dependent-fusion-dimensions.py).
 These results concern the vertical basis of normal tensors. The Gibbs
 sector coefficients above can stay fixed throughout.
 
+## Mutual information near a bounded number of points
+
+[How much information can pass through a point?](information-near-points.md)
+proves a uniform bound at contact and exponential decay away from
+contact for unique gapped square ground states. At each distance scale
+only the sites with a nearby partner across the gap must fit in
+boundedly many boxes. A single Bell pair between opposing wedges
+shows why the bound at contact need not vanish.
+
 ## Local PEPS approximation on open squares
 
 The following results are already formalized in

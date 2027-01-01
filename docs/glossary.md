@@ -4738,6 +4738,41 @@ does not identify the individual virtual sites.
   equality of the two diagnostics nor just equality of degree counts
   implies isomorphism.
 
+## Mutual information near points
+
+The [point-contact estimate](new-results/information-near-points.md)
+gives the definitions and the descending-scale argument. The starting
+hypothesis is `TNLean.PEPS.Approximation.IsRangeSquareGroundState`
+on the **same** finite square throughout.
+
+- `TNLean.PEPS.Approximation.Tips.NearPairs` asks that at each scale
+  $t\ge1$ the first endpoints of pairs at distance at most $t$ fit
+  in $k$ boxes of radius $Dt$. Fixed marks and bounded relative
+  diameter suffice by `TNLean.PEPS.Approximation.Tips.NearPairs.of_marks`
+  and `TNLean.PEPS.Approximation.Tips.NearPairs.of_diameter`. The
+  converse is unnecessary, as the centers can move with the scale.
+- `TNLean.PEPS.Approximation.Tips.Profile` requires a nonnegative
+  Lipschitz height with controlled sublevel sets. `TNLean.PEPS.Approximation.Tips.Separated`
+  bounds heights using the distances across the two regions.
+  For nonempty sets, `TNLean.PEPS.Approximation.Tips.NearPairs.profile`
+  and `TNLean.PEPS.Approximation.Tips.height_separated` give both
+  conditions using the sum of the distances divided by eight.
+- `TNLean.PEPS.Approximation.Tips.Propagates` bounds the commutator
+  of an evolved one-site unitary with a distant operator.
+  `TNLean.PEPS.Approximation.Tips.doubled_propagates` proves it for the
+  doubled finite-range plane Hamiltonian. `TNLean.PEPS.Approximation.Tips.Collar`
+  specifies inner regions, outer regions and a lower clearance
+  at each inner site. `TNLean.PEPS.Approximation.Tips.Collar.information`
+  bounds the information increment under a weighted clearance budget.
+  `TNLean.PEPS.Approximation.Tips.Precise` packages the scalar bounds
+  at one scale. `TNLean.PEPS.Approximation.Tips.exists_precision`
+  supplies them uniformly above a threshold.
+- `TNLean.PEPS.Approximation.Tips.near_pair_information` and
+  `TNLean.PEPS.Approximation.Tips.near_pair_product` give exponential
+  decay in the separation of disjoint sets and a uniform bound at
+  contact. The latter uses the full trace norm. Neither conclusion
+  compares the states of two different systems.
+
 ## Finite-domain area law and open-grid PEPS approximation
 
 The September 24, 2026 OpenAI manuscripts use two different Hamiltonian
