@@ -1,0 +1,305 @@
+\chapter{A two-copy swap alternative}
+\label{ch:peps_torus_swap}
+
+Let $u$ be a pure rectangular state. An extension of two copies
+is denoted by $x$. Its physical marginal is the pure state
+$p=u\otimes u$. A self-adjoint unitary $W$ produces $v=Wx$
+with $\langle v,x\rangle\ge\alpha>0$. On the region of interest
+conjugation by $W$ exchanges two copies of a band of spins.
+The question is how much this changes the joint marginal.
+We will obtain an error bound or an explicit low-energy vector.
+
+\begin{lemma}[Local insertions]
+    \label{lem:peps_torus_swap_quiet}
+    \lean{TNLean.PEPS.TorusSwap.budget_mono,
+        TNLean.PEPS.TorusSwap.budget_contract,
+        TNLean.PEPS.TorusSwap.budget_smul,
+        TNLean.PEPS.TorusSwap.budget_sub,
+        TNLean.PEPS.TorusSwap.Quiet,
+        TNLean.PEPS.TorusSwap.Quiet.remove,
+        TNLean.PEPS.TorusSwap.remove_norm,
+        TNLean.PEPS.TorusSwap.remove_zero}
+    \leanok
+    For effects $a_i$ let $E_S(y)=\sum_{i\in S}\langle y,a_i y\rangle$.
+    Call an orthogonal projection $P$ quiet at level $\eta$ if
+    $E_{\rm all}(Py)\le\eta$ for $\|y\|\le1$.
+    A contraction commuting with the effects in $S$ cannot increase
+    $E_S$. If $\|y\|\le1$ and $E_S(y)\le\eta$, then
+    \[
+      P(1-P)y=0,\quad \|(1-P)y\|\le1,\quad E_S((1-P)y)\le4\eta.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    Commute the contraction through each positive square root.
+    Positivity and the parallelogram identity bound the energy of
+    a difference by twice the sum of the two energies.
+\end{proof}
+
+\begin{lemma}[Visibility of a filtered residual]
+    \label{lem:peps_torus_swap_visible}
+    \lean{TNLean.PEPS.TorusSwap.Residual,
+        TNLean.PEPS.TorusSwap.residual_overlap,
+        TNLean.PEPS.TorusSwap.normalize_residual,
+        TNLean.PEPS.TorusSwap.residualEnergy,
+        TNLean.PEPS.TorusSwap.visibility,
+        TNLean.PEPS.TorusSwap.quiet_filter,
+        TNLean.PEPS.TorusSwap.extract}
+    \leanok
+    Write $d$ for the degree bound, $t>0$ for the number of
+    rounds and $F$ for the positive sweep of $t$ round trips.
+    Let $\|v\|\le1$, let $P$ be quiet and set $y=(1-P)Fv$.
+    If $\|y\|\ge\rho>0$, the unit vector $w=y/\|y\|$ satisfies
+    \[
+      Pw=0,\qquad E_{\rm all}(w)\le
+       \frac{2((d+1)^2/t+\eta)}{\rho^2},\qquad
+      |\langle w,v\rangle|\ge\rho^2-\sqrt{2t\eta}.
+    \]
+\end{lemma}
+\begin{proof}
+    \uses{lem:peps_torus_swap_quiet,lem:peps_torus_round_energy,lem:peps_torus_pass_move}
+    \leanok
+    The sweep bounds the energy of $Fv$ by $(d+1)^2/t$.
+    Quietness bounds the energy of $PFv$ by $\eta$ and gives
+    $\|(1-F)PFv\|\le\sqrt{2t\eta}$.
+    By $F\ge F^2$ and $\langle Fv,PFv\rangle=\|PFv\|^2$,
+    \[
+      \mathrm{Re}\langle v,y\rangle
+       \ge \|Fv\|^2-\|PFv\|^2-\sqrt{2t\eta}.
+    \]
+    Use $\rho\le\|y\|\le1$.
+\end{proof}
+
+\begin{lemma}[Centering in two steps]
+    \label{lem:peps_torus_swap_center}
+    \lean{TNLean.PEPS.TorusSwap.elementError,
+        TNLean.PEPS.TorusSwap.SectorTests,
+        TNLean.PEPS.TorusSwap.SectorTests.element,
+        TNLean.PEPS.TorusSwap.SectorTests.remove,
+        TNLean.PEPS.TorusSwap.TestPair,
+        TNLean.PEPS.TorusSwap.Insertion,
+        TNLean.PEPS.TorusSwap.Witness,
+        TNLean.PEPS.TorusSwap.TestPair.transition}
+    \leanok
+    Suppose each slot has a quiet projection $P_j$ fixing $x$,
+    enough band separation for the sweep, and
+    $E_R(v)\le\eta$ on the right tests.
+    Write $e=\rho+2\sqrt{8t\eta}$.
+    Let $O$ be a contraction commuting with the left tests
+    in each slot and satisfying
+    $P_1P_0 Ox=\langle x,Ox\rangle x$.
+    Suppose $P_0$ commutes with the left tests of slot one.
+    Unless there is a residual as above on at least one slot,
+    \[
+      |\langle Ox,v\rangle-\langle Ox,x\rangle\langle x,v\rangle|
+        \le 2e .
+    \]
+\end{lemma}
+\begin{proof}
+    \uses{lem:peps_torus_swap_quiet,lem:peps_torus_swap_visible,thm:peps_torus_pass_bridge}
+    \leanok
+    Decompose $Ox-P_1P_0Ox=(1-P_0)Ox+(1-P_1)P_0Ox$.
+    Each summand is a subunit vector of left energy at most $4\eta$
+    for the corresponding slot. In its inner product with $v$,
+    insert $F$ on the right at cost $2\sqrt{8t\eta}$.
+    Orthogonality leaves only $(1-P_j)Fv$, of norm at most $\rho$.
+\end{proof}
+
+\begin{lemma}[Reflection]
+    \label{lem:peps_torus_swap_reflect}
+    \lean{TNLean.PEPS.TorusSwap.swapError,
+        TNLean.PEPS.TorusSwap.reflected_transition,
+        TNLean.PEPS.TorusSwap.reflected_value,
+        TNLean.PEPS.TorusSwap.TestPair.reflect}
+    \leanok
+    If the centering bound also applies to $O'=WO^*W$, then
+    \[
+      |\langle x,Ox\rangle-\langle v,Ov\rangle|\le4e/\alpha.
+    \]
+\end{lemma}
+\begin{proof}
+    \uses{lem:peps_torus_swap_center}
+    \leanok
+    The transitions for $O$ and $O'$ are complex conjugates.
+    Also $\langle x,O'x\rangle=\langle Ov,v\rangle$ and the
+    overlap is real. Subtract the two scalar estimates and
+    divide by the overlap.
+\end{proof}
+
+\begin{lemma}[Physical compression]
+    \label{lem:peps_torus_swap_compress}
+    \lean{TNLean.PEPS.TorusSwap.both,
+        TNLean.PEPS.TorusSwap.both_apply,
+        TNLean.PEPS.TorusSwap.joint,
+        TNLean.PEPS.TorusSwap.map_both,
+        TNLean.PEPS.TorusSwap.slot_fix,
+        TNLean.PEPS.TorusSwap.readout_fix,
+        TNLean.PEPS.TorusSwap.compress,
+        TNLean.PEPS.TorusSwap.joint_compress,
+        TNLean.PEPS.TorusSwap.joint_fix,
+        TNLean.PEPS.TorusSwap.physical_value}
+    \leanok
+    Each physical projection tests for $u$ and leaves all other
+    registers alone. The product tests for $p$ on both physical
+    copies. If an extension has physical marginal $p p^*$, the
+    centering identity holds for every physical observable.
+\end{lemma}
+\begin{proof}
+    \leanok
+    In the matrix product of the two tests the intermediate spin
+    configuration is forced on both copies. Place this identity in
+    the registers. The remaining calculation is the rank-one
+    compression $pp^* M pp^*=\langle p,Mp\rangle pp^*$.
+\end{proof}
+
+\begin{lemma}[Exact exchange outside the seams]
+    \label{lem:peps_torus_swap_flat}
+    \lean{TNLean.PEPS.TorusSwap.rotate_two,
+        TNLean.PEPS.TorusSwap.dressed_two,
+        TNLean.PEPS.TorusSwap.rotate_support,
+        TNLean.PEPS.TorusSwap.FlatOn,
+        TNLean.PEPS.TorusSwap.FlatOn.mono,
+        TNLean.PEPS.TorusSwap.flat_of_seams,
+        TNLean.PEPS.TorusSwap.rotate_physical,
+        TNLean.PEPS.TorusSwap.lifted_support,
+        TNLean.PEPS.TorusSwap.conjugate_value,
+        TNLean.PEPS.TorusSwap.FlatOn.agrees,
+        TNLean.PEPS.TorusSwap.slot_subset,
+        TNLean.PEPS.TorusSwap.slot_support,
+        TNLean.PEPS.TorusSwap.single_route,
+        TNLean.PEPS.TorusSwap.slot_value,
+        TNLean.PEPS.TorusSwap.FlatOn.routed}
+    \leanok
+    A two-replica cycle and its unitary conjugates are involutions.
+    On sites disjoint from both seam corrections the conjugation
+    agrees with that of the physical exchange. It preserves support
+    in the doubled region. A one-slot observable wholly on one
+    side moves to a single slot and keeps its original expectation
+    on the two-copy input.
+\end{lemma}
+\begin{proof}
+    \uses{lem:peps_torus_swap_compress}
+    \leanok
+    Commute the corrections past the observable and cancel them
+    against their adjoints. The site permutation changes only the
+    first coordinate of a pair consisting of a slot and a site.
+    A physical placement intertwines these permutations.
+\end{proof}
+
+\begin{theorem}[Two-copy alternative for local tests]
+    \label{thm:peps_torus_swap_local}
+    \lean{TNLean.PEPS.TorusSwap.read,
+        TNLean.PEPS.TorusSwap.read_effects,
+        TNLean.PEPS.TorusSwap.read_commutes,
+        TNLean.PEPS.TorusSwap.read_degree,
+        TNLean.PEPS.TorusSwap.sector_value,
+        TNLean.PEPS.TorusSwap.read_quiet,
+        TNLean.PEPS.TorusSwap.SpinTests,
+        TNLean.PEPS.TorusSwap.Exchange,
+        TNLean.PEPS.TorusSwap.SpinTests.right_energy,
+        TNLean.PEPS.TorusSwap.SpinTests.sector,
+        TNLean.PEPS.TorusSwap.slotTests,
+        TNLean.PEPS.TorusSwap.slotProjection,
+        TNLean.PEPS.TorusSwap.separate_slots,
+        TNLean.PEPS.TorusSwap.SpinTests.pair,
+        TNLean.PEPS.TorusSwap.SpinTests.insertion,
+        TNLean.PEPS.TorusSwap.SpinTests.agrees,
+        TNLean.PEPS.TorusSwap.SpinTests.swap_or_residual}
+    \leanok
+    On the original spins suppose $E_{\rm all}(u)\le\eta$ and the
+    sweep admits two overlapping bands of anchors. Left tests
+    avoid the retained sites. Right tests lie outside the seams,
+    each wholly inside or wholly outside the exchanged band.
+    The retained sites avoid the seams. Then either the doubled
+    retained marginal changes in trace norm by at most $4e/\alpha$
+    under the physical exchange, or there is a visible residual
+    on a single slot.
+\end{theorem}
+\begin{proof}
+    \uses{lem:peps_torus_swap_flat,lem:peps_torus_swap_compress,lem:peps_torus_swap_reflect}
+    \leanok
+    Placement preserves order and commutation. A projected vector
+    has the original energy times its squared norm. Route each
+    right term to its input slot. Both $O$ and $WO^*W$ satisfy the
+    support and compression conditions. Apply reflection to all
+    joint contractions and use trace-norm duality.
+\end{proof}
+
+\begin{lemma}[Two cyclic cuts]
+    \label{lem:peps_torus_swap_cuts}
+    \lean{TNLean.PEPS.TorusSwap.depth,
+        TNLean.PEPS.TorusSwap.arc_triangle,
+        TNLean.PEPS.TorusSwap.depth_le,
+        TNLean.PEPS.TorusSwap.clear_iff,
+        TNLean.PEPS.TorusSwap.same_side,
+        TNLean.PEPS.TorusSwap.rows_slow,
+        TNLean.PEPS.TorusSwap.away,
+        TNLean.PEPS.TorusSwap.mem_away,
+        TNLean.PEPS.TorusSwap.away_mono,
+        TNLean.PEPS.TorusSwap.away_collars,
+        TNLean.PEPS.TorusSwap.away_box,
+        TNLean.PEPS.TorusSwap.box_side,
+        TNLean.PEPS.TorusSwap.near_box,
+        TNLean.PEPS.TorusSwap.margin,
+        TNLean.PEPS.TorusSwap.horizontal_tests}
+    \leanok
+    Let $s$ be the minimum cyclic distance of a row from the start
+    and stop of the exchanged band. Suppose the two collars extend
+    $2h$ rows on either side and the tests have support radius $r$.
+    For propagation distance $w$, retain $s>2h+2r+w$.
+    The left anchors $s<2h+r+1+w$ miss the retained sites.
+    The right anchors $s\ge 2h+r+1$ miss the collars and their
+    tests lie wholly on one side of the exchange.
+\end{lemma}
+\begin{proof}
+    \uses{lem:peps_torus_probe_schedule}
+    \leanok
+    The two distances are Lipschitz with constant one in the
+    periodic box metric. A ball shorter than the distance to
+    each endpoint cannot cross an endpoint. The hypotheses on
+    the probe energies follow from the matched vertical strips.
+\end{proof}
+
+\begin{theorem}[Horizontal alternative from a gapped square]
+    \label{thm:peps_torus_swap_square}
+    \lean{TNLean.PEPS.TorusSwap.labels,
+        TNLean.PEPS.TorusSwap.exchange_of_join,
+        TNLean.PEPS.TorusSwap.StrongSwap,
+        TNLean.PEPS.TorusSwap.Visible,
+        TNLean.PEPS.TorusSwap.horizontal_swap,
+        TNLean.PEPS.TorusSwap.square_alternative}
+    \leanok
+    Fix the interaction width $k\ge1$, spin dimension, norm bound
+    $J$, gap $\Delta>0$ and aspect bound $D$. There are positive
+    constants $C,c,a,B$ and a threshold $b_0$.
+    Given a translated interaction on an $n$-square with a unique
+    ground line and this gap, take $b\ge b_0$ with $n\le Db$.
+    Allow $64b\le m\le n$, or $20b\le n$ and $m$ a positive
+    multiple of $n$ of ratio at most $\exp(ab)$.
+    There is a pure homogeneous $m$ by $n$ rectangle with strip
+    error $\mu=\exp(-ab)$. For every $h\ge b$ with
+    $16h+8b\le\min(m,n)$ there is a cell partition working
+    for every row band of length between $4h$ and $n-4h$.
+
+    Use truncation radius $d\ge(l+2)k$ with room for the patch
+    and $8b$ further sites on both axes. Put
+    \[
+        r=d+k,\quad d_0=(4r+1)^2,\quad w=4tr(d_0+1),
+        \qquad \alpha=\exp(-2B\lfloor m/(8h)\rfloor).
+    \]
+    With probe normalization $Z$, set
+    $\eta=mn(CJ\exp(-c\sqrt l)/Z+\mu)$.
+    For all $t\ge1$ and $\rho>0$ the two-copy alternative holds
+    with this $\alpha,\eta$ and degree bound $d_0$.
+    A residual comes with the actual horizontal preparation.
+\end{theorem}
+\begin{proof}
+    \uses{thm:peps_torus_square_joins,thm:peps_torus_probe_uniform,
+      lem:peps_torus_swap_cuts,thm:peps_torus_swap_local}
+    \leanok
+    The ground line supplies both the translation symmetry and
+    the local strength bound. Choose the rectangle before the
+    row bands. At cycle length two the preparation gives the
+    required exchange and overlap. Apply the uniform local probe
+    estimate on this rectangle and the preceding alternative.
+\end{proof}

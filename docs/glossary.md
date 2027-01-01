@@ -5841,6 +5841,18 @@ uses the TorusConstraints namespace.
   norm between two labelled ground state marginals given charts
   in both directions, nonvanishing overlaps and a matched buffer.
 
+## Two-copy exchange on a torus
+
+- `TNLean.PEPS.TorusSwap.Residual` is a unit vector outside
+  the physical sector with both an energy upper bound and a
+  lower bound on overlap with a specified vector.
+- `TNLean.PEPS.TorusSwap.SpinTests.swap_or_residual` gives a
+  full trace-norm bound on the joint physical marginal or a
+  visible residual on a single slot.
+- `TNLean.PEPS.TorusSwap.square_alternative` constructs the
+  rectangle and all tests starting with a gapped square carrying
+  one translated interaction.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |
