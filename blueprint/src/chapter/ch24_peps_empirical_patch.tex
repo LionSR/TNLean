@@ -1,0 +1,180 @@
+\chapter{A pure patch from empirical counts}
+\label{ch:peps_empirical_patch}
+
+A local comparison for Question~9 of
+\cite[Section~2.2]{Cirac2019OpenProblems} can use a sample much
+larger than the output patch. We isolate one finite step. Suppose
+we have a coarse approximation of the reduced density matrix of
+the sample. We produce a pure open PEPS with a prescribed mean
+marginal. The extra bond cost is independent of the sample size.
+
+\begin{definition}[Patch, layers and columns]
+    \label{def:peps_empirical_data}
+    \lean{TNLean.PEPS.Approximation.Empirical.IsGroundReduction,
+        TNLean.PEPS.Approximation.Empirical.Measurement,
+        TNLean.PEPS.Approximation.Empirical.Layer,
+        TNLean.PEPS.Approximation.Empirical.Bond,
+        TNLean.PEPS.Approximation.Empirical.OperatorBond,
+        TNLean.PEPS.Approximation.Empirical.FilterScale,
+        TNLean.PEPS.Approximation.Empirical.HasMarginals}
+    \leanok
+    \uses{def:peps_tensor,def:peps_stateCoeff}
+    A patch state $\rho$ is the reduction to at most $m^2$ sites
+    of a unique normalized ground state of a finite Hamiltonian.
+    The gap is at least $\delta>0$, terms have arity at most $k$
+    and their norms sum to at most $J$ at any one site.
+    The local dimension is $d\ge1$.
+    A layer partitions the patch into paths, each of size at
+    most $R$ and carrying one orthogonal projection. A measurement
+    counts the successes on disjoint blocks.
+    The bond of a column refers to a PEPS on the patch graph.
+    For operators, pair the two letters at each vertex. If
+    the letters split as a $q$-letter spin and a second factor,
+    prescribed marginals refer to tests of the first factor.
+\end{definition}
+
+\begin{lemma}[Fluctuations and shifts]
+    \label{lem:peps_empirical_fluctuations}
+    \lean{TNLean.PEPS.Approximation.Empirical.Shift,
+        TNLean.PEPS.Approximation.Empirical.shift_of_local,
+        TNLean.PEPS.Approximation.Empirical.Shift.mul,
+        TNLean.PEPS.Approximation.Empirical.Measurement.shift,
+        TNLean.PEPS.Approximation.Empirical.Measurement.double_bound,
+        TNLean.PEPS.Approximation.Empirical.Measurement.patch_variance,
+        TNLean.PEPS.Approximation.Empirical.Layer.tests}
+    \leanok
+    \uses{def:peps_empirical_data}
+    For each layer with count $K$ let
+    $Y=(K-\operatorname{Tr}(\rho K)I)/(2m^2)$.
+    Then $\|Y\|\le1$ and
+    $\operatorname{Tr}(\rho Y^2)\le V/m^2$ for $V=2k^2J/\delta$.
+    The centered observable of another layer has shift at most
+    $R/m^2$ for $Y$, meaning that it has zero blocks between
+    spectral levels further apart than this. Shifts add under
+    multiplication.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_variational}
+    Extend the count by identity to the ambient system and apply
+    the double commutator estimate to the centered observable.
+    For each term only blocks meeting its support contribute in
+    either commutator. There are at most $k$ such blocks, and
+    terms touching the patch have total norm at most $Jm^2$.
+    For a block operator $X$ of the second layer write $Y=N+F$
+    with $N$ the scaled sum over blocks meeting its support. Then
+    $[Y,N]=[F,X]=0$ and $\|N\|\le R/(2m^2)$. The spectral block
+    $B=P_xXP_y$ satisfies $(x-y)B=NB-BN$. Take norms, sum over
+    $X$, and insert a spectral resolution between factors for
+    the product rule.
+\end{proof}
+
+\begin{lemma}[Filtering and column selection]
+    \label{lem:peps_empirical_column}
+    \lean{TNLean.PEPS.Approximation.Empirical.attenuate,
+        TNLean.PEPS.Approximation.Empirical.Tests.tail_bound,
+        TNLean.PEPS.Approximation.Empirical.Tests.loss,
+        TNLean.PEPS.Approximation.Empirical.Tests.weight,
+        TNLean.PEPS.Approximation.Empirical.Tests.scaled,
+        TNLean.PEPS.Approximation.Empirical.exists_column,
+        TNLean.PEPS.Approximation.Empirical.scale,
+        TNLean.PEPS.Approximation.Empirical.filterScale_eventually}
+    \leanok
+    \uses{lem:peps_empirical_fluctuations}
+    Let $S(\rho)\le Hm$, $H>0$, and
+    $\|\sigma-\rho\|_1\le1/8$. For $p$ layers take positive
+    integers $t,m$ with
+    \[
+        t^4\le m,\quad 2pR\le t,\quad
+        8p\sqrt V\le t,\quad 16p\le t^2 .
+    \]
+    Write $u=(2H+1)/t$, $n=mt^2$ and
+    $T=\prod_i(I-Y_i^2)^n$ in any fixed order.
+    There is a nonzero column $v$ of $T\sigma$ with
+    $\|Y_i v\|\le3u\|v\|$ for every $i$.
+\end{lemma}
+\begin{proof}\leanok
+    Subsequent filters together shift $Y_i$ by at most
+    $2pnR/m^2\le u$. Thus for the projection $Q_i$ on
+    $|Y_i|>2u$ one has $\|Q_iT\|\le e^{-nu^2}$.
+    The squared loss of the $i$th filter is bounded by $nY_i^2$.
+    Telescope and use Cauchy--Schwarz to get
+    $\|T\sigma-\rho\|_1\le1/8+p\sqrt{nV/m^2}\le1/4$.
+    Eigenvalues of $\rho$ at least $e^{-4Hm}$ carry weight
+    at least $3/4$ by the entropy bound. Pairing with their
+    projector gives $\|T\sigma\|_{\mathrm{HS}}^2\ge e^{-4Hm}/4$.
+    Hence
+    \[
+       \sum_i\|Q_iT\sigma\|_{\mathrm{HS}}^2
+       \le4p e^{-2nu^2}\le u^2\|T\sigma\|_{\mathrm{HS}}^2 .
+    \]
+    Choose a nonzero column by averaging and split each
+    observable at the threshold $2u$.
+\end{proof}
+
+\begin{lemma}[Cost independent of the degree]
+    \label{lem:peps_empirical_bond}
+    \lean{TNLean.PEPS.Approximation.Empirical.moments,
+        TNLean.PEPS.Approximation.Empirical.count_products,
+        TNLean.PEPS.Approximation.Empirical.attenuate_products,
+        TNLean.PEPS.Approximation.Empirical.stateCoeff_act,
+        TNLean.PEPS.Approximation.Empirical.OperatorBond.column,
+        TNLean.PEPS.Approximation.Empirical.layer_bond,
+        TNLean.PEPS.Approximation.Empirical.filter_bond,
+        TNLean.PEPS.Approximation.Empirical.Tests.pure,
+        TNLean.PEPS.Approximation.Empirical.ground_column}
+    \leanok
+    \uses{lem:peps_empirical_column}
+    On a connected patch graph, if every column of $\sigma$
+    has bond at most $D$, then $v$ can be chosen with bond at most
+    $D[(m^2+1)(d^2)^{\lfloor R/2\rfloor}]^p$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_path_product_bond,thm:peps_coherent_sum_connected}
+    For $h$ commuting projections $P_j$, the product
+    $\prod_j(I+(z-1)P_j)$ takes the value $z^a$ on count $a$.
+    Interpolate on the $h+1$ counts by Vandermonde inversion.
+    Each product is an operator on disjoint paths, and
+    $h\le m^2$. Use direct sums for the interpolation and pair
+    virtual indices when applying a filter to a ket.
+\end{proof}
+
+\begin{theorem}[A pure open patch with prescribed mean marginal]
+    \label{thm:peps_empirical_patch}
+    \lean{TNLean.PEPS.Approximation.Empirical.Sheet.select,
+        TNLean.PEPS.Approximation.Empirical.ground_counts,
+        TNLean.PEPS.Approximation.Empirical.Tomography.trace_bound,
+        TNLean.PEPS.Approximation.Empirical.Coloring.sum_layers,
+        TNLean.PEPS.Approximation.Empirical.ground_mean,
+        TNLean.PEPS.Approximation.Empirical.Square.coloring,
+        TNLean.PEPS.Approximation.Empirical.Square.numerator,
+        TNLean.PEPS.Approximation.Empirical.Square.pure_patch}
+    \leanok
+    \uses{lem:peps_empirical_bond}
+    Take the preceding hypotheses on the open square of side $m$.
+    Let $W$ be a labelled test in a window of side $r\ge1$,
+    $2r\le m$. Suppose the first factor has marginal $\tau$
+    at each interior placement of $W$. Put $R=r^2$ and use
+    $p=r^2$ times the number of spectral projectors of the two
+    Hermitian parts of all matrix units on $W$, with repetitions.
+    There is a normalized pure PEPS $A$ of local dimension $q$
+    obeying the preceding bond bound, with
+    \[
+      \left\|\frac{\sum_a\rho_A(a+W)}{(m-r+1)^2}-\tau\right\|_1
+      \le \frac{24 C r^2\sqrt p\,(2H+1)}{t}.
+    \]
+    Here $a$ ranges over all interior anchors and $C$ is the
+    trace-norm tomography constant on $W$.
+\end{theorem}
+\begin{proof}\leanok
+    Color anchors by the two residues modulo $r$. For each
+    color use a snake on every full window, with singleton paths
+    elsewhere. Put one spectral probe on the first factor in
+    every window of this color. After filtering, resolve the
+    other factor in its product basis. The squared residuals sum
+    over outcomes, so some nonzero outcome has residual at most
+    $3\sqrt p\,u$ per probe after normalization. Fixing these
+    letters preserves the bond. Convert residuals to counts,
+    sum over colors and use $m^2/(m-r+1)^2\le4$. Expand each
+    matrix unit in spectral projections and apply the triangle
+    inequality in the trace norm.
+\end{proof}
