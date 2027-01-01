@@ -5721,6 +5721,24 @@ use the namespace `TNLean.PEPS.TorusHorizontal`.
   These estimates give a bounded information cost at fixed aspect
   ratio. They leave decay of horizontal correlations open.
 
+## Partial replica cycles on two seams
+
+The [construction and three-spin check](new-results/torus-preparation.md)
+use the TorusPreparation namespace.
+
+- `BellOn` says that acting on a group of spins has the same
+  effect on the vector as acting by transpose on its partners.
+  `TNLean.PEPS.TorusPreparation.BellOn.unitary` realizes one insertion on the slab and partners.
+- `Prepared` records one layer of disjoint gates, its squared
+  overlap with a pure extension of the target, and the exact
+  projected vector. `TNLean.PEPS.TorusPreparation.Prepared.factor` separates the corrections
+  to the physical cycle into two disjoint zones.
+- `Joins` uses one preparation for every number of replicas.
+  `TNLean.PEPS.TorusPreparation.square_joins` supplies a pure
+  rectangle with full-height strip accuracy and a positive
+  horizontal cycle score. The result makes no claim that the
+  swap error vanishes.
+
 ## Tensor networks for thermal states
 
 | Declaration | Mathematical meaning | Source and status |

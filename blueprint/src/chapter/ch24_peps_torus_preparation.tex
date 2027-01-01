@@ -1,0 +1,286 @@
+\chapter{Two corrections to a partial cycle}
+\label{ch:peps_torus_preparation}
+
+The task is to imitate a cycle of the spins in one horizontal band
+by acting near the two boundary lines. First implement independent
+insertions by a layer of local unitaries. The input separates across
+an entire register. Cycling that register gives a positive overlap
+with the target, and the gates change the cycle only at the seams.
+
+\begin{definition}[Bell registers and gate supports]
+    \label{def:peps_torus_bell}
+    \lean{TNLean.PEPS.TorusPreparation.BellOn,
+        TNLean.PEPS.TorusPreparation.IndependentInputs,
+        TNLean.PEPS.TorusPreparation.footprint,
+        TNLean.PEPS.TorusPreparation.Gates,
+        TNLean.PEPS.TorusPreparation.factor,
+        TNLean.PEPS.TorusPreparation.factor_empty,
+        TNLean.PEPS.TorusPreparation.factor_union,
+        TNLean.PEPS.TorusPreparation.factor_sq}
+    \leanok
+    \uses{def:peps_independent_insertions}
+    Let $f,g$ be two disjoint embeddings of the physical sites.
+    Write $M_f$ for placement at $f$. A vector $x$ has Bell pairs
+    on $B$ if $M_f x=(M^T)_g x$ for every matrix on $B$.
+    For an insertion on $S\cup B$ its gate may act on
+    $f(S\cup B)\cup g(B)$. Write $d_B=q^{|B|}$.
+\end{definition}
+
+\begin{lemma}[Unitary realization of one insertion]
+    \label{lem:peps_torus_one_gate}
+    \lean{TNLean.PEPS.TorusPreparation.tracial,
+        TNLean.PEPS.TorusPreparation.union_induction,
+        TNLean.PEPS.TorusPreparation.BellOn.trace,
+        TNLean.PEPS.TorusPreparation.BellOn.restrict,
+        TNLean.PEPS.TorusPreparation.BellOn.exterior,
+        TNLean.PEPS.TorusPreparation.BellOn.unitary}
+    \leanok
+    \uses{def:peps_torus_bell}
+    If $x$ has Bell pairs on $B$ and
+    $\operatorname{tr}_B K^\dagger K=I_S$, there is a unitary
+    $U$ on the specified gate support with
+    $Ux=\sqrt{d_B}\,K_f x$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For a test $O$ outside the gate, moving matrices to the partner
+    makes $M\mapsto\langle x,M_f O x\rangle$ tracial on $B$.
+    Matrix units identify it with normalized trace times
+    $\langle x,O x\rangle$. Extend to $S\cup B$ by linearity on
+    product matrices. Thus $\sqrt{d_B}\,K_f x$ has exactly the same
+    exterior tests as $x$. Use the supported purification theorem
+    at error zero.
+\end{proof}
+
+\begin{lemma}[Parallel insertions]
+    \label{lem:peps_torus_parallel_insertions}
+    \lean{TNLean.PEPS.TorusPreparation.ranges,
+        TNLean.PEPS.TorusPreparation.footprint_subset,
+        TNLean.PEPS.TorusPreparation.footprints_disjoint,
+        TNLean.PEPS.TorusPreparation.mem_missing,
+        TNLean.PEPS.TorusPreparation.choose_gates,
+        TNLean.PEPS.TorusPreparation.Gates.unitary,
+        TNLean.PEPS.TorusPreparation.Gates.commute,
+        TNLean.PEPS.TorusPreparation.Gates.simultaneous,
+        TNLean.PEPS.TorusPreparation.simultaneous_dilation,
+        TNLean.PEPS.TorusPreparation.full_trace,
+        TNLean.PEPS.TorusPreparation.BellOn.readout_eq,
+        TNLean.PEPS.TorusPreparation.product_readout,
+        TNLean.PEPS.TorusPreparation.readout_action,
+        TNLean.PEPS.TorusPreparation.dilate,
+        TNLean.PEPS.TorusPreparation.recovered_overlap}
+    \leanok
+    \uses{def:peps_torus_bell,def:peps_independent_insertions}
+    Suppose the readout on $A,C$ is $\rho_A\otimes\rho_C$ and all
+    missing sites carry Bell pairs. Some product $U$ of the listed
+    gates gives the target test probability at least $e^{-D}$,
+    where $D=I(A:C)+\sum_i I(B_i:(S_i B_i)^c)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_one_gate,thm:peps_seam_preparation}
+    Choose the recovery insertions. Disjointness lets every gate
+    commute past the other insertion matrices. The product therefore
+    acts as their joint matrix times $\prod_i\sqrt{d_{B_i}}$.
+    The Bell marginal contributes $\bigotimes_i I_{B_i}/d_{B_i}$,
+    canceling the squared normalization.
+\end{proof}
+
+\begin{definition}[Four registers at one site]
+    \label{def:peps_torus_four_registers}
+    \lean{TNLean.PEPS.TorusPreparation.Registers,
+        TNLean.PEPS.TorusPreparation.site,
+        TNLean.PEPS.TorusPreparation.first,
+        TNLean.PEPS.TorusPreparation.second,
+        TNLean.PEPS.TorusPreparation.third,
+        TNLean.PEPS.TorusPreparation.partner,
+        TNLean.PEPS.TorusPreparation.physical,
+        TNLean.PEPS.TorusPreparation.site_physical,
+        TNLean.PEPS.TorusPreparation.physical_first,
+        TNLean.PEPS.TorusPreparation.physical_second,
+        TNLean.PEPS.TorusPreparation.physical_third,
+        TNLean.PEPS.TorusPreparation.register_disjoint,
+        TNLean.PEPS.TorusPreparation.strings,
+        TNLean.PEPS.TorusPreparation.pairs,
+        TNLean.PEPS.TorusPreparation.pairs_apply,
+        TNLean.PEPS.TorusPreparation.seed,
+        TNLean.PEPS.TorusPreparation.firstRegister,
+        TNLean.PEPS.TorusPreparation.first_mem,
+        TNLean.PEPS.TorusPreparation.second_not_mem,
+        TNLean.PEPS.TorusPreparation.pair_not_mem,
+        TNLean.PEPS.TorusPreparation.physical_mem,
+        TNLean.PEPS.TorusPreparation.test,
+        TNLean.PEPS.TorusPreparation.Prepared}
+    \leanok
+    \uses{def:peps_torus_bell}
+    The seed is two copies of $u$ and a product of Bell pairs.
+    Read the first copy on $A$, the second on $C$, and the first
+    Bell half on the gaps. The fourth register holds the partners.
+    Let $L$ be the entire first register. Its physical trace is $A$.
+    Let $T$ test the physical projector $|u\rangle\langle u|$.
+\end{definition}
+
+\begin{theorem}[A fixed pure extension]
+    \label{thm:peps_torus_prepared}
+    \lean{TNLean.PEPS.TorusPreparation.norm_pairs,
+        TNLean.PEPS.TorusPreparation.pairs_transpose,
+        TNLean.PEPS.TorusPreparation.transpose_place,
+        TNLean.PEPS.TorusPreparation.pairs_BellOn,
+        TNLean.PEPS.TorusPreparation.place_agree,
+        TNLean.PEPS.TorusPreparation.second_action,
+        TNLean.PEPS.TorusPreparation.BellOn.second,
+        TNLean.PEPS.TorusPreparation.seed_norm,
+        TNLean.PEPS.TorusPreparation.seed_pairs,
+        TNLean.PEPS.TorusPreparation.copy_action,
+        TNLean.PEPS.TorusPreparation.seed_independent,
+        TNLean.PEPS.TorusPreparation.seed_rank,
+        TNLean.PEPS.TorusPreparation.prepare,
+        TNLean.PEPS.TorusPreparation.test_star,
+        TNLean.PEPS.TorusPreparation.test_sandwich,
+        TNLean.PEPS.TorusPreparation.test_sq,
+        TNLean.PEPS.TorusPreparation.test_score,
+        TNLean.PEPS.TorusPreparation.test_readout,
+        TNLean.PEPS.TorusPreparation.select_target,
+        TNLean.PEPS.TorusPreparation.exists_prepared}
+    \leanok
+    \uses{def:peps_torus_four_registers}
+    For a unit target $u$, some layer $U$ and unit vector $z$
+    with physical readout $|u\rangle\langle u|$ satisfy, for the
+    seed $\phi$,
+    \[
+        T U\phi=\alpha z,\qquad
+        \alpha=|\langle z,U\phi\rangle|\ge e^{-D/2}.
+    \]
+    The seed has Schmidt rank one across $L$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_parallel_insertions}
+    The first two factors give independent inputs. The vector of
+    the identity gives the Bell property by transposition. Normalize
+    the nonzero projection of the recovered vector to obtain $z$.
+    The coefficient matrix of $\phi$ across $L$ is an outer product.
+\end{proof}
+
+\begin{lemma}[Cycling the input]
+    \label{lem:peps_torus_prepared_cycle}
+    \lean{TNLean.PEPS.TorusPreparation.rotate,
+        TNLean.PEPS.TorusPreparation.rotate_unitary,
+        TNLean.PEPS.TorusPreparation.rotation_overlap,
+        TNLean.PEPS.TorusPreparation.parallel,
+        TNLean.PEPS.TorusPreparation.parallel_action,
+        TNLean.PEPS.TorusPreparation.parallel_unitary,
+        TNLean.PEPS.TorusPreparation.parallel_support,
+        TNLean.PEPS.TorusPreparation.layer,
+        TNLean.PEPS.TorusPreparation.layer_action,
+        TNLean.PEPS.TorusPreparation.layer_adjoint,
+        TNLean.PEPS.TorusPreparation.layer_unitary,
+        TNLean.PEPS.TorusPreparation.layer_support,
+        TNLean.PEPS.TorusPreparation.cycle_of_layer,
+        TNLean.PEPS.TorusPreparation.dressed,
+        TNLean.PEPS.TorusPreparation.Prepared.unitary,
+        TNLean.PEPS.TorusPreparation.Prepared.cycle}
+    \leanok
+    \uses{thm:peps_torus_prepared}
+    Let $R_L$ cycle $k\ge1$ copies over $L$. Put
+    $V=U^{\otimes k}$ and $\Psi=z^{\otimes k}$. Then
+    \[
+        \operatorname{Re}\langle V R_L V^\dagger\Psi,\Psi\rangle
+            \ge e^{-kD}.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_seam_cycle_weight}
+    Replicate each gate on the $k$ slots. Regrouping the configuration
+    sum by its $L$ and $L^c$ entries gives the cyclic contraction for
+    $U^\dagger z$. Apply the rank-one overlap bound.
+\end{proof}
+
+\begin{lemma}[Two independent corrections]
+    \label{lem:peps_torus_prepared_factor}
+    \lean{TNLean.PEPS.TorusPreparation.LocalGate,
+        TNLean.PEPS.TorusPreparation.LocalGate.mono,
+        TNLean.PEPS.TorusPreparation.LocalGate.adjoint,
+        TNLean.PEPS.TorusPreparation.LocalGate.mul,
+        TNLean.PEPS.TorusPreparation.LocalGate.commute,
+        TNLean.PEPS.TorusPreparation.across_subset,
+        TNLean.PEPS.TorusPreparation.rotate_local,
+        TNLean.PEPS.TorusPreparation.rotate_union,
+        TNLean.PEPS.TorusPreparation.rotate_split,
+        TNLean.PEPS.TorusPreparation.one_seam,
+        TNLean.PEPS.TorusPreparation.two_seams,
+        TNLean.PEPS.TorusPreparation.front,
+        TNLean.PEPS.TorusPreparation.back,
+        TNLean.PEPS.TorusPreparation.front_physical,
+        TNLean.PEPS.TorusPreparation.back_physical,
+        TNLean.PEPS.TorusPreparation.front_back,
+        TNLean.PEPS.TorusPreparation.front_contains,
+        TNLean.PEPS.TorusPreparation.flat_off_zones,
+        TNLean.PEPS.TorusPreparation.Prepared.factor,
+        TNLean.PEPS.TorusPreparation.Prepared.join}
+    \leanok
+    \uses{lem:peps_torus_prepared_cycle}
+    Suppose two disjoint regions $S,T'$ contain the supports of
+    the two lists of physical insertions. Let a band $Y$ agree
+    with $A$ off $S\cup T'$. Then
+    \[
+      V R_L V^\dagger=R_{f(Y)}P Q
+    \]
+    for unitaries on disjoint zones whose physical traces are
+    $S,T'$ respectively.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Give the second zone $f(T')\cup g(T')$ and the first zone
+    $(f(S^c)\cup g(T'))^c$. For a gate $W$ in a zone $Z$ and cuts
+    $E,E'$ equal off $Z$, the correction to $R_{E'}$ is
+    $R_{E'\cap Z}^\dagger W R_{E\cap Z} W^\dagger$.
+    Change the two zones in succession. Disjointness permits passing
+    the first gate through the other correction.
+\end{proof}
+
+\begin{theorem}[Horizontal weak joins from a gapped square]
+    \label{thm:peps_torus_square_joins}
+    \lean{TNLean.PEPS.TorusPreparation.collar,
+        TNLean.PEPS.TorusPreparation.collars,
+        TNLean.PEPS.TorusPreparation.piece,
+        TNLean.PEPS.TorusPreparation.piece_support,
+        TNLean.PEPS.TorusPreparation.piece_collar,
+        TNLean.PEPS.TorusPreparation.side,
+        TNLean.PEPS.TorusPreparation.both,
+        TNLean.PEPS.TorusPreparation.side_collar,
+        TNLean.PEPS.TorusPreparation.mem_both,
+        TNLean.PEPS.TorusPreparation.independent_pieces,
+        TNLean.PEPS.TorusPreparation.both_missing,
+        TNLean.PEPS.TorusPreparation.horizontal_split,
+        TNLean.PEPS.TorusPreparation.flat_band,
+        TNLean.PEPS.TorusPreparation.horizontal_cost,
+        TNLean.PEPS.TorusPreparation.Joins,
+        TNLean.PEPS.TorusPreparation.horizontal_join,
+        TNLean.PEPS.TorusPreparation.square_joins}
+    \leanok
+    \uses{thm:peps_torus_horizontal_rectangle,lem:peps_torus_prepared_factor}
+    In the shortening and enlargement regimes of the rectangle
+    theorem, one pure translation-invariant density has the stated
+    vertical strip accuracy and the following additional property.
+    For $b\le h$ and $16h+8b\le\min(m,n)$ one partition into
+    $p=\lfloor m/(8h)\rfloor$ cells works for every admissible
+    horizontal band. For each band one preparation works for all
+    $k\ge1$ and gives
+    \[
+        \operatorname{Re}\langle R_{f(Y)} P Q\Psi,\Psi\rangle
+            \ge \exp(-4kpC),
+    \]
+    where $C$ is the uniform contact constant.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_torus_horizontal_information,lem:peps_torus_partition,
+        thm:peps_torus_prepared,lem:peps_torus_prepared_factor}
+    Use one tapered insertion per cell on each line. The shoulders
+    avoid every gap by disjointness of the slabs. The retained cost is
+    at most $2pC$ and each of the $2p$ insertions costs at most $C$.
+    Apply preparation and factorization. This gives a positive score at
+    fixed ratios. Decay of the swap error requires a further argument.
+\end{proof}

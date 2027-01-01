@@ -372,6 +372,14 @@ circumference. The cost is constant per cell, including for
 the tapered gaps used to reconstruct a band from its two sides.
 The proof gives the exact positions of the six possible contacts.
 
+## Partial cycles across two seams
+
+[How a product input gives a partial cycle](torus-preparation.md)
+realizes the independent insertions by local unitaries. The same
+gates yield a positive overlap for every replica count. On the
+rectangle the cycle differs from the flat physical cycle by two
+separate corrections, one for each collar.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)
