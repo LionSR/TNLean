@@ -1,13 +1,15 @@
 # New results
 
-## Local ground states on growing square tori
+## PEPS row transfer and length-dependent fusion
 
-[One local limit at almost every translated field](torus-typical-marginals.md)
-proves a full trace-norm rate of $C/\sqrt L$ for fixed local tests at almost
-every field, with no gap assumption. It gives the consequence for polynomial
-TI PEPS under a gap at the selected field, and separates that argument from
-the Lean-checked rate. Run
-[the finite checks](check-torus-fields.py) with Python 3.
+[Which length-dependent fixed points can be PEPS boundaries?](peps-radial-fusion.md)
+proves copy fusion for exact radial invariance at widths one and two and
+integer fusion after a fixed rescaling for inserts uniform on their support.
+A projectively fixed product PEPS has a genuine two-root coefficient on
+its virtual Gram boundary. The note also constructs padded boundaries
+with ordered group constraints and separates the Lean proofs from the
+analytic torus classification for two local blocking equations.
+[Exact finite checks](check-radial-fusion.py) also test the ordered $S_3$ examples.
 
 ## Quantum Wielandt indices, finite rings and spectral gaps
 
@@ -101,6 +103,15 @@ gives a lossless semidefinite test at a specified error.
 proves a weighted support-growth estimate for long-range boundary
 interactions and exhibits an exponentially small long-range obstruction
 whose projection defect tends to one.
+
+## Local ground states on growing square tori
+
+[One local limit at almost every translated field](torus-typical-marginals.md)
+proves a full trace-norm rate of $C/\sqrt L$ for fixed local tests at almost
+every field, with no gap assumption. It gives the consequence for polynomial
+TI PEPS under a gap at the selected field, and separates that argument from
+the Lean-checked rate. Run
+[the finite checks](check-torus-fields.py) with Python 3.
 
 ## Box weights and open-boundary patch gaps
 

@@ -1605,13 +1605,18 @@ public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.BlockedCoefficientRigidity
 public import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
+public import TNLean.MPS.MPDO.Fusion.CopyFusion
 public import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
 public import TNLean.MPS.MPDO.Fusion.FSymbolFusionIsometries
+public import TNLean.MPS.MPDO.Fusion.FlatInsertion
 public import TNLean.MPS.MPDO.Fusion.FusionIsometryChannels
+public import TNLean.MPS.MPDO.Fusion.InsertionPurity
 public import TNLean.MPS.MPDO.Fusion.PeriodicCoefficientCovariance
 public import TNLean.MPS.MPDO.Fusion.PeriodicSectorTransport
+public import TNLean.MPS.MPDO.Fusion.PureInsertion
 public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 public import TNLean.MPS.MPDO.Fusion.RegisterBoundaryTensor
+public import TNLean.MPS.MPDO.Fusion.VerticalInsertion
 public import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
 public import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 public import TNLean.MPS.MPDO.PhysicalSector.BlockedSectorChannels
@@ -3657,6 +3662,7 @@ public import TNLean.PEPS.Examples.BellColumns.Score
 public import TNLean.PEPS.Examples.BellColumns.Slow
 public import TNLean.PEPS.Examples.BellColumns.Terms
 public import TNLean.PEPS.Examples.BellColumns.Vacuum
+public import TNLean.PEPS.Examples.BoundaryFusion
 public import TNLean.PEPS.Examples.CZX
 public import TNLean.PEPS.Examples.CZX.CZX
 public import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
@@ -3729,6 +3735,7 @@ public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 public import TNLean.PEPS.Examples.MultiplicityInterpolation
 public import TNLean.PEPS.Examples.PlaquetteEntanglement
+public import TNLean.PEPS.Examples.ProjectiveDimer
 public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
@@ -4393,6 +4400,8 @@ public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 public import TNLean.PEPS.Tensor.Region.RegionTransport
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import TNLean.PEPS.Tensor.SquareLattice.RadialGram
+public import TNLean.PEPS.Tensor.SquareLattice.RadialPurity
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFPIsotropic

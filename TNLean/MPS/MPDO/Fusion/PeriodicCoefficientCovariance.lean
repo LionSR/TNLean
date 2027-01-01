@@ -114,6 +114,27 @@ theorem exists_fusion_of_readout (H : BNTFusionTensorClause M)
         exact he }
   exact P.toOperatorFamily_hasSameLengthProductForm
 
+/-- In a fixed vertical decomposition the algebra and local fusion clauses
+determine the same coefficients, with the original labels. -/
+theorem coeff_eq_of_algebraClause (P : BNTFusionTensorClause M)
+    {C : BNTLabelCoefficientFamily (Fin P.labelCount)}
+    (hA : BNTAlgebraClause C (verticalBNTOperatorFamily P.tensor)
+      (verticalBNTTraceScalarFamily P.weight))
+    {L : ℕ} (hL : 0 < L) (a b c : Fin P.labelCount) :
+    C.coeff L a b c = (BNTLabelCoefficientFamily.ofChi P.chi).coeff L a b c := by
+  let K : BNTAlgebraTensorClause M := ⟨P.toCPSVVerticalDecomposition, C, hA⟩
+  let I : BNTLabelOperatorFamily.ExplicitVerticalTransport
+      P.toBNTAlgebraTensorClause.operators K.operators :=
+    { labelEquiv := Equiv.refl _
+      scale := fun _ ↦ 1
+      scale_ne_zero := fun _ ↦ one_ne_zero
+      algebraEquiv := fun _ _ ↦ AlgEquiv.refl
+      operator_eq := fun _ _ _ ↦ by rw [one_pow, one_smul]; rfl }
+  have he := K.coeff_eq_of_transport P.toBNTAlgebraTensorClause.algebraClause.positiveChi
+    P.toBNTAlgebraTensorClause.algebraClause.sameLengthProduct I hL a b c
+  simp only [I, one_mul, div_one, one_pow] at he
+  exact he
+
 end BNTFusionTensorClause
 
 namespace BNTAlgebraTensorClause
@@ -131,22 +152,8 @@ private theorem product_of_readout (H : BNTAlgebraTensorClause M)
   obtain ⟨A, C, hA⟩ := H
   obtain ⟨P, hP⟩ := (hr.matched A D₂).exists_bntFusionTensorClause hM hP
   subst A
-  let K : BNTAlgebraTensorClause M := ⟨P.toCPSVVerticalDecomposition, C, hA⟩
-  let I : BNTLabelOperatorFamily.ExplicitVerticalTransport
-      P.toBNTAlgebraTensorClause.operators K.operators :=
-    { labelEquiv := Equiv.refl _
-      scale := fun _ ↦ 1
-      scale_ne_zero := fun _ ↦ one_ne_zero
-      algebraEquiv := fun _ _ ↦ AlgEquiv.refl
-      operator_eq := fun _ _ _ ↦ by rw [one_pow, one_smul]; rfl }
-  have hcoeff {L : ℕ} (hL : 0 < L) (a b c : Fin P.labelCount) :
-      C.coeff L a b c = (BNTLabelCoefficientFamily.ofChi P.chi).coeff L a b c := by
-    have he := K.coeff_eq_of_transport P.toBNTAlgebraTensorClause.algebraClause.positiveChi
-      P.toBNTAlgebraTensorClause.algebraClause.sameLengthProduct I hL a b c
-    simp only [I, one_mul, div_one, one_pow] at he
-    exact he
   intro L hL a b
-  simp only [hcoeff hL]
+  simp only [P.coeff_eq_of_algebraClause hA hL]
   exact P.exists_fusion_of_readout F hF hN hr h L hL a b
 
 private theorem labels_nonempty (H : BNTAlgebraTensorClause M) (hM : mpo M 1 ≠ 0) :
