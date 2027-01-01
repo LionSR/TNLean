@@ -1,0 +1,779 @@
+% Finite shift sector reconstruction, motivated by Chatterjee--Ji--Wen,
+% arXiv:2212.14432, Secs. III--IV.  The inverse statements below are
+% restricted to the indicated charge and measurement data.
+\section{Charge products from finite shift spectra}
+\label{sec:mpo_charge_spectrum}
+
+For a compact boson, the lowest energy and the phase after three Dehn
+twists are two readings on the same spatial twist. The distinction between
+the full and the invariant local fields in
+\href{https://arxiv.org/abs/2212.14432}{Chatterjee, Ji and Wen, Sections III--IV}
+leads to two inverse problems for these readings.
+Theorem~\ref{thm:charge_products} treats all charges.
+Lemma~\ref{lem:charge_subgroups} allows finite-index subgroups.
+
+\subsection{Open shifts and measurements}
+
+\begin{definition}[Charge labels and the marked bulk]\leanok
+    \label{def:charge_labels}
+    \lean{ChargeSpectrum.Residues,
+        ChargeSpectrum.residue,
+        ChargeSpectrum.residue_surjective,
+        ChargeSpectrum.residue_eq_zero_iff,
+        ChargeSpectrum.residue_eq_iff,
+        ChargeSpectrum.spin_add_nsmul,
+        ChargeSpectrum.spin_eq_of_residue_eq,
+        ChargeSpectrum.IsBulkLift}
+    Let $L$ be a free abelian group, $s(x)=c(x,x)$ an integral quadratic
+    form with bilinear $c$ and perfect pairing $B=c+c^t$, and $n>0$.
+    Write $[x]$ for the class of $x$ in $A=L/nL$. The bulk is $D=L/n^2L$
+    with spin $s\bmod n^2$ and projection to $A$. Its electric subgroup is
+    the kernel $nL/n^2L$. A lift of an additive identification of two label
+    groups is an isomorphism of the bulk groups preserving spin over that
+    identification. Since
+    $s(x+nz)=s(x)+nB(x,z)+n^2s(z)$, $\tau([x])=s(x)\bmod n$ is well defined.
+\end{definition}
+
+\begin{lemma}[Projective characters]\leanok
+    \label{lem:charge_junction}
+    \lean{ChargeSpectrum.FluxSection,
+        ChargeSpectrum.FluxSection.jump,
+        ChargeSpectrum.FluxSection.residue_jump,
+        ChargeSpectrum.FluxSection.associator,
+        ChargeSpectrum.FluxSection.cocycle,
+        ChargeSpectrum.FluxSection.IsProjective,
+        ChargeSpectrum.FluxSection.character,
+        ChargeSpectrum.FluxSection.isProjective_character,
+        ChargeSpectrum.FluxSection.twist,
+        ChargeSpectrum.FluxSection.mutual_phase,
+        ChargeSpectrum.FluxSection.character_eq_iff,
+        ChargeSpectrum.FluxSection.existsUnique_bulk}
+    \uses{def:charge_labels}
+    Choose representatives $\sigma:A\to L$ with $\sigma(0)=0$.
+    The following formulas in $\Z/n^2\Z$ give a normalized $3$-cocycle
+    and, at any flux $a$, all solutions $\lambda$ of
+    $\lambda(b)+\lambda(d)-\lambda(b+d)=\omega(a,b,d)$.
+    \begin{align}
+        \omega(a,b,d)&=c(\sigma a,\sigma b+\sigma d-\sigma(b+d)),\\
+        \lambda_x(b)&=B(x,\sigma b)-c(\sigma b,\sigma a),\qquad [x]=a .
+    \end{align}
+    The pairs $(a,\lambda_x)$ correspond bijectively to $x\bmod n^2 L$.
+    Their twists are $\lambda_x([x])=s(x)$ and their mutual phases are
+    $\lambda_x([y])+\lambda_y([x])=B(x,y)$.
+\end{lemma}
+\begin{proof}\leanok
+    Each carry belongs to $nL$, so products of two carries vanish modulo $n^2$.
+    Bilinearity gives the identities. The difference of two solutions is
+    additive and killed by $n$. Lift its quotient by $n$ to an integral
+    functional on $L$. Perfection expresses this as $B(z,-)$ with $z$
+    unique modulo $nL$, giving the change $x\mapsto x+nz$.
+\end{proof}
+
+\begin{lemma}[Short open chains]\leanok
+    \label{lem:charge_short}
+    \lean{MPOTensor.Rectangle.span_mark_of_rank_eq_succ,
+        MPOTensor.Rectangle.IsStackCoproduct.stack_eq_iff_of_rank_eq_succ,
+        MPOTensor.Rectangle.ShiftCut,
+        MPOTensor.Rectangle.ShiftCut.ofRankEqSucc,
+        MPOTensor.Rectangle.ShiftCut.shiftOp,
+        MPOTensor.Rectangle.ShiftCut.shiftOp_mul,
+        MPOTensor.Rectangle.DetectsPhase,
+        MPOTensor.Rectangle.ReadsPhase,
+        MPOTensor.Rectangle.readsPhase_iff_short}
+    \uses{def:open_rectangle_table,def:open_rectangle_split}
+    At a rectangular rank plateau $(r,t)$, words through length $r$ span
+    the image algebra. Thus matrix equalities $U_\psi U_\chi=U_{\psi+\chi}$
+    for open readouts of fixed boundary labels indexed by the characters
+    of a finite abelian group, and $P Y=z Y P$ for two fixed readouts,
+    hold at all positive lengths if they hold through length $r$.
+    The first identities give the stacking law for the boundary labels.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_plateau,thm:open_rectangle_realization}
+    Lemma~\ref{lem:open_rectangle_plateau} gives the full dimension already
+    on the short words. Apply the stacked linear functionals there using
+    Theorem~\ref{thm:open_rectangle_realization}.
+\end{proof}
+
+\begin{corollary}[Reading a junction]\leanok
+    \label{cor:charge_read}
+    \lean{MPOTensor.Rectangle.readsJunction_iff_unique_bulk}
+    \uses{lem:charge_short,lem:charge_junction}
+    Fix $a$. For each $b,d$, assume a calibrated relation
+    $PY_{b,d}=e^{2\pi i\omega(a,b,d)/n^2}Y_{b,d}P$ through length $r$
+    with $Y_{b,d}P\ne0$ at some such length. Replacing $\omega$ by
+    $\lambda(b)+\lambda(d)-\lambda(b+d)$ passes all these tests if and
+    only if $(a,\lambda)$ comes from a unique element of $D$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:charge_junction}
+    The nonzero matrix determines the scalar, hence its exponent modulo $n^2$.
+    Apply Lemma~\ref{lem:charge_junction}.
+\end{proof}
+
+\begin{lemma}[Effect of an insertion]\leanok
+    \label{lem:charge_response}
+    \lean{MPOTensor.Rectangle.ShiftCut.commute_of_inserted_mem_range,
+        MPOTensor.Rectangle.ShiftCut.chargeProjector,
+        MPOTensor.Rectangle.ShiftCut.shiftOp_mul_chargeProjector,
+        MPOTensor.Rectangle.ShiftCut.chargeProjector_mul_shiftOp,
+        MPOTensor.Rectangle.ShiftCut.sum_chargeProjector,
+        MPOTensor.Rectangle.ShiftCut.sum_smul_chargeProjector,
+        MPOTensor.Rectangle.ShiftCut.chargeProjector_mul,
+        MPOTensor.Rectangle.ShiftCut.response,
+        MPOTensor.Rectangle.ShiftCut.response_eq_singleton_iff}
+    \uses{lem:charge_short,def:open_rectangle_intervention}
+    Let $U_\psi$ obey the stacking law for $\psi\in\widehat A$. The
+    idempotents $P_a=|A|^{-1}\sum_\psi\psi(-a)U_\psi$ annihilate each
+    other for distinct $a$ and sum to $U_0$. For fixed $\psi$ and $X$,
+    \begin{align}
+        \{\psi(a-b):P_aXP_b\ne0\}=\{z\}
+        \quad\Longleftrightarrow\quad
+        U_0 X U_0\ne0\ \text{ and }\ U_\psi X U_0=z U_0 X U_\psi .
+    \end{align}
+    If the neutral endpoint is a stacking unit and the inserted words lie
+    in the coproduct image, $U_0 X U_0$ commutes with every $U_\psi$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:open_rectangle_intervention}
+    Character orthogonality gives $U_\psi P_a=P_a U_\psi=\psi(a)P_a$
+    and $U_\psi=\sum_a\psi(a)P_a$. Multiply on both sides by the
+    idempotents. Apply Theorem~\ref{thm:open_rectangle_intervention}
+    for the last assertion.
+\end{proof}
+
+\begin{lemma}[Charge carried by a local operator]\leanok
+    \label{lem:charge_joint}
+    \lean{MPOTensor.Rectangle.ShiftCut.component,
+        MPOTensor.Rectangle.ShiftCut.component_mul_projector,
+        MPOTensor.Rectangle.ShiftCut.component_eq_sum,
+        MPOTensor.Rectangle.ShiftCut.component_ne_zero_iff,
+        MPOTensor.Rectangle.ShiftCut.sum_component,
+        MPOTensor.Rectangle.ShiftCut.component_product}
+    \uses{lem:charge_response}
+    For $P=U_0$ define the component $X_g$ of an arbitrary physical
+    insertion by the Fourier average
+    \begin{align}
+        X_g&=|A|^{-1}\sum_{\psi\in\widehat A}\psi(-g)U_\psi X U_{-\psi}
+           =\sum_b P_{g+b} X P_b,\\
+        \sum_g X_g&=PXP,\\
+        (XPY)_g&=\sum_b X_{g-b}Y_b .
+    \end{align}
+    In particular $X_g\ne0$ exactly when $P_{g+b}XP_b\ne0$ for some $b$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_response}
+    Right multiplication of the average by $P_b$ gives $P_{g+b}XP_b$
+    by Lemma~\ref{lem:charge_response}. Sum over $b$. For products,
+    insert $P=\sum_b P_b$ and group the terms by charge difference.
+\end{proof}
+
+\begin{lemma}[Twined moments]\leanok
+    \label{lem:charge_roots}
+    \lean{MPOTensor.Rectangle.ShiftCut.twinedTrace,
+        MPOTensor.Rectangle.ShiftCut.trace_chargeProjector_pow,
+        MPOTensor.Rectangle.ShiftCut.sectorRoots,
+        MPOTensor.Rectangle.ShiftCut.sectorRoots_eq_of_twinedTrace_eq}
+    \uses{lem:charge_response}
+    Let a complex transfer matrix $T$ commute with each $U_\psi$.
+    For a fixed label $a$, the moments $\tr(U_\psi T^j)$ for every $\psi$
+    and $1\le j\le K$ determine the multiset of nonzero eigenvalues of
+    $P_aT$ among transfers with at most $K$ such eigenvalues, counted
+    with algebraic multiplicity.
+\end{lemma}
+\begin{proof}\leanok
+    Fourier inversion gives $\tr((P_aT)^j)$ since $P_a^2=P_a$.
+    Pad both lists by zeros to length $K$ and use the power sum identities.
+\end{proof}
+
+\subsection{The inverse theorem}
+
+\begin{definition}[Sector minima]\leanok
+    \label{def:charge_minima}
+    \lean{ChargeSpectrum.IsLevelSpectrum,
+        ChargeSpectrum.IsDetected,
+        ChargeSpectrum.IsLevelSpectrum.exists_table}
+    \uses{def:charge_labels}
+    Let $Q$ be a positive definite real-valued quadratic form on an
+    abelian group $L$, with no infinite strictly decreasing sequence of
+    values. Write $[x,z]_Q=Q(x+z)-Q(x)-Q(z)$. At level $n\ge3$, record
+    the minimum $f([x])=\min_{z\in L}Q(x+nz)$ on $A=L/nL$. These minima
+    exist by descent. For a lattice this is the vonorm map of
+    \href{https://arxiv.org/abs/2506.08934}{Oishi-Tomiyasu, Definition 2}.
+    Call a generating set detected if each member is the unique minimizer
+    in its class and the sum and difference of distinct members minimize
+    in their respective classes.
+\end{definition}
+
+\begin{lemma}[Short generators]\leanok
+    \label{lem:charge_short_generators}
+    \lean{ChargeSpectrum.IsLevelSpectrum.exists_detected,
+        ChargeSpectrum.IsDetected.finite}
+    \uses{def:charge_minima}
+    A detected set exists. Every detected set injects into $A$, so it is
+    finite if $A$ is finite.
+\end{lemma}
+\begin{proof}\leanok
+    Well-order by increasing energy. Keep $x$ outside the subgroup $P$
+    generated earlier. Since $x+z$ or $-z$ lies outside $P$,
+    \begin{align}
+        Q(x+z)+Q(-z)\ge Q(x)
+        \quad\Longrightarrow\quad [x,z]_Q\ge -2Q(z).
+    \end{align}
+    For $y$ either sign of an earlier choice, $x+z$ lies outside if $z\in P$,
+    and $y+z$ otherwise. Thus one bound improves to $-Q(z)$.
+    Now $[x+y,z]_Q\ge-3Q(z)$ gives minimality, and $2<3$ gives uniqueness
+    for single choices.
+\end{proof}
+
+\begin{theorem}[Unique lift of the energy table]\leanok
+    \label{thm:charge_unique}
+    \lean{ChargeSpectrum.IsDetected.exists_hom_of_tests,
+        ChargeSpectrum.IsLevelSpectrum.fixed,
+        ChargeSpectrum.IsLevelSpectrum.fixed_of_congruent,
+        ChargeSpectrum.IsLevelSpectrum.existsUnique_isometry}
+    \uses{def:charge_minima}
+    Every additive identification of the labels preserving $f$ lifts
+    uniquely to an additive energy isometry. For a homomorphism preserving
+    labels and energy it suffices that the new minima agree on a detected
+    set and are no smaller on sums and differences of distinct members.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:charge_short_generators}
+    Lift a detected set from Lemma~\ref{lem:charge_short_generators} to
+    minimizers. Neither sum nor difference energy can decrease. Their
+    total is fixed by the parallelogram law. The equal Gram matrices
+    preserve all integral relations by positivity. Under full agreement,
+    reverse the construction. Any composite fixes the generators by
+    uniqueness of their minima.
+\end{proof}
+
+\begin{lemma}[Recovering spin]\leanok
+    \label{lem:charge_spin}
+    \lean{ChargeSpectrum.IsSelfDual,
+        ChargeSpectrum.dual_nsmul_iff,
+        ChargeSpectrum.sub_eq_nsmul_of_polar_eq,
+        ChargeSpectrum.IsSelfDual.energy_eq,
+        ChargeSpectrum.dualTransport,
+        ChargeSpectrum.polar_dualTransport,
+        ChargeSpectrum.IsLevelSpectrum.existsUnique_isometry_of_pairing,
+        ChargeSpectrum.IsLevelSpectrum.existsUnique_isometry_of_spin}
+    \uses{def:charge_minima,def:charge_labels}
+    Assume on both sides that $B$ is perfect and
+    $Q(x)=\min\{h\in\R:B(x,y)^2\le hQ(y)\text{ for all }y\}$.
+    An additive matching of minima preserving $\tau$, or just $B\bmod n$,
+    lifts uniquely to an isometry preserving $Q$ and $s$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:charge_unique}
+    Polarize $\tau$. For the energy lift $F$ of Theorem~\ref{thm:charge_unique},
+    define $G$ by $B'(Gx,Fy)=B(x,y)$. The optimal bounds give $Q'(Gx)=Q(x)$.
+    Perfection gives $Gx-Fx\in nL'$ by dividing the corresponding functional
+    by $n$. Uniqueness gives $G=F$.
+\end{proof}
+
+\begin{corollary}[Calibrated transfer matrices]\leanok
+    \label{cor:charge_calibration}
+    \lean{MPOTensor.Rectangle.ShiftCut.existsUnique_isometry_of_twinedTrace_eq}
+    \uses{lem:charge_roots,lem:charge_spin,def:charge_minima}
+    Assume the least calibrated energy of the nonzero roots in each sector is
+    its minimum in Definition~\ref{def:charge_minima}, with the same function
+    of a root on both sides. Under the hypotheses of Lemma~\ref{lem:charge_spin},
+    agreement of $\tau$ and of all twined moments through the common bound
+    $K$ implies a unique label-preserving energy and spin isometry.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:charge_roots,lem:charge_spin}
+    Lemma~\ref{lem:charge_roots} identifies the lists, hence their calibrated
+    minima. Apply Lemma~\ref{lem:charge_spin}.
+\end{proof}
+
+\begin{lemma}[Lifting the marked bulk]\leanok
+    \label{lem:charge_bulk}
+    \lean{ChargeSpectrum.spin_eq_iff_exists_bulk_isometry}
+    \uses{def:charge_labels}
+    At every $n>0$ an additive matching of labels lifts to the marked
+    bulk exactly when it preserves $\tau$.
+\end{lemma}
+\begin{proof}\leanok
+    Lift the matching linearly to $F$. Write $(s(x)-s'(Fx))/n=C(x,x)$
+    on the diagonal, with $C$ integral bilinear. Choose $W$ with
+    $B(Wx,y)=C(x,y)$. Then $F(1+nW)$ corrects spin modulo $n^2$
+    and is invertible there since it is invertible modulo $n$.
+    Conversely reduce modulo $n$.
+\end{proof}
+
+\begin{theorem}[Classification of vertex products]\leanok
+    \label{thm:charge_products}
+    \lean{ChargeSpectrum.IsLevelSpectrum.bulk_classification,
+        ChargeSpectrum.exists_rephasing,
+        ChargeSpectrum.vertexPowers,
+        ChargeSpectrum.PreservesVertexProducts,
+        ChargeSpectrum.preservesVertexProducts_iff,
+        ChargeSpectrum.IsLevelSpectrum.bulk_iff_vertexProducts}
+    \uses{def:charge_minima,def:charge_labels,lem:charge_spin}
+    Under the duality hypotheses of Lemma~\ref{lem:charge_spin}, on free
+    abelian groups, a matching of labels preserves the minima and lifts
+    to the marked bulk if and only if it lifts to a unique additive
+    isomorphism preserving the two vertex powers
+    $([x,y]_Q\pm 2B(x,y))/4$ and the product signs $(-1)^{c(x,y)}$
+    up to rephasing the fields by $(-1)^{q(x)}$ for an integral quadratic
+    form $q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:charge_bulk,lem:charge_spin}
+    Lemmas~\ref{lem:charge_bulk} and~\ref{lem:charge_spin} recover $Q,s$. An
+    integral isometry descends to both quotients.
+    These determine the powers and conversely follow by taking $x=y$.
+    The transported difference of the two bilinear forms $c$ is alternating.
+    Its strictly upper triangular part on a basis gives $q$ by evaluation
+    on the diagonal, with the required polarization modulo two.
+\end{proof}
+
+\begin{lemma}[Ambiguity of spin parity]\leanok
+    \label{lem:charge_flip}
+    \lean{ChargeSpectrum.IsPartialFlip,
+        ChargeSpectrum.involutive_of_even,
+        ChargeSpectrum.isPartialFlip_iff}
+    \uses{lem:charge_spin}
+    For fixed $Q$ and two perfect self-dual spin pairings, agreement
+    of $s$ modulo two is equivalent to an integral orthogonal splitting
+    for $Q$ and $B$ on whose two summands $B'$ equals $B$ and $-B$
+    respectively.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:charge_unique}
+    $R=B^{-1}B'$ preserves energy and $R\equiv 1\bmod 2$. Hence
+    $R^2\equiv 1\bmod 4$, so $R^2=1$ by Theorem~\ref{thm:charge_unique}.
+    The projections $(1\pm R)/2$ are integral. Symmetry of $BR$ gives
+    orthogonality for $B$. Negating a summand preserves parity.
+\end{proof}
+
+\subsection{Fewer fields and fewer measurements}
+
+\begin{lemma}[Common sectors]\leanok
+    \label{lem:charge_subgroups}
+    \lean{ChargeSpectrum.HaveCommonSectors,
+        ChargeSpectrum.IsChiralFrame,
+        ChargeSpectrum.IsChiralFrame.equivalent_of_common,
+        ChargeSpectrum.IsChiralFrame.common_iff_equivalent,
+        ChargeSpectrum.IsChiralFrame.common_products_iff_equivalent}
+    \uses{thm:charge_products}
+    Suppose each finitely generated charge lattice embeds as a full lattice
+    in two copies of a rational space with positive definite form $g$,
+    with $Q(u,v)=g(u)+g(v)$ and $2s(u,v)=g(u)-g(v)$.
+    The two theories admit finite-index subgroups with isomorphic vertex
+    product data exactly when their forms $g$ are rationally isometric.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:charge_products}
+    Extend a matching rationally by clearing denominators. The combinations
+    $Q\pm 2s$ single out the two summands by their kernels. Conversely use
+    the isometry on both copies and intersect the lattices. Apply the
+    rephasing argument of Theorem~\ref{thm:charge_products}.
+\end{proof}
+
+\begin{lemma}[From chiral support to discriminant torsion]\leanok
+    \label{lem:charge_torsion}
+    \lean{ChargeSpectrum.Discriminant,
+        ChargeSpectrum.DiscriminantTorsion,
+        ChargeSpectrum.Represents,
+        ChargeSpectrum.spin_constant_iff,
+        ChargeSpectrum.chiral_recovery}
+    \uses{def:charge_labels}
+    Let $C$ be a charge subgroup where $B$ restricts to an injective map
+    $C\to C^*$. Suppose $C/nC$ embeds in $A$ with image $P$. The group
+    $(C^*/BC)[n]$ of elements killed by $n$ identifies canonically with
+    \begin{align}
+        \{a\in P:\tau(a+b)=\tau(a)+\tau(b)\text{ for all } b\in P\}.
+    \end{align}
+    These are exactly the labels in $P$ on which $s(x)\bmod n^2$ is
+    independent of the representative $x\in C$.
+\end{lemma}
+\begin{proof}\leanok
+    Send $v\bmod BC$ to $[x]$ for $Bx=nv$. Conversely the radical condition
+    gives $Bx/n\in C^*$. Changing $x$ by $nz$ changes $s(x)$ by $nB(x,z)$
+    modulo $n^2$.
+\end{proof}
+
+\begin{lemma}[Extending finitely many charges]\leanok
+    \label{lem:charge_frame}
+    \lean{ChargeSpectrum.IsMarkedFrame,
+        ChargeSpectrum.IsMarkedFrame.separates,
+        ChargeSpectrum.IsMarkedFrame.existsUnique_isometry}
+    \uses{def:charge_labels}
+    Let $n=Jk$ with $J>0$, $k\ge2$. Suppose $x_i$ generate a subgroup
+    containing $JL$. If candidate vectors $y_i$ have the same labels under
+    an additive identification and $B'(y_i,y_j)=B(x_i,x_j)$, there is a
+    unique integral pairing isometry taking each $x_i$ to $y_i$.
+\end{lemma}
+\begin{proof}\leanok
+    Modulo $Jk$ the $y_i$ generate at least $JL'$. A vector orthogonal to
+    them has all pairings divisible by $k$, hence is divisible by $k$
+    by perfection. Iteration forces zero. Transport a presentation of $Ju$
+    through the lists and divide by $J$ using the labels. Separation gives
+    additivity, and perfection gives surjectivity.
+\end{proof}
+
+\begin{lemma}[A weighted test]\leanok
+    \label{lem:charge_balance}
+    \lean{ChargeSpectrum.IsBalanced,
+        ChargeSpectrum.polar_of_tight,
+        ChargeSpectrum.IsBalanced.eq_of_sum_le}
+    Let $x_i$ span a real vector space and $w_i>0$. Suppose
+    $[x_i,z]_Q=2B(y_i,z)$ and $\sum_i w_i T(x_i)=\sum_i w_i T(y_i)$ for
+    every real quadratic form $T$. If $R$ satisfies $2B(u,v)\le R(u)+R(v)$
+    for all $u,v$, then $\sum_i w_i R(x_i)\le\sum_i w_i Q(x_i)$ implies
+    $R=Q$.
+\end{lemma}
+\begin{proof}\leanok
+    Summing $2Q(x_i)=2B(y_i,x_i)\le R(y_i)+R(x_i)$ with weights forces
+    equality termwise. Vary $x_i$ by $tz$. The linear term vanishes at the
+    minimum, giving $[x_i,z]_R=[x_i,z]_Q$.
+\end{proof}
+
+\begin{corollary}[One-sided energy measurements]\leanok
+    \label{cor:charge_probes}
+    \lean{ChargeSpectrum.IsRealCharge,
+        ChargeSpectrum.IsRealCharge.exists_vertexProducts_of_probes}
+    \uses{lem:charge_frame,lem:charge_balance,thm:charge_products}
+    Extend both pairs $Q,B$ to the real scalar extensions with
+    $2B(u,v)\le Q(u)+Q(v)$ on each side. Assume the coverage and level of
+    Lemma~\ref{lem:charge_frame}, the weighted conditions of
+    Lemma~\ref{lem:charge_balance} and $2Q(x_i)<n$.
+    Given a marked bulk matching, suppose each matched sector contains
+    some $y_i$ with $Q'(y_i)\le Q(x_i)$. Then an isomorphism preserving
+    vertex products exists and respects the tested labels.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:charge_bulk,lem:charge_frame,lem:charge_balance,thm:charge_products}
+    Lemma~\ref{lem:charge_bulk} gives the signed pairings modulo $n$.
+    They lie strictly between $-n/2$ and $n/2$ on both lists, so they agree.
+    Extend by Lemma~\ref{lem:charge_frame}. Apply Lemma~\ref{lem:charge_balance}
+    to the pulled-back energy and rephase as in Theorem~\ref{thm:charge_products}.
+\end{proof}
+
+\begin{lemma}[Descent of measured energies]\leanok
+    \label{lem:charge_descent}
+    \lean{ChargeSpectrum.IsGeneralizedMetric,
+        ChargeSpectrum.AdmitsDescent,
+        ChargeSpectrum.IsGeneralizedMetric.energy,
+        ChargeSpectrum.IsGeneralizedMetric.invariant,
+        ChargeSpectrum.IsGeneralizedMetric.adjoint,
+        ChargeSpectrum.IsGeneralizedMetric.bound,
+        ChargeSpectrum.IsGeneralizedMetric.ext_of_pair,
+        ChargeSpectrum.IsGeneralizedMetric.pullback,
+        ChargeSpectrum.IsGeneralizedMetric.eq_of_le,
+        ChargeSpectrum.IsGeneralizedMetric.admitsDescent,
+        ChargeSpectrum.IsGeneralizedMetric.exists_isometry_of_descent,
+        ChargeSpectrum.IsGeneralizedMetric.admitsDescent_iff}
+    \uses{lem:charge_balance}
+    On a finite-dimensional real space let $B$ be symmetric, $Q$ positive
+    definite, and $S$ an involution with $[u,v]_Q=2B(Su,v)$.
+    For a finite list $x_i$ there is a different compatible energy $R$
+    with $R(x_i)\le Q(x_i)$ for all $i$ if and only if some endomorphism
+    $K$ satisfies
+    \begin{align}
+        B(Ku,v)+B(u,Kv)&=0\qquad\text{for all } u,v,\\
+        [u,Ku]_Q&\ne0\qquad\text{for some }u,\\
+        Kx_i=0&\quad\text{or}\quad [x_i,Kx_i]_Q<0\qquad\text{for every }i .
+    \end{align}
+    Compatibility of $R$ means that it admits its own such involution for
+    the same $B$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_balance}
+    For the involution $T$ of $R$, take $K=ST-TS$. Then
+    $[u,Ku]_Q=2(R(u)-R(Su))$ and $R(u)+R(Su)\ge2Q(u)$.
+    Equality forces $Tu=Su$ by the saturation argument in
+    Lemma~\ref{lem:charge_balance}. Conversely pull $Q$ back by
+    $(1+tK)(1-tK)^{-1}$ for small $t>0$. This preserves $B$, and
+    $Q(z+tKz)-Q(z-tKz)=2t[z,Kz]_Q$.
+\end{proof}
+
+\subsection{Recognizing the shifts}
+
+At an odd prime there is a way to find the shifts before tagging
+the sectors. The key is to count the shifts commuting with a rotation.
+
+\begin{lemma}[Room for a rotation]\leanok
+    \label{lem:charge_rank}
+    \lean{ChargeSpectrum.chargeAction,
+        ChargeSpectrum.chargeAction_apply,
+        ChargeSpectrum.exists_prime_orbit,
+        ChargeSpectrum.exists_prime_orbit_mod,
+        ChargeSpectrum.card_mul_card_fixedPoints_lt,
+        ChargeSpectrum.shifts_of_full_card}
+    \uses{def:charge_labels,def:charge_minima}
+    Let $p$ be an odd prime and $L$ a lattice of finite rank.
+    A finite elementary abelian $p$-group
+    $P\ne1$ acting faithfully on $L$ by additive isometries of the positive
+    well-founded energy and of $B$ satisfies, for $A=L/pL$,
+    \begin{align}
+        |P|\,|A^P|<|A|.
+    \end{align}
+    Thus if a finite group $E$ surjects onto a possibly trivial $P$ and the kernel
+    injects into $A^P$, then $|E|\ge|A|$ forces $P=1$ and a bijection
+    between the kernel and $A$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:charge_unique}
+    Fix $a\ne1$ and choose $x$ moved by $a$ with maximal stabilizer $H$.
+    For $b\notin H$, the sum of $b^j x$ over $0\le j<p$ is fixed by $a$.
+    Thus the corresponding sum for $y=(a-1)x$ is zero. If $a,b$ are
+    independent modulo $H$, summing over $ba^i$ in place of $b$ gives
+    $py=0$, a contradiction. Hence $[P:H]=p$. Some vector in $L^H$
+    is still moved modulo $p$, by Theorem~\ref{thm:charge_unique} on
+    $L^H$, since $pL\cap L^H=pL^H$.
+
+    Take a minimal separating list of $k$ such residues. Then $|P|\le p^k$.
+    Each chosen $u$ admits an $h$ moving it alone among the list.
+    Applying $h-1$ gives independence modulo $A^P$. Moreover
+    $(h-h^{-1})u\ne0$ is orthogonal to the list and $A^P$.
+    Perfection gives the spare dimension.
+\end{proof}
+
+\begin{lemma}[Splitting the junctions]\leanok
+    \label{lem:charge_reflections}
+    \lean{MPOTensor.GroupFamily.IsReflectionCoset,
+        MPOTensor.GroupFamily.IsReflectionCoset.Junction,
+        MPOTensor.GroupFamily.IsReflectionCoset.Junction.exists_rephasing}
+    Let $A<G$ be a proper subgroup. Suppose elements outside $A$
+    square to $1$ and any two multiply into $A$. Write $\epsilon_x=1$
+    on $A$ and $-1$ elsewhere. With divisible abelian coefficients,
+    a normalized multiplier satisfying
+    \begin{align}
+        c(x,y)+c(xy,z)&=\epsilon_xc(y,z)+c(x,yz),&
+        c(x,x)&=0\quad(x\notin A)
+    \end{align}
+    has the form $k(x)+\epsilon_xk(y)-k(xy)$.
+\end{lemma}
+\begin{proof}\leanok
+    In the extension defined by $c$, each lifted reflection is an
+    involution. Conjugation by one of them inverts every lifted shift.
+    Thus the lifted shifts commute. Split the resulting abelian extension
+    by divisibility, then extend the section by the chosen reflection.
+\end{proof}
+
+\begin{theorem}[Anomaly of shifts and reflections]\leanok
+    \label{thm:charge_anomaly}
+    \lean{MPOTensor.GroupFamily.IsReflectionCoset.isMulCoboundary₃_div_iff,
+        MPOTensor.GroupFamily.IsReflectionCoset.anomalyClass_eq_iff}
+    \uses{lem:charge_reflections,def:mpug_cyclic_invariant,def:mpug_anomaly_class}
+    For $A<G$ as above, two $\mathbb C^\times$-valued $3$-cocycles represent the same class
+    if and only if their classes agree on $A$ and their order-two cyclic
+    invariants agree at every reflection. This applies to the anomaly
+    classes of normal MPO representations even with different alphabets
+    and bond dimensions.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:charge_reflections,def:mpug_cyclic_invariant}
+    Normalize the difference $w$ in additive notation, zero on $A^3$.
+    Fix a reflection $r$. Subtract the coboundary of $w(x,yr,r)$ for
+    $y\notin A$ (zero otherwise), then that of $-w(xr,r,y)$ for $x\notin A$
+    using the updated $w$. The pentagon now gives zero for a first argument
+    in $A$ and a common value $c(y,z)$ otherwise. The cyclic tests say
+    $c(x,x)=0$ on reflections. Apply Lemma~\ref{lem:charge_reflections}
+    and take the coboundary of $-k(y)$ for $x\notin A$, zero otherwise.
+    The converse follows from gauge invariance.
+\end{proof}
+
+\subsection{What a thermal trace detects}
+
+For the circle, two lines can be compared by exchanging the cycles
+of the torus. The next lemmas isolate the inputs needed from that
+exchange. In particular, one need not interchange a pointwise limit
+with integration against a moving measure.
+
+\begin{lemma}[One fixed measure]\leanok
+    \label{lem:charge_positive}
+    \lean{ChargeSpectrum.IsPositiveProbe,
+        ChargeSpectrum.thermalProbe,
+        ChargeSpectrum.IsPositiveProbe.exists_measure,
+        ChargeSpectrum.IsPositiveProbe.integral_thermalProbe,
+        ChargeSpectrum.IsPositiveProbe.tendsto_meanSquare_zero,
+        ChargeSpectrum.IsPositiveProbe.exists_match}
+    Let $T$ be compact Hausdorff and $X$ countable. For each $x\in X$
+    let $\chi_x:T\to\mathbb C$ be continuous of modulus at most one.
+    For coefficients $c_x\in\mathbb C$ assume one sequence of positive
+    measures $\mu_i$ of bounded mass with
+    $\int\chi_x\,d\mu_i\to c_x$ whenever $c_x\ne0$. For real weights
+    with $\sum_x|w_{nx}c_x|<\infty$, put
+    \begin{align}
+        F_n(t)&=\sum_x w_{nx}\overline{c_x}\chi_x(t),&
+        M_n&=\sum_x w_{nx}|c_x|^2 .
+    \end{align}
+    If $F_n$ are uniformly bounded and tend pointwise to zero,
+    then $M_n\to0$. Hence for finitely many such families with
+    $\sum_i M_{in}\not\to0$, some comparison $(i,t)$ matches,
+    provided every unmatched comparison has $F_{in}(t)\to0$.
+\end{lemma}
+\begin{proof}\leanok
+    Take one cluster point $\mu$ of the measures. Its specified
+    moments are exactly $c_x$, so absolute summability gives
+    $M_n=\int F_n\,d\mu$. Apply dominated convergence.
+\end{proof}
+
+\begin{lemma}[Two exceptions per winding]\leanok
+    \label{lem:charge_regular}
+    \lean{ChargeSpectrum.Circle.momentum,
+        ChargeSpectrum.Circle.Regular,
+        ChargeSpectrum.Circle.SameWeights,
+        ChargeSpectrum.Circle.SameWeights.rational_relation,
+        ChargeSpectrum.Circle.exists_regular_iff,
+        ChargeSpectrum.Circle.regular_except_two,
+        ChargeSpectrum.Circle.exceptional_mass_le,
+        ChargeSpectrum.Circle.rational_relation_of_thermal_weight,
+        ChargeSpectrum.Circle.tendsto_exceptional_zero,
+        ChargeSpectrum.Circle.exists_match_of_sewing}
+    \uses{lem:charge_positive}
+    At irrational radius $R$, call $(m,w)\in\Z^2$ regular if neither
+    $m/R+wR$ nor $m/R-wR$ is integral. For $S\ne0$ some regular
+    charge has both squared momenta matched at $S$ if and only if
+    $S/R$ or $SR$ is rational.
+
+    If a summable contribution supported on the exceptional charges
+    is bounded above by a nonnegative summable envelope $b(w)$,
+    its total is at most $2\sum_w b(w)$. Any matched nonnegative
+    sector under the same envelope with larger total forces one of
+    the two rational relations.
+
+    In Lemma~\ref{lem:charge_positive}, suppose both the unmatched
+    trace bounds tending to zero and the lower bound for $\sum_i M_{in}$
+    tending to one have a common additive error of this exceptional
+    kind, nonnegative with $\sum_w b_n(w)\to0$. A match still exists.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_positive}
+    Equal squared momenta give two signs. Equal signs compare the
+    momentum and winding separately, and opposite signs exchange them.
+    Use the nonzero coordinate. Conversely clear denominators starting
+    with pure momentum. At fixed winding, two integer values of the same
+    chiral momentum would give a rational radius by subtraction. Thus
+    there are at most two exceptions, giving the stated bound.
+\end{proof}
+
+\begin{lemma}[One charge tests many rectangles]\leanok
+    \label{lem:charge_witness}
+    \lean{ChargeSpectrum.Circle.exists_simultaneous_witness,
+        ChargeSpectrum.Circle.RectangularAt,
+        ChargeSpectrum.Circle.exists_charge_witness,
+        ChargeSpectrum.Circle.index_dvd_of_rectangular_cover}
+    \uses{lem:charge_regular}
+    Let $L\le\Z^2$ have finite index. There is one $z\in L$ such that
+    for every $i,j$ dividing a fixed $M>0$,
+    \begin{align}
+        z\in i\Z\times j\Z\quad\Longleftrightarrow\quad L\le i\Z\times j\Z .
+    \end{align}
+    For irrational $R$ one may require $z$ regular. In a cover of the
+    regular charges of $L$ by such rectangles, some rectangle then
+    contains $L$ and its index divides the index of $L$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_regular}
+    Choose $x,y$ generating the images of the two coordinates respectively.
+    Write $y_1=cx_1,\ x_2=e y_2$. Put $z=x+u(y-cx)$ with $u$ the product
+    of the primes dividing $M$ but not $e$. Then $z_1=x_1$ and
+    $z_2=(e+u(1-ec))y_2$ with multiplier prime to $M$.
+    Adding a multiple of $M[\Z^2:L]$ to the first coordinate avoids
+    the two exceptions.
+\end{proof}
+
+\begin{lemma}[Characters at enhanced symmetry]\leanok
+    \label{lem:charge_rotation}
+    \lean{ChargeSpectrum.Circle.rotationData,
+        ChargeSpectrum.Circle.rotationCharacter,
+        ChargeSpectrum.Circle.rotationData_eq_iff,
+        ChargeSpectrum.Circle.rotationData_eq_of_characters}
+    A list of $m$ complex pairs $(a,b)$ is determined, up to order
+    and simultaneous sign on each pair, by the sums of $S_j(a)S_k(b)$
+    for $j,k\ge0$ with $j+k$ even and at most $2m$. Here $S_0=1$,
+    $S_1(t)=t$ and $S_{j+2}(t)=tS_{j+1}(t)-S_j(t)$.
+\end{lemma}
+\begin{proof}\leanok
+    The recursion recovers all monomials of those total degrees.
+    Thus one knows the first $m$ power sums of every linear projection
+    of $(a^2,ab,b^2)$. Choose a projection injective on the two finite
+    lists of triples and apply the power sum identity. Each triple
+    determines the original pair up to the stated sign.
+\end{proof}
+
+\subsection{Comparing and separating boundary fields}
+
+The same bulk can admit different boundary choices. A pair of
+interfaces may identify the invariant subspaces while an absorption
+test still distinguishes the actions on the full space.
+
+\begin{lemma}[Invariant fields across an interface]\leanok
+    \label{lem:charge_transport}
+    \lean{ChargeSpectrum.mean_defect_le,
+        ChargeSpectrum.fixed_of_mean,
+        ChargeSpectrum.neutralFields,
+        ChargeSpectrum.IsLineTransport,
+        ChargeSpectrum.IsLineTransport.back,
+        ChargeSpectrum.IsLineTransport.maps_neutral,
+        ChargeSpectrum.IsLineTransport.neutralEquiv}
+    In a complex inner product space let $\|v_i\|\le\|x\|$ and
+    $w_i\ge0$ with $\sum_i w_i=1$. Then
+    \begin{align}
+        \sum_i w_i\|v_i-x\|^2
+           &\le 2\left\|x-\sum_i w_i v_i\right\|\|x\|.
+    \end{align}
+    Let $X_i,Y_j$ be finite families of linear contractions on two spaces
+    and $A,B$ contractions between them in opposite directions.
+    Suppose $BA$ is a linear combination of the $X_i$ with real
+    coefficients summing to one. Each $Y_j$ occurs with positive
+    weight in some convex decomposition of $AX_iB$ into the $Y$ family.
+    Under the reverse assumptions as well, $A$ and $B$ give inverse
+    isometries of the two simultaneous fixed spaces.
+\end{lemma}
+\begin{proof}\leanok
+    Expand the squares and apply Cauchy--Schwarz. If $x$ is fixed by
+    all $X_i$, then $BAx=x$. Thus $AX_iB$ fixes $Ax$. The estimate
+    forces each positive summand to fix $Ax$. Apply the reverse
+    argument and contractivity.
+\end{proof}
+
+\begin{lemma}[A binary test at the cut]\leanok
+    \label{lem:charge_absorption}
+    \lean{MPOTensor.Rectangle.ReadsAbsorption,
+        MPOTensor.Rectangle.HasVacuumTest,
+        MPOTensor.Rectangle.readsAbsorption_iff}
+    \uses{lem:charge_short}
+    At a rectangular rank plateau $(r,t)$ with a stacking coproduct
+    let $X,U,V$ be boundary labels with $UV=VU$. Suppose a linear
+    functional has positive real part on $X$, nonnegative real part
+    on $XUV$ and vanishes on either of $XU,XV$ that differs from $X$.
+    Then the physical matrix test through length $r$
+    \begin{align}
+        X+XUV=XU+XV
+    \end{align}
+    holds if and only if $XU=X$ or $XV=X$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_short}
+    The short test is an equality of boundary labels by
+    Lemma~\ref{lem:charge_short}. If neither translate is fixed, the
+    functional separates the two sides. The converse uses commutation.
+\end{proof}
+
+\begin{corollary}[Recovering a reduced fraction]\leanok
+    \label{cor:charge_axes}
+    \lean{ChargeSpectrum.Circle.OnOneAxis,
+        ChargeSpectrum.Circle.OnOneAxis.of_stabilizers,
+        ChargeSpectrum.Circle.gcd_sq_stabilizer,
+        ChargeSpectrum.Circle.eq_or_swap_of_axis_tests,
+        MPOTensor.Rectangle.readsAbsorption_iff_onOneAxis}
+    \uses{lem:charge_absorption}
+    Suppose $N=ab>1$ with $a,b$ coprime. Let $r\mid a\mid r^2$
+    and $s\mid b\mid s^2$. Fix a prime $p\mid N$. For each other
+    prime $q\mid N$, take the test of Lemma~\ref{lem:charge_absorption}
+    with $XU=X$ equivalent to $pq\mid r$ and $XV=X$ equivalent to
+    $pq\mid s$. These answers and $N$ determine $\{a,b\}$.
+    A marked value $r$ gives $a=\gcd(N,r^2)$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:charge_absorption}
+    Each answer tests whether $p,q$ divide the same factor. Place $p$
+    on one side. Coprimality assigns each full prime power to its side.
+\end{proof}
