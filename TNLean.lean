@@ -3315,6 +3315,8 @@ public import TNLean.PEPS.Approximation.Local.SquareClustering
 public import TNLean.PEPS.Approximation.Local.TileProduct
 public import TNLean.PEPS.Approximation.Local.TilePurification
 public import TNLean.PEPS.Approximation.Local.TileWindows
+public import TNLean.PEPS.Approximation.Local.TorusCircuitLayers
+public import TNLean.PEPS.Approximation.Local.TorusDiagonalInteraction
 public import TNLean.PEPS.Approximation.Local.WindowPEPS
 public import TNLean.PEPS.Approximation.Local.WindowParameters
 public import TNLean.PEPS.Approximation.Local.WindowShifts
@@ -4397,6 +4399,7 @@ public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import TNLean.PEPS.Tensor.Torus.TorusSiteTensorOperations
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
 public import TNLean.PEPS.Tensor.Torus.TorusVirtualString
