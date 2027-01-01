@@ -595,12 +595,14 @@ theorem pepsBoundaryRefinement_isChannel
 
 /-! ### Induced boundary MPO renormalization fixed point -/
 
-private noncomputable def twoSiteVerticalMatrix
+/-- Two horizontally joined sites as an operator on the two vertical legs. -/
+noncomputable def twoSiteVerticalMatrix
     (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
     (l r : Fin Dh) (s₁ s₂ : Fin d) : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ :=
   Matrix.of fun u b ↦ ∑ m : Fin Dh, A l m u.1 b.1 s₁ * A m r u.2 b.2 s₂
 
-private noncomputable def oneSiteVerticalMatrix
+/-- One vertical edge operator at fixed horizontal bonds and physical spin. -/
+noncomputable def oneSiteVerticalMatrix
     (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
     (l r : Fin Dh) (s : Fin d) : Matrix (Fin Dv) (Fin Dv) ℂ :=
   Matrix.of fun u b ↦ A l r u b s
@@ -649,6 +651,23 @@ variable {A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ}
 variable {U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ}
 variable {V : Matrix (Fin d × Fin d) (Fin d) ℂ} {B : Matrix (Fin Dv) (Fin Dv) ℂ}
 
+/-- Matrix form of the horizontal blocking equation with open horizontal bonds. -/
+theorem IsPEPSHorizontalBlocking.conj_twoSiteVerticalMatrix
+    (h : IsPEPSHorizontalBlocking A U V B) (l r : Fin Dh) (s₁ s₂ : Fin d) :
+    U * twoSiteVerticalMatrix A l r s₁ s₂ * Uᴴ =
+      (∑ s : Fin d, V (s₁, s₂) s • oneSiteVerticalMatrix A l r s) ⊗ₖ B := by
+  ext ⟨u₁, u₂⟩ ⟨b₁, b₂⟩
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, twoSiteVerticalMatrix, Matrix.of_apply,
+    Matrix.kroneckerMap_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    oneSiteVerticalMatrix]
+  rw [← h.blocking l r u₁ u₂ b₁ b₂ s₁ s₂]
+  simp only [Finset.sum_mul, Finset.mul_sum]
+  rw [Fintype.sum_last_two_first_four fun b'₁ b'₂ u'₁ u'₂ ↦ ∑ m : Fin Dh,
+    U (u₁, u₂) (u'₁, u'₂) * (A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂) * Uᴴ (b'₁, b'₂) (b₁, b₂)]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Exact two-site physical-closure factorization from the horizontal PEPS
 blocking relation (without any normalization assumption on `B`):
 `U * M₂(X) * U† = M₁(X) ⊗ (B B†)` for every virtual matrix `X`.
@@ -660,20 +679,6 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
     (X : Matrix (Fin (Dh * Dh)) (Fin (Dh * Dh)) ℂ) :
     U * MPOTensor.physClose2 (localBoundaryMPOTensor A) X * Uᴴ =
       MPOTensor.physClose1 (localBoundaryMPOTensor A) X ⊗ₖ (B * Bᴴ) := by
-  have hmat (l r : Fin Dh) (s₁ s₂ : Fin d) :
-      U * twoSiteVerticalMatrix A l r s₁ s₂ * Uᴴ =
-        (∑ s : Fin d, V (s₁, s₂) s • oneSiteVerticalMatrix A l r s) ⊗ₖ B := by
-    ext ⟨u₁, u₂⟩ ⟨b₁, b₂⟩
-    simp only [Matrix.mul_apply, Fintype.sum_prod_type, twoSiteVerticalMatrix, Matrix.of_apply,
-      Matrix.kroneckerMap_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-      oneSiteVerticalMatrix]
-    rw [← h.blocking l r u₁ u₂ b₁ b₂ s₁ s₂]
-    simp only [Finset.sum_mul, Finset.mul_sum]
-    rw [Fintype.sum_last_two_first_four fun b'₁ b'₂ u'₁ u'₂ ↦ ∑ m : Fin Dh,
-      U (u₁, u₂) (u'₁, u'₂) * (A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂) * Uᴴ (b'₁, b'₂) (b₁, b₂)]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-      Finset.sum_congr rfl fun _ _ ↦ by ring
   have hslice (l l' r r' : Fin Dh) :
       U * (Matrix.of fun u v : Fin Dv × Fin Dv ↦
             (localBoundaryMPOTensor A (u.1, v.1) * localBoundaryMPOTensor A (u.2, v.2))
@@ -689,8 +694,8 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
             (U * twoSiteVerticalMatrix A l' r' s₁ s₂ * Uᴴ)ᴴ := by
       simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
       rw [← Matrix.mul_assoc Uᴴ U, h.unitary, Matrix.one_mul]
-    simp_rw [hterm, hmat, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-      ← sum_kronecker]
+    simp_rw [hterm, h.conj_twoSiteVerticalMatrix, Matrix.conjTranspose_kronecker,
+      ← Matrix.mul_kronecker_mul, ← sum_kronecker]
     congr 1
     simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
       Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, Finset.smul_sum, smul_smul]

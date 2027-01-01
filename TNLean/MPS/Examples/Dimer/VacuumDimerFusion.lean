@@ -58,7 +58,7 @@ theorem strict_hankel {n r : ℕ} (hr : 0 < r) :
 
 /-- Multiplying by a nonzero geometric sequence preserves nonvanishing of
 equally spaced Hankel determinants. -/
-private theorem hankel_rescale {f : ℕ → ℂ} {z : ℂ} (hz : z ≠ 0) {n r : ℕ}
+theorem hankel_rescale {f : ℕ → ℂ} {z : ℂ} (hz : z ≠ 0) {n r : ℕ}
     (h : f (n + r) ^ 2 ≠ f n * f (n + r + r)) :
     (z ^ (n + r) * f (n + r)) ^ 2 ≠
       z ^ n * f n * (z ^ (n + r + r) * f (n + r + r)) := by

@@ -666,3 +666,246 @@
     $\lvert\tr(B^N)\rvert^2=4\cdot 2^{-N}=2^{2-N}$, which is $1$ only for $N=2$, while
     $(\rho^{(N)}(E_A))_{0^N,0^N}=4\cdot 2^{-N}\neq 0$.
 \end{proof}
+
+\subsection{Which fusion tables survive radial transfer?}
+
+Here $S_N=O_N(E_A)$ denotes the one-row Gram operator, $T_N$ the row
+transfer and $D=BB^\dagger$ the horizontal insert density matrix. The
+following consequences of the tensor equations address the question
+after \cite[Theorem~4.14]{Cirac2016MPDO_arXiv} under additional
+two-dimensional hypotheses. They concern the single Gram operator.
+The physical Schmidt spectrum can also depend on the other environment.
+
+\begin{lemma}[Radial tests on a single site]
+    \label{lem:peps_radial_purity}
+    \lean{TNLean.PEPS.twoSiteVerticalMatrix,
+        TNLean.PEPS.oneSiteVerticalMatrix,
+        TNLean.PEPS.IsPEPSHorizontalBlocking.conj_twoSiteVerticalMatrix,
+        TNLean.PEPS.eq_trace_smul_of_norm_trace_eq_one,
+        TNLean.PEPS.IsPEPSHorizontalBlocking.rowTransfer_two,
+        TNLean.PEPS.IsPEPSBoundaryRFP.insert_eigen,
+        TNLean.PEPS.IsPEPSBoundaryRFP.insert_square_of_normal_or_unit,
+        TNLean.PEPS.IsPEPSBoundaryRFP.insert_pure_of_fixed,
+        TNLean.PEPS.IsPEPSBoundaryRFP.insert_pure_of_simple}
+    \leanok
+    \uses{def:peps_rfp_relation,def:peps_transfer_fixed_point}
+    Let $A\ne0$ satisfy the normalized horizontal equation. If
+    $T_i(S_i)=\lambda_i S_i$ for $i=1,2$ and $\lambda_i>0$, then
+    $BDB^\dagger=(\lambda_2/\lambda_1)D$. For $B$ normal or invertible,
+    $D^2=(\lambda_2/\lambda_1)D$. Exact fixed points at both widths
+    force $D^2=D$. So does a one-dimensional eigenspace at width two,
+    even for projective fixed points.
+\end{lemma}
+
+\begin{proof}\leanok
+    Close the open matrix form of the blocking identity and sum over
+    physical indices. In the $U$ basis, the two-column channel acts by
+    $Y\otimes Z\mapsto T_1(Y)\otimes BZB^\dagger$. Apply this to the
+    identity and to $S_1\otimes D$, and cancel the nonzero $S_1$.
+    For normal $B$ commute the factors, and for invertible $B$ cancel
+    $B$ and $B^\dagger$. For exact fixed points,
+    $\tr(DB^\dagger B)=1$, saturating the Hilbert--Schmidt norm bound
+    for two density matrices. Under simplicity, $BD$ is proportional
+    to $D$ since it satisfies the same eigenmatrix equation. It follows
+    that each $DXD$ is proportional to $D$. Taking $X$ to be matrix
+    units forces rank one.
+\end{proof}
+
+\begin{lemma}[Two directions of a unitary insertion]
+    \label{lem:peps_vertical_moments}
+    \lean{MPTensor.CanonicalFormData.hasEigenvalue_transferEigenvalue,
+        MPOTensor.transfer_square_of_insertion,
+        MPOTensor.norm_weight_sq_of_insertion,
+        MPOTensor.insert_pure_of_weightNormalized,
+        MPOTensor.insertion_of_proportional,
+        MPOTensor.mpv_verticalTensor_blockOp_two_of_insertion,
+        MPOTensor.sameMPV₂Pos_verticalTensor_of_insertion,
+        TNLean.PEPS.IsPEPSBoundaryRFP.insertion_of_consecutive,
+        TNLean.PEPS.IsPEPSBoundaryRFP.vertical_equality_of_consecutive}
+    \leanok
+    \uses{thm:peps_rfp_implies_boundary_rfp,lem:peps_radial_purity}
+    Suppose a canonical MPDO fixed point has the same normalized rings
+    as the boundary at two consecutive widths starting at $n\ge2$.
+    It inherits the all-insertion unitary identity with $D$. Its
+    horizontal transfer $\mathcal E$ satisfies
+    $\mathcal E^2=\tr(D^2)\mathcal E$ and all retained horizontal
+    weights have squared modulus $\tr(D^2)$. Its vertical periodic
+    vector at height $L$ changes by the factor $\tr(D^L)$ under
+    blocking two horizontal sites.
+\end{lemma}
+
+\begin{proof}\leanok
+    Use consecutive-ring identification and transfer the linear
+    relation on one- and two-site closures by canonical slice
+    separation. Taking Hilbert--Schmidt pairings on matrix units gives
+    the transfer identity. A retained normal block contributes an
+    eigenvalue equal to the squared modulus of its weight. Instead
+    multiplying vertical letters around a ring and tracing gives
+    the stated power sum.
+\end{proof}
+
+\begin{lemma}[Trace partners and fusion weights]
+    \label{lem:peps_fused_weights}
+    \lean{MPOTensor.BNTFusionTensorClause.coeff_eq_of_algebraClause,
+        MPOTensor.BNTFusionTensorClause.zero_contraction,
+        MPOTensor.BNTFusionTensorClause.exists_trace_pair,
+        MPOTensor.BNTFusionTensorClause.exists_product,
+        MPOTensor.BNTFusionTensorClause.fused_weights,
+        MPOTensor.BNTFusionTensorClause.exists_return}
+    \leanok
+    \uses{lem:peps_vertical_moments}
+    In a canonical MPDO fixed point every vertical label $a$ has
+    a partner $b$ for which both ordered products occur. In fact
+    some $ab\to c$ and $ca\to e$ occur. If $D=pP$ for a projection
+    of rank $k$ and $p>0$, then for each $c$ the multiset of
+    $u_{ai}u_{bj}x_{abch}$, over all $a,b,i,j,h$, is $k$ copies of
+    the multiset of $pu_{c\ell}$. Here $u_{ai}$ are the positive
+    vertical multiplicity entries and $x_{abch}$ the positive fusion roots.
+\end{lemma}
+
+\begin{proof}\leanok
+    Single-site slice separation gives horizontal matrices $X,Y$ from
+    sectors $a,b$ with $\tr(XY)\ne0$. Then $XYX\ne0$ since otherwise
+    $(XY)^2=0$. Apply the local fusion identity twice. For the multiset
+    statement compare the two vertical expansions at sufficiently
+    large heights and use uniqueness of nonzero power sums. The same
+    tail argument identifies the coefficients of the local and
+    periodic clauses on the given representatives.
+\end{proof}
+
+\begin{theorem}[Copy and integer fusion]
+    \label{thm:peps_radial_copy}
+    \lean{MPOTensor.BNTFusionTensorClause.chi_dim_copy,
+        MPOTensor.BNTFusionTensorClause.multiplicity_one,
+        MPOTensor.BNTFusionTensorClause.weighted_copy,
+        MPOTensor.BNTFusionTensorClause.mpo_eq_smul_square,
+        MPOTensor.BNTFusionTensorClause.one_le_norm_sectorTrace,
+        MPOTensor.BNTAlgebraTensorClause.copy_of_vertical_equality,
+        MPOTensor.BNTAlgebraTensorClause.coeff_copy_of_vertical_equality,
+        MPOTensor.BNTFusionTensorClause.weight_eq_of_flat,
+        MPOTensor.BNTFusionTensorClause.rescale_flat,
+        MPOTensor.BNTAlgebraTensorClause.integer_rescale_of_flat_insertion,
+        MPOTensor.BNTFusionTensorClause.multiplicity_eq_sum,
+        MPOTensor.BNTFusionTensorClause.unique_splitting,
+        MPOTensor.BNTFusionTensorClause.splittingChi_eq_one,
+        TNLean.PEPS.IsPEPSBoundaryRFP.weighted_copy_of_fixed,
+        TNLean.PEPS.IsPEPSBoundaryRFP.integer_rescale_of_projective}
+    \leanok
+    \uses{lem:peps_fused_weights,lem:peps_radial_purity,thm:mpdo_bnt_label_coeff_associativity}
+    For pure insertion every output $c$ has a single root with inputs
+    $c,c$ and multiplicity one. After weighting by the sector traces
+    the table is $[a=b=c]$. With all vertical weights at most one,
+    this is the original table. In particular the obstruction applies
+    under exact radial invariance or a unit maximum horizontal weight.
+    For an insertion uniform on its support there is a fixed rescaling
+    giving integer constants at all positive heights.
+\end{theorem}
+
+\begin{proof}\leanok
+    For the pure case write $m_a$ for the multiplicity count and
+    $k_{abc}$ for the number of roots. Counting gives
+    $m_c=\sum_{a,b}m_am_b k_{abc}$. Sum over $c$ and use that each
+    row occurs to deduce $\sum_{b,c}m_b k_{abc}=1$. Each output
+    occurs, hence each has a unique splitting. Associativity with
+    a partner on either side forces both inputs to equal the output.
+    Then $m_c=m_c^2$. The trace-weighted operators are idempotent.
+    The Frobenius norms of the unweighted operators tend to one, so
+    each sector trace is at least one.
+    For the general flat case take two weights of label $a$ in ratio
+    $r$. The two products in Lemma~\ref{lem:peps_fused_weights} produce
+    weights of $e$ in ratio $r^2$. A finite set of positive ratios
+    closed under squaring contains only one. Write $u_a$ for the common
+    weight. Now $u_a u_b x_{abch}=p u_c$ and scaling by $u_a/p$
+    makes every root one.
+\end{proof}
+
+\begin{theorem}[A projectively fixed dimer boundary]
+    \label{thm:peps_projective_dimer}
+    \lean{TNLean.PEPS.IsPEPSBoundaryRFP.not_vacuumDimer,
+        MPOTensor.VacuumDimer.hankel_rescale,
+        TNLean.PEPS.ProjectiveDimer.bit,
+        TNLean.PEPS.ProjectiveDimer.cov,
+        TNLean.PEPS.ProjectiveDimer.amp,
+        TNLean.PEPS.ProjectiveDimer.amp_sq,
+        TNLean.PEPS.ProjectiveDimer.pack,
+        TNLean.PEPS.ProjectiveDimer.site,
+        TNLean.PEPS.ProjectiveDimer.insertH,
+        TNLean.PEPS.ProjectiveDimer.insertR,
+        TNLean.PEPS.ProjectiveDimer.copy,
+        TNLean.PEPS.ProjectiveDimer.regroup,
+        TNLean.PEPS.ProjectiveDimer.cnot,
+        TNLean.PEPS.ProjectiveDimer.gate,
+        TNLean.PEPS.ProjectiveDimer.gate_unitary,
+        TNLean.PEPS.ProjectiveDimer.horizontal,
+        TNLean.PEPS.ProjectiveDimer.radial,
+        TNLean.PEPS.ProjectiveDimer.gram,
+        TNLean.PEPS.ProjectiveDimer.boundaryRFP,
+        TNLean.PEPS.ProjectiveDimer.site_ne,
+        TNLean.PEPS.ProjectiveDimer.row_eigen,
+        TNLean.PEPS.ProjectiveDimer.not_fixed,
+        TNLean.PEPS.ProjectiveDimer.bond,
+        TNLean.PEPS.ProjectiveDimer.active,
+        TNLean.PEPS.ProjectiveDimer.active_injective,
+        TNLean.PEPS.ProjectiveDimer.embed,
+        TNLean.PEPS.ProjectiveDimer.embed_isometry,
+        TNLean.PEPS.ProjectiveDimer.vertical_letter,
+        TNLean.PEPS.ProjectiveDimer.block,
+        TNLean.PEPS.ProjectiveDimer.block_normal,
+        TNLean.PEPS.ProjectiveDimer.presentation,
+        TNLean.PEPS.ProjectiveDimer.coeff,
+        TNLean.PEPS.ProjectiveDimer.injective,
+        TNLean.PEPS.ProjectiveDimer.purity,
+        TNLean.PEPS.ProjectiveDimer.canonical,
+        TNLean.PEPS.ProjectiveDimer.blocked_rescaled_hankel}
+    \leanok
+    \uses{thm:peps_radial_copy,thm:mpdo_unit_weight_dimer,lem:peps_row_transfer_local_boundary_fixed_point}
+    The five-state vacuum plus dimer cannot match the horizontal
+    equation on two consecutive normalized rings starting at $n\ge2$.
+    The dimer alone, with a zero complement, has a PEPS realization
+    with both local equations and $T_N(S_N)=32^{-N}S_N$. Its
+    coefficient $1+(7/25)^L$ survives any fixed representative change
+    and physical blocking in the sense of a nonzero three-height
+    Hankel determinant.
+\end{theorem}
+
+\begin{proof}\leanok
+    Apply the horizontal unit-weight obstruction to the five-state
+    example. For the projective example let
+    $F_i=|i\rangle(\langle i|+\sqrt3\langle2|)$ on a qutrit for
+    $i=0,1$. Take $A^s_{lr}=[s=0]F_l\otimes F_r/\sqrt{32}$.
+    Reorder qutrits to keep the outside pair in horizontal blocking.
+    A controlled bit flip implements radial blocking since
+    $F_iF_j=[i=j]F_i$. The radial insert is
+    $|0\rangle\langle0|/\sqrt{32}$. The active vertical block is
+    the doubled dimer tensor in permuted bond coordinates. Its
+    horizontal letters span all matrix units and the inserted purity
+    is $337/512$, giving the canonical weight by transfer scaling.
+    Apply the dimer power-sum formula and blocking covariance.
+\end{proof}
+
+\begin{lemma}[A common radial unitary from two frames]
+    \label{lem:peps_radial_gram}
+    \lean{TNLean.PEPS.RadialGram.exists_radial_unitary}
+    \leanok
+    Write the horizontal matrices of a product-spin tensor as
+    $K_{lb}F E_{ru}^\dagger$. Here $l,b,r$ run over $q$ active
+    levels, $u$ can run over a larger alphabet, and each family of
+    rectangular matrices has mutually orthogonal columns of constant
+    squared norms $s$ and $1$, respectively. Write
+    $X_{lb}=\sum_z K_{lz}\otimes K_{zb}$,
+    $Y_{ru}=\sum_w E_{rw}\otimes E_{wu}$ with active internal indices.
+    Suppose a unitary $R$ satisfies
+    $Y_{ru}^\dagger X_{lb}=R^\dagger(E_{ru}^\dagger K_{lb}\otimes I)R$.
+    If $U^\dagger U=qsI$, $V^\dagger V=qI$, $V^\dagger U=I$, then one
+    unitary conjugates every $X_{lb}(F\otimes F)Y_{ru}^\dagger$ to
+    $K_{lb}FE_{ru}^\dagger\otimes UV^\dagger$ for all $F$ satisfying
+    $R(F\otimes F)R^\dagger=F\otimes I$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The two joined families have orthogonal columns of squared norms
+    $qs^2$ and $q$ within each family. Their joint Gram matrix is
+    therefore the one for $(K_{lb}\otimes U)R$ and $(E_{ru}\otimes V)R$.
+    Extend this identification to a unitary on the ambient space and
+    use the intertwining identity for $F$.
+\end{proof}
