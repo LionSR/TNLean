@@ -80,7 +80,7 @@ private theorem trace_mul_conjTranspose_re_nonneg {n : Type*} [Fintype n] (X : M
 
 /-- Equality in the Cauchy--Schwarz inequality for the trace form: if `X` and `Y` have Frobenius
 norm at most one and `|tr(X Y†)| = 1`, then `X = tr(X Y†) Y`. -/
-private theorem eq_trace_smul_of_norm_trace_eq_one {n : Type*} [Fintype n] {X Y : Matrix n n ℂ}
+theorem eq_trace_smul_of_norm_trace_eq_one {n : Type*} [Fintype n] {X Y : Matrix n n ℂ}
     (hX : (X * Xᴴ).trace.re ≤ 1) (hY : (Y * Yᴴ).trace.re ≤ 1)
     (h : ‖(X * Yᴴ).trace‖ = 1) : X = (X * Yᴴ).trace • Y := by
   set μ := (X * Yᴴ).trace with hμ

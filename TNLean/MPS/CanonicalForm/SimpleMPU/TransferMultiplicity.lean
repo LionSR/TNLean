@@ -225,6 +225,14 @@ private theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_ne
     data.transferEigenvalue k ≠ 0 := by
   simp [transferEigenvalue, data.weights_ne_zero k]
 
+/-- Each retained block contributes an eigenvalue equal to the squared
+modulus of its weight, including when the ambient tensor has a zero complement. -/
+theorem _root_.MPTensor.CanonicalFormData.hasEigenvalue_transferEigenvalue
+    (data : CanonicalFormData A) (k : Fin data.r) :
+    Module.End.HasEigenvalue (Kraus.mapLM A) (data.transferEigenvalue k) :=
+  hasEigenvalue_of_eigenvector_eq _ _ (data.ambientFixedVector k)
+    (data.transferMap_ambientFixedVector k) (data.ambientFixedVector_ne k)
+
 /-- Shifted ambient transfer traces normalize every weighted-block eigenvalue to one. -/
 theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_eq_one
     (data : CanonicalFormData A)
@@ -232,9 +240,7 @@ theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_eq_one
       Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1)
     (k : Fin data.r) :
     data.transferEigenvalue k = 1 := by
-  have hEig : Module.End.HasEigenvalue (Kraus.mapLM A) (data.transferEigenvalue k) :=
-    hasEigenvalue_of_eigenvector_eq _ _ (data.ambientFixedVector k)
-      (data.transferMap_ambientFixedVector k) (data.ambientFixedVector_ne k)
+  have hEig := data.hasEigenvalue_transferEigenvalue k
   have hEigMatrix : Module.End.HasEigenvalue
       (transferMatrix (Kraus.mapLM A)).toLin' (data.transferEigenvalue k) :=
     (transferMatrix_hasEigenvalue_iff (Kraus.mapLM A) _).mp hEig
