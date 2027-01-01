@@ -4711,6 +4711,50 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt` | Definitional (`abbrev`) conditional actual collar mutual-information bound at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–911 and 936–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit`. Caveat: retains the truncated-state witness and the transport smallness hypothesis, whereas `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` transfers the bound to the original ground state `Ω` with one power constant `C`; no equivalence between them without the truncation-to-original transfer step. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` | Definitional (`abbrev`) final-scale original-state collar mutual-information power bounds at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, information constant `C`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_explicit`, feeding the final scanner assembly in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. Caveat: states the mutual-information conclusion at explicit `(N, C, Ce)` under `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, without asserting the other comparator clauses bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 
+## A pure patch from empirical counts
+
+[Empirical patches, Sections 2 and 5](new-results/empirical-patches.md) describes
+the extraction problem and the assumptions needed at each step.
+
+- `TNLean.PEPS.Approximation.Empirical.IsGroundReduction` means a labelled
+  reduction of a normalized unique ground vector on some finite ambient
+  system. Terms have arity at most $k$, their norms at each site sum to
+  at most $J$, and the gap parameter is $\delta$.
+  `TNLean.PEPS.Approximation.Empirical.HasMarginals` specifies one common
+  labelled marginal on the chosen physical factor at every placement.
+  Neither hypothesis supplies an entropy bound or a low-bond approximation.
+- `TNLean.PEPS.Approximation.Empirical.Measurement` requires Hermitian
+  contractions on pairwise disjoint supports. `TNLean.PEPS.Approximation.Empirical.Shift`
+  bounds the spectral distances between blocks coupled by a second
+  operator. `TNLean.PEPS.Approximation.Empirical.Measurement.shift` gives
+  the shift bound for two counts, and `TNLean.PEPS.Approximation.Empirical.Tests`
+  requires Hermitian contractions with pairwise bounded shifts.
+  `TNLean.PEPS.Approximation.Empirical.Layer` gives orthogonal projections
+  on short paths. `TNLean.PEPS.Approximation.Empirical.Layer.tests` supplies
+  the analytic conditions for their scaled, centered counts.
+  `TNLean.PEPS.Approximation.Empirical.IsLayer` only asks for an affine
+  count of idempotents on a path partition, sufficient for the
+  tensor construction in `TNLean.PEPS.Approximation.Empirical.IsLayer.filter`.
+- `TNLean.PEPS.Approximation.Empirical.Bond` bounds a vector's PEPS bonds
+  on a given graph. `TNLean.PEPS.Approximation.Empirical.OperatorBond`
+  bounds a common tensor for both physical indices of an operator.
+  `TNLean.PEPS.Approximation.Empirical.OperatorBond.act` multiplies bond
+  bounds, and `TNLean.PEPS.Approximation.Empirical.OperatorBond.column` gives
+  a vector bound for every column. No converse from separate columns
+  to a common tensor with that bond is used.
+- `TNLean.PEPS.Approximation.Empirical.FilterScale` gives sufficient scalar
+  inequalities for inverse accuracy $t$, including $t^4\le m$.
+  `TNLean.PEPS.Approximation.Empirical.filterScale_eventually` supplies
+  admissible scales. With a path coloring
+  (`TNLean.PEPS.Approximation.Empirical.Coloring`), the entropy bound,
+  and a trace-norm approximation within $1/8$ having bounded column
+  bonds, `TNLean.PEPS.Approximation.Empirical.ground_mean` produces one
+  normalized PEPS controlling the **mean** of its marginals.
+  `TNLean.PEPS.Approximation.Empirical.Square.pure_patch` specializes this
+  to square patches. Individual placements need not be accurate.
+  Uniform compression of arbitrary large ambient samples remains a
+  separate input.
+
 ## Distributed PEPS compression: finite incidence and choice costs
 
 ### Corrected source positions and whole-lifetime gate participation
