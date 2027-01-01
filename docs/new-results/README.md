@@ -51,6 +51,16 @@ bounded case when every bipartition has bounded rank, and treats tangent
 states and cyclic word functionals. The note links the formal proofs and
 independent finite checks.
 
+## A pure patch from empirical counts
+
+[Can one use a very large sample at polynomial bond cost?](empirical-patches.md)
+proves a finite extraction theorem. A coarse approximation of a gapped
+sample's reduced state with low-bond columns gives one pure open PEPS
+with the prescribed mean marginal to inverse polynomial accuracy. Its
+bond overhead depends only on the patch size and the test. The note
+separates this theorem from a proposed uniform compression argument for
+Question 9 and includes an [exact two-qubit check](check-empirical-patches.py).
+
 ## Asymptotic spectrum of quantum matter
 
 [The asymptotic spectrum of quantum matter](asymptotic-spectrum/README.md)
