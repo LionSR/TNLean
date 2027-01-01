@@ -5138,6 +5138,58 @@ arXiv:1903.09439, Section 2.2.
   or full adaptive-patch theorem. See
   [the construction and scope note](formalization/peps-nested-cylinder-orthogonalization.md).
 
+## Square comparisons and complementary seams
+
+[Comparing tori, Sections 3–9](new-results/torus-square-comparison.md)
+distinguishes the finite assertions below from a proposed construction
+of their hypotheses for general interactions.
+
+- `TNLean.PEPS.TorusCover.Split` partitions a finite system into
+  two retained regions and disjoint missing pieces with disjoint
+  enlarged supports. `TNLean.PEPS.TorusCover.IsInsertion` is the
+  trace-preservation condition on one insertion matrix, a partial
+  trace of its Gram matrix. `TNLean.PEPS.TorusCover.Split.exists_preparation`
+  gives simultaneous insertion on the exact product input with a
+  squared-overlap bound depending on the entropy cost.
+- `TNLean.PEPS.TorusCover.IsLayer` means pairwise commuting
+  positive operators. `TNLean.PEPS.TorusCover.Filtered` controls
+  two layer energies, one on a nearby vector. The common stopping
+  argument is `TNLean.PEPS.TorusCover.exists_filtered_pair`.
+  `TNLean.PEPS.TorusCover.InBand` tests a cyclic coordinate against
+  a real band by integer lifts. `TNLean.PEPS.TorusCover.Separated`
+  requires disjoint support between groups. `TNLean.PEPS.TorusCover.StripCover`
+  combines the two layers and their overlap geometry.
+  `TNLean.PEPS.TorusCover.TermBounds` requires positive terms,
+  bounded diameters, support sizes and incident strengths.
+  `TNLean.PEPS.TorusCover.StableWithin` controls every partial
+  evolution with a time-dependent error. `TNLean.PEPS.TorusCover.StableUpTo`
+  uses one tolerance on a fixed time interval.
+  `TNLean.PEPS.TorusCover.torus_pair_at_precision` gives the latter
+  conclusion under the strip and locality bounds. A signed Hamiltonian
+  need not satisfy the positivity assumption.
+- `TNLean.PEPS.TorusCover.AgreesOn` compares vector functionals
+  on a region. `TNLean.PEPS.TorusCover.RepresentsOn` controls
+  compression of those local tests to a projection.
+  `TNLean.PEPS.TorusCover.FilterTest` asks for approximate proportionality
+  after applying a Gaussian filter to exterior disturbances.
+  `TNLean.PEPS.TorusCover.SplitEvolution` controls the error
+  of a factorization and its action on a bra and ket.
+  `TNLean.PEPS.TorusCover.sector_transfer` uses these estimates
+  to bound an overlap. Local agreement alone does not supply the filter
+  estimate or the factorization.
+- `TNLean.PEPS.TorusCover.SmallOnOneSide` allows either a small
+  adjoint action on the bra or a small action along the ket evolution.
+  `TNLean.PEPS.TorusCover.Witness` imposes this alternative on every
+  summand of a Hermitian generator. `TNLean.PEPS.TorusCover.Witness.marginal_comparison`
+  turns the spectral and local test estimates into a marginal bound.
+  `TNLean.PEPS.TorusCover.CoverBounds` allows an energy drop as
+  an alternative to exponentially good comparison at each fixed
+  multiple. `TNLean.PEPS.TorusCover.ExponentialLimit` requires an
+  exponentially accurate limit of the full sequence.
+  `TNLean.PEPS.TorusCover.common_limit` uses comparisons for
+  all fixed multiples. The one-sided alternative by itself leaves
+  the energy drop to be excluded.
+
 ## Two-family regional entropy
 
 - `ManyBody.regionEntropy` (QICLean): canonical von Neumann entropy of the actual
