@@ -339,6 +339,14 @@ physical spins with the same exact density symmetries and controlled
 full trace error. The construction preserves the spin alphabet and
 requires no gap assumption on the state being tested.
 
+## Shortening one circumference
+
+[How to shorten one circumference of a gapped square](torus-seams.md)
+constructs one pure state on the shorter rectangle. Its density has
+both translation symmetries and its full-height strips agree with
+the square up to exponentially small trace error. No divisibility or
+rectangular gap assumption is needed.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)

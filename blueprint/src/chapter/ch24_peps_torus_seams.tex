@@ -1,0 +1,339 @@
+\chapter{Shortening one circumference}
+\label{ch:peps_torus_seams}
+
+We change the horizontal circumference once and compare all vertical
+strips, including those crossing the join. Only the original square
+is assumed to have a unique gapped ground state. All distances between
+density matrices below use the full trace norm.
+
+\begin{lemma}[Localizing an exchange]
+    \label{lem:peps_torus_exchange}
+    \lean{TNLean.PEPS.TorusSeams.traceNorm_submatrix,
+        TNLean.PEPS.TorusSeams.correct,
+        TNLean.PEPS.TorusSeams.compare_pair,
+        TNLean.PEPS.TorusSeams.pairState,
+        TNLean.PEPS.TorusSeams.pair_norm,
+        TNLean.PEPS.TorusSeams.unitary_norm,
+        TNLean.PEPS.TorusSeams.pair_error,
+        TNLean.PEPS.TorusSeams.union_both,
+        TNLean.PEPS.TorusSeams.disjoint_sum,
+        TNLean.PEPS.TorusSeams.pair_information,
+        TNLean.PEPS.TorusSeams.exchange,
+        TNLean.PEPS.TorusSeams.exchange_unitary,
+        TNLean.PEPS.TorusSeams.exchange_support,
+        TNLean.PEPS.TorusSeams.exchange_compl,
+        TNLean.PEPS.TorusSeams.exchange_inside,
+        TNLean.PEPS.TorusSeams.exchange_outside,
+        TNLean.PEPS.TorusSeams.exchange_information,
+        TNLean.PEPS.TorusSeams.exchange_error,
+        TNLean.PEPS.TorusSeams.shoulder_unitary}
+    \leanok
+    Let $y$ be a unit vector on a finite set of spins with positive
+    local dimension. Take disjoint $B,S$, let $E=(B\cup S)^c$ and
+    assume $I_y(B:E)\le\mu$. Let $L$ exchange $B$ between two
+    copies and put $\Psi=y\otimes y$. A unitary $U$ supported on
+    the two copies of $S$ satisfies
+    \[
+      \|U\Psi-L\Psi\|\le 2\mu^{1/4}.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    The doubled $B$ and doubled $E$ marginals separately agree for
+    $\Psi$ and $L\Psi$. Their mutual information in each state is
+    $2I_y(B:E)$ by additivity and invariance under permutations on
+    the doubled $B$. Each joint state lies within $2\sqrt\mu$ of
+    the same product by Pinsker. The purification distance bound
+    gives the unitary on the complement.
+\end{proof}
+
+\begin{theorem}[One gate chosen before the second gap]
+    \label{thm:peps_torus_uniform_gate}
+    \lean{TNLean.PEPS.TorusSeams.permuted_error,
+        TNLean.PEPS.TorusSeams.moved_error,
+        TNLean.PEPS.TorusSeams.moved_unitary,
+        TNLean.PEPS.TorusSeams.uniform_gate,
+        TNLean.PEPS.TorusSeams.glue,
+        TNLean.PEPS.TorusSeams.pair_inner,
+        TNLean.PEPS.TorusSeams.first_action,
+        TNLean.PEPS.TorusSeams.first_matches,
+        TNLean.PEPS.TorusSeams.away,
+        TNLean.PEPS.TorusSeams.first_away,
+        TNLean.PEPS.TorusSeams.glue_pair,
+        TNLean.PEPS.TorusSeams.matches_of_close}
+    \leanok
+    \uses{lem:peps_torus_exchange,def:peps_torus_match}
+    There exists a unitary $P$ supported on both copies of $B\cup S$
+    with the following property. For every unit vector $x$ and
+    $D'$ disjoint from $B\cup S$ with
+    $\|x_{(B\cup D')^c}-y_{(B\cup D')^c}\|_1\le\delta$,
+    there exists a unitary $R'$ supported on $D'$ of the first copy
+    and $B$ of the second such that
+    \[
+       \|P(x\otimes y)-R'\Psi\|\le\sqrt\delta+2\mu^{1/4}.
+    \]
+    On the first copy these two vectors have exactly the marginals
+    of $x$ off $B\cup S$ and of $y$ off $D'$, respectively.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Set $P=U^\dagger L$. After applying $L$, the two marginals
+    outside the stated support of $R'$ are the two compared
+    marginals tensored with the same pure state. Purification gives
+    $\|R'L\Psi-L(x\otimes y)\|\le\sqrt\delta$. Commute $R'$ past
+    $U$ and apply the previous lemma. The exact descriptions follow
+    from the supports of the two gates.
+\end{proof}
+
+\begin{lemma}[Changing the labels]
+    \label{lem:peps_torus_change_chart}
+    \lean{TNLean.PEPS.TorusSeams.matches_symm,
+        TNLean.PEPS.TorusSeams.matches_mono,
+        TNLean.PEPS.TorusSeams.move,
+        TNLean.PEPS.TorusSeams.norm_move,
+        TNLean.PEPS.TorusSeams.matches_move,
+        TNLean.PEPS.TorusSeams.move_first,
+        TNLean.PEPS.TorusSeams.move_fixed,
+        TNLean.PEPS.TorusSeams.gate_matches,
+        TNLean.PEPS.TorusSeams.outside_gaps,
+        TNLean.PEPS.TorusSeams.glue_charts,
+        TNLean.PEPS.TorusSeams.move_mul,
+        TNLean.PEPS.TorusSeams.region_fixed,
+        TNLean.PEPS.TorusSeams.region_move_eq,
+        TNLean.PEPS.TorusSeams.information_move,
+        TNLean.PEPS.TorusSeams.move_density,
+        TNLean.PEPS.TorusSeams.region_invariant,
+        TNLean.PEPS.TorusSeams.ground_invariant,
+        TNLean.PEPS.TorusSeams.translates_invariant,
+        TNLean.PEPS.TorusSeams.matches_invariant}
+    \leanok
+    \uses{thm:peps_torus_uniform_gate}
+    Keep $p=P(x\otimes y)$ fixed. A permutation $\pi$ fixing
+    $B\cup S$ pointwise may be applied to the first-copy labels
+    before the comparison. If the bound with $x$ replaced by
+    $\pi x$ holds, tests outside $D'$ on $y$ agree to trace error
+    $2(\sqrt\delta+2\mu^{1/4})$ with their pullbacks on $p$.
+    A permutation preserving a Hamiltonian with unique ground line
+    preserves its ground density.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The permutation and $P$ have disjoint supports. Apply the
+    preceding theorem to $\pi x$ and transport each contraction back
+    to the original labels. A symmetry acts by a phase on a unique
+    normalized ground line, which cancels in its projector.
+\end{proof}
+
+\begin{definition}[Bands and placements]
+    \label{def:peps_torus_bands}
+    \lean{TNLean.PEPS.TorusSeams.align,
+        TNLean.PEPS.TorusSeams.align_val,
+        TNLean.PEPS.TorusSeams.align_raw,
+        TNLean.PEPS.TorusSeams.arrange,
+        TNLean.PEPS.TorusSeams.arrange_apply,
+        TNLean.PEPS.TorusSeams.arrange_val,
+        TNLean.PEPS.TorusSeams.shift,
+        TNLean.PEPS.TorusSeams.low,
+        TNLean.PEPS.TorusSeams.subtract_shift,
+        TNLean.PEPS.TorusSeams.high,
+        TNLean.PEPS.TorusSeams.transition,
+        TNLean.PEPS.TorusSeams.transition_apply,
+        TNLean.PEPS.TorusSeams.transition_fixed,
+        TNLean.PEPS.TorusSeams.band,
+        TNLean.PEPS.TorusSeams.val_add_offset,
+        TNLean.PEPS.TorusSeams.mem_band,
+        TNLean.PEPS.TorusSeams.band_clearance,
+        TNLean.PEPS.TorusSeams.gapSites,
+        TNLean.PEPS.TorusSeams.mem_gapSites,
+        TNLean.PEPS.TorusSeams.gapSites_eq,
+        TNLean.PEPS.TorusSeams.gapSites_mono,
+        TNLean.PEPS.TorusSeams.BandBound,
+        TNLean.PEPS.TorusSeams.shoulders,
+        TNLean.PEPS.TorusSeams.gap_union,
+        TNLean.PEPS.TorusSeams.gap_disjoint,
+        TNLean.PEPS.TorusSeams.BandBound.gap,
+        TNLean.PEPS.TorusSeams.front,
+        TNLean.PEPS.TorusSeams.back,
+        TNLean.PEPS.TorusSeams.mem_front,
+        TNLean.PEPS.TorusSeams.mem_back,
+        TNLean.PEPS.TorusSeams.arms,
+        TNLean.PEPS.TorusSeams.StripCharts,
+        TNLean.PEPS.TorusSeams.seamError}
+    \leanok
+    Consider the change from width $n$ to $m\le n$ at fixed
+    height. All column intervals carry all rows. The band bound
+    $\mu$ at clearance $b$ bounds mutual information of any subset
+    of a band $[-l,r)$ with any subset of its exterior when the
+    first subset has distance at least $b$ from that exterior.
+    Put $B=[-b,b)$ and $B\cup S=[-2b,2b)$.
+    At $2b\le c\le m-3b$ embed the shorter cycle by
+    $\iota_c(i)=i$ below $c$ and $\iota_c(i)=n-m+i$ otherwise.
+    Extend its correspondence with the first $m$ columns to a
+    permutation $\tau_c$. Chart agreement means agreement on all
+    tests missing $[c,c+b)$, read by $\iota_c$ on the original torus.
+    Write $e(\mu)=\sqrt{2\sqrt{2\mu}}+2\mu^{1/4}$.
+\end{definition}
+
+\begin{lemma}[Retaining two pieces]
+    \label{lem:peps_torus_arms}
+    \lean{TNLean.PEPS.TorusSeams.square_bands,
+        TNLean.PEPS.TorusSeams.arms_disjoint,
+        TNLean.PEPS.TorusSeams.front_fixed,
+        TNLean.PEPS.TorusSeams.pre_back,
+        TNLean.PEPS.TorusSeams.BandBound.arms,
+        TNLean.PEPS.TorusSeams.BandBound.arranged,
+        TNLean.PEPS.TorusSeams.back_unchanged,
+        TNLean.PEPS.TorusSeams.retained_error,
+        TNLean.PEPS.TorusSeams.gap_arms,
+        TNLean.PEPS.TorusSeams.shoulders_arms,
+        TNLean.PEPS.TorusSeams.align_mem}
+    \leanok
+    \uses{def:peps_torus_bands,thm:peps_torus_information}
+    Suppose the band bound holds for a unit vector $\Omega$ whose
+    density is unchanged by translation by $n-m$ columns. Put
+    $A=[b,c)$ and $C=[n-m+c+b,n-b)$. The joint marginals of
+    $\Omega$ and $\tau_c\Omega$ on $A\cup C$ differ by at most
+    $2\sqrt{2\mu}$. Under the square ground state hypotheses
+    of Chapter~\ref{ch:peps_torus_information}, if $n\le Db$ we
+    can take $\mu=C_0e^{-a_0 b}$ uniformly at fixed $D$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Both separate marginals agree by the two translations.
+    The first piece lies in $[0,c+b)$ with clearance $b$ and
+    both the second piece and its preimage miss that band.
+    Apply the band bound twice and compare with the common
+    product by Pinsker. A single ball at each scale suffices
+    for the torus information estimate when $n\le Db$.
+\end{proof}
+
+\begin{theorem}[Simultaneous chart agreement]
+    \label{thm:peps_torus_shorten}
+    \lean{TNLean.PEPS.TorusSeams.shorten,
+        TNLean.PEPS.TorusSeams.two_cuts}
+    \leanok
+    \uses{lem:peps_torus_arms,lem:peps_torus_change_chart}
+    For $8b\le m$ there exists one purification, with the shorter
+    cycle embedded by $\iota_{2b}$ in the first copy, achieving
+    chart agreement to error $2e(\mu)$ for every admissible $c$.
+    For a fixed $c$, two unit vectors at distance at most $e(\mu)$
+    give exact descriptions off the respective gaps.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use $x=\tau_{2b}\Omega$ and $y=\Omega$. The transition
+    $\tau_c\tau_{2b}^{-1}$ fixes $B\cup S$. The complement of
+    $B\cup A\cup C$ can serve as $D'$ since $S\subseteq A\cup C$.
+    Apply the gate estimate and, for the two exact descriptions,
+    use $x=\tau_c\Omega$ directly.
+\end{proof}
+
+\begin{definition}[Agreement on cyclic strips]
+    \label{def:peps_torus_strips}
+    \lean{TNLean.PEPS.TorusSeams.Strips,
+        TNLean.PEPS.TorusSeams.Strips.mono,
+        TNLean.PEPS.TorusSeams.Strips.replace}
+    \leanok
+    \uses{def:peps_torus_match}
+    Every labelled subset of a full-height cyclic strip of width
+    $w$ with $w+8b\le\min(m,n)$ must agree within the stated error.
+    The two starting columns are arbitrary and the row labels
+    may be shifted by a common translation.
+\end{definition}
+
+\begin{lemma}[Averaging and buffering]
+    \label{lem:peps_torus_twirl}
+    \lean{TNLean.PEPS.TorusSeams.choose_cut,
+        TNLean.PEPS.TorusSeams.arc_align,
+        TNLean.PEPS.TorusSeams.StripCharts.strips,
+        TNLean.PEPS.TorusSeams.Strips.shifted,
+        TNLean.PEPS.TorusSeams.readout,
+        TNLean.PEPS.TorusSeams.readout_test,
+        TNLean.PEPS.TorusSeams.readout_pos,
+        TNLean.PEPS.TorusSeams.readout_trace,
+        TNLean.PEPS.TorusSeams.purify_readout,
+        TNLean.PEPS.TorusSeams.average,
+        TNLean.PEPS.TorusSeams.average_trace,
+        TNLean.PEPS.TorusSeams.average_pos,
+        TNLean.PEPS.TorusSeams.average_test,
+        TNLean.PEPS.TorusSeams.average_commute,
+        TNLean.PEPS.TorusSeams.average_matches,
+        TNLean.PEPS.TorusSeams.Strips.twirl,
+        TNLean.PEPS.TorusSeams.Strips.charts,
+        TNLean.PEPS.TorusSeams.decode,
+        TNLean.PEPS.TorusSeams.StripCharts.buffered,
+        TNLean.PEPS.TorusSeams.StripCharts.halves}
+    \leanok
+    \uses{def:peps_torus_strips,thm:peps_torus_shorten}
+    For translation-invariant source density the averaged physical
+    marginal has both translation symmetries and the same strip
+    error. For $64b\le m$ each physical half has a buffered
+    comparison with clearance $8b$ in a purification of this average.
+\end{lemma}
+\begin{proof}
+    \leanok
+    If the start is $s<3b$ choose $c=\max(2b,s+w)$, and otherwise
+    choose $c=\max(2b,s+w-m)$. In both cases the interval avoids
+    the gap and maps to consecutive columns. Average over physical
+    translations and purify by a Gram factor. With $h=8b$ the strips
+    excluding $[m-3h,m-2h)$ and $[2h,3h)$ cover the first and
+    second half, respectively, each with clearance $h$.
+\end{proof}
+
+\begin{lemma}[Cost of extraction]
+    \label{lem:peps_torus_seam_cost}
+    \lean{TNLean.PEPS.TorusSeams.ExpBound,
+        TNLean.PEPS.TorusSeams.ExpBound.mono,
+        TNLean.PEPS.TorusSeams.ExpBound.exp,
+        TNLean.PEPS.TorusSeams.ExpBound.sqrt,
+        TNLean.PEPS.TorusSeams.ExpBound.polynomial,
+        TNLean.PEPS.TorusSeams.ExpBound.scale,
+        TNLean.PEPS.TorusSeams.ExpBound.add,
+        TNLean.PEPS.TorusSeams.ExpBound.small,
+        TNLean.PEPS.TorusSeams.ExpBound.seam,
+        TNLean.PEPS.TorusSeams.ExpBound.entropy,
+        TNLean.PEPS.TorusSeams.extraction_cost}
+    \leanok
+    An eventual upper bound of the form $e^{-ab}$ for some $a>0$
+    is preserved, possibly decreasing $a$, by finite sums, square
+    roots and multiplication by $C b^r$ with $C\ge0$ and
+    $r\in\mathbb N$. In particular this applies to the combined
+    error of gluing and extraction when $n\le Db$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Take the smaller exponent in a sum. Halve the exponent for a
+    square root or to absorb a fixed polynomial using the growth
+    of the exponential.
+\end{proof}
+
+\begin{theorem}[A single shorter pure rectangle]
+    \label{thm:peps_torus_pure_rectangle}
+    \lean{TNLean.PEPS.TorusSeams.pure_rectangle,
+        TNLean.PEPS.TorusSeams.translated_rectangle}
+    \leanok
+    \uses{def:peps_torus_cover,def:peps_torus_strips}
+    Fix the local dimension $q\ge1$, range $R$, incident norm bound
+    $J\ge0$, gap $\Delta>0$ and $D>0$. There exist $a>0$ and $b_0$
+    such that for every unique gapped square ground state with
+    translation-invariant density as above and every
+    \[
+       b\ge b_0,\qquad 64b\le m\le n\le Db,
+    \]
+    one pure state on the original $q$-dimensional spins of the
+    $m\times n$ rectangle has translation-invariant density and
+    agrees on all cyclic strips to full trace error at most $e^{-ab}$.
+    For the sum of translates of a single Hermitian $R\times R$
+    term, $R>0$, a term norm bound $J_0$ gives $J=R^2J_0$ and
+    uniqueness implies the required density symmetry.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_twirl,lem:peps_torus_seam_cost,thm:peps_torus_extract,lem:peps_torus_ground}
+    The two buffered comparisons make the entropy of the purifier
+    exponentially small. Below $\log 2$ select the unique leading
+    eigenline of the physical density. Its projector inherits both
+    translation symmetries and the trace cost is at most twice
+    the entropy bound. Count at most $R^2$ translates through each
+    site in the last assertion.
+\end{proof}
