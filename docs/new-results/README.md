@@ -409,6 +409,18 @@ onward the input dimension is twice the output dimension, even after
 blocking. A last-site map retains all entries using only the smaller
 dimension in the interior.
 
+## Symmetry and boundary spectra
+
+[A gap seen through a symmetry](symmetry-boundary/README.md) gives a finite
+test of a proposed open MPO observable algebra. For a specified fusion
+path realization it constructs a disk with a protected energy window.
+The cut count and a translation argument give conditions under which
+every fixed number of low levels must collapse. The note separates
+this obstruction from a finite set of symmetry-breaking vacua.
+A second argument fuses distant charges to test the gap directly
+in the bulk. It applies to the critical Temperley–Lieb–Jones chains
+using D. E. Evans's calculation of the charges their states absorb.
+
 ## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
 
 [Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent](frustration-free-matrix-multiplication-cost.md)
