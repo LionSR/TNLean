@@ -502,10 +502,7 @@ Both preserve the algebra of parity-even operators, and the duality identifies t
 restrictions. Under $\mathcal L$ the operator $Z_j$ decays at a fixed rate. Under $\mathcal L'$ it
 does not decay. So equality of the symmetric dynamics does not transfer the
 relaxation rate of charged local operators. As for closed chains, one must add the strings.
-</content>
-</invoke>
-<invoke name="Bash">
-<parameter name="command">find /tmp/claude-0/s/579111613538/scratchpad/lit-* -name 'report*' -newermt '2027-01-01'; date -u; ls /home/user/TNLean/docs/new-results/length-dependent-fusion.tex; cd /home/user/TNLean && git status --short
+
 ## Commensurate to incommensurate transitions
 
 [Chatterjee–Aksoy–Wen](https://arxiv.org/abs/2405.05331), in the section on the incommensurate phase of
