@@ -29,7 +29,7 @@ rev = "700f9ee9b42ef678a1aaa54c66761092be790a32"
 [[require]]
 name = "qiclean"
 git = "https://github.com/LionSR/QICLean.git"
-rev = "b377c35bc73a54198eeb635bb6d02d31f84430dd"
+rev = "807eddf2cc327faa0d90f0e13c11421d345b3350"
 
 [[lean_lib]]
 name = "TNLean"
