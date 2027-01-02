@@ -1,0 +1,2 @@
+tenkz-lint: 106 file(s) scanned, 0 finding(s), 0 unescaped
+1158 files, 0 remarks

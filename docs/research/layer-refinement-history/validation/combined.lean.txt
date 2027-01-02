@@ -1,0 +1,12 @@
+module
+
+import TNLean
+
+#check MPSTensor.isLeast_root_choiRank_of_peripheralRange
+#check MPSTensor.isLeast_asymptotic_powers_choiRank
+#check MPSTensor.exists_tensor_for_asymptotic_mpv
+#check MPSTensor.LayerCut.exists_pencil_scale
+#check MPSTensor.LayerCut.pencil_orbit
+#check MPSTensor.isPRefinable_rank_two_iff
+#check MPSTensor.ReflectionShift.cp_root_iff_cycleTensor
+#check MPSTensor.ReflectionShift.card_cp_roots

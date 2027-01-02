@@ -1,0 +1,18 @@
+import numpy as np
+from itertools import product
+S=np.roll(np.eye(4),-1,axis=0)
+D=np.diag([-1,1,1,1])
+for t in [0.01,0.3,0.5,0.7,0.99]:
+    a=1-t
+    E=a*np.kron(D,D)+t*np.kron(S,S)
+    l=a+1j*t
+    Z=np.diag([1,1j,-1,-1j]).ravel()
+    assert np.allclose(E@Z,l*Z)
+    R=E@E-a*a*np.eye(16)
+    off=np.diag(1-np.eye(4).ravel())
+    assert np.allclose(R@R@off,t**4*off)
+    T=[v for v in [1,l,l.conjugate(),1-2*t]]
+    eigen=[z*z for z in T]+[a*a+t*t,a*a-t*t]*6
+    assert np.allclose(np.sort_complex(np.linalg.eigvals(E@E)).real,np.sort_complex(eigen).real)
+    assert max(abs(z)+abs(z.imag) for z in eigen)<=1+1e-10
+    print(t,'square modes', np.array(eigen)[:6].round(3),'single products',sum(abs(np.prod(p)-l*l)<1e-11 for p in product(eigen,repeat=3)))

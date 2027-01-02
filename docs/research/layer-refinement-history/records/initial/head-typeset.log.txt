@@ -1,0 +1,2 @@
+Output written on chapter.pdf (5 pages).
+Transcript written on chapter.log.

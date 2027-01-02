@@ -1,0 +1,62 @@
+MPSTensor.isLeast_root_choiRank_of_peripheralRange {D p : ℕ} (hd : 7 ≤ D) (hp : 2 ≤ p) :
+  IsLeast
+    {r |
+      ∀ (E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+        MPSTensor.IsPDivisibleChannel E p →
+          LinearMap.range E ≤ E.peripheralSubspace →
+            ∃ G, IsChannel G ∧ E = G ^ p ∧ Channel.choiRank G ≤ Channel.choiRank E ∧ Channel.choiRank G ≤ r}
+    (D ^ 2 / 4)
+MPSTensor.isLeast_asymptotic_powers_choiRank {D : ℕ} (hd : 7 ≤ D) :
+  IsLeast
+    {r |
+      ∀ (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
+        IsChannel F →
+          ∃ G,
+            IsChannel G ∧
+              (∀ Y ∈ F.peripheralSubspace, G Y = F Y) ∧
+                (∀ (n : ℕ), 2 ≤ n → G ^ n = F ^ n * F.peripheralProjection) ∧ Channel.choiRank G ≤ r}
+    (D ^ 2 / 4)
+MPSTensor.exists_tensor_for_asymptotic_mpv {D : ℕ} {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) :
+  ∃ r h,
+    r ≤ D + (D - 2) ∧
+      h ≤ D ∧
+        ∃ A,
+          MPTensor.IsLeftCanonical A ∧
+            ∀ (n : ℕ),
+              2 ≤ n →
+                (r ≤ Channel.choiRank (F ^ n * F.peripheralProjection) ∧
+                    Channel.choiRank (F ^ n * F.peripheralProjection) ≤ r ^ n) ∧
+                  ∀ {s : ℕ} (B : MPSTensor s D),
+                    Kraus.mapLM B = F ^ n * F.peripheralProjection →
+                      s ≤ r ^ n →
+                        ∃ V,
+                          V.conjTranspose * V = 1 ∧
+                            ∀ (N : ℕ),
+                              0 < N →
+                                ∀ (τ : Fin N → Fin n → Fin r),
+                                  MPTensor.coeff (Kraus.block A n) (List.ofFn τ) =
+                                    ∑ σ, (∏ k, V (τ k) (σ k)) * MPTensor.coeff B (List.ofFn σ)
+MPSTensor.LayerCut.exists_pencil_scale {D : ℕ} {X J : Matrix (Fin D) (Fin D) ℂ} {μ : ℂ} (hx : IsUnit X)
+  (hj : ∀ (c : ℂ), J ≠ c • 1) (hj₂ : J ^ 2 = μ • 1) (hr : Channel.choiRank (Kraus.mapLM ![X, J * X] ^ 2) = 2) :
+  ∃ b, b ≠ 0 ∧ X * J = b • (J * X)
+MPSTensor.LayerCut.pencil_orbit {D : ℕ} [NeZero D] {X J : Matrix (Fin D) (Fin D) ℂ} {μ : ℂ}
+  (hK : Kraus.IsIrreducibleFamily ![X, J * X]) (hx : IsUnit X) (hj : ∀ (c : ℂ), J ≠ c • 1) (hj₂ : J ^ 2 = μ • 1)
+  (hr : Channel.choiRank (Kraus.mapLM ![X, J * X] ^ 2) = 2) : D ≤ 2 ∧ IsUnit J ∧ X * J = -(J * X)
+MPSTensor.isPRefinable_rank_two_iff {D d m p : ℕ} {B : MPSTensor d D} (hB : MPSTensor.IsPeriodic m B)
+  (hr : Channel.choiRank (Kraus.mapLM B) = 2) (hp : 1 < p) :
+  B.IsPRefinable p ↔ D = 2 ∧ Odd p ∧ ∀ (i : Fin d), (B i).trace = 0
+MPSTensor.ReflectionShift.cp_root_iff_cycleTensor.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {t : ι → ℝ}
+  (ht : ∀ (i : ι), t i ∈ Set.Ioo 0 1) {p : ℕ} (hp : 0 < p)
+  (F : Module.End ℂ (Matrix (Fin (4 ^ Fintype.card ι)) (Fin (4 ^ Fintype.card ι)) ℂ)) :
+  IsCPMap F ∧ F ^ p = Kraus.mapLM (MPSTensor.ReflectionShift.stack t) ↔
+    ∃ σ A χ,
+      (∀ (i : ι), t (σ i) = t i) ∧
+        σ ^ p = 1 ∧
+          (∀ (i : ι), (∑ r ∈ Finset.range p, if (σ ^ r) i ∈ A then 1 else 0) = 1) ∧
+            (∀ (x : ι → Fin 4), ∏ r ∈ Finset.range p, χ ((MPSTensor.ReflectionShift.reorder σ ^ r) x) = 1) ∧
+              F = Kraus.mapLM (MPSTensor.ReflectionShift.cycleTensor t σ A χ)
+MPSTensor.ReflectionShift.card_cp_roots.{u_1} {ι : Type u_1} [Fintype ι] {t : ι → ℝ} {p : ℕ}
+  (ht : ∀ (i : ι), t i ∈ Set.Ioo 0 1) (hp : 0 < p) (hd : ∀ (u : ℝ), p ∣ Nat.card { i // t i = u }) :
+  Nat.card { F // IsCPMap F ∧ F ^ p = Kraus.mapLM (MPSTensor.ReflectionShift.stack t) } *
+      ∏ u, (Nat.card { i // t i = ↑u } / p).factorial =
+    4 ^ (Fintype.card ι - Fintype.card ι / p) * ∏ u, (Nat.card { i // t i = ↑u }).factorial

@@ -1,0 +1,160 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausUnitaryFreedom
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.Wielandt.KrausRectangularComposition
+
+/-!
+# A separating row of a transfer map
+
+Suppose the rows of a Kraus family at a fixed output index are linearly
+independent. Then evaluation at this row is injective on the Kraus span.
+The same property of the span passes to the left factor of a composition
+when the right factor is unital. Thus the support of just one row bounds
+the Choi rank of the left factor. This is useful for bounding the ranks of
+all roots in a refinement problem (arXiv:1708.00029, Section 4.1).
+
+## References
+
+* De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product
+  states: theory and applications*, arXiv:1708.00029, Section 4.1.
+-/
+
+@[expose] public section
+
+open Matrix Finset
+
+namespace MPSTensor.Refinement
+
+variable {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ] {D : ℕ}
+
+local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
+local notation "End" => Module.End ℂ Mat
+
+/-- A single row can certify minimality of a Kraus representation. -/
+theorem choiRank_eq_card_of_independent_row {A : α → Mat} {x : Fin D}
+    (ha : LinearIndependent ℂ (fun i ↦ A i x)) :
+    Channel.choiRank (Kraus.mapLM A) = Fintype.card α := by
+  have hi : LinearIndependent ℂ A := by
+    rw [Fintype.linearIndependent_iff] at ha ⊢
+    intro c hc
+    apply ha c
+    funext y
+    simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.sum_apply, Matrix.smul_apply,
+      Pi.zero_apply, Matrix.zero_apply] using congrArg (fun X ↦ X x y) hc
+  rw [Channel.choiRank_mapLM_eq_finrank_span, finrank_span_eq_card hi]
+
+private theorem eq_zero_of_row {A : α → Mat} {x : Fin D}
+    (ha : LinearIndependent ℂ (fun i ↦ A i x)) {L : β → Mat}
+    (h : Kraus.mapLM L = Kraus.mapLM A) {X : Mat}
+    (hX : X ∈ Submodule.span ℂ (Set.range L)) (hx : ∀ y, X x y = 0) : X = 0 := by
+  classical
+  have hcard : Fintype.card α ≤ Fintype.card β := by
+    rw [← choiRank_eq_card_of_independent_row ha, ← h, Channel.choiRank_mapLM_eq_finrank_span]
+    exact finrank_range_le_card L
+  obtain ⟨V, _, hV⟩ := (kraus_isometry_freedom_iff L A hcard).mp (fun Y ↦ LinearMap.congr_fun h Y)
+  have hsub : Submodule.span ℂ (Set.range L) ≤ Submodule.span ℂ (Set.range A) := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    rw [hV]
+    exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _
+      (Submodule.subset_span (Set.mem_range_self j))
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp (hsub hX)
+  have hc : ∀ i, c i = 0 := by
+    apply Fintype.linearIndependent_iff.mp ha c
+    funext y
+    simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.sum_apply, Matrix.smul_apply,
+      Pi.zero_apply] using hx y
+  simp [hc]
+
+/-- A separating row for a composite separates the Kraus span of its left
+factor when the right factor is unital. -/
+theorem eq_zero_of_separating_row {A : α → Mat} {x : Fin D}
+    (ha : LinearIndependent ℂ (fun i ↦ A i x)) {K : β → Mat} {B : γ → Mat}
+    (hB : Kraus.mapLM B 1 = 1)
+    (he : Kraus.mapLM K * Kraus.mapLM B = Kraus.mapLM A)
+    {X : Mat} (hX : X ∈ Submodule.span ℂ (Set.range K)) (hx : ∀ y, X x y = 0) : X = 0 := by
+  let L (z : β × γ) := K z.1 * B z.2
+  have hmap : Kraus.mapLM L = Kraus.mapLM A := (Kraus.mapLM_comp K B).symm.trans he
+  have hzero (j : γ) : X * B j = 0 := by
+    refine eq_zero_of_row ha hmap ?_ (fun y ↦ by simp [Matrix.mul_apply, hx])
+    obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hX
+    rw [Matrix.sum_mul]
+    refine Submodule.sum_mem _ fun i _ ↦ ?_
+    rw [smul_mul_assoc]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(i, j), rfl⟩)
+  calc
+    X = X * Kraus.mapLM B 1 := by rw [hB, Matrix.mul_one]
+    _ = 0 := by
+      simp only [Kraus.transferMap_apply, Matrix.mul_one, Matrix.mul_sum, ← Matrix.mul_assoc,
+        hzero, Matrix.zero_mul, sum_const_zero]
+
+/-- The number of occupied columns in the separating row bounds the Choi
+rank of the left factor. -/
+theorem choiRank_le_of_separating_row {A : α → Mat} {x : Fin D}
+    (ha : LinearIndependent ℂ (fun i ↦ A i x)) {K : β → Mat} {B : γ → Mat}
+    (hB : Kraus.mapLM B 1 = 1)
+    (he : Kraus.mapLM K * Kraus.mapLM B = Kraus.mapLM A)
+    (s : Finset (Fin D)) (hs : ∀ i y, K i x y ≠ 0 → y ∈ s) :
+    Channel.choiRank (Kraus.mapLM K) ≤ s.card := by
+  let V := Submodule.span ℂ (Set.range K)
+  let f : V →ₗ[ℂ] (s → ℂ) :=
+    { toFun := fun X y ↦ X.val x y.val
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  have hi : Function.Injective f := by
+    refine (injective_iff_map_eq_zero f).mpr fun X hX ↦ Subtype.ext ?_
+    refine eq_zero_of_separating_row ha hB he X.property fun y ↦ ?_
+    by_cases hy : y ∈ s
+    · exact congrFun hX ⟨y, hy⟩
+    · have hz (i : β) : K i x y = 0 := by_contra fun hn ↦ hy (hs i y hn)
+      obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp X.property
+      rw [← hc]
+      simp [Matrix.sum_apply, hz]
+  rw [Channel.choiRank_mapLM_eq_finrank_span]
+  simpa only [Module.finrank_pi, Fintype.card_coe] using
+    LinearMap.finrank_le_finrank_of_injective hi
+
+open Channel
+
+/-- Choi rank is submultiplicative under composition of completely positive maps. -/
+theorem choiRank_mul_le {F G : End} (hF : IsCPMap F) (hG : IsCPMap G) :
+    choiRank (F * G) ≤ choiRank F * choiRank G := by
+  obtain ⟨K, hK⟩ := hasKrausCard_choiRank_of_cp hF
+  obtain ⟨B, hB⟩ := hasKrausCard_choiRank_of_cp hG
+  have he : F * G = Kraus.mapLM (fun z : Fin (choiRank F) × Fin (choiRank G) ↦
+      K z.1 * B z.2) := by
+    rw [← Kraus.mapLM_comp]
+    exact congrArg₂ LinearMap.comp (LinearMap.ext hK) (LinearMap.ext hB)
+  rw [he, choiRank_mapLM_eq_finrank_span]
+  exact (finrank_range_le_card _).trans_eq (by simp)
+
+/-- Word products of a minimal Kraus family give an upper bound for every power. -/
+theorem choiRank_pow_le {F : End} (hF : IsCPMap F) (n : ℕ) :
+    choiRank (F ^ n) ≤ choiRank F ^ n := by
+  obtain ⟨K, hK⟩ := hasKrausCard_choiRank_of_cp hF
+  have he : F ^ n = Kraus.mapLM (Kraus.block K n) := by
+    rw [Kraus.transferMap_block]
+    exact congrArg (· ^ n) (show F = Kraus.mapLM K from LinearMap.ext hK)
+  rw [he, choiRank_mapLM_eq_finrank_span]
+  exact (finrank_range_le_card _).trans_eq (by simp)
+
+/-- Attaining the rank bound at a later step forces equality at every earlier step. -/
+theorem choiRank_pow_eq_of_eq_later {F : End} (hF : IsCPMap F) (hr : 0 < choiRank F)
+    {n p : ℕ} (hn : n ≤ p) (he : choiRank (F ^ p) = choiRank F ^ p) :
+    choiRank (F ^ n) = choiRank F ^ n := by
+  refine (choiRank_pow_le hF n).antisymm (Nat.le_of_mul_le_mul_right ?_ (pow_pos hr (p - n)))
+  rw [← pow_add, Nat.add_sub_of_le hn, ← he]
+  have h := choiRank_mul_le (hF.pow n) (hF.pow (p - n))
+  rw [← pow_add, Nat.add_sub_of_le hn] at h
+  exact h.trans (Nat.mul_le_mul_left _ (choiRank_pow_le hF (p - n)))
+
+end MPSTensor.Refinement

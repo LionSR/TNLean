@@ -1,0 +1,63 @@
+# TNLean, research run I
+
+[PR 11714](https://github.com/LionSR/TNLean/pull/11714) is the single publication.
+Its commit is `141cd4031aa8bc6d9b6b286f2acc94969068e1f6`, on parent
+`7714bf88d8354f1c918dc98befc0ad0fc0c32bf2`. Both Git bundles are incremental.
+A normal clone containing the listed mainline commits supplies their prerequisites.
+
+| File | What it preserves |
+| --- | --- |
+| `verified.bundle` | The kernel-checked tree and the one publication commit |
+| `recovered.bundle` | Six local research commits from `a97f4c3bfd26a2a2bc29c77ae57ea637de3bbd74` through `2678a1183e4b6fc0c42eb22e67c6f013e5fc9444`, including the superseded proof route before `0f8029f` |
+| `notes/` | The research note and exact small-case checker from the published tree |
+| `validation/` | The local downstream Lean examples and batched axiom audit |
+| `results/` | Outputs obtained from the published commit |
+
+The working tree's 59 research modules and exact Python checker agree with
+the recovered tip modulo blank lines. The local history includes superseded
+proofs. Only the publication tip is offered as a verified submission.
+The original proofs do not establish uniqueness of arbitrary rank-two
+roots, arbitrary bounded-alphabet root selection, or continuum limits.
+The count of distinct CP roots applies to the reflection and shift stacks.
+For the note with working relative links see the
+[repository version](https://github.com/LionSR/TNLean/blob/141cd4031aa8bc6d9b6b286f2acc94969068e1f6/docs/new-results/layer-refinement/README.md).
+
+## Replay
+
+Run the following from the root of a TNLean clone using its pinned Lean toolchain.
+Set `HANDOFF` to this directory's absolute path. Use a fresh worktree for the
+exact commit if the clone has local changes. The recovered history is optional.
+
+```sh
+git bundle verify "$HANDOFF/verified.bundle"
+git bundle verify "$HANDOFF/recovered.bundle"
+git fetch "$HANDOFF/verified.bundle" refs/heads/astra/run-i-refinement
+git switch --detach 141cd4031aa8bc6d9b6b286f2acc94969068e1f6
+scripts/check_policies.sh
+scripts/lake_build_locked.sh TNLean
+scripts/lake_build_locked.sh -- scripts/build_changed.sh 7714bf88d8354f1c918dc98befc0ad0fc0c32bf2
+python3 scripts/blueprint_decls.py
+python3 docs/new-results/layer-refinement/check_roots.py
+scripts/lake_build_locked.sh -- lake env bash -c '
+  set -e
+  cd "$1/validation"
+  lean -j2 public-smoke.lean
+  lean -j2 direct-smoke.lean
+  lean -j2 audit.lean
+' bash "$HANDOFF"
+```
+
+The public check starts with `module` and `import TNLean`. The legacy import
+of the entire library exhausted this host's 65,530 virtual-memory mappings.
+The direct check imports just the research modules and their dependencies.
+The audit verifies that each listed declaration occurs in one of five Lean
+proof terms, traverses each term's kernel dependencies with
+`Lean.collectAxiomsCore`, rejects unresolved dependencies and checks the
+three standard axioms. It also runs four standalone `#print axioms` checks.
+These scripts remain outside the library.
+
+The focused section was typeset with the pinned tenkz package. Standalone
+section builds omit the other chapters and their reference targets. The
+full blueprint website was not built locally. CI and review status can
+change independently of this archive. See the
+[workflow](https://github.com/LionSR/TNLean/actions/runs/52698312602).

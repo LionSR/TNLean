@@ -1,0 +1,25 @@
+MPSTensor.LayerCut.HasProductGrid.rank_profile_iff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {D : ℕ}
+  {E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (h : LayerCut.HasProductGrid ι E) (hE : IsChannel E) (r : List ℕ)
+  (hr : r ≠ []) :
+  (∃ l, l.prod = E ∧ (∀ F ∈ l, IsChannel F) ∧ List.map Channel.choiRank l = r) ↔ r.prod = 2 ^ Fintype.card ι
+MPSTensor.LayerCut.HasProductGrid.cancel_right.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {D : ℕ}
+  {F G H : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (h : LayerCut.HasProductGrid ι (F * G)) (hF : IsCPMap F)
+  (hG : IsCPMap G) (hH : IsCPMap H) (he : F * G = H * G) : F = H
+MPSTensor.ReflectionShift.cp_root_iff_cycleTensor.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {t : ι → ℝ}
+  (ht : ∀ (i : ι), t i ∈ Set.Ioo 0 1) {p : ℕ} (hp : 0 < p)
+  (F : Module.End ℂ (Matrix (Fin (4 ^ Fintype.card ι)) (Fin (4 ^ Fintype.card ι)) ℂ)) :
+  IsCPMap F ∧ F ^ p = Kraus.mapLM (stack t) ↔
+    ∃ σ A χ,
+      (∀ (i : ι), t (σ i) = t i) ∧
+        σ ^ p = 1 ∧
+          (∀ (i : ι), (∑ r ∈ Finset.range p, if (σ ^ r) i ∈ A then 1 else 0) = 1) ∧
+            (∀ (x : ι → Fin 4), ∏ r ∈ Finset.range p, χ ((reorder σ ^ r) x) = 1) ∧ F = Kraus.mapLM (cycleTensor t σ A χ)
+MPSTensor.ReflectionShift.card_cp_roots.{u_1} {ι : Type u_1} [Fintype ι] {t : ι → ℝ} {p : ℕ}
+  (ht : ∀ (i : ι), t i ∈ Set.Ioo 0 1) (hp : 0 < p) (hd : ∀ (u : ℝ), p ∣ Nat.card { i // t i = u }) :
+  Nat.card { F // IsCPMap F ∧ F ^ p = Kraus.mapLM (stack t) } * ∏ u, (Nat.card { i // t i = ↑u } / p).factorial =
+    4 ^ (Fintype.card ι - Fintype.card ι / p) * ∏ u, (Nat.card { i // t i = ↑u }).factorial
+MPSTensor.ReflectionShift.refinement_extension_iff.{u_1} {ι : Type u_1} [Fintype ι] {t : ι → ℝ} {p q f D : ℕ}
+  (ht : ∀ (i : ι), t i ∈ Set.Ioo 0 1) (hp : 0 < p) (hq : 0 < q) {A : MPSTensor f D}
+  {W : Matrix (Fin p → Fin f) (Fin (2 ^ Fintype.card ι)) ℂ} (hW : W.conjTranspose * W = 1)
+  (h : MPTensor.SameMPV₂Pos (Kraus.block A p) (rotatePhysical W (stack t))) (g : ℕ) :
+  (∃ V, A.IsRefinementIsometry V) ↔ f ≤ g ^ q ∧ ∀ (u : ℝ), p * q ∣ Nat.card { i // t i = u }

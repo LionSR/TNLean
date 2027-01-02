@@ -1,0 +1,8 @@
+integer letters, 2 rows, p=2: blocked matrices and fine rings agree
+integer letters, 1 rows, p=3: blocked matrices and fine rings agree
+weights ((2, 1),), p=2: 0 distinct maps
+weights ((2, 1), (2, 1)), p=2: 8 distinct maps
+weights ((1, 1), (1, 1)), p=2: 8 distinct maps
+weights ((2, 1), (1, 2)), p=2: 0 distinct maps
+weights ((1, 1), (1, 1), (1, 1)), p=2: 0 distinct maps
+weights ((2, 1), (2, 1), (2, 1)), p=3: 96 distinct maps
