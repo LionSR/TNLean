@@ -1,0 +1,233 @@
+\chapter{Two windows on a square torus}
+\label{ch:peps_torus_information}
+
+A pure state can be reconstructed to high accuracy from the
+existence of two overlapping comparisons with a gapped square
+torus. The comparisons concern the two halves of the physical
+spins, each with a buffer. They need not arise from a common map
+between the two lattices.
+
+\begin{definition}[Torus ground state and close pairs]
+    \label{def:peps_torus_cover}
+    \lean{TNLean.PEPS.TorusInformation.arcGap,
+        TNLean.PEPS.TorusInformation.arcGap_comm,
+        TNLean.PEPS.TorusInformation.arcGap_self,
+        TNLean.PEPS.TorusInformation.arcGap_sub,
+        TNLean.PEPS.TorusInformation.arcGap_eq,
+        TNLean.PEPS.TorusInformation.boxGap,
+        TNLean.PEPS.TorusInformation.boxGap_comm,
+        TNLean.PEPS.TorusInformation.boxGap_self,
+        TNLean.PEPS.TorusInformation.boxGap_add,
+        TNLean.PEPS.TorusInformation.boxGap_le_iff,
+        TNLean.PEPS.TorusInformation.Box,
+        TNLean.PEPS.TorusInformation.Box.sites,
+        TNLean.PEPS.TorusInformation.Box.mem_sites,
+        TNLean.PEPS.TorusInformation.LocalTerms,
+        TNLean.PEPS.TorusInformation.IsTorusGround,
+        TNLean.PEPS.TorusInformation.Covered}
+    \leanok
+    \uses{def:peps_tip_pairs}
+    On a square torus of side $n\ge1$ use the maximum $d$ of the
+    two cyclic distances. Take $q\ge1$ levels per spin and Hermitian
+    terms with nonempty supports of diameter at most $R$. Each site
+    is incident to terms of total norm at most $J$. Assume the sum
+    has a normalized ground vector $\Omega$ spanning the ground
+    space and gap at least $\Delta>0$. Let $V$ be a product of
+    cyclic intervals and $U\subseteq V$. We require that for every
+    $t\ge1$, the points of $U$ within distance $t$ of the exterior
+    of $V$ lie in at most $k$ balls of radius $Dt$.
+\end{definition}
+
+\begin{lemma}[Centered cycle order]
+    \label{lem:peps_torus_order}
+    \lean{TNLean.PEPS.TorusInformation.index,
+        TNLean.PEPS.TorusInformation.index_injective,
+        TNLean.PEPS.TorusInformation.axis,
+        TNLean.PEPS.TorusInformation.axis_val,
+        TNLean.PEPS.TorusInformation.axis_dist,
+        TNLean.PEPS.TorusInformation.centered,
+        TNLean.PEPS.TorusInformation.centered_lt,
+        TNLean.PEPS.TorusInformation.exterior_witness,
+        TNLean.PEPS.TorusInformation.Box.order,
+        TNLean.PEPS.TorusInformation.Box.prefix,
+        TNLean.PEPS.TorusInformation.physical,
+        TNLean.PEPS.TorusInformation.Box.dist,
+        TNLean.PEPS.TorusInformation.Box.exterior,
+        TNLean.PEPS.TorusInformation.Covered.near,
+        TNLean.PEPS.TorusInformation.Box.open_clearance,
+        TNLean.PEPS.TorusInformation.Covered.of_marks,
+        TNLean.PEPS.TorusInformation.Covered.of_clearance}
+    \leanok
+    \uses{def:peps_torus_cover}
+    There is a permutation of the sites into the open square that
+    multiplies distances by at most two and preserves any lower
+    bound on the clearance of $U$ to the exterior of $V$. The
+    covering condition holds there with parameters $k,2D$.
+    For clearance $s$ with $n\le Ds$, the original condition holds
+    with $k=1$. Alternatively, $k$ fixed marks with distance to
+    the nearest mark at most $D(1+d(x,y))$ for $x\in U,y\notin V$
+    give the original condition with parameters $k,2D$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    In each coordinate start at $c=a+\lfloor w/2\rfloor$, where
+    the interval is $a,\ldots,a+w-1$. List the sites in order
+    $c,c-1,c+1,c-2,c+2,\ldots$. The position of $c+j$ for
+    $0\le j<n$ is $\min(2j,2(n-j)-1)$. This is injective and
+    has step size at most two. The interval becomes the first
+    $w$ positions. For $0\le i<w$ the new distance of $a+i$ to
+    the exterior is at least $\min(i+1,w-i)$ if there is any
+    exterior. One of the two old exterior neighbors witnesses
+    that bound. Use a coordinate outside the rectangle to find
+    an old exterior point at most as far from the given interior
+    point as the new one. The old covering therefore suffices
+    after doubling the radii. The last two assertions follow
+    from $n\le Dt$ whenever any close pair occurs in the first
+    case and $1+t\le2t$ in the second.
+\end{proof}
+
+\begin{lemma}[Opening the Hamiltonian]
+    \label{lem:peps_torus_ground}
+    \lean{TNLean.PEPS.TorusInformation.Box.plane,
+        TNLean.PEPS.TorusInformation.Box.range,
+        TNLean.PEPS.TorusInformation.Box.admissible,
+        TNLean.PEPS.TorusInformation.Box.vector,
+        TNLean.PEPS.TorusInformation.Box.information,
+        TNLean.PEPS.TorusInformation.Box.vector_norm,
+        TNLean.PEPS.TorusInformation.Box.config,
+        TNLean.PEPS.TorusInformation.Box.vector_plane,
+        TNLean.PEPS.TorusInformation.LocalTerms.support,
+        TNLean.PEPS.TorusInformation.LocalTerms.collect,
+        TNLean.PEPS.TorusInformation.LocalTerms.collect_hermitian,
+        TNLean.PEPS.TorusInformation.LocalTerms.collect_sum,
+        TNLean.PEPS.TorusInformation.LocalTerms.collect_norm,
+        TNLean.PEPS.TorusInformation.LocalTerms.ground,
+        TNLean.PEPS.TorusInformation.IsTorusGround.norm,
+        TNLean.PEPS.TorusInformation.IsTorusGround.open_square,
+        TNLean.PEPS.TorusInformation.LocalTerms.translates,
+        TNLean.PEPS.TorusInformation.LocalTerms.square}
+    \leanok
+    \uses{def:peps_torus_cover,def:square_range_ground_states,lem:peps_torus_order}
+    The permuted state is the unique ground state on an open
+    square of side $n$, with range $4R$, term bound $J$ and
+    the same gap. All regional mutual informations are preserved
+    under the same permutation. In the initial hypotheses,
+    translates of a fixed $r$ by $r$ term of norm at most $J_0$
+    give $R=r$ and $J=r^2J_0$ when $1\le r\le n$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Each graph distance is bounded by twice the new sup distance.
+    Group terms of equal support. Their norms sum to at most
+    $J$ by considering any one site of this support. The full
+    matrix is conjugated by the basis permutation. For a fixed
+    translated term, each incident translate is determined by
+    the offset of the given site.
+\end{proof}
+
+\begin{theorem}[Information on a torus]
+    \label{thm:peps_torus_information}
+    \lean{TNLean.PEPS.TorusInformation.torus_information,
+        TNLean.PEPS.TorusInformation.torus_product}
+    \leanok
+    \uses{def:peps_torus_cover}
+    Fix $q,R,J,\Delta,k,D$. There exist $C,c>0$ such that
+    for every torus as above, $E\subseteq V^c$ and
+    $d(x,y)\ge s$ for all $x\in U,y\notin V$,
+    \[
+       I_\Omega(U:V^c)\le C e^{-cs},\qquad
+       \|\rho_{UE}-\rho_U\otimes\rho_E\|_1
+          \le \sqrt{2C}\,e^{-cs/2}.
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_torus_order,lem:peps_torus_ground,thm:peps_tip_information}
+    Apply the open-square information bound in the centered order.
+    Monotonicity on the exterior and Pinsker's inequality give
+    the second assertion.
+\end{proof}
+
+\begin{definition}[Matching and buffering]
+    \label{def:peps_torus_match}
+    \lean{TNLean.PEPS.TorusInformation.Matches,
+        TNLean.PEPS.TorusInformation.matches_iff,
+        TNLean.PEPS.TorusInformation.Matches.restrict,
+        TNLean.PEPS.TorusInformation.Matches.trans,
+        TNLean.PEPS.TorusInformation.Buffered,
+        TNLean.PEPS.TorusInformation.Buffered.disjoint}
+    \leanok
+    \uses{def:peps_torus_cover}
+    Two windows with the same labels match to $\delta$ if all
+    contraction expectations differ by at most $\delta$ in
+    absolute value. This is equivalent to a bound of $\delta$ on
+    the full trace norm of the difference of the labelled states.
+    Restriction preserves this bound and composition adds errors.
+    In a pure target state $\psi$ call $X$ buffered from $P$ if a
+    window avoiding $P$ matches a torus rectangle $V$ to $\delta$
+    and $X$ corresponds to $U\subseteq V$ at clearance at least
+    $s$. In particular $X$ and $P$ are disjoint.
+\end{definition}
+
+\begin{lemma}[An arbitrary exterior register]
+    \label{lem:peps_torus_transfer}
+    \lean{TNLean.PEPS.TorusInformation.Matches.entropy,
+        TNLean.PEPS.TorusInformation.Matches.region_entropy,
+        TNLean.PEPS.TorusInformation.exterior_identity,
+        TNLean.PEPS.TorusInformation.Matches.exterior,
+        TNLean.PEPS.TorusInformation.Matches.register,
+        TNLean.PEPS.TorusInformation.transferred_information,
+        TNLean.PEPS.TorusInformation.register_identity,
+        TNLean.PEPS.TorusInformation.register_entropy}
+    \leanok
+    \uses{def:peps_torus_match,thm:peps_torus_information}
+    Assume $n\le Ds$. There are $c,C>0$ depending only on
+    $q,R,J,\Delta,D$ such that a buffered comparison gives
+    \[
+       I_\psi(X:P)\le b,\qquad
+       b=C e^{-cs}+12\sqrt{\delta/2}\,(1+n^2\log q).
+    \]
+    If $Y=(X\cup P)^c$ is also buffered from $P$ with the same
+    parameters, then $S_\psi(P)\le b$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Purity expresses $I(U:V^c)$ as $S(U)+S(V)-S(V\setminus U)$.
+    Each entropy changes by at most
+    $4\sqrt{\delta/2}\,(1+|V|\log q)$ by continuity. Enlarge $P$
+    to the full target exterior and apply the one-ball case on
+    the source. The second conclusion follows from the exact
+    identity $I_\psi(X:P)+I_\psi(Y:P)=2S_\psi(P)$.
+\end{proof}
+
+\begin{theorem}[One physical state from two windows]
+    \label{thm:peps_torus_extract}
+    \lean{TNLean.PEPS.TorusInformation.largest_weight,
+        TNLean.PEPS.TorusInformation.eigenstate_error,
+        TNLean.PEPS.TorusInformation.eigenstate_commute,
+        TNLean.PEPS.TorusInformation.pure_of_small_entropy,
+        TNLean.PEPS.TorusInformation.pure_replacement,
+        TNLean.PEPS.TorusInformation.replace_tests,
+        TNLean.PEPS.TorusInformation.extract_physical}
+    \leanok
+    \uses{lem:peps_torus_transfer}
+    Under the two comparisons above, let $b<\log 2$ and let
+    $\rho$ be the state on the physical spins $P^c$ in any
+    labeling. There exists one unit vector $u$ on these spins with
+    \[
+       \|\rho-|u\rangle\langle u|\|_1\le 2b .
+    \]
+    Every operator commuting with $\rho$ commutes with
+    $|u\rangle\langle u|$. Every other marginal comparison for
+    $\rho$ of error $\eta$ holds for $u$ with error $\eta+2b$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Purity bounds $S(\rho)=S_\psi(P)\le b$. The largest eigenvalue
+    $\lambda$ is at least $e^{-b}>1/2$ by the entropy bound
+    $-\log\lambda\le S(\rho)$. Its projection is a function of
+    $\rho$ and has rank one. Removing the corresponding weighted
+    projection leaves a positive operator of trace $1-\lambda$.
+    The triangle inequality gives the error $2(1-\lambda)\le2b$.
+    Restrict the comparison to any test and compose.
+\end{proof}

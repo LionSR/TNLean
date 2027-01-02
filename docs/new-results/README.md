@@ -357,6 +357,15 @@ suffices after multiplying $J$ by $5^r$. With distinct supports, the
 [termwise norm variant](../../TNLean/PEPS/Approximation/Local/SparsePEPS.lean#L154)
 applies directly.
 
+## Two windows on a square torus
+
+[How two windows certify a pure state](torus-information.md)
+transfers the point-contact estimate to square tori of every size.
+Two overlapping buffered comparisons give a pure state on the
+physical spins with the same exact density symmetries and controlled
+full trace error. The construction preserves the spin alphabet and
+requires no gap assumption on the state being tested.
+
 ## Ordered transverse ferromagnets
 
 [An entanglement area law for ordered transverse ferromagnets](ferromagnetic-mtp2-area-law.md)
