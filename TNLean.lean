@@ -3437,8 +3437,13 @@ public import TNLean.PEPS.Approximation.Local.SquareClustering
 public import TNLean.PEPS.Approximation.Local.TileProduct
 public import TNLean.PEPS.Approximation.Local.TilePurification
 public import TNLean.PEPS.Approximation.Local.TileWindows
+public import TNLean.PEPS.Approximation.Local.TorusBlockEnergy
 public import TNLean.PEPS.Approximation.Local.TorusCircuitLayers
 public import TNLean.PEPS.Approximation.Local.TorusDiagonalInteraction
+public import TNLean.PEPS.Approximation.Local.TorusEnergySlopes
+public import TNLean.PEPS.Approximation.Local.TorusFieldSlopes
+public import TNLean.PEPS.Approximation.Local.TorusGroundMarginals
+public import TNLean.PEPS.Approximation.Local.TorusTypicalMarginals
 public import TNLean.PEPS.Approximation.Local.WindowPEPS
 public import TNLean.PEPS.Approximation.Local.WindowParameters
 public import TNLean.PEPS.Approximation.Local.WindowShifts

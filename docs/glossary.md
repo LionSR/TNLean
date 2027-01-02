@@ -5806,6 +5806,30 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | `TNLean.Network.IsOverlapNetworkState T ψ` | `ψ` is the exact contraction, with identity bond matrices, of a network with a bond from `j` to `i ≠ j` whenever one region `T k` contains both (`TNLean.Network.SharesRegion T i j`); this bond has dimension `(dim X j)^(2 c)`, with `c` the number of regions containing `j` | arXiv:2011.12127, lines 561 and 597. Obtained in `TNLean.Network.isOverlapNetworkState_prod_mulVec` for ordered products of local operators on a product vector; closed under multiples by `TNLean.Network.IsOverlapNetworkState.smul`. The bonds join all sites of a region, not only nearest neighbours. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
 
+## Local marginals at almost every translated field
+
+[One local limit at almost every translated field, Sections 1–3](new-results/torus-typical-marginals.md)
+treats a fixed interaction perturbed by one translated Hermitian field.
+
+- `TNLean.PEPS.TorusEnergy.Supports` gives an affine upper
+  support to an energy curve at a specified parameter.
+  `TNLean.PEPS.TorusEnergy.SurfaceBound` compares two energy
+  curves on a bounded field interval with error inversely proportional
+  to the smaller side. Together with bounded supporting slopes,
+  `TNLean.PEPS.TorusEnergy.ae_bounded_discrepancy` controls
+  slope differences at almost every parameter. A supporting slope
+  can exist without a derivative.
+- `TNLean.PEPS.TorusEnergy.IsGroundMean` means the mean of
+  all translates of a labelled marginal of some normalized ground
+  vector on the specified square torus. `TNLean.PEPS.TorusEnergy.supports_meanState`
+  connects such means to supporting slopes.
+  `TNLean.PEPS.TorusEnergy.ae_groundMean_rate` gives a common
+  limit and an inverse-square-root rate for every ground mean at
+  almost every field. `TNLean.PEPS.TorusEnergy.ae_unique_patchState_rate`
+  uses a unique ground line to pass to individual placements.
+  The exceptional set can include a prescribed field. A gap or a
+  conclusion at the unperturbed interaction does not follow.
+
 ## Growth estimates
 
 ### `TNLean.MPS.AreaLaw.ALVV.IsExpBigO`
