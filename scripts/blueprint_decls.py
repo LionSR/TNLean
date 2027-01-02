@@ -17,12 +17,13 @@ from collections import Counter
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
+from write_badges import lean_code
+
 ROOT = Path(__file__).resolve().parents[1]
 QICLEAN = ROOT / ".lake/packages/qiclean/QICLean"
 LIBRARIES = [ROOT / "TNLean", QICLEAN, ROOT / ".lake/packages/mathlib/Mathlib",
              ROOT / ".lake/packages/batteries/Batteries"]
 COMMENT = re.compile(r"(?<!\\)%.*\n?\s*")
-LEAN_COMMENT = re.compile(r"/-(?:[^-]|-(?!/))*-/|--[^\n]*")
 NAME = re.compile(r"[\w.'!?«»†]+")
 IDENTIFIER = re.compile(r"[\w'!?†]+")
 # The start or end of a scope, and the head of a declaration.
@@ -117,7 +118,7 @@ def declared(directory: Path) -> tuple[set[str], set[str], set[str]]:
     """The declared names, those of them that have fields or constructors, all identifiers."""
     names, types, words = set(), set(), set()
     for path in directory.rglob("*.lean"):
-        text = LEAN_COMMENT.sub(" ", path.read_text(encoding="utf-8"))
+        text = lean_code(path.read_text(encoding="utf-8"))
         words.update(IDENTIFIER.findall(text))
         scopes = []
         for scope, label, kind, name in SCOPE_OR_HEAD.findall(text):

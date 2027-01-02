@@ -15,8 +15,7 @@ done
 
 # No build may write to the source while it is cloned.
 if [ "${TNLEAN_LAKE_LOCK_HELD:-}" != 1 ]; then
-  exec 9<>"$(git rev-parse --path-format=absolute --git-common-dir)/tnlean-lake-cache.lock"
-  python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'
+  exec scripts/lake_build_locked.sh -- "$PWD/scripts/seed_lake_build.sh" "$target" "$source"
 fi
 
 clone=(cp -R --reflink=auto)
