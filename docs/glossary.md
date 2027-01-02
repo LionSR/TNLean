@@ -5776,6 +5776,37 @@ and
 | `Matrix.wordExpand S K p` | For `S, K ≤ R` in a `ℂ`-algebra `R` and `p : ℕ`, the length-`p` word-insertion subspace `⨆ a : Fin p, S ^ a.1 * K * S ^ (p - 1 - a.1)` (equal to `S ^ p` when `K = S` and `0 < p`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Inductive multi-block lifting operator (`Matrix.finrank_le_wordExpand_pi`). |
 | `Matrix.HasWordExpansion S₀` | For a subspace `S₀ ≤ M_d(ℂ)`, every `p > 0` and every `K ≤ S₀` satisfy `finrank ℂ K ≤ finrank ℂ (wordExpand S₀ K p)` | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Established unconditionally for all irreducible `S₀ ≤ M_d(ℂ)` with `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`), yielding unconditional `D ≤ 4` Theorem 4.1 equivalence, arbitrary-`D` multi-4-block lifting, and reducible faithful `D = 5` root bounds (`QuarticRootRank.lean`); for arbitrary matrix dimension `d` across irreducible matrix-rank-`≤ 2` subspaces (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`, `QutritRootRank.lean`), irreducible subspaces of dimension `≤ 4` (`Matrix.hasWordExpansion_of_irreducible_finrank_le_four`, `LowDimWordExpansion.lean`), full left-right skew-symmetric subspaces `P⁻¹ * Skew_d(ℂ) * Q⁻¹` with `d ≥ 3` (`Matrix.hasWordExpansion_of_equiv_skew`, `LowDimWordExpansion.lean`), and irreducible subspaces sending a subspace `U` with `2 ≤ dim U < d ≤ dim U + 2` into a line (`Matrix.hasWordExpansion_of_compressed_line`, `LineCompression.lean`), yielding arbitrary-`D` low-rank root-channel bounds (`LowRankRootRank.lean`) and unconditional qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence across all bond dimensions `D ∈ ℕ` (`QuquartRootRank.lean`); and at `d = 5` for all irreducible matrix-rank-`≤ 3`, `(3, 1)`-compressed, and `(4, 2)`-compressed subspaces (`QuinticCompressedExpansion.lean`, `QuinticRankThreeRootRank.lean`). |
 
+## Projected samples and quantitative local approximation
+
+[Projected tori](new-results/projected-torus.md) separates an estimate
+against a specified finite sample from a comparison with the full
+target family in Question 9 of arXiv:1903.09439.
+
+- `TNLean.PEPS.Approximation.Projection.Ground` asks for a normalized
+  vector spanning the ground line of the sum of translates of one
+  fixed interaction, with the given gap.
+  `TNLean.PEPS.Approximation.Projection.GappedFamily` imposes this
+  at all sufficiently large sides with one gap parameter.
+  `TNLean.PEPS.Approximation.Projection.Ground.homogeneous` gives
+  equality of translated marginals. `TNLean.PEPS.Approximation.Projection.Ground.fold`
+  transports an even sample to a square with four spins per site
+  under the stated Hermiticity and norm bounds.
+- `TNLean.PEPS.Approximation.Projection.LocalRead` requires that,
+  after fixing the recorded outcome, the physical letter at each
+  patch site depend only on the input letter assigned there.
+  `TNLean.PEPS.Approximation.Projection.exists_mean_patch` uses it
+  to retain prescribed data when passing to one pure patch.
+- `TNLean.PEPS.Approximation.Projection.EvenRate` is a power-law
+  estimate on the origin marginals of the even samples.
+  `TNLean.PEPS.Approximation.Projection.PolynomialAt` bounds the
+  bond by a polynomial in inverse accuracy at a fixed test.
+  `TNLean.PEPS.Approximation.Projection.GappedFamily.even_comparison`
+  gives a tensor for each sufficiently large even sample.
+  `TNLean.PEPS.Approximation.Projection.GappedFamily.polynomial`
+  additionally assumes full convergence at the origin and a power
+  rate on even samples to the same limit. A rate on even samples
+  alone leaves convergence on odd samples open.
+
 ## Settings of the two-dimensional area law and PEPS approximation
 
 These structures and predicates name hypothesis lists and conclusions used by several statements.
