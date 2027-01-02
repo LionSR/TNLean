@@ -1,5 +1,16 @@
 # New results
 
+## Gapless physics: a programme for review
+
+[From tensor theorems to gapless physics](gapless-program/README.md)
+ranks five directions chosen from [35 candidates](gapless-program/candidates.md),
+half of them from open statements in the literature on symmetry topological orders
+and half from the theorems of this library. The
+[paper arguments](gapless-program/proofs.md) include a clock chain with two dual charges
+that has no gapped ground state, even with broken symmetry, inequalities for self-dual
+$S_3$ models at finite size, and several counterexamples.
+Nothing in this note is formalized.
+
 ## PEPS row transfer and length-dependent fusion
 
 [Which length-dependent fixed points can be PEPS boundaries?](peps-radial-fusion.md)
