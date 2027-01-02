@@ -4583,6 +4583,121 @@ statement assumes access to a physical operation that sets a virtual bond.
   `MPSTensor.IsBiorthogonalDecomposition.multiplicity_eq_of_isNormal` proves uniqueness
   of multiplicities under positive dimensions and normal block separation.
 
+## Local observations and boundary spectra
+
+### `MPOTensor.Rectangle.IsSiteProduct`
+
+In `TNLean/MPS/Operator/Boundary/IntervalReadout.lean` the value for a
+nonempty interval factors as the value at its first site times the value
+on the remaining sites when those sites are nonempty. Index zero refers
+to one site. The [interval test](new-results/symmetry-boundary/intervals.md)
+uses the ordered product from MPO word evaluation, as proved by
+`MPOTensor.Rectangle.isSiteProduct_evalWord` and
+`MPOTensor.Rectangle.isSiteProduct_mark`.
+`MPOTensor.Rectangle.IsStackCoproduct.readoutAlgebra_eq_all_iff`
+requires this identity on both sides, a spanning one-site reference
+and a stacking coproduct on the reference. It compares the algebras on
+every interval by three tests. It does not infer adjoints, a physical
+support or a seam from closed traces.
+
+### `MPOTensor.Rectangle.HasBoundaryRepair`
+
+In `TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryEnergyWindow.lean`
+each unit vector with a definite nonempty violation set can be replaced
+by a legal unit vector without increasing the total energy away from terms
+of summed bound at most $C$ per violation. The source is the
+[disk construction](new-results/symmetry-boundary/disk.md).
+`MPOTensor.Rectangle.HasBoundaryRepair.eigenspace_eq_map` gives
+eigenspace equality through a window of width $W$ for penalty $J>2C+W$.
+It also needs commuting checks, conservation by the local terms, the term
+bounds, the legal energy lower bound and the injective identification
+of the legal sector. A constraint code alone supplies no repair estimate
+or full-spectrum equivalence.
+
+### `MPOTensor.IsOpenPairing`
+
+The [untwisted ring argument](new-results/symmetry-boundary/minimum.md)
+uses two open insertions for each label. Their equal-side Gram operators
+are the dimension times the identity and their mixed Gram operator is
+the closed MPO. These are the three identities in
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/VacuumProjection.lean`.
+For a representation of the fusion ring,
+`MPOTensor.IsOpenPairing.invariant_iff` and
+`MPOTensor.IsFusionRing.fusionAverage_eq_self_iff` identify agreement
+at the cut with simultaneous dimension eigenvalues.
+`MPOTensor.IsOpenPairing.distance_sq` gives the quantitative version
+under the same hypotheses. A fusion table on
+closed operators need not specify either open insertion.
+
+### `MPOTensor.HasEnergyThreshold`
+
+The [charged trial argument](new-results/symmetry-boundary/charged.md)
+bounds the real energy form of each pair in a given relation below by
+$g$ times the squared norm after subtracting the squared overlap with
+a specified vector. In
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/ChargedThreshold.lean`
+the zero vector omits the subtraction. Given the separation, channel
+weight, disjointness and energy data of `MPOTensor.ChargeInsertion`,
+`MPOTensor.ChargeInsertion.lower` transfers the bound through one
+fusion step and `MPOTensor.ChargeInsertion.gap_le_return_mul` iterates it.
+To interpret the relation as a Hamiltonian gap one must justify the
+domain, the vacuum and the core of trial vectors independently.
+
+### `MPOTensor.ChargeResolution.Edge` and `MPOTensor.ChargeResolution.Reaches`
+
+In `TNLean/MPS/Symmetry/MPOSymmetry/Action/ChargePath.lean` an edge
+joins comparable boundary algebras below a count cap when the second
+has no tracked soft labels absent at the first. A directed walk may
+use the reverse of inclusion for equal sets. In
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryObstruction.lean` a
+vertex reaches a target set if some finite walk ends there. An empty
+walk is allowed. See blueprint `def:mpo_boundary_graph`.
+`MPOTensor.ChargeResolution.walk_of_fusion` requires a closed embedding
+test at positive resolution and persistence of positive thresholds.
+`MPOTensor.ChargeResolution.finite_obstruction_iff` uses in addition
+the stated realizability and sector separation hypotheses at the
+observed point. See [the directed test](new-results/symmetry-boundary/persistent.md).
+
+### `MPOTensor.ChargeResolution.SectorCorner`
+
+In `TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryChargeTest.lean`
+the trial pairs of a simple charge embed into the closure of triples
+of local readings with the whole vector in an excluded subspace.
+The insertion can be unnormalized. See `def:mpo_excluded_sector`.
+For a nonzero insertion,
+`MPOTensor.ChargeResolution.SectorCorner.threshold` transfers a
+uniform energy bound on the excluded component with no loss in the
+constant. `MPOTensor.ChargeResolution.embedding_closed` still needs
+an algebraic separation property for compatible extensions, including
+mixed states, as explained in [the limit proof](new-results/symmetry-boundary/resolution_limit.md).
+
+### `MPOTensor.BoundaryLevelCount.DetectsContacts`
+
+Measure the mixed difference of a log partition function when one
+binary contact changes at each end of a strip. In
+`TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryLevelCount.lean`
+the gain at a facing pair exceeds the possible losses in that row by
+at least $\delta$, allowing either direction at other contacts.
+`MPOTensor.BoundaryLevelCount.DetectsContacts.overlap_le` gives a
+bound exponential in the Hamming distance by summing the differences.
+`MPOTensor.BoundaryLevelCount.DetectsContacts.count_levels` also needs
+unit trial vectors, an exponential energy moment and the stated
+comparison of their Gram entries. The [strip estimates](new-results/symmetry-boundary/strip.md)
+supply the geometric input separately.
+
+### `MPOTensor.TransferRow.RowGrowth`
+
+In `TNLean/MPS/Operator/Boundary/TransferInversion.lean` a row of
+order $n$ is an entire scalar function bounded by $B(1+|z|)^n$
+for some nonnegative $B$. Finite sums preserve the order and products
+add orders. For positive even $n$,
+`MPOTensor.TransferRow.energy_momentum_bound` additionally requires
+reflection, the inversion equation, the fused boundary norm bound
+and the value and logarithmic derivative conditions at zero.
+The [Heisenberg argument](new-results/symmetry-boundary/xxx_lower.md)
+obtains those hypotheses from transfer matrices. The growth bound
+alone does not constrain the energy.
+
 ## Virtual regular group boundaries
 
 The state here is `TNLean.PEPS.regularBoundaryDensity`, with $n+1$
@@ -4746,6 +4861,50 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt` | Definitional (`abbrev`) conditional actual collar mutual-information bound at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–911 and 936–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit`. Caveat: retains the truncated-state witness and the transport smallness hypothesis, whereas `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` transfers the bound to the original ground state `Ω` with one power constant `C`; no equivalence between them without the truncation-to-original transfer step. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` | Definitional (`abbrev`) final-scale original-state collar mutual-information power bounds at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, information constant `C`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_explicit`, feeding the final scanner assembly in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. Caveat: states the mutual-information conclusion at explicit `(N, C, Ce)` under `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, without asserting the other comparator clauses bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 
+## A pure patch from empirical counts
+
+[Empirical patches, Sections 2 and 5](new-results/empirical-patches.md) describes
+the extraction problem and the assumptions needed at each step.
+
+- `TNLean.PEPS.Approximation.Empirical.IsGroundReduction` means a labelled
+  reduction of a normalized unique ground vector on some finite ambient
+  system. Terms have arity at most $k$, their norms at each site sum to
+  at most $J$, and the gap parameter is $\delta$.
+  `TNLean.PEPS.Approximation.Empirical.HasMarginals` specifies one common
+  labelled marginal on the chosen physical factor at every placement.
+  Neither hypothesis supplies an entropy bound or a low-bond approximation.
+- `TNLean.PEPS.Approximation.Empirical.Measurement` requires Hermitian
+  contractions on pairwise disjoint supports. `TNLean.PEPS.Approximation.Empirical.Shift`
+  bounds the spectral distances between blocks coupled by a second
+  operator. `TNLean.PEPS.Approximation.Empirical.Measurement.shift` gives
+  the shift bound for two counts, and `TNLean.PEPS.Approximation.Empirical.Tests`
+  requires Hermitian contractions with pairwise bounded shifts.
+  `TNLean.PEPS.Approximation.Empirical.Layer` gives orthogonal projections
+  on short paths. `TNLean.PEPS.Approximation.Empirical.Layer.tests` supplies
+  the analytic conditions for their scaled, centered counts.
+  `TNLean.PEPS.Approximation.Empirical.IsLayer` only asks for an affine
+  count of idempotents on a path partition, sufficient for the
+  tensor construction in `TNLean.PEPS.Approximation.Empirical.IsLayer.filter`.
+- `TNLean.PEPS.Approximation.Empirical.Bond` bounds a vector's PEPS bonds
+  on a given graph. `TNLean.PEPS.Approximation.Empirical.OperatorBond`
+  bounds a common tensor for both physical indices of an operator.
+  `TNLean.PEPS.Approximation.Empirical.OperatorBond.act` multiplies bond
+  bounds, and `TNLean.PEPS.Approximation.Empirical.OperatorBond.column` gives
+  a vector bound for every column. No converse from separate columns
+  to a common tensor with that bond is used.
+- `TNLean.PEPS.Approximation.Empirical.FilterScale` gives sufficient scalar
+  inequalities for inverse accuracy $t$, including $t^4\le m$.
+  `TNLean.PEPS.Approximation.Empirical.filterScale_eventually` supplies
+  admissible scales. With a path coloring
+  (`TNLean.PEPS.Approximation.Empirical.Coloring`), the entropy bound,
+  and a trace-norm approximation within $1/8$ having bounded column
+  bonds, `TNLean.PEPS.Approximation.Empirical.ground_mean` produces one
+  normalized PEPS controlling the **mean** of its marginals.
+  `TNLean.PEPS.Approximation.Empirical.Square.pure_patch` specializes this
+  to square patches. Individual placements need not be accurate.
+  Uniform compression of arbitrary large ambient samples remains a
+  separate input.
+
 ## Distributed PEPS compression: finite incidence and choice costs
 
 ### Corrected source positions and whole-lifetime gate participation
@@ -4898,6 +5057,42 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   belong to `IsMessageGateApproximation`. It bounds individual coefficients,
   rather than assuming a bound on their sum. It has no private-memory or
   source-Schmidt-rank dimension bound.
+
+## A single tensor from a finite open patch
+
+[Periodic patches](new-results/periodic-patch.md) gives a
+finite-to-periodic construction for the local question in
+arXiv:1903.09439, Section 2.2.
+
+- `TNLean.PEPS.Approximation.Periodic.Next` allows one clock step
+  or a reset after a permitted length. `TNLean.PEPS.Approximation.Periodic.Legal`
+  matches the phases on the four edges. `TNLean.PEPS.Approximation.Periodic.ValidAt`
+  imposes this at a site. `TNLean.PEPS.Approximation.Periodic.Grid.realize`
+  recovers two cyclic clocks from validity everywhere.
+  `TNLean.PEPS.Approximation.Periodic.Grid.Separated` asks for a physical
+  marker discrepancy off the test. `TNLean.PEPS.Approximation.Periodic.Grid.separated`
+  obtains it for distinct grids on sufficiently large tori.
+- `TNLean.PEPS.Approximation.Periodic.OpenBonds.Ends` pins
+  absent outgoing edges. `TNLean.PEPS.Approximation.Periodic.OpenBonds.Allowed`
+  also enforces the actual virtual ranges. `TNLean.PEPS.Approximation.Periodic.OpenBonds.value`
+  recovers the original open coefficients with padding.
+  `TNLean.PEPS.Approximation.Periodic.Test.Fits` fixes the ket and bra
+  letters at tested sites and identifies them elsewhere.
+  `TNLean.PEPS.Approximation.Periodic.Test.Match` tests the record letters
+  when a label is absent from the patch. `TNLean.PEPS.Approximation.Periodic.Test.one_patch`
+  evaluates a test supported inside one patch.
+- `TNLean.PEPS.Approximation.Periodic.HasLocalLimit` requires
+  convergence to a single labelled marginal along every choice of
+  positions. `TNLean.PEPS.Approximation.Periodic.Entry.Realizes` also
+  requires the repeated tensor to be eventually nonzero.
+  `TNLean.PEPS.Approximation.Periodic.Entry.Approximates` asks instead
+  for eventual nonvanishing and a common limit of the full trace-norm
+  errors at most the prescribed tolerance. It does not require
+  convergence of the target itself.
+  `TNLean.PEPS.Approximation.Periodic.synthesize` gives a tensor realizing
+  the patch construction's limit. `TNLean.PEPS.Approximation.Periodic.synthesize_approximation`
+  uses a target limit to bound the error by the interior mean error
+  plus a boundary term.
 
 ## Nested regional cylinders
 
@@ -5255,6 +5450,36 @@ additional hypotheses of the final entropy or MPS approximation theorems.
 The construction uses an actual first excitation gap. The final entropy
 estimate retains its inverse-gap logarithms. Regional support and normalization
 corrections are documented in `docs/paper-gaps/aklv13_two_block_robustness.tex`.
+
+## Unique commuting ground states on tori
+
+[Commuting square tori, Sections 1–4](new-results/commuting-torus-grounds.md)
+explains how exact local stabilization uses a common eigenvalue of
+the translated interactions.
+
+- `TNLean.PEPS.CommutingTorus.Compatible` requires pairwise
+  commuting orthogonal projections. `TNLean.PEPS.CommutingTorus.LayerOf`
+  allows identities and repetitions from the given family. It does
+  not ensure that a layer contains every constraint.
+  `TNLean.PEPS.CommutingTorus.Joined` means each test on the
+  joined system is a test on one copy, possibly moved by the seam
+  permutation. `TNLean.PEPS.CommutingTorus.Joined.project_ne_zero`
+  and `TNLean.PEPS.CommutingTorus.Joined.rank_le_one` compare the
+  joint spaces under their respective hypotheses.
+- `TNLean.PEPS.CommutingTorus.UniqueSquares` assumes one
+  Hermitian interaction, commuting translates and a unique ground
+  line on every sufficiently large square torus.
+  `TNLean.PEPS.CommutingTorus.SimpleTori` instead requires the
+  joint projection of translated tests to have rank one on **all**
+  sufficiently large rectangles.
+  `TNLean.PEPS.CommutingTorus.UniqueSquares.select_level`
+  obtains the latter condition for the common local spectral
+  projection. The chosen level need not be the lowest local level.
+- `TNLean.PEPS.CommutingTorus.UniqueSquares.stable_ground_marginal`
+  gives exact equality at labelled placements past the size threshold.
+  `TNLean.PEPS.CommutingTorus.UniqueSquares.translate_ground`
+  fixes ground vectors including their phase. These bridges use
+  commutation and give no corresponding statement from a gap alone.
 
 ## Open-boundary square-lattice flux strings and endpoint immobility
 
