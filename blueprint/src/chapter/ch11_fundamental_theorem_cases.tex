@@ -26,10 +26,11 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:sector_bnt_proportional_exact_match,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:cpsv_normal_mpv_phase_gauge}
-    By Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv} no two basis tensors of $P$, or of $Q$, are related by a
-    gauge and a scalar, so Theorem~\ref{thm:sector_bnt_proportional_exact_match} gives $\beta$, and
-    Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} $\zeta_k$ and $Y_k$.
+    \uses{thm:periodic_ft_proportional_supplied_periods,thm:spectral_period_one_normal,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}
+    Normal tensors are the spectrally $1$-periodic tensors (Lemma~\ref{thm:spectral_period_one_normal}), and no two
+    basis tensors of $P$, or of $Q$, are related by a gauge and a scalar
+    (Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}). Apply
+    Corollary~\ref{thm:periodic_ft_proportional_supplied_periods} with all periods equal to one.
 \end{proof}
 
 \subsection{Unitary gauges on normalized sectors}
@@ -159,20 +160,21 @@
     \begin{tnmath}
         \[ \tn{ Q_k } = \zeta_k\,\tn{ U_k & P_{\beta(k)} & U_k^\dagger } \]
     \end{tnmath}
-    Moreover $V^{(N)}(Q_k)=\zeta_k^NV^{(N)}(P_{\beta(k)})$ for every $N$, and
-    there is a sequence $c_N$, nonzero for all sufficiently large $N$, with
-    $c_N^{(\beta(k))}(P)=c_N\,\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
-    sufficiently large $N$.
+    Moreover, for all sufficiently large $N$ there is $c_N\ne0$ with
+    \begin{align}
+        c_N^{(\beta(k))}(P)
+         & = c_N\,\zeta_k^N\,c_N^{(k)}(Q)
+        \label{eq:ft_coeff_identity_threaded}
+    \end{align}
+    for every $k$; the scalar $c_N$ relates the total vectors and is common to all sectors
+    (\cite[lines~1187--1188]{Cirac2016MPDO_arXiv}). Both decompositions may also be empty.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_source,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:gauge_phase_mpv_scaling,lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional}
-    Theorem~\ref{thm:cpgsv_multiblock_ft_source} gives $\beta$ and
-    $Q_k^i=\zeta_kX_kP_{\beta(k)}^iX_k^{-1}$ with $|\zeta_k|=1$.
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} replaces $X_k$ by a unitary with the same
-    phase. Lemmas~\ref{thm:gauge_phase_mpv_scaling}
-    and~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional} relate the vectors and the
-    coefficients.
+    \uses{thm:periodic_ft_proportional_unitary,thm:periodic_equalcase_coefficient_extraction,thm:spectral_period_one_normal,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}
+    Theorem~\ref{thm:periodic_ft_proportional_unitary} with all periods equal to one gives $\beta$, $\zeta_k$ and
+    $U_k$, and Lemma~\ref{thm:periodic_equalcase_coefficient_extraction} compares the coefficients at every
+    large length.
 \end{proof}
 
 \subsection{The equal case}
@@ -183,15 +185,22 @@
 % Local fix (nonzero coefficients): docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex.
 \begin{theorem}[Equal BNT presentations are globally conjugate]%
     \label{thm:cpgsv_equal_case_source}
-    \lean{MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation,
-        MPSTensor.ft_sector_data_of_isBNTSectorPresentation}
+    \lean{MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation}
     \leanok
     \uses{def:cpsv_bnt_sector_presentation,def:same_mpv2_pos}
     Let $A$ and $B$ be tensors with BNT sector presentations $P$ and $Q$, with no
     gauge condition on the basis tensors and no normalization of the copy
-    weights. If $A$ and $B$ generate the same vectors at every positive length, the
-    basis tensors, the copies and the copy weights of $P$ and $Q$ are matched as in
-    (\ref{eq:ft_equal_sector_data}), with phases $\zeta_k$ of modulus one. The
+    weights. If $A$ and $B$ generate the same vectors at every positive length,
+    there are a bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$,
+    phases $|\zeta_k|=1$, invertible matrices $X_k$, and bijections $\tau_k$ of the
+    copies of the matched sectors such that, for all $k$ and $q$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ Q_k } = \zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} }, \qquad
+            \nu_{k,q} =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}. \label{eq:ft_equal_sector_data}
+        \end{equation}
+    \end{tnmath}
+    The
     total tensors $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ then have the same bond
     dimension $D$, and there is one invertible matrix $X\in\GL_D(\C)$ such that,
     for every physical index~$i$,
@@ -201,13 +210,11 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_source,thm:gauge_phase_mpv_scaling,lem:sector_bnt_coeff_identity_via_matched_mpv_phase,lem:sector_bnt_copy_matching_of_coeff_identity,thm:sector_bnt_global_gauge_of_matched_weights}
-    Theorem~\ref{thm:cpgsv_multiblock_ft_source} gives $\beta$, $\zeta_k$ and $X_k$ with
-    $V^{(N)}(Q_k)=\zeta_k^NV^{(N)}(P_{\beta(k)})$, so
-    $c_N^{(\beta(k))}(P)=\zeta_k^Nc_N^{(k)}(Q)$ for large $N$ by
-    Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}.
-    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} matches the copies and weights, and
-    Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} gives $X$.
+    \uses{thm:cpgsv_multiblock_ft_source,thm:periodic_equalcase_global_zgauge,thm:spectral_period_one_normal}
+    Theorem~\ref{thm:cpgsv_multiblock_ft_source} gives $\beta$, $\zeta_k$ and $X_k$.
+    Lemma~\ref{thm:periodic_equalcase_global_zgauge} with all periods equal to one gives matrices
+    $Z_k$ with $Z_k^1=\Id$, so the multiplicities agree up to the phase and the order of the copies, and the
+    similarity between the total tensors is $X$.
 \end{proof}
 
 \begin{corollary}[Canonical Form II unitary refinement in the equal case]%
@@ -225,13 +232,13 @@
     \begin{tnmath}
         \[ \tn{ Q_{\mathrm{tot}} } = \tn{ U & P_{\mathrm{tot}} & U^\dagger } \]
     \end{tnmath}
+    Both decompositions may also be empty.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:cpgsv_equal_case_source,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:sector_bnt_global_gauge_of_matched_weights}
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} makes the $X_k$ of
-    Theorem~\ref{thm:cpgsv_equal_case_source} unitary with the same phases, and
-    Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} gives a unitary similarity.
+    \uses{thm:periodic_ft_equal_case_trace_preserving,thm:spectral_period_one_normal,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}
+    Apply Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} with all periods equal to one, so that
+    every $Z_k$ is the identity.
 \end{proof}
 
 \subsection{Arbitrary tensors after blocking}
@@ -316,9 +323,8 @@
 \begin{proof}\leanok
     \uses{lem:after_blocking_common_block_injective_bnt,cor:sector_bnt_proportional_unitary_sector_match}
     Let $p$ be a common multiple of the lengths of Lemma~\ref{lem:after_blocking_common_block_injective_bnt}.
-    Proportionality passes to $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$. If some $V^{(N)}(A)\ne0$, infinitely many are,
-    so some $V^{(N)}(B)\ne0$, and conversely. So $P$ and $Q$ are both empty, or
-    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} applies.
+    Proportionality passes to $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$; apply
+    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match}.
 \end{proof}
 
 \begin{theorem}[Fundamental theorem for arbitrary tensors, equal case]%
@@ -348,7 +354,6 @@
 
 \begin{proof}\leanok
     \uses{lem:after_blocking_common_block_injective_bnt,cor:sector_bnt_equal_unitary_global_gauge}
-    Let $p$ be a common multiple of the lengths of Lemma~\ref{lem:after_blocking_common_block_injective_bnt}. As $A$ and
-    $B$ have the same vectors, $P$ and $Q$ are both empty, or
-    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} applies.
+    Let $p$ be a common multiple of the lengths of Lemma~\ref{lem:after_blocking_common_block_injective_bnt} and
+    apply Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} to $P$ and $Q$.
 \end{proof}

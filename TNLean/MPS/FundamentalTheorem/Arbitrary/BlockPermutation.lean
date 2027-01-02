@@ -16,6 +16,7 @@ import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import QICLean.Kraus.IrreducibleAction
 
 /-!
@@ -55,6 +56,8 @@ blockwise structure of `Z` in that theorem is not stated here.
   Theorem `thm:fundamental-general`.
 * `MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor`: arXiv:2011.12127,
   Corollary `II_cor2`.
+* `MPTensor.CanonicalFormData.gaugeEquiv_of_sameMPV₂Pos`: two canonical forms of the same bond
+  dimension.
 
 ### References
 
@@ -332,6 +335,36 @@ theorem dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor [Fintype α
     (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal' k).no_invariant_proj
       (hnormal' k).spectral_radius_one) h
   exact ⟨hrel.dim_eq, hrel⟩
+
+open scoped Matrix in
+/-- **Equal case for canonical forms of the same bond dimension.** Two tensors in canonical form
+with the same bond dimension `D` and the same states at every positive length are gauge
+equivalent. The canonical forms may have different numbers of coordinates on which all letters
+vanish; the unused coordinates are matched by completing the coisometric inclusions of the two
+direct sums to a unitary matrix.
+
+The cited corollary compares the direct sums of the normal blocks; for different bond dimensions
+the tensors themselves are not similar. See `docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
+
+Source: arXiv:1606.00608, Corollary 2.11, lines 354--361; arXiv:2011.12127, lines 1891--1900. -/
+theorem _root_.MPTensor.CanonicalFormData.gaugeEquiv_of_sameMPV₂Pos [Fintype α]
+    {A B : MPTensor α (Fin D)} (dataA : CanonicalFormData A) (dataB : CanonicalFormData B)
+    (h : SameMPV₂Pos A B) : GaugeEquiv A B := by
+  have hadm {A : MPTensor α (Fin D)} (data : CanonicalFormData A) (k) :
+      IsAdmissible (data.blocks k) :=
+    .of_isIrreducibleFamily_of_spectralRadius_eq_one (data.blocks_normal k).no_invariant_proj
+      (data.blocks_normal k).spectral_radius_one
+  have hrel := isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos dataA.weights_ne_zero
+    dataB.weights_ne_zero (hadm dataA) (hadm dataB)
+    (dataA.sameMPV₂Pos_toTensorFromBlocks.symm.trans
+      (h.trans dataB.sameMPV₂Pos_toTensorFromBlocks))
+  obtain ⟨n, S, U, hS, hU, hA⟩ : ∃ (n : ℕ) (S : MPTensor α (Fin n)) (U : Matrix (Fin n) (Fin D) ℂ),
+      IsGaugeRelated S (toTensorFromBlocks dataB.weights dataB.blocks) ∧ U * Uᴴ = 1 ∧
+      ∀ i, A i = Uᴴ * S i * U :=
+    ⟨_, _, dataA.ambient_coisometry, hrel, dataA.coisometric, dataA.reconstruct⟩
+  obtain rfl := hS.dim_eq
+  exact .of_coisometry_reconstruction U dataB.ambient_coisometry hU dataB.coisometric hA
+    dataB.reconstruct (isGaugeRelated_iff_gaugeEquiv.1 hS)
 
 end MPSTensor
 

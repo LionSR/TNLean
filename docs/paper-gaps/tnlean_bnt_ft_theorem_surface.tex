@@ -33,15 +33,14 @@ not normalize the weights. The same holds for
     \item \leanid{MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation}
           (Theorem~2.10);
     \item \leanid{MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation}
-          (Corollary~2.11);
-    \item \leanid{MPSTensor.ft_sector_data_of_isBNTSectorPresentation}
-          (the matched copies and weights, lines~1182--1192).
+          (Corollary~2.11, with the matched copies and weights of lines~1182--1192).
 \end{itemize}
 They are in \doclink{TNLean/MPS/FundamentalTheorem/Sectors/Presentation}, and the
 blueprint entries of the two source statements cite them.
 
-No gauge has to be chosen in the proofs, since a normal tensor has spectral radius
-one and its overlaps converge as in the source. All phases have modulus one.
+The proofs take all periods equal to one in the theorems for irreducible forms of
+arXiv:1708.00029, Theorems~3.4 and~3.8: a normal tensor is an irreducible tensor of
+spectral radius one and period one. No gauge has to be chosen. All phases have modulus one.
 
 If the basis tensors are left-canonical,
 \begin{align}
@@ -52,15 +51,14 @@ If the basis tensors are left-canonical,
 the similarities can be chosen unitary
 \cite[Corollary~A.6, lines~1197--1199]{Cirac2016MPDO_arXiv}. These are
 \leanid{MPSTensor.fundamentalTheorem_proportional_canonicalForm_unitary} and
-\leanid{MPSTensor.fundamentalTheorem_equal_canonicalForm_unitary} in
-\doclink{TNLean/MPS/FundamentalTheorem/Sectors/Fundamental}. Every basis of normal
+\leanid{MPSTensor.fundamentalTheorem_equal_canonicalForm_unitary}. Every basis of normal
 tensors can be brought into this gauge without changing the copies, the weights or
 the matrix product vectors
 (\leanid{MPSTensor.IsBNTSectorPresentation.exists_leftCanonical_withBasis}).
 
 The theorem
-\leanid{MPTensor.CanonicalFormData.fundamentalTheorem_equal_ambient_canonicalForm}
-starts from two nonzero tensors in canonical form of the same bond dimension,
+\leanid{MPTensor.CanonicalFormData.gaugeEquiv_of_sameMPV₂Pos}
+starts from two tensors in canonical form of the same bond dimension,
 including the vanishing summand, and gives a similarity between the tensors
 themselves. For different bond dimensions there is no such similarity, and
 Corollary~2.11 has to be read on the retained blocks.
@@ -88,9 +86,7 @@ the canonical form requires.
 In the proportional case the two sides of
 (\ref{eq:tnlean_bnt_ft_theorem_surface_power_sums}) agree up to a factor $c_N$ that
 is the same for all basis tensors and need not be a power, and the weights are not
-determined. The conjugation of the total tensors in
-\leanid{MPSTensor.ft_sector_bnt_proportional_global_gauge_of_coeff_identity}
-therefore has (\ref{eq:tnlean_bnt_ft_theorem_surface_power_sums}) as a hypothesis;
+determined, so the total tensors need not be conjugate;
 see \path{docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex}.
 
 \section{Arbitrary tensors}

@@ -24,8 +24,6 @@ The similarities are pairs of mutually inverse rectangular matrices, `Matrix m n
   decompositions, where the basis tensors and the copies of each are matched.
 * `MPSTensor.SectorDecomposition.exists_conj_toTensorFromBlocks_of_matched`: the statement for a
   direct sum and its grouping into sectors.
-* `MPSTensor.SectorDecomposition.exists_conj_toTensor_of_matched_weights`: the case where the
-  phases of the blocks cancel against those of the weights.
 
 ## References
 
@@ -187,76 +185,5 @@ theorem SectorDecomposition.exists_conj_toTensorFromBlocks_of_matched {P : Secto
     simp only [hc] at this
     rw [this, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, h₂, Matrix.mul_one,
       ← Matrix.mul_assoc, h₂, Matrix.one_mul]
-
-/-- A similarity across an identification `D₁ = D₂` of bond dimensions is a pair of mutually
-inverse rectangular matrices. -/
-theorem exists_rectangular_conj_of_cast {D₁ D₂ : ℕ} (h : D₁ = D₂) {ζ : ℂ}
-    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (X : GL (Fin D₂) ℂ)
-    (hX : ∀ i, B i = ζ • ((X : Matrix (Fin D₂) (Fin D₂) ℂ) *
-      (cast (congr_arg (fun n => MPTensor α (Fin n)) h) A) i *
-      ((X⁻¹ : GL (Fin D₂) ℂ) : Matrix (Fin D₂) (Fin D₂) ℂ))) :
-    ∃ (Y : Matrix (Fin D₂) (Fin D₁) ℂ) (Y' : Matrix (Fin D₁) (Fin D₂) ℂ),
-      Y * Y' = 1 ∧ Y' * Y = 1 ∧
-      ((X : Matrix (Fin D₂) (Fin D₂) ℂ) ∈ Matrix.unitaryGroup (Fin D₂) ℂ → Y' = Yᴴ) ∧
-      ∀ i, B i = ζ • (Y * A i * Y') := by
-  subst h
-  exact ⟨X, (X⁻¹ : GL (Fin D₁) ℂ), X.mul_inv, X.inv_mul,
-    fun hu => left_inv_eq_right_inv X.inv_mul (Matrix.mem_unitaryGroup_iff.1 hu), hX⟩
-
-/-- Two tensors related by a pair of mutually inverse rectangular matrices have the same bond
-dimension and are related by a similarity across this identification. -/
-theorem exists_cast_conj_of_rectangular {n m : ℕ}
-    {A : MPTensor α (Fin n)} {B : MPTensor α (Fin m)}
-    {Y : Matrix (Fin m) (Fin n) ℂ} {Y' : Matrix (Fin n) (Fin m) ℂ}
-    (hYY' : Y * Y' = 1) (hY'Y : Y' * Y = 1) (hY : ∀ i, B i = Y * A i * Y') :
-    ∃ (h : n = m) (Z : GL (Fin m) ℂ),
-      (Y' = Yᴴ → (Z : Matrix (Fin m) (Fin m) ℂ) ∈ Matrix.unitaryGroup (Fin m) ℂ) ∧
-      ∀ i, B i = (Z : Matrix (Fin m) (Fin m) ℂ) *
-        cast (by rw [h] : Matrix (Fin n) (Fin n) ℂ = Matrix (Fin m) (Fin m) ℂ) (A i) *
-        ((Z⁻¹ : GL (Fin m) ℂ) : Matrix (Fin m) (Fin m) ℂ) := by
-  obtain rfl : n = m := by
-    simpa using Matrix.square_of_invertible Y' Y hY'Y hYY'
-  exact ⟨rfl, ⟨Y, Y', hYY', hY'Y⟩, fun h => Matrix.mem_unitaryGroup_iff.2 (by
-    rw [Matrix.star_eq_conjTranspose, ← h]; exact hYY'), hY⟩
-
-/-- **Global similarity from matched sectors and copy weights** (arXiv:1606.00608, Appendix MPV,
-lines 1189--1192).
-
-Let the sectors of two sector decompositions be matched by a bijection `β`, equalities of bond
-dimensions, phases `ζ_k`, block similarities `X_k` and copy bijections `τ_k`, with
-`Q_k^i = ζ_k X_k P_{β k}^i X_k⁻¹` and `ν_{k,q} = ζ_k⁻¹ μ_{β k, τ_k q}`. Then the phases cancel, and
-the two assembled tensors have the same bond dimension and are related by one similarity. It is
-unitary if every `X_k` is. -/
-theorem SectorDecomposition.exists_conj_toTensor_of_matched_weights {P Q : SectorDecomposition α}
-    (β : Fin Q.basisCount ≃ Fin P.basisCount)
-    (hDim : ∀ k, P.basisDim (β k) = Q.basisDim k)
-    (τ : ∀ k, Fin (Q.copies k) ≃ Fin (P.copies (β k)))
-    (ζ : Fin Q.basisCount → ℂ) (hζ : ∀ k, ζ k ≠ 0)
-    (X : ∀ k, GL (Fin (Q.basisDim k)) ℂ)
-    (hConj : ∀ k i, Q.basis k i =
-      ζ k • ((X k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-        (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-        (((X k)⁻¹ : GL (Fin (Q.basisDim k)) ℂ) :
-          Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)))
-    (hWeight : ∀ k q, Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) :
-    ∃ (hTotal : P.totalDim = Q.totalDim) (Y : GL (Fin Q.totalDim) ℂ),
-      ((∀ k, (X k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) ∈
-          Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ) →
-        (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) ∈
-          Matrix.unitaryGroup (Fin Q.totalDim) ℂ) ∧
-      ∀ i, Q.toTensor i =
-        (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-          cast (by rw [hTotal] :
-              Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-              Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-            (P.toTensor i) *
-          ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) := by
-  choose V V' hVV' hV'V hVu hV using fun k =>
-    exists_rectangular_conj_of_cast (hDim k) (X k) (hConj k)
-  obtain ⟨Y, Y', hYY', hY'Y, hYu, hY⟩ :=
-    exists_conj_toTensor_of_matched β τ Q.weight V V' hVV' hV'V fun k q i => by
-      rw [hV, hWeight, smul_smul, mul_right_comm, inv_mul_cancel₀ (hζ k), one_mul]
-  obtain ⟨hTotal, Z, hZu, hZ⟩ := exists_cast_conj_of_rectangular hYY' hY'Y hY
-  exact ⟨hTotal, Z, fun hX => hZu (hYu fun k => hVu k (hX k)), hZ⟩
 
 end MPSTensor

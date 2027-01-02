@@ -610,7 +610,6 @@ public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 public import TNLean.MPS.CanonicalForm.BNTPresentation.MaximalSubset
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 public import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
@@ -1452,6 +1451,7 @@ public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.FundamentalTheorem.Periodic.TwoSiteUnitCell
+public import TNLean.MPS.FundamentalTheorem.Periodic.WeightEquiv
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
@@ -1558,11 +1558,8 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.UniformReset
 public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
 public import TNLean.MPS.FundamentalTheorem.Sectors.AfterBlocking
-public import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
-public import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
 public import TNLean.MPS.FundamentalTheorem.Sectors.NormalizedComparison
 public import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
-public import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
 public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
 public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData

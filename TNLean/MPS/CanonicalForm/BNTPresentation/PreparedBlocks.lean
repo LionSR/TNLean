@@ -25,8 +25,7 @@ of the block indices by phase equivalence of the matrix product vectors
 (`TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData`) is a presentation of the direct sum by a
 left-canonical basis of normal tensors
 (`isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp`).  No normalization of the weights
-(arXiv:1606.00608, line 246) is needed.  The letterwise reconstruction of the direct sum from this
-basis is in `TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction`.
+(arXiv:1606.00608, line 246) is needed.
 
 Every tensor becomes such a direct sum, up to its matrix product vectors at positive lengths,
 after blocking (`exists_prepared_BNT_blocks_afterBlocking_pos`).

@@ -120,32 +120,33 @@ Corollary~\ref{cor:periodic_ft_arbitrary}).
     use the same scalar in the similarity and in the multiplicity relation.
 \end{definition}
 
-\begin{lemma}[Equal-case coefficient extraction]%
+\begin{lemma}[Comparison of the coefficients]%
     \label{thm:periodic_equalcase_coefficient_extraction}
-    \lean{MPSTensor.SectorDecomposition.coeff_eq_of_sameMPV_of_matched_basis}
+    \lean{MPSTensor.SectorDecomposition.exists_forall_coeff_eq_of_matched_basis}
     \leanok
-    \uses{def:same_mpv2_pos,def:periodic_tensor,lem:paper_decomp_formula,thm:periodic_basis_nonzero_subfamily_li,thm:pgvwc07_normalized_periodic_state_vector_decomposition}
+    \uses{def:scalar_gauge_equiv,def:periodic_tensor,def:sector_weight_data}
     Let
     \[
         A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i), \qquad
         B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)
     \]
-    be two multiplicity-bearing decompositions whose bases are matched by a
-    bijection $\pi\colon J\to K$ and nonzero scalars $\zeta_j$ with
-    \[ \ket{V^{(N)}(A_j)}=\zeta_j^{N}\ket{V^{(N)}(B_{\pi(j)})} \]
-    for every length $N$, with $\{A_j\}_{j\in J}$ pairwise non-repeated and
-    $A_j$ spectrally $m_j$-periodic. If $\mc{V}^+(A)=\mc{V}^+(B)$, then there is
-    an $N_0$ such that
-    \[ \tr\bigl(R_j^{N}\bigr) =\zeta_j^{-N}\,\tr\bigl(S_{\pi(j)}^{N}\bigr) \]
-    for every $N\ge N_0$ with $m_j\mid N$ and every $j\in J$.
-    This is \cite[lines~672--680]{DeLasCuevas2017Irreducible}; the source absorbs the
+    be two multiplicity-bearing decompositions with $\{A_j\}_{j\in J}$ pairwise non-repeated and
+    $A_j$ spectrally $m_j$-periodic. Let $\pi\colon J\to K$ be a bijection such that $A_j$ and
+    $B_{\pi(j)}$ are similar carrying a scalar $\zeta_j$ with $|\zeta_j|=1$. There is an $N_0$ such that, for every
+    $N\ge N_0$ and every scalar $c$ with $\ket{V^{(N)}(A)}=c\ket{V^{(N)}(B)}$,
+    \[ \zeta_j^N\tr\bigl(R_j^{N}\bigr) =c\,\tr\bigl(S_{\pi(j)}^{N}\bigr) \]
+    for every $j\in J$ with $m_j\mid N$. For $c=1$
+    this is \cite[lines~672--680]{DeLasCuevas2017Irreducible}; the source absorbs the
     phase $\zeta_j$ into $S_j$ at
-    \cite[lines~667--671]{DeLasCuevas2017Irreducible}.
+    \cite[lines~667--671]{DeLasCuevas2017Irreducible}. For normal tensors it is
+    \cite[lines~1187--1188]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:paper_decomp_formula} the combination of the $\ket{V^{(N)}(A_j)}$ with coefficients
-    $\tr(R_j^N)-\zeta_j^{-N}\tr(S_{\pi(j)}^N)$ vanishes. The vectors with $m_j\nmid N$ are zero by
+    \uses{lem:paper_decomp_formula,thm:periodic_basis_nonzero_subfamily_li,thm:pgvwc07_normalized_periodic_state_vector_decomposition}
+    Since $\ket{V^{(N)}(A_j)}=\zeta_j^N\ket{V^{(N)}(B_{\pi(j)})}$, by Lemma~\ref{lem:paper_decomp_formula} the combination
+    of the $\ket{V^{(N)}(A_j)}$ with coefficients
+    $\tr(R_j^N)-c\,\zeta_j^{-N}\tr(S_{\pi(j)}^N)$ vanishes. The vectors with $m_j\nmid N$ are zero by
     Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}, the others independent for large
     $N$ by Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}.
 \end{proof}
@@ -181,7 +182,7 @@ Corollary~\ref{cor:periodic_ft_arbitrary}).
     $B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be two multiplicity-bearing
     decompositions, with $\{A_j\}_{j\in J}$ pairwise non-repeated and $A_j$
     spectrally $m_j$-periodic. Let $\pi\colon J\to K$ be a bijection, $\xi_j$
-    nonzero scalars and $Y_j$ invertible matrices with
+    scalars of modulus one and $Y_j$ invertible matrices with
     \[ A_j^i=\xi_jY_jB_{\pi(j)}^iY_j^{-1} \]
     for every $j$ and $i$. If $\mc{V}^+(A)=\mc{V}^+(B)$, then there are
     diagonal matrices $Z_j$ and an invertible matrix $Y$ that satisfy the

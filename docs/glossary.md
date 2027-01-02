@@ -362,7 +362,7 @@ so a renamed or deleted declaration must be updated here in the same change.
   `MPTensor.CanonicalFormData.BNTRefinement.isBNTSectorPresentation`, and
   presentations of tensors with the same matrix product vectors agree up to
   permutation, dimension identification, gauge, phase and the matching weights
-  through `MPSTensor.ft_sector_data_of_isBNTSectorPresentation`.
+  through `MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation`.
   `MPSTensor.IsLeftCanonicalBNTPresentation` extends this predicate (a
   presentation of `P.toTensor` with left-canonical basis tensors), and
   `MPSTensor.IsBNTSectorPresentation.exists_leftCanonical_withBasis` puts every

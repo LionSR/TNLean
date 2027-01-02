@@ -10,7 +10,7 @@ public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
-import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
+import TNLean.MPS.FundamentalTheorem.Periodic.WeightEquiv
 import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import QICLean.Analysis.Order.ComplexPhasePositivity
@@ -160,30 +160,32 @@ variable [Fintype α]
 
 /-! ## Comparison of the multiplicities -/
 
-/-- **Comparison of coefficients in the equal case.** If the bases of two tensors in irreducible
-form are matched up to phases `ξ_j` and the tensors generate the same vectors, then
-`tr R_j^N = ξ_j^{-N} tr S_{π(j)}^N` at all large multiples `N` of the period of the `j`-th block.
+/-- **Comparison of coefficients.** Let the basis tensors of two tensors in irreducible form be
+matched up to phases `ξ_j`. At every large length `N` at which `V(A) = c V(B)`, the multiplicities
+of matched blocks whose period divides `N` satisfy `ξ_j^N tr R_j^N = c tr S_{π(j)}^N`. The scalar
+`c` is the same for all blocks.
 
-Source: arXiv:1708.00029, theorem `thm:bdequal`, lines 672--680. -/
-theorem SectorDecomposition.coeff_eq_of_sameMPV_of_matched_basis
+Source: arXiv:1708.00029, theorem `thm:bdequal`, lines 672--680, for `c = 1`; arXiv:1606.00608,
+Appendix MPV, lines 1187--1188, for normal tensors. -/
+theorem SectorDecomposition.exists_forall_coeff_eq_of_matched_basis
     {P Q : SectorDecomposition α} {period : Fin P.basisCount → ℕ}
     (hPer : ∀ j, IsSpectrallyPeriodic (period j) (P.basis j))
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
-    (perm : Fin P.basisCount ≃ Fin Q.basisCount) {ξ : Fin P.basisCount → ℂ} (hξ : ∀ j, ξ j ≠ 0)
-    (hBasis : ∀ (j : Fin P.basisCount) (N : ℕ) (σ : Fin N → α),
-      mpv (P.basis j) σ = ξ j ^ N * mpv (Q.basis (perm j)) σ)
-    (hSame : SameMPV₂Pos P.toTensor Q.toTensor) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ j, period j ∣ N →
-      P.coeff N j = (ξ j)⁻¹ ^ N * Q.coeff N (perm j) := by
+    (perm : Fin P.basisCount ≃ Fin Q.basisCount) {ξ : Fin P.basisCount → ℂ} (hξ : ∀ j, ‖ξ j‖ = 1)
+    (hBasis : ∀ j, ScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ c : ℂ, (∀ σ : Fin N → α, mpv P.toTensor σ = c * mpv Q.toTensor σ) →
+      ∀ j, period j ∣ N → ξ j ^ N * P.coeff N j = c * Q.coeff N (perm j) := by
   obtain ⟨N₀, h⟩ := exists_forall_coeff_eq_zero_of_isSpectrallyPeriodic P.basis hPer hNonRep
-  refine ⟨N₀ + 1, fun N hN j hj => sub_eq_zero.1 (h N (by omega)
-    (fun j => P.coeff N j - (ξ j)⁻¹ ^ N * Q.coeff N (perm j)) (fun σ => ?_) j hj)⟩
-  have hs := hSame N (by omega) σ
-  rw [P.mpv_toTensor_eq_sum_coeff, Q.mpv_toTensor_eq_sum_coeff,
-    ← Equiv.sum_comp perm fun k => Q.coeff N k * mpv (Q.basis k) σ] at hs
-  simp only [sub_mul, Finset.sum_sub_distrib, hs, sub_eq_zero]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [hBasis, inv_pow, mul_mul_mul_comm, inv_mul_cancel₀ (pow_ne_zero N (hξ j)), one_mul]
+  refine ⟨N₀, fun N hN c hc j hj => ?_⟩
+  have hξN (j) : ξ j ^ N ≠ 0 := pow_ne_zero N (Complex.ne_zero_of_norm_eq_one (hξ j))
+  have h0 := h N hN (fun j => P.coeff N j - c * Q.coeff N (perm j) / ξ j ^ N) (fun σ => ?_) j hj
+  · rw [sub_eq_zero.1 h0, mul_div_cancel₀ _ (hξN j)]
+  · have hs := hc σ
+    rw [P.mpv_toTensor_eq_sum_coeff, Q.mpv_toTensor_eq_sum_coeff,
+      ← Equiv.sum_comp perm fun k => Q.coeff N k * mpv (Q.basis k) σ, Finset.mul_sum] at hs
+    simp only [sub_mul, Finset.sum_sub_distrib, hs, sub_eq_zero]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [(hBasis j).mpv_eq, ← mul_assoc, ← mul_assoc, div_mul_cancel₀ _ (hξN j)]
 
 /-- **The multiplicity gauge and the global similarity.** Let the blocks of two tensors in
 irreducible form be matched by a bijection, phases `ξ_j` and similarities `X_j`, and let the
@@ -196,7 +198,7 @@ theorem SectorDecomposition.exists_isEqualCaseGauge
     {P Q : SectorDecomposition α} {period : Fin P.basisCount → ℕ}
     (hPer : ∀ j, IsSpectrallyPeriodic (period j) (P.basis j))
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
-    (perm : Fin P.basisCount ≃ Fin Q.basisCount) {ξ : Fin P.basisCount → ℂ} (hξ : ∀ j, ξ j ≠ 0)
+    (perm : Fin P.basisCount ≃ Fin Q.basisCount) {ξ : Fin P.basisCount → ℂ} (hξ : ∀ j, ‖ξ j‖ = 1)
     (X : ∀ j, Matrix (Fin (P.basisDim j)) (Fin (Q.basisDim (perm j))) ℂ)
     (X' : ∀ j, Matrix (Fin (Q.basisDim (perm j))) (Fin (P.basisDim j)) ℂ)
     (hXX' : ∀ j, X j * X' j = 1) (hX'X : ∀ j, X' j * X j = 1)
@@ -206,24 +208,28 @@ theorem SectorDecomposition.exists_isEqualCaseGauge
       (Y : Matrix (Fin P.totalDim) (Fin Q.totalDim) ℂ)
       (Y' : Matrix (Fin Q.totalDim) (Fin P.totalDim) ℂ),
       IsEqualCaseGauge P Q period perm ξ z Y Y' ∧ ((∀ j, X' j = (X j)ᴴ) → Y' = Yᴴ) := by
-  obtain ⟨N₀, hN₀⟩ := coeff_eq_of_sameMPV_of_matched_basis hPer hNonRep perm hξ
-    (fun j N σ => ScalarGaugeEquiv.mpv_eq ⟨X j, X' j, hXX' j, hX'X j, hrel j⟩ σ) hSame
-  choose τ hτ using fun j => matched_sector_weight_pow_equiv_of_period_multiple j (perm j)
-    (period j) (inv_ne_zero (hξ j)) (n₀ := N₀) fun n hn => hN₀ (period j * n)
-      (hn.le.trans (Nat.le_mul_of_pos_left n (hPer j).period_pos)) j (dvd_mul_right _ _)
+  obtain ⟨N₀, hN₀⟩ := exists_forall_coeff_eq_of_matched_basis hPer hNonRep perm hξ
+    fun j => ⟨X j, X' j, hXX' j, hX'X j, hrel j⟩
+  have hξ₀ (j) : ξ j ≠ 0 := Complex.ne_zero_of_norm_eq_one (hξ j)
+  choose τ hτ using fun j => matched_sector_weight_pow_equiv_of_period_multiple (P := Q) (Q := P)
+    (perm j) j (period j) (hξ₀ j) (n₀ := N₀) fun n hn => by
+      have hN := hn.le.trans (Nat.le_mul_of_pos_left n (hPer j).period_pos)
+      simpa using (hN₀ (period j * n) hN 1 (by simpa using hSame _ (Nat.mul_pos
+        (hPer j).period_pos (Nat.zero_lt_of_lt hn))) j (dvd_mul_right _ _)).symm
   have hne (j) (q : Fin (P.copies j)) : ξ j * P.weight j q ≠ 0 :=
-    mul_ne_zero (hξ j) (P.weight_ne_zero j q)
+    mul_ne_zero (hξ₀ j) (P.weight_ne_zero j q)
   let z : (j : Fin P.basisCount) → Fin (P.copies j) → ℂ := fun j q =>
-    Q.weight (perm j) ((τ j).symm q) / (ξ j * P.weight j q)
+    Q.weight (perm j) (τ j q) / (ξ j * P.weight j q)
   have hz (j) (q : Fin (P.copies j)) :
-      z j q * (ξ j * P.weight j q) = Q.weight (perm j) ((τ j).symm q) :=
+      z j q * (ξ j * P.weight j q) = Q.weight (perm j) (τ j q) :=
     div_mul_cancel₀ _ (hne j q)
   have hzm (j) (q : Fin (P.copies j)) : z j q ^ period j = 1 := by
-    rw [div_pow, hτ, inv_inv, Equiv.apply_symm_apply, div_self (pow_ne_zero _ (hne j q))]
-  obtain ⟨Y, Y', hYY', hY'Y, hYu, hY⟩ := exists_conj_toTensor_of_matched perm
-    (fun j => (τ j).symm) (fun j q => z j q * P.weight j q) X X' hXX' hX'X fun j q i => by
+    rw [div_pow, div_eq_one_iff_eq (pow_ne_zero _ (hne j q)), mul_pow, hτ, ← mul_pow,
+      mul_inv_cancel_left₀ (hξ₀ j)]
+  obtain ⟨Y, Y', hYY', hY'Y, hYu, hY⟩ := exists_conj_toTensor_of_matched perm τ
+    (fun j q => z j q * P.weight j q) X X' hXX' hX'X fun j q i => by
       rw [hrel, smul_smul, ← hz, mul_assoc, mul_comm (P.weight j q)]
-  refine ⟨z, Y, Y', ⟨hzm, fun j => ⟨(τ j).symm, hz j⟩, hYY', hY'Y,
+  refine ⟨z, Y, Y', ⟨hzm, fun j => ⟨τ j, hz j⟩, hYY', hY'Y,
     fun i => (P.multiplicityGauge_mul_toTensor z i).trans (hY i),
     fun i => (P.multiplicityGauge_mul_toTensor z i).trans
       (toTensorFromBlocks_mul_blockScalarMatrix _ P.flatWeight P.flatBasis i).symm, ?_, ?_⟩, hYu⟩
@@ -291,7 +297,7 @@ theorem fundamentalTheorem_periodic_equalCase_leftCanonical
   choose U hU₁ hU₂ hrel using id hU
   obtain ⟨z, Y, Y', hY, hYu⟩ := SectorDecomposition.exists_isEqualCaseGauge
     (fun j => (hPerP j).isSpectrallyPeriodic) hNonRepP perm
-    (fun j => Complex.ne_zero_of_norm_eq_one (hξ j)) U (fun j => (U j)ᴴ) hU₁ hU₂ hrel hSame
+    hξ U (fun j => (U j)ᴴ) hU₁ hU₂ hrel hSame
   obtain rfl := hYu fun _ => rfl
   exact ⟨perm, ξ, z, Y, hξ, hper, hU, hY⟩
 
@@ -335,7 +341,7 @@ theorem fundamentalTheorem_periodic_equalCase_irreducibleForm
   choose ξ hξ hS using fun j => hetRepeatedBlocks_iff_exists_scalarGaugeEquiv.1 (h j).2
   choose X X' hXX' hX'X hrel using id hS
   obtain ⟨z, Y, Y', hY, -⟩ := SectorDecomposition.exists_isEqualCaseGauge hPerP hNonRepP perm
-    (fun j => Complex.ne_zero_of_norm_eq_one (hξ j)) X X' hXX' hX'X hrel hSame
+    hξ X X' hXX' hX'X hrel hSame
   exact ⟨periodP, periodQ, perm, ξ, z, Y, Y', hPerP, hPerQ, hξ, fun j => (h j).1, hS, hY⟩
 
 /-- Multiplicities matched to unit-modulus multiplicities also have modulus one.
