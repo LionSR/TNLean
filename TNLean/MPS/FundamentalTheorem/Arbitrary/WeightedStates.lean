@@ -190,13 +190,8 @@ theorem tfae_weightedStates (A : MPSTensor d DA) (B : MPSTensor d DB)
           (∀ k, IsAdmissible (C k)) ∧
             Nonempty (MultiBlockCompression (weightTensor A V) Finset.univ C) ∧
             Nonempty (MultiBlockCompression (weightTensor B U) Finset.univ C)] := by
-  tfae_have 1 → 3 := fun h => by
-    obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp h
-    refine sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq N₁ fun w hw => ?_
-    rw [trace_evalWord_weightTensor, trace_evalWord_weightTensor]
-    have h1 := hN₁ w.length hw w.get
-    simp only [mpv_eq, coeff_eq, List.ofFn_get] at h1
-    linear_combination h1
+  tfae_have 1 → 3 := fun h => sameMPV₂Pos_of_eventually_mpv_eq <| h.mono fun N hN σ => by
+    rw [mpv_weightTensor, mpv_weightTensor, hN σ]
   tfae_have 3 → 2 := sameMPV₂Pos_weightTensor_iff.1
   tfae_have 2 → 1 := fun h => eventually_atTop.2 ⟨1, fun N hN => h N hN⟩
   tfae_have 3 ↔ 4 := sameMPV₂Pos_iff_exists_multiBlockCompression

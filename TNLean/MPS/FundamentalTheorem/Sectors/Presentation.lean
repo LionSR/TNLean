@@ -5,38 +5,38 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
-import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
-import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
-import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
-import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import QICLean.Analysis.Order.ComplexPhasePositivity
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+import TNLean.MPS.CanonicalForm.Periodic.NormalCanonicalPeriodOne
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 
 /-!
 # The Fundamental Theorem on presentations by bases of normal tensors
 
 The Fundamental Theorem of matrix product vectors (arXiv:1606.00608, Theorem 2.10 and
 Corollary 2.11, lines 349--361) is stated for tensors in canonical form, with no gauge
-condition on their normal blocks, and this is how it is proved here. The basis tensors are
-matched by the uniqueness of a basis of normal tensors
-(`SectorDecomposition.exists_equiv_mpvBlockPhaseEquiv`); comparison of coefficients then matches
-the copies and their weights.
+condition on their normal blocks. Normal tensors are the irreducible tensors of spectral radius
+one and period one, and the elements of a basis of normal tensors are pairwise non-repeated, so
+the theorem is the case of period one of the theorem for irreducible forms
+(arXiv:1708.00029, theorems `thm:bd` and `thm:bdequal`). The roots of unity `Z` of the periodic
+equal case are then equal to one.
+
+If the basis tensors are left-canonical, the similarities are unitary
+(arXiv:1606.00608, Corollary A.6, lines 1197--1199).
 
 ## Main results
 
 * `fundamentalTheorem_proportional_of_isBNTSectorPresentation`: the proportional case,
   arXiv:1606.00608, Theorem 2.10.
-* `ft_sector_data_of_isBNTSectorPresentation`: the equal case with matched copies and
-  weights, arXiv:1606.00608, Appendix A, lines 1182--1192.
-* `fundamentalTheorem_equal_of_isBNTSectorPresentation`: the equal case,
-  arXiv:1606.00608, Corollary 2.11.
-* `MPTensor.CanonicalFormData.fundamentalTheorem_equal_ambient_canonicalForm`: the equal case for
-  two canonical forms in a common ambient bond dimension.
+* `fundamentalTheorem_equal_of_isBNTSectorPresentation`: the equal case, with the matched copies
+  and weights, arXiv:1606.00608, Corollary 2.11 and Appendix A, lines 1182--1192.
+* `fundamentalTheorem_proportional_canonicalForm_unitary`,
+  `fundamentalTheorem_equal_canonicalForm_unitary`: the two cases with unitary similarities.
+
+**Local fix (nonzero coefficients):** The canonical-form data used throughout this module list only
+nonzero block coefficients, following the convention documented in
+`docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex`.
 -/
 
 @[expose] public section
@@ -44,24 +44,54 @@ the copies and their weights.
 open MPTensor
 
 open scoped Matrix
+open Filter
 
 namespace MPSTensor
 
-variable {α : Type*} {D : ℕ}
+variable {α : Type*} [Fintype α] {D D₁ D₂ : ℕ}
 
-/-- **Copy weights from coefficient identities** (arXiv:1606.00608, Appendix MPV, line 1188, with
-the finite power-sum lemma of lines 1155--1163).
+/-! ### Normal tensors as periodic tensors of period one -/
 
-If the matched sectors satisfy `P.coeff N (β k) = ζ_k ^ N * Q.coeff N k` from some length on, then
-their copies are matched by bijections `τ_k` with `ν_{k,q} = ζ_k⁻¹ μ_{β k, τ_k q}`. -/
-theorem exists_copyEquiv_of_coeff_identity {P Q : SectorDecomposition α}
-    (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ) (hζ : ∀ k, ζ k ≠ 0)
-    (hCoeff : ∀ k, ∃ N₀, ∀ N > N₀, P.coeff N (β k) = ζ k ^ N * Q.coeff N k) :
-    ∃ τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)),
-      ∀ k q, Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q) := by
-  choose N₀ hN₀ using hCoeff
-  choose τ hτ using fun k => matched_sector_weight_equiv (β k) k (hζ k) (hN₀ k)
-  exact ⟨τ, hτ⟩
+/-- The basis tensors of a presentation have period one. -/
+theorem IsBNTSectorPresentation.isSpectrallyPeriodic_one {A : MPTensor α (Fin D)}
+    {P : SectorDecomposition α} (hP : IsBNTSectorPresentation A P) (j : Fin P.basisCount) :
+    IsSpectrallyPeriodic 1 (P.basis j) :=
+  isSpectrallyPeriodic_one_iff.2 (hP.basis_normal j)
+
+/-- Distinct basis tensors of a presentation are not repeated blocks. -/
+theorem IsBNTSectorPresentation.not_hetRepeatedBlocks {A : MPTensor α (Fin D)}
+    {P : SectorDecomposition α} (hP : IsBNTSectorPresentation A P) (i j : Fin P.basisCount)
+    (hij : i ≠ j) : ¬ HetRepeatedBlocks (P.basis i) (P.basis j) :=
+  fun ⟨h, hr⟩ => hP.blocks_not_gaugePhaseEquiv i j hij h hr.toGaugePhaseEquiv
+
+/-- Left-canonical basis tensors are periodic tensors of period one. -/
+theorem IsLeftCanonicalBNTPresentation.isPeriodic_one {P : SectorDecomposition α}
+    (hP : IsLeftCanonicalBNTPresentation P) (j : Fin P.basisCount) : IsPeriodic 1 (P.basis j) :=
+  have h := hP.toIsBNTSectorPresentation.isSpectrallyPeriodic_one j
+  ⟨h.irreducible, hP.basis_left_canonical j, h.period_pos, h.peripheral_eq⟩
+
+omit [Fintype α] in
+/-- For blocks of period one the relations of the equal case lose the roots of unity: the
+multiplicities of matched blocks agree up to a reordering and the phase, and the two tensors are
+similar. -/
+theorem IsEqualCaseGauge.of_period_one {P Q : SectorDecomposition α}
+    {perm : Fin P.basisCount ≃ Fin Q.basisCount} {ξ : Fin P.basisCount → ℂ}
+    {z : (j : Fin P.basisCount) → Fin (P.copies j) → ℂ}
+    {Y : Matrix (Fin P.totalDim) (Fin Q.totalDim) ℂ}
+    {Y' : Matrix (Fin Q.totalDim) (Fin P.totalDim) ℂ}
+    (h : IsEqualCaseGauge P Q (fun _ => 1) perm ξ z Y Y') :
+    (∀ j, ∃ τ : Fin (P.copies j) ≃ Fin (Q.copies (perm j)),
+      ∀ q, ξ j * P.weight j q = Q.weight (perm j) (τ q)) ∧
+    ∀ i, P.toTensor i = Y * Q.toTensor i * Y' := by
+  obtain rfl : z = fun _ _ => 1 := funext₂ fun j q => by simpa using h.pow_period j q
+  refine ⟨fun j => by simpa using h.weight j, fun i => ?_⟩
+  have h1 : P.multiplicityGauge (fun _ _ => 1) = 1 := by
+    simp [SectorDecomposition.multiplicityGauge, blockScalarMatrix]
+  simpa [h1] using h.conj i
+
+variable {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {P Q : SectorDecomposition α}
+
+/-! ### The Fundamental Theorem -/
 
 /-- **Fundamental Theorem of matrix product vectors, proportional case**
 (arXiv:1606.00608, Theorem 2.10, lines 349--352; arXiv:2011.12127, Theorem 4.4).
@@ -70,199 +100,109 @@ Let `A` and `B` be presented by bases of normal tensors `P` and `Q`, with no gau
 on the basis tensors and no normalization of the copy weights.  If `A` and `B` generate
 eventually proportional nonzero matrix product vectors, the two bases have the same number of
 elements, and after a bijection `β` every basis tensor of `Q` is a phase of unit modulus times
-a gauge transform of the matched basis tensor of `P`. -/
-theorem fundamentalTheorem_proportional_of_isBNTSectorPresentation [Fintype α]
-    {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    {P Q : SectorDecomposition α}
+a similarity transform of the matched basis tensor of `P`. -/
+theorem fundamentalTheorem_proportional_of_isBNTSectorPresentation
     (hP : IsBNTSectorPresentation A P) (hQ : IsBNTSectorPresentation B Q)
     (hProp : EventuallyNonzeroProportionalMPV₂ A B) :
-    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-      (ζ : Fin Q.basisCount → ℂ)
-      (Y : (k : Fin Q.basisCount) → GL (Fin (Q.basisDim k)) ℂ),
-      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-      (∀ (k : Fin Q.basisCount) (i : α),
-        Q.basis k i =
-          ζ k • ((Y k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-            (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-            (((Y k)⁻¹ : GL (Fin (Q.basisDim k)) ℂ) :
-              Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ))) := by
-  obtain ⟨β, hβ⟩ := SectorDecomposition.exists_equiv_mpvBlockPhaseEquiv
-    hP.basis_normal hP.blocks_not_gaugePhaseEquiv
-    hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv <| by
-      filter_upwards [hProp, Filter.eventually_gt_atTop 0] with N ⟨c, hc, hEq⟩ hN
-      exact ⟨c, hc, fun σ => by
-        rw [← hP.sameMPV₂Pos N hN σ, ← hQ.sameMPV₂Pos N hN σ, hEq σ]⟩
-  choose hDim hGPE using fun k => (hβ k).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-    (hP.basis_normal (β k)) (hQ.basis_normal k)
-  choose Y ζ _ hConj using hGPE
-  exact ⟨β, hDim, ζ, Y, fun k => norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
-    (hP.basis_normal (β k)) (hQ.basis_normal k) (hDim k) (hConj k), hConj⟩
-
-/-- **Equal case with matched copies and weights** (arXiv:1606.00608, Corollary 2.11 and
-Appendix A, lines 1182--1192), with no gauge condition on the basis tensors.
-
-If `A` and `B` are presented by bases of normal tensors `P` and `Q` and generate the same
-matrix product vectors at every positive length, then a bijection `β`, unit phases `ζ_k` and
-similarities `Y_k` match the basis tensors, and bijections `τ_k` match the copies, with the same
-phases in the weights: `Q_k^i = ζ_k Y_k P_{β k}^i Y_k⁻¹` and `ν_{k,q} = ζ_k⁻¹ μ_{β k, τ_k q}`. -/
-theorem ft_sector_data_of_isBNTSectorPresentation [Fintype α]
-    {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    {P Q : SectorDecomposition α}
-    (hP : IsBNTSectorPresentation A P) (hQ : IsBNTSectorPresentation B Q)
-    (hEqual : SameMPV₂Pos A B) :
-    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-      (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)))
-      (ζ : Fin Q.basisCount → ℂ)
-      (Y : (k : Fin Q.basisCount) → GL (Fin (Q.basisDim k)) ℂ),
-      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-      (∀ (k : Fin Q.basisCount) (i : α),
-        Q.basis k i =
-          ζ k • ((Y k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-            (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-            (((Y k)⁻¹ : GL (Fin (Q.basisDim k)) ℂ) :
-              Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ))) ∧
-      ∀ (k : Fin Q.basisCount) (q : Fin (Q.copies k)),
-        Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q) := by
-  obtain ⟨β, hDim, ζ, Y, hζ, hConj⟩ := fundamentalTheorem_proportional_of_isBNTSectorPresentation
-    hP hQ hEqual.toNonzeroProportionalMPV₂.eventually
-  obtain ⟨τ, hτ⟩ := exists_copyEquiv_of_coeff_identity β ζ
-    (fun k => Complex.ne_zero_of_norm_eq_one (hζ k))
-    (coeff_identity_via_matched_mpv_phase hP.eventually_li
-      (hP.sameMPV₂Pos.symm.trans (hEqual.trans hQ.sameMPV₂Pos)) β ζ fun k _ _ σ =>
-        mpv_eq_pow_mul_of_cast_gaugePhase (hDim k) (hConj k) σ)
-  exact ⟨β, hDim, τ, ζ, Y, hζ, hConj, hτ⟩
+    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ),
+      (∀ k, ‖ζ k‖ = 1) ∧ ∀ k, ScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k)) := by
+  have hQP : EventuallyNonzeroProportionalMPV₂ Q.toTensor P.toTensor := by
+    filter_upwards [hProp.symm, eventually_gt_atTop 0] with N ⟨c, hc, hEq⟩ hN
+    exact ⟨c, hc, fun σ => by rw [← hP.sameMPV₂Pos N hN σ, ← hQ.sameMPV₂Pos N hN σ, hEq σ]⟩
+  obtain ⟨β, h⟩ := fundamentalTheorem_periodic_proportional_sectorDecomposition Q P
+    _ _ hQ.isSpectrallyPeriodic_one hP.isSpectrallyPeriodic_one hQ.not_hetRepeatedBlocks
+    hP.not_hetRepeatedBlocks hQP
+  choose ζ hζ hS using fun k => hetRepeatedBlocks_iff_exists_scalarGaugeEquiv.1 (h k).2
+  exact ⟨β, ζ, hζ, hS⟩
 
 /-- **Fundamental Theorem of matrix product vectors, equal case**
-(arXiv:1606.00608, Corollary 2.11, lines 354--361).
+(arXiv:1606.00608, Corollary 2.11, lines 354--361, and Appendix A, lines 1182--1192).
 
-Let `P` and `Q` be presentations by bases of normal tensors of their assembled tensors, with
-no gauge condition on the basis tensors and no normalization of the copy weights.  If the
-assembled tensors generate the same matrix product vectors at every positive length, they have
-the same bond dimension and are related by one global similarity. -/
-theorem fundamentalTheorem_equal_of_isBNTSectorPresentation [Fintype α]
-    {P Q : SectorDecomposition α}
-    (hP : IsBNTSectorPresentation P.toTensor P) (hQ : IsBNTSectorPresentation Q.toTensor Q)
-    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
-    ∃ (hTotal : P.totalDim = Q.totalDim) (Y : GL (Fin Q.totalDim) ℂ),
-      ∀ i : α,
-        Q.toTensor i =
-          (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-            cast (by rw [hTotal] :
-                Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-                Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-              (P.toTensor i) *
-            (((Y)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-              Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) := by
-  obtain ⟨β, hDim, τ, ζ, Y, hζ, hConj, hWeight⟩ :=
-    ft_sector_data_of_isBNTSectorPresentation hP hQ hEqual
-  obtain ⟨hTotal, Z, -, hZ⟩ := SectorDecomposition.exists_conj_toTensor_of_matched_weights
-    β hDim τ ζ (fun k => Complex.ne_zero_of_norm_eq_one (hζ k)) Y hConj hWeight
-  exact ⟨hTotal, Z, hZ⟩
+Let `A` and `B` be presented by bases of normal tensors `P` and `Q`, with no gauge condition on
+the basis tensors and no normalization of the copy weights. If `A` and `B` generate the same
+matrix product vectors at every positive length, then a bijection `β`, unit phases `ζ_k` and
+similarities match the basis tensors, bijections `τ_k` match the copies with
+`ν_{k,q} = ζ_k⁻¹ μ_{β k, τ_k q}`, and the assembled tensors are related by one global similarity. -/
+theorem fundamentalTheorem_equal_of_isBNTSectorPresentation
+    (hP : IsBNTSectorPresentation A P) (hQ : IsBNTSectorPresentation B Q)
+    (hEqual : SameMPV₂Pos A B) :
+    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ)
+      (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k))),
+      (∀ k, ‖ζ k‖ = 1) ∧ (∀ k, ScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+      (∀ k q, Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) ∧
+      ScalarGaugeEquiv 1 Q.toTensor P.toTensor := by
+  obtain ⟨β, ζ, hζ, hS⟩ := fundamentalTheorem_proportional_of_isBNTSectorPresentation hP hQ
+    hEqual.toNonzeroProportionalMPV₂.eventually
+  choose X X' hXX' hX'X hX using id hS
+  obtain ⟨z, Y, Y', hY, -⟩ := SectorDecomposition.exists_isEqualCaseGauge
+    hQ.isSpectrallyPeriodic_one hQ.not_hetRepeatedBlocks β hζ X X' hXX' hX'X hX
+    (hQ.sameMPV₂Pos.symm.trans (hEqual.symm.trans hP.sameMPV₂Pos))
+  choose τ hτ using hY.of_period_one.1
+  exact ⟨β, ζ, τ, hζ, hS, fun k q => by
+    rw [← hτ, inv_mul_cancel_left₀ (Complex.ne_zero_of_norm_eq_one (hζ k))],
+    Y, Y', hY.mul_inv, hY.inv_mul, fun i => by rw [one_smul, hY.of_period_one.2]⟩
 
-/-- **Global similarity of proportional forms with equal coefficients.**
+/-! ### Unitary similarities -/
 
-The proportional theorem supplies the bijection, the phases and the similarities. If the
-coefficients of the matched sectors agree up to these phases from some length on, then the copy
-weights match and the assembled tensors are related by one similarity.
+/-- **Proportional case with unitary similarities** (arXiv:1606.00608, Corollary A.6, lines
+1197--1199).
 
-Proportionality alone does not give this coefficient identity: a scalar depending on the length
-remains, so the identity is a hypothesis and not a missing step of the proportional theorem.
-See `docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex`. -/
-theorem ft_sector_bnt_proportional_global_gauge_of_coeff_identity [Fintype α]
-    {P Q : SectorDecomposition α}
-    (hP : IsBNTSectorPresentation P.toTensor P) (hQ : IsBNTSectorPresentation Q.toTensor Q)
+Let the basis tensors of `P` be left-canonical normal tensors, pairwise non-repeated, and likewise
+for `Q`; this holds for every `IsLeftCanonicalBNTPresentation`, and the empty basis is allowed. If
+`P` and `Q` generate eventually proportional nonzero matrix product vectors, their basis tensors are
+matched by a bijection, unit phases and unitary similarities. At every large length `N` the
+coefficients of matched sectors agree up to the powers of the phases and the proportionality
+constant `c` of the two vectors, which is common to all sectors (lines 1167--1170).
+
+This is the complete conclusion on coefficients. In general `c` is not of the form `ξ ^ N`: if `C`
+is a normalized normal tensor, then `P = C ⊕ (1/2) C` and `Q = C ⊕ (1/3) C` have proportional
+matrix product vectors with `c = (1 + 2⁻ᴺ) / (1 + 3⁻ᴺ)`, and the copy weights do not match; see
+`docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex`.
+
+arXiv:2011.12127, line 1905, normalizes `∑ i, A i * (A i)ᴴ = 1` instead of `∑ i, (A i)ᴴ * A i = 1`.
+Transposing all matrices exchanges the two and reverses the chain, so the statements agree. -/
+theorem fundamentalTheorem_proportional_canonicalForm_unitary
+    (hP : ∀ j, IsPeriodic 1 (P.basis j)) (hQ : ∀ k, IsPeriodic 1 (Q.basis k))
+    (hNonRepP : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
+    (hNonRepQ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (Q.basis i) (Q.basis j))
     (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
-    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-      (ζ : Fin Q.basisCount → ℂ)
-      (X : (k : Fin Q.basisCount) → GL (Fin (Q.basisDim k)) ℂ),
-      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-      (∀ (k : Fin Q.basisCount) (i : α),
-        Q.basis k i =
-          ζ k • ((X k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-            (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-            (((X k)⁻¹ : GL (Fin (Q.basisDim k)) ℂ) :
-              Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ))) ∧
-      ((∀ k : Fin Q.basisCount, ∃ N₀, ∀ N > N₀,
-        P.coeff N (β k) = (ζ k) ^ N * Q.coeff N k) →
-        ∃ (hTotal : P.totalDim = Q.totalDim) (Y : GL (Fin Q.totalDim) ℂ),
-          ∀ i, Q.toTensor i =
-            (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-              cast (by rw [hTotal] :
-                  Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-                  Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-                (P.toTensor i) *
-              ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) :
-                Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)) := by
-  obtain ⟨β, hDim, ζ, X, hζ, hConj⟩ := 
-    fundamentalTheorem_proportional_of_isBNTSectorPresentation hP hQ hProp
-  refine ⟨β, hDim, ζ, X, hζ, hConj, fun hCoeff => ?_⟩
-  have hζ' := fun k => Complex.ne_zero_of_norm_eq_one (hζ k)
-  obtain ⟨τ, hτ⟩ := exists_copyEquiv_of_coeff_identity β ζ hζ' hCoeff
-  obtain ⟨hTotal, Y, -, hY⟩ := SectorDecomposition.exists_conj_toTensor_of_matched_weights
-    β hDim τ ζ hζ' X hConj hτ
-  exact ⟨hTotal, Y, hY⟩
+    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ),
+      (∀ k, ‖ζ k‖ = 1) ∧ (∀ k, UnitaryScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+      ∀ᶠ N in atTop, ∃ c : ℂ, c ≠ 0 ∧ ∀ k, P.coeff N (β k) = c * ζ k ^ N * Q.coeff N k := by
+  obtain ⟨β, ζ, hζ, -, hU⟩ := fundamentalTheorem_periodic_proportional_leftCanonical Q P
+    hQ hP hNonRepQ hNonRepP hProp.symm
+  obtain ⟨N₀, hN₀⟩ := SectorDecomposition.exists_forall_coeff_eq_of_matched_basis
+    (fun k => (hQ k).isSpectrallyPeriodic) hNonRepQ β hζ fun k =>
+      (hU k).imp fun _ h => ⟨_, h⟩
+  refine ⟨β, ζ, hζ, hU, ?_⟩
+  filter_upwards [hProp.symm, eventually_ge_atTop N₀] with N ⟨c, hc, hEq⟩ hN
+  refine ⟨c⁻¹, inv_ne_zero hc, fun k => ?_⟩
+  rw [mul_assoc, hN₀ N hN c hEq k (one_dvd N), inv_mul_cancel_left₀ hc]
 
-/-! ### Canonical forms in a common ambient bond dimension -/
+/-- **Equal case with unitary similarities** (arXiv:1606.00608, Corollary A.6, lines 1197--1199,
+with the direct-sum similarity of lines 1189--1192).
 
-/-- Coisometric reconstructions from tensors that are similar across an identification of bond
-dimensions are gauge equivalent. -/
-private lemma gaugeEquiv_of_coisometry_of_conj_cast {A B : MPTensor α (Fin D)} {n m : ℕ}
-    (h : n = m) (e : Matrix (Fin n) (Fin n) ℂ = Matrix (Fin m) (Fin m) ℂ)
-    {S C : MPTensor α (Fin n)} {T E : MPTensor α (Fin m)} (hSC : GaugeEquiv S C)
-    (hTE : GaugeEquiv T E) {Y : GL (Fin m) ℂ}
-    (hST : ∀ i, T i = (Y : Matrix (Fin m) (Fin m) ℂ) * cast e (S i) *
-      ((Y⁻¹ : GL (Fin m) ℂ) : Matrix (Fin m) (Fin m) ℂ))
-    {UA : Matrix (Fin n) (Fin D) ℂ} {UB : Matrix (Fin m) (Fin D) ℂ}
-    (hUA : UA * UAᴴ = 1) (hUB : UB * UBᴴ = 1)
-    (hA : ∀ i, A i = UAᴴ * C i * UA) (hB : ∀ i, B i = UBᴴ * E i * UB) : GaugeEquiv A B := by
-  subst h
-  exact GaugeEquiv.of_coisometry_reconstruction UA UB hUA hUB hA hB
-    (hSC.symm.trans (GaugeEquiv.trans ⟨Y, hST⟩ hTE))
-
-open MPTensor.CanonicalFormData
-
-/-- **Equal-ambient CPSV fundamental theorem.**
-
-Two nonzero CPSV canonical-form tensors in the same ambient bond
-dimension that generate the same matrix product vectors at every positive length
-are gauge equivalent. Unused ambient coordinates are allowed: the ambient lifting
-aligns the possibly different coisometric inclusions of the two exact reconstructions.
-
-This theorem is explicitly homogeneous in the ambient dimension \(D\); it makes no
-heterogeneous ambient-dimension claim. The ambient lifting is a project-derived
-corollary of the cited fundamental theorem and the coisometry-alignment lemma.
-
-**Scope restriction (equal ambient dimension and nonzero tensors):** The theorem
-assumes a common ambient bond dimension and excludes zero tensors. It does not prove
-the heterogeneous ambient statement of the cited source corollary. See
-`docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
-
-Source: arXiv:2011.12127v2, lines 1831--1906; arXiv:1606.00608,
-lines 237--301 and 1135--1199. -/
-theorem _root_.MPTensor.CanonicalFormData.fundamentalTheorem_equal_ambient_canonicalForm
-    [Fintype α] {A B : MPTensor α (Fin D)}
-    (dataA : CanonicalFormData A) (dataB : CanonicalFormData B)
-    (hA : A ≠ 0) (hB : B ≠ 0) (hEqual : SameMPV₂Pos A B) :
-    GaugeEquiv A B := by
-  obtain ⟨P, hP, -, UA, hUA, XA, hRecA⟩ :=
-    dataA.exists_isLeftCanonicalBNTPresentation_exact hA
-  obtain ⟨Q, hQ, -, UB, hUB, XB, hRecB⟩ :=
-    dataB.exists_isLeftCanonicalBNTPresentation_exact hB
-  have hAP : SameMPV₂Pos A P.toTensor := fun N hN σ =>
-    (sameMPV₂Pos_of_coisometry_reconstruction A _ UA hUA hRecA N hN σ).trans
-      (GaugeEquiv.sameMPV ⟨XA, fun _ => rfl⟩ N σ).symm
-  have hBQ : SameMPV₂Pos B Q.toTensor := fun N hN σ =>
-    (sameMPV₂Pos_of_coisometry_reconstruction B _ UB hUB hRecB N hN σ).trans
-      (GaugeEquiv.sameMPV ⟨XB, fun _ => rfl⟩ N σ).symm
-  obtain ⟨β, hDim, τ, ζ, X, hζ, hConj, hWeight⟩ :=
-    ft_sector_data_of_isBNTSectorPresentation hP.toIsBNTSectorPresentation
-      hQ.toIsBNTSectorPresentation (hAP.symm.trans (hEqual.trans hBQ))
-  obtain ⟨hTotal, Y, -, hY⟩ := SectorDecomposition.exists_conj_toTensor_of_matched_weights
-    β hDim τ ζ (fun k => Complex.ne_zero_of_norm_eq_one (hζ k)) X hConj hWeight
-  exact gaugeEquiv_of_coisometry_of_conj_cast hTotal _ ⟨XA, fun _ => rfl⟩ ⟨XB, fun _ => rfl⟩ hY
-    hUA hUB hRecA hRecB
+Under the hypotheses of `fundamentalTheorem_proportional_canonicalForm_unitary` on the basis
+tensors, if `P` and `Q` generate the same matrix product vectors at every positive length, the
+sectors, copies and weights are matched as in
+`fundamentalTheorem_equal_of_isBNTSectorPresentation`, with unitary similarities, and the assembled
+tensors are related by one unitary similarity. -/
+theorem fundamentalTheorem_equal_canonicalForm_unitary
+    (hP : ∀ j, IsPeriodic 1 (P.basis j)) (hQ : ∀ k, IsPeriodic 1 (Q.basis k))
+    (hNonRepP : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
+    (hNonRepQ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (Q.basis i) (Q.basis j))
+    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
+    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ)
+      (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k))),
+      (∀ k, ‖ζ k‖ = 1) ∧ (∀ k, UnitaryScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+      (∀ k q, Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) ∧
+      UnitaryScalarGaugeEquiv 1 Q.toTensor P.toTensor := by
+  obtain ⟨β, ζ, z, Y, hζ, -, hU, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical Q P
+    hQ hP hNonRepQ hNonRepP
+    hEqual.symm
+  choose τ hτ using hY.of_period_one.1
+  exact ⟨β, ζ, τ, hζ, hU, fun k q => by
+    rw [← hτ, inv_mul_cancel_left₀ (Complex.ne_zero_of_norm_eq_one (hζ k))],
+    Y, hY.mul_inv, hY.inv_mul, fun i => by rw [one_smul, hY.of_period_one.2]⟩
 
 end MPSTensor

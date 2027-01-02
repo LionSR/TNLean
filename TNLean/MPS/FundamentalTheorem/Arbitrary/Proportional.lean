@@ -12,7 +12,6 @@ public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.Transfer.Scaling
 import QICLean.Channel.Irreducible.SpectralRadius
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
@@ -26,6 +25,8 @@ import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import TNLean.Algebra.TracePowers
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Tensor.Words.ScaledNormality
 import QICLean.Analysis.Order.ComplexPhasePositivity
 import QICLean.Kraus.Transfer
 
@@ -48,8 +49,8 @@ The theorem on classes of factors for states proportional with arbitrary constan
 
 ## Main results
 
-* `MPSTensor.sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq`: eventual equality of word traces
-  implies all-positive-length state equality.
+* `MPSTensor.sameMPV₂Pos_of_eventually_mpv_eq`: states equal at all large lengths are equal at
+  every positive length.
 * `MPSTensor.exists_periodic_class_decomposition`.
 * `MPSTensor.norm_eq_one_of_isGaugeRelated_smul`: the scalar has modulus one.
 * `MPSTensor.IsSpectrallyPeriodic.period_eq_of_isGaugeRelated_smul`: matched factors have the same
@@ -78,23 +79,26 @@ open scoped Matrix Matrix.Norms.Operator
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} {d : ℕ}
 
 /-- The word `w` repeated `k` times. -/
-private theorem evalWord_flatten_replicate {D : ℕ} (A : MPSTensor d D) (w : List (Fin d))
+private theorem evalWord_flatten_replicate {D : ℕ} (A : MPTensor α (Fin D)) (w : List α)
     (k : ℕ) : Kraus.evalWord A (List.replicate k w).flatten = Kraus.evalWord A w ^ k := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [List.replicate_succ, List.flatten_cons, Kraus.evalWord_append, ih, pow_succ']
 
-/-- **Eventual equality of traces.** Equality of the traces of all words of length at least `N₀`
-implies equality of the states at every positive length. -/
-theorem sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq {DA DB : ℕ} {A : MPSTensor d DA}
-    {B : MPSTensor d DB} (N₀ : ℕ)
-    (h : ∀ w : List (Fin d), N₀ ≤ w.length →
-      Matrix.trace (Kraus.evalWord A w) = Matrix.trace (Kraus.evalWord B w)) :
+/-- **Eventually equal states are equal.** If two tensors have the same states at all large
+lengths, they have the same states at every positive length: the traces of all large powers of a
+matrix determine its trace. -/
+theorem sameMPV₂Pos_of_eventually_mpv_eq {DA DB : ℕ} {A : MPTensor α (Fin DA)}
+    {B : MPTensor α (Fin DB)} (h : ∀ᶠ N in Filter.atTop, ∀ σ : Fin N → α, mpv A σ = mpv B σ) :
     SameMPV₂Pos A B := by
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 h
+  have h (w : List α) (hw : N₀ ≤ w.length) :
+      Matrix.trace (Kraus.evalWord A w) = Matrix.trace (Kraus.evalWord B w) := by
+    simpa only [mpv_eq, coeff_eq, List.ofFn_get] using hN₀ w.length hw w.get
   intro N hN σ
   simp only [mpv_eq, coeff_eq]
   refine Matrix.trace_eq_of_forall_le_trace_pow_eq _ _ N₀ fun k hk => ?_
@@ -269,12 +273,8 @@ theorem exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul {DA DB : �
   obtain ⟨Q'⟩ := (nonempty_multiBlockCompression_iff hadml (B := lam • B)).2 fun w hw => by
     rw [trace_evalWord_smul, Q.trace_evalWord_eq_sum w hw, Finset.mul_sum]
     exact Finset.sum_congr rfl fun t _ => (trace_evalWord_smul lam (C' t) w).symm
-  have hsame : SameMPV₂Pos A (lam • B) := by
-    obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp h
-    refine sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq N₁ fun w hw => ?_
-    have h1 := hN₁ w.length hw w.get
-    simp only [mpv_eq, coeff_eq, List.ofFn_get] at h1
-    rw [h1, trace_evalWord_smul]
+  have hsame : SameMPV₂Pos A (lam • B) :=
+    sameMPV₂Pos_of_eventually_mpv_eq (h.mono fun N hN σ => (hN σ).trans (mpv_smul lam B σ).symm)
   obtain ⟨-, τ, hτ⟩ :=
     P.z_sub_z_eq_and_exists_equiv_isGaugeRelated_of_sameMPV₂Pos Q' hadm hadml hsame
   exact ⟨τ, hτ⟩

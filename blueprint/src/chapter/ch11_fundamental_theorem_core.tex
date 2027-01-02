@@ -1,56 +1,9 @@
-\section{Matched sectors, coefficients and copy weights}
-\label{sec:sector_bnt_full_basis_global_gauge}
+\section{Global gauges of matched sectors}
+\label{sec:ft_equal_global_gauge}
 
 Theorem~\ref{thm:sector_bnt_proportional_exact_match} matches the basis tensors
-of two sector decompositions $P$ and $Q$. The coefficients of the matched
-sectors then determine the numbers of copies and the copy weights.
-
-\begin{lemma}[Coefficient identity from matched phases]%
-    \label{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}
-    \lean{MPSTensor.coeff_identity_via_matched_mpv_phase}
-    \leanok
-    \uses{def:sector_weight_data,def:same_mpv2_pos}
-    As in \cite[Appendix MPV proof, lines~1187--1188]{Cirac2016MPDO_arXiv}, let
-    $P$ and $Q$ be sector decompositions whose total tensors have the same MPV
-    family at every positive length, and let the vectors $\ket{V^{(N)}(P_j)}$ be
-    linearly independent for all sufficiently large $N$. Suppose that there are a bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k\in\C$
-    such that, for every $k$ and every positive length $N$,
-    \begin{tnmath}
-        \begin{equation}
-            \tn[trace]{ Q_k & \cdots & Q_k } = \zeta_k^N\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }
-            \label{eq:ft_phase_relation_hyp}
-        \end{equation}
-    \end{tnmath}
-    Then $c_N^{(\beta(k))}(P)=\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
-    sufficiently large $N$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_single_witness_comparison}
-    Apply Lemma~\ref{lem:sector_bnt_single_witness_comparison} with $c=1$ at every large length.
-\end{proof}
-
-\begin{lemma}[Copy weights from coefficient identities]%
-    \label{lem:sector_bnt_copy_matching_of_coeff_identity}
-    \lean{MPSTensor.exists_copyEquiv_of_coeff_identity}
-    \leanok
-    \uses{def:sector_weight_data}
-    As in \cite[Appendix MPV proof, line~1188]{Cirac2016MPDO_arXiv}, let
-    $\beta:J(Q)\simeq J(P)$ match the sectors of two sector decompositions, and
-    let $\zeta_k$ be nonzero scalars with
-    $c_N^{(\beta(k))}(P)=\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
-    sufficiently large $N$. Then there are bijections $\tau_k$ of the copies of
-    the matched sectors with $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$ for
-    all $k$ and $q$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_matched_sector_weight_equiv}
-    Apply Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} to each matched pair of sectors.
-\end{proof}
-
-\section{The equal-MPV global gauge}
-\label{sec:ft_equal_global_gauge}
+of two sector decompositions. Gauges between matched blocks combine into one
+similarity of the total tensors when the copy weights also match.
 
 \begin{definition}[Flattened block-diagonal gauge]%
     \label{def:global_gauge_of_blocks}
@@ -96,40 +49,6 @@ sectors then determine the numbers of copies and the copy weights.
         =\bigoplus_kc_k\mu_kA_k^i.
     \end{align*}
     For unitary $X_t$, $X_t^{-1}=X_t^\dagger$, so $Y'=Y^\dagger$.
-\end{proof}
-
-\begin{lemma}[Global gauge from matched sectors and copy weights]%
-    \label{thm:sector_bnt_global_gauge_of_matched_weights}
-    \lean{MPSTensor.SectorDecomposition.exists_conj_toTensor_of_matched_weights}
-    \leanok
-    \uses{def:sector_weight_data,def:block_diagonal_tensor}
-    As in \cite[Appendix MPV proof, lines~1189--1192]{Cirac2016MPDO_arXiv}, let
-    the sectors of two sector decompositions $P$ and $Q$ be matched by a
-    bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$, nonzero
-    scalars $\zeta_k$, invertible matrices $X_k$, and bijections $\tau_k$ of the
-    copies such that, for all $k$ and $q$,
-    \begin{tnmath}
-        \begin{equation}
-            \tn{ Q_k } = \zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} }, \qquad
-            \nu_{k,q} =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}. \label{eq:ft_equal_sector_data}
-        \end{equation}
-    \end{tnmath}
-    Then $P_{\mathrm{tot}}$
-    and $Q_{\mathrm{tot}}$ have the same bond dimension $D$, and there is
-    $Y\in\GL_D(\C)$ with \tninline{ \tn{ Q_{\mathrm{tot}} } = \tn{ Y & P_{\mathrm{tot}} & Y^{-1} } }.
-    If every $X_k$ is unitary, then so is $Y$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:periodic_matched_blocks_global_similarity}
-    The phases cancel:
-    \begin{tnmath}
-        \[ \nu_{k,q}\,\tn{ Q_k } = \zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}\,\zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} }
-            = \mu_{\beta(k),\tau_k(q)}\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} } \]
-    \end{tnmath}
-    By Lemma~\ref{thm:periodic_matched_blocks_global_similarity} for the bijection
-    $(k,q)\mapsto(\beta(k),\tau_k(q))$, $Y$ is $\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$ times the permutation matrix
-    of the blocks.
 \end{proof}
 
 \begin{remark}[Proportional sector matching does not determine copy weights]%

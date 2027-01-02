@@ -474,32 +474,24 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
     \label{thm:paperbnt_collapsed_prepared}
     \lean{MPSTensor.isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp,
         MPSTensor.collapsedBntSectorDecomp_sameMPV₂Pos,
-        MPSTensor.norm_collapsedBntSectorDecomp_weight,
-        MPSTensor.exists_isLeftCanonicalBNTPresentation_exact_of_normalTensor_blocks}
+        MPSTensor.norm_collapsedBntSectorDecomp_weight}
     \leanok
     \uses{def:sector_bnt_cf,def:mpv_phase_class_data,def:nt_cpsv,def:same_mpv2_pos,def:left_canonical_tensor}
     Let $B_1,\ldots,B_r$ with $r\geq1$ be left-canonical normal tensors and let
-    $\mu_1,\ldots,\mu_r$ be nonzero.
-    \begin{enumerate}
-        \item Let $P$ be the sector decomposition whose basis tensors are the
-              representatives of the phase classes of $(B_k)_k$ and whose copy weights
-              are the $\mu_k$ multiplied by the scalars relating the $B_k$ to their
-              representatives. Then $P$ is a BNT canonical form which generates the same
-              vectors as $\bigoplus_k\mu_kB_k$ at every positive length, and every copy
-              weight has the modulus of the corresponding $\mu_k$.
-        \item There are a BNT canonical form $P$ of total bond dimension $\sum_kD_k$ and
-              an invertible matrix $Y$ with
-              $\bigoplus_k\mu_kB_k^i=YP_{\mathrm{tot}}^iY^{-1}$ for every physical
-              index $i$.
-    \end{enumerate}
+    $\mu_1,\ldots,\mu_r$ be nonzero. Let $P$ be the sector decomposition whose basis tensors are the
+    representatives of the phase classes of $(B_k)_k$ and whose copy weights
+    are the $\mu_k$ multiplied by the scalars relating the $B_k$ to their
+    representatives. Then $P$ is a BNT canonical form which generates the same
+    vectors as $\bigoplus_k\mu_kB_k$ at every positive length, and every copy
+    weight has the modulus of the corresponding $\mu_k$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_normal_mpv_phase_gauge,thm:cpsv_normal_separated_eventually_li,lem:paper_decomp_formula,lem:gauge_equiv_from_block_gauge}
+    \uses{thm:cpsv_normal_mpv_phase_gauge,thm:cpsv_normal_separated_eventually_li,lem:paper_decomp_formula}
     Distinct representatives are not gauge-phase equivalent, so their vectors are eventually independent by
     Theorem~\ref{thm:cpsv_normal_separated_eventually_li}. By Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}
     \tninline{ \tn{ B_k } = \zeta_k\,\tn{ X_k & C_j & X_k^{-1} } } with $|\zeta_k|=1$ for the representative $C_j$.
-    Absorb $\zeta_k$ into the weight; $Y$ combines the $X_k$ with the permutation of the blocks.
+    Absorb $\zeta_k$ into the weight.
 \end{proof}
 
 \begin{lemma}[Gauge equivalence of direct sums from per-block gauge equivalence]%
@@ -536,65 +528,15 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
     \end{tnmath}
 \end{proof}
 
-\begin{lemma}[Sector BNT form of CPSV canonical data]%
-    \label{thm:cpsv_sector_bnt}
-    \lean{MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation}
-    \leanok
-    \uses{def:cpsv_canonical_form,def:sector_bnt_cf,def:same_mpv2_pos}
-    Let $A$ have CPSV canonical-form data, and assume $A\ne0$; no
-    normalization of the weights is assumed. Then
-    there is a BNT canonical-form sector decomposition $P$ such that
-    $\mc{V}^+(A)=\mc{V}^+(P)$ and $D_{\mathrm{tot}}(P)=\sum_{k=1}^{r}D_k$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpsv_sector_bnt_exact,thm:coisometry_reconstruction_same_mpv_pos,thm:gauge_invariance}
-    Lemma~\ref{thm:cpsv_sector_bnt_exact}
-    gives \tninline{ \tn{ A } = \tn{ U^\dagger & X & P & X^{-1} & U } } with $UU^\dagger=\Id$, and on a ring
-    of positive length the $U$ and $X$ cancel
-    (Lemma~\ref{thm:coisometry_reconstruction_same_mpv_pos} and Theorem~\ref{thm:gauge_invariance}).
-\end{proof}
-
-% Source: CPSV16 lines 214--301 and 1080--1148; CPGSV21 lines 1831--1885.
-\begin{lemma}[Exact coisometric BNT reconstruction]%
-    \label{thm:cpsv_sector_bnt_exact}
-    \lean{MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact}
-    \leanok
-    \uses{def:cpsv_canonical_form,def:sector_bnt_cf}
-    Let $A$ have CPSV canonical-form data, and assume $A\ne0$; no
-    normalization of the weights is assumed. There
-    are a BNT canonical-form sector decomposition $P$, a coisometry
-    $U\in\C^{D_{\mathrm{tot}}(P)\times D}$, $UU^\dagger=\Id$, and
-    $X\in\GL_{D_{\mathrm{tot}}(P)}(\C)$ such that $D_{\mathrm{tot}}(P)=\sum_{k=1}^{r}D_k$ and
-    \begin{tnmath}
-        \begin{equation}
-            \tn{ A } = \tn{ U^\dagger & X & P & X^{-1} & U } \label{eq:cpsv_active_exact_bnt_reconstruction}
-        \end{equation}
-    \end{tnmath}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:cpsv_canonical_form,thm:cpsv_normal_tp_gauge,lem:gauge_equiv_from_block_gauge,thm:paperbnt_collapsed_prepared}
-    By (\ref{eq:cpsv_canonical_form}), with $VV^\dagger=\Id$,
-    \begin{align}
-        A^i        & =V^\dagger\left(\bigoplus_{k=1}^{r}\mu_kA_k^i\right)V.
-        \label{eq:cpsv_active_exact_bnt_start}
-    \end{align}
-    Put every block into a trace-preserving primitive irreducible gauge. By
-    Lemmas~\ref{lem:gauge_equiv_from_block_gauge} and~\ref{thm:paperbnt_collapsed_prepared} the direct sum is then
-    conjugate to $P_{\mathrm{tot}}$, with $D_{\mathrm{tot}}(P)=\sum_kD_k$. Take $U=V$.
-\end{proof}
-
 % Source anchors: RMP arXiv:2011.12127v2, lines 1831--1906;
 % CPSV16 arXiv:1606.00608, lines 237--301 and 1135--1199.
-\begin{lemma}[Equal-ambient gauge equivalence for CPSV canonical forms]%
+\begin{lemma}[Canonical forms of the same bond dimension]%
     \label{thm:cpsv_equal_ambient_gauge}
-    \lean{MPTensor.CanonicalFormData.%
-        fundamentalTheorem_equal_ambient_canonicalForm}
+    \lean{MPTensor.CanonicalFormData.gaugeEquiv_of_sameMPV₂Pos}
     \leanok
     \uses{def:cpsv_canonical_form,def:same_mpv2_pos,def:gauge_equiv}
-    Let $A$ and $B$ be nonzero tensors with CPSV canonical-form data and the same
-    ambient bond dimension $D$. If $\mc{V}^+(A)=\mc{V}^+(B)$, then $A$ and $B$ are
+    Let $A$ and $B$ be tensors with CPSV canonical-form data and the same
+    bond dimension $D$. If $\mc{V}^+(A)=\mc{V}^+(B)$, then $A$ and $B$ are
     gauge equivalent: there is $G\in\GL_D(\C)$ with
     \begin{tnmath}
         \begin{equation}
@@ -603,22 +545,13 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
     \end{tnmath}
 \end{lemma}
 
-The cited sources compare the retained tensors; Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv} passes back to the
-ambient tensors.
-
 \begin{proof}\leanok
-    \uses{thm:cpsv_sector_bnt_exact,thm:coisometry_reconstruction_same_mpv_pos,thm:cpgsv_equal_case_source,thm:coisometry_reconstruction_gauge_equiv,thm:gauge_invariance}
-    By Lemma~\ref{thm:cpsv_sector_bnt_exact}, with BNT canonical forms $P,Q$,
-    \begin{tnmath}
-        \begin{equation}
-            \tn{ A } = \tn{ U_A^\dagger & X_A & P & X_A^{-1} & U_A } \qquad
-            \tn{ B } = \tn{ U_B^\dagger & X_B & Q & X_B^{-1} & U_B } \label{eq:cpsv_equal_ambient_reconstructions}
-        \end{equation}
-    \end{tnmath}
-    By Lemma~\ref{thm:coisometry_reconstruction_same_mpv_pos}
-    $\mc{V}^+(P)=\mc{V}^+(A)=\mc{V}^+(B)=\mc{V}^+(Q)$, so $Q^i=YP^iY^{-1}$ by
-    Theorem~\ref{thm:cpgsv_equal_case_source}. The middle tensors are conjugate by $X_BYX_A^{-1}$; apply
-    Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv}.
+    \uses{lem:asym_block_sums_equal_states,thm:coisometry_reconstruction_same_mpv_pos,thm:coisometry_reconstruction_gauge_equiv}
+    By (\ref{eq:cpsv_canonical_form}), $A^i=V^\dagger\bigl(\bigoplus_k\mu_kA_k^i\bigr)V$ with $VV^\dagger=\Id$, and
+    likewise for $B$. The two direct sums have the same vectors
+    (Lemma~\ref{thm:coisometry_reconstruction_same_mpv_pos}), nonzero weights and irreducible blocks of spectral
+    radius one, so they are conjugate by Lemma~\ref{lem:asym_block_sums_equal_states}.
+    Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv} passes to $A$ and $B$.
 \end{proof}
 
 \begin{lemma}[Normalized BNT form after blocking for a nonzero MPV family]%
@@ -655,60 +588,11 @@ ambient tensors.
     Lemma~\ref{thm:paperbnt_collapsed_prepared} gives $P$, whose copy weights are the $\mu_k/m$ times phases.
 \end{proof}
 
-\subsection{Coefficients at one length and normalized weights}%
+\subsection{Presentations with normalized weights}%
 \label{subsec:normalized_power_sum_comparison}
 
 The normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv} is that
 every copy weight has modulus at most $1$ and at least one has modulus $1$.
-
-\begin{lemma}[Coefficients of matched sectors at one length]%
-    \label{lem:sector_bnt_single_witness_comparison}
-    \lean{MPSTensor.single_length_coeff_identity_of_linearIndependent}
-    \leanok
-    \uses{def:sector_weight_data,def:mpv,def:mpv_state}
-    Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
-    $\beta:J(Q)\simeq J(P)$ and $\zeta:J(Q)\to\C$, and let $N$ be a length at
-    which the vectors $\{\ket{V^{(N)}(P_j)}\}_{j\in J(P)}$ are linearly
-    independent. Assume that, for every $k\in J(Q)$,
-    \begin{tnmath}
-        \begin{gather*}
-            \tn[trace]{ P_{\mathrm{tot}} & \cdots & P_{\mathrm{tot}} } = c\,\tn[trace]{ Q_{\mathrm{tot}} & \cdots & Q_{\mathrm{tot}} } \\
-            \tn[trace]{ Q_k & \cdots & Q_k } = \zeta_k^N\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }
-        \end{gather*}
-    \end{tnmath}
-    Then $c_{N}^{(\beta(k))}(P)=c\,\zeta_k^{N}c_{N}^{(k)}(Q)$ for every
-    $k\in J(Q)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:paper_decomp_formula}
-    By Lemma~\ref{lem:paper_decomp_formula},
-    \begin{tnmath}
-        \[ \sum_j c_N^{(j)}(P)\,\tn[trace]{ P_j & \cdots & P_j }
-            = c\,\sum_k c_N^{(k)}(Q)\,\zeta_k^N\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }, \]
-    \end{tnmath}
-    and the $\ket{V^{(N)}(P_j)}$ are linearly independent.
-\end{proof}
-
-\begin{lemma}[Scale rigidity for normalized matched weights]%
-    \label{lem:sector_bnt_normalized_scale_rigidity}
-    \lean{MPSTensor.norm_scale_eq_one_of_normalized_matched_weights}
-    \leanok
-    \uses{def:sector_weight_data}
-    Let $P$ and $Q$ be sector decompositions whose copy weights both satisfy
-    the normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv}: every weight
-    has modulus at most $1$ and at least one weight on each side has modulus
-    $1$. Suppose there are a bijection $\beta:J(Q)\simeq J(P)$, copy bijections
-    $\tau_k$, unit phases $|\zeta_k|=1$, and a scalar $\gamma\in\C$ such that
-    $\mu_{\beta(k),\tau_k(q)}=\gamma\zeta_k\nu_{k,q}$ for all $(k,q)$. Then
-    $|\gamma|=1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Taking moduli gives $|\mu_{\beta(k),\tau_k(q)}|=|\gamma|\,|\nu_{k,q}|$. A copy with $|\nu_{k,q}|=1$
-    gives $|\gamma|\le1$, and one with $|\mu_{\beta(k),\tau_k(q)}|=1$ gives
-    $1=|\gamma|\,|\nu_{k,q}|\le|\gamma|$.
-\end{proof}
 
 \begin{lemma}[Common-blocking normalized BNT pair]%
     \label{lem:paperbnt_common_blocking_normalized_pair}
@@ -758,13 +642,11 @@ every copy weight has modulus at most $1$ and at least one has modulus $1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_copy_matching_of_coeff_identity,lem:sector_bnt_normalized_scale_rigidity}
-    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} gives $\beta$, $\zeta_k$ and $U_k$ with
-    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$, so
-    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for large $N$ by
-    Lemma~\ref{lem:sector_bnt_single_witness_comparison}.
-    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} for the scalars $\gamma\zeta_k$ gives $\tau_k$, and
-    Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} $|\gamma|=1$.
+    \uses{cor:sector_bnt_equal_unitary_global_gauge,lem:asym_long_word_traces}
+    Let $\gamma Q$ be $Q$ with all copy weights multiplied by $\gamma$. Then $P$ and $\gamma Q$ have the same vectors at
+    all large lengths, hence at all positive lengths (Lemma~\ref{lem:asym_long_word_traces}), and
+    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} gives everything except $|\gamma|=1$.
+    Taking moduli, $|\mu_{\beta(k),\tau_k(q)}|=|\gamma|\,|\nu_{k,q}|$, and the largest modulus is $1$ on both sides.
 \end{proof}
 
 If two tensors $A$ and $B$ generate the same vectors, the forms $P$ and $Q$ of

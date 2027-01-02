@@ -9,10 +9,11 @@ public import QICLean.Kraus.Blocking
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
-import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
 import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
 import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import QICLean.Analysis.Order.ComplexPhasePositivity
 
@@ -48,39 +49,6 @@ open scoped Matrix BigOperators
 open Filter Topology
 
 namespace MPSTensor
-
-/-- **Line-246 weight-modulus rigidity across matched sectors.**
-
-If two sector decompositions satisfy line-246 normalization (`‖μ‖ ≤ 1` with a
-unit-modulus witness) and their matched copy weights satisfy
-`P.weight (β k) (τ k q) = γ * ζ k * Q.weight k q` with `‖ζ k‖ = 1`, then
-comparing maximal weight moduli forces `‖γ‖ = 1` (arXiv:1606.00608, line 246
-and Appendix A, lines 1184--1188). -/
-theorem norm_scale_eq_one_of_normalized_matched_weights {α : Type*}
-    {P Q : SectorDecomposition α}
-    (hP_le : ∀ j q, ‖P.weight j q‖ ≤ 1) (hP_unit : ∃ j q, ‖P.weight j q‖ = 1)
-    (hQ_le : ∀ k q, ‖Q.weight k q‖ ≤ 1) (hQ_unit : ∃ k q, ‖Q.weight k q‖ = 1)
-    (β : Fin Q.basisCount ≃ Fin P.basisCount)
-    (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)))
-    (ζ : Fin Q.basisCount → ℂ) (hζ : ∀ k, ‖ζ k‖ = 1) {γ : ℂ}
-    (hWeight : ∀ (k : Fin Q.basisCount) (q : Fin (Q.copies k)),
-      P.weight (β k) (τ k q) = γ * ζ k * Q.weight k q) :
-    ‖γ‖ = 1 := by
-  have hNormRel : ∀ k q, ‖P.weight (β k) (τ k q)‖ = ‖γ‖ * ‖Q.weight k q‖ := fun k q => by
-    rw [hWeight k q, norm_mul, norm_mul, hζ k, mul_one]
-  have hLe : ‖γ‖ ≤ 1 := by
-    obtain ⟨k₀, q₀, hk₀⟩ := hQ_unit
-    have h := hNormRel k₀ q₀; rw [hk₀, mul_one] at h
-    exact h ▸ hP_le (β k₀) (τ k₀ q₀)
-  have hGe : 1 ≤ ‖γ‖ := by
-    obtain ⟨j₁, q₁, hj₁⟩ := hP_unit
-    obtain ⟨k₁, rfl⟩ := β.surjective j₁
-    have h := hNormRel k₁ ((τ k₁).symm q₁)
-    rw [(τ k₁).apply_symm_apply, hj₁] at h
-    calc (1 : ℝ) = ‖γ‖ * ‖Q.weight k₁ ((τ k₁).symm q₁)‖ := h
-      _ ≤ ‖γ‖ * 1 := mul_le_mul_of_nonneg_left (hQ_le k₁ _) (norm_nonneg γ)
-      _ = ‖γ‖ := mul_one _
-  exact le_antisymm hLe hGe
 
 variable {α : Type*} [Fintype α]
 
@@ -151,7 +119,9 @@ theorem exists_common_blocking_normalized_isLeftCanonicalBNTPresentation_pair
 Let `P` and `Q` be left-canonical presentations by bases of normal tensors, normalized as in
 line 246. If `V^(N)(P) = γ^N V^(N)(Q)` for all large `N`, with `γ ≠ 0`, then `‖γ‖ = 1`, the basis
 tensors match up to unit phases `ζ_k` and unitary similarities, and the copy weights match up to
-`γ ζ_k` (arXiv:1606.00608, line 246 and Appendix A, lines 1155--1199;
+`γ ζ_k`. This is the equal case for `P` and `Q` with the weights of `Q` multiplied by `γ`; the
+largest modulus of a weight is one on both sides, so `‖γ‖ = 1`
+(arXiv:1606.00608, line 246 and Appendix A, lines 1155--1199;
 `docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`). -/
 theorem normalized_bnt_geometric_proportional_comparison
     {P Q : SectorDecomposition α}
@@ -161,31 +131,32 @@ theorem normalized_bnt_geometric_proportional_comparison
     {γ : ℂ} (hγ : γ ≠ 0)
     (hPQ : ∀ᶠ N : ℕ in atTop, ∀ σ : Fin N → α, mpv P.toTensor σ = γ ^ N * mpv Q.toTensor σ) :
     ‖γ‖ = 1 ∧
-      ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-        (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-        (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)))
-        (ζ : Fin Q.basisCount → ℂ)
-        (U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ),
-        (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-        (∀ (k : Fin Q.basisCount) (i : α),
-          Q.basis k i =
-            ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-              (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-              (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
-        ∀ (k : Fin Q.basisCount) (q : Fin (Q.copies k)),
-          Q.weight k q = (γ * ζ k)⁻¹ * P.weight (β k) (τ k q) := by
-  obtain ⟨β, hDim, ζ, U, hζ, hConj, hMpv, -⟩ :=
-    fundamentalTheorem_proportional_canonicalForm_unitary hP hQ
-      (hPQ.mono fun N hN => ⟨γ ^ N, pow_ne_zero N hγ, hN⟩)
-  have hγζ k : γ * ζ k ≠ 0 := mul_ne_zero hγ (Complex.ne_zero_of_norm_eq_one (hζ k))
-  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp hPQ
-  obtain ⟨N₂, hN₂⟩ := hP.eventually_li
-  obtain ⟨τ, hτ⟩ := exists_copyEquiv_of_coeff_identity β (fun k => γ * ζ k) hγζ fun k =>
-    ⟨max N₁ N₂, fun N hN => by
-      rw [mul_pow]
-      exact single_length_coeff_identity_of_linearIndependent β ζ N (γ ^ N) (hN₂ N (by omega))
-        (hN₁ N (by omega)) (fun l σ => hMpv l N σ) k⟩
-  exact ⟨norm_scale_eq_one_of_normalized_matched_weights hP_le hP_unit hQ_le hQ_unit β τ ζ hζ
-    fun k q => by rw [hτ, mul_inv_cancel_left₀ (hγζ k)], β, hDim, τ, ζ, U, hζ, hConj, hτ⟩
+      ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ)
+        (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k))),
+        (∀ k, ‖ζ k‖ = 1) ∧
+        (∀ k, UnitaryScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+        ∀ k q, Q.weight k q = (γ * ζ k)⁻¹ * P.weight (β k) (τ k q) := by
+  obtain ⟨β, ζ, τ, hζ, hU, hτ⟩ : ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
+      (ζ : Fin Q.basisCount → ℂ) (τ : ∀ k, Fin (Q.copies k) ≃ Fin (P.copies (β k))),
+      (∀ k, ‖ζ k‖ = 1) ∧ (∀ k, UnitaryScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+      ∀ k q, γ * Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q) := by
+    obtain ⟨β, ζ, τ, hζ, hU, hτ, -⟩ := fundamentalTheorem_equal_canonicalForm_unitary
+      (Q := Q.scaleWeights γ hγ) hP.isPeriodic_one hQ.isPeriodic_one
+      hP.not_hetRepeatedBlocks hQ.not_hetRepeatedBlocks <|
+      sameMPV₂Pos_of_eventually_mpv_eq <| hPQ.mono fun N hN σ => by
+        rw [hN, SectorDecomposition.scaleWeights_toTensor]
+        exact (mpv_smul γ Q.toTensor σ).symm
+    exact ⟨β, ζ, τ, hζ, hU, hτ⟩
+  have hnorm k q : ‖γ‖ * ‖Q.weight k q‖ = ‖P.weight (β k) (τ k q)‖ := by
+    rw [← norm_mul, hτ, norm_mul, norm_inv, hζ, inv_one, one_mul]
+  refine ⟨le_antisymm ?_ ?_, β, ζ, τ, hζ, hU, fun k q => ?_⟩
+  · obtain ⟨k, q, hq⟩ := hQ_unit
+    simpa [hq] using (hnorm k q).trans_le (hP_le _ _)
+  · obtain ⟨j, q, hq⟩ := hP_unit
+    obtain ⟨k, rfl⟩ := β.surjective j
+    obtain ⟨q, rfl⟩ := (τ k).surjective q
+    calc (1 : ℝ) = ‖γ‖ * ‖Q.weight k q‖ := by rw [hnorm, hq]
+      _ ≤ ‖γ‖ := mul_le_of_le_one_right (norm_nonneg γ) (hQ_le k q)
+  · rw [mul_inv, mul_assoc, ← hτ, inv_mul_cancel_left₀ hγ]
 
 end MPSTensor

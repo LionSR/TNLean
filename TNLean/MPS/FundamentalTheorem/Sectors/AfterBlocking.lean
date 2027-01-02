@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -22,13 +23,13 @@ import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 The Fundamental Theorem of matrix product vectors for arbitrary tensors `A` and `B`: no canonical
 form is assumed, and a common blocking brings both tensors into block-injective canonical form
 (arXiv:1606.00608, lines 214--361 and 1135--1199; arXiv:2011.12127, Section IV, Theorem IV.4 and
-Corollary IV.5, lines 1793--1906 and 2114--2124). The periodic Fundamental Theorem is not used.
+Corollary IV.5, lines 1793--1906 and 2114--2124).
 
 Every tensor has, at all positive multiples of one blocking length, a presentation by a
 left-canonical basis of normal tensors whose one-site matrices span the full product algebra
 (`exists_blockInjective_bnt_presentation`). Two tensors therefore have such presentations at a
-common length, and the comparison theorems of `Fundamental` apply. A tensor whose vectors all vanish
-is presented by the empty basis.
+common length, and the theorems for left-canonical normal tensors apply. A tensor whose vectors all
+vanish is presented by the empty basis.
 
 ## Main results
 
@@ -46,14 +47,6 @@ open Filter
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α]
-
-omit [Fintype α] in
-/-- A sector decomposition with no basis tensor has bond dimension zero. -/
-private lemma totalDim_eq_zero_of_basisCount_eq_zero {P : SectorDecomposition α}
-    (h : P.basisCount = 0) : P.totalDim = 0 := by
-  have : IsEmpty (Fin P.basisCount) := by rw [h]; infer_instance
-  have : IsEmpty (Fin P.totalCopies) := P.flatIndexEquiv.symm.isEmpty
-  exact Fintype.sum_empty _
 
 /-- **Block-injective presentation of an arbitrary tensor.**
 
@@ -121,19 +114,6 @@ theorem exists_blockInjective_bnt_presentation {D : ℕ} (A : MPTensor α (Fin D
     rw [mpv_block_eq_mpv_blockConfig, hA _ (Nat.mul_pos hN hp), P.mpv_toTensor_eq_sum_coeff σ]
     exact Fintype.sum_empty _ |>.symm
 
-omit [Fintype α] in
-/-- If a tensor has a nonzero vector at some positive length, it has a nonzero vector at infinitely
-many lengths.
-
-Source: `arXiv:1606.00608`, lines 214--302 and 1182--1188. -/
-private lemma frequently_mpv_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
-    (hA : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0) :
-    ∃ᶠ N in atTop, ∃ σ : Fin N → α, mpv A σ ≠ 0 := by
-  refine frequently_atTop.2 fun M => ?_
-  obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hA M
-  rw [mpv_block_eq_mpv_blockConfig] at hσ
-  exact ⟨N * M, Nat.le_mul_of_pos_left M hN, _, hσ⟩
-
 /-- **Fundamental Theorem of matrix product vectors for arbitrary tensors, proportional case.**
 
 Let `A` and `B` be arbitrary tensors whose vectors are proportional, with nonzero factors, at all
@@ -153,47 +133,23 @@ theorem fundamentalTheorem_proportional_afterBlocking
       (0 < P.basisCount ↔ ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0) ∧
       (0 < P.basisCount → IsLeftCanonicalBNTPresentation P) ∧
       (0 < Q.basisCount → IsLeftCanonicalBNTPresentation Q) ∧
-      ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-        (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-        (ζ : Fin Q.basisCount → ℂ)
-        (U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ),
-        (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-        (∀ (k : Fin Q.basisCount) (i : Fin p → α),
-          Q.basis k i =
-            ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-              (cast (congr_arg (fun n => MPTensor (Fin p → α) (Fin n)) (hDim k))
-                (P.basis (β k))) i *
-              (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
-        (∀ᶠ N in atTop, ∃ c : ℂ, c ≠ 0 ∧
-          ∀ k : Fin Q.basisCount, P.coeff N (β k) = c * (ζ k) ^ N * Q.coeff N k) := by
+      ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ),
+        (∀ k, ‖ζ k‖ = 1) ∧
+        (∀ k, UnitaryScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+        ∀ᶠ N in atTop, ∃ c : ℂ, c ≠ 0 ∧
+          ∀ k, P.coeff N (β k) = c * ζ k ^ N * Q.coeff N k := by
   obtain ⟨pA, hpA, hPA⟩ := exists_blockInjective_bnt_presentation A
   obtain ⟨pB, hpB, hPB⟩ := exists_blockInjective_bnt_presentation B
   have hp : 0 < pA * pB := Nat.mul_pos hpA hpB
   obtain ⟨P, hAP, hSpanP, hPosP, hLP⟩ := hPA _ hp (Dvd.intro _ rfl)
-  obtain ⟨Q, hBQ, hSpanQ, hPosQ, hLQ⟩ := hPB _ hp (Dvd.intro_left _ rfl)
-  refine ⟨pA * pB, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hPosP, hLP, hLQ, ?_⟩
-  have hPQ : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor := by
-    filter_upwards [hProp.block _ hp, eventually_gt_atTop 0] with N ⟨c, hc, hEq⟩ hN
-    exact ⟨c, hc, fun σ => by rw [← hAP N hN σ, ← hBQ N hN σ]; exact hEq σ⟩
-  have hDir {D₁ D₂ : ℕ} {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
-      (hXY : EventuallyNonzeroProportionalMPV₂ X Y)
-      (hX : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv X σ ≠ 0) :
-      ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv Y σ ≠ 0 := by
-    obtain ⟨N, ⟨σ, hσ⟩, hN, c, -, hEq⟩ :=
-      ((frequently_mpv_ne_zero X hX).and_eventually ((eventually_gt_atTop 0).and hXY)).exists
-    exact ⟨N, hN, σ, fun h => hσ (by rw [hEq σ, h, mul_zero])⟩
-  by_cases hP : 0 < P.basisCount
-  · obtain ⟨β, hDim, ζ, U, hζ, hConj, -, c, hc, N₀, hCoeff⟩ :=
-      fundamentalTheorem_proportional_canonicalForm_unitary (hLP hP)
-        (hLQ (hPosQ.2 (hDir hProp (hPosP.1 hP)))) hPQ
-    refine ⟨β, hDim, ζ, U, hζ, hConj, ?_⟩
-    filter_upwards [hc, eventually_gt_atTop N₀] with N hcN hN
-    exact ⟨c N, hcN, hCoeff N hN⟩
-  · have hQ : ¬ 0 < Q.basisCount := fun h => hP (hPosP.2 (hDir hProp.symm (hPosQ.1 h)))
-    have : IsEmpty (Fin P.basisCount) := Fin.isEmpty_iff.2 (Nat.eq_zero_of_not_pos hP)
-    have : IsEmpty (Fin Q.basisCount) := Fin.isEmpty_iff.2 (Nat.eq_zero_of_not_pos hQ)
-    exact ⟨Equiv.equivOfIsEmpty _ _, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim,
-      isEmptyElim, Eventually.of_forall fun _ => ⟨1, one_ne_zero, isEmptyElim⟩⟩
+  obtain ⟨Q, hBQ, hSpanQ, -, hLQ⟩ := hPB _ hp (Dvd.intro_left _ rfl)
+  refine ⟨pA * pB, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hPosP, hLP, hLQ,
+    fundamentalTheorem_proportional_canonicalForm_unitary
+      (fun j => (hLP j.pos).isPeriodic_one j) (fun k => (hLQ k.pos).isPeriodic_one k)
+      (fun i => (hLP i.pos).not_hetRepeatedBlocks i) (fun i => (hLQ i.pos).not_hetRepeatedBlocks i)
+      ?_⟩
+  filter_upwards [hProp.block _ hp, eventually_gt_atTop 0] with N ⟨c, hc, hEq⟩ hN
+  exact ⟨c, hc, fun σ => by rw [← hAP N hN σ, ← hBQ N hN σ]; exact hEq σ⟩
 
 /-- **Fundamental Theorem of matrix product vectors for arbitrary tensors, equal case.**
 
@@ -215,50 +171,21 @@ theorem fundamentalTheorem_equal_afterBlocking
       (0 < P.basisCount ↔ ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0) ∧
       (0 < P.basisCount → IsLeftCanonicalBNTPresentation P) ∧
       (0 < Q.basisCount → IsLeftCanonicalBNTPresentation Q) ∧
-      ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-        (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-        (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)))
-        (ζ : Fin Q.basisCount → ℂ)
-        (Ublock : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ)
-        (hTotal : P.totalDim = Q.totalDim)
-        (U : Matrix.unitaryGroup (Fin Q.totalDim) ℂ),
-        (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-        (∀ (k : Fin Q.basisCount) (i : Fin p → α),
-          Q.basis k i =
-            ζ k • ((Ublock k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-              (cast (congr_arg (fun n => MPTensor (Fin p → α) (Fin n)) (hDim k))
-                (P.basis (β k))) i *
-              (Ublock k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
-        (∀ (k : Fin Q.basisCount) (q : Fin (Q.copies k)),
-          Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) ∧
-        (∀ i : Fin p → α,
-          Q.toTensor i =
-            (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-              cast (by rw [hTotal] :
-                Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-                Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-              (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ) := by
+      ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount) (ζ : Fin Q.basisCount → ℂ)
+        (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k))),
+        (∀ k, ‖ζ k‖ = 1) ∧
+        (∀ k, UnitaryScalarGaugeEquiv (ζ k) (Q.basis k) (P.basis (β k))) ∧
+        (∀ k q, Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) ∧
+        UnitaryScalarGaugeEquiv 1 Q.toTensor P.toTensor := by
   obtain ⟨pA, hpA, hPA⟩ := exists_blockInjective_bnt_presentation A
   obtain ⟨pB, hpB, hPB⟩ := exists_blockInjective_bnt_presentation B
   have hp : 0 < pA * pB := Nat.mul_pos hpA hpB
   obtain ⟨P, hAP, hSpanP, hPosP, hLP⟩ := hPA _ hp (Dvd.intro _ rfl)
-  obtain ⟨Q, hBQ, hSpanQ, hPosQ, hLQ⟩ := hPB _ hp (Dvd.intro_left _ rfl)
-  refine ⟨pA * pB, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hPosP, hLP, hLQ, ?_⟩
-  have hPQ : 0 < P.basisCount ↔ 0 < Q.basisCount := by
-    rw [hPosP, hPosQ]
-    exact exists_congr fun N => and_congr_right fun hN =>
-      exists_congr fun σ => by rw [hSame N hN σ]
-  by_cases hP : 0 < P.basisCount
-  · exact fundamentalTheorem_equal_canonicalForm_unitary (hLP hP) (hLQ (hPQ.1 hP))
-      (hAP.symm.trans ((sameMPV₂Pos_block A B hSame _ hp).trans hBQ))
-  · have hP0 := Nat.eq_zero_of_not_pos hP
-    have hQ0 := Nat.eq_zero_of_not_pos (mt hPQ.2 hP)
-    have hPt := totalDim_eq_zero_of_basisCount_eq_zero hP0
-    have hQt := totalDim_eq_zero_of_basisCount_eq_zero hQ0
-    have : IsEmpty (Fin P.basisCount) := Fin.isEmpty_iff.2 hP0
-    have : IsEmpty (Fin Q.basisCount) := Fin.isEmpty_iff.2 hQ0
-    have : IsEmpty (Fin Q.totalDim) := Fin.isEmpty_iff.2 hQt
-    exact ⟨Equiv.equivOfIsEmpty _ _, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim,
-      hPt.trans hQt.symm, 1, isEmptyElim, isEmptyElim, isEmptyElim, fun _ => Subsingleton.elim _ _⟩
+  obtain ⟨Q, hBQ, hSpanQ, -, hLQ⟩ := hPB _ hp (Dvd.intro_left _ rfl)
+  exact ⟨pA * pB, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hPosP, hLP, hLQ,
+    fundamentalTheorem_equal_canonicalForm_unitary
+      (fun j => (hLP j.pos).isPeriodic_one j) (fun k => (hLQ k.pos).isPeriodic_one k)
+      (fun i => (hLP i.pos).not_hetRepeatedBlocks i) (fun i => (hLQ i.pos).not_hetRepeatedBlocks i)
+      (hAP.symm.trans ((sameMPV₂Pos_block A B hSame _ hp).trans hBQ))⟩
 
 end MPSTensor

@@ -236,15 +236,14 @@ multiplicity, so that $\tr(V^N)=p_N(\sigma(V))$ for $N\geq1$.
         Matrix.filter_roots_charpoly_eq_of_forall_le_trace_pow_eq,
         Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq,
         Matrix.trace_eq_of_forall_le_trace_pow_eq,
-        MPSTensor.sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq}
+        MPSTensor.sameMPV₂Pos_of_eventually_mpv_eq}
     \leanok
     \uses{def:same_mpv2_pos}
     Let $X$ and $Y$ be square complex matrices of any sizes with
     $\tr(X^k)=\tr(Y^k)$ for all $k\geq k_0$. Then $X$ and $Y$ have the same
     nonzero eigenvalues with the same algebraic multiplicities; in particular
-    $\tr(X)=\tr(Y)$. If $\tr(A^w)=\tr(B^w)$ for every word $w$ of length at
-    least $N_0$, then $A$ and $B$ have the same periodic vectors at every
-    positive length.
+    $\tr(X)=\tr(Y)$. If $A$ and $B$ have the same periodic vectors at all sufficiently
+    large lengths, they have the same periodic vectors at every positive length.
 \end{lemma}
 
 \begin{proof}\leanok

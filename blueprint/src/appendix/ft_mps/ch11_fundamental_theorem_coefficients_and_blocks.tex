@@ -3,56 +3,6 @@
     \tndeclare{Q,B}{mps, gray}
     \tndeclare{U,U^\dagger}{matrix}
 \end{tntensors}
-\section{The scalar-weighted proportional identity}
-\label{sec:app_ft_proportional_scalar}
-
-For proportional total MPVs, coefficient extraction retains the single scalar
-that relates the two total vectors at each length. This identity is exact, but
-it does not imply the scalar-free identity needed to recover copy weights; the
-counterexample in Remark~\ref{rem:proportional_length_scalar_gap} shows that no
-such implication is possible.
-
-\begin{lemma}[Coefficient identity for proportional vectors]%
-    \label{lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional}
-    \lean{MPSTensor.coeff_identity_via_matched_mpv_phase_proportional}
-    \leanok
-    \uses{def:sector_weight_data,def:eventually_nonzero_proportional_mpv}
-    Let $P$ and $Q$ be sector decompositions whose total tensors generate
-    eventually nonzero proportional MPV families, and let the vectors
-    $\ket{V^{(N)}(P_j)}$ be linearly independent for all sufficiently large $N$.
-    Suppose a
-    bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k$ satisfy the matched
-    MPV phase identities (\ref{eq:ft_phase_relation_hyp}) for every sector $k$
-    at every length.
-    Then there is a sequence $c_N$, nonzero for all sufficiently large $N$, such
-    that, for all sufficiently large $N$ and every $k\in J(Q)$,
-    \begin{align}
-        c_N^{(\beta(k))}(P)
-         & = c_N\,\zeta_k^N\,c_N^{(k)}(Q).
-        \label{eq:ft_coeff_identity_threaded}
-    \end{align}
-    Here $c_N$ is the proportionality scalar of the two total vectors at length
-    $N$ (\cite[Theorem~\texttt{thm1}, lines~1167--1170]%
-    {Cirac2016MPDO_arXiv}); it is common to all sectors.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_single_witness_comparison}
-    At every sufficiently large length the vectors $\ket{V^{(N)}(P_j)}$ are
-    linearly independent and the total vectors are proportional with a nonzero
-    scalar $c_N$:
-    \begin{tnmath}
-        \begin{align*}
-            \sum_kc_N^{(\beta(k))}(P)\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }
-             & = \tn[trace]{ P_{\mathrm{tot}} & \cdots & P_{\mathrm{tot}} } = c_N\,\tn[trace]{ Q_{\mathrm{tot}} & \cdots & Q_{\mathrm{tot}} } \\
-             & = c_N\sum_kc_N^{(k)}(Q)\,\tn[trace]{ Q_k & \cdots & Q_k } \\
-             & = \sum_kc_N\,\zeta_k^N\,c_N^{(k)}(Q)\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }
-        \end{align*}
-    \end{tnmath}
-    Lemma~\ref{lem:sector_bnt_single_witness_comparison} applies at
-    each of these lengths and compares the coefficients.
-\end{proof}
-
 \section{Direct-sum conjugation}
 \label{sec:app_ft_direct_sum_conjugation}
 
@@ -95,47 +45,4 @@ transformation on the direct-sum tensor (Section~\ref{sec:ft_equal_global_gauge}
     \end{tnmath}
     The reindexing from dependent block coordinates to the flattened bond index
     preserves products and inverses.
-\end{proof}
-
-\section{A sufficient condition in the proportional case}
-\label{sec:app_ft_conditional_proportional}
-
-The following implication is not a conclusion of
-\cite[Theorem~2.10]{Cirac2016MPDO_arXiv}: its hypothesis on the coefficients
-fails for the proportional BNT forms of
-Remark~\ref{rem:proportional_length_scalar_gap}.
-
-\begin{lemma}[Global gauge of proportional forms with equal coefficients]%
-    \label{thm:sector_bnt_proportional_global_gauge_of_coeff_identity}
-    \lean{MPSTensor.ft_sector_bnt_proportional_global_gauge_of_coeff_identity}
-    \leanok
-    \uses{def:cpsv_bnt_sector_presentation,def:eventually_nonzero_proportional_mpv}
-    Let $P$ and $Q$ be BNT sector presentations of their total tensors, which
-    generate eventually nonzero proportional MPV families.
-    Then there are a bijection $\beta:J(Q)\simeq J(P)$, bond-dimension
-    equalities, unit-modulus phases $\zeta_k$, and block gauges $X_k$ such that
-    $Q_k^i=\zeta_k X_kP_{\beta(k)}^iX_k^{-1}$ for every sector $k$ and physical
-    index $i$:
-    \begin{tnmath}
-        \[ \tn{ Q_k } = \zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} } \]
-    \end{tnmath}
-    If, for these phases,
-    $c_N^{(\beta(k))}(P)=\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
-    sufficiently large $N$, then the total bond dimensions agree and one
-    similarity relates $P_{\mathrm{tot}}$ to $Q_{\mathrm{tot}}$:
-    \begin{tnmath}
-        \[ \tn{ Q_{\mathrm{tot}} } = \tn{ X & P_{\mathrm{tot}} & X^{-1} } \]
-    \end{tnmath}
-    % Per-sector unit-modulus restriction eliminated by the exact matcher;
-    % closure recorded in
-    % docs/paper-gaps/cpsv16_global_vs_persector_unit_witness.tex.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_source,lem:sector_bnt_copy_matching_of_coeff_identity,thm:sector_bnt_global_gauge_of_matched_weights}
-    Theorem~\ref{thm:cpgsv_multiblock_ft_source} gives $\beta$, $X_k$ and
-    $\zeta_k$. Under the additional hypothesis,
-    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} matches the copy
-    weights, and Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} gives
-    the similarity.
 \end{proof}
