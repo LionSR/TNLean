@@ -1,0 +1,289 @@
+\chapter{Mutual information near points}
+\label{ch:peps_tip_information}
+
+Consider the unique normalized ground state $\Omega$ of a
+finite-range Hamiltonian on a square as in
+Definition~\ref{def:square_range_ground_states}. Fix the dimension
+$q\ge1$, range $R$, term bound $J\ge0$ and gap $\Delta>0$.
+Use the supremum distance $d$ in physical coordinates and natural
+logarithms. Constants are independent of the side of the square.
+The aim is to control two large regions even where they approach
+within a lattice spacing of each other.
+
+\begin{definition}[Close pairs and height]
+    \label{def:peps_tip_pairs}
+    \lean{TNLean.PEPS.Approximation.Tips.gap,
+        TNLean.PEPS.Approximation.Tips.NearPairs,
+        TNLean.PEPS.Approximation.Tips.Profile,
+        TNLean.PEPS.Approximation.Tips.Separated,
+        TNLean.PEPS.Approximation.Tips.nearest,
+        TNLean.PEPS.Approximation.Tips.height}
+    \leanok
+    \uses{def:square_range_ground_states}
+    For $D\ge0$ and an integer $k\ge0$, the close pairs of $U,E$
+    satisfy the covering condition if for every $t\ge1$ the set
+    \[
+       \{x\in U:\exists y\in E,\ d(x,y)\le t\}
+    \]
+    lies in $k$ or fewer boxes of radius $Dt$. The centers can
+    depend on $t$. A profile of parameters $k,D$ is a nonnegative
+    $1$-Lipschitz function $h$ whose sublevel sets $\{h\le t\}$
+    admit such covers. It separates $U,E$ if
+    $8\max(h(x),h(y))\le d(x,y)$ whenever $x\in U$, $h(x)\ge2$
+    and $y\in E$. For nonempty $U,E$ put
+    \[
+       h(x)=(d(x,U)+d(x,E))/8.
+    \]
+\end{definition}
+
+\begin{lemma}[From close pairs to a profile]
+    \label{lem:peps_tip_profile}
+    \lean{TNLean.PEPS.Approximation.Tips.NearPairs.profile,
+        TNLean.PEPS.Approximation.Tips.height_separated,
+        TNLean.PEPS.Approximation.Tips.height_lower,
+        TNLean.PEPS.Approximation.Tips.NearPairs.of_marks,
+        TNLean.PEPS.Approximation.Tips.NearPairs.of_diameter}
+    \leanok
+    \uses{def:peps_tip_pairs}
+    For nonempty sets satisfying the covering condition the
+    displayed height is a separating profile with parameters
+    $k,8(D+1)$. If the sets have separation at least $s$, then
+    $h\ge s/8$ on $U$. In particular the covering condition holds
+    with parameters $k,2D$ if $d(x,F)\le D(1+d(x,y))$ for
+    $x\in U$, $y\in E$ and $|F|\le k$ with $F$ nonempty.
+    A set $U$ of diameter at most $Ds$ suffices for $k=1$
+    and radius factor $D$ at separation $s$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    At a site of height at most $t$, nearest points in the two
+    sets are within $8t$ of each other. Use the cover at $8t$
+    and enlarge each box by $8t$. The remaining assertions follow
+    from the triangle inequality, $1+t\le2t$ for $t\ge1$, and
+    the absence of pairs at distances below $s$.
+\end{proof}
+
+\begin{lemma}[Localizing an exchange]
+    \label{lem:peps_tip_localize}
+    \lean{TNLean.PEPS.Approximation.Tips.pack,
+        TNLean.PEPS.Approximation.Tips.exchange,
+        TNLean.PEPS.Approximation.Tips.exchange_unitary,
+        TNLean.PEPS.Approximation.Tips.exchange_supported,
+        TNLean.PEPS.Approximation.Tips.exchange_twist,
+        TNLean.PEPS.Approximation.Tips.twist_commutator,
+        TNLean.PEPS.Approximation.Tips.filter_commutator,
+        TNLean.PEPS.Approximation.Tips.Propagates,
+        TNLean.PEPS.Approximation.Tips.doubled_propagates,
+        TNLean.PEPS.Approximation.Tips.velocity,
+        TNLean.PEPS.Approximation.Tips.velocity_nonneg,
+        TNLean.PEPS.Approximation.Tips.Propagates.localize,
+        TNLean.PEPS.Approximation.Tips.Collar,
+        TNLean.PEPS.Approximation.Tips.Collar.filter}
+    \leanok
+    \uses{def:square_range_ground_states}
+    Write $K=H\otimes I+I\otimes H$ and $K'=F_AKF_A^*$,
+    with $F_A$ the exchange on $A$. Let $A,C$ be disjoint,
+    $X\subseteq A$ and $Y\subseteq C$. At $x\in X$ let $r_x$
+    be a lower bound on distances to $A^c$, and similarly on
+    $Y$ for $C^c$. For $W$ supported outside $A\cup C$,
+    the Gaussian average of $e^{itK'}We^{-itK}$ truncated to
+    $|t|\le T$ admits an approximation supported outside $X\cup Y$
+    of norm at most $\|W\|$ and error at most
+    \[
+       4\|W\| e^{vT}\sum_{x\in X\cup Y} e^{-r_x}.
+    \]
+    Here $v$ is a propagation velocity for the paired system.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The total exchange commutes with $K$, so $K'=FKF^*$
+    for either $F_A$ or $F_{A^c}$. For a one-site unitary at $x$
+    use the exchange far from $x$. The commutator norm is that
+    of the unitary evolved for time $-t$ under $K$ against
+    $F^*W$. The one-site Lieb--Robinson estimate gives
+    $4\|W\|e^{v|t|-r_x}$. Integrate and take the conditional
+    expectation over the sites of $X\cup Y$.
+\end{proof}
+
+\begin{lemma}[A weighted bound for the information increment]
+    \label{lem:peps_tip_reset}
+    \lean{TNLean.PEPS.Approximation.Tips.slope,
+        TNLean.PEPS.Approximation.Tips.prefactor,
+        TNLean.PEPS.Approximation.Tips.threshold,
+        TNLean.PEPS.Approximation.Tips.slope_ge_one,
+        TNLean.PEPS.Approximation.Tips.Collar.reset,
+        TNLean.PEPS.Approximation.Tips.swap_information,
+        TNLean.PEPS.Approximation.Tips.information_increment,
+        TNLean.PEPS.Approximation.Tips.replica_increment,
+        TNLean.PEPS.Approximation.Tips.paired_increment,
+        TNLean.PEPS.Approximation.Tips.Collar.information,
+        TNLean.PEPS.Approximation.Tips.square_reset}
+    \leanok
+    \uses{lem:peps_tip_localize}
+    Suppose $I(A:C)\le b$, $b\ge0$, and fix $p>0$.
+    There are constants $K_p,L_0$ such that, for $B\subseteq X$
+    and integers $L\ge L_0$ satisfying
+    \[
+       |X\setminus B|\le L^2,\qquad
+       \sum_{x\in X\cup Y}e^{-r_x}\le e^{-K_p(1+b+\log L)},
+    \]
+    one has $I(X:Y)\le I(B:Y)+L^{-p}$. The integer $L$ is
+    free of any constraint on the total number of sites.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_tip_localize,thm:peps_reset_regional_filter_explicit,
+        thm:peps_reset_polar_step}
+    Apply the Gaussian filter and polar decomposition with the
+    preceding localization error and exponent $2p+10$. A unitary
+    off $X\cup Y$ takes the two copies of the ground vector to
+    within $\delta\le C_p L^{-2p-10}$ of their exchange on $A$.
+    For $G=X\setminus B$ use
+    \[
+       I(X:Y)-I(B:Y)=I(G:B\cup Y)-I(G:B).
+    \]
+    After exchange the first term on the right, computed in the
+    first copy, equals the original $I(G:B)$. The unitary leaves
+    the original marginal unchanged. Continuity therefore costs
+    at most $8\sqrt{\delta}(1+|G|\log q)$.
+\end{proof}
+
+\begin{lemma}[Two successive scales]
+    \label{lem:peps_tip_geometry}
+    \lean{TNLean.PEPS.Approximation.Tips.volume,
+        TNLean.PEPS.Approximation.Tips.volume_nonneg,
+        TNLean.PEPS.Approximation.Tips.Profile.count,
+        TNLean.PEPS.Approximation.Tips.depth,
+        TNLean.PEPS.Approximation.Tips.spatialCost,
+        TNLean.PEPS.Approximation.Tips.spatialCost_nonneg,
+        TNLean.PEPS.Approximation.Tips.Profile.spatial,
+        TNLean.PEPS.Approximation.Tips.radius,
+        TNLean.PEPS.Approximation.Tips.outer,
+        TNLean.PEPS.Approximation.Tips.radius_nonneg,
+        TNLean.PEPS.Approximation.Tips.radius_le,
+        TNLean.PEPS.Approximation.Tips.outer_le,
+        TNLean.PEPS.Approximation.Tips.depth_pos,
+        TNLean.PEPS.Approximation.Tips.outer_covers,
+        TNLean.PEPS.Approximation.Tips.radius_le_outer,
+        TNLean.PEPS.Approximation.Tips.Profile.depth_le,
+        TNLean.PEPS.Approximation.Tips.separated_radii,
+        TNLean.PEPS.Approximation.Tips.retained,
+        TNLean.PEPS.Approximation.Tips.core,
+        TNLean.PEPS.Approximation.Tips.halo,
+        TNLean.PEPS.Approximation.Tips.rounded,
+        TNLean.PEPS.Approximation.Tips.mem_core,
+        TNLean.PEPS.Approximation.Tips.mem_rounded,
+        TNLean.PEPS.Approximation.Tips.core_contains,
+        TNLean.PEPS.Approximation.Tips.rounded_contains,
+        TNLean.PEPS.Approximation.Tips.selected_near,
+        TNLean.PEPS.Approximation.Tips.rounded_subset,
+        TNLean.PEPS.Approximation.Tips.Profile.inside,
+        TNLean.PEPS.Approximation.Tips.target,
+        TNLean.PEPS.Approximation.Tips.retained_mono,
+        TNLean.PEPS.Approximation.Tips.cell_clearance,
+        TNLean.PEPS.Approximation.Tips.full_disjoint,
+        TNLean.PEPS.Approximation.Tips.old_disjoint,
+        TNLean.PEPS.Approximation.Tips.collars,
+        TNLean.PEPS.Approximation.Tips.cellCount,
+        TNLean.PEPS.Approximation.Tips.old_subset,
+        TNLean.PEPS.Approximation.Tips.new_sites,
+        TNLean.PEPS.Approximation.Tips.new_cells,
+        TNLean.PEPS.Approximation.Tips.cell_increase}
+    \leanok
+    \uses{def:peps_tip_pairs,lem:peps_tip_localize}
+    Let $h$ be a separating profile and $s\ge2$.
+    Put $U_s=\{x\in U:h(x)\ge s\}$ and
+    \[
+       R_s(z)=s+z-z/s,\qquad r_s(z)=s/16+z/(32s).
+    \]
+    Let $X_s,Y_s$ be the sites within $R_s(h(x))$ of
+    a center $x$ in $U_s,E$ respectively.
+    Form $A_s$ from the cells of side $s/2$ meeting the balls of
+    radii $R_{2s}(h(x))-s/2$ about $U_s$. Put $C_s=Y_{2s}$.
+    Then $A_s,C_s$ are disjoint, contain $X_s,Y_s$ respectively,
+    and have clearances $r_s(h(x))$ on the two inner regions.
+    For constants $M,N,K$ independent of $s$,
+    \begin{align*}
+      |X_s\setminus X_{2s}|&\le Ms^2,\\
+      \sum_{x\in X_s\cup Y_s} e^{-r_s(h(x))}&\le Ms^2 e^{-s/16},\\
+      I(A_s:C_s)&\le I(X_{2s}:Y_{2s})+N(1+\log(s/2))^K.
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:peps_range_cell_reset_bounds,
+        thm:peps_selected_region_information_of_cell_bounds}
+    At a center of height $z$ the spare radius after allowing
+    for rounding is $s/2+z/(2s)$. The Lipschitz bound gives
+    the claimed clearance. Separation keeps even the enlarged
+    cells at distance at least $s/2$ from $C_s$.
+    Old centers contribute only cells inside $X_{2s}$.
+    New centers have height below $2s$, hence add boundedly many
+    cells of side $s/2$. Their new inner sites have height at most
+    $5s$. Use the conditional information bound on the additional
+    cells. For the sum, the shell $js\le h<(j+1)s$ contains at
+    most $O((j+1)^2s^2)$ sites, each of weight at most
+    $e^{-s/16-j/32}$.
+\end{proof}
+
+\begin{lemma}[Exponential decay above a height]
+    \label{lem:peps_tip_exterior}
+    \lean{TNLean.PEPS.Approximation.Tips.decay,
+        TNLean.PEPS.Approximation.Tips.decay_nonneg,
+        TNLean.PEPS.Approximation.Tips.Precise,
+        TNLean.PEPS.Approximation.Tips.exists_precision,
+        TNLean.PEPS.Approximation.Tips.exists_step,
+        TNLean.PEPS.Approximation.Tips.exterior,
+        TNLean.PEPS.Approximation.Tips.restore,
+        TNLean.PEPS.Approximation.Tips.profile_information}
+    \leanok
+    \uses{def:peps_tip_pairs,lem:peps_tip_geometry}
+    There exist $c>0$ and $s_0\ge2$ such that every separating
+    profile with fixed $k,D$ satisfies
+    $I(U_s:E)\le 2e^{-cs}$ for $s\ge s_0$. If $U,E$ are
+    disjoint and $h\ge a$ on $U$, then
+    $I(U:E)\le C e^{-ca}$ for a uniform $C$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_tip_reset,lem:peps_tip_geometry,
+        thm:peps_angular_reset_width_of_cell_information_explicit}
+    Descend from scale $2s$ to $s$, starting above $\max h$.
+    Take $L=\lceil e^{cs}\rceil$ for small fixed $c>0$. The
+    previous bound $2e^{-2cs}$ is at most $1/L$ for large $s$.
+    With the preceding estimates, $K_1(1+b+\log L)\le s/32$
+    for the bound $b$ on $I(A_s:C_s)$. Apply the weighted
+    estimate with $B=X_s\cap X_{2s}$ and $p=1$.
+    Monotonicity gives $I(B:Y_s)\le1/L$.
+    Thus $I(X_s:Y_s)\le2/L\le2e^{-cs}$ as required.
+    For $a<s_0$ restore the boundedly many missing sites,
+    each at cost at most $2\log q$.
+\end{proof}
+
+\begin{theorem}[Information and full trace norm near finitely many points]
+    \label{thm:peps_tip_information}
+    \lean{TNLean.PEPS.Approximation.Tips.near_pair_information,
+        TNLean.PEPS.Approximation.Tips.productError,
+        TNLean.PEPS.Approximation.Tips.productError_sq,
+        TNLean.PEPS.Approximation.Tips.near_pair_product}
+    \leanok
+    \uses{def:peps_tip_pairs,def:square_range_ground_states}
+    Fix $k,D$ and the Hamiltonian parameters. There are
+    $c,C,c',C'>0$ such that disjoint regions satisfying the
+    covering condition and $d(x,y)\ge s$ for $x\in U,y\in E$
+    obey
+    \[
+       I(U:E)\le C e^{-cs},\qquad
+       \|\rho_{UE}-\rho_U\otimes\rho_E\|_1\le C'e^{-c's}.
+    \]
+    The first inequality at $s=0$ gives a uniform bound even at
+    contact. Neither region needs to be connected.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_tip_profile,lem:peps_tip_exterior}
+    The empty cases are immediate. Otherwise use the distance
+    profile with $a=s/8$. For the second conclusion apply
+    Pinsker's inequality to the joint marginal and the product
+    of its two marginals, giving $c'=c/2$ and $C'=\sqrt{2C}$.
+\end{proof}

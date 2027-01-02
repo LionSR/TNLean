@@ -1,0 +1,139 @@
+\section{Local stabilization and translation of commuting ground states}
+\label{sec:peps_commuting_torus}
+
+For Question~9 of \cite[Section~2.2]{Cirac2019OpenProblems} a ground
+state on the torus presents two distinct issues. Its local marginals can
+depend on the size, and a translation can fix its density matrix while
+multiplying its vector by a phase. Both issues admit exact answers for
+commuting translates. No spectral gap estimate is needed.
+
+\begin{definition}[One interaction on all large square tori]
+    \label{def:peps_unique_commuting_squares}
+    \lean{TNLean.PEPS.CommutingTorus.window,TNLean.PEPS.CommutingTorus.translates,
+        TNLean.PEPS.CommutingTorus.torusInteraction,TNLean.PEPS.CommutingTorus.UniqueSquares,
+        TNLean.PEPS.CommutingTorus.Compatible,TNLean.PEPS.CommutingTorus.joint,
+        TNLean.PEPS.CommutingTorus.SimpleTori}
+    \leanok
+    Fix a Hermitian matrix $h$ on an $r\times r$ box of spins of finite
+    dimension $q\geq1$, and a threshold $B\geq 2r$. On each square torus
+    of side $n\geq B$ assume that all translates $h_x$ commute and that
+    their sum has a unique ground line. For a local projection $P$ with
+    commuting translates, denote their product on an $m\times n$ torus by
+    $\Pi_{m,n}$. Call the joint spaces simple if all these products have
+    rank one for $m,n\geq B$.
+\end{definition}
+
+\begin{lemma}[Joining copies and descending uniqueness]
+    \label{lem:peps_join_commuting_cylinders}
+    \lean{TNLean.PEPS.CommutingTorus.seamCycle_overlap,
+        TNLean.PEPS.CommutingTorus.joined_ringTests,
+        TNLean.PEPS.CommutingTorus.Joined.project_ne_zero,
+        TNLean.PEPS.CommutingTorus.Joined.rank_le_one}
+    \leanok
+    \uses{def:peps_unique_commuting_squares}
+    Concatenate $k\geq1$ copies of an $m\times n$ torus horizontally,
+    with $m\geq2r$. Suppose the tests commute at both periods. Every nonzero
+    $u$ in the old joint space gives
+    $\Pi_{km,n}u^{\otimes k}\neq0$. If the new rank is at most one, the old
+    rank is at most one.
+\end{lemma}
+\begin{proof}\leanok
+    Set $v=u^{\otimes k}$ and let $S$ cycle the first $r$ columns of each copy
+    into the next. Each new test fixes $v$ or $Sv$, so
+    \begin{align}
+        \langle Sv,\Pi_{km,n}v\rangle
+        &=\langle Sv,v\rangle=\operatorname{tr}(\rho^k)>0, \notag
+    \end{align}
+    where $\rho$ is the unnormalized marginal on the first $r$ columns.
+    If the image is a line, choose a coordinate nonzero on it and vary
+    $u$ to $w+zu$ for an independent old vector $w$. That coordinate is a
+    degree-$k$ polynomial in $z$. A complex root contradicts nonvanishing.
+\end{proof}
+
+\begin{lemma}[Closing a shorter strip]
+    \label{lem:peps_close_commuting_cylinders}
+    \lean{TNLean.PEPS.CommutingTorus.Compatible.factor,
+        TNLean.PEPS.CommutingTorus.close_overlap,
+        TNLean.PEPS.CommutingTorus.Compatible.compression_eq,
+        TNLean.PEPS.CommutingTorus.close_trace_eq,
+        TNLean.PEPS.CommutingTorus.stable_columns}
+    \leanok
+    \uses{def:peps_unique_commuting_squares}
+    Let $U=\Pi_{W,n}$ have rank one and let $J$ be $\Pi_{w,n}$ placed
+    on its first $w$ columns. Assume $2r\leq w$, $w+2r\leq W$ and that
+    each family commutes internally. Then $JU\neq0$. When $\Pi_{w,n}$
+    has rank one, the two projections on their respective tori have
+    identical marginals on $d$ consecutive columns if $d+2r\leq w$.
+\end{lemma}
+\begin{proof}\leanok
+    Exchange the first $r$ columns with the $r$ columns after the cut
+    at $w$. Every test of $J$ fixes the original or the exchanged vector.
+    The exchanged strips have identical states and are independent.
+    Indeed in $UACU$ for strip observables $A,C$ insert $U$ between them,
+    moving each test to the side where it commutes. The exchange thus
+    has strictly positive expectation equal to the strip purity.
+    Translate the measured columns into the interior with a collar of $r$
+    columns on either side. For an observable $A$ there, write $JAJ=aJ$
+    and $UAU=bU$. Every test touching $A$ occurs in both families, hence
+    \begin{align}
+        aJU &= JAJU=JAU=JUAU=bJU. \notag
+    \end{align}
+    This forces $a=b$.
+\end{proof}
+
+\begin{theorem}[Exact stabilization of square ground marginals]
+    \label{thm:peps_commuting_square_stabilization}
+    \lean{TNLean.PEPS.CommutingTorus.commute_translates,
+        TNLean.PEPS.CommutingTorus.simpleTori_of_squares,
+        TNLean.PEPS.CommutingTorus.UniqueSquares.select_level,
+        TNLean.PEPS.CommutingTorus.UniqueSquares.ground_projection,
+        TNLean.PEPS.CommutingTorus.SimpleTori.stable_marginal,
+        TNLean.PEPS.CommutingTorus.UniqueSquares.stable_ground_marginal}
+    \leanok
+    \uses{def:peps_unique_commuting_squares,lem:peps_join_commuting_cylinders,
+        lem:peps_close_commuting_cylinders}
+    Under Definition~\ref{def:peps_unique_commuting_squares} one eigenvalue
+    of $h$ gives simple joint spaces on all large rectangles. On squares its
+    joint projection is the ground density matrix. For every labelled test
+    in a $d\times d$ box, the marginal of every unit ground vector is the
+    same at all anchors and all sides $n\geq\max(B,d+2r)$.
+\end{theorem}
+\begin{proof}\leanok
+    Every translated term preserves the unique ground line. Its eigenvalue
+    is independent of the anchor. Choose the least such value among the
+    large squares, which exists since the local spectrum is finite. The
+    joint projection for that eigenvalue is nonzero on one square and has
+    rank at most one on every large square. Commutation transports to
+    rectangles by placing each overlapping pair in a $2r\times2r$ box.
+    Descend the rank bound from a common square multiple. Join the
+    nonempty square to arbitrarily large widths and close a strip of
+    any requested width. Repeat vertically. The comparison of column
+    marginals applied in both directions gives the assertion.
+\end{proof}
+
+\begin{theorem}[Zero translation momentum]
+    \label{thm:peps_commuting_square_momentum}
+    \lean{TNLean.PEPS.CommutingTorus.joint_ring_layers,
+        TNLean.PEPS.CommutingTorus.character_eq_trace_pow,
+        TNLean.PEPS.CommutingTorus.character_eq_one,
+        TNLean.PEPS.CommutingTorus.SimpleTori.translate_left,
+        TNLean.PEPS.CommutingTorus.UniqueSquares.translate_ground}
+    \leanok
+    \uses{thm:peps_commuting_square_stabilization}
+    For $n\geq\max(B,2)$ every translation fixes every ground vector.
+\end{theorem}
+\begin{proof}\leanok
+    Fix the height. For the shift $T_m$ by one column write
+    $a_m=\operatorname{tr}(T_m\Pi_{m,n})$. On the joint line $a_m^m=1$.
+    In block coordinates $\Pi_{km,n}=M^{\otimes k} S Q^{\otimes k}S^\dagger$,
+    with $M$ the internal and $Q$ the crossing tests multiplied together
+    on one copy. The two snapshots of each block before and between the
+    layers are a transfer index. Both the shift and $S$ read only the
+    current and next index, so $a_{km}=\operatorname{tr}(D^k)$ for one
+    fixed $D$ and every $k\geq1$. All these traces have modulus one.
+    The power sums of the pairwise products of nonzero eigenvalues with
+    their conjugates are all one. Power-sum uniqueness leaves one nonzero
+    eigenvalue. Thus $a_{km}=a_m^k$, whence
+    $a_m=a_m^{m+1}=a_{m+1}^m$. Raising to $m+1$ gives $a_m=1$.
+    Interchange the axes for the other shift.
+\end{proof}
